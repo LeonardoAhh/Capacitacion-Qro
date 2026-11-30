@@ -17,17 +17,9 @@ const nextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
-          },
-        ],
-      },
-      // Walk Capture usa la cámara en vivo: solo esta ruta la permite y solo para el propio sitio.
-      // Va después de la regla general porque, con la misma cabecera, gana la última.
-      {
-        source: "/ehs/recorrido",
-        headers: [
-          {
+            // camera=(self) en todo el sitio: la política se fija al cargar la primera página y no
+            // cambia al navegar dentro de la app (PWA), así que una excepción por ruta no alcanza
+            // para Walk Capture. Solo el propio sitio, y siempre tras el permiso del navegador.
             key: "Permissions-Policy",
             value: "camera=(self), microphone=(), geolocation=(), interest-cohort=()",
           },
