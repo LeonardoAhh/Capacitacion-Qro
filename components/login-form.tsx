@@ -16,21 +16,59 @@ import { APP_TRANSITION_EXIT_MS, useAppReducedMotion } from "@/components/app-tr
 
 type LoginErrorField = "email" | "password" | "credentials" | null
 
-function resolveLoginError(err: unknown): string {
-  const e = err as { code?: string; message?: string; status?: number } | null
-  const message = (e?.message ?? "").toLowerCase()
-  if (
+/** Dominios internos aceptados cuando se inicia sesión solo con usuario (sin @). */
+const DEFAULT_LOGIN_DOMAINS = ["vinoplastic.com", "adm.com"] as const
+const LAST_DOMAIN_KEY = "login-last-domain"
+
+function isNetworkFailure(err: unknown): boolean {
+  const message = ((err as { message?: string } | null)?.message ?? "").toLowerCase()
+  return (
     (typeof navigator !== "undefined" && !navigator.onLine) ||
     message.includes("failed to fetch") ||
     message.includes("networkerror") ||
     message.includes("network request failed")
-  ) {
-    return LOGIN.networkError
-  }
-  if (e?.status === 429 || e?.code === "over_request_rate_limit" || message.includes("rate limit")) {
-    return LOGIN.rateLimitError
-  }
+  )
+}
+
+function isRateLimitFailure(err: unknown): boolean {
+  const e = err as { code?: string; message?: string; status?: number } | null
+  const message = (e?.message ?? "").toLowerCase()
+  return e?.status === 429 || e?.code === "over_request_rate_limit" || message.includes("rate limit")
+}
+
+function isInvalidCredentialsError(err: unknown): boolean {
+  if (isNetworkFailure(err) || isRateLimitFailure(err)) return false
+  const e = err as { code?: string; message?: string; status?: number } | null
+  const message = (e?.message ?? "").toLowerCase()
+  return e?.code === "invalid_credentials" || e?.status === 400 || message.includes("invalid login credentials")
+}
+
+function resolveLoginError(err: unknown): string {
+  if (isNetworkFailure(err)) return LOGIN.networkError
+  if (isRateLimitFailure(err)) return LOGIN.rateLimitError
   return LOGIN.error
+}
+
+/**
+ * Resuelve los correos a intentar: si incluye `@` valida correo completo; si es solo usuario
+ * prueba los dominios internos priorizando el último dominio usado en este dispositivo.
+ */
+function resolveCandidateEmails(raw: string): string[] | null {
+  const normalized = raw.trim().toLowerCase()
+  if (!normalized) return null
+  if (normalized.includes("@")) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) ? [normalized] : null
+  }
+  if (!/^[^\s@]+$/.test(normalized)) return null
+
+  let lastDomain = ""
+  try {
+    lastDomain = window.localStorage.getItem(LAST_DOMAIN_KEY) ?? ""
+  } catch {
+    lastDomain = ""
+  }
+  const domains = [...DEFAULT_LOGIN_DOMAINS].sort((a, b) => (a === lastDomain ? -1 : b === lastDomain ? 1 : 0))
+  return domains.map(domain => `${normalized}@${domain}`)
 }
 
 export default function LoginForm({ titleAs = "h1" }: { titleAs?: "h1" | "h2" }) {
@@ -78,7 +116,8 @@ export default function LoginForm({ titleAs = "h1" }: { titleAs?: "h1" | "h2" })
       return
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    const candidates = resolveCandidateEmails(trimmedEmail)
+    if (!candidates) {
       setErrorMessage(LOGIN.invalidEmail)
       setErrorField("email")
       setSubmitStatus("error")
@@ -98,11 +137,29 @@ export default function LoginForm({ titleAs = "h1" }: { titleAs?: "h1" | "h2" })
       setErrorMessage("")
       setErrorField(null)
       setSubmitStatus("loading")
-      const { error: authError } = await supabase.auth.signInWithPassword({
-        email: trimmedEmail,
-        password,
-      })
-      if (authError) throw authError
+
+      let lastError: unknown = null
+      let matchedDomain: string | null = null
+      for (let i = 0; i < candidates.length; i++) {
+        const candidate = candidates[i]
+        const { error: authError } = await supabase.auth.signInWithPassword({
+          email: candidate,
+          password,
+        })
+        if (!authError) {
+          matchedDomain = candidate.split("@")[1] ?? null
+          lastError = null
+          break
+        }
+        lastError = authError
+        if (i < candidates.length - 1 && isInvalidCredentialsError(authError)) continue
+        break
+      }
+      if (lastError) throw lastError
+
+      if (matchedDomain && (DEFAULT_LOGIN_DOMAINS as readonly string[]).includes(matchedDomain)) {
+        try { window.localStorage.setItem(LAST_DOMAIN_KEY, matchedDomain) } catch { /* sin almacenamiento */ }
+      }
 
       setSubmitStatus("success")
 
@@ -140,10 +197,11 @@ export default function LoginForm({ titleAs = "h1" }: { titleAs?: "h1" | "h2" })
             id="email"
             autoFocus
             name="email"
-            type="email"
+            type="text"
             inputMode="email"
-            autoComplete="email"
+            autoComplete="username"
             autoCapitalize="none"
+            autoCorrect="off"
             spellCheck={false}
             disabled={isBusy}
             aria-required="true"

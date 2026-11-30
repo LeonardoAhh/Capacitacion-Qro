@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils"
 import { AreaFilter, useAreaRecorrido } from "./area-filter"
 import { CameraCapture } from "./camera-capture"
 import { CaptureSheet } from "./capture-sheet"
+import { WalkCaptureDesktopNotice } from "./mobile-only-notice"
 import { ESTADO_SUBIDA, horaDeCaptura } from "./presentation"
 import { useWalkCaptures } from "./use-walk-captures"
 
@@ -125,7 +126,10 @@ export function WalkCapture() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+    <>
+      <WalkCaptureDesktopNotice />
+
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-6 md:hidden">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <AreaFilter area={area} onChange={elegirArea} />
         {sinSubir > 0 && (
@@ -300,6 +304,7 @@ export function WalkCapture() {
           }}
         />
       )}
-    </div>
+      </div>
+    </>
   )
 }
