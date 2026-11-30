@@ -47,6 +47,7 @@ function FindingEmptyState({ canEdit }: { canEdit: boolean }) {
 export function SafetyHome() {
   const { canManageSafety: canEdit } = useRole()
   const inbox = useWalkInbox(canEdit)
+  const [activeTab, setActiveTab] = useState<"hallazgos" | "fotos">("hallazgos")
   const [findingPreviews, setFindingPreviews] = useState<FindingPreview[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -153,37 +154,44 @@ export function SafetyHome() {
     }),
   }
 
-  const hallazgos = (
-      <section className="flex flex-col gap-6">
-        {/* Filtros a la izquierda y Crear a la derecha, como en Exámenes. */}
-        <div className="flex flex-wrap items-center gap-2">
-            {selectedWeek && (
-              <FilterBar
-                hideAdd
-                aria-label="Semana de los hallazgos"
-                fields={[weekField]}
-                value={[{ id: "semana", field: "semana", operator: "is", values: [selectedWeek], locked: true }]}
-                disabled={showingOverdue}
-                onChange={(next) => {
-                  const week = next[0]?.values[0]
-                  if (week && week !== selectedWeek) { setSelectedWeek(week); setSelectedId(null) }
-                }}
-              />
-            )}
-            {/* Filtro de vencidos (todas las semanas); solo aparece si hay alguno. */}
-            {overdueFindings.length > 0 && (
-              <Button type="button" variant="outline" size="sm" aria-pressed={showingOverdue}
-                className={cn("hidden tabular-nums sm:inline-flex", showingOverdue && "border-destructive text-destructive hover:text-destructive")}
-                onClick={() => { setOnlyOverdue(!showingOverdue); setSelectedId(null) }}>
-                <Hourglass aria-hidden="true" />Vencidos {overdueFindings.length}
-              </Button>
-            )}
-            {canEdit && (
-              <Button type="button" size="sm" className="ml-auto" onClick={() => setIsCreateOpen(true)}>
-                <Plus aria-hidden="true" />Crear
-              </Button>
-            )}
-        </div>
+  const hallazgosToolbar = (
+    /* Filtros a la izquierda y Crear a la derecha; comparten fila con las pestañas cuando caben. */
+    <div className={cn("flex flex-wrap items-center gap-2", canEdit && "@[37rem]:contents")}>
+      {selectedWeek && (
+        <FilterBar
+          hideAdd
+          aria-label="Semana de los hallazgos"
+          fields={[weekField]}
+          value={[{ id: "semana", field: "semana", operator: "is", values: [selectedWeek], locked: true }]}
+          disabled={showingOverdue}
+          onChange={(next) => {
+            const week = next[0]?.values[0]
+            if (week && week !== selectedWeek) { setSelectedWeek(week); setSelectedId(null) }
+          }}
+        />
+      )}
+      {/* Filtro de vencidos (todas las semanas); solo aparece si hay alguno y cabe en la fila. */}
+      {overdueFindings.length > 0 && (
+        <Button type="button" variant="outline" size="sm" aria-pressed={showingOverdue}
+          className={cn(
+            "hidden tabular-nums",
+            canEdit ? "@[46rem]:inline-flex" : "sm:inline-flex",
+            showingOverdue && "border-destructive text-destructive hover:text-destructive",
+          )}
+          onClick={() => { setOnlyOverdue(!showingOverdue); setSelectedId(null) }}>
+          <Hourglass aria-hidden="true" />Vencidos {overdueFindings.length}
+        </Button>
+      )}
+      {canEdit && (
+        <Button type="button" size="sm" className="ml-auto" onClick={() => setIsCreateOpen(true)}>
+          <Plus aria-hidden="true" />Crear
+        </Button>
+      )}
+    </div>
+  )
+
+  const hallazgosBody = (
+      <>
 
         {error && (
           <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3 bg-destructive/10 [&>svg]:top-1/2 [&>svg]:-translate-y-1/2">
@@ -347,21 +355,33 @@ export function SafetyHome() {
             )
           }
         />
-      </section>
+      </>
   )
 
   // Quien gestiona Seguridad e Higiene también clasifica las fotos de Walk Capture.
-  if (!canEdit) return hallazgos
+  if (!canEdit) {
+    return (
+      <section className="flex flex-col gap-6">
+        {hallazgosToolbar}
+        {hallazgosBody}
+      </section>
+    )
+  }
   return (
-    <Tabs defaultValue="hallazgos">
-      <TabsList>
-        <TabsTrigger value="hallazgos"><ClipboardCheck aria-hidden="true" />Hallazgos</TabsTrigger>
-        <TabsTrigger value="fotos">
-          <Camera aria-hidden="true" />Fotos del recorrido
-          {inbox.capturas.length > 0 && <span className="tabular-nums text-muted-foreground">· {inbox.capturas.length}</span>}
-        </TabsTrigger>
-      </TabsList>
-      <TabsContent value="hallazgos" className="mt-6">{hallazgos}</TabsContent>
+    <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "hallazgos" | "fotos")} className="@container">
+      <div className="flex flex-col gap-3 @[37rem]:flex-row @[37rem]:flex-wrap @[37rem]:items-center @[37rem]:gap-x-2 @[37rem]:gap-y-3">
+        <TabsList aria-label="Secciones de Safe Walk" className="w-fit shrink-0 @[46rem]:mr-2">
+          <TabsTrigger value="hallazgos"><ClipboardCheck aria-hidden="true" />Hallazgos</TabsTrigger>
+          <TabsTrigger value="fotos">
+            <Camera aria-hidden="true" />Fotos del recorrido
+            {inbox.capturas.length > 0 && <span className="tabular-nums text-muted-foreground">· {inbox.capturas.length}</span>}
+          </TabsTrigger>
+        </TabsList>
+        {activeTab === "hallazgos" && hallazgosToolbar}
+      </div>
+      <TabsContent value="hallazgos" className="mt-6">
+        <section className="flex flex-col gap-6">{hallazgosBody}</section>
+      </TabsContent>
       <TabsContent value="fotos" className="mt-6">
         <WalkInbox capturas={inbox.capturas} cargando={inbox.cargando} error={inbox.error} onReload={inbox.recargar}
           onFindingCreated={(week, year) => refreshFindings(`${year}-${week}`, "El hallazgo se guardó, pero no se pudo actualizar la lista. Recarga la página.")} />

@@ -1,19 +1,31 @@
 "use client"
 
-import { useCallback, useRef, useState, type ChangeEvent } from "react"
-import { AlertCircle, Camera, RotateCw } from "lucide-react"
+import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react"
+import { AlertCircle, Camera, Clock, Loader2, RotateCw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { BlobImage } from "@/components/ui/blob-image"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useRole } from "@/lib/hooks/useRole"
 import { notify } from "@/lib/notify"
+import type { Captura } from "@/lib/recorrido/capturas"
 import { cn } from "@/lib/utils"
 import { AreaFilter, useAreaRecorrido } from "./area-filter"
 import { CameraCapture } from "./camera-capture"
 import { CaptureSheet } from "./capture-sheet"
 import { ESTADO_SUBIDA, horaDeCaptura } from "./presentation"
 import { useWalkCaptures } from "./use-walk-captures"
+
+/** Agrupa fotos por área conservando el orden de la más reciente. */
+function agruparPorArea(capturas: readonly Captura[]): [string, Captura[]][] {
+  const grupos = new Map<string, Captura[]>()
+  for (const captura of capturas) {
+    const lista = grupos.get(captura.area)
+    if (lista) lista.push(captura)
+    else grupos.set(captura.area, [captura])
+  }
+  return [...grupos.entries()]
+}
 
 /**
  * Captura del recorrido (celular): elegir área una vez y tomar fotos; cada una se comprime y
@@ -29,13 +41,32 @@ export function WalkCapture() {
   const camaraNativaRef = useRef<HTMLInputElement>(null)
   const abierta = capturas.find(captura => captura.id === abiertaId) ?? null
   const cerrarCamara = useCallback(() => setCamaraAbierta(false), [])
+  const grupos = useMemo(() => agruparPorArea(capturas), [capturas])
   // Fallidas, o pendientes sin señal: el botón Subir las reintenta (también suben solas al volver la señal).
   const sinSubir = capturas.filter(captura => estadoDe(captura) === "error").length
 
-  if (roleLoading) return <Skeleton className="h-64 w-full rounded-xl" aria-label="Cargando" />
-  if (!canManageSafety) return <Alert>
-    <AlertDescription>La captura del recorrido es para el equipo de Seguridad e Higiene.</AlertDescription>
-  </Alert>
+  if (roleLoading) {
+    return (
+      <div role="status" aria-label="Cargando recorrido" className="mx-auto flex w-full max-w-xl flex-col gap-6">
+        <Skeleton className="h-(--control-height-sm) w-44 rounded-md" />
+        <div className="space-y-3">
+          <Skeleton className="h-4 w-36" />
+          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+            {[0, 1, 2].map(i => <Skeleton key={i} className="aspect-square w-full rounded-md" />)}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!canManageSafety) {
+    return (
+      <Alert className="mx-auto max-w-xl">
+        <AlertCircle className="size-4" aria-hidden="true" />
+        <AlertDescription>La captura del recorrido es para el equipo de Seguridad e Higiene.</AlertDescription>
+      </Alert>
+    )
+  }
 
   /** Guarda una foto (del visor propio o de la cámara nativa) con el área actual. */
   const guardarFoto = async (foto: Blob) => {
@@ -77,60 +108,143 @@ export function WalkCapture() {
     }
   }
 
-  return <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-    <AreaFilter area={area} onChange={elegirArea} />
-
-    <section aria-labelledby="walk-capture-fotos" className="space-y-3">
-      <div className="flex min-h-(--control-height-sm) items-center justify-between gap-3">
-        <h2 id="walk-capture-fotos" className="text-label-sm text-foreground">
-          Fotos del recorrido{capturas.length > 0 && <span className="tabular-nums text-muted-foreground"> · {capturas.length}</span>}
-        </h2>
-        {sinSubir > 0 && <Button type="button" variant="outline" size="sm" onClick={() => void reintentar()}>
-          <RotateCw aria-hidden="true" />Subir {sinSubir}
-        </Button>}
+  return (
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <AreaFilter area={area} onChange={elegirArea} />
+        {sinSubir > 0 && (
+          <Button type="button" variant="outline" size="sm" onClick={() => void reintentar()}>
+            <RotateCw aria-hidden="true" />Subir {sinSubir}
+          </Button>
+        )}
       </div>
-      {error ? <Alert variant="destructive">
-        <AlertCircle className="size-4" aria-hidden="true" />
-        <AlertDescription>{error}</AlertDescription>
-      </Alert> : cargando ? <div className="grid grid-cols-3 gap-2" aria-label="Cargando fotos">
-        {[0, 1, 2].map(i => <Skeleton key={i} className="aspect-square w-full rounded-md" />)}
-      </div> : capturas.length === 0 ? <p className="rounded-xl border border-dashed p-(--card-padding) text-center text-body-md text-muted-foreground">
-        Aún no hay fotos. Elige el área y toma la primera.
-      </p> : <ul className="grid grid-cols-3 gap-2">
-        {capturas.map(captura => <li key={captura.id} className="min-w-0">
-          <button type="button" onClick={() => setAbiertaId(captura.id)}
-            aria-label={`Foto de ${captura.area}, ${horaDeCaptura(captura.tomadaEn)}, ${ESTADO_SUBIDA[estadoDe(captura)]}. Cambiar área o borrar`}
-            className="block w-full overflow-hidden rounded-md border border-border bg-card text-left">
-            <BlobImage blob={captura.foto} alt="" className="aspect-square w-full bg-muted object-cover" />
-            <span className="block truncate px-2 pt-1 text-body-sm text-foreground">{captura.area}</span>
-            <span className="block truncate px-2 text-body-sm tabular-nums text-muted-foreground">{horaDeCaptura(captura.tomadaEn)}</span>
-            <span className={cn("block truncate px-2 pb-1 text-body-sm", estadoDe(captura) === "error" ? "text-destructive" : "text-muted-foreground")}>
-              {ESTADO_SUBIDA[estadoDe(captura)]}
-            </span>
-          </button>
-        </li>)}
-      </ul>}
-    </section>
 
-    {/* Al alcance del pulgar: el botón queda abajo mientras se recorren las fotos. */}
-    <div className="sticky bottom-0 z-10 bg-background pt-3 safe-bottom-content">
-      <input ref={camaraNativaRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment"
-        className="sr-only" tabIndex={-1} aria-hidden="true" onChange={alTomarFotoNativa} />
-      <Button type="button" className="w-full" disabled={!area} loading={guardando && !camaraAbierta}
-        onClick={() => setCamaraAbierta(true)}>
-        <Camera aria-hidden="true" />{area ? "Tomar foto" : "Elige el área para tomar fotos"}
-      </Button>
-      <p role="status" className="sr-only">{aviso}</p>
+      <section aria-labelledby="walk-capture-fotos" className="space-y-5">
+        <h2 id="walk-capture-fotos" className="sr-only">Fotos del recorrido</h2>
+
+        {error ? (
+          <Alert variant="destructive" className="bg-destructive/10">
+            <AlertCircle className="size-4" aria-hidden="true" />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : cargando ? (
+          <div className="space-y-3" aria-label="Cargando fotos">
+            <Skeleton className="h-4 w-36" />
+            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+              {[0, 1, 2].map(i => <Skeleton key={i} className="aspect-square w-full rounded-md" />)}
+            </div>
+          </div>
+        ) : capturas.length === 0 ? (
+          <p className="rounded-xl border border-dashed p-(--card-padding) text-center text-body-md text-muted-foreground">
+            Aún no hay fotos. Elige el área y toma la primera.
+          </p>
+        ) : (
+          grupos.map(([grupoArea, fotos]) => (
+            <div key={grupoArea} className="space-y-2">
+              <h3 className="text-eyebrow uppercase text-muted-foreground">
+                {grupoArea} <span className="tabular-nums">· {fotos.length}</span>
+              </h3>
+              <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+                {fotos.map(captura => {
+                  const estado = estadoDe(captura)
+                  const conError = estado === "error"
+                  return (
+                    <li key={captura.id} className="min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => setAbiertaId(captura.id)}
+                        aria-label={`Foto de ${captura.area}, ${horaDeCaptura(captura.tomadaEn)}, ${ESTADO_SUBIDA[estado]}. Cambiar área o borrar`}
+                        className={cn(
+                          "group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-md border bg-muted transition-colors focus-inset motion-reduce:transition-none",
+                          conError ? "border-destructive" : "border-border hover:border-muted-foreground/60",
+                        )}
+                      >
+                        <BlobImage
+                          blob={captura.foto}
+                          alt=""
+                          className="size-full object-cover transition-transform duration-150 group-hover:scale-[1.02] motion-reduce:transform-none"
+                        />
+                        {conError ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-md bg-destructive text-destructive-foreground"
+                          >
+                            <AlertCircle className="size-3.5" />
+                          </span>
+                        ) : estado === "subiendo" ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-md border border-border bg-card text-foreground"
+                          >
+                            <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
+                          </span>
+                        ) : estado === "en-telefono" ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-md border border-border bg-card text-muted-foreground"
+                          >
+                            <Clock className="size-3.5" />
+                          </span>
+                        ) : null}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))
+        )}
+      </section>
+
+      {/* Al alcance del pulgar: el botón queda abajo mientras se recorren las fotos. */}
+      <div className="sticky bottom-0 z-10 border-t border-border bg-background pt-3 safe-bottom-content">
+        <input
+          ref={camaraNativaRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          capture="environment"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={alTomarFotoNativa}
+        />
+        <Button
+          type="button"
+          className="w-full"
+          disabled={!area}
+          loading={guardando && !camaraAbierta}
+          onClick={() => setCamaraAbierta(true)}
+        >
+          <Camera aria-hidden="true" />{area ? "Tomar foto" : "Elige el área para tomar fotos"}
+        </Button>
+        <p role="status" className="sr-only">{aviso}</p>
+      </div>
+
+      {camaraAbierta && (
+        <CameraCapture
+          area={area}
+          onAreaChange={elegirArea}
+          total={capturas.length}
+          ultima={capturas[0] ?? null}
+          onShot={guardarFoto}
+          onClose={cerrarCamara}
+          onFallback={usarCamaraNativa}
+        />
+      )}
+
+      {abierta && (
+        <CaptureSheet
+          key={abierta.id}
+          captura={abierta}
+          estado={ESTADO_SUBIDA[estadoDe(abierta)]}
+          onClose={() => setAbiertaId(null)}
+          onDelete={() => void confirmarBorrado()}
+          onAreaChange={valor => {
+            cambiarArea(abierta.id, valor).catch(cause =>
+              notify.error(cause instanceof Error ? cause.message : "No se pudo cambiar el área."))
+          }}
+        />
+      )}
     </div>
-
-    {camaraAbierta && <CameraCapture area={area} onAreaChange={elegirArea} total={capturas.length}
-      ultima={capturas[0] ?? null} onShot={guardarFoto} onClose={cerrarCamara} onFallback={usarCamaraNativa} />}
-
-    {abierta && <CaptureSheet key={abierta.id} captura={abierta} estado={ESTADO_SUBIDA[estadoDe(abierta)]} onClose={() => setAbiertaId(null)}
-      onDelete={() => void confirmarBorrado()}
-      onAreaChange={valor => {
-        cambiarArea(abierta.id, valor).catch(cause =>
-          notify.error(cause instanceof Error ? cause.message : "No se pudo cambiar el área."))
-      }} />}
-  </div>
+  )
 }

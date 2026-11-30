@@ -43,11 +43,11 @@ export default function Header({
 
   return (
     // Altura y barra de estado: .workspace-header en globals.css.
-    // En escritorio el header queda sobre el lienzo, sin fondo ni línea propia (el panel del contenido lo separa);
-    // en móvil el documento hace scroll bajo el header, así que conserva un velo translúcido y su línea inferior.
-    <header className={cn("workspace-header sticky top-0 z-20 shrink-0 bg-card/80 backdrop-blur-sm md:bg-transparent md:backdrop-blur-none", mobileOnly && "md:hidden")}>
+    // En escritorio el header queda sobre el lienzo (sin fondo ni línea propia);
+    // en móvil comparte el fondo del contenido con velo translúcido al hacer scroll y sin línea inferior.
+    <header className={cn("workspace-header sticky top-0 z-20 shrink-0 bg-background/85 backdrop-blur-sm md:bg-transparent md:backdrop-blur-none", mobileOnly && "md:hidden")}>
       {/* Ocupa todo el ancho junto a la barra lateral: el ancho máximo solo aplica al contenido del panel. */}
-      <WorkspaceContainer fullWidth className="flex h-full items-center gap-2 border-b border-border md:border-b-0">
+      <WorkspaceContainer fullWidth className="flex h-full items-center gap-2">
         <Button
           type="button"
           variant="ghost"

@@ -69,7 +69,7 @@ export default function Dashboard({ content, headerTitleHref, headerTitleHrefLab
       notify.error("No se pudo revisar si hay cambios sin guardar")
       return
     }
-    const targetPath = homeFor(role, nextWorkspace)
+    const targetPath = homeFor(role, nextWorkspace, { mobile: !desktop })
     const label = WORKSPACE_OPTIONS.find(option => option.id === nextWorkspace)?.label ?? ""
     if (pathname !== targetPath) router.prefetch(targetPath)
     // La capa cubre primero la pantalla; el cambio de barra lateral y de ruta ocurre ya tapado.
@@ -87,9 +87,9 @@ export default function Dashboard({ content, headerTitleHref, headerTitleHrefLab
       return
     }
     if (!allowed) {
-      router.replace(homeFor(role, workspace ?? undefined))
+      router.replace(homeFor(role, workspace ?? undefined, { mobile: !desktop }))
     }
-  }, [allowed, role, roleLoading, router, signingOut, user, userLoading, workspace])
+  }, [allowed, desktop, role, roleLoading, router, signingOut, user, userLoading, workspace])
 
   // Header y barra lateral se muestran ya con el rol resuelto: no necesitan revisar la carga.
   // El espacio de trabajo solo falta al hidratar; al navegar entre páginas ya está.

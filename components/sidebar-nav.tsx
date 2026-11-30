@@ -20,9 +20,6 @@ import { useClosedNavGroups } from "@/lib/hooks/useClosedNavGroups"
 import { useRole } from "@/lib/hooks/useRole"
 import { confirmUnsavedChanges, hasUnsavedChanges } from "@/lib/unsaved-changes"
 
-const tileBase = "min-h-14 gap-3 rounded-md px-3 py-2 text-body-md"
-const tileIdle = "border-sidebar-border text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-
 interface VisibleSection {
   label: string
   collapsible: boolean
@@ -32,12 +29,10 @@ interface VisibleSection {
 function NavLink({
   leaf,
   active,
-  mobile,
   onNavigate,
 }: {
   leaf: NavLeaf
   active: boolean
-  mobile: boolean
   onNavigate?: () => void
 }) {
   const router = useRouter()
@@ -59,8 +54,8 @@ function NavLink({
       aria-current={active ? "page" : undefined}
       className={cn(
         SIDEBAR_ROW_BASE,
-        mobile ? tileBase : SIDEBAR_ROW,
-        active ? SIDEBAR_ROW_ACTIVE : mobile ? tileIdle : SIDEBAR_ROW_IDLE,
+        SIDEBAR_ROW,
+        active ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE,
       )}
     >
       <span
@@ -73,7 +68,7 @@ function NavLink({
         {/* Si la página tarda, el ícono pasa a spinner: el clic sí entró. */}
         <LinkPendingIcon icon={leaf.icon} className={SIDEBAR_ICON} />
       </span>
-      <span className={mobile ? "line-clamp-2 min-w-0 break-words" : "truncate"}>{leaf.label}</span>
+      <span className="truncate">{leaf.label}</span>
     </Link>
   )
 }
@@ -81,19 +76,17 @@ function NavLink({
 function NavList({
   items,
   activeHref,
-  mobile,
   onNavigate,
 }: {
   items: NavLeaf[]
   activeHref: string | undefined
-  mobile: boolean
   onNavigate?: () => void
 }) {
   return (
-    <ul className={mobile ? "grid grid-cols-2 gap-2" : undefined}>
+    <ul className="space-y-0.5">
       {items.map((leaf) => (
         <li key={leaf.href}>
-          <NavLink leaf={leaf} active={leaf.href === activeHref} mobile={mobile} onNavigate={onNavigate} />
+          <NavLink leaf={leaf} active={leaf.href === activeHref} onNavigate={onNavigate} />
         </li>
       ))}
     </ul>
@@ -101,7 +94,7 @@ function NavList({
 }
 
 /**
- * Navegación compartida por el panel de escritorio y el menú móvil: rutas sueltas
+ * Navegación compartida por el panel de escritorio y el drawer móvil: rutas sueltas
  * arriba y después los grupos colapsables, en el orden de lib/navigation; las rutas
  * de cada grupo van en orden alfabético.
  * Cada rol ve solo las rutas que puede abrir.
@@ -109,13 +102,11 @@ function NavList({
 export function SidebarNav({
   pathname,
   onNavigate,
-  mobile = false,
   workspace,
 }: {
   pathname: string
   /** Al elegir una ruta en el menú móvil: lo cierra. */
   onNavigate?: () => void
-  mobile?: boolean
   workspace: WorkspaceId
 }) {
   const { canAccess } = useRole()
@@ -152,7 +143,7 @@ export function SidebarNav({
       className="flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto px-3 pb-2 scrollbar-thin"
     >
       {flat.length > 0 && (
-        <NavList items={flat} activeHref={activeHref} mobile={mobile} onNavigate={onNavigate} />
+        <NavList items={flat} activeHref={activeHref} onNavigate={onNavigate} />
       )}
       {groups.length > 0 && (
         <Accordion
@@ -176,7 +167,7 @@ export function SidebarNav({
                 {group.label}
               </AccordionTrigger>
               <AccordionContent className="pb-1">
-                <NavList items={group.items} activeHref={activeHref} mobile={mobile} onNavigate={onNavigate} />
+                <NavList items={group.items} activeHref={activeHref} onNavigate={onNavigate} />
               </AccordionContent>
             </AccordionItem>
           ))}

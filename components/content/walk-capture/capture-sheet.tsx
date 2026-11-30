@@ -18,22 +18,32 @@ export function CaptureSheet({ captura, estado, onAreaChange, onDelete, onClose 
   onDelete: () => void
   onClose: () => void
 }) {
-  return <ResponsiveShell open onClose={onClose} size="xs" title="Foto del recorrido">
-    <ModalHeader title="Foto del recorrido" subtitle={`${horaDeCaptura(captura.tomadaEn)} · ${estado}`} onClose={onClose} />
-    <div className="grid gap-4 overflow-y-auto p-(--card-padding)">
-      <BlobImage blob={captura.foto} alt={`Foto de ${captura.area}, ${horaDeCaptura(captura.tomadaEn)}`}
-        className="aspect-[4/3] w-full rounded-md border border-border bg-muted object-cover" />
-      <div className="grid gap-2">
-        <Label htmlFor={`captura-${captura.id}-area`}>Área</Label>
-        <Select value={captura.area} onValueChange={onAreaChange}>
-          <SelectTrigger id={`captura-${captura.id}-area`}><SelectValue /></SelectTrigger>
-          <SelectContent matchTriggerWidth>
-            {FINDING_DEPARTMENTS.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
-          </SelectContent>
-        </Select>
+  const resumen = `${horaDeCaptura(captura.tomadaEn)} · ${estado}`
+  return (
+    <ResponsiveShell open onClose={onClose} size="xs" title="Foto del recorrido">
+      <ModalHeader title="Foto del recorrido" subtitle={resumen} onClose={onClose} />
+      <div className="grid gap-4 overflow-y-auto p-(--card-padding)">
+        <BlobImage
+          blob={captura.foto}
+          alt={`Foto de ${captura.area}, ${horaDeCaptura(captura.tomadaEn)}`}
+          className="aspect-[4/3] w-full rounded-md border border-border bg-muted object-cover"
+        />
+        <p className="text-body-sm tabular-nums text-muted-foreground">{resumen}</p>
+        <div className="grid gap-2">
+          <Label htmlFor={`captura-${captura.id}-area`}>Área</Label>
+          <Select value={captura.area} onValueChange={onAreaChange}>
+            <SelectTrigger id={`captura-${captura.id}-area`}><SelectValue /></SelectTrigger>
+            <SelectContent matchTriggerWidth>
+              {FINDING_DEPARTMENTS.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
-    </div>
-    <ModalFooter onConfirm={onClose} confirmLabel="Listo"
-      secondaryAction={{ label: "Borrar foto", icon: <Trash2 aria-hidden="true" />, variant: "outline", onClick: onDelete }} />
-  </ResponsiveShell>
+      <ModalFooter
+        onConfirm={onClose}
+        confirmLabel="Listo"
+        secondaryAction={{ label: "Borrar foto", icon: <Trash2 aria-hidden="true" />, variant: "outline", onClick: onDelete }}
+      />
+    </ResponsiveShell>
+  )
 }

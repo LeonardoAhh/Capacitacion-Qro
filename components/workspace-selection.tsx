@@ -11,6 +11,7 @@ import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
 import { WORKSPACE_ACCENT, WorkspacePreview } from "@/components/workspace-preview"
 import { useLogout } from "@/components/use-logout"
 import { useActiveWorkspace } from "@/lib/hooks/useActiveWorkspace"
+import { DESKTOP_QUERY } from "@/lib/hooks/useMediaQuery"
 import { useRole } from "@/lib/hooks/useRole"
 import { loginStyles } from "@/lib/login/presentation"
 import { WORKSPACE_OPTIONS, type WorkspaceId } from "@/lib/navigation"
@@ -45,7 +46,8 @@ export function WorkspaceSelection() {
     setWorkspace(workspace)
     setChosen(workspace)
     setLeaving(true)
-    const destination = homeFor(role, workspace)
+    const mobile = !window.matchMedia(DESKTOP_QUERY).matches
+    const destination = homeFor(role, workspace, { mobile })
     navTimerRef.current = window.setTimeout(
       () => router.replace(destination),
       reducedMotion ? 0 : APP_TRANSITION_EXIT_MS

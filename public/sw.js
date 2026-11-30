@@ -1,11 +1,11 @@
-// TIMESTAMP: 2026-11-30T18:13:27.257Z
+// TIMESTAMP: 2026-11-30T19:51:22.542Z
 const CACHE_NAME = "vinoplastic-v5"
 const STATIC_CACHE = "vinoplastic-static-v5"
 const API_CACHE = "vinoplastic-api-v5"
 
 // Recursos a pre-cachear en la instalación. `/offline` es la ruta de
 // fallback cuando una navegación falla y no hay copia en caché.
-const PRECACHE_URLS = ["/inicio", "/login", "/offline", "/plantilla", "/ehs/recorrido"]
+const PRECACHE_URLS = ["/inicio", "/login", "/offline", "/plantilla", "/recorrido"]
 const OFFLINE_URL = "/offline"
 
 // ─── Install ──────────────────────────────────────────────────────────────────

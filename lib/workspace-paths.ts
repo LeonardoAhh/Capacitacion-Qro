@@ -5,8 +5,8 @@ export const SAFETY_HOME_PATH = "/ehs"
 export const OCCUPATIONAL_HEALTH_PATH = "/salud-ocupacional"
 /** Indicadores de Seguridad e Higiene: cuelga de /ehs, así pertenece a ese espacio. */
 export const SAFETY_INDICATORS_PATH = "/ehs/indicadores"
-/** Captura de fotos en el recorrido (celular); en la PC se convierten en hallazgos. */
-export const SAFETY_WALK_CAPTURE_PATH = "/ehs/recorrido"
+/** Captura de fotos en el recorrido (celular); se registra en SAFETY_ROUTES (lib/constants/roles). */
+export const SAFETY_WALK_CAPTURE_PATH = "/recorrido"
 /** Reportes semanales en PDF de Seguridad e Higiene. */
 export const SAFETY_REPORTS_PATH = "/ehs/reportes"
 /** Lista de ideas de mejora: solo la revisa quien tiene canReviewIdeas (lib/constants/roles). */

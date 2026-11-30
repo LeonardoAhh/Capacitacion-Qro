@@ -111,15 +111,15 @@ export function WalkInbox({ capturas, cargando, error, onReload, onFindingCreate
   const masAntigua = diasDesde(capturas[capturas.length - 1].tomadaEn)
 
   return <section aria-label="Fotos del recorrido" className="space-y-4">
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <p className="min-w-0 flex-1 text-body-md text-muted-foreground" aria-live="polite">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <p className="text-body-md text-muted-foreground sm:min-w-0 sm:flex-1" aria-live="polite">
         {elegidas.length
           ? <><span className="text-label-sm text-foreground tabular-nums">{plural(elegidas.length, "foto elegida", "fotos elegidas")}</span>
               {excede && <span className="text-destructive"> · máximo {MAX_FINDING_IMAGES} por hallazgo</span>}</>
           : <><span className="text-label-sm text-foreground tabular-nums">{plural(capturas.length, "foto sin clasificar", "fotos sin clasificar")}</span>
               {masAntigua > 0 && <> · la más antigua es de hace {plural(masAntigua, "día", "días")}</>}</>}
       </p>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
         <Button type="button" variant="outline" size="sm" disabled={!elegidas.length || descartando} loading={descartando}
           onClick={() => void descartar()}>
           <Trash2 aria-hidden="true" />Descartar
@@ -141,7 +141,7 @@ export function WalkInbox({ capturas, cargando, error, onReload, onFindingCreate
           return <li key={captura.id} className="min-w-0">
             <button type="button" aria-pressed={elegida} onClick={() => alternar(captura.id)}
               aria-label={`Foto de ${captura.area}, ${hora}${captura.tomadaPor ? `, de ${captura.tomadaPor}` : ""}`}
-              className={cn("relative block w-full overflow-hidden rounded-md border bg-card text-left transition-colors",
+              className={cn("relative block w-full cursor-pointer overflow-hidden rounded-md border bg-card text-left transition-colors",
                 elegida ? "border-primary" : "border-border hover:border-foreground/20")}>
               {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada temporal de Storage */}
               <img src={captura.url} alt="" loading="lazy" width={240} height={240} className="aspect-square w-full bg-muted object-cover" />

@@ -76,12 +76,12 @@ export function CameraCapture({ area, onAreaChange, total, ultima, onShot, onClo
         destello ? "opacity-70" : "opacity-0")} />
 
       <div className="relative z-10 flex items-center gap-3 px-4 safe-top-content">
-        <Button ref={cerrarRef} type="button" variant="outline" size="icon" onClick={onClose} aria-label="Cerrar cámara">
+        <Button ref={cerrarRef} type="button" variant="outline" size="sm" className="w-(--control-height-sm) shrink-0 px-0" onClick={onClose} aria-label="Cerrar cámara">
           <X aria-hidden="true" />
         </Button>
         <AreaFilter area={area} onChange={onAreaChange} className="min-w-0 flex-1 justify-center" />
         {/* Mismo ancho que Cerrar para que el área quede centrada. */}
-        <span aria-hidden="true" className="size-(--control-height) shrink-0" />
+        <span aria-hidden="true" className="size-(--control-height-sm) shrink-0" />
       </div>
 
       <div className="relative z-10 grid place-items-center px-6">
@@ -91,7 +91,7 @@ export function CameraCapture({ area, onAreaChange, total, ultima, onShot, onClo
       <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center px-6 pt-4 safe-bottom-content">
         <div className="justify-self-start">
           {ultima && <button type="button" onClick={onClose} aria-label={`Ver las ${total} fotos del recorrido`}
-            className="grid justify-items-center gap-1">
+            className="grid cursor-pointer justify-items-center gap-1">
             <BlobImage blob={ultima.foto} alt="" className="size-12 rounded-md border border-border bg-muted object-cover" />
             <span className="text-body-sm tabular-nums text-foreground">{total}</span>
           </button>}
@@ -99,9 +99,9 @@ export function CameraCapture({ area, onAreaChange, total, ultima, onShot, onClo
         {/* Disparador circular por convención de cámara (excepción al radio de 6px de los controles). */}
         <button type="button" onClick={() => void disparar()} disabled={estado !== "lista" || !area}
           aria-label={area ? "Tomar foto" : "Elige el área para tomar fotos"}
-          className="size-18 rounded-full border-4 border-foreground bg-foreground/90 bg-clip-content p-1 transition-transform active:scale-95 disabled:opacity-50 motion-reduce:transition-none" />
+          className="size-18 cursor-pointer rounded-full border-4 border-foreground bg-foreground/90 bg-clip-content p-1 transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none" />
         <div className="justify-self-end">
-          {linterna.disponible && <Button type="button" variant="outline" size="icon" aria-pressed={linterna.encendida}
+          {linterna.disponible && <Button type="button" variant="outline" size="sm" className="w-(--control-height-sm) px-0" aria-pressed={linterna.encendida}
             aria-label={linterna.encendida ? "Apagar linterna" : "Encender linterna"} onClick={() => void alternarLinterna()}>
             {linterna.encendida ? <Flashlight aria-hidden="true" /> : <FlashlightOff aria-hidden="true" />}
           </Button>}

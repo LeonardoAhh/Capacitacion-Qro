@@ -1,5 +1,5 @@
 import type { WorkspaceId } from "@/lib/navigation"
-import { IDEAS_PATH, OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { IDEAS_PATH, OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 
 /**
@@ -98,7 +98,7 @@ export function toAppRole(value: unknown): AppRole {
 }
 
 /** Rutas del espacio de Seguridad e Higiene; el resto pertenece a Capacitación. */
-const SAFETY_ROUTES = [SAFETY_HOME_PATH, OCCUPATIONAL_HEALTH_PATH]
+const SAFETY_ROUTES = [SAFETY_HOME_PATH, OCCUPATIONAL_HEALTH_PATH, SAFETY_WALK_CAPTURE_PATH]
 
 function matchesRoute(path: string, rule: string): boolean {
   if (!rule.endsWith("/*")) return path === rule
@@ -117,11 +117,18 @@ export function canAccessRoute(role: AppRole, path: string): boolean {
   return policy.workspaces.includes(workspaceForRoute(path))
 }
 
-/** Pantalla de inicio del rol en un espacio de trabajo (o la suya fija). */
-export function homeFor(role: AppRole, workspace: WorkspaceId = ROLE_POLICIES[role].workspaces[0] ?? "training"): string {
+/** Pantalla de inicio del rol en un espacio de trabajo (o la suya fija). En móvil, Seguridad abre /recorrido. */
+export function homeFor(
+  role: AppRole,
+  workspace: WorkspaceId = ROLE_POLICIES[role].workspaces[0] ?? "training",
+  options?: { mobile?: boolean },
+): string {
   const policy = ROLE_POLICIES[role]
   if (policy.home) return policy.home
-  return workspace === "safety" ? SAFETY_HOME_PATH : TRAINING_WORKSPACE_PATH
+  if (workspace === "safety") {
+    return options?.mobile && policy.canManageSafety ? SAFETY_WALK_CAPTURE_PATH : SAFETY_HOME_PATH
+  }
+  return TRAINING_WORKSPACE_PATH
 }
 
 /** Roles que pueden abrir una ruta (p. ej. para filtrar destinatarios en el servidor). */

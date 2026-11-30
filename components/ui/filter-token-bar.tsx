@@ -96,9 +96,6 @@ const uid = () =>
 
 const springy: Transition = { type: "spring", stiffness: 560, damping: 34, mass: 0.7 }
 
-const normalizeSearch = (text: string) =>
-  text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-MX")
-
 function fieldById(fields: FilterFieldDef[], id: string) {
   return fields.find((f) => f.id === id)
 }
@@ -243,55 +240,37 @@ interface ListItem {
   selected?: boolean
 }
 
-interface SearchListProps {
+interface OptionListProps {
   items: ListItem[]
   multi: boolean
   loading?: boolean
   error?: boolean
-  searchable?: boolean
-  placeholder?: string
   ariaLabel: string
-  onQuery?: (q: string) => void
   onPick: (value: string) => void
   onRetry?: () => void
 }
 
-function SearchList({
+function OptionList({
   items,
   multi,
   loading,
   error,
-  searchable = true,
-  placeholder = "Buscar…",
   ariaLabel,
-  onQuery,
   onPick,
   onRetry,
-}: SearchListProps) {
-  const [q, setQ] = React.useState("")
-  const [active, setActive] = React.useState(0)
+}: OptionListProps) {
+  const [active, setActive] = React.useState(() => Math.max(0, items.findIndex((item) => item.selected)))
   const listId = React.useId()
-  const inputRef = React.useRef<HTMLInputElement>(null)
   const listRef = React.useRef<HTMLUListElement>(null)
 
-  const filtered = React.useMemo(() => {
-    if (onQuery) return items
-    const needle = normalizeSearch(q.trim())
-    if (!needle) return items
-    return items.filter((item) => normalizeSearch(item.label).includes(needle))
-  }, [items, q, onQuery])
-
   React.useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      if (searchable) inputRef.current?.focus()
-      else listRef.current?.focus()
-    })
+    const id = requestAnimationFrame(() => listRef.current?.focus())
     return () => cancelAnimationFrame(id)
-  }, [searchable])
+  }, [])
 
   React.useEffect(() => {
-    setActive((a) => Math.min(a, Math.max(0, filtered.length - 1)))
-  }, [filtered.length])
+    setActive((a) => Math.min(a, Math.max(0, items.length - 1)))
+  }, [items.length])
 
   React.useEffect(() => {
     const el = listRef.current?.querySelector<HTMLElement>(`[data-idx="${active}"]`)
@@ -299,14 +278,14 @@ function SearchList({
   }, [active])
 
   const commit = (i: number) => {
-    const item = filtered[i]
+    const item = items[i]
     if (item) onPick(item.value)
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault()
-      setActive((a) => Math.min(a + 1, filtered.length - 1))
+      setActive((a) => Math.min(a + 1, items.length - 1))
     } else if (e.key === "ArrowUp") {
       e.preventDefault()
       setActive((a) => Math.max(a - 1, 0))
@@ -315,7 +294,7 @@ function SearchList({
       setActive(0)
     } else if (e.key === "End") {
       e.preventDefault()
-      setActive(filtered.length - 1)
+      setActive(items.length - 1)
     } else if (e.key === "Enter") {
       e.preventDefault()
       commit(active)
@@ -323,113 +302,89 @@ function SearchList({
   }
 
   return (
-    <div className={cn(searchable && "min-w-[13rem]")}>
-      {searchable && (
-        <div className="border-b border-border p-1.5">
-          <input
-            ref={inputRef}
-            role="combobox"
-            aria-expanded="true"
-            aria-controls={listId}
-            aria-activedescendant={filtered[active] ? `${listId}-${active}` : undefined}
-            aria-label={ariaLabel}
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value)
-              onQuery?.(e.target.value)
-            }}
-            onKeyDown={onKeyDown}
-            placeholder={placeholder}
-            className="focus-inset w-full rounded-sm bg-transparent px-2 py-1 text-body-sm text-foreground placeholder:text-muted-foreground"
-            autoComplete="off"
-            spellCheck={false}
-          />
-        </div>
+    <ul
+      ref={listRef}
+      id={listId}
+      role="listbox"
+      aria-multiselectable={multi || undefined}
+      aria-activedescendant={items[active] ? `${listId}-${active}` : undefined}
+      aria-label={ariaLabel}
+      className="focus-inset max-h-60 overflow-y-auto overscroll-contain p-1"
+      onKeyDown={onKeyDown}
+      tabIndex={-1}
+    >
+      {loading && (
+        <li className="flex items-center gap-2 px-2 py-3 text-body-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          Cargando opciones…
+        </li>
       )}
 
-      <ul
-        ref={listRef}
-        id={listId}
-        role="listbox"
-        aria-multiselectable={multi || undefined}
-        aria-label={ariaLabel}
-        className="max-h-60 overflow-y-auto overscroll-contain p-1"
-        onKeyDown={onKeyDown}
-        tabIndex={-1}
-      >
-        {loading && (
-          <li className="flex items-center gap-2 px-2 py-3 text-body-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            Cargando opciones…
-          </li>
-        )}
+      {error && !loading && (
+        <li className="px-2 py-2.5 text-body-sm">
+          <p className="text-muted-foreground">No se pudieron cargar las opciones.</p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-1 rounded-sm px-1.5 py-0.5 text-body-sm font-medium text-primary underline underline-offset-2"
+          >
+            Reintentar
+          </button>
+        </li>
+      )}
 
-        {error && !loading && (
-          <li className="px-2 py-2.5 text-body-sm">
-            <p className="text-muted-foreground">No se pudieron cargar las opciones.</p>
-            <button
-              type="button"
-              onClick={onRetry}
-              className="mt-1 rounded-sm px-1.5 py-0.5 text-body-sm font-medium text-primary underline underline-offset-2"
+      {!loading && !error && items.length === 0 && (
+        <li className="px-2 py-3 text-body-sm text-muted-foreground">
+          Sin opciones
+        </li>
+      )}
+
+      {!loading &&
+        !error &&
+        items.map((item, i) => {
+          const isActive = i === active
+          return (
+            <li
+              key={item.value}
+              id={`${listId}-${i}`}
+              data-idx={i}
+              role="option"
+              aria-selected={multi ? Boolean(item.selected) : isActive}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => onPick(item.value)}
+              className={cn(
+                "flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-body-sm text-foreground transition-colors",
+                isActive ? "bg-accent text-accent-foreground" : "bg-transparent",
+              )}
             >
-              Reintentar
-            </button>
-          </li>
-        )}
-
-        {!loading && !error && filtered.length === 0 && (
-          <li className="px-2 py-3 text-body-sm text-muted-foreground">
-            Sin coincidencias
-          </li>
-        )}
-
-        {!loading &&
-          !error &&
-          filtered.map((item, i) => {
-            const isActive = i === active
-            return (
-              <li
-                key={item.value}
-                id={`${listId}-${i}`}
-                data-idx={i}
-                role="option"
-                aria-selected={multi ? Boolean(item.selected) : isActive}
-                onMouseEnter={() => setActive(i)}
-                onClick={() => onPick(item.value)}
-                className={cn(
-                  "flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-body-sm text-foreground transition-colors",
-                  isActive ? "bg-accent text-accent-foreground" : "bg-transparent",
-                )}
-              >
-                {multi && (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "flex size-4 shrink-0 items-center justify-center rounded-sm border transition-colors",
-                      item.selected
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-card",
-                    )}
-                  >
-                    {item.selected && <Check className="size-3" />}
-                  </span>
-                )}
-                {item.glyph && (
-                  <span className="flex shrink-0 items-center text-muted-foreground [&_svg]:size-4" aria-hidden="true">
-                    {item.glyph}
-                  </span>
-                )}
-                <span className={cn("min-w-0 flex-1 truncate", item.selected && "font-medium")}>
-                  {item.label}
+              {multi && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex size-4 shrink-0 items-center justify-center rounded-sm border transition-colors",
+                    item.selected
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card",
+                  )}
+                >
+                  {item.selected && <Check className="size-3" />}
                 </span>
-                {!multi && item.selected && (
-                  <Check className="ml-auto size-4 shrink-0 text-primary" aria-hidden="true" />
-                )}
-              </li>
-            )
-          })}
-      </ul>
-    </div>
+              )}
+              {item.glyph && (
+                <span className="flex shrink-0 items-center text-muted-foreground [&_svg]:size-4" aria-hidden="true">
+                  {item.glyph}
+                </span>
+              )}
+              <span className={cn("min-w-0 flex-1 truncate", item.selected && "font-medium")}>
+                {item.label}
+              </span>
+              {!multi && item.selected && (
+                <Check className="ml-auto size-4 shrink-0 text-primary" aria-hidden="true" />
+              )}
+            </li>
+          )
+        })}
+    </ul>
   )
 }
 
@@ -744,12 +699,11 @@ export function FilterBar({
         glyph: f.icon,
       }))
       return (
-        <SearchList
+        <OptionList
           key={anchorKey}
-          ariaLabel="Buscar campo de filtro"
+          ariaLabel="Campo de filtro"
           items={items}
           multi={false}
-          searchable={items.length > 5}
           onPick={(v) => (open.kind === "add" ? addFilter(v) : changeField(open.filterId, v))}
         />
       )
@@ -766,12 +720,11 @@ export function FilterBar({
         selected: o.value === filter.operator,
       }))
       return (
-        <SearchList
+        <OptionList
           key={anchorKey}
           ariaLabel="Condición del filtro"
           items={items}
           multi={false}
-          searchable={items.length > 6}
           onPick={(v) => changeOperator(filter.id, v)}
         />
       )
@@ -789,15 +742,13 @@ export function FilterBar({
     }))
 
     return (
-      <SearchList
+      <OptionList
         key={anchorKey}
         ariaLabel={`Opciones de ${field.label}`}
         items={items}
         multi={multi}
-        searchable={Boolean(field.loadOptions) || items.length > 6}
         loading={async?.loading}
         error={async?.error}
-        onQuery={field.loadOptions ? (q) => ensureOptions(field, q) : undefined}
         onRetry={() => ensureOptions(field)}
         onPick={(v) => toggleValue(filter.id, v, multi)}
       />

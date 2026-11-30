@@ -127,10 +127,10 @@ function SidebarBrand({
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          size="sm"
           onClick={onClose}
           aria-label="Cerrar menú"
-          className="absolute right-0 text-muted-foreground hover:text-foreground"
+          className="absolute right-0 w-(--control-height-sm) px-0 text-muted-foreground hover:text-foreground"
         >
           <X aria-hidden="true" />
         </Button>
@@ -176,17 +176,17 @@ export default function Sidebar({
           raw
           fullViewport
           showHandle={false}
-          // Pantalla completa: los nombres caben enteros y no queda la página cortada detrás.
-          className="inset-0 mt-0 w-full rounded-none border-0"
+          // Panel lateral izquierdo: deja ver el velo a la derecha para cerrar al tocar fuera.
+          className="inset-y-0 left-0 right-auto mt-0 w-[min(18rem,calc(100vw-3rem))] rounded-none border-y-0 border-l-0 border-r border-sidebar-border shadow-(--floating-shadow)"
         >
-          <div className="safe-top flex h-full min-h-0 flex-col bg-sidebar text-sidebar-foreground">
+          <div className="safe-top safe-left flex h-full min-h-0 flex-col bg-sidebar text-sidebar-foreground">
             <DrawerTitle className="sr-only">Menú principal</DrawerTitle>
             <DrawerDescription className="sr-only">
               Navegación entre las secciones de la aplicación
             </DrawerDescription>
 
             <SidebarBrand onClose={closeMobile} workspace={workspace} />
-            <SidebarNav pathname={pathname} onNavigate={closeMobile} mobile workspace={workspace} />
+            <SidebarNav pathname={pathname} onNavigate={closeMobile} workspace={workspace} />
             <div className="shrink-0 px-3 pb-2">
               <IdeaCapture workspace={workspace} aside={showStatus ? <KanbanAvisos /> : undefined}
                 triggerClassName={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)} iconBoxClassName={SIDEBAR_ICON_BOX} iconClassName={SIDEBAR_ICON} />
