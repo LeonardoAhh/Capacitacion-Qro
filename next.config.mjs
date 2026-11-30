@@ -22,6 +22,17 @@ const nextConfig = {
           },
         ],
       },
+      // Walk Capture usa la cámara en vivo: solo esta ruta la permite y solo para el propio sitio.
+      // Va después de la regla general porque, con la misma cabecera, gana la última.
+      {
+        source: "/ehs/recorrido",
+        headers: [
+          {
+            key: "Permissions-Policy",
+            value: "camera=(self), microphone=(), geolocation=(), interest-cohort=()",
+          },
+        ],
+      },
     ]
   },
 

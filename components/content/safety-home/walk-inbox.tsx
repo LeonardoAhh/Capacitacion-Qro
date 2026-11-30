@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { AlertCircle, CircleCheck, Plus, RotateCw, Trash2 } from "lucide-react"
+import { AlertCircle, Check, Plus, RotateCw, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -145,7 +145,10 @@ export function WalkInbox({ capturas, cargando, error, onReload, onFindingCreate
                 elegida ? "border-primary" : "border-border hover:border-foreground/20")}>
               {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada temporal de Storage */}
               <img src={captura.url} alt="" loading="lazy" width={240} height={240} className="aspect-square w-full bg-muted object-cover" />
-              {elegida && <CircleCheck aria-hidden="true" className="absolute right-2 top-2 size-5 rounded-md bg-card text-primary" />}
+              {/* Marca de elegida: cuadro primario de 6px de radio, como los controles; sin fondo blanco detrás. */}
+              {elegida && <span aria-hidden="true" className="absolute right-2 top-2 grid size-6 place-items-center rounded-md bg-primary text-primary-foreground">
+                <Check className="size-4" />
+              </span>}
               <span className="block truncate px-2 pt-1 text-body-sm text-foreground">{captura.area}</span>
               <span className="block truncate px-2 pb-1 text-body-sm tabular-nums text-muted-foreground">
                 {hora}{captura.tomadaPor && ` · ${captura.tomadaPor}`}
