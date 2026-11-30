@@ -1,9 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import type { DesempenoData } from "@/lib/types/desempeno";
 import { ESCALA_COMPETENCIAS, UMBRAL_CALIFICACION_APROBATORIA, validarEvaluacion, esPorcentajeValido, CumplimientoOperativoIndex } from "@/lib/types/desempeno";
-import { EVALUATION_STEPS, EVALUATION_WEIGHTS } from "@/lib/desempeno/presentation";
+import { EVALUATION_STEP_HELP, EVALUATION_STEPS } from "@/lib/desempeno/presentation";
 import { EmployeeCard } from "./desempeno/employee-card";
 import { useEvaluationForm, type EvaluationFormContext } from "./desempeno/use-evaluation-form";
 import { ScoreCard } from "./desempeno/score-card";
@@ -21,8 +21,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
-import { evaluationStyles } from "./desempeno/presentation";
 
 interface Props {
   data: DesempenoData;
@@ -37,6 +35,8 @@ interface Props {
   };
   /** Salida desde el primer paso (p. ej. volver a la lista de captura tardía). */
   onExit?: () => void;
+  /** Paso actual (null sin pasos): la vista muestra su instrucción en la ayuda de la barra. */
+  onStepChange?: (step: number | null) => void;
 }
 
 /** Responsabilidades que el sistema calcula para personal no jefe (RH y SGI). */
@@ -80,18 +80,27 @@ function PercentageControl({ id, label, value, noAplica, helpId, showError, onCh
   </div>;
 }
 
-function StepHeading({ context, title, description }: { context: EvaluationFormContext; title: string; description: string }) {
-  return <div className="space-y-1 xl:flex xl:items-baseline xl:justify-between xl:gap-6 xl:space-y-0">
-    <h2 id={context.headingId} tabIndex={-1} className="rounded-md text-heading-md text-foreground xl:shrink-0">{title}</h2>
-    <p className={cn(evaluationStyles.description, "xl:min-w-0 xl:text-right")}>{description}</p>
-  </div>;
+/**
+ * El stepper ya nombra el paso: el título queda para lectores de pantalla y recibe el foco al
+ * cambiar de paso. La instrucción vive en la ayuda de la barra; `describedBy` la enlaza al título.
+ */
+function StepHeading({ context, title, describedBy }: { context: EvaluationFormContext; title: string; describedBy?: string }) {
+  return <h2 id={context.headingId} tabIndex={-1} aria-describedby={describedBy} className="sr-only">{title}</h2>;
 }
 
-export function DesempenoForm({ data, onUpdate, onGuardar, guardarDisabled, guardarTooltip, saving, lateCapture, onExit }: Props) {
+export function DesempenoForm({ data, onUpdate, onGuardar, guardarDisabled, guardarTooltip, saving, lateCapture, onExit, onStepChange }: Props) {
   const formId = useId();
   const percentageHelpId = `${formId}-percentage-help`;
   const context = useEvaluationForm({ data, onUpdate, onGuardar, guardarDisabled, guardarTooltip });
   const { activeView, goNextView, goPrevView, canEdit, stepError } = context;
+  // Solo con ayuda en la barra se describe el paso; sin ella (captura tardía) no hay instrucción.
+  const stepHelpId = onStepChange ? `${formId}-step-help` : undefined;
+
+  useEffect(() => {
+    if (!onStepChange) return;
+    onStepChange(canEdit ? activeView : null);
+    return () => onStepChange(null);
+  }, [onStepChange, canEdit, activeView]);
   const validation = validarEvaluacion(data);
   const requiereCompromisos = context.ponderacion.calificacionFinal < UMBRAL_CALIFICACION_APROBATORIA;
 
@@ -108,12 +117,13 @@ export function DesempenoForm({ data, onUpdate, onGuardar, guardarDisabled, guar
 
   return <form className="space-y-6 dense:space-y-4 print:hidden" onSubmit={submit} noValidate>
     <p id={percentageHelpId} className="sr-only">Ingresa un porcentaje entero de 0 a 100 o marca No aplica.</p>
+    {stepHelpId && <p id={stepHelpId} className="sr-only">{EVALUATION_STEP_HELP[activeView - 1]}</p>}
     <EvaluationStepper activeView={activeView} onSelect={context.goToView} />
 
-    {activeView === 1 && <div key="step-1" className="step-enter space-y-4"><StepHeading context={context} title="Datos de la evaluación" description="Verifica los datos y elige al evaluador." /><EmployeeCard context={context} /></div>}
+    {activeView === 1 && <div key="step-1" className="step-enter space-y-4"><StepHeading context={context} title="Datos de la evaluación" describedBy={stepHelpId} /><EmployeeCard context={context} /></div>}
 
     {activeView === 2 && <div key="step-2" className="step-enter space-y-4">
-      <StepHeading context={context} title={`Objetivos (${EVALUATION_WEIGHTS.objetivos * 100}%)`} description="Captura de 0 a 100% o marca No aplica." />
+      <StepHeading context={context} title="Objetivos" describedBy={stepHelpId} />
       <div className="grid gap-3 lg:auto-rows-fr lg:grid-cols-2">{data.objetivos.map((item, index) => <PercentageCriterionCard
         key={`${item.numero}-${index}`}
         title={`Objetivo ${item.numero}`}
@@ -126,7 +136,7 @@ export function DesempenoForm({ data, onUpdate, onGuardar, guardarDisabled, guar
     </div>}
 
     {activeView === 3 && <div key="step-3" className="step-enter space-y-4">
-      <StepHeading context={context} title={`Responsabilidades (${EVALUATION_WEIGHTS.cumplimiento * 100}%)`} description="Captura el porcentaje o marca No aplica." />
+      <StepHeading context={context} title="Responsabilidades" describedBy={stepHelpId} />
       <div className="grid gap-3 lg:auto-rows-fr lg:grid-cols-2">{data.cumplimiento_responsabilidades.map((item, index) => esAutomatica(data, index) ? null : <PercentageCriterionCard
           key={`${item.descripcion}-${index}`}
           title={`Responsabilidad ${index + 1}`}
@@ -151,7 +161,7 @@ export function DesempenoForm({ data, onUpdate, onGuardar, guardarDisabled, guar
     </div>}
 
     {activeView === 4 && <div key="step-4" className="step-enter space-y-4">
-      <StepHeading context={context} title={`Competencias (${EVALUATION_WEIGHTS.competencias * 100}%)`} description="Califica del 0 al 4 cada competencia." />
+      <StepHeading context={context} title="Competencias" describedBy={stepHelpId} />
       <div role="note" aria-label="Escala de competencias" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-muted-foreground">
         <span className="font-medium text-foreground">Escala</span>
         {ESCALA_COMPETENCIAS.map(({ valor, etiqueta }) => <span key={valor}>
@@ -168,7 +178,7 @@ export function DesempenoForm({ data, onUpdate, onGuardar, guardarDisabled, guar
     </div>}
 
     {activeView === 5 && <div key="step-5" className="step-enter space-y-4">
-      <StepHeading context={context} title="Revisión y compromisos" description="Confirma la calificación y registra acuerdos si aplican." />
+      <StepHeading context={context} title="Revisión y compromisos" describedBy={stepHelpId} />
       <Card><CardContent className="space-y-4 p-(--card-padding)">
         <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
           <h3 className="text-label-sm text-muted-foreground">Calificación del periodo</h3>

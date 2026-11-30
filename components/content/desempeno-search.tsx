@@ -9,7 +9,7 @@ import { useEvaluationSearch } from "./desempeno/use-evaluation-search";
 import { SearchPanel } from "./desempeno/search-panel";
 import { PendingSummary } from "./desempeno/pending-summary";
 import { ExistingEvaluationNotice } from "./desempeno/existing-evaluation-notice";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { ClipboardClock, X } from "lucide-react";
 import { notify } from "@/lib/notify";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -21,12 +21,17 @@ import { DesempenoGuia } from "./desempeno-guia";
 import { PracticeNotice } from "./desempeno/practice-notice";
 import { EvaluationPlaceholder } from "./desempeno/evaluation-placeholder";
 import { EvaluationQueue } from "./desempeno/evaluation-queue";
-import { useEvaluationQueue, type QueueItem } from "./desempeno/use-evaluation-queue";
+import { queueRow, useEvaluationQueue, type QueueItem } from "./desempeno/use-evaluation-queue";
+import { pendingSummaryRows } from "./desempeno/pending-summary-rows";
+import { PENDING_PAGE_SIZE } from "./desempeno/pending-evaluations-table";
+import { usePaginacion } from "@/lib/hooks/usePaginacion";
+import { CompactPager } from "@/components/ui/compact-pager";
 import { DraftNotice } from "./desempeno/draft-notice";
 import { ActionButton, GuiaButton } from "./desempeno/search-controls";
 import { useRole } from "@/lib/hooks/useRole";
 import { useUser } from "@/lib/hooks/useUser";
-import { DESEMPENO } from "@/lib/desempeno/presentation";
+import { DESEMPENO, EVALUATION_STEP_HELP } from "@/lib/desempeno/presentation";
+import { HelpPopover } from "@/components/ui/help-popover";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function EvaluationLoadingSkeleton() {
@@ -89,13 +94,23 @@ function DesempenoSearchContent() {
     bloqueado,
     faltaEvaluador
   } = context;
+  // Paso del formulario abierto: la ayuda de la barra muestra su instrucción.
+  const [step, setStep] = useState<number | null>(null);
   // Evaluador: su fila de pendientes al inicio y la siguiente persona al terminar.
   const queue = useEvaluationQueue(context, isEvaluador);
-  const startEvaluation = (item: QueueItem) => {
-    context.setNumeroBuscado(item.numero);
-    void context.doBuscar(item.numero);
+  const evaluarNumero = (numero: string) => {
+    context.setNumeroBuscado(numero);
+    void context.doBuscar(numero);
   };
+  const startEvaluation = (item: QueueItem) => evaluarNumero(item.numero);
   const emptyState = !data && !loading && !existingEvaluation;
+  // Evaluador: a quién le toca. Supervisión: vencidas y próximas. Misma tabla, y su
+  // paginador va en la fila del buscador.
+  const tableRows = isEvaluador
+    ? queue.items.map(item => queueRow(item, startEvaluation))
+    : pendingSummaryRows(context.deptGroups, supervisesEvaluations, evaluarNumero);
+  const pagina = usePaginacion(tableRows, PENDING_PAGE_SIZE);
+  const showPager = emptyState && (isEvaluador ? !queue.loading : !context.pendingLoading && !context.pendingError);
   // Los errores de búsqueda se comunican con toast (sin banner en la página).
   useEffect(() => {
     if (!error) {
@@ -123,7 +138,7 @@ function DesempenoSearchContent() {
   // fila del buscador.
   const start = <>
         {isEvaluador && <GuiaButton onClick={() => setGuiaOpen(true)} />}
-        {!roleLoading && user && supervisesEvaluations && <Button asChild variant="outline" size="sm" className="px-3">
+        {!roleLoading && user && supervisesEvaluations && <Button asChild variant="outline" size="sm">
           <Link href={DESEMPENO.routes.late} onNavigate={event => {
             event.preventDefault();
             void context.confirmDiscard().then(confirmed => {
@@ -134,6 +149,7 @@ function DesempenoSearchContent() {
       </>;
   const actions = <>
         {context.modoEdicion && data && <Badge variant="secondary" className="h-(--control-height-sm) px-3 font-medium">Editando</Badge>}
+        {data && !saveSuccess && step !== null && <HelpPopover label="Instrucciones del paso">{EVALUATION_STEP_HELP[step - 1]}</HelpPopover>}
         {data && <ActionButton icon={<X />} label="Cerrar" tooltip="Cerrar evaluación" onClick={context.closeEvaluation} variant="outline" />}
       </>;
 
@@ -141,11 +157,14 @@ function DesempenoSearchContent() {
     <EvaluationWorkspace start={data ? start : undefined} actions={data ? actions : undefined}>
 
       {!data && <PracticeNotice onPractice={() => setGuiaOpen(true)} />}
-      {!data && <SearchPanel context={context} actions={<>{start}{actions}</>} />}
+      {!data && <SearchPanel context={context} actions={<>
+        {start}{actions}
+        {showPager && <CompactPager label="Paginación de evaluaciones pendientes" page={pagina.page} totalPages={pagina.totalPages} onPageChange={pagina.setPage} />}
+      </>} />}
 
       {/* Estado vacío: el evaluador ve a quién le toca; supervisión, el resumen de pendientes. */}
-      {!isEvaluador && <PendingSummary context={context} />}
-      {isEvaluador && emptyState && <EvaluationQueue items={queue.items} loading={queue.loading} overdue={queue.overdue} onStart={startEvaluation} />}
+      {!isEvaluador && <PendingSummary context={context} rows={pagina.rows} page={pagina.page} totalPages={pagina.totalPages} />}
+      {isEvaluador && emptyState && <EvaluationQueue rows={pagina.rows} page={pagina.page} totalPages={pagina.totalPages} loading={queue.loading} overdue={queue.overdue} />}
 
       {loading && <EvaluationLoadingSkeleton />}
 
@@ -160,7 +179,7 @@ function DesempenoSearchContent() {
       {!loading && data ? <div className={saveSuccess ? "hidden" : undefined}><DesempenoForm data={data} onUpdate={next => {
         resetSaveSuccess();
         setData(next);
-      }} onGuardar={() => guardar(data)} saving={saving} guardarDisabled={saving || saveSuccess || bloqueado || faltaEvaluador} guardarTooltip={faltaEvaluador ? "Selecciona al evaluador antes de guardar." : bloqueado ? `Captura los compromisos antes de guardar una evaluación menor a ${UMBRAL_CALIFICACION_APROBATORIA}%.` : undefined} /></div> : null}
+      }} onGuardar={() => guardar(data)} onStepChange={setStep} saving={saving} guardarDisabled={saving || saveSuccess || bloqueado || faltaEvaluador} guardarTooltip={faltaEvaluador ? "Selecciona al evaluador antes de guardar." : bloqueado ? `Captura los compromisos antes de guardar una evaluación menor a ${UMBRAL_CALIFICACION_APROBATORIA}%.` : undefined} /></div> : null}
 
       {data && saveSuccess && !loading && <div className="print-area hidden print:block">
         <DesempenoPrint data={data} />

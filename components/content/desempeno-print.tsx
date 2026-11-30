@@ -64,7 +64,7 @@ export default function DesempenoPrint({ data, blankMode }: Props) {
               <div className={styles.headerRow}>
                 <div className={styles.headerLeft}>
                   <h1>EVALUACIÓN DE DESEMPEÑO PERSONAL {data.tipo === "operativo" ? "OPERATIVO" : "ADMINISTRATIVO"}</h1>
-                  <p>Periodo de evaluación: <span className={styles.periodBadge}>{data.periodo || "—"}{data.hito_nuevo_ingreso ? ` · ${HITOS_NUEVO_INGRESO[data.hito_nuevo_ingreso - 1].etiqueta}` : ""}</span></p>
+                  <p>Periodo de evaluación: <span className={styles.periodBadge}>{data.periodo}{data.hito_nuevo_ingreso ? ` · ${HITOS_NUEVO_INGRESO[data.hito_nuevo_ingreso - 1].etiqueta}` : ""}</span></p>
                 </div>
                 <div className={styles.headerRight}>
                   <img src="/logo-vino-plastic.png" alt="Logotipo de VIÑOPLASTIC" className={styles.logo} />
@@ -100,7 +100,7 @@ export default function DesempenoPrint({ data, blankMode }: Props) {
                     {objetivos.map((obj, i) => (
                       <tr key={i}>
                         <td className={styles.tdCenter}>{i + 1}</td>
-                        <td>{obj.descripcion || "—"}</td>
+                        <td>{obj.descripcion}</td>
                         <td className={styles.tdCenter}>{blankMode ? "\u00a0" : obj.resultado || "NA"}</td>
                         <td className={styles.tdCenter}>{porcentajeParaImpresion(obj, blankMode)}</td>
                         <td>{obj.comentarios || ""}</td>
@@ -192,7 +192,7 @@ export default function DesempenoPrint({ data, blankMode }: Props) {
                   <div className={styles.notesSection}>
                     <div>
                       <strong>Compromisos / Acuerdos:</strong>
-                      <p style={{ whiteSpace: "pre-line" }}>{data.compromisos || (blankMode ? "\u00A0" : "")}</p>
+                      <p className={styles.preLine}>{data.compromisos || (blankMode ? "\u00A0" : "")}</p>
                     </div>
                     <div>
                       <strong>Fecha de revisión:</strong>
@@ -200,14 +200,14 @@ export default function DesempenoPrint({ data, blankMode }: Props) {
                     </div>
                     <div>
                       <strong>Observaciones:</strong>
-                      <p style={{ whiteSpace: "pre-line" }}>{data.observaciones || (blankMode ? "\u00A0" : "")}</p>
+                      <p className={styles.preLine}>{data.observaciones || (blankMode ? "\u00A0" : "")}</p>
                     </div>
                   </div>
                 )}
 
                 <div className={styles.signatureGrid}>
                   <div>
-                    <p className={styles.signatureName}>{data.evaluador_nombre || "—"}</p>
+                    <p className={styles.signatureName}>{data.evaluador_nombre}</p>
                     <p>Firma Evaluador</p>
                   </div>
                   <div>

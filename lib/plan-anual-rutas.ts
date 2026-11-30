@@ -11,6 +11,29 @@ export function anioPlan(value: string | undefined): number | null {
   return Number.isInteger(anio) && anio >= PLAN_YEAR_MIN && anio <= PLAN_YEAR_MAX ? anio : null
 }
 
+/** Sin repetidos, dentro del rango y del más reciente al más antiguo. */
+function ordenarAnios(anios: number[]): number[] {
+  return [...new Set(anios)]
+    .filter(anio => anio >= PLAN_YEAR_MIN && anio <= PLAN_YEAR_MAX)
+    .sort((left, right) => right - left)
+}
+
+/** Opciones del filtro Año: solo años con datos, más el visible para que nunca quede vacío. */
+export function aniosConDatos(visible: number, conDatos: number[]): number[] {
+  return ordenarAnios([visible, ...conDatos])
+}
+
+/** Años donde se puede abrir un registro nuevo: el visible, el actual y el siguiente. */
+export function aniosParaCrear(visible: number): number[] {
+  const actual = new Date().getFullYear()
+  return ordenarAnios([visible, actual, actual + 1])
+}
+
+/** Año al entrar: el actual si tiene datos; si no, el más reciente con datos. */
+export function anioInicial(actual: number, conDatos: number[]): number {
+  return conDatos.length === 0 || conDatos.includes(actual) ? actual : Math.max(...conDatos)
+}
+
 /** Mes válido (1 a 12); null si no lo es. */
 export function mesPlan(value: string | undefined): number | null {
   const mes = Number(value)

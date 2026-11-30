@@ -55,10 +55,8 @@ export function usePendingEvals(
   const [error, setError] = useState<string | null>(null)
   const [deptGroups, setDeptGroups] = useState<DeptGroup[]>([])
   const [totalEmployees, setTotalEmployees] = useState(0)
-  const [totalEvals, setTotalEvals] = useState(0)
   const [totalVencidas, setTotalVencidas] = useState(0)
   const [totalProximas, setTotalProximas] = useState(0)
-  const [totalATiempo, setTotalATiempo] = useState(0)
   const requestId = useRef(0)
 
   const departmentKey = JSON.stringify(filterDepartamentos?.length
@@ -128,10 +126,8 @@ export function usePendingEvals(
 
       // Build one EmployeePending per employee (only if they have pending evals)
       const employeeMap = new Map<string, EmployeePending>()
-      let evalCount = 0
       let vencidasCount = 0
       let proximasCount = 0
-      let aTiempoCount = 0
 
       for (const r of registrosScope) {
         // Empleados con contrato indeterminado ya no requieren evaluaciones de nuevo ingreso
@@ -153,14 +149,12 @@ export function usePendingEvals(
           const status = pendingEvalStatus(diff, numeroEvaluacion)
           if (status === "vencidas") vencidasCount++
           else if (status === "proximas") proximasCount++
-          else aTiempoCount++
         }
 
         const rgDiff = r.fecha_vencimiento_rg ? daysFromToday(r.fecha_vencimiento_rg) : null
         const isRgPending = r.rg_rec_048 === "Pendiente"
 
         if (pendingEvals.length === 0 && !isRgPending) continue
-        evalCount += pendingEvals.length
 
         employeeMap.set(r.id, {
           dbId: r.id,
@@ -204,10 +198,8 @@ export function usePendingEvals(
       setError(null)
       setDeptGroups(groups)
       setTotalEmployees(employeeMap.size)
-      setTotalEvals(evalCount)
       setTotalVencidas(vencidasCount)
       setTotalProximas(proximasCount)
-      setTotalATiempo(aTiempoCount)
     } catch (err) {
       if (currentRequest !== requestId.current) return
       console.error("usePendingEvals:", err)
@@ -232,10 +224,8 @@ export function usePendingEvals(
       setError(null)
       setDeptGroups([])
       setTotalEmployees(0)
-      setTotalEvals(0)
       setTotalVencidas(0)
       setTotalProximas(0)
-      setTotalATiempo(0)
       return
     }
     let cancelled = false
@@ -243,5 +233,5 @@ export function usePendingEvals(
     return () => { cancelled = true }
   }, [enabled, load])
 
-  return { loading, refreshing, error, deptGroups, totalEmployees, totalEvals, totalVencidas, totalProximas, totalATiempo, cargar }
+  return { loading, refreshing, error, deptGroups, totalEmployees, totalVencidas, totalProximas, cargar }
 }

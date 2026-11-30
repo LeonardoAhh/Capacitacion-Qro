@@ -57,10 +57,7 @@ export function useEvaluationSearch() {
     error: pendingError,
     cargar: recargarPendientes,
     deptGroups,
-    totalEvals,
-    totalVencidas,
-    totalProximas,
-    totalATiempo
+    totalVencidas
   } = usePendingEvals(undefined, true, { silent: true });
   // La práctica se abre a petición (botón Guía o aviso de práctica); nunca bloquea la página.
   const [guiaOpen, setGuiaOpen] = useState(false);
@@ -366,10 +363,7 @@ export function useEvaluationSearch() {
     pendingLoading,
     pendingError,
     recargarPendientes,
-    totalEvals,
     totalVencidas,
-    totalProximas,
-    totalATiempo,
     guiaOpen,
     setGuiaOpen,
     modoEdicion,

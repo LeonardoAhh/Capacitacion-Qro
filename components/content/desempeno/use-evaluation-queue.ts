@@ -1,17 +1,23 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { pendingEvalStatus } from "@/lib/desempeno/pending-status";
-import { semestreEnEntrega } from "@/lib/desempeno/ventana-entrega";
+import { dias, pendingEvalStatus } from "@/lib/desempeno/pending-status";
+import { estadoVentanaEvaluacion } from "@/lib/desempeno/hitos-nuevo-ingreso";
+import { getVentanaEntrega, semestreEnEntrega } from "@/lib/desempeno/ventana-entrega";
 import { useSemestralPendientes } from "@/lib/hooks/useSemestralPendientes";
 import type { EvaluationSearchContext } from "./use-evaluation-search";
+import type { PendingEvaluationRow } from "./pending-evaluations-table";
 
-export interface QueueItem {
-  numero: string;
-  nombre: string;
-  /** Tipo y periodo de la evaluación, p. ej. "Nuevo ingreso · 2° Mes". */
-  tipo: string;
-  detalle: string | null;
+/** Persona en la fila del evaluador: lo mismo que pinta la tabla de pendientes, sin la acción. */
+export type QueueItem = Omit<PendingEvaluationRow, "key" | "numero" | "action"> & { numero: string };
+
+/** Fecha local como yyyy-mm-dd (sin pasar por UTC). */
+const isoLocal = (fecha: Date) =>
+  `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}-${String(fecha.getDate()).padStart(2, "0")}`;
+
+/** Fila de la tabla para una persona de la fila: siempre se puede evaluar. */
+export function queueRow(item: QueueItem, onStart: (item: QueueItem) => void): PendingEvaluationRow {
+  return { ...item, key: `${item.numero}:${item.evaluacion}`, action: { label: "Evaluar", onClick: () => onStart(item) } };
 }
 
 /**
@@ -38,14 +44,31 @@ export function useEvaluationQueue(context: EvaluationSearchContext, enabled: bo
       const ready = employee.evals
         .filter(entry => pendingEvalStatus(entry.diasDiff, entry.numeroEvaluacion) === "proximas")
         .sort((a, b) => b.diasDiff - a.diasDiff)[0];
-      return ready && employee.numero
-        ? [{ item: { numero: employee.numero, nombre: employee.nombre, tipo: `Nuevo ingreso · ${ready.periodo}`, detalle: employee.departamento }, order: ready.diasDiff }]
-        : [];
+      if (!ready || !employee.numero) return [];
+      const disponible = estadoVentanaEvaluacion(ready.numeroEvaluacion, ready.diasDiff) === "disponible";
+      const item: QueueItem = {
+        numero: employee.numero,
+        nombre: employee.nombre,
+        evaluacion: ready.periodo,
+        departamento: group.departamento,
+        estado: disponible ? { label: "Disponible", variant: "success" } : { label: dias(ready.diasDiff), variant: "warning" },
+        limite: ready.fecha,
+      };
+      return [{ item, order: ready.diasDiff }];
     })).sort((a, b) => b.order - a.order).map(({ item }) => item);
 
-    const semestral = semestrales.deptGroups.flatMap(group => group.items)
-      .filter(employee => employee.estado === "pendiente" && employee.numero)
-      .map(employee => ({ numero: employee.numero as string, nombre: employee.nombre, tipo: `Semestral · ${periodoSemestral}`, detalle: employee.puesto }))
+    // Las semestrales solo están aquí durante la recepción: disponibles hasta que esta termina.
+    const finRecepcion = getVentanaEntrega(periodoSemestral)?.fin;
+    const semestral = semestrales.deptGroups.flatMap(group => group.items.map(employee => ({ employee, departamento: group.departamento })))
+      .filter(({ employee }) => employee.estado === "pendiente" && employee.numero)
+      .map(({ employee, departamento }): QueueItem => ({
+        numero: employee.numero as string,
+        nombre: employee.nombre,
+        evaluacion: periodoSemestral,
+        departamento,
+        estado: { label: "Disponible", variant: "success" },
+        limite: finRecepcion ? isoLocal(finRecepcion) : null,
+      }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 
     const seen = new Set<string>(completed);

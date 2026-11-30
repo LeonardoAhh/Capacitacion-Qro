@@ -12,9 +12,9 @@ import { DncReport } from "@/components/content/dnc-report"
 import { useRole } from "@/lib/hooks"
 import { useCatalogoCursos } from "@/lib/hooks/useCatalogoCursos"
 import { notify } from "@/lib/notify"
-import { PLAN_YEAR_MAX, PLAN_YEAR_MIN } from "@/lib/plan-anual"
+import { anioInicial, aniosConDatos, aniosParaCrear } from "@/lib/plan-anual-rutas"
 import {
-  cargarAnioDnc, cargarCatalogosDnc, crearReporteDnc, eliminarNecesidadDnc, guardarEncabezadoDnc, guardarNecesidadDnc,
+  cargarAnioDnc, cargarCatalogosDnc, crearReporteDnc, departamentosConDnc, eliminarNecesidadDnc, guardarEncabezadoDnc, guardarNecesidadDnc,
   nombreDepartamento, ordenarReportes, programacionPrevia, sincronizarProgramacionDnc, type CambiosEncabezadoDnc, type DatosNecesidad, type DncDepartment, type DncNecesidad, type DncPosition, type DncReporte,
 } from "@/lib/dnc"
 import { describeSupabaseError } from "@/lib/supabase/errors"
@@ -37,6 +37,7 @@ export default function DncPage() {
   const cursos = useCatalogoCursos()
 
   // Departamentos, puestos y años no dependen del año visible: una sola carga por visita.
+  // Abre en el año actual si tiene DNC; si no, en el más reciente con datos.
   useEffect(() => {
     let active = true
     cargarCatalogosDnc().then(data => {
@@ -44,6 +45,7 @@ export default function DncPage() {
       setDepartments(data.departamentos)
       setPositions(data.puestos)
       setSavedYears(data.anios)
+      setYear(current => anioInicial(current, data.anios))
       setCatalogsReady(true)
     }).catch(cause => {
       if (active) setCatalogError(describeSupabaseError(cause, "No se pudo cargar el DNC"))
@@ -52,6 +54,7 @@ export default function DncPage() {
   }, [])
 
   useEffect(() => {
+    if (!catalogsReady) return
     let active = true
     cargarAnioDnc(year).then(data => {
       if (!active) return
@@ -64,27 +67,27 @@ export default function DncPage() {
       if (active) setError(describeSupabaseError(cause, "No se pudo cargar el DNC"))
     })
     return () => { active = false }
-  }, [year])
+  }, [year, catalogsReady])
 
   const loadError = catalogError ?? error
   const ready = catalogsReady && loadedYear === year && !loadError
-  const currentYear = new Date().getFullYear()
-  const nextYear = Math.min(PLAN_YEAR_MAX, Math.max(currentYear, ...savedYears) + 1)
-  const yearOptions = [...new Set([year, currentYear, nextYear, ...savedYears])]
-    .filter(option => option >= PLAN_YEAR_MIN && option <= PLAN_YEAR_MAX)
-    .sort((left, right) => right - left)
+  // El filtro solo lista años con DNC; el año nuevo se elige al crear.
+  const yearOptions = aniosConDatos(year, savedYears)
   const selectedReport = reports.find(reporte => reporte.id === selectedReportId) ?? null
-  const availableDepartments = departments.filter(department =>
-    !reports.some(reporte => reporte.department_id === department.id))
   const reportNeeds = needs.filter(need => need.reporte_id === selectedReportId)
   const reportPositions = positions.filter(position => position.department_id === selectedReport?.department_id)
 
   // Tras cada cambio se actualiza el estado con lo que devuelve la BD, sin recargar el año completo.
-  async function handleCreate(departmentId: string) {
-    const reporte = await crearReporteDnc(year, departmentId)
-    setReports(current => ordenarReportes([...current, reporte]))
-    setSavedYears(current => current.includes(year) ? current : [...current, year])
+  async function handleCreate(anio: number, departmentId: string) {
+    const reporte = await crearReporteDnc(anio, departmentId)
+    setSavedYears(current => current.includes(anio) ? current : [...current, anio])
     setSelectedReportId(reporte.id)
+    if (anio === year) {
+      setReports(current => ordenarReportes([...current, reporte]))
+    } else {
+      setError(null)
+      setYear(anio)
+    }
     setCreateOpen(false)
     notify.success("Reporte DNC creado")
   }
@@ -183,7 +186,7 @@ export default function DncPage() {
           if (nextReport && nextReport !== selectedReportId) setSelectedReportId(nextReport)
         }}
       />
-      {canEdit && ready && availableDepartments.length > 0 && (
+      {canEdit && ready && departments.length > 0 && (
         <Button type="button" variant="outline" size="sm" onClick={() => setCreateOpen(true)}>
           <FilePlus2 aria-hidden="true" />
           Crear DNC
@@ -213,8 +216,8 @@ export default function DncPage() {
       )}
 
       {createOpen && (
-        <DncCreateDialog anio={year} disponibles={availableDepartments}
-          onClose={() => setCreateOpen(false)} onCreate={handleCreate} />
+        <DncCreateDialog anios={aniosParaCrear(year)} anioInicial={year} departamentos={departments}
+          cargarOcupados={departamentosConDnc} onClose={() => setCreateOpen(false)} onCreate={handleCreate} />
       )}
       {needDialog && selectedReport && (
         <DncNeedDialog key={needDialog === "new" ? "new" : needDialog.id}

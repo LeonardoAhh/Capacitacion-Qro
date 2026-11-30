@@ -2,8 +2,9 @@
 
 import { useId, type ReactNode } from "react";
 import { DESEMPENO, SEARCH_OPTIONS } from "@/lib/desempeno/presentation";
-import { Search, X } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { CalendarDays, X } from "lucide-react";
+import { FilterBar } from "@/components/ui/filter-token-bar";
+import { SearchInput } from "@/components/ui/search-input";
 import { esPeriodoSemestral } from "@/lib/desempeno/elegibilidad";
 import type { EvaluationSearchContext } from "./use-evaluation-search";
 import { ActionButton } from "./search-controls";
@@ -41,24 +42,22 @@ export function SearchPanel({
     doBuscar,
     onInputKeyDown,
   } = context;
+  const periodoLabel = periodoVisible
+    ? `${esPeriodoSemestral(periodoVisible) ? DESEMPENO.modes.semestrales : DESEMPENO.modes.mensuales} · ${periodoVisible}`
+    : "Automático";
   return <div role="search" aria-label={DESEMPENO.search.label} className="print:hidden">
-      {/* Los botones chicos de la fila toman la altura del buscador para alinear. */}
-      <div className="flex flex-col gap-2 [--control-height-sm:var(--control-height)] md:flex-row md:items-center">
+      <div className="flex flex-col gap-2 md:flex-row md:items-center">
         {/* Campo de búsqueda */}
         <div className="flex w-full min-w-0 gap-2 md:flex-1">
           <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input ref={inputRef} value={numeroBuscado} enterKeyHint="search" onChange={e => {
-              setNumeroBuscado(e.target.value);
+            {/* En escritorio el campo toma el alto compacto de la barra (design.md, text-input). */}
+            <SearchInput ref={inputRef} value={numeroBuscado} enterKeyHint="search" onValueChange={value => {
+              setNumeroBuscado(value);
               setShowSugg(true);
-            }} onFocus={() => setShowSugg(true)} onBlur={() => setShowSugg(false)} onKeyDown={onInputKeyDown} disabled={loading} placeholder={DESEMPENO.search.placeholder} aria-label={DESEMPENO.search.label} aria-describedby={`${searchId}-help`} aria-controls={expanded && !suggestionError ? listId : undefined} aria-activedescendant={expanded && !suggLoading && suggestions[activeIdx] ? `${listId}-${activeIdx}` : undefined} className="pl-9 pr-(--control-height)" autoComplete="off" role="combobox" aria-expanded={expanded} aria-autocomplete="list" />
-            {numeroBuscado && <button type="button" disabled={loading} onClick={() => {
-              setNumeroBuscado("");
+            }} onClear={() => {
               setSuggestions([]);
               inputRef.current?.focus();
-            }} className="absolute right-0 top-1/2 flex size-(--control-height) -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-inset disabled:cursor-not-allowed disabled:opacity-50" aria-label="Limpiar búsqueda">
-              <X className="size-4" aria-hidden="true" />
-            </button>}
+            }} onFocus={() => setShowSugg(true)} onBlur={() => setShowSugg(false)} onKeyDown={onInputKeyDown} disabled={loading} placeholder={DESEMPENO.search.placeholder} label={DESEMPENO.search.label} aria-describedby={`${searchId}-help`} aria-controls={expanded && !suggestionError ? listId : undefined} aria-activedescendant={expanded && !suggLoading && suggestions[activeIdx] ? `${listId}-${activeIdx}` : undefined} className="md:[&_input]:h-(--control-height-sm)" autoComplete="off" role="combobox" aria-expanded={expanded} aria-autocomplete="list" />
 
             {showMinLengthHint && <div role="status" className="absolute z-20 mt-1 w-full ui-floating-surface bg-popover px-3 py-2 text-body-sm text-muted-foreground">
               {DESEMPENO.search.help}
@@ -98,16 +97,20 @@ export function SearchPanel({
 
         <div className="flex min-w-0 items-center gap-2 md:shrink-0">
         {/* El periodo vigente se asigna al buscar; los históricos se abren desde Historial. */}
-        <div className="flex min-h-(--control-height) min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-card px-3 md:max-w-xs md:flex-none" role="status" aria-live="polite">
-          <span className="shrink-0 text-body-sm text-muted-foreground">Periodo</span>
+        <div className="min-w-0 flex-1 md:flex-none" role="status" aria-live="polite">
           {loading
-            ? <><span className="sr-only">Consultando periodo de evaluación</span><Skeleton aria-hidden="true" className="h-4 w-32" /></>
-            : <span className="min-w-0 truncate text-label-sm text-foreground" title={periodoVisible ?? undefined}>
-                {periodoVisible ? `${esPeriodoSemestral(periodoVisible) ? DESEMPENO.modes.semestrales : DESEMPENO.modes.mensuales} · ${periodoVisible}` : "Automático"}
-              </span>}
+            ? <><span className="sr-only">Consultando periodo de evaluación</span><Skeleton aria-hidden="true" className="h-(--control-height-sm) w-48" /></>
+            : <FilterBar hideAdd aria-label="Periodo de evaluación" fields={[{
+                id: "periodo",
+                label: "Periodo",
+                icon: <CalendarDays aria-hidden="true" />,
+                operators: [],
+                options: [{ value: "periodo", label: periodoLabel }],
+              }]} value={[{ id: "periodo", field: "periodo", operator: "is", values: ["periodo"], locked: true, readOnly: true }]}
+              onChange={() => undefined} />}
         </div>
         {actions}
-        {(data || existingEvaluation) && <ActionButton icon={<X className="size-4" />} label="Cerrar" tooltip="Cerrar evaluación" onClick={closeEvaluation} variant="outline" className="shrink-0 text-foreground" />}
+        {(data || existingEvaluation) && <ActionButton icon={<X className="size-4" />} label="Cerrar" tooltip="Cerrar evaluación" onClick={closeEvaluation} variant="outline" className="shrink-0" />}
         </div>
       </div>
 

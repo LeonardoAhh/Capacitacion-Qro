@@ -6,8 +6,6 @@ export const MESES = [
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
 ] as const
 
-export { PLAN_YEAR_MAX, PLAN_YEAR_MIN } from "@/lib/plan-anual-rutas"
-
 export type TipoCurso = "interno" | "externo"
 
 export interface CursoCatalogo {
@@ -72,6 +70,13 @@ export async function cargarPlan(anio: number): Promise<{ meses: number[]; curso
     meses: (mesesResult.data ?? []).map(row => Number(row.mes)),
     cursos: (cursosResult.data ?? []) as unknown as CursoPlan[],
   }
+}
+
+/** Meses ya iniciados de un año: el diálogo de Iniciar mes los excluye. */
+export async function cargarMesesIniciados(anio: number): Promise<number[]> {
+  const { data, error } = await supabase.from("plan_anual_meses").select("mes").eq("anio", anio).order("mes")
+  if (error) throw error
+  return (data ?? []).map(row => Number(row.mes))
 }
 
 export async function iniciarMes(anio: number, mes: number): Promise<void> {

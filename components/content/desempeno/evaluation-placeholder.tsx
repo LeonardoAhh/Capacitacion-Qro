@@ -49,8 +49,8 @@ export function EvaluationPlaceholder() {
       </div>
 
       <div className="absolute inset-x-0 top-1/3 flex justify-center px-4">
-        <div className="flex max-w-sm flex-col items-center gap-2 ui-floating-surface rounded-xl bg-card p-(--card-padding) text-center">
-          <span aria-hidden="true" className="grid size-10 place-items-center rounded-md bg-primary/10 text-primary">
+        <div className="flex max-w-sm flex-col items-center gap-2 ui-floating-surface rounded-xl p-(--card-padding) text-center">
+          <span aria-hidden="true" className="grid size-10 place-items-center rounded-md border border-border bg-muted/40 text-foreground">
             <UserSearch className="size-5" />
           </span>
           <h2 id="evaluation-placeholder-title" className="text-heading-md text-foreground">Busca una persona para evaluar</h2>

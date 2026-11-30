@@ -37,12 +37,9 @@ export function esPeriodoSemestral(periodo: string): boolean {
  * NO debe rodar a 03-mar, sino al último día válido = 28-feb).
  */
 export function getCutoffParaPeriodo(periodo: string): string | null {
-  if (!esPeriodoSemestral(periodo)) return null
-  const meses = mesesDePeriodo(periodo)
-  const ultimoMes = meses.at(-1)
-  if (!ultimoMes) return null
-  const [y, m] = ultimoMes.split("-").map(Number)
-  const d = new Date(y, m, 0).getDate()
+  const cierre = getCierrePeriodo(periodo)
+  if (!cierre) return null
+  const [y, m, d] = cierre.split("-").map(Number)
   let targetMonth = m - MESES_MIN_ANTIGUEDAD_SEMESTRAL // 1-indexed
   let targetYear = y
   while (targetMonth <= 0) {
@@ -55,6 +52,24 @@ export function getCutoffParaPeriodo(periodo: string): string | null {
   const mm = String(targetMonth).padStart(2, "0")
   const dd = String(targetDay).padStart(2, "0")
   return `${targetYear}-${mm}-${dd}`
+}
+
+/** Último día del periodo semestral (YYYY-MM-DD), p. ej. "DIC-MAY 2026" → "2026-05-31". */
+export function getCierrePeriodo(periodo: string): string | null {
+  if (!esPeriodoSemestral(periodo)) return null
+  const ultimoMes = mesesDePeriodo(periodo).at(-1)
+  if (!ultimoMes) return null
+  const [y, m] = ultimoMes.split("-").map(Number)
+  return `${ultimoMes}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`
+}
+
+/** Meses completos de antigüedad entre el ingreso y una fecha (ambas YYYY-MM-DD); null sin ingreso o si es posterior. */
+export function mesesDeAntiguedad(fechaIngreso: string | null | undefined, al: string): number | null {
+  if (!fechaIngreso) return null
+  const [iy, im, id] = fechaIngreso.slice(0, 10).split("-").map(Number)
+  const [ay, am, ad] = al.split("-").map(Number)
+  const meses = (ay - iy) * 12 + (am - im) - (ad < id ? 1 : 0)
+  return meses >= 0 ? meses : null
 }
 
 export interface ElegibilidadResultado {

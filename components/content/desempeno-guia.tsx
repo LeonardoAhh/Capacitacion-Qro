@@ -37,7 +37,7 @@ export function DesempenoGuia({ open, onClose }: DesempenoGuiaProps) {
         }}
       >
         <header className="flex shrink-0 items-center gap-2 border-b px-4 py-2">
-          <DialogTitle ref={titleRef} tabIndex={-1} className="min-w-0 flex-1 text-label-sm outline-none">
+          <DialogTitle ref={titleRef} tabIndex={-1} className="min-w-0 flex-1 text-label-sm">
             Práctica de evaluación
           </DialogTitle>
           <DialogDescription className="sr-only">

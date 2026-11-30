@@ -402,3 +402,8 @@
         print-color-adjust: exact;
     }
 }
+
+/* Respeta los saltos de línea que escribió el evaluador. */
+.preLine {
+    white-space: pre-line;
+}

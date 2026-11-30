@@ -11,8 +11,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useRole } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
 import { useCatalogoCursos } from "@/lib/hooks/useCatalogoCursos"
-import { cargarAniosPlan, cargarCursosFijos, cargarPlan, completarCursosFijos, eliminarCurso, guardarCurso, guardarSeguimiento, iniciarMes, MESES, nombreCursoPlan, ordenarCursosMes, type CursoFijo, type CursoPlan, type CursoSeguimiento, type DatosCurso, type DatosSeguimiento } from "@/lib/plan-anual"
-import { PLAN_YEAR_MAX, PLAN_YEAR_MIN, rutaCursosFijos, rutaImportarDnc } from "@/lib/plan-anual-rutas"
+import { cargarAniosPlan, cargarCursosFijos, cargarMesesIniciados, cargarPlan, completarCursosFijos, eliminarCurso, guardarCurso, guardarSeguimiento, iniciarMes, MESES, nombreCursoPlan, ordenarCursosMes, type CursoFijo, type CursoPlan, type CursoSeguimiento, type DatosCurso, type DatosSeguimiento } from "@/lib/plan-anual"
+import { anioInicial, aniosConDatos, aniosParaCrear, rutaCursosFijos, rutaImportarDnc } from "@/lib/plan-anual-rutas"
 import { LinkPendingIcon } from "@/components/ui/link-pending-icon"
 import { PlanAnualCourseDialog } from "@/components/content/plan-anual-course-dialog"
 import { PlanAnualStartDialog } from "@/components/content/plan-anual-start-dialog"
@@ -57,6 +57,8 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
   const [selectedMonth, setSelectedMonth] = useState(initialMonth ?? 1)
   const [months, setMonths] = useState<number[]>([])
   const [planYears, setPlanYears] = useState<number[]>([])
+  // Con año en la URL se carga de inmediato; sin él, se espera a saber qué años tienen plan.
+  const [yearResolved, setYearResolved] = useState(initialYear !== null)
   const [courses, setCourses] = useState<CursoPlan[]>([])
   const [loadedYear, setLoadedYear] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
@@ -77,14 +79,22 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
       // Sin la lista, el plan se muestra en su orden capturado.
     })
     cargarAniosPlan().then(anios => {
-      if (active) setPlanYears(anios)
+      if (!active) return
+      setPlanYears(anios)
+      // Sin año en la URL: el actual si tiene plan; si no, el más reciente con plan.
+      if (initialYear === null) {
+        setYear(current => anioInicial(current, anios))
+      }
+      setYearResolved(true)
     }).catch(() => {
-      // El selector sigue ofreciendo el año actual y el siguiente.
+      // Sin la lista, el selector solo ofrece el año visible.
+      if (active) setYearResolved(true)
     })
     return () => { active = false }
-  }, [])
+  }, [initialYear])
 
   useEffect(() => {
+    if (!yearResolved) return
     let active = true
     setLoading(true)
     setError(null)
@@ -100,15 +110,11 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
       if (active) setLoading(false)
     })
     return () => { active = false }
-  }, [year])
+  }, [year, yearResolved])
 
   const ready = loadedYear === year && !loading && !error
-  const currentYear = new Date().getFullYear()
-  const nextYear = Math.min(PLAN_YEAR_MAX, Math.max(currentYear, ...planYears) + 1)
-  const yearOptions = [...new Set([currentYear, nextYear, year, ...planYears])]
-    .filter(option => option >= PLAN_YEAR_MIN && option <= PLAN_YEAR_MAX)
-    .sort((left, right) => right - left)
-  const availableMonths = MESES.map((_, index) => index + 1).filter(month => !months.includes(month))
+  // El filtro solo lista años con plan; el año nuevo se elige en Iniciar mes.
+  const yearOptions = aniosConDatos(year, planYears)
   const monthOptions = months.length ? months : [selectedMonth]
   // Los cursos fijos van primero en cada mes, en el orden de su lista.
   const visibleCourses = ordenarCursosMes(courses.filter(course => course.mes === selectedMonth), fijos)
@@ -126,13 +132,20 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
     setCourseDialog(course)
   }
 
-  async function handleStart(month: number) {
-    await iniciarMes(year, month)
-    setMonths(current => [...current, month].sort((left, right) => left - right))
+  async function handleStart(anio: number, month: number) {
+    await iniciarMes(anio, month)
+    setPlanYears(current => current.includes(anio) ? current : [...current, anio])
     // Cada mes nuevo trae sus cursos fijos.
-    const agregados = await completarCursosFijos(year, [month], courses, fijos)
-    if (agregados.length) setCourses(current => [...current, ...agregados])
-    setPlanYears(current => current.includes(year) ? current : [...current, year])
+    if (anio === year) {
+      setMonths(current => [...current, month].sort((left, right) => left - right))
+      const agregados = await completarCursosFijos(anio, [month], courses, fijos)
+      if (agregados.length) setCourses(current => [...current, ...agregados])
+    } else {
+      // Otro año: se completa con sus cursos reales y luego el plan salta a ese año.
+      const plan = await cargarPlan(anio)
+      await completarCursosFijos(anio, [month], plan.cursos, fijos)
+      setYear(anio)
+    }
     setSelectedMonth(month)
     setStartOpen(false)
     notify.success(`${MESES[month - 1]} listo para capturar cursos`)
@@ -229,7 +242,7 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
                 {canEdit && <ToolbarAction icon={Pin} label="Cursos fijos" href={rutaCursosFijos(year)} />}
                 {canEdit && <ToolbarAction icon={FileInput} label="Importar DNC" href={rutaImportarDnc(year)} />}
                 {canEdit && monthStarted && <ToolbarAction icon={Plus} label="Agregar curso" onClick={() => openCourseDialog("new")} />}
-                {canEdit && availableMonths.length > 0 && <ToolbarAction icon={CalendarPlus} label="Iniciar mes" variant="default" onClick={() => setStartOpen(true)} />}
+                {canEdit && <ToolbarAction icon={CalendarPlus} label="Iniciar mes" variant="default" onClick={() => setStartOpen(true)} />}
               </div>
             </TooltipProvider>
           )}
@@ -249,8 +262,8 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
       {ready && <PlanAnualPrint anio={year} meses={months} cursos={courses} fijos={fijos} />}
 
       {startOpen && (
-        <PlanAnualStartDialog anio={year} disponibles={availableMonths} preferredMonth={selectedMonth}
-          onClose={() => setStartOpen(false)} onStart={handleStart} />
+        <PlanAnualStartDialog anios={aniosParaCrear(year)} anioInicial={year} preferredMonth={selectedMonth}
+          cargarIniciados={cargarMesesIniciados} onClose={() => setStartOpen(false)} onStart={handleStart} />
       )}
       {courseDialog && (
         <PlanAnualCourseDialog key={courseDialog === "new" ? "new" : courseDialog.id}

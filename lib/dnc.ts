@@ -148,6 +148,13 @@ export async function cargarAnioDnc(anio: number): Promise<{ reportes: DncReport
   return { reportes: ordenarReportes(reportes), necesidades: necesidades.map(toNecesidad) }
 }
 
+/** Departamentos que ya tienen reporte en el año: el diálogo de creación los excluye. */
+export async function departamentosConDnc(anio: number): Promise<string[]> {
+  const rows = await fetchAllRows<{ department_id: string }>((from, to) => supabase.from("dnc_reportes")
+    .select("department_id").eq("anio", anio).order("department_id").range(from, to))
+  return rows.map(row => row.department_id)
+}
+
 export async function crearReporteDnc(anio: number, departmentId: string): Promise<DncReporte> {
   const { data, error } = await supabase.from("dnc_reportes")
     .insert({ anio, department_id: departmentId }).select(REPORTE_COLUMNS).single()

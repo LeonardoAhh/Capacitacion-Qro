@@ -3,9 +3,8 @@
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { CompactPager } from "@/components/ui/compact-pager"
-import { SearchInput } from "@/components/ui/search-input"
+import { HeaderSearch } from "@/components/ui/header-search"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { TOOLBAR_SEARCH } from "@/components/ui/tabs-toolbar"
 import type { EvaluacionVencida } from "@/lib/desempeno/regularizacion/servicio"
 import { HITOS_NUEVO_INGRESO } from "@/lib/desempeno/hitos-nuevo-ingreso"
 import { formatDate } from "@/lib/hooks/useNuevoIngreso"
@@ -38,12 +37,11 @@ export function PendientesLista({ items, onSelect }: {
   const pageRows = visibles.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   return <div className="space-y-4">
-    <div className="flex flex-wrap items-center gap-2">
-      <SearchInput value={query} onValueChange={value => { setQuery(value); setPage(1) }}
-        label="Buscar por número, nombre o periodo" placeholder="Buscar por número, nombre o periodo…" className={TOOLBAR_SEARCH} />
-      <div className="ml-auto flex items-center gap-2">
-        <CompactPager label="Paginación de evaluaciones vencidas" page={currentPage} totalPages={totalPages} onPageChange={setPage} />
-      </div>
+    {/* La búsqueda va en el header (lupa). */}
+    <HeaderSearch value={query} onValueChange={value => { setQuery(value); setPage(1) }}
+      label="Buscar por número, nombre o periodo" placeholder="Buscar por número, nombre o periodo…" />
+    <div className="flex justify-end">
+      <CompactPager label="Paginación de evaluaciones vencidas" page={currentPage} totalPages={totalPages} onPageChange={setPage} />
     </div>
 
     {buscando && visibles.length ? <div className="overflow-hidden rounded-xl border bg-card">

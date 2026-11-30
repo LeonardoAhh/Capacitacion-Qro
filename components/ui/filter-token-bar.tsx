@@ -35,6 +35,8 @@ export interface Filter {
   values: string[]
   /** Token obligatorio: permite cambiar el valor, pero no quitarlo ni cambiar de campo. */
   locked?: boolean
+  /** Dato de contexto que no se elige (p. ej. un periodo asignado): se muestra sin menú. Implica `locked`. */
+  readOnly?: boolean
 }
 
 export interface FilterBarProps {
@@ -527,7 +529,7 @@ export function FilterBar({
     const field = fieldById(fields, f.field)
     if (!f.locked && fields.length > 1) itemMeta.push({ filterId: f.id, kind: "field", locked: f.locked })
     if ((field?.operators.length ?? 0) > 1) itemMeta.push({ filterId: f.id, kind: "operator", locked: f.locked })
-    itemMeta.push({ filterId: f.id, kind: "value", locked: f.locked })
+    if (!f.readOnly) itemMeta.push({ filterId: f.id, kind: "value", locked: f.locked })
     if (!f.locked) itemMeta.push({ filterId: f.id, kind: "remove", locked: f.locked })
   })
   if (canAddMore) itemMeta.push({ kind: "add" })
@@ -838,9 +840,25 @@ export function FilterBar({
           const canChangeOp = (field?.operators.length ?? 0) > 1
           const fieldItem = canChangeField ? nextRef() : null
           const opItem = canChangeOp ? nextRef() : null
-          const valueItem = nextRef()
+          const valueItem = filter.readOnly ? null : nextRef()
           const removeItem = !filter.locked ? nextRef() : null
           const isFlashing = flashId === filter.id
+          const valueContent = (
+            <>
+              {!summary.empty && summary.glyphs.length > 0 && (
+                <span className="flex shrink-0 items-center gap-1 [&_svg]:size-3.5" aria-hidden="true">
+                  {summary.glyphs.map((glyph, i) => (
+                    <span key={i} className="flex items-center">
+                      {glyph}
+                    </span>
+                  ))}
+                </span>
+              )}
+              <span className={cn("max-w-[16rem] truncate", summary.empty ? "font-normal text-muted-foreground" : "font-medium text-foreground")}>
+                {summary.text}
+              </span>
+            </>
+          )
 
           return (
             <motion.div
@@ -909,31 +927,26 @@ export function FilterBar({
 
               <span aria-hidden="true" className="w-px self-stretch bg-border" />
 
-              <Segment
-                role="value"
-                registerRef={valueItem.register}
-                tabIndex={valueItem.tabIndex}
-                onFocus={valueItem.onFocus}
-                anchorKey={`${filter.id}:value`}
-                muted={summary.empty}
-                active={open?.kind === "value" && open.filterId === filter.id}
-                flash={isFlashing}
-                ariaLabel={`${field?.label ?? filter.field}: ${summary.empty ? "sin seleccionar" : summary.text}. Cambiar valor.`}
-                onOpen={() => setOpen({ kind: "value", filterId: filter.id })}
-              >
-                {!summary.empty && summary.glyphs.length > 0 && (
-                  <span className="flex shrink-0 items-center gap-1 [&_svg]:size-3.5" aria-hidden="true">
-                    {summary.glyphs.map((glyph, i) => (
-                      <span key={i} className="flex items-center">
-                        {glyph}
-                      </span>
-                    ))}
-                  </span>
-                )}
-                <span className={cn("max-w-[16rem] truncate", summary.empty ? "font-normal text-muted-foreground" : "font-medium text-foreground")}>
-                  {summary.text}
+              {valueItem ? (
+                <Segment
+                  role="value"
+                  registerRef={valueItem.register}
+                  tabIndex={valueItem.tabIndex}
+                  onFocus={valueItem.onFocus}
+                  anchorKey={`${filter.id}:value`}
+                  muted={summary.empty}
+                  active={open?.kind === "value" && open.filterId === filter.id}
+                  flash={isFlashing}
+                  ariaLabel={`${field?.label ?? filter.field}: ${summary.empty ? "sin seleccionar" : summary.text}. Cambiar valor.`}
+                  onOpen={() => setOpen({ kind: "value", filterId: filter.id })}
+                >
+                  {valueContent}
+                </Segment>
+              ) : (
+                <span className="flex items-center gap-1.5 whitespace-nowrap px-2.5 text-body-sm text-foreground">
+                  {valueContent}
                 </span>
-              </Segment>
+              )}
 
               {removeItem && (
                 <>

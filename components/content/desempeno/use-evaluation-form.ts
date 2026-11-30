@@ -87,7 +87,7 @@ export function useEvaluationForm({ data, onUpdate, onGuardar, guardarDisabled, 
         const selector = activeView === 1
           ? '[aria-label="Evaluador"]'
           : activeView === 4
-            ? '[data-competency-pending="true"] input[type="radio"]'
+            ? '[data-competency-pending="true"] [aria-pressed]'
             : '[aria-invalid="true"]';
         (document.querySelector<HTMLElement>(selector) ?? document.getElementById(headingId))?.focus();
       });

@@ -56,4 +56,15 @@ export const EVALUATION_STEPS = ["Datos", "Objetivos", "Responsabilidades", "Com
 
 export const EVALUATION_WEIGHTS = { objetivos: 0.4, cumplimiento: 0.3, competencias: 0.3 } as const
 
+const peso = (valor: number) => `Vale ${valor * 100}%.`
+
+/** Instrucción de cada paso, en el orden de EVALUATION_STEPS (ayuda del paso y lectores de pantalla). */
+export const EVALUATION_STEP_HELP = [
+  "Verifica los datos y elige al evaluador.",
+  `${peso(EVALUATION_WEIGHTS.objetivos)} Captura de 0 a 100% o marca No aplica.`,
+  `${peso(EVALUATION_WEIGHTS.cumplimiento)} Captura el porcentaje o marca No aplica.`,
+  `${peso(EVALUATION_WEIGHTS.competencias)} Califica del 0 al 4 cada competencia.`,
+  "Confirma la calificación y registra acuerdos si aplican.",
+] as const
+
 export const SEARCH_OPTIONS = { minLength: 2, debounceMs: 300 } as const

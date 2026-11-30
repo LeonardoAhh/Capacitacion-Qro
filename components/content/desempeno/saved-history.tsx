@@ -3,14 +3,24 @@
 import { HeaderSearch } from "@/components/ui/header-search";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { esPeriodoSemestral } from "@/lib/desempeno/elegibilidad";
 import { DESEMPENO } from "@/lib/desempeno/presentation";
 import { cn } from "@/lib/utils";
 import { evaluationStyles } from "./presentation";
-import { empleadoDetalle, type SavedEvaluationsContext } from "./use-saved-evaluations";
+import { PendingEmployeeCell, PendingTable, type PendingColumn } from "./pending-table";
+import type { SavedEvaluationsContext } from "./use-saved-evaluations";
 
-const HEAD = "whitespace-nowrap text-eyebrow uppercase";
+/**
+ * Anchos fijos: la estructura depende solo del ancho de pantalla. Lo que una columna oculta
+ * en pantallas angostas pasa a la línea bajo el nombre (sm Último periodo, md Puesto).
+ */
+const COLUMNS: PendingColumn[] = [
+  { label: "Empleado" },
+  { label: "Puesto", className: "hidden w-56 md:table-cell" },
+  { label: "Último periodo", className: "hidden w-44 sm:table-cell" },
+  { label: "Total", className: "w-16 text-right" },
+];
 
 /**
  * Evaluadas: barra lateral interna con los departamentos (en móvil, un selector
@@ -55,41 +65,31 @@ export function SavedHistory({ context }: { context: SavedEvaluationsContext }) 
         {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
       </div> : !activo ? <p className={cn(evaluationStyles.description, "rounded-xl border border-dashed px-(--card-padding) py-12 text-center")}>
         {histSearch ? "Sin resultados." : "No hay evaluaciones guardadas."}
-      </p> : <div className="overflow-hidden rounded-xl border bg-card">
-        {/* Filas de dos líneas iguales: dato principal arriba y secundario abajo, sin saltos de altura. */}
-        <Table className="table-fixed">
-          <caption className="sr-only">Evaluaciones guardadas de {activo}</caption>
-          <TableHeader className="bg-muted/50">
-            <TableRow className="hover:bg-transparent">
-              <TableHead scope="col" className={HEAD}>Empleado</TableHead>
-              <TableHead scope="col" className={cn(HEAD, "hidden w-44 sm:table-cell")}>Último periodo</TableHead>
-              <TableHead scope="col" className={cn(HEAD, "w-16 text-right")}>Total</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {empleados.map(e => {
-              const lastEval = e.evals[0];
-              const tipo = lastEval?.periodo && (esPeriodoSemestral(lastEval.periodo) ? DESEMPENO.modes.semestrales : DESEMPENO.modes.mensuales);
-              return <TableRow key={e.numero} className="cursor-pointer" onClick={() => setSelectedNumero(e.numero)}>
-                <TableCell>
-                  {/* El botón da acceso con teclado; toda la fila también responde al clic. */}
-                  <button type="button" aria-label={`Ver evaluaciones de ${e.nombre}`}
-                    onClick={event => { event.stopPropagation(); setSelectedNumero(e.numero); }}
-                    className="block w-full min-w-0 rounded-sm text-left">
-                    <span className="block truncate text-label-sm text-foreground">{e.nombre}</span>
-                    <span className="block truncate text-body-sm text-muted-foreground">{empleadoDetalle(e)}</span>
-                  </button>
-                </TableCell>
-                <TableCell className="hidden sm:table-cell">
-                  <span className="block truncate text-body-sm text-foreground">{lastEval?.periodo || "—"}</span>
-                  <span className="block truncate text-body-sm text-muted-foreground">{tipo || "—"}</span>
-                </TableCell>
-                <TableCell className="text-right text-body-sm tabular-nums text-foreground">{e.evals.length}</TableCell>
-              </TableRow>;
-            })}
-          </TableBody>
-        </Table>
-      </div>}
+      </p> : <PendingTable caption={`Evaluaciones guardadas de ${activo}`} columns={COLUMNS}>
+        {empleados.map(e => {
+          const lastEval = e.evals[0];
+          const tipo = lastEval?.periodo && (esPeriodoSemestral(lastEval.periodo) ? DESEMPENO.modes.semestrales : DESEMPENO.modes.mensuales);
+          return <TableRow key={e.numero} className="cursor-pointer" onClick={() => setSelectedNumero(e.numero)}>
+            <TableCell>
+              {/* El botón da acceso con teclado; toda la fila también responde al clic. */}
+              <button type="button" aria-label={`Ver evaluaciones de ${e.nombre}`}
+                onClick={event => { event.stopPropagation(); setSelectedNumero(e.numero); }}
+                className="block w-full min-w-0 rounded-sm text-left">
+                <PendingEmployeeCell numero={e.numero} nombre={e.nombre} hidden={[
+                  { text: lastEval?.periodo, from: "sm" },
+                  { text: e.puesto, from: "md" },
+                ]} />
+              </button>
+            </TableCell>
+            <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell" title={e.puesto ?? undefined}>{e.puesto}</TableCell>
+            <TableCell className="hidden sm:table-cell">
+              <span className="block truncate text-body-sm text-foreground">{lastEval?.periodo || "—"}</span>
+              <span className="block truncate text-body-sm text-muted-foreground">{tipo || "—"}</span>
+            </TableCell>
+            <TableCell className="text-right text-body-sm tabular-nums text-foreground">{e.evals.length}</TableCell>
+          </TableRow>;
+        })}
+      </PendingTable>}
 
       {loading && <div role="status" aria-label="Cargando evaluación" className="grid gap-2">
         <Skeleton className="h-6 w-1/3" />
