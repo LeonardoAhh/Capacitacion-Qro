@@ -1,4 +1,5 @@
 import { formatFechaCorta, hoyISO, sumarDias, textoAISO } from "@/lib/fechas"
+import { JEFES_DE_AREA_POR_DEPARTAMENTO } from "@/lib/catalogos/personal"
 
 export const MAX_FINDING_TITLE_LENGTH = 40
 // Debe coincidir con safety_findings_description_length (supabase/migrations).
@@ -9,6 +10,10 @@ export const MAX_FINDING_IMAGES = 6
 
 export const FINDING_STATUSES = ["Abierto", "En seguimiento", "Cerrado"] as const
 export type FindingStatus = (typeof FINDING_STATUSES)[number]
+
+/** Departamentos de un hallazgo (los que tienen jefe de área), en orden alfabético. */
+export const FINDING_DEPARTMENTS: readonly string[] = Object.keys(JEFES_DE_AREA_POR_DEPARTAMENTO)
+  .sort((a, b) => a.localeCompare(b, "es"))
 
 export const FINDING_DEADLINES = ["Corrección Inmediata", "1 semana", "15 días"] as const
 export type FindingDeadline = (typeof FINDING_DEADLINES)[number]

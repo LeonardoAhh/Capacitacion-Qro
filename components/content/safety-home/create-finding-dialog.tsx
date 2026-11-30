@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, type FormEvent } from "react"
+import { useState, type FormEvent } from "react"
 import { AutoHeight } from "@/components/ui/auto-height"
 import { Button } from "@/components/ui/button"
 import { DateTextInput } from "@/components/ui/date-text-input"
@@ -28,6 +28,7 @@ import {
   deadlineOptionLabel,
   FINDING_DATE_LABEL,
   FINDING_DEADLINES,
+  FINDING_DEPARTMENTS,
   isFindingDateValid,
   FINDING_STATUSES,
   isoWeek,
@@ -41,25 +42,34 @@ import { createFinding } from "./findings-data"
 import { notify } from "@/lib/notify"
 import { hoyISO } from "@/lib/fechas"
 
+/** Fotos del recorrido ya subidas a la bandeja: el hallazgo las usa sin volver a subirlas. */
+export interface FindingFromCaptures {
+  area: string
+  dateIso: string
+  photos: { id: string; path: string; url: string }[]
+}
+
 interface CreateFindingDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onCreate: (week: number, year: number) => Promise<void>
+  onCreate: (week: number, year: number, findingId: string) => Promise<void>
+  /** Desde Fotos del recorrido: departamento, fecha y fotos llegan llenos. */
+  fromCaptures?: FindingFromCaptures
 }
 
-export function CreateFindingDialog({ open, onOpenChange, onCreate }: CreateFindingDialogProps) {
-  const departments = useMemo(
-    () => Object.keys(JEFES_DE_AREA_POR_DEPARTAMENTO).sort((a, b) => a.localeCompare(b, "es")),
-    [],
-  )
-  const [department, setDepartment] = useState("")
+export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures }: CreateFindingDialogProps) {
+  const departments = FINDING_DEPARTMENTS
+  const initialDepartment = fromCaptures && departments.includes(fromCaptures.area) ? fromCaptures.area : ""
+  const initialDate = () => fromCaptures?.dateIso ?? hoyISO()
+  const capturePhotos = fromCaptures?.photos ?? []
+  const [department, setDepartment] = useState(initialDepartment)
   const [responsible, setResponsible] = useState("")
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
   const [status, setStatus] = useState<FindingStatus>("Abierto")
   const [deadline, setDeadline] = useState<FindingDeadline | "">("")
-  // Casi siempre se captura el mismo día del recorrido: empieza en hoy.
-  const [dateIso, setDateIso] = useState(hoyISO)
+  // Casi siempre se captura el mismo día del recorrido: empieza en hoy (o el día de las fotos).
+  const [dateIso, setDateIso] = useState(initialDate)
   const [images, setImages] = useState<File[]>([])
   const [submitted, setSubmitted] = useState(false)
   const [step, setStep] = useState<1 | 2 | 3>(1)
@@ -72,13 +82,13 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate }: CreateFind
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen && saving) return
     if (!nextOpen) {
-      setDepartment("")
+      setDepartment(initialDepartment)
       setResponsible("")
       setTitle("")
       setDescription("")
       setStatus("Abierto")
       setDeadline("")
-      setDateIso(hoyISO())
+      setDateIso(initialDate())
       setImages([])
       setSubmitted(false)
       setStep(1)
@@ -126,7 +136,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate }: CreateFind
       notify.error("Falta el plazo de atención")
       return
     }
-    if (images.length === 0) {
+    if (images.length + capturePhotos.length === 0) {
       notify.error("Agrega al menos una foto")
       return
     }
@@ -134,7 +144,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate }: CreateFind
 
     setSaving(true)
     try {
-      await createFinding(
+      const findingId = await createFinding(
         {
           title: title.trim(),
           description: description.trim(),
@@ -145,8 +155,9 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate }: CreateFind
           deadline,
         },
         images,
+        capturePhotos.map((photo) => photo.path),
       )
-      await onCreate(isoWeek(dateIso), Number(dateIso.slice(0, 4)))
+      await onCreate(isoWeek(dateIso), Number(dateIso.slice(0, 4)), findingId)
       handleOpenChange(false)
     } catch (err) {
       notify.error(describeSupabaseError(err, "No se pudo guardar el hallazgo"))
@@ -289,7 +300,21 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate }: CreateFind
                     </SelectContent>
                   </Select>
                 </div>
-                <FindingFileField label="Imágenes del hallazgo" files={images} onChange={(files) => setImages(files)} required disabled={saving} />
+                {capturePhotos.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-label-sm text-foreground">Fotos del recorrido <span className="tabular-nums text-muted-foreground">· {capturePhotos.length}</span></p>
+                    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                      {capturePhotos.map((photo, index) => (
+                        <li key={photo.id}>
+                          {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada temporal de Storage */}
+                          <img src={photo.url} alt={`Foto del recorrido ${index + 1}`} className="aspect-square w-full rounded-md border border-border bg-muted object-cover" />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <FindingFileField label={capturePhotos.length ? "Agregar más imágenes" : "Imágenes del hallazgo"} files={images}
+                  onChange={(files) => setImages(files)} required existingCount={capturePhotos.length} disabled={saving} />
               </div>
             )}
           </AutoHeight>

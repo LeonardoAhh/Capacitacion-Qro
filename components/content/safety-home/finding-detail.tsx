@@ -1,7 +1,7 @@
 "use client"
 
 import type { CSSProperties } from "react"
-import { ImageOff, Maximize2, Paperclip, UserRound } from "lucide-react"
+import { CircleCheck, ImageOff, Maximize2, Paperclip, RotateCcw, UserRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FloatingDetailPanel, type FloatingDetailNavigation } from "@/components/ui/floating-detail-panel"
 import { DETAIL_SIDE_QUERY, SideDetailPanel } from "@/components/ui/side-detail-panel"
@@ -16,6 +16,8 @@ interface FindingDetailProps {
   onClose: () => void
   onExpand: (finding: FindingPreview) => void
   onViewCompletion: (finding: FindingPreview) => void
+  /** Solo quien gestiona Seguridad e Higiene: cerrar (con evidencia) o reabrir. */
+  onToggleClosed?: (finding: FindingPreview) => void
 }
 
 function inicialesDe(nombre: string): string {
@@ -35,10 +37,14 @@ function FindingDetail({
   finding,
   onExpand,
   onViewCompletion,
+  onToggleClosed,
   columnas = false,
   hasNavigation = false,
 }: FindingDetailProps & { columnas?: boolean; hasNavigation?: boolean }) {
   const hasCompletion = finding.completionEvidencePaths.length > 0
+  const closed = finding.status === "Cerrado"
+  // Cerrar solo aparece cuando ya se puede (hay evidencia); un botón deshabilitado sin razón no ayuda.
+  const canToggle = Boolean(onToggleClosed) && (closed || hasCompletion)
   const initials = finding.responsible ? inicialesDe(finding.responsible) : ""
 
   return (
@@ -148,9 +154,9 @@ function FindingDetail({
             </div>
           </dl>
 
-          {hasCompletion && (
-            <div className="flex justify-end pt-1">
-              <Button
+          {(hasCompletion || canToggle) && (
+            <div className="flex flex-wrap justify-end gap-2 pt-1">
+              {hasCompletion && <Button
                 type="button"
                 variant="outline"
                 size="sm"
@@ -158,7 +164,10 @@ function FindingDetail({
                 aria-label={`Ver evidencia de cumplimiento de ${finding.title}`}
               >
                 <Paperclip aria-hidden="true" />Ver evidencia
-              </Button>
+              </Button>}
+              {canToggle && onToggleClosed && <Button type="button" variant={closed ? "outline" : "default"} size="sm" onClick={() => onToggleClosed(finding)}>
+                {closed ? <><RotateCcw aria-hidden="true" />Reabrir</> : <><CircleCheck aria-hidden="true" />Cerrar hallazgo</>}
+              </Button>}
             </div>
           )}
         </div>

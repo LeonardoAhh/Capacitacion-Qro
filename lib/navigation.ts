@@ -5,11 +5,12 @@
  * (page titles). Add new routes here once — every consumer updates itself.
  */
 import type { LucideIcon } from "lucide-react"
-import { IDEAS_PATH, OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_REPORTS_PATH, TRAINING_WORKSPACE_PATH, WORKSPACE_SELECTION_PATH } from "@/lib/workspace-paths"
+import { IDEAS_PATH, OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH, WORKSPACE_SELECTION_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { FORMATO_TE_PATH } from "@/lib/formato-te"
 import {
   BadgeCheck,
+  Camera,
   Cake,
   ChartColumn,
   CalendarDays,
@@ -127,6 +128,7 @@ export const SAFETY_NAV_SECTIONS: NavSection[] = [
     label: "Safe Walk",
     items: [
       { label: "Safe Walk", href: SAFETY_HOME_PATH, icon: LayoutDashboard },
+      { label: "Walk Capture", href: SAFETY_WALK_CAPTURE_PATH, icon: Camera },
       { label: "Occupational Health", href: OCCUPATIONAL_HEALTH_PATH, icon: HeartPulse },
       { label: "Indicators", href: SAFETY_INDICATORS_PATH, icon: ChartColumn },
       { label: "Reports", href: SAFETY_REPORTS_PATH, icon: FileText },
@@ -147,6 +149,7 @@ const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   [OCCUPATIONAL_HEALTH_PATH]: "Occupational Health",
   [SAFETY_INDICATORS_PATH]: "Indicators",
   [SAFETY_REPORTS_PATH]: "Reports",
+  [SAFETY_WALK_CAPTURE_PATH]: "Walk Capture",
   "/dnc": "Reporte de identificación y detección de necesidades de formación",
   "/plan-anual": "Plan Anual",
   [IDEAS_PATH]: "Ideas de mejora",

@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { AlertCircle, CalendarDays, ClipboardCheck, Hourglass, Loader2, Plus, RotateCw } from "lucide-react"
+import { AlertCircle, CalendarDays, Camera, ClipboardCheck, Hourglass, Loader2, Plus, RotateCw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { FilterBar, type FilterFieldDef } from "@/components/ui/filter-token-bar"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { textoAISO } from "@/lib/fechas"
 import { useRole } from "@/lib/hooks/useRole"
 import { describeSupabaseError } from "@/lib/supabase/errors"
@@ -22,8 +23,11 @@ import type { FindingPreview } from "./finding-constraints"
 import { findingDueDate, isFindingOverdue, isoWeek, sortWeekKeysDesc } from "./finding-constraints"
 import { FindingFloatingPanel } from "./finding-detail"
 import { FindingList, FindingListSkeleton } from "./finding-list"
-import { deleteFinding, loadFindings } from "./findings-data"
+import { deleteFinding, loadFindings, setFindingStatus } from "./findings-data"
+import { notify } from "@/lib/notify"
 import { ImageExpansion } from "./image-expansion"
+import { useWalkInbox } from "./use-walk-inbox"
+import { WalkInbox } from "./walk-inbox"
 
 function weekKeyOf(finding: Pick<FindingPreview, "year" | "week">): string {
   return `${finding.year}-${finding.week}`
@@ -42,6 +46,7 @@ function FindingEmptyState({ canEdit }: { canEdit: boolean }) {
 
 export function SafetyHome() {
   const { canManageSafety: canEdit } = useRole()
+  const inbox = useWalkInbox(canEdit)
   const [findingPreviews, setFindingPreviews] = useState<FindingPreview[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -108,6 +113,28 @@ export function SafetyHome() {
   const selectedIndex = filteredFindings.findIndex((finding) => finding.id === selectedId)
   const selectedFinding = selectedIndex >= 0 ? filteredFindings[selectedIndex] : null
 
+  // Cerrar exige evidencia de cumplimiento (la acción solo se habilita con ella); reabrir vuelve a En seguimiento.
+  const toggleClosed = async (finding: FindingPreview) => {
+    const cerrar = finding.status !== "Cerrado"
+    const confirmed = await notify.confirm({
+      title: cerrar ? "Cerrar hallazgo" : "Reabrir hallazgo",
+      description: cerrar
+        ? `«${finding.title}» quedará cerrado con su evidencia de cumplimiento.`
+        : `«${finding.title}» volverá a En seguimiento.`,
+      confirmLabel: cerrar ? "Cerrar hallazgo" : "Reabrir",
+      appearance: "minimal",
+    })
+    if (!confirmed) return
+    try {
+      await setFindingStatus(finding, cerrar ? "Cerrado" : "En seguimiento")
+      notify.success(cerrar ? "Hallazgo cerrado" : "Hallazgo reabierto")
+    } catch (err) {
+      notify.error(describeSupabaseError(err, "No se pudo cambiar el estado del hallazgo"))
+      return
+    }
+    await refreshFindings(undefined, "El estado se guardó, pero no se pudo actualizar la lista. Recarga la página.")
+  }
+
   // El detalle es un modal: se cierra antes de abrir la imagen o la evidencia encima.
   const fromDetail = (action: (finding: FindingPreview) => void) => (finding: FindingPreview) => {
     setSelectedId(null)
@@ -126,7 +153,7 @@ export function SafetyHome() {
     }),
   }
 
-  return (
+  const hallazgos = (
       <section className="flex flex-col gap-6">
         {/* Filtros a la izquierda y Crear a la derecha, como en Exámenes. */}
         <div className="flex flex-wrap items-center gap-2">
@@ -146,7 +173,7 @@ export function SafetyHome() {
             {/* Filtro de vencidos (todas las semanas); solo aparece si hay alguno. */}
             {overdueFindings.length > 0 && (
               <Button type="button" variant="outline" size="sm" aria-pressed={showingOverdue}
-                className={cn("tabular-nums", showingOverdue && "border-destructive text-destructive hover:text-destructive")}
+                className={cn("hidden tabular-nums sm:inline-flex", showingOverdue && "border-destructive text-destructive hover:text-destructive")}
                 onClick={() => { setOnlyOverdue(!showingOverdue); setSelectedId(null) }}>
                 <Hourglass aria-hidden="true" />Vencidos {overdueFindings.length}
               </Button>
@@ -192,6 +219,7 @@ export function SafetyHome() {
                 onEdit={setEditing}
                 onDelete={setDeleting}
                 onManageCompletion={setManagingCompletion}
+                onToggleClosed={toggleClosed}
               />
               {selectedFinding && (
                 <FindingFloatingPanel
@@ -205,6 +233,7 @@ export function SafetyHome() {
                   onClose={() => setSelectedId(null)}
                   onExpand={fromDetail(setExpandedImage)}
                   onViewCompletion={fromDetail(setExpandedCompletion)}
+                  onToggleClosed={canEdit ? toggleClosed : undefined}
                 />
               )}
             </>
@@ -319,5 +348,24 @@ export function SafetyHome() {
           }
         />
       </section>
+  )
+
+  // Quien gestiona Seguridad e Higiene también clasifica las fotos de Walk Capture.
+  if (!canEdit) return hallazgos
+  return (
+    <Tabs defaultValue="hallazgos">
+      <TabsList>
+        <TabsTrigger value="hallazgos"><ClipboardCheck aria-hidden="true" />Hallazgos</TabsTrigger>
+        <TabsTrigger value="fotos">
+          <Camera aria-hidden="true" />Fotos del recorrido
+          {inbox.capturas.length > 0 && <span className="tabular-nums text-muted-foreground">· {inbox.capturas.length}</span>}
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="hallazgos" className="mt-6">{hallazgos}</TabsContent>
+      <TabsContent value="fotos" className="mt-6">
+        <WalkInbox capturas={inbox.capturas} cargando={inbox.cargando} error={inbox.error} onReload={inbox.recargar}
+          onFindingCreated={(week, year) => refreshFindings(`${year}-${week}`, "El hallazgo se guardó, pero no se pudo actualizar la lista. Recarga la página.")} />
+      </TabsContent>
+    </Tabs>
   )
 }

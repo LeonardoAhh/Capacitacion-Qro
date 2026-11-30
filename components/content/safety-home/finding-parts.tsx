@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Image from "next/image"
 import {
-  CircleAlert, CircleCheck, Clock3, EllipsisVertical, Hourglass, ImageOff, Paperclip, Pencil, Trash2, type LucideIcon,
+  CircleAlert, CircleCheck, Clock3, EllipsisVertical, Hourglass, ImageOff, Paperclip, Pencil, RotateCcw, Trash2, type LucideIcon,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -151,11 +151,15 @@ interface FindingActionsMenuProps {
   onDelete: (finding: FindingPreview) => void
   /** Adjuntar o cambiar la evidencia de cumplimiento (la lista no tiene la franja de la tarjeta). */
   onManageCompletion?: (finding: FindingPreview) => void
+  /** Cerrar (con evidencia de cumplimiento) o reabrir el hallazgo. */
+  onToggleClosed?: (finding: FindingPreview) => void
   className?: string
 }
 
-/** Menú ⋮ con Editar, evidencia de cumplimiento (opcional) y Borrar; solo para quien gestiona Seguridad e Higiene. */
-export function FindingActionsMenu({ finding, onEdit, onDelete, onManageCompletion, className }: FindingActionsMenuProps) {
+/** Menú ⋮ con Editar, evidencia de cumplimiento, Cerrar/Reabrir (opcionales) y Borrar; solo para quien gestiona Seguridad e Higiene. */
+export function FindingActionsMenu({ finding, onEdit, onDelete, onManageCompletion, onToggleClosed, className }: FindingActionsMenuProps) {
+  const closed = finding.status === "Cerrado"
+  const hasCompletion = finding.completionEvidencePaths.length > 0
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -170,9 +174,17 @@ export function FindingActionsMenu({ finding, onEdit, onDelete, onManageCompleti
         {onManageCompletion && (
           <DropdownMenuItem onSelect={() => onManageCompletion(finding)}>
             <Paperclip aria-hidden="true" />
-            {finding.completionEvidencePaths.length > 0 ? "Cambiar evidencia" : "Adjuntar evidencia"}
+            {hasCompletion ? "Cambiar evidencia" : "Adjuntar evidencia"}
           </DropdownMenuItem>
         )}
+        {onToggleClosed && (closed
+          ? <DropdownMenuItem onSelect={() => onToggleClosed(finding)}>
+              <RotateCcw aria-hidden="true" />Reabrir
+            </DropdownMenuItem>
+          : <DropdownMenuItem disabled={!hasCompletion} onSelect={() => onToggleClosed(finding)}>
+              <CircleCheck aria-hidden="true" />Cerrar hallazgo
+              {!hasCompletion && <span className="ml-auto text-body-sm text-muted-foreground">Falta evidencia</span>}
+            </DropdownMenuItem>)}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => onDelete(finding)} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
           <Trash2 aria-hidden="true" />Borrar

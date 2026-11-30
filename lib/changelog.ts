@@ -33,6 +33,17 @@ export interface Novedad {
 
 export const CHANGELOG: readonly Novedad[] = [
   {
+    id: "2026-11-30",
+    fecha: "2026-11-30",
+    titulo: "Fotos del recorrido",
+    cambios: [
+      { seccion: "Safe Walk", texto: "Nuevo Walk Capture en el menú: toma fotos del recorrido desde el celular, una tras otra." },
+      { seccion: "Safe Walk", texto: "Las fotos se guardan aunque no haya señal y se suben solas cuando vuelve." },
+      { seccion: "Safe Walk", texto: "En Safe Walk, la pestaña Fotos del recorrido te deja elegir fotos y crear el hallazgo con ellas." },
+      { seccion: "Safe Walk", texto: "Ahora puedes cerrar o reabrir un hallazgo desde su menú, con su evidencia de cumplimiento." },
+    ],
+  },
+  {
     id: "2026-11-28",
     fecha: "2026-11-28",
     titulo: "Captura rápida de cursos",

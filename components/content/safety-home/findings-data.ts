@@ -108,6 +108,19 @@ export async function updateFinding(finding: FindingPreview): Promise<void> {
   if (error || !data) throw error ?? new Error("No se pudo actualizar el hallazgo")
 }
 
+/**
+ * Cierra o reabre un hallazgo sin pasar por Editar. Cerrar exige evidencia de cumplimiento;
+ * reabrir lo regresa a "En seguimiento" (ya tuvo atención, no vuelve a cero).
+ */
+export async function setFindingStatus(finding: FindingPreview, status: FindingStatus): Promise<void> {
+  if (status === "Cerrado" && finding.completionEvidencePaths.length === 0) {
+    throw new Error("Adjunta la evidencia de cumplimiento antes de cerrar el hallazgo.")
+  }
+  const { data, error } = await supabase.from("safety_findings")
+    .update({ status }).eq("id", finding.id).select("id").single()
+  if (error || !data) throw error ?? new Error("No se pudo cambiar el estado del hallazgo")
+}
+
 export async function addCompletionEvidence(finding: FindingPreview, files: File[]): Promise<void> {
   if (!files.length || files.length > MAX_FINDING_IMAGES) throw new Error("Cantidad de imágenes no válida")
   if (!files.every(isCompletionEvidenceFile)) throw new Error("Solo se permiten imágenes o PDF")
@@ -116,9 +129,11 @@ export async function addCompletionEvidence(finding: FindingPreview, files: File
   const paths: string[] = []
   try {
     const { data: current, error: readError } = await supabase.from("safety_findings")
-      .select("completion_evidence_paths").eq("id", finding.id).single()
+      .select("completion_evidence_paths,status").eq("id", finding.id).single()
     if (readError) throw readError
     const existingPaths = current.completion_evidence_paths
+    // Con la primera evidencia, un hallazgo Abierto pasa solo a En seguimiento; los demás estados no cambian.
+    const status: FindingStatus = current.status === "Abierto" ? "En seguimiento" : current.status
     if (existingPaths.length + files.length > MAX_FINDING_IMAGES) throw new Error("Demasiadas evidencias de cumplimiento")
     for (const file of files) {
       const path = `${userData.user.id}/${finding.id}/completion/${crypto.randomUUID()}.${file.name.split(".").pop()?.toLowerCase()}`
@@ -127,7 +142,7 @@ export async function addCompletionEvidence(finding: FindingPreview, files: File
       paths.push(path)
     }
     const { data, error } = await supabase.from("safety_findings")
-      .update({ completion_evidence_paths: [...existingPaths, ...paths] })
+      .update({ completion_evidence_paths: [...existingPaths, ...paths], status })
       .eq("id", finding.id).select("id").single()
     if (error || !data) throw error ?? new Error("No se pudo actualizar el hallazgo")
   } catch (error) {
@@ -147,11 +162,20 @@ export async function deleteFinding(finding: FindingPreview): Promise<void> {
   }
 }
 
-export async function createFinding(input: Omit<FindingPreview, "id" | "src" | "evidences" | "evidencePaths" | "completionEvidencePaths" | "completionEvidences" | "alt" | "week" | "year">, files: File[]): Promise<void> {
+/**
+ * Crea el hallazgo con sus fotos: archivos nuevos (se suben) y/o rutas que ya están en el
+ * bucket (fotos del recorrido, que pasan tal cual sin copiarse). Devuelve el id del hallazgo.
+ */
+export async function createFinding(
+  input: Omit<FindingPreview, "id" | "src" | "evidences" | "evidencePaths" | "completionEvidencePaths" | "completionEvidences" | "alt" | "week" | "year">,
+  files: File[],
+  existingPaths: string[] = [],
+): Promise<string> {
   if (input.title.trim().length > MAX_FINDING_TITLE_LENGTH) throw new Error("Título demasiado largo")
   if (input.description.length > MAX_FINDING_DESCRIPTION_LENGTH) throw new Error("Descripción demasiado larga")
   if (!input.deadline || !FINDING_DEADLINES.includes(input.deadline)) throw new Error("Plazo no válido")
-  if (files.length < 1 || files.length > MAX_FINDING_IMAGES) throw new Error("Cantidad de imágenes no válida")
+  const total = files.length + existingPaths.length
+  if (total < 1 || total > MAX_FINDING_IMAGES) throw new Error("Cantidad de imágenes no válida")
   if (!files.every(isFindingImageFile)) throw new Error("Solo se permiten imágenes del hallazgo")
   const { data: userData, error: userError } = await supabase.auth.getUser()
   if (userError || !userData.user) throw userError ?? new Error("Inicia sesión para crear hallazgos.")
@@ -173,10 +197,11 @@ export async function createFinding(input: Omit<FindingPreview, "id" | "src" | "
       status: input.status,
       deadline: input.deadline,
       finding_date: toIsoDate(input.date),
-      evidence_paths: paths,
+      evidence_paths: [...existingPaths, ...paths],
       created_by: userData.user.id,
     })
     if (error) throw error
+    return findingId
   } catch (error) {
     if (paths.length) await supabase.storage.from(BUCKET).remove(paths)
     throw error
