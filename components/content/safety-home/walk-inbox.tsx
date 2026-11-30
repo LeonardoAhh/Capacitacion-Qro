@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { AlertCircle, Check, Plus, RotateCw, Trash2 } from "lucide-react"
+import { AlertCircle, Check, Maximize2, Plus, RotateCw, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -11,10 +11,22 @@ import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { cn } from "@/lib/utils"
 import { CreateFindingDialog, type FindingFromCaptures } from "./create-finding-dialog"
-import { MAX_FINDING_IMAGES } from "./finding-constraints"
+import { MAX_FINDING_DESCRIPTION_LENGTH, MAX_FINDING_IMAGES } from "./finding-constraints"
+import { ImageExpansion } from "./image-expansion"
 
 const HORA = new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit" })
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
+
+interface GrupoArea {
+  area: string
+  fotos: CapturaBandeja[]
+}
+
+interface GrupoDia {
+  dia: string
+  total: number
+  areas: GrupoArea[]
+}
 
 /** Días completos entre una fecha y hoy (para el aviso de la foto más antigua). */
 function diasDesde(iso: string): number {
@@ -23,14 +35,27 @@ function diasDesde(iso: string): number {
   return Math.round((hoy.getTime() - dia.getTime()) / 86_400_000)
 }
 
-/** Agrupa por día de la foto (local), del más reciente al más antiguo. */
-function porDia(capturas: CapturaBandeja[]): [string, CapturaBandeja[]][] {
-  const grupos = new Map<string, CapturaBandeja[]>()
+/** Agrupa por día (local, del más reciente al más antiguo) y dentro de cada día por área. */
+function porDiaYArea(capturas: CapturaBandeja[]): GrupoDia[] {
+  const dias = new Map<string, Map<string, CapturaBandeja[]>>()
   for (const captura of capturas) {
     const dia = aISO(new Date(captura.tomadaEn))
-    grupos.set(dia, [...(grupos.get(dia) ?? []), captura])
+    let porArea = dias.get(dia)
+    if (!porArea) {
+      porArea = new Map<string, CapturaBandeja[]>()
+      dias.set(dia, porArea)
+    }
+    const lista = porArea.get(captura.area)
+    if (lista) lista.push(captura)
+    else porArea.set(captura.area, [captura])
   }
-  return [...grupos.entries()].sort(([a], [b]) => b.localeCompare(a))
+  return [...dias.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([dia, porArea]) => {
+      const areas = [...porArea.entries()].map(([area, fotos]) => ({ area, fotos }))
+      const total = areas.reduce((acc, item) => acc + item.fotos.length, 0)
+      return { dia, total, areas }
+    })
 }
 
 /** Área que más se repite en la selección (la de la primera foto si empatan). */
@@ -41,8 +66,8 @@ function areaDominante(seleccion: CapturaBandeja[]): string {
 }
 
 /**
- * Fotos del recorrido (PC): bandeja compartida del equipo. Se eligen de 1 a 6 fotos para
- * crear un hallazgo con departamento, fecha y fotos ya llenos, o se descartan.
+ * Fotos del recorrido (PC): bandeja compartida del equipo agrupada por día y área. Se eligen
+ * de 1 a 6 fotos (manualmente o por grupo) para crear un hallazgo en 1 paso, o se descartan.
  */
 export function WalkInbox({ capturas, cargando, error, onReload, onFindingCreated }: {
   capturas: CapturaBandeja[]
@@ -55,6 +80,7 @@ export function WalkInbox({ capturas, cargando, error, onReload, onFindingCreate
   const [seleccion, setSeleccion] = useState<string[]>([])
   const [creando, setCreando] = useState<FindingFromCaptures | null>(null)
   const [descartando, setDescartando] = useState(false)
+  const [ampliada, setAmpliada] = useState<{ src: string; alt: string; evidences: string[] } | null>(null)
   // Lo que ya no está en la bandeja (descartado o usado en otra PC) sale de la selección.
   const elegidas = capturas.filter(captura => seleccion.includes(captura.id))
   const excede = elegidas.length > MAX_FINDING_IMAGES
@@ -62,12 +88,24 @@ export function WalkInbox({ capturas, cargando, error, onReload, onFindingCreate
   const alternar = (id: string) =>
     setSeleccion(actual => actual.includes(id) ? actual.filter(item => item !== id) : [...actual, id])
 
+  const alternarGrupo = (fotos: CapturaBandeja[]) => {
+    const ids = fotos.map(foto => foto.id)
+    setSeleccion(actual => {
+      const todasElegidas = ids.every(id => actual.includes(id))
+      if (todasElegidas) return actual.filter(id => !ids.includes(id))
+      const faltantes = ids.filter(id => !actual.includes(id))
+      return [...actual, ...faltantes]
+    })
+  }
+
   const crear = () => {
     const ordenadas = [...elegidas].sort((a, b) => a.tomadaEn.localeCompare(b.tomadaEn))
+    const notas = [...new Set(ordenadas.map(captura => captura.nota.trim()).filter(Boolean))]
     setCreando({
       area: areaDominante(ordenadas),
       // La fecha del hallazgo es el día de la primera foto.
       dateIso: aISO(new Date(ordenadas[0].tomadaEn)),
+      note: notas.join("\n").slice(0, MAX_FINDING_DESCRIPTION_LENGTH),
       photos: ordenadas.map(captura => ({ id: captura.id, path: captura.ruta, url: captura.url })),
     })
   }
@@ -109,16 +147,24 @@ export function WalkInbox({ capturas, cargando, error, onReload, onFindingCreate
   </p>
 
   const masAntigua = diasDesde(capturas[capturas.length - 1].tomadaEn)
+  const grupos = porDiaYArea(capturas)
 
-  return <section aria-label="Fotos del recorrido" className="space-y-4">
+  return <section aria-label="Fotos del recorrido" className="space-y-6">
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-      <p className="text-body-md text-muted-foreground sm:min-w-0 sm:flex-1" aria-live="polite">
-        {elegidas.length
-          ? <><span className="text-label-sm text-foreground tabular-nums">{plural(elegidas.length, "foto elegida", "fotos elegidas")}</span>
-              {excede && <span className="text-destructive"> · máximo {MAX_FINDING_IMAGES} por hallazgo</span>}</>
-          : <><span className="text-label-sm text-foreground tabular-nums">{plural(capturas.length, "foto sin clasificar", "fotos sin clasificar")}</span>
-              {masAntigua > 0 && <> · la más antigua es de hace {plural(masAntigua, "día", "días")}</>}</>}
-      </p>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:min-w-0 sm:flex-1">
+        <p className="text-body-md text-muted-foreground" aria-live="polite">
+          {elegidas.length
+            ? <><span className="text-label-sm text-foreground tabular-nums">{plural(elegidas.length, "foto elegida", "fotos elegidas")}</span>
+                {excede && <span className="text-destructive"> · máximo {MAX_FINDING_IMAGES} por hallazgo</span>}</>
+            : <><span className="text-label-sm text-foreground tabular-nums">{plural(capturas.length, "foto sin clasificar", "fotos sin clasificar")}</span>
+                {masAntigua > 0 && <> · la más antigua es de hace {plural(masAntigua, "día", "días")}</>}</>}
+        </p>
+        {elegidas.length > 0 && (
+          <Button type="button" variant="ghost" size="xs" className="text-muted-foreground" onClick={() => setSeleccion([])}>
+            Limpiar
+          </Button>
+        )}
+      </div>
       <div className="flex items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
         <Button type="button" variant="outline" size="sm" disabled={!elegidas.length || descartando} loading={descartando}
           onClick={() => void descartar()}>
@@ -130,34 +176,73 @@ export function WalkInbox({ capturas, cargando, error, onReload, onFindingCreate
       </div>
     </div>
 
-    {porDia(capturas).map(([dia, fotos]) => <section key={dia} aria-labelledby={`recorrido-${dia}`} className="space-y-2">
+    {grupos.map(({ dia, total, areas }) => <section key={dia} aria-labelledby={`recorrido-${dia}`} className="space-y-4">
       <h2 id={`recorrido-${dia}`} className="text-label-sm text-foreground">
-        {formatFechaCorta(dia)} <span className="tabular-nums text-muted-foreground">· {plural(fotos.length, "foto", "fotos")}</span>
+        {formatFechaCorta(dia)} <span className="tabular-nums text-muted-foreground">· {plural(total, "foto", "fotos")}</span>
       </h2>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-        {fotos.map(captura => {
-          const elegida = seleccion.includes(captura.id)
-          const hora = HORA.format(new Date(captura.tomadaEn))
-          return <li key={captura.id} className="min-w-0">
-            <button type="button" aria-pressed={elegida} onClick={() => alternar(captura.id)}
-              aria-label={`Foto de ${captura.area}, ${hora}${captura.tomadaPor ? `, de ${captura.tomadaPor}` : ""}`}
-              className={cn("relative block w-full cursor-pointer overflow-hidden rounded-md border bg-card text-left transition-colors",
-                elegida ? "border-primary" : "border-border hover:border-foreground/20")}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada temporal de Storage */}
-              <img src={captura.url} alt="" loading="lazy" width={240} height={240} className="aspect-square w-full bg-muted object-cover" />
-              {/* Marca de elegida: cuadro primario de 6px de radio, como los controles; sin fondo blanco detrás. */}
-              {elegida && <span aria-hidden="true" className="absolute right-2 top-2 grid size-6 place-items-center rounded-md bg-primary text-primary-foreground">
-                <Check className="size-4" />
-              </span>}
-              <span className="block truncate px-2 pt-1 text-body-sm text-foreground">{captura.area}</span>
-              <span className="block truncate px-2 pb-1 text-body-sm tabular-nums text-muted-foreground">
-                {hora}{captura.tomadaPor && ` · ${captura.tomadaPor}`}
-              </span>
-            </button>
-          </li>
-        })}
-      </ul>
+
+      {areas.map(({ area, fotos }) => {
+        const todasElegidas = fotos.every(foto => seleccion.includes(foto.id))
+        const urlsGrupo = fotos.map(foto => foto.url)
+        return <div key={`${dia}-${area}`} className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-eyebrow uppercase text-muted-foreground">
+              {area} <span className="tabular-nums">· {fotos.length}</span>
+            </h3>
+            <Button type="button" variant="ghost" size="xs" className="text-muted-foreground" onClick={() => alternarGrupo(fotos)}>
+              {todasElegidas ? "Quitar grupo" : "Elegir grupo"}
+            </Button>
+          </div>
+
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            {fotos.map(captura => {
+              const elegida = seleccion.includes(captura.id)
+              const hora = HORA.format(new Date(captura.tomadaEn))
+              const etiqueta = `Foto de ${captura.area}, ${hora}${captura.tomadaPor ? `, de ${captura.tomadaPor}` : ""}`
+              return <li key={captura.id} className="group relative min-w-0">
+                <button type="button" aria-pressed={elegida} onClick={() => alternar(captura.id)}
+                  aria-label={etiqueta}
+                  className={cn("relative block w-full cursor-pointer overflow-hidden rounded-md border bg-card text-left transition-colors",
+                    elegida ? "border-primary" : "border-border hover:border-foreground/20")}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada temporal de Storage */}
+                  <img src={captura.url} alt="" loading="lazy" width={240} height={240} className="aspect-square w-full bg-muted object-cover" />
+                  {/* Marca de elegida: cuadro primario de 6px de radio, como los controles; sin fondo blanco detrás. */}
+                  {elegida && <span aria-hidden="true" className="absolute right-2 top-2 grid size-6 place-items-center rounded-md bg-primary text-primary-foreground">
+                    <Check className="size-4" />
+                  </span>}
+                  {captura.nota && (
+                    <span className="line-clamp-2 px-2 pt-1.5 text-body-sm text-foreground">{captura.nota}</span>
+                  )}
+                  <span className={cn("block truncate px-2 text-body-sm tabular-nums text-muted-foreground", captura.nota ? "pb-1.5 pt-0.5" : "py-1.5")}>
+                    {hora}{captura.tomadaPor && ` · ${captura.tomadaPor}`}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Ampliar ${etiqueta}`}
+                  title="Ver en grande"
+                  onClick={() => setAmpliada({ src: captura.url, alt: etiqueta, evidences: urlsGrupo })}
+                  className="touch-target absolute left-1.5 top-1.5 grid size-7 cursor-pointer place-items-center rounded-md border border-border bg-card/90 text-foreground opacity-0 transition-opacity hover:bg-card focus-visible:opacity-100 group-hover:opacity-100 motion-reduce:transition-none"
+                >
+                  <Maximize2 className="size-3.5" aria-hidden="true" />
+                </button>
+              </li>
+            })}
+          </ul>
+        </div>
+      })}
     </section>)}
+
+    {ampliada && (
+      <ImageExpansion
+        src={ampliada.src}
+        alt={ampliada.alt}
+        ratio={4 / 3}
+        evidences={ampliada.evidences}
+        label="Fotos del recorrido"
+        onClose={() => setAmpliada(null)}
+      />
+    )}
 
     {creando && <CreateFindingDialog key={creando.photos.map(photo => photo.id).join()} open fromCaptures={creando}
       onOpenChange={open => { if (!open) setCreando(null) }}

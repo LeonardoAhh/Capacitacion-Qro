@@ -1,13 +1,14 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { IMAGEN_CALIDAD_JPEG, IMAGEN_LADO_MAXIMO } from "@/lib/imagen/comprimir"
 
 export type EstadoCamara = "iniciando" | "lista" | "sin-permiso" | "no-disponible"
 
 /** La linterna no está en los tipos de TypeScript: solo Chrome en Android la expone. */
 type ConLinterna = MediaTrackCapabilities & { torch?: boolean }
-
-const CALIDAD_CUADRO = 0.92
+type BloqueoPantalla = { release: () => Promise<void> }
+type NavigatorConWakeLock = Navigator & { wakeLock?: { request: (type: "screen") => Promise<BloqueoPantalla> } }
 
 /** El navegador puede abrir la cámara (https y API presente). */
 export function camaraSoportada(): boolean {
@@ -46,12 +47,13 @@ export function usePermisoCamara() {
 
 /**
  * Cámara trasera en vivo para el visor propio. Se enciende solo con `activa` (con permiso o
- * tras "Continuar"), se apaga al desmontar y al ocultar la pestaña (no gasta batería ni deja
- * el indicador de cámara encendido) y se vuelve a encender al regresar. `intento` la reintenta.
+ * tras "Continuar"), mantiene la pantalla despierta mientras se camina, se apaga al desmontar
+ * y al ocultar la pestaña, y se vuelve a encender al regresar. `intento` la reintenta.
  */
 export function useCamara(activa: boolean, intento = 0) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  const wakeLockRef = useRef<BloqueoPantalla | null>(null)
   const [estado, setEstado] = useState<EstadoCamara>(() => camaraSoportada() ? "iniciando" : "no-disponible")
   const [linterna, setLinterna] = useState({ disponible: false, encendida: false })
 
@@ -59,7 +61,25 @@ export function useCamara(activa: boolean, intento = 0) {
     if (!activa || !camaraSoportada()) return
     let cancelada = false
 
+    const soltarPantalla = () => {
+      const actual = wakeLockRef.current
+      wakeLockRef.current = null
+      void actual?.release().catch(() => undefined)
+    }
+
+    const mantenerPantalla = () => {
+      const wl = (navigator as NavigatorConWakeLock).wakeLock
+      if (!wl || document.hidden || wakeLockRef.current) return
+      void wl.request("screen")
+        .then(sentinel => {
+          if (cancelada || document.hidden) { void sentinel.release().catch(() => undefined); return }
+          wakeLockRef.current = sentinel
+        })
+        .catch(() => undefined)
+    }
+
     const detener = () => {
+      soltarPantalla()
       streamRef.current?.getTracks().forEach(track => track.stop())
       streamRef.current = null
     }
@@ -83,6 +103,7 @@ export function useCamara(activa: boolean, intento = 0) {
         const capacidades = stream.getVideoTracks()[0]?.getCapabilities?.() as ConLinterna | undefined
         setLinterna({ disponible: Boolean(capacidades?.torch), encendida: false })
         setEstado("lista")
+        mantenerPantalla()
       } catch (cause) {
         if (cancelada) return
         setEstado(cause instanceof DOMException && cause.name === "NotAllowedError" ? "sin-permiso" : "no-disponible")
@@ -103,15 +124,16 @@ export function useCamara(activa: boolean, intento = 0) {
     }
   }, [activa, intento])
 
-  /** Cuadro actual del visor a resolución completa; la compresión final la hace el guardado. */
+  /** Cuadro actual del visor ya escalado y comprimido en un solo paso (sin re-codificar al guardar). */
   const capturar = useCallback(async (): Promise<Blob | null> => {
     const video = videoRef.current
     if (!video || !video.videoWidth) return null
+    const escala = Math.min(1, IMAGEN_LADO_MAXIMO / Math.max(video.videoWidth, video.videoHeight))
     const canvas = document.createElement("canvas")
-    canvas.width = video.videoWidth
-    canvas.height = video.videoHeight
-    canvas.getContext("2d")?.drawImage(video, 0, 0)
-    return new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", CALIDAD_CUADRO))
+    canvas.width = Math.round(video.videoWidth * escala)
+    canvas.height = Math.round(video.videoHeight * escala)
+    canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height)
+    return new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", IMAGEN_CALIDAD_JPEG))
   }, [])
 
   const alternarLinterna = useCallback(async () => {

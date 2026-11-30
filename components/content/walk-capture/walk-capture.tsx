@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react"
-import { AlertCircle, Camera, Clock, Loader2, RotateCw } from "lucide-react"
+import { AlertCircle, Camera, Clock, ImagePlus, Loader2, RotateCw, StickyNote } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { BlobImage } from "@/components/ui/blob-image"
 import { Button } from "@/components/ui/button"
@@ -33,12 +33,13 @@ function agruparPorArea(capturas: readonly Captura[]): [string, Captura[]][] {
  */
 export function WalkCapture() {
   const { canManageSafety, loading: roleLoading } = useRole()
-  const { capturas, cargando, error, guardando, agregar, cambiarArea, borrar, estadoDe, reintentar } = useWalkCaptures()
+  const { capturas, cargando, error, guardando, agregar, agregarVarias, cambiarArea, cambiarNota, borrar, estadoDe, reintentar } = useWalkCaptures()
   const [area, elegirArea] = useAreaRecorrido()
   const [abiertaId, setAbiertaId] = useState<string | null>(null)
   const [camaraAbierta, setCamaraAbierta] = useState(false)
   const [aviso, setAviso] = useState("")
   const camaraNativaRef = useRef<HTMLInputElement>(null)
+  const galeriaRef = useRef<HTMLInputElement>(null)
   const abierta = capturas.find(captura => captura.id === abiertaId) ?? null
   const cerrarCamara = useCallback(() => setCamaraAbierta(false), [])
   const grupos = useMemo(() => agruparPorArea(capturas), [capturas])
@@ -68,26 +69,41 @@ export function WalkCapture() {
     )
   }
 
-  /** Guarda una foto (del visor propio o de la cámara nativa) con el área actual. */
-  const guardarFoto = async (foto: Blob) => {
+  /** Guarda una foto con el área actual; del visor propio llega ya comprimida en un solo paso. */
+  const guardarFoto = async (foto: Blob, yaComprimida = false) => {
     if (!area) return
     try {
-      await agregar(foto, area)
+      await agregar(foto, area, { yaComprimida })
       setAviso(`Foto guardada en ${area} a las ${horaDeCaptura(new Date().toISOString())}`)
     } catch (cause) {
       notify.error(cause instanceof Error ? cause.message : "No se pudo guardar la foto.")
     }
   }
 
+  const guardarDesdeVisor = (foto: Blob) => guardarFoto(foto, true)
+
   // Respaldo: cámara nativa del teléfono (sin permiso de cámara o navegador sin soporte).
   const alTomarFotoNativa = (event: ChangeEvent<HTMLInputElement>) => {
     const archivo = event.target.files?.[0]
     event.target.value = ""
-    if (archivo) void guardarFoto(archivo)
+    if (archivo) void guardarFoto(archivo, false)
   }
   const usarCamaraNativa = () => {
     setCamaraAbierta(false)
     camaraNativaRef.current?.click()
+  }
+
+  // Importación en lote desde galería (fotos tomadas con la cámara nativa del teléfono).
+  const alElegirDeGaleria = (event: ChangeEvent<HTMLInputElement>) => {
+    const archivos = Array.from(event.target.files ?? [])
+    event.target.value = ""
+    if (!archivos.length || !area) return
+    void agregarVarias(archivos, area)
+      .then(() => {
+        const texto = archivos.length === 1 ? "1 foto agregada" : `${archivos.length} fotos agregadas`
+        setAviso(`${texto} en ${area}`)
+      })
+      .catch(cause => notify.error(cause instanceof Error ? cause.message : "No se pudieron guardar las fotos."))
   }
 
   const confirmarBorrado = async () => {
@@ -186,6 +202,14 @@ export function WalkCapture() {
                             <Clock className="size-3.5" />
                           </span>
                         ) : null}
+                        {captura.nota && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-1.5 left-1.5 grid size-6 place-items-center rounded-md border border-border bg-card text-foreground"
+                          >
+                            <StickyNote className="size-3.5" />
+                          </span>
+                        )}
                       </button>
                     </li>
                   )
@@ -196,7 +220,7 @@ export function WalkCapture() {
         )}
       </section>
 
-      {/* Al alcance del pulgar: el botón queda abajo mientras se recorren las fotos. */}
+      {/* Al alcance del pulgar: importar desde galería o abrir el visor sin mover la mano. */}
       <div className="sticky bottom-0 z-10 border-t border-border bg-background pt-3 safe-bottom-content">
         <input
           ref={camaraNativaRef}
@@ -208,15 +232,38 @@ export function WalkCapture() {
           aria-hidden="true"
           onChange={alTomarFotoNativa}
         />
-        <Button
-          type="button"
-          className="w-full"
-          disabled={!area}
-          loading={guardando && !camaraAbierta}
-          onClick={() => setCamaraAbierta(true)}
-        >
-          <Camera aria-hidden="true" />{area ? "Tomar foto" : "Elige el área para tomar fotos"}
-        </Button>
+        <input
+          ref={galeriaRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={alElegirDeGaleria}
+        />
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="w-(--control-height) shrink-0 px-0"
+            disabled={!area || guardando}
+            aria-label="Subir fotos desde galería"
+            title="Subir desde galería"
+            onClick={() => galeriaRef.current?.click()}
+          >
+            <ImagePlus aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            className="min-w-0 flex-1"
+            disabled={!area}
+            loading={guardando && !camaraAbierta}
+            onClick={() => setCamaraAbierta(true)}
+          >
+            <Camera aria-hidden="true" />{area ? "Tomar foto" : "Elige el área para tomar fotos"}
+          </Button>
+        </div>
         <p role="status" className="sr-only">{aviso}</p>
       </div>
 
@@ -226,7 +273,11 @@ export function WalkCapture() {
           onAreaChange={elegirArea}
           total={capturas.length}
           ultima={capturas[0] ?? null}
-          onShot={guardarFoto}
+          onShot={guardarDesdeVisor}
+          onNote={(id, nota) => {
+            cambiarNota(id, nota).catch(cause =>
+              notify.error(cause instanceof Error ? cause.message : "No se pudo guardar la nota."))
+          }}
           onClose={cerrarCamara}
           onFallback={usarCamaraNativa}
         />
@@ -242,6 +293,10 @@ export function WalkCapture() {
           onAreaChange={valor => {
             cambiarArea(abierta.id, valor).catch(cause =>
               notify.error(cause instanceof Error ? cause.message : "No se pudo cambiar el área."))
+          }}
+          onNoteChange={valor => {
+            cambiarNota(abierta.id, valor).catch(cause =>
+              notify.error(cause instanceof Error ? cause.message : "No se pudo guardar la nota."))
           }}
         />
       )}

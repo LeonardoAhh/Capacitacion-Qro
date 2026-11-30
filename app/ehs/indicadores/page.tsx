@@ -4,7 +4,7 @@ import { SafetyIndicatorsPage } from "@/components/content/safety-indicators-pag
 
 export const metadata: Metadata = {
   title: "Indicators",
-  description: "Hallazgos por departamento y accidentes por mes de Seguridad e Higiene.",
+  description: "Hallazgos por departamento, calendario de recorridos y accidentes por mes de Seguridad e Higiene.",
 }
 
 export default function Page() {

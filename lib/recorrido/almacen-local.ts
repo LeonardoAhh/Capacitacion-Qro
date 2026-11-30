@@ -58,6 +58,9 @@ export const almacenLocal: CapturesRepository = {
   async cambiarArea(id, area) {
     await actualizar(id, actual => ({ ...actual, area }))
   },
+  async cambiarNota(id, nota) {
+    await actualizar(id, actual => ({ ...actual, nota }))
+  },
   async marcarSubida(id) {
     await actualizar(id, actual => ({ ...actual, estado: "subida" }))
   },

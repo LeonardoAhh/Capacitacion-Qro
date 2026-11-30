@@ -1,5 +1,6 @@
+import { aISO } from "@/lib/fechas"
 import { supabase } from "@/lib/supabase/client"
-import type { Captura } from "./capturas"
+import { MAX_NOTA_CAPTURA, type Captura } from "./capturas"
 
 /** Mismo bucket que los hallazgos: al usarse, la ruta de la foto pasa tal cual al hallazgo. */
 const BUCKET = "safety-findings"
@@ -11,6 +12,7 @@ export interface CapturaBandeja {
   ruta: string
   url: string
   area: string
+  nota: string
   tomadaEn: string
   tomadaPor: string
 }
@@ -19,6 +21,7 @@ type FilaCaptura = {
   id: string
   photo_path: string
   department: string
+  note?: string | null
   taken_at: string
   taken_by_name: string
 }
@@ -27,20 +30,41 @@ type FilaCaptura = {
 const yaExiste = (error: { message?: string; statusCode?: string } | null) =>
   Boolean(error && (error.statusCode === "409" || /exists|duplicate/i.test(error.message ?? "")))
 
-/** Sube la foto y su fila. Idempotente: el id lo genera el teléfono, así que reintentar es seguro. */
-export async function subirCaptura(captura: Captura): Promise<void> {
+/** Permite operar sin romperse si aún no se aplica la migración de safety_captures.note. */
+const faltaColumnaNota = (error: { code?: string; message?: string } | null) =>
+  Boolean(error && (error.code === "42703" || error.code === "PGRST204" || /column.*note|schema cache.*note/i.test(error.message ?? "")))
+
+const limpiarNota = (nota?: string) => (nota ?? "").trim().slice(0, MAX_NOTA_CAPTURA)
+
+/** Resuelve el id del usuario una vez por lote para evitar repetir getUser() en cada foto. */
+export async function obtenerUsuarioBandeja(): Promise<string> {
   const { data: usuario, error: errorUsuario } = await supabase.auth.getUser()
   if (errorUsuario || !usuario.user) throw errorUsuario ?? new Error("Inicia sesión para subir las fotos.")
-  const ruta = `${usuario.user.id}/capturas/${captura.id}.jpg`
+  return usuario.user.id
+}
+
+/** Sube la foto y su fila. Idempotente: el id lo genera el teléfono, así que reintentar es seguro. */
+export async function subirCaptura(captura: Captura, userId?: string): Promise<void> {
+  const uid = userId ?? await obtenerUsuarioBandeja()
+  const ruta = `${uid}/capturas/${captura.id}.jpg`
   const { error: errorArchivo } = await supabase.storage.from(BUCKET)
     .upload(ruta, captura.foto, { contentType: "image/jpeg", upsert: false })
   if (errorArchivo && !yaExiste(errorArchivo)) throw errorArchivo
-  const { error } = await supabase.from("safety_captures").upsert({
+  const base = {
     id: captura.id,
     photo_path: ruta,
     department: captura.area,
     taken_at: captura.tomadaEn,
-  }, { onConflict: "id", ignoreDuplicates: true })
+  }
+  const { error } = await supabase.from("safety_captures").upsert(
+    { ...base, note: limpiarNota(captura.nota) },
+    { onConflict: "id", ignoreDuplicates: true },
+  )
+  if (error && faltaColumnaNota(error)) {
+    const fallback = await supabase.from("safety_captures").upsert(base, { onConflict: "id", ignoreDuplicates: true })
+    if (fallback.error) throw fallback.error
+    return
+  }
   if (error) throw error
 }
 
@@ -50,12 +74,29 @@ export async function cambiarAreaEnBandeja(id: string, area: string): Promise<vo
   if (error) throw error
 }
 
+/** Guarda o corrige la nota corta de una foto que ya subió (solo mientras siga pendiente). */
+export async function cambiarNotaEnBandeja(id: string, nota: string): Promise<void> {
+  const { error } = await supabase.from("safety_captures")
+    .update({ note: limpiarNota(nota) })
+    .eq("id", id)
+    .eq("status", "pendiente")
+  if (error && !faltaColumnaNota(error)) throw error
+}
+
 /** Fotos pendientes de todo el equipo, de la más reciente a la más antigua, con URL firmada. */
 export async function listarBandeja(): Promise<CapturaBandeja[]> {
-  const { data, error } = await supabase.from("safety_captures")
-    .select("id,photo_path,department,taken_at,taken_by_name")
+  let { data, error } = await supabase.from("safety_captures")
+    .select("id,photo_path,department,note,taken_at,taken_by_name")
     .eq("status", "pendiente")
     .order("taken_at", { ascending: false })
+  if (error && faltaColumnaNota(error)) {
+    const fallback = await supabase.from("safety_captures")
+      .select("id,photo_path,department,taken_at,taken_by_name")
+      .eq("status", "pendiente")
+      .order("taken_at", { ascending: false })
+    data = fallback.data as typeof data
+    error = fallback.error
+  }
   if (error) throw error
   const filas = (data ?? []) as FilaCaptura[]
   if (!filas.length) return []
@@ -68,6 +109,7 @@ export async function listarBandeja(): Promise<CapturaBandeja[]> {
     ruta: fila.photo_path,
     url: urls.get(fila.photo_path) ?? "",
     area: fila.department,
+    nota: (fila.note ?? "").trim(),
     tomadaEn: fila.taken_at,
     tomadaPor: fila.taken_by_name,
   }))
@@ -86,6 +128,26 @@ export async function descartarCapturas(ids: string[]): Promise<void> {
   if (!rutas.length) return
   const { error: errorArchivos } = await supabase.storage.from(BUCKET).remove(rutas)
   if (errorArchivos) console.error("No se pudieron borrar los archivos de las fotos descartadas.", errorArchivos)
+}
+
+/** Resumen mínimo de capturas (pendientes y usadas) para marcar días con recorrido en Indicadores. */
+export interface CapturaResumen {
+  /** Día local en formato AAAA-MM-DD. */
+  fecha: string
+  area: string
+  estado: "pendiente" | "usada"
+}
+
+export async function listarResumenCapturas(): Promise<CapturaResumen[]> {
+  const { data, error } = await supabase.from("safety_captures")
+    .select("department,taken_at,status")
+    .order("taken_at", { ascending: false })
+  if (error) throw error
+  return (data ?? []).map(fila => ({
+    fecha: aISO(new Date(fila.taken_at as string)),
+    area: fila.department as string,
+    estado: fila.status === "usada" ? "usada" : "pendiente",
+  }))
 }
 
 /** Las fotos pasan al hallazgo: salen de la bandeja y quedan ligadas a él. */

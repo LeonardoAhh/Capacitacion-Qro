@@ -14,14 +14,15 @@ const AREA_FIELD: FilterFieldDef = {
   options: FINDING_DEPARTMENTS.map(area => ({ value: area, label: area })),
 }
 
-/** Última área usada en este teléfono: el siguiente recorrido empieza con ella marcada. */
+/** Última área usada en este teléfono; si es la primera vez, parte de la primera para no bloquear el disparo. */
 const AREA_KEY = "walk-capture-area"
+const AREA_INICIAL = FINDING_DEPARTMENTS[0] ?? ""
 const leerArea = () => {
   try {
     const area = window.localStorage.getItem(AREA_KEY) ?? ""
-    return FINDING_DEPARTMENTS.includes(area) ? area : ""
+    return FINDING_DEPARTMENTS.includes(area) ? area : AREA_INICIAL
   } catch {
-    return ""
+    return AREA_INICIAL
   }
 }
 const escucharArea = (avisar: () => void) => {
@@ -31,7 +32,7 @@ const escucharArea = (avisar: () => void) => {
 
 /** Área del recorrido y cómo cambiarla (la recuerda en el teléfono). */
 export function useAreaRecorrido() {
-  const guardada = useSyncExternalStore(escucharArea, leerArea, () => "")
+  const guardada = useSyncExternalStore(escucharArea, leerArea, () => AREA_INICIAL)
   const [elegida, setElegida] = useState<string | null>(null)
   const elegir = (area: string) => {
     setElegida(area)

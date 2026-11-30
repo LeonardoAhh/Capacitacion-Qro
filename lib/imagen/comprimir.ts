@@ -3,10 +3,14 @@
  * todos los navegadores al exportar desde canvas, incluido Safari en iOS). Una foto de
  * 4 MB queda en unos cientos de KB, que sube rápido aun con mala señal.
  */
-const LADO_MAXIMO = 1600
-const CALIDAD_JPEG = 0.8
+export const IMAGEN_LADO_MAXIMO = 1600
+export const IMAGEN_CALIDAD_JPEG = 0.8
 
-export async function comprimirImagen(archivo: Blob, ladoMaximo = LADO_MAXIMO, calidad = CALIDAD_JPEG): Promise<Blob> {
+export async function comprimirImagen(
+  archivo: Blob,
+  ladoMaximo = IMAGEN_LADO_MAXIMO,
+  calidad = IMAGEN_CALIDAD_JPEG,
+): Promise<Blob> {
   // imageOrientation respeta la rotación EXIF: sin ella, las fotos verticales salen acostadas.
   const bitmap = await createImageBitmap(archivo, { imageOrientation: "from-image" })
   try {

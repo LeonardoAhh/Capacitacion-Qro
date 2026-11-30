@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
-import { ClipboardCheck, HeartPulse } from "lucide-react"
+import { CalendarDays, ClipboardCheck, HeartPulse } from "lucide-react"
 import { CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
@@ -12,10 +12,12 @@ import {
 } from "@/components/dashboard-panel"
 import { isFindingOverdue } from "@/components/content/safety-home/finding-constraints"
 import { loadFindingSummaries, type FindingSummary } from "@/components/content/safety-home/findings-data"
+import { RecorridosCalendarPanel } from "@/components/content/safety-home/recorridos-calendar-panel"
 import { useTheme } from "@/components/theme-context"
 import { hoyISO } from "@/lib/fechas"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { MESES } from "@/lib/plan-anual"
+import { listarResumenCapturas, type CapturaResumen } from "@/lib/recorrido/bandeja"
 import { cargarAccidentes, META_INCIDENTES_MES, racha, type Accidente } from "@/lib/salud-ocupacional"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { cn } from "@/lib/utils"
@@ -33,9 +35,10 @@ const SERIES_HALLAZGOS = [
   { key: "cerrados", label: "Cerrados", color: "hsl(var(--chart-1))" },
 ] as const
 
-type Seccion = "hallazgos" | "accidentes"
+type Seccion = "hallazgos" | "recorridos" | "accidentes"
 const SECCIONES: readonly SectionNavItem<Seccion>[] = [
   { id: "hallazgos", label: "Hallazgos", icon: ClipboardCheck },
+  { id: "recorridos", label: "Recorridos", icon: CalendarDays },
   { id: "accidentes", label: "Accidentes", icon: HeartPulse },
 ]
 
@@ -215,17 +218,21 @@ function AccidentesPanel({ accidentes }: { accidentes: Accidente[] }) {
   )
 }
 
-/** Indicadores de Seguridad e Higiene: hallazgos por departamento y accidentes por mes contra la meta. */
+/** Indicadores de Seguridad e Higiene: hallazgos, calendario de recorridos y accidentes por mes. */
 export function SafetyIndicatorsPage() {
-  const [datos, setDatos] = useState<{ hallazgos: FindingSummary[]; accidentes: Accidente[] } | null>(null)
+  const [datos, setDatos] = useState<{ hallazgos: FindingSummary[]; capturas: CapturaResumen[]; accidentes: Accidente[] } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [seccion, setSeccion] = useState<Seccion>("hallazgos")
 
   const cargar = useCallback(async () => {
     setError(null)
     try {
-      const [hallazgos, accidentes] = await Promise.all([loadFindingSummaries(), cargarAccidentes()])
-      setDatos({ hallazgos, accidentes })
+      const [hallazgos, capturas, accidentes] = await Promise.all([
+        loadFindingSummaries(),
+        listarResumenCapturas().catch(() => [] as CapturaResumen[]),
+        cargarAccidentes(),
+      ])
+      setDatos({ hallazgos, capturas, accidentes })
     } catch (caught) {
       setError(describeSupabaseError(caught, "No se pudieron cargar los indicadores"))
     }
@@ -246,7 +253,9 @@ export function SafetyIndicatorsPage() {
     <SectionNavLayout label="Indicadores de seguridad" items={SECCIONES} value={seccion} onValueChange={setSeccion}>
       {seccion === "hallazgos"
         ? <HallazgosPanel hallazgos={datos.hallazgos} />
-        : <AccidentesPanel accidentes={datos.accidentes} />}
+        : seccion === "recorridos"
+          ? <RecorridosCalendarPanel hallazgos={datos.hallazgos} capturas={datos.capturas} />
+          : <AccidentesPanel accidentes={datos.accidentes} />}
     </SectionNavLayout>
   )
 }

@@ -127,30 +127,33 @@ function summarize(
 }
 
 interface PopoverProps {
+  scopeRef: React.RefObject<HTMLDivElement | null>
   anchorKey: string
   ariaLabel: string
   onClose: () => void
   children: React.ReactNode
 }
 
-function Popover({ anchorKey, ariaLabel, onClose, children }: PopoverProps) {
+function Popover({ scopeRef, anchorKey, ariaLabel, onClose, children }: PopoverProps) {
   const ref = React.useRef<HTMLDivElement>(null)
   const reduce = useAppReducedMotion()
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null)
   const [pos, setPos] = React.useState<{ top: number; left: number; minWidth: number; side: "bottom" | "top" } | null>(null)
 
   React.useLayoutEffect(() => {
-    const el = document.querySelector<HTMLElement>(`[data-fb-anchor="${anchorKey}"]`)
+    const scope = scopeRef.current ?? document
+    const el = scope.querySelector<HTMLElement>(`[data-fb-anchor="${anchorKey}"]`)
     setAnchor(el)
-  }, [anchorKey])
+  }, [anchorKey, scopeRef])
 
   const keyRef = React.useRef(anchorKey)
   keyRef.current = anchorKey
   React.useEffect(
     () => () => {
-      document.querySelector<HTMLElement>(`[data-fb-anchor="${keyRef.current}"]`)?.focus()
+      const scope = scopeRef.current ?? document
+      scope.querySelector<HTMLElement>(`[data-fb-anchor="${keyRef.current}"]`)?.focus()
     },
-    [],
+    [scopeRef],
   )
 
   React.useLayoutEffect(() => {
@@ -209,6 +212,8 @@ function Popover({ anchorKey, ariaLabel, onClose, children }: PopoverProps) {
 
   if (typeof document === "undefined") return null
 
+  const inDarkSurface = Boolean(anchor?.closest(".dark"))
+
   return createPortal(
     <motion.div
       ref={ref}
@@ -225,7 +230,10 @@ function Popover({ anchorKey, ariaLabel, onClose, children }: PopoverProps) {
         minWidth: pos ? Math.max(pos.minWidth, 120) : undefined,
         zIndex: 50,
       }}
-      className="max-w-[min(18.5rem,calc(100vw-1rem))] overflow-hidden ui-floating-surface bg-popover text-popover-foreground"
+      className={cn(
+        "max-w-[min(18.5rem,calc(100vw-1rem))] overflow-hidden ui-floating-surface bg-popover text-popover-foreground",
+        inDarkSurface && "dark",
+      )}
     >
       {children}
     </motion.div>,
@@ -464,6 +472,7 @@ export function FilterBar({
   const [draftFilter, setDraftFilter] = React.useState<Filter | null>(null)
   const [flashId, setFlashId] = React.useState<string | null>(null)
 
+  const barRef = React.useRef<HTMLDivElement>(null)
   const itemRefs = React.useRef<(HTMLButtonElement | null)[]>([])
   const [focusIdx, setFocusIdx] = React.useState(0)
 
@@ -767,6 +776,7 @@ export function FilterBar({
 
   return (
     <div
+      ref={barRef}
       role="toolbar"
       aria-label={ariaLabel}
       aria-orientation="horizontal"
@@ -954,7 +964,7 @@ export function FilterBar({
       )}
 
       {open && anchorKey && (
-        <Popover anchorKey={anchorKey} ariaLabel={popoverAriaLabel} onClose={closePopover}>
+        <Popover scopeRef={barRef} anchorKey={anchorKey} ariaLabel={popoverAriaLabel} onClose={closePopover}>
           {openPopoverContent()}
         </Popover>
       )}
