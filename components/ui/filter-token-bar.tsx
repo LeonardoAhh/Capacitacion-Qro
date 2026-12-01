@@ -486,7 +486,10 @@ export function FilterBar({
   )
 
   const singleFieldSingleOp = fields.length === 1 && (fields[0]?.operators.length ?? 0) <= 1
-  const canAddMore = !hideAdd && fields.length > 0 && !(singleFieldSingleOp && visibleFilters.length >= 1)
+  // Un campo con token obligatorio ya está fijo: + Filtrar no lo ofrece otra vez.
+  const lockedFieldIds = new Set(value.filter((f) => f.locked || f.readOnly).map((f) => f.field))
+  const addableFields = fields.filter((f) => !lockedFieldIds.has(f.id))
+  const canAddMore = !hideAdd && addableFields.length > 0 && !(singleFieldSingleOp && visibleFilters.length >= 1)
 
   const itemMeta: { filterId?: string; kind: string; locked?: boolean }[] = []
   visibleFilters.forEach((f) => {
@@ -702,7 +705,7 @@ export function FilterBar({
     if (!open) return null
 
     if (open.kind === "add" || open.kind === "field") {
-      const items: ListItem[] = fields.map((f) => ({
+      const items: ListItem[] = addableFields.map((f) => ({
         value: f.id,
         label: f.label,
         glyph: f.icon,
@@ -767,8 +770,8 @@ export function FilterBar({
   const showClear = value.filter((f) => !f.locked).length > 1
 
   const handleAddClick = () => {
-    if (fields.length === 1) {
-      addFilter(fields[0].id)
+    if (addableFields.length === 1) {
+      addFilter(addableFields[0].id)
       return
     }
     setOpen({ kind: "add" })

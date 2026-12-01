@@ -15,6 +15,8 @@ export interface SectionNavItem<T extends string> {
   id: T
   label: string
   icon: LucideIcon
+  /** Pendientes del apartado (p. ej. fotos por clasificar); se oculta en 0. */
+  count?: number
 }
 
 /**
@@ -63,13 +65,15 @@ export function SectionNavLayout<T extends string>({
             </SelectTrigger>
             <SelectContent>
               {items.map((item) => (
-                <SelectItem key={item.id} value={item.id}>{item.label}</SelectItem>
+                <SelectItem key={item.id} value={item.id}>
+                  {item.label}{item.count ? <span className="tabular-nums text-muted-foreground"> · {item.count}</span> : null}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <nav aria-label={label} className="hidden lg:block">
             <ul className="space-y-0.5">
-              {items.map(({ id, label: itemLabel, icon: Icon }) => {
+              {items.map(({ id, label: itemLabel, icon: Icon, count }) => {
                 const current = id === value
                 return (
                   <li key={id}>
@@ -80,7 +84,8 @@ export function SectionNavLayout<T extends string>({
                       className={cn(SECTION_NAV_ITEM, current ? SECTION_NAV_ACTIVE : SECTION_NAV_IDLE)}
                     >
                       <Icon className={cn(SECTION_NAV_ICON, current && "text-primary")} aria-hidden="true" />
-                      <span className="min-w-0 truncate">{itemLabel}</span>
+                      <span className="min-w-0 flex-1 truncate">{itemLabel}</span>
+                      {count ? <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{count}</span> : null}
                     </button>
                   </li>
                 )

@@ -150,6 +150,27 @@ export async function listarResumenCapturas(): Promise<CapturaResumen[]> {
   }))
 }
 
+/**
+ * Cierra un hallazgo con fotos del recorrido como evidencia de cumplimiento: sus rutas pasan
+ * tal cual (sin copiar el archivo) y las fotos salen de la bandeja ligadas a ese hallazgo.
+ */
+export async function cerrarHallazgoConCapturas(findingId: string, capturas: Pick<CapturaBandeja, "id" | "ruta">[], maxEvidencias: number): Promise<void> {
+  if (!capturas.length) throw new Error("Elige al menos una foto")
+  const { data: actual, error: errorLectura } = await supabase.from("safety_findings")
+    .select("completion_evidence_paths,status").eq("id", findingId).single()
+  if (errorLectura) throw errorLectura
+  if (actual.status === "Cerrado") throw new Error("Ese hallazgo ya está cerrado.")
+  const existentes = actual.completion_evidence_paths as string[]
+  if (existentes.length + capturas.length > maxEvidencias) {
+    throw new Error(`El hallazgo ya tiene ${existentes.length} evidencias; el máximo es ${maxEvidencias}.`)
+  }
+  const { data, error } = await supabase.from("safety_findings")
+    .update({ completion_evidence_paths: [...existentes, ...capturas.map(captura => captura.ruta)], status: "Cerrado" })
+    .eq("id", findingId).select("id").single()
+  if (error || !data) throw error ?? new Error("No se pudo cerrar el hallazgo")
+  await marcarCapturasUsadas(capturas.map(captura => captura.id), findingId)
+}
+
 /** Las fotos pasan al hallazgo: salen de la bandeja y quedan ligadas a él. */
 export async function marcarCapturasUsadas(ids: string[], findingId: string): Promise<void> {
   const { error } = await supabase.from("safety_captures")

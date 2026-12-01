@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { AlertCircle, Check, Maximize2, Plus, RotateCw, Trash2 } from "lucide-react"
+import { AlertCircle, Check, CircleCheck, Maximize2, Plus, RotateCw, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -10,8 +10,9 @@ import { descartarCapturas, marcarCapturasUsadas, type CapturaBandeja } from "@/
 import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { cn } from "@/lib/utils"
+import { CloseFindingDialog } from "./close-finding-dialog"
 import { CreateFindingDialog, type FindingFromCaptures } from "./create-finding-dialog"
-import { MAX_FINDING_DESCRIPTION_LENGTH, MAX_FINDING_IMAGES } from "./finding-constraints"
+import { MAX_FINDING_DESCRIPTION_LENGTH, MAX_FINDING_IMAGES, type FindingPreview } from "./finding-constraints"
 import { ImageExpansion } from "./image-expansion"
 
 const HORA = new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit" })
@@ -67,18 +68,23 @@ function areaDominante(seleccion: CapturaBandeja[]): string {
 
 /**
  * Fotos del recorrido (PC): bandeja compartida del equipo agrupada por día y área. Se eligen
- * de 1 a 6 fotos (manualmente o por grupo) para crear un hallazgo en 1 paso, o se descartan.
+ * de 1 a 6 fotos (manualmente o por grupo) para crear un hallazgo en 1 paso, cerrar uno abierto
+ * con ellas como evidencia de cumplimiento, o descartarlas.
  */
-export function WalkInbox({ capturas, cargando, error, onReload, onFindingCreated }: {
+export function WalkInbox({ capturas, cargando, error, findings, onReload, onFindingCreated, onFindingClosed }: {
   capturas: CapturaBandeja[]
   cargando: boolean
   error: string | null
+  /** Hallazgos cargados; el cierre ofrece los que no están cerrados. */
+  findings: FindingPreview[]
   onReload: () => Promise<void>
   /** Para recargar la lista de hallazgos en la semana del nuevo. */
   onFindingCreated: (week: number, year: number) => Promise<void>
+  onFindingClosed: () => Promise<void>
 }) {
   const [seleccion, setSeleccion] = useState<string[]>([])
   const [creando, setCreando] = useState<FindingFromCaptures | null>(null)
+  const [cerrando, setCerrando] = useState<{ fotos: CapturaBandeja[]; area: string } | null>(null)
   const [descartando, setDescartando] = useState(false)
   const [ampliada, setAmpliada] = useState<{ src: string; alt: string; evidences: string[] } | null>(null)
   // Lo que ya no está en la bandeja (descartado o usado en otra PC) sale de la selección.
@@ -170,6 +176,10 @@ export function WalkInbox({ capturas, cargando, error, onReload, onFindingCreate
           onClick={() => void descartar()}>
           <Trash2 aria-hidden="true" />Descartar
         </Button>
+        <Button type="button" variant="outline" size="sm" disabled={!elegidas.length || excede}
+          onClick={() => setCerrando({ fotos: [...elegidas].sort((a, b) => a.tomadaEn.localeCompare(b.tomadaEn)), area: areaDominante(elegidas) })}>
+          <CircleCheck aria-hidden="true" />Cerrar hallazgo
+        </Button>
         <Button type="button" size="sm" disabled={!elegidas.length || excede} onClick={crear}>
           <Plus aria-hidden="true" />Crear hallazgo
         </Button>
@@ -243,6 +253,13 @@ export function WalkInbox({ capturas, cargando, error, onReload, onFindingCreate
         onClose={() => setAmpliada(null)}
       />
     )}
+
+    {cerrando && <CloseFindingDialog fotos={cerrando.fotos} area={cerrando.area} findings={findings}
+      onClose={() => setCerrando(null)}
+      onClosed={async () => {
+        setSeleccion([])
+        await Promise.all([onReload(), onFindingClosed()])
+      }} />}
 
     {creando && <CreateFindingDialog key={creando.photos.map(photo => photo.id).join()} open fromCaptures={creando}
       onOpenChange={open => { if (!open) setCreando(null) }}

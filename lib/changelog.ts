@@ -33,6 +33,14 @@ export interface Novedad {
 
 export const CHANGELOG: readonly Novedad[] = [
   {
+    id: "2026-12-01",
+    fecha: "2026-12-01",
+    titulo: "Cerrar hallazgos con fotos",
+    cambios: [
+      { seccion: "Safe Walk", texto: "En Fotos del recorrido, elige las fotos de la corrección y usa Cerrar hallazgo: quedan como su evidencia y el hallazgo se cierra." },
+    ],
+  },
+  {
     id: "2026-11-30",
     fecha: "2026-11-30",
     titulo: "Fotos del recorrido",

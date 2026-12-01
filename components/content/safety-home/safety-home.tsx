@@ -8,12 +8,11 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { FilterBar, type FilterFieldDef } from "@/components/ui/filter-token-bar"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
+import { SectionNavLayout } from "@/components/ui/section-nav-layout"
 import { textoAISO } from "@/lib/fechas"
 import { useRole } from "@/lib/hooks/useRole"
 import { describeSupabaseError } from "@/lib/supabase/errors"
-import { cn } from "@/lib/utils"
 import { PanelEmpty } from "@/components/dashboard-panel"
 import { CompletionEvidenceDialog } from "./completion-evidence-dialog"
 import { CompletionEvidenceViewer } from "./completion-evidence-viewer"
@@ -154,36 +153,40 @@ export function SafetyHome() {
     }),
   }
 
+  // Plazo: filtro opcional (+ Filtrar) con los vencidos de todas las semanas; mientras está activo, la semana no aplica.
+  const plazoField: FilterFieldDef = {
+    id: "plazo",
+    label: "Plazo",
+    icon: <Hourglass aria-hidden="true" />,
+    operators: [],
+    options: [{ value: "vencidos", label: `Vencidos (${overdueFindings.length})` }],
+  }
+  const findingFilters: Filter[] = [
+    { id: "semana", field: "semana", operator: "is", values: [selectedWeek], locked: true, readOnly: showingOverdue },
+    ...(showingOverdue ? [{ id: "plazo", field: "plazo", operator: "is", values: ["vencidos"] }] : []),
+  ]
+
   const hallazgosToolbar = (
-    /* Filtros a la izquierda y Crear a la derecha; comparten fila con las pestañas cuando caben. */
-    <div className={cn("flex flex-wrap items-center gap-2", canEdit && "@[37rem]:contents")}>
+    /* Filtros a la izquierda (se acomodan en varias líneas) y Crear fijo arriba a la derecha. */
+    <div className="flex items-start gap-2">
       {selectedWeek && (
         <FilterBar
-          hideAdd
-          aria-label="Semana de los hallazgos"
-          fields={[weekField]}
-          value={[{ id: "semana", field: "semana", operator: "is", values: [selectedWeek], locked: true }]}
-          disabled={showingOverdue}
+          hideAdd={overdueFindings.length === 0 || showingOverdue}
+          aria-label="Filtros de hallazgos"
+          className="min-w-0 flex-1"
+          fields={overdueFindings.length > 0 ? [weekField, plazoField] : [weekField]}
+          value={findingFilters}
           onChange={(next) => {
-            const week = next[0]?.values[0]
-            if (week && week !== selectedWeek) { setSelectedWeek(week); setSelectedId(null) }
+            const week = next.find((filter) => filter.field === "semana")?.values[0]
+            const overdue = next.some((filter) => filter.field === "plazo" && filter.values.includes("vencidos"))
+            if (week && week !== selectedWeek) setSelectedWeek(week)
+            if (overdue !== showingOverdue) setOnlyOverdue(overdue)
+            setSelectedId(null)
           }}
         />
       )}
-      {/* Filtro de vencidos (todas las semanas); solo aparece si hay alguno y cabe en la fila. */}
-      {overdueFindings.length > 0 && (
-        <Button type="button" variant="outline" size="sm" aria-pressed={showingOverdue}
-          className={cn(
-            "hidden tabular-nums",
-            canEdit ? "@[46rem]:inline-flex" : "sm:inline-flex",
-            showingOverdue && "border-destructive text-destructive hover:text-destructive",
-          )}
-          onClick={() => { setOnlyOverdue(!showingOverdue); setSelectedId(null) }}>
-          <Hourglass aria-hidden="true" />Vencidos {overdueFindings.length}
-        </Button>
-      )}
       {canEdit && (
-        <Button type="button" size="sm" className="ml-auto" onClick={() => setIsCreateOpen(true)}>
+        <Button type="button" size="sm" className="ml-auto shrink-0" onClick={() => setIsCreateOpen(true)}>
           <Plus aria-hidden="true" />Crear
         </Button>
       )}
@@ -368,24 +371,20 @@ export function SafetyHome() {
     )
   }
   return (
-    <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "hallazgos" | "fotos")} className="@container">
-      <div className="flex flex-col gap-3 @[37rem]:flex-row @[37rem]:flex-wrap @[37rem]:items-center @[37rem]:gap-x-2 @[37rem]:gap-y-3">
-        <TabsList aria-label="Secciones de Safe Walk" className="w-fit shrink-0 @[46rem]:mr-2">
-          <TabsTrigger value="hallazgos"><ClipboardCheck aria-hidden="true" />Hallazgos</TabsTrigger>
-          <TabsTrigger value="fotos">
-            <Camera aria-hidden="true" />Fotos del recorrido
-            {inbox.capturas.length > 0 && <span className="tabular-nums text-muted-foreground">· {inbox.capturas.length}</span>}
-          </TabsTrigger>
-        </TabsList>
-        {activeTab === "hallazgos" && hallazgosToolbar}
-      </div>
-      <TabsContent value="hallazgos" className="mt-6">
-        <section className="flex flex-col gap-6">{hallazgosBody}</section>
-      </TabsContent>
-      <TabsContent value="fotos" className="mt-6">
-        <WalkInbox capturas={inbox.capturas} cargando={inbox.cargando} error={inbox.error} onReload={inbox.recargar}
-          onFindingCreated={(week, year) => refreshFindings(`${year}-${week}`, "El hallazgo se guardó, pero no se pudo actualizar la lista. Recarga la página.")} />
-      </TabsContent>
-    </Tabs>
+    <SectionNavLayout label="Apartados de Safe Walk" items={[
+      { id: "hallazgos", label: "Hallazgos", icon: ClipboardCheck },
+      { id: "fotos", label: "Fotos del recorrido", icon: Camera, count: inbox.capturas.length },
+    ]} value={activeTab} onValueChange={setActiveTab}>
+      {activeTab === "hallazgos" ? (
+        <section className="flex flex-col gap-6">
+          {hallazgosToolbar}
+          {hallazgosBody}
+        </section>
+      ) : (
+        <WalkInbox capturas={inbox.capturas} cargando={inbox.cargando} error={inbox.error} findings={findingPreviews} onReload={inbox.recargar}
+          onFindingCreated={(week, year) => refreshFindings(`${year}-${week}`, "El hallazgo se guardó, pero no se pudo actualizar la lista. Recarga la página.")}
+          onFindingClosed={() => refreshFindings(undefined, "El hallazgo se cerró, pero no se pudo actualizar la lista. Recarga la página.")} />
+      )}
+    </SectionNavLayout>
   )
 }
