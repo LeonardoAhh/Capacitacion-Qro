@@ -8,7 +8,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
+import { FilterBar, SINGLE_FILTER_OPERATORS, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
 import { SectionNavLayout } from "@/components/ui/section-nav-layout"
 import { textoAISO } from "@/lib/fechas"
 import { useRole } from "@/lib/hooks/useRole"
@@ -158,7 +158,7 @@ export function SafetyHome() {
     id: "plazo",
     label: "Plazo",
     icon: <Hourglass aria-hidden="true" />,
-    operators: [],
+    operators: SINGLE_FILTER_OPERATORS,
     options: [{ value: "vencidos", label: `Vencidos (${overdueFindings.length})` }],
   }
   const findingFilters: Filter[] = [

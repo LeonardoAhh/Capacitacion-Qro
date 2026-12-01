@@ -3,20 +3,16 @@
 import { useMemo, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { SearchInput } from "@/components/ui/search-input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cerrarHallazgoConCapturas, type CapturaBandeja } from "@/lib/recorrido/bandeja"
 import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
-import { cn } from "@/lib/utils"
 import { MAX_FINDING_IMAGES, type FindingPreview } from "./finding-constraints"
-import { FindingBadges } from "./finding-parts"
-
-const normalizar = (texto: string) => texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
 
 /**
  * Cierra un hallazgo abierto usando fotos del recorrido como evidencia de cumplimiento.
- * Primero se listan los del área de las fotos; luego el resto, del más reciente al más antiguo.
+ * Los hallazgos se agrupan por departamento; el de las fotos va primero.
  */
 export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }: {
   fotos: CapturaBandeja[]
@@ -26,22 +22,19 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
   onClose: () => void
   onClosed: () => Promise<void>
 }) {
-  const [busqueda, setBusqueda] = useState("")
   const [elegido, setElegido] = useState("")
   const [guardando, setGuardando] = useState(false)
 
-  const abiertos = useMemo(() => {
-    const disponibles = findings.filter(finding => finding.status !== "Cerrado")
-    const delArea = disponibles.filter(finding => finding.area === area)
-    const otros = disponibles.filter(finding => finding.area !== area)
-    return [...delArea, ...otros]
-  }, [findings, area])
-
-  const visibles = useMemo(() => {
-    const q = normalizar(busqueda.trim())
-    if (!q) return abiertos
-    return abiertos.filter(finding => normalizar(`${finding.title} ${finding.area} ${finding.responsible}`).includes(q))
-  }, [abiertos, busqueda])
+  const abiertos = useMemo(() => findings.filter(finding => finding.status !== "Cerrado"), [findings])
+  const grupos = useMemo(() => {
+    const porArea = new Map<string, FindingPreview[]>()
+    for (const finding of abiertos) {
+      const lista = porArea.get(finding.area)
+      if (lista) lista.push(finding)
+      else porArea.set(finding.area, [finding])
+    }
+    return [...porArea.entries()].sort(([a], [b]) => (a === area ? -1 : b === area ? 1 : a.localeCompare(b, "es")))
+  }, [abiertos, area])
 
   const seleccionado = abiertos.find(finding => finding.id === elegido) ?? null
   const lugares = seleccionado ? MAX_FINDING_IMAGES - seleccionado.completionEvidencePaths.length : MAX_FINDING_IMAGES
@@ -95,31 +88,25 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
               No hay hallazgos abiertos ni en seguimiento.
             </p>
           ) : (
-            <div className="space-y-3">
-              <SearchInput value={busqueda} onValueChange={setBusqueda} label="Buscar hallazgo" placeholder="Buscar por título, área o responsable" />
-              {visibles.length === 0 ? (
-                <p className="text-body-md text-muted-foreground">Ningún hallazgo coincide con la búsqueda.</p>
-              ) : (
-                <RadioGroup value={elegido} onValueChange={setElegido} aria-label="Hallazgo a cerrar"
-                  className="max-h-72 gap-0 overflow-y-auto rounded-md border border-border">
-                  {visibles.map(finding => (
-                    <label key={finding.id} htmlFor={`cerrar-${finding.id}`}
-                      className={cn("flex cursor-pointer items-start gap-3 border-b border-border px-3 py-2.5 last:border-b-0",
-                        elegido === finding.id ? "bg-muted" : "hover:bg-muted/50")}>
-                      <RadioGroupItem id={`cerrar-${finding.id}`} value={finding.id} className="mt-0.5" disabled={guardando} />
-                      <span className="min-w-0 flex-1 space-y-1">
-                        <span className="block truncate text-label-sm text-foreground">{finding.title}</span>
-                        <span className="block truncate text-body-sm text-muted-foreground">
-                          {finding.area} · {finding.date} · {finding.responsible}
-                        </span>
-                        <FindingBadges finding={finding} nowrap />
-                      </span>
-                    </label>
+            <div className="space-y-2">
+              <Label htmlFor="close-finding-target">Hallazgo</Label>
+              <Select value={elegido} onValueChange={setElegido} disabled={guardando}>
+                <SelectTrigger id="close-finding-target" aria-invalid={excede || undefined} title={seleccionado?.title}>
+                  <SelectValue placeholder="Seleccionar" />
+                </SelectTrigger>
+                <SelectContent matchTriggerWidth>
+                  {grupos.map(([grupo, lista]) => (
+                    <SelectGroup key={grupo}>
+                      <SelectLabel>{grupo}</SelectLabel>
+                      {lista.map(finding => (
+                        <SelectItem key={finding.id} value={finding.id}>{finding.title} · {finding.date}</SelectItem>
+                      ))}
+                    </SelectGroup>
                   ))}
-                </RadioGroup>
-              )}
+                </SelectContent>
+              </Select>
               {excede && (
-                <p className="text-body-sm text-destructive">
+                <p role="alert" className="text-body-sm text-destructive">
                   Ese hallazgo ya tiene {seleccionado?.completionEvidencePaths.length} evidencias; solo caben {lugares} fotos más.
                 </p>
               )}
