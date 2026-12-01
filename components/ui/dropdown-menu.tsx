@@ -26,7 +26,7 @@ const SLIDE_CLASSES =
   "data-[side=top]:slide-in-from-bottom-1.5"
 
 const PANEL_CLASSES = cn(
-  "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-1",
+  "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-1 scrollbar-thin",
   "ui-floating-surface bg-popover text-body-md text-popover-foreground",
   ANIMATE_CLASSES,
   SLIDE_CLASSES,

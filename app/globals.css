@@ -504,6 +504,8 @@ body {
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
+        /* Reserva el carril de la barra de scroll: el contenido no se recorre cuando aparece. */
+        scrollbar-gutter: stable;
     }
 
     .workspace-sidebar {
@@ -675,9 +677,14 @@ body {
 }
 
 /* Scrollbar */
+/* Barra fina sin carril ni flechas (listas flotantes, sidebar); se marca más al pasar el mouse. */
 .scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
+}
+
+.scrollbar-thin:hover {
+    scrollbar-color: hsl(var(--muted-foreground) / var(--scrollbar-thumb-hover-opacity)) transparent;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -875,6 +882,12 @@ input[type="color"]::-webkit-color-swatch {
         width var(--motion-layout-duration) var(--motion-ease-out);
 }
 
+/* Navegación lateral interna (SectionNavLayout): la superficie activa se desliza al apartado elegido. */
+.section-nav-indicator-animate {
+    transition: transform var(--motion-layout-duration) var(--motion-ease-out),
+        height var(--motion-layout-duration) var(--motion-ease-out);
+}
+
 @keyframes tabs-content-enter {
     from {
         opacity: 0;
@@ -915,7 +928,8 @@ input[type="color"]::-webkit-color-swatch {
         animation: none;
     }
 
-    .tabs-indicator-animate {
+    .tabs-indicator-animate,
+    .section-nav-indicator-animate {
         transition: none;
     }
 

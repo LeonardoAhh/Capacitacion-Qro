@@ -3,8 +3,7 @@
 import { useState } from "react"
 import { BadgeCheck, Clock, Fingerprint, GraduationCap, ShieldCheck, Timer, TrendingUp } from "lucide-react"
 import { GreetingBar } from "@/components/greeting-bar"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { cn } from "@/lib/utils"
+import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { CumplimientoProvider } from "@/components/dashboard-cumplimiento-context"
 import DashboardCumplimiento from "@/components/dashboard-cumplimiento"
 import DashboardYearlyCompliance from "@/components/dashboard-yearly-compliance"
@@ -30,6 +29,8 @@ const SECCIONES = [
 
 type SeccionId = (typeof SECCIONES)[number]["id"]
 
+const NAV: readonly SectionNavItem<SeccionId>[] = SECCIONES.map(({ id, label, icon }) => ({ id, label, icon }))
+
 function DashboardContent() {
     const [activa, setActiva] = useState<SeccionId>(SECCIONES[0].id)
     const seccion = SECCIONES.find(item => item.id === activa) ?? SECCIONES[0]
@@ -39,38 +40,10 @@ function DashboardContent() {
         <div className="space-y-6 dense:space-y-4">
             <GreetingBar />
 
-            <div className="grid items-start gap-6 dense:gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
-                <aside className="min-w-0 lg:sticky lg:top-0">
-                    <Select value={activa} onValueChange={value => setActiva(value as SeccionId)}>
-                        <SelectTrigger aria-label="Apartado" className="w-full lg:hidden"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                            {SECCIONES.map(item => <SelectItem key={item.id} value={item.id}>{item.label}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                    <nav aria-label="Apartados de inicio" className="hidden lg:block">
-                        <ul className="space-y-0.5">
-                            {SECCIONES.map(({ id, label, icon: Icon }) => {
-                                const current = id === activa
-                                return (
-                                    <li key={id}>
-                                        <button type="button" aria-current={current || undefined} onClick={() => setActiva(id)}
-                                            className={cn("flex min-h-(--control-height) w-full items-center gap-2 rounded-md border border-transparent px-2 text-left text-body-md transition-[background-color,border-color,box-shadow,color] duration-150 motion-reduce:transition-none focus-inset",
-                                                current ? "border-sidebar-border bg-sidebar-active text-label-sm text-foreground shadow-(--sidebar-active-shadow)" : "text-muted-foreground hover:bg-card hover:text-foreground")}>
-                                            <Icon className={cn("size-4 shrink-0", current && "text-primary")} aria-hidden="true" />
-                                            <span className="min-w-0 truncate">{label}</span>
-                                        </button>
-                                    </li>
-                                )
-                            })}
-                        </ul>
-                    </nav>
-                </aside>
-
-                <section aria-labelledby="inicio-apartado" className="min-w-0">
-                    <h2 id="inicio-apartado" className="sr-only">{seccion.label}</h2>
-                    <Panel />
-                </section>
-            </div>
+            {/* Navegación interna compartida: la fila activa se desliza y cada apartado entra con un fundido corto. */}
+            <SectionNavLayout label="Apartados de inicio" items={NAV} value={activa} onValueChange={setActiva}>
+                <Panel />
+            </SectionNavLayout>
         </div>
     )
 }

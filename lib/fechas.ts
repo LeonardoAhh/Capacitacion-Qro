@@ -29,9 +29,22 @@ export function inicioSemana(iso: string): string {
   return sumarDias(iso, -((deISO(iso).getDay() + 6) % 7))
 }
 
-/** Las 7 fechas de lunes a domingo de la semana que empieza en `lunes`. */
-export function diasDeSemana(lunes: string): string[] {
-  return Array.from({ length: 7 }, (_, index) => sumarDias(lunes, index))
+/** Las 7 fechas consecutivas de la semana que empieza en `inicio` (lunes, o jueves en nómina). */
+export function diasDeSemana(inicio: string): string[] {
+  return Array.from({ length: 7 }, (_, index) => sumarDias(inicio, index))
+}
+
+/** Jueves que abre la semana de nómina (jueves a miércoles) que contiene la fecha. */
+export function inicioSemanaNomina(iso: string): string {
+  return sumarDias(iso, -((deISO(iso).getDay() + 3) % 7))
+}
+
+/**
+ * Número de la semana de nómina que empieza en `jueves`: el de la semana ISO de su miércoles
+ * de cierre (jueves 26 nov – miércoles 2 dic 2026 = semana 49).
+ */
+export function semanaNomina(jueves: string): { semana: number; anio: number } {
+  return semanaIso(inicioSemana(sumarDias(jueves, 6)))
 }
 
 /** Número de semana ISO 8601 de la semana que empieza en `lunes` y su año (el del jueves). */

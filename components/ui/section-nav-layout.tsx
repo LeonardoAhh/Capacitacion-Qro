@@ -1,13 +1,16 @@
 "use client"
 
-import { useId, type ReactNode } from "react"
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
 /** Fila de apartado; también la usan las pestañas verticales de Configuración. */
 export const SECTION_NAV_ITEM = "flex min-h-(--control-height) w-full items-center gap-2 rounded-md border border-transparent px-2 text-left text-body-md transition-[background-color,border-color,box-shadow,color] duration-150 motion-reduce:transition-none focus-inset"
-export const SECTION_NAV_ACTIVE = "border-sidebar-border bg-sidebar-active text-label-sm text-foreground shadow-(--sidebar-active-shadow)"
+/** Superficie del apartado activo: en la lista lateral la dibuja un indicador que se desliza. */
+export const SECTION_NAV_ACTIVE_SURFACE = "border-sidebar-border bg-sidebar-active shadow-(--sidebar-active-shadow)"
+export const SECTION_NAV_ACTIVE_TEXT = "text-label-sm text-foreground"
+export const SECTION_NAV_ACTIVE = `${SECTION_NAV_ACTIVE_SURFACE} ${SECTION_NAV_ACTIVE_TEXT}`
 export const SECTION_NAV_IDLE = "text-muted-foreground hover:bg-card hover:text-foreground"
 export const SECTION_NAV_ICON = "size-4 shrink-0"
 
@@ -17,6 +20,32 @@ export interface SectionNavItem<T extends string> {
   icon: LucideIcon
   /** Pendientes del apartado (p. ej. fotos por clasificar); se oculta en 0. */
   count?: number
+}
+
+/**
+ * Posición del apartado activo dentro de la lista para el indicador deslizante (como el
+ * subrayado de Tabs). La primera posición se coloca sin animar; se vuelve a medir al
+ * cambiar de apartado y de tamaño (la lista está oculta bajo lg).
+ */
+function useActiveRow(list: HTMLUListElement | null, value: string) {
+  const [box, setBox] = useState<{ top: number; height: number; animate: boolean } | null>(null)
+  const measured = useRef(false)
+
+  useLayoutEffect(() => {
+    if (!list) return
+    const medir = () => {
+      const activa = list.querySelector<HTMLElement>('[aria-current="true"]')
+      if (!activa || activa.offsetHeight === 0) return
+      setBox({ top: activa.offsetTop, height: activa.offsetHeight, animate: measured.current })
+      measured.current = true
+    }
+    medir()
+    const tamano = new ResizeObserver(medir)
+    tamano.observe(list)
+    return () => tamano.disconnect()
+  }, [list, value])
+
+  return box
 }
 
 /**
@@ -48,6 +77,8 @@ export function SectionNavLayout<T extends string>({
 }) {
   const headingId = useId()
   const active = items.find((item) => item.id === value) ?? items[0]
+  const [list, setList] = useState<HTMLUListElement | null>(null)
+  const box = useActiveRow(list, value)
 
   return (
     <div className={cn("grid items-start gap-6 dense:gap-4", showNav && "lg:grid-cols-[13rem_minmax(0,1fr)]", fill && "lg:min-h-0 lg:flex-1 lg:items-stretch")}>
@@ -72,7 +103,12 @@ export function SectionNavLayout<T extends string>({
             </SelectContent>
           </Select>
           <nav aria-label={label} className="hidden lg:block">
-            <ul className="space-y-0.5">
+            <ul ref={setList} className="relative space-y-0.5">
+              {box && (
+                <li aria-hidden="true"
+                  className={cn("pointer-events-none absolute inset-x-0 top-0 rounded-md border", SECTION_NAV_ACTIVE_SURFACE, box.animate && "section-nav-indicator-animate")}
+                  style={{ height: box.height, transform: `translateY(${box.top}px)` }} />
+              )}
               {items.map(({ id, label: itemLabel, icon: Icon, count }) => {
                 const current = id === value
                 return (
@@ -81,7 +117,8 @@ export function SectionNavLayout<T extends string>({
                       type="button"
                       aria-current={current || undefined}
                       onClick={() => onValueChange(id)}
-                      className={cn(SECTION_NAV_ITEM, current ? SECTION_NAV_ACTIVE : SECTION_NAV_IDLE)}
+                      // Hasta medir el indicador, la fila activa pinta su propia superficie.
+                      className={cn(SECTION_NAV_ITEM, "relative", current ? cn(SECTION_NAV_ACTIVE_TEXT, !box && SECTION_NAV_ACTIVE_SURFACE) : SECTION_NAV_IDLE)}
                     >
                       <Icon className={cn(SECTION_NAV_ICON, current && "text-primary")} aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate">{itemLabel}</span>

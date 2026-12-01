@@ -2,26 +2,33 @@
 
 import { useState } from "react"
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
-import { Timer } from "lucide-react"
+import { Building2, CalendarDays, CalendarRange, Timer, Users } from "lucide-react"
+import { AutoHeight } from "@/components/ui/auto-height"
 import { CardContent } from "@/components/ui/card"
+import { FilterBar, type Filter, type FilterFieldDef, type FilterOption } from "@/components/ui/filter-token-bar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
-  CHART_LINE_CURSOR, CHART_TOOLTIP_CLASS, chartActiveDot, chartDot, ExpandablePanel, PanelEmpty, PanelError, PanelHeader, PanelLegend, PanelPager,
+  CHART_LINE_CURSOR, CHART_TOOLTIP_CLASS, chartActiveDot, chartDot, ExpandablePanel, PanelEmpty, PanelError, PanelHeader, PanelLegend,
   panelBodyClass, panelChartClass,
 } from "@/components/dashboard-panel"
 import { useTheme } from "@/components/theme-context"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
-import { hoyISO, inicioSemana, semanaIso, sumarDias } from "@/lib/fechas"
+import { hoyISO, inicioMes, inicioSemanaNomina, semanaNomina, sumarDias, sumarMeses } from "@/lib/fechas"
 import { cn } from "@/lib/utils"
 import {
-  useRegistrosSemana,
-  type RegistrosDia, type RegistrosEmpleado,
+  usePrimerMesRegistros, useRegistrosSemana,
+  type RegistrosEmpleado, type RegistrosPunto, type TipoPeriodo,
 } from "@/lib/hooks/useRegistrosSemana"
-import { capitalize, type RegistroPorDiaConfig } from "@/lib/plantilla/registros-por-dia"
+import { capitalize, formatMonth, type RegistroPorDiaConfig } from "@/lib/plantilla/registros-por-dia"
 
 type Vista = "departamentos" | "personal"
+
+const PERIODOS: readonly { value: TipoPeriodo; label: string }[] = [
+  { value: "semana", label: "Semana" },
+  { value: "mes", label: "Mes" },
+]
 
 /** La paleta tiene 5 tonos: del sexto departamento en adelante se repite el tono con línea punteada y punto hueco. */
 const CHART_HUES = 5
@@ -32,17 +39,34 @@ const lineDash = (index: number) => (isSecondary(index) ? "5 4" : undefined)
 
 const formatFecha = (fecha: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("es-MX", { ...options, timeZone: "UTC" }).format(new Date(`${fecha}T00:00:00Z`)).replace(".", "")
-const diaCorto = (dia: RegistrosDia) => formatFecha(dia.fecha, { weekday: "short", day: "numeric" })
 
-interface TooltipEntry { name: string; value: number; color: string; payload: RegistrosDia }
+/** Eje X: el día en vista Semana; la semana de nómina en vista Mes. */
+const etiquetaPunto = (tipo: TipoPeriodo) => (punto: RegistrosPunto) => tipo === "semana"
+  ? formatFecha(punto.desde, { weekday: "short", day: "numeric" })
+  : `Sem ${semanaNomina(punto.clave).semana}`
 
-function DiaTooltip({ active, payload, plural }: { active?: boolean; payload?: TooltipEntry[]; plural: string }) {
+/** Encabezado del tooltip: el día completo, o la semana con sus días dentro del mes. */
+function tituloPunto(tipo: TipoPeriodo, punto: RegistrosPunto): string {
+  if (tipo === "semana") return formatFecha(punto.desde, { weekday: "long", day: "numeric", month: "long" })
+  const corta = (fecha: string) => formatFecha(fecha, { day: "numeric", month: "short" })
+  const rango = punto.desde === punto.hasta ? corta(punto.desde) : `${corta(punto.desde)} – ${corta(punto.hasta)}`
+  return `Semana ${semanaNomina(punto.clave).semana} · ${rango}`
+}
+
+/** "la semana 49" / "diciembre de 2026", para el aviso sin datos y lectores de pantalla. */
+const textoPeriodo = (tipo: TipoPeriodo, inicio: string) => tipo === "semana"
+  ? `la semana ${semanaNomina(inicio).semana}`
+  : formatMonth(inicio.slice(0, 7)).toLowerCase()
+
+interface TooltipEntry { name: string; value: number; color: string; payload: RegistrosPunto }
+
+function PuntoTooltip({ active, payload, plural, tipo }: { active?: boolean; payload?: TooltipEntry[]; plural: string; tipo: TipoPeriodo }) {
   if (!active || !payload?.length) return null
   const filas = payload.filter(entry => entry.value > 0).sort((a, b) => b.value - a.value)
   return (
     <div className={CHART_TOOLTIP_CLASS}>
       <p className="mb-1.5 text-label-sm text-foreground">
-        {formatFecha(payload[0].payload.fecha, { weekday: "long", day: "numeric", month: "long" })}
+        {tituloPunto(tipo, payload[0].payload)}
       </p>
       {filas.length === 0 ? (
         <p className="text-muted-foreground">Sin {plural}</p>
@@ -63,40 +87,46 @@ function DiaTooltip({ active, payload, plural }: { active?: boolean; payload?: T
   )
 }
 
-function SemanaPager({ lunes, actual, onChange }: { lunes: string; actual: string; onChange: (lunes: string) => void }) {
-  return (
-    <PanelPager
-      label="Semana"
-      previousLabel="Semana anterior"
-      nextLabel="Semana siguiente"
-      onPrevious={() => onChange(sumarDias(lunes, -7))}
-      onNext={lunes < actual ? () => onChange(sumarDias(lunes, 7)) : undefined}
-      className="whitespace-nowrap"
-    >
-      Semana {semanaIso(lunes).semana}
-    </PanelPager>
-  )
+/**
+ * Opciones de Semana o Mes, de la más reciente a la primera con registros (`primerMes`);
+ * la elegida siempre aparece aunque quede fuera de ese rango.
+ */
+function opcionesPeriodo(tipo: TipoPeriodo, actual: string, elegido: string, primerMes: string | null): FilterOption[] {
+  const desde = tipo === "semana" ? inicioSemanaNomina(`${primerMes ?? actual.slice(0, 7)}-01`) : `${primerMes ?? actual.slice(0, 7)}-01`
+  const primero = elegido < desde ? elegido : desde
+  const opciones: FilterOption[] = []
+  for (let inicio = actual; inicio >= primero; inicio = tipo === "semana" ? sumarDias(inicio, -7) : sumarMeses(inicio, -1)) {
+    if (tipo === "semana") {
+      const { semana, anio } = semanaNomina(inicio)
+      opciones.push({ value: inicio, label: `${semana} · ${anio}` })
+    } else {
+      opciones.push({ value: inicio, label: formatMonth(inicio.slice(0, 7)) })
+    }
+  }
+  return opciones
 }
 
-function TablaPersonal({ empleados, plural }: { empleados: RegistrosEmpleado[]; plural: string }) {
+function TablaPersonal({ empleados, plural, conMinutos }: { empleados: RegistrosEmpleado[]; plural: string; conMinutos?: boolean }) {
   return (
     <div className="overflow-hidden rounded-xl border">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead scope="col">Número</TableHead>
-            <TableHead scope="col">Nombre</TableHead>
+            <TableHead scope="col" className="w-10">#</TableHead>
+            <TableHead scope="col">Empleado</TableHead>
             <TableHead scope="col">Departamento</TableHead>
             <TableHead scope="col" className="text-right">{capitalize(plural)}</TableHead>
+            {conMinutos && <TableHead scope="col" className="text-right">Minutos</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
           {empleados.map(empleado => (
             <TableRow key={empleado.numero}>
-              <TableCell className="tabular-nums">{empleado.numero}</TableCell>
-              <TableCell>{empleado.nombre}</TableCell>
+              <TableCell className="tabular-nums text-muted-foreground">{empleado.posicion}</TableCell>
+              <TableCell><span className="tabular-nums">{empleado.numero}</span> · {empleado.nombre}</TableCell>
               <TableCell className="text-muted-foreground">{empleado.departamento}</TableCell>
               <TableCell className="text-right tabular-nums">{empleado.cantidad}</TableCell>
+              {conMinutos && <TableCell className="text-right tabular-nums">{empleado.minutos}</TableCell>}
             </TableRow>
           ))}
         </TableBody>
@@ -105,76 +135,131 @@ function TablaPersonal({ empleados, plural }: { empleados: RegistrosEmpleado[]; 
   )
 }
 
-/** Registros de la semana (retardos, omisiones…): top 10 departamentos por día o el personal con más registros. */
+/**
+ * Registros por semana de nómina (jueves a miércoles) o por mes calendario (retardos, omisiones…):
+ * top 10 departamentos por día o por semana, o todo el personal con registros.
+ */
 export default function RegistrosSemanaChart({ config, label }: { config: RegistroPorDiaConfig; label: string }) {
-  const [actual] = useState(() => inicioSemana(hoyISO()))
-  const [lunes, setLunes] = useState(actual)
+  const [actual] = useState(() => {
+    const hoy = hoyISO()
+    return { semana: inicioSemanaNomina(hoy), mes: inicioMes(hoy) }
+  })
+  const [tipo, setTipo] = useState<TipoPeriodo>("semana")
+  const [inicios, setInicios] = useState(actual)
+  const inicio = inicios[tipo]
   const [vista, setVista] = useState<Vista>("departamentos")
-  const { loading, error, data, refresh } = useRegistrosSemana(config, lunes)
+  const { loading, error, data, refresh } = useRegistrosSemana(config, tipo, inicio)
+  const primerMes = usePrimerMesRegistros(config)
   const prefersReduced = useMediaQuery("(prefers-reduced-motion: reduce)")
   const { reducedMotion } = useTheme()
   const skip = prefersReduced || reducedMotion
-  const { semana } = semanaIso(lunes)
+  const periodo = textoPeriodo(tipo, inicio)
+  const unidad = tipo === "semana" ? "Semana" : "Mes"
+  const estado = loading ? "cargando" : error ? "error" : !data || data.empleados.length === 0 ? "vacio" : vista
+  const claveContenido = `${estado}-${tipo}-${inicio}`
+
+  // Periodo y su valor son contexto obligatorio: tokens fijos sin + Filtrar (design.md, filter-token-bar).
+  const campos: FilterFieldDef[] = [
+    { id: "periodo", label: "Periodo", icon: <CalendarRange aria-hidden="true" />, operators: [], options: PERIODOS.map(item => ({ ...item })) },
+    { id: "valor", label: unidad, icon: <CalendarDays aria-hidden="true" />, operators: [], options: opcionesPeriodo(tipo, actual[tipo], inicio, primerMes) },
+  ]
+  const filtros: Filter[] = [
+    { id: "periodo", field: "periodo", operator: "is", values: [tipo], locked: true },
+    { id: "valor", field: "valor", operator: "is", values: [inicio], locked: true },
+  ]
+
+  // Vista activa: carga, error, sin registros, tabla de personal o gráfica por departamento.
+  const contenido = (expanded: boolean) => (
+    <>
+      {loading ? (
+        <div role="status" aria-label={`Cargando ${config.plural}`} className={panelChartClass(expanded, "h-72")}>
+          <span className="sr-only">Cargando {config.plural}…</span>
+          <Skeleton className="h-full w-full rounded-xl" />
+        </div>
+      ) : error ? (
+        <PanelError message={error} onRetry={refresh} />
+      ) : !data || data.empleados.length === 0 ? (
+        <PanelEmpty
+          icon={<Timer className="size-6 text-muted-foreground" aria-hidden="true" />}
+          title={`Sin ${config.plural} en ${periodo}.`}
+        />
+      ) : vista === "personal" ? (
+        <TablaPersonal empleados={data.empleados} plural={config.plural} conMinutos={config.conMinutos} />
+      ) : (
+        <>
+          <div
+            role="img"
+            aria-label={`${capitalize(config.plural)} por ${tipo === "semana" ? "día" : "semana"} en ${periodo}, en los ${data.departamentos.length} departamentos con más ${config.plural}`}
+            className={cn("text-muted-foreground", panelChartClass(expanded, "h-72 dense:h-60"))}
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={data.puntos} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                <XAxis dataKey={etiquetaPunto(tipo)} tick={{ fill: "currentColor", className: "text-body-sm" }} tickLine={false} axisLine={false} interval={0} padding={{ left: 24, right: 24 }} />
+                <YAxis tick={{ fill: "currentColor", className: "text-body-sm" }} tickLine={false} axisLine={false} allowDecimals={false} />
+                <Tooltip content={<PuntoTooltip plural={config.plural} tipo={tipo} />} cursor={CHART_LINE_CURSOR} />
+                {data.departamentos.map((nombre, index) => (
+                  <Line
+                    key={nombre}
+                    name={nombre}
+                    type="monotone"
+                    dataKey={(punto: RegistrosPunto) => punto.valores[index]}
+                    stroke={lineColor(index)}
+                    strokeWidth={2}
+                    strokeDasharray={lineDash(index)}
+                    dot={chartDot(lineColor(index), isSecondary(index))}
+                    activeDot={chartActiveDot(lineColor(index))}
+                    isAnimationActive={!skip}
+                  />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+          <PanelLegend items={data.departamentos.map((nombre, index) => ({ label: nombre, color: lineColor(index), outline: isSecondary(index) }))} />
+        </>
+      )}
+    </>
+  )
 
   return (
     <ExpandablePanel label={label}>
       {({ expanded, expandButton }) => (
         <>
-          <PanelHeader actions={<><SemanaPager lunes={lunes} actual={actual} onChange={setLunes} />{expandButton}</>}>
+          <PanelHeader actions={<>
+            <FilterBar
+              hideAdd
+              aria-label={`Periodo de ${config.plural}`}
+              fields={campos}
+              value={filtros}
+              onChange={next => {
+                const siguienteTipo = next.find(filter => filter.field === "periodo")?.values[0] as TipoPeriodo | undefined
+                if (siguienteTipo && siguienteTipo !== tipo) { setTipo(siguienteTipo); return }
+                const siguiente = next.find(filter => filter.field === "valor")?.values[0]
+                if (siguiente && siguiente !== inicio) setInicios(previos => ({ ...previos, [tipo]: siguiente }))
+              }}
+            />
+            {expandButton}
+          </>}>
             <Tabs value={vista} onValueChange={value => setVista(value as Vista)}>
-              <TabsList className="grid w-full grid-cols-2 sm:w-auto">
-                <TabsTrigger value="departamentos">Departamentos</TabsTrigger>
-                <TabsTrigger value="personal">Personal</TabsTrigger>
+              <TabsList aria-label="Vista" className="max-sm:grid max-sm:w-full max-sm:grid-cols-2">
+                <TabsTrigger value="departamentos"><Building2 aria-hidden="true" />Departamentos</TabsTrigger>
+                <TabsTrigger value="personal"><Users aria-hidden="true" />Personal</TabsTrigger>
               </TabsList>
             </Tabs>
           </PanelHeader>
 
-          <CardContent className={cn("space-y-4", panelBodyClass(expanded))}>
-            {loading ? (
-              <div role="status" aria-label={`Cargando ${config.plural}`} className={panelChartClass(expanded, "h-72")}>
-                <span className="sr-only">Cargando {config.plural}…</span>
-                <Skeleton className="h-full w-full rounded-xl" />
+          <CardContent className={panelBodyClass(expanded)}>
+            {/* Al cambiar de vista, periodo o estado, el contenido entra con un fundido corto y la
+                tarjeta crece o se encoge sin saltar (AutoHeight); ampliada ya ocupa todo el alto. */}
+            {expanded ? (
+              <div key={claveContenido} className="step-enter flex min-h-0 flex-1 flex-col space-y-4">
+                {contenido(expanded)}
               </div>
-            ) : error ? (
-              <PanelError message={error} onRetry={refresh} />
-            ) : !data || data.empleados.length === 0 ? (
-              <PanelEmpty
-                icon={<Timer className="size-6 text-muted-foreground" aria-hidden="true" />}
-                title={`Sin ${config.plural} en la semana ${semana}.`}
-              />
-            ) : vista === "personal" ? (
-              <TablaPersonal empleados={data.empleados} plural={config.plural} />
             ) : (
-              <>
-                <div
-                  role="img"
-                  aria-label={`${capitalize(config.plural)} por día de la semana ${semana} en los ${data.departamentos.length} departamentos con más ${config.plural}`}
-                  className={cn("text-muted-foreground", panelChartClass(expanded, "h-72 dense:h-60"))}
-                >
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={data.dias} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                      <XAxis dataKey={diaCorto} tick={{ fill: "currentColor", className: "text-body-sm" }} tickLine={false} axisLine={false} interval={0} padding={{ left: 24, right: 24 }} />
-                      <YAxis tick={{ fill: "currentColor", className: "text-body-sm" }} tickLine={false} axisLine={false} allowDecimals={false} />
-                      <Tooltip content={<DiaTooltip plural={config.plural} />} cursor={CHART_LINE_CURSOR} />
-                      {data.departamentos.map((nombre, index) => (
-                        <Line
-                          key={nombre}
-                          name={nombre}
-                          type="monotone"
-                          dataKey={(dia: RegistrosDia) => dia.valores[index]}
-                          stroke={lineColor(index)}
-                          strokeWidth={2}
-                          strokeDasharray={lineDash(index)}
-                          dot={chartDot(lineColor(index), isSecondary(index))}
-                          activeDot={chartActiveDot(lineColor(index))}
-                          isAnimationActive={!skip}
-                        />
-                      ))}
-                    </LineChart>
-                  </ResponsiveContainer>
+              <AutoHeight>
+                <div key={claveContenido} className="step-enter space-y-4">
+                  {contenido(expanded)}
                 </div>
-                <PanelLegend items={data.departamentos.map((nombre, index) => ({ label: nombre, color: lineColor(index), outline: isSecondary(index) }))} />
-              </>
+              </AutoHeight>
             )}
           </CardContent>
         </>
