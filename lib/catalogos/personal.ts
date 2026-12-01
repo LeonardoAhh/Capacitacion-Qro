@@ -151,6 +151,9 @@ export const JEFES_DE_AREA_POR_DEPARTAMENTO: { [departamento: string]: string[] 
   "LOGISTICA": [
     "HERNANDEZ RUIZ MIGUEL ANGEL",
   ],
+  "SEGURIDAD E HIGIENE": [
+    "LEÓN TORRES MARIA VANESSA",
+  ],
 }
 
 export const DEPARTAMENTOS_EVALUADORES: Record<string, string[]> = {
