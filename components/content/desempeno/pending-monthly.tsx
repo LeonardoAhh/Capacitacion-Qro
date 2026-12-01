@@ -62,7 +62,7 @@ function agrupar(items: EmployeePending[]): [string, EmployeePending[]][] {
 const COLUMNS: PendingColumn[] = [
   { label: "Empleado" },
   { label: "Próxima", className: "hidden w-28 md:table-cell" },
-  { label: "Estado", className: "w-36" },
+  { label: "Estado", className: "w-44" },
   { label: "Límite", className: "hidden w-28 sm:table-cell" },
   { label: "Plan RG-REC-048", className: "hidden w-40 lg:table-cell" },
   { label: "Pendientes", className: "w-28 text-right" },
@@ -139,7 +139,7 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
             </TableCell>
             <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{proxima?.entry.periodo}</TableCell>
             <TableCell>
-              {proxima && <Badge variant={proxima.variant} size="sm"><Clock3 className="size-3.5 shrink-0" aria-hidden="true" />{proxima.label}</Badge>}
+              {proxima && <Badge variant={proxima.variant} size="sm" icon={Clock3}>{proxima.label}</Badge>}
             </TableCell>
             <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground sm:table-cell">
               {proxima && <time dateTime={proxima.entry.fecha}>{formatDate(proxima.entry.fecha)}</time>}

@@ -194,7 +194,7 @@ function CursoDialog({ open, saving, inicial, onClose, onSave }: CursoDialogProp
     <ResponsiveShell
       open={open}
       onClose={onClose}
-      maxWidth="sm:max-w-lg"
+      size="sm"
       title={isEdit ? "Editar curso" : "Nuevo curso"}
       description="Completa los datos del curso público"
     >
@@ -351,7 +351,7 @@ function CursoRow({ curso, canEdit, onEdit, onToggle, onDelete }: CursoRowProps)
           <div className="flex-1 min-w-0 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-bold text-body-md truncate">{curso.nombre}</span>
-              <Badge variant={curso.activo ? "default" : "secondary"} className="text-body-sm shrink-0">
+              <Badge variant={curso.activo ? "default" : "secondary"} size="sm" className="shrink-0">
                 {curso.activo ? "Activo" : "Oculto"}
               </Badge>
             </div>
@@ -362,7 +362,7 @@ function CursoRow({ curso, canEdit, onEdit, onToggle, onDelete }: CursoRowProps)
               href={curso.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-body-sm text-primary hover:underline inline-flex items-center gap-1 truncate max-w-full"
+              className="text-body-sm text-primary-text hover:underline inline-flex items-center gap-1 truncate max-w-full"
             >
               <ExternalLink size={11} />
               <span className="truncate">{curso.url}</span>
@@ -543,7 +543,7 @@ export default function CursosAdminContent() {
       <ResponsiveShell
         open={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
-        maxWidth="sm:max-w-sm"
+        size="xs"
         title="Eliminar curso"
         description="Esta acción no se puede deshacer"
       >

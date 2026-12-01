@@ -31,13 +31,7 @@ function Vacio() {
 
 function RecomendacionBadge({ data }: { data: RecontratacionPrintData }) {
   const meta = RECO_META[evaluarRecomendacion(data)]
-  const Icon = meta.icon
-  return (
-    <Badge variant="outline" className={cn("gap-1.5", meta.classes)}>
-      <Icon className="size-4" aria-hidden="true" />
-      {meta.label}
-    </Badge>
-  )
+  return <Badge variant={meta.variant} icon={meta.icon}>{meta.label}</Badge>
 }
 
 function DetalleSkeleton() {

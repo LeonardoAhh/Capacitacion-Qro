@@ -69,7 +69,7 @@ function RevisionFecha({ acta }: { acta: ActaSeguimiento }) {
 }
 
 function EstatusBadge({ estatus }: { estatus: ActaEstatus }) {
-  return <Badge variant={estatus === "CERRADO" ? "secondary" : "outline"} size="sm" className="whitespace-nowrap">{sentenceCase(estatus)}</Badge>
+  return <Badge variant={estatus === "CERRADO" ? "secondary" : "outline"} size="sm">{sentenceCase(estatus)}</Badge>
 }
 
 interface FormState {
@@ -127,7 +127,7 @@ function ActaDetalle({ acta, canEdit, canDelete, onClose, onChangeEstatus, onDel
           <Label htmlFor={`acta-estatus-${acta.id}`}>Estatus</Label>
           <EstatusSelect id={`acta-estatus-${acta.id}`} value={acta.estatus} onChange={estatus => onChangeEstatus(acta.id, estatus)} />
         </div>
-        {canDelete && <Button type="button" variant="ghost" size="icon" className="ml-auto text-destructive hover:bg-destructive/10 hover:text-destructive"
+        {canDelete && <Button type="button" variant="ghost" size="icon" className="ml-auto text-destructive hover:text-destructive"
           onClick={() => onDelete(acta.id)} aria-label="Eliminar registro">
           <Trash2 aria-hidden="true" />
         </Button>}

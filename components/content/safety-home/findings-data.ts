@@ -18,8 +18,8 @@ type FindingRow = {
   id: string
   title: string
   description: string
-  department: string
-  responsible: string
+  departments: string[]
+  responsibles: string[]
   status: FindingStatus
   deadline: FindingDeadline | null
   finding_date: string
@@ -33,13 +33,13 @@ function toIsoDate(value: string): string {
 }
 
 /** Lo necesario para contar hallazgos (indicadores): sin imágenes ni URLs firmadas. */
-export type FindingSummary = Pick<FindingPreview, "area" | "status" | "deadline" | "date">
+export type FindingSummary = Pick<FindingPreview, "areas" | "status" | "deadline" | "date">
 
 export async function loadFindingSummaries(): Promise<FindingSummary[]> {
-  const { data, error } = await supabase.from("safety_findings").select("department,status,deadline,finding_date")
+  const { data, error } = await supabase.from("safety_findings").select("departments,status,deadline,finding_date")
   if (error) throw error
   return (data ?? []).map(row => ({
-    area: row.department as string,
+    areas: row.departments as string[],
     status: row.status as FindingPreview["status"],
     deadline: row.deadline as FindingPreview["deadline"],
     date: isoATexto(row.finding_date as string),
@@ -49,7 +49,7 @@ export async function loadFindingSummaries(): Promise<FindingSummary[]> {
 /** Hallazgos con sus fotos firmadas; con `rango` (AAAA-MM-DD), solo los de esas fechas (reporte semanal). */
 export async function loadFindings(rango?: { desde: string; hasta: string }): Promise<FindingPreview[]> {
   let query = supabase.from("safety_findings")
-    .select("id,title,description,department,responsible,status,deadline,finding_date,evidence_paths,completion_evidence_paths")
+    .select("id,title,description,departments,responsibles,status,deadline,finding_date,evidence_paths,completion_evidence_paths")
   if (rango) query = query.gte("finding_date", rango.desde).lte("finding_date", rango.hasta)
   const { data, error } = await query
     .order("finding_date", { ascending: false })
@@ -77,8 +77,8 @@ export async function loadFindings(rango?: { desde: string; hasta: string }): Pr
       year: Number(year),
       title: row.title,
       description: row.description,
-      area: row.department,
-      responsible: row.responsible,
+      areas: row.departments,
+      responsibles: row.responsibles,
       date: isoATexto(row.finding_date),
       status: row.status,
       deadline: row.deadline,
@@ -96,11 +96,12 @@ export async function updateFinding(finding: FindingPreview): Promise<void> {
   if (finding.title.trim().length > MAX_FINDING_TITLE_LENGTH) throw new Error("Título demasiado largo")
   if (finding.description.length > MAX_FINDING_DESCRIPTION_LENGTH) throw new Error("Descripción demasiado larga")
   if (finding.deadline && !FINDING_DEADLINES.includes(finding.deadline)) throw new Error("Plazo no válido")
+  if (!finding.areas.length || !finding.responsibles.length) throw new Error("Falta departamento o responsable")
   const { data, error } = await supabase.from("safety_findings").update({
     title: finding.title,
     description: finding.description,
-    department: finding.area,
-    responsible: finding.responsible,
+    departments: finding.areas,
+    responsibles: finding.responsibles,
     status: finding.status,
     deadline: finding.deadline,
     finding_date: toIsoDate(finding.date),
@@ -174,6 +175,7 @@ export async function createFinding(
   if (input.title.trim().length > MAX_FINDING_TITLE_LENGTH) throw new Error("Título demasiado largo")
   if (input.description.length > MAX_FINDING_DESCRIPTION_LENGTH) throw new Error("Descripción demasiado larga")
   if (!input.deadline || !FINDING_DEADLINES.includes(input.deadline)) throw new Error("Plazo no válido")
+  if (!input.areas.length || !input.responsibles.length) throw new Error("Falta departamento o responsable")
   const total = files.length + existingPaths.length
   if (total < 1 || total > MAX_FINDING_IMAGES) throw new Error("Cantidad de imágenes no válida")
   if (!files.every(isFindingImageFile)) throw new Error("Solo se permiten imágenes del hallazgo")
@@ -192,8 +194,8 @@ export async function createFinding(
       id: findingId,
       title: input.title,
       description: input.description,
-      department: input.area,
-      responsible: input.responsible,
+      departments: input.areas,
+      responsibles: input.responsibles,
       status: input.status,
       deadline: input.deadline,
       finding_date: toIsoDate(input.date),

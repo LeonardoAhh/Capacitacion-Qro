@@ -206,7 +206,7 @@ export function Changelog() {
                             onClick={() => setSelectedSection(seccion)}
                             className={cn(SECTION_NAV_ITEM, current ? SECTION_NAV_ACTIVE : SECTION_NAV_IDLE)}
                           >
-                            <Icon className={cn(SECTION_NAV_ICON, current && "text-primary")} aria-hidden="true" />
+                            <Icon className={cn(SECTION_NAV_ICON, current && "text-primary-text")} aria-hidden="true" />
                             <span className="min-w-0 truncate">{seccion}</span>
                           </button>
                         </li>

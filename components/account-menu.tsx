@@ -31,7 +31,7 @@ import { SIDEBAR_MENU_ROW } from "@/components/sidebar-density"
 import { AccountSheet } from "@/components/account-sheet"
 
 // Filas del menú de cuenta: solo texto, el foco cambia el color del texto (no el fondo).
-const ITEM = cn(SIDEBAR_MENU_ROW, "gap-2 px-2 text-body-md focus:bg-transparent focus:text-primary data-[state=open]:bg-transparent data-[state=open]:text-primary")
+const ITEM = cn(SIDEBAR_MENU_ROW, "gap-2 px-2 text-body-md focus:bg-transparent focus:text-primary-text data-[state=open]:bg-transparent data-[state=open]:text-primary-text")
 const SEPARADOR = "mx-2 my-0"
 const OPCION = cn(SIDEBAR_MENU_ROW, "text-body-md")
 // Anillo de foco por dentro: la barra lateral recorta lo que sale de ella (overflow por la animación).
@@ -169,7 +169,7 @@ export function AccountMenu({ onNavigate, workspace, onWorkspaceChange }: Accoun
           )}
 
           <DropdownMenuItem
-            className={cn(ITEM, "text-destructive focus:bg-destructive/10 focus:text-destructive")}
+            className={cn(ITEM, "text-destructive focus:text-destructive")}
             disabled={signingOut}
             onSelect={() => { void logout() }}
           >

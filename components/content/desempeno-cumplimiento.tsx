@@ -1,7 +1,8 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { CheckCircle2, Clock3, FileText } from "lucide-react"
+import { CheckCircle2, CircleAlert, Clock3, FileText } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
@@ -46,11 +47,8 @@ type OnPhysical = (numero: string, checked: boolean) => void
 
 function EmployeeStatus({ employee }: { employee: EmpleadoCumplimiento }) {
   const status = STATUSES[employee.estatus]
-  const Icon = status.icon
   return (
-    <Badge variant={status.variant} size="sm" className="gap-1 whitespace-nowrap font-medium [&_svg]:size-3">
-      <Icon aria-hidden="true" />{status.label}
-    </Badge>
+    <Badge variant={status.variant} size="sm" icon={status.icon}>{status.label}</Badge>
   )
 }
 
@@ -201,7 +199,7 @@ export default function DesempenoCumplimientoContent() {
             { label: "Físicos recibidos", value: resumen.fisicos, detail: `${resumen.porcentaje}% del total` },
           ]} />
 
-          {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-body-md text-destructive">{error}</p>}
+          {error && <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
 
           {loading ? (
             <div className="space-y-2" aria-label="Cargando personas">

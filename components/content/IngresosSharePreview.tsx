@@ -44,8 +44,8 @@ export function IngresosSharePreview({
       <header className="flex min-h-(--control-height) flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-1 pl-4 pr-1">
         <h2 id="share-preview-title" className="text-eyebrow uppercase text-muted-foreground">Vista previa</h2>
         <div className="flex items-center gap-1.5">
-          <Badge variant="secondary" size="sm" aria-label={`${employeeCount} empleados`}>
-            <Users className="size-3" aria-hidden="true" />{employeeCount}
+          <Badge variant="secondary" size="sm" icon={Users} aria-label={`${employeeCount} empleados`}>
+            {employeeCount}
           </Badge>
           {vencidasCount > 0 && (
             <Badge variant="destructive" size="sm">{vencidasCount} {vencidasCount === 1 ? "vencida" : "vencidas"}</Badge>

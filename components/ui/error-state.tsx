@@ -30,8 +30,8 @@ interface ErrorStateProps {
 }
 
 const TONE_CLASSES: Record<ErrorStateTone, string> = {
-  destructive: "border-destructive/30 bg-destructive/10 text-destructive",
-  warning: "border-warning/30 bg-warning/10 text-warning-deep",
+  destructive: "border-destructive bg-card text-destructive",
+  warning: "border-warning bg-card text-warning-deep",
   neutral: "border-border bg-muted text-muted-foreground",
 }
 

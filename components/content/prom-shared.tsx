@@ -8,7 +8,7 @@ import { PROMOTION_ICON } from "@/lib/promociones/icon-styles"
 
 const aptitudCfg: Record<AptitudStatus, { label: string; variant: NonNullable<BadgeProps["variant"]> }> = {
   apto: { label: "Apto", variant: "success" },
-  no_apto: { label: "No Apto", variant: "error" },
+  no_apto: { label: "No Apto", variant: "destructive" },
   pendiente: { label: "Espera", variant: "secondary" },
   pendiente_examen: { label: "Examen", variant: "warning" },
   en_revision: { label: "Revisión", variant: "info" },
@@ -18,7 +18,7 @@ const aptitudCfg: Record<AptitudStatus, { label: string; variant: NonNullable<Ba
 export function AptitudBadge({ status }: { status: AptitudStatus }) {
   const cfg = aptitudCfg[status]
   return (
-    <Badge variant={cfg.variant} size="sm" className="font-medium">{cfg.label}</Badge>
+    <Badge variant={cfg.variant} size="sm">{cfg.label}</Badge>
   )
 }
 

@@ -283,8 +283,8 @@ export default function PromocionesContent({
         <PromotionTableSkeleton rows={PAGE_SIZE} />
       ) : empleados.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center rounded-xl border border-dashed bg-card">
-          <div className="bg-primary/10 p-4 rounded-md mb-4">
-            <ChartNoAxesColumnIncreasing aria-hidden="true" className={`${PROMOTION_ICON.emptyState} text-primary`} />
+          <div className="mb-4 rounded-md border border-border bg-card p-4">
+            <ChartNoAxesColumnIncreasing aria-hidden="true" className={`${PROMOTION_ICON.emptyState} text-primary-text`} />
           </div>
           <h3 className="text-heading-md font-bold text-foreground mb-1">Sin datos de empleados</h3>
           <p className="text-body-md text-muted-foreground max-w-sm">

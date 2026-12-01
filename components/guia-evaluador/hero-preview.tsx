@@ -52,11 +52,11 @@ export function HeroPreview() {
                   className={cn("relative flex h-(--control-height) w-full min-w-0 items-center justify-center gap-1.5 px-2 text-body-sm transition-colors",
                     " focus-inset",
                     active ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
-                  <span className={cn("text-label-sm tabular-nums", active && "text-primary")}>{stepNumber(stepIndex)}</span>
+                  <span className={cn("text-label-sm tabular-nums", active && "text-primary-text")}>{stepNumber(stepIndex)}</span>
                   <span className="hidden truncate md:inline">{step.label}</span>
                   {/* Barra del paso activo: se llena mientras corre el tiempo del paso. */}
                   {active && (
-                    <span aria-hidden="true" className="absolute inset-x-2 bottom-0 h-0.5 overflow-hidden rounded-full bg-primary/20">
+                    <span aria-hidden="true" className="absolute inset-x-2 bottom-0 h-0.5 overflow-hidden rounded-full bg-muted">
                       <span key={`${index}-${autoplay}`}
                         className={cn("block h-full origin-left bg-primary", autoplay && "guide-progress")}
                         style={autoplay ? { animationDuration: `${STEP_DURATION_MS}ms` } : undefined} />

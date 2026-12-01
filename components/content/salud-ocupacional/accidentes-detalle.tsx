@@ -101,7 +101,7 @@ export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onB
                         ? <span className="flex gap-1 whitespace-nowrap">
                             <span className="sr-only">{atenciones.map(atencion => atencion.label).join(", ")}</span>
                             {atenciones.map(atencion => (
-                              <Badge key={atencion.value} variant="outline" size="sm" aria-hidden="true" className={cn("font-normal", atencion.chip)}>
+                              <Badge key={atencion.value} variant="outline" size="sm" aria-hidden="true">
                                 <span className={cn("size-1.5 shrink-0 rounded-sm", atencion.dot)} />
                                 {atencion.corto}
                               </Badge>
@@ -119,7 +119,7 @@ export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onB
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onSelect={() => onEdit(accidente)}><Pencil aria-hidden="true" />Editar</DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => onDelete(accidente)} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                            <DropdownMenuItem onSelect={() => onDelete(accidente)} destructive>
                               <Trash2 aria-hidden="true" />Eliminar
                             </DropdownMenuItem>
                           </DropdownMenuContent>

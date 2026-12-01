@@ -111,7 +111,7 @@ export function CapCourseDetailView({
                 <TableHead scope="col" className={cn(HEAD, "hidden md:table-cell")}>Puesto</TableHead>
                 <TableHead scope="col" className={cn(HEAD, "hidden w-28 sm:table-cell")}>Fecha</TableHead>
                 <TableHead scope="col" className={cn(HEAD, "hidden w-28 text-right sm:table-cell")}>Calificación</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-28")}>Estado</TableHead>
+                <TableHead scope="col" className={cn(HEAD, "w-36")}>Estado</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -141,7 +141,7 @@ export function CapCourseDetailView({
                 <TableHead scope="col" className={cn(HEAD, "hidden md:table-cell")}>Puesto</TableHead>
                 <TableHead scope="col" className={cn(HEAD, "hidden w-28 sm:table-cell")}>Fecha</TableHead>
                 <TableHead scope="col" className={cn(HEAD, "hidden w-28 text-right sm:table-cell")}>Calificación</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-28")}>Estado</TableHead>
+                <TableHead scope="col" className={cn(HEAD, "w-36")}>Estado</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

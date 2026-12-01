@@ -48,7 +48,7 @@ const QUEUES: readonly QueueMeta[] = [
 ]
 
 const ESTADO_META: Record<EstadoIdea, { label: string; icon: LucideIcon; iconClass: string }> = {
-  nueva: { label: "Nueva", icon: CircleDot, iconClass: "text-primary" },
+  nueva: { label: "Nueva", icon: CircleDot, iconClass: "text-primary-text" },
   en_revision: { label: "En revisión", icon: Clock, iconClass: "text-warning-deep" },
   hecha: { label: "Hecha", icon: CheckCircle2, iconClass: "text-chart-1-deep" },
 }
@@ -316,7 +316,7 @@ export function IdeasPage() {
                       onClick={() => setEstado(id)}
                       className={cn(SECTION_NAV_ITEM, current ? SECTION_NAV_ACTIVE : SECTION_NAV_IDLE)}
                     >
-                      <Icon className={cn(SECTION_NAV_ICON, current && "text-primary")} aria-hidden="true" />
+                      <Icon className={cn(SECTION_NAV_ICON, current && "text-primary-text")} aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate">{label}</span>
                       <span className={cn("shrink-0 text-body-sm tabular-nums", current ? "text-foreground" : "text-muted-foreground")}>
                         {conteos[id]}

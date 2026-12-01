@@ -148,7 +148,7 @@ function DesempenoSearchContent() {
         </Button>}
       </>;
   const actions = <>
-        {context.modoEdicion && data && <Badge variant="secondary" className="h-(--control-height-sm) px-3 font-medium">Editando</Badge>}
+        {context.modoEdicion && data && <Badge variant="secondary">Editando</Badge>}
         {data && !saveSuccess && step !== null && <HelpPopover label="Instrucciones del paso">{EVALUATION_STEP_HELP[step - 1]}</HelpPopover>}
         {data && <ActionButton icon={<X />} label="Cerrar" tooltip="Cerrar evaluación" onClick={context.closeEvaluation} variant="outline" />}
       </>;

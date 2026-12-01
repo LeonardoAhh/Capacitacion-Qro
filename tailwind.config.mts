@@ -44,11 +44,7 @@ const config: Config = {
         primary: {
           DEFAULT:    "hsl(var(--primary) / <alpha-value>)",
           foreground: "hsl(var(--primary-foreground))",
-        },
-        brand: {
-          DEFAULT:    "hsl(var(--brand-accent) / <alpha-value>)",
-          text:       "hsl(var(--brand-accent-text) / <alpha-value>)",
-          foreground: "hsl(var(--brand-accent-foreground))",
+          text:       "hsl(var(--primary-text) / <alpha-value>)",
         },
         secondary: {
           DEFAULT:    "hsl(var(--secondary) / <alpha-value>)",
@@ -97,7 +93,6 @@ const config: Config = {
           foreground: "hsl(var(--warning-foreground))",
           deep:       "hsl(var(--warning-deep) / <alpha-value>)",
         },
-        "urgency-low": "hsl(var(--urgency-low) / <alpha-value>)",
         info: {
           DEFAULT:    "hsl(var(--info) / <alpha-value>)",
           foreground: "hsl(var(--info-foreground))",

@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, useCallback, useMemo } from "react"
-import { Building2, Loader2, Pencil, Plus, Trash2 } from "lucide-react"
+import { Building2, CircleAlert, Loader2, Pencil, Plus, Trash2 } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { HeaderSearch } from "@/components/ui/header-search"
@@ -152,9 +153,7 @@ export default function ExamenesContent({
       </TabsToolbar>
 
       {error && (
-        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-(--card-padding) py-3 text-body-md text-destructive">
-          {error}
-        </p>
+        <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>
       )}
 
       {!consultando ? (
@@ -199,7 +198,7 @@ export default function ExamenesContent({
                       <Button variant="ghost" size="icon" className="text-muted-foreground" onClick={() => openEdit(p)} disabled={isReadOnly} aria-label="Editar pregunta">
                         <Pencil aria-hidden="true" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setDeleteId(p.id)} disabled={isReadOnly} aria-label="Eliminar pregunta">
+                      <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => setDeleteId(p.id)} disabled={isReadOnly} aria-label="Eliminar pregunta">
                         <Trash2 aria-hidden="true" />
                       </Button>
                     </div>

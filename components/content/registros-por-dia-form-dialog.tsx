@@ -72,7 +72,7 @@ export function RegistroPorDiaFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-md"
+        size="xs"
         footer={
           <DialogFooter>
             <Button type="button" variant="outline" size="sm" className="touch-target" onClick={() => onOpenChange(false)} disabled={saving}>

@@ -36,9 +36,10 @@ function Criterios({ empleado }: { empleado: EmpleadoPromocion }) {
   const { regla } = empleado
   if (!regla) {
     return (
-      <p role="status" className="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-body-md text-foreground">
-        El puesto no tiene una regla de promoción configurada.
-      </p>
+      <Alert variant="warning" role="status">
+        <TriangleAlert aria-hidden="true" className="size-4" />
+        <AlertDescription>El puesto no tiene una regla de promoción configurada.</AlertDescription>
+      </Alert>
     )
   }
 

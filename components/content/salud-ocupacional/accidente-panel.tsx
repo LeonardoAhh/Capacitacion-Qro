@@ -2,7 +2,7 @@ import { ChevronRight, CircleCheck, CircleDashed } from "lucide-react"
 import type { ReactNode } from "react"
 import { FloatingDetailPanel, type FloatingDetailNavigation } from "@/components/ui/floating-detail-panel"
 import { formatDiaCompleto } from "@/components/ui/month-calendar"
-import { ATENCIONES, SEGUIMIENTO, SEVERIDADES, type Accidente, type AtencionAccidente, type Severidad } from "@/lib/salud-ocupacional"
+import { ATENCIONES, SEGUIMIENTO, SEVERIDADES, type Accidente, type Severidad } from "@/lib/salud-ocupacional"
 import { cn } from "@/lib/utils"
 
 const EYEBROW = "text-eyebrow uppercase text-muted-foreground"
@@ -11,14 +11,9 @@ const dias = (count: number) => `${count} ${count === 1 ? "día" : "días"}`
 const SEVERIDAD_TEXTO: Record<Severidad, string> = {
   alta: "text-destructive",
   media: "text-warning-deep",
-  baja: "text-chart-1-deep",
+  baja: "text-success",
 }
 
-const ATENCION_FONDO: Record<AtencionAccidente, string> = {
-  servicio_medico: "bg-chart-2/10",
-  clinica_particular: "bg-chart-4/10",
-  imss: "bg-chart-5/10",
-}
 
 /** Dato corto del resumen: etiqueta arriba, valor abajo. */
 function Dato({ label, children }: { label: string; children: ReactNode }) {
@@ -44,7 +39,7 @@ function AtencionItem({ atencion, accidente }: { atencion: (typeof ATENCIONES)[n
     <li className="flex items-start gap-3">
       <span
         aria-hidden="true"
-        className={cn("grid size-9 shrink-0 place-items-center rounded-md", ATENCION_FONDO[atencion.value], atencion.text)}
+        className={cn("grid size-9 shrink-0 place-items-center rounded-md border border-border bg-card", atencion.text)}
       >
         <atencion.icon className="size-4" />
       </span>
@@ -52,7 +47,7 @@ function AtencionItem({ atencion, accidente }: { atencion: (typeof ATENCIONES)[n
         <div className="flex items-center justify-between gap-2">
           <p className="min-w-0 truncate text-label-sm text-foreground">{atencion.label}</p>
           {pasos.length > 0 && (
-            <span className={cn("shrink-0 text-body-sm tabular-nums", hechos === pasos.length ? "text-chart-1-deep" : "text-muted-foreground")}>
+            <span className={cn("shrink-0 text-body-sm tabular-nums", hechos === pasos.length ? "text-success" : "text-muted-foreground")}>
               {hechos === pasos.length ? "Completo" : `${hechos} de ${pasos.length}`}
             </span>
           )}
@@ -69,7 +64,7 @@ function AtencionItem({ atencion, accidente }: { atencion: (typeof ATENCIONES)[n
               return (
                 <li key={paso.key} className={cn("flex items-center gap-1.5 text-body-sm", hecho ? "text-foreground" : "text-muted-foreground")}>
                   {index > 0 && <ChevronRight aria-hidden="true" className="mr-0.5 size-3.5 shrink-0 text-muted-foreground" />}
-                  <Icono aria-hidden="true" className={cn("size-4 shrink-0", hecho && "text-chart-1-deep")} />
+                  <Icono aria-hidden="true" className={cn("size-4 shrink-0", hecho && "text-success")} />
                   {paso.label}
                   <span className="sr-only">{hecho ? ", cumplido" : ", pendiente"}</span>
                 </li>

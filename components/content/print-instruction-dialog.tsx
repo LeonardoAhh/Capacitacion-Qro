@@ -41,7 +41,7 @@ export function PrintInstructionDialog({ open, onOpenChange, onConfirm }: PrintI
       onClose={close}
       title={PRINT_GUIDE.title}
       description={PRINT_GUIDE.description}
-      maxWidth="sm:max-w-md"
+      size="xs"
       contentClassName="print:hidden"
     >
       <ModalHeader title={PRINT_GUIDE.title} onClose={close} />

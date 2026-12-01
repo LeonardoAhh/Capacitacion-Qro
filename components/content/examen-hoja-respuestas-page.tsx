@@ -84,7 +84,7 @@ function Pregunta({ pregunta, numero }: { pregunta: PreguntaExamen; numero: numb
           const correcta = pregunta.respuesta_correcta === opcion
           return (
             <li key={opcion} className={cn("flex items-start gap-3 rounded-md border px-3 py-2 text-body-md",
-              correcta ? "border-success/30 bg-success/10 text-foreground" : "border-border text-muted-foreground")}>
+              correcta ? "border-success bg-card text-foreground" : "border-border text-muted-foreground")}>
               <span className={cn("grid size-6 shrink-0 place-items-center rounded-md border text-label-sm uppercase",
                 correcta ? "border-success bg-success text-success-foreground" : "border-border")}>
                 {opcion}
@@ -184,8 +184,8 @@ export function ExamenHojaRespuestasPage({ id }: { id: string }) {
       <section aria-labelledby="hoja-preguntas" className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
           <h3 id="hoja-preguntas" className={SECTION_TITLE}>Hoja de respuestas</h3>
-          <Badge variant="success" size="sm" className="font-normal">
-            <Check className="size-3" aria-hidden="true" />Respuesta correcta
+          <Badge variant="success" size="sm" icon={Check}>
+            Respuesta correcta
           </Badge>
         </div>
         <ol className="grid gap-3 xl:grid-cols-2">

@@ -4,7 +4,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import type { FindingPreview } from "./finding-constraints"
-import { UNASSIGNED_LABEL } from "./finding-constraints"
 import { CompletionEvidenceBadge, FindingActionsMenu, FindingBadges } from "./finding-parts"
 
 /**
@@ -14,7 +13,7 @@ import { CompletionEvidenceBadge, FindingActionsMenu, FindingBadges } from "./fi
  */
 function columns(narrow: boolean) {
   return {
-    status: "hidden w-52 md:table-cell",
+    status: "hidden w-56 md:table-cell",
     area: narrow ? "hidden" : "hidden w-56 lg:table-cell",
     date: narrow ? "hidden" : "hidden w-32 xl:table-cell",
     evidence: narrow ? "hidden" : "hidden w-40 xl:table-cell",
@@ -58,7 +57,7 @@ export function FindingList({ findings, selectedId, narrow, onSelect, canEdit, o
               <TableRow key={finding.id} data-state={selected ? "selected" : undefined}
                 className="cursor-pointer" onClick={() => onSelect(finding)}>
                 <TableCell className={col.status}>
-                  <FindingBadges finding={finding} nowrap className="flex-col items-start gap-1" />
+                  <FindingBadges finding={finding} className="flex-col items-start gap-1" />
                 </TableCell>
                 <TableCell>
                   {/* El botón da acceso con teclado; toda la fila también responde al clic. */}
@@ -68,11 +67,11 @@ export function FindingList({ findings, selectedId, narrow, onSelect, canEdit, o
                     <span className="block truncate text-label-sm text-foreground">{finding.title}</span>
                     <span className="block truncate text-body-sm text-muted-foreground">{finding.description}</span>
                   </button>
-                  <FindingBadges finding={finding} nowrap className="mt-2 md:hidden" />
+                  <FindingBadges finding={finding} className="mt-2 md:hidden" />
                 </TableCell>
                 <TableCell className={col.area}>
-                  <span className="block truncate text-label-sm text-foreground">{finding.area}</span>
-                  <span className="block truncate text-body-sm text-muted-foreground">{finding.responsible || UNASSIGNED_LABEL}</span>
+                  <span className="block truncate text-label-sm text-foreground" title={finding.areas.join(", ")}>{finding.areas.join(", ")}</span>
+                  <span className="block truncate text-body-sm text-muted-foreground" title={finding.responsibles.join(", ")}>{finding.responsibles.join(", ")}</span>
                 </TableCell>
                 <TableCell className={cn(col.date, "whitespace-nowrap text-body-sm tabular-nums text-foreground")}>{finding.date}</TableCell>
                 <TableCell className={col.evidence}>

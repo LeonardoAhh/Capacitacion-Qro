@@ -15,6 +15,19 @@ export type FindingStatus = (typeof FINDING_STATUSES)[number]
 export const FINDING_DEPARTMENTS: readonly string[] = Object.keys(JEFES_DE_AREA_POR_DEPARTAMENTO)
   .sort((a, b) => a.localeCompare(b, "es"))
 
+/** Responsables posibles: los jefes de área de los departamentos elegidos, sin repetir. */
+export function responsibleOptionsFor(departments: readonly string[]): string[] {
+  return [...new Set(departments.flatMap(department => JEFES_DE_AREA_POR_DEPARTAMENTO[department] ?? []))]
+    .sort((a, b) => a.localeCompare(b, "es"))
+}
+
+/** Conserva solo los responsables que siguen siendo jefes de los departamentos elegidos; si queda uno posible, lo elige. */
+export function reconcileResponsibles(departments: readonly string[], current: readonly string[]): string[] {
+  const options = responsibleOptionsFor(departments)
+  const kept = current.filter(name => options.includes(name))
+  return kept.length === 0 && options.length === 1 ? options : kept
+}
+
 export const FINDING_DEADLINES = ["Corrección Inmediata", "1 semana", "15 días"] as const
 export type FindingDeadline = (typeof FINDING_DEADLINES)[number]
 
@@ -25,11 +38,13 @@ export interface FindingPreview {
   year: number
   title: string
   description: string
-  area: string
+  /** Uno o más: un hallazgo puede compartirse entre departamentos. */
+  areas: string[]
   date: string
   status: FindingStatus
   deadline: FindingDeadline | null
-  responsible?: string
+  /** Uno o más, elegidos entre los jefes de los departamentos del hallazgo. */
+  responsibles: string[]
   src: string
   evidences?: string[]
   alt: string
@@ -70,8 +85,6 @@ export function isFindingOverdue(
   const due = findingDueDate(finding)
   return finding.status !== "Cerrado" && due !== null && today > due
 }
-
-export const UNASSIGNED_LABEL = "Sin asignar"
 
 export function isoWeek(isoDate: string): number {
   const date = new Date(`${isoDate}T12:00:00Z`)

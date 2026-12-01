@@ -60,7 +60,7 @@ export function PlanAnualActionsMenu({ curso, canEdit, onOpen, onMetrics, onEdit
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => onDelete(curso)}
-              className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+              destructive>
               <Trash2 aria-hidden="true" />Eliminar
             </DropdownMenuItem>
           </>

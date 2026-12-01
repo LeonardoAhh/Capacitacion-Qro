@@ -163,7 +163,7 @@ export function IdeaCapture({ workspace, triggerClassName, iconBoxClassName, ico
                 <ChevronRight aria-hidden="true" />
               </Button>
             ) : (
-              <Button key="enviar" type="button" variant="ghost" size="xs" className="size-8 shrink-0 px-0 text-primary" aria-label="Enviar idea"
+              <Button key="enviar" type="button" variant="ghost" size="xs" className="size-8 shrink-0 px-0 text-primary-text" aria-label="Enviar idea"
                 disabled={saving} aria-busy={saving || undefined} onClick={() => void enviar()}>
                 {saving ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <SendHorizontal aria-hidden="true" />}
               </Button>

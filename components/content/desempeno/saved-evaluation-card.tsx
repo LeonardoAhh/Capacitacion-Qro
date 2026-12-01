@@ -77,7 +77,7 @@ export function SavedEvaluationCard({ evaluation: ev, actions }: { evaluation: E
               {deleting ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : "Confirmar"}
             </Button>
           : <IconAction label={SAVED_DETAIL.remove}>
-              <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive"
                 onClick={handleDelete} aria-label={`${SAVED_DETAIL.remove}: ${periodo}`}>
                 <Trash2 aria-hidden="true" />
               </Button>

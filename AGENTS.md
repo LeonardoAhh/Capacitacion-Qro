@@ -37,67 +37,64 @@ Si el proyecto difiere de esto, pregunta antes de añadir dependencias nuevas.
 3. Tokens (valores canónicos)
 3.1 Color
 css
-/* Tema claro */
---background:        #f4f5f7;
---foreground:        #14171c;
---card:              #ffffff;
---popover:           #ffffff;
+/* Tema claro (grises neutros) */
+--background:        #f1f1f1;
+--foreground:        #1c1c1c;
+--card:              #fafafa;
+--popover:           #fafafa;
 --primary:           #0070f3;
 --primary-foreground:#ffffff;
---secondary:         #e4e7ec;
---muted:             #eceef1;
---muted-foreground:  #3a4250;
---accent:            #e4e7ec;
---accent-foreground: #14171c;
---destructive:       #8f1d1d;
---border:            #c9ced6;
---input:             #7a8494;
+--primary-text:      #0761d1;   /* azul como texto o ícono: usa text-primary-text, nunca text-primary */
+--secondary:         #e2e2e2;
+--muted:             #e9e9e9;
+--muted-foreground:  #595959;
+--accent:            var(--secondary);
+--accent-foreground: var(--foreground);
+--destructive:       #b91c1c;
+--border:            #cccccc;
+--input:             #808080;
 --ring:              var(--muted-foreground);
---sidebar:           var(--background);
---chart-1:           #2a9d90;
+--sidebar:           var(--card);
+--chart-1:           #16a34a;
 --chart-2:           #0070f3;
 --chart-3:           #f5a524;
 --chart-4:           #7c51c8;
 --chart-5:           #d4356a;
---sidebar-foreground:var(--foreground);
---sidebar-primary:   #0070f3;
---sidebar-primary-foreground: #ffffff;
---sidebar-accent:    #e4e7ec;
---sidebar-accent-foreground: #14171c;
---sidebar-border:    #c9ced6;
---sidebar-ring:      var(--ring);
---success:           #0070f3;
+--success:           var(--chart-1-deep);   /* #137638 */
 --warning:           #f5a623;
+--warning-deep:      #92400e;
+--info:              #0369a1;
 
-/* Tema oscuro */
---background:        #121418;
---foreground:        #eceff3;
---card:              #1a1d23;
---popover:           #1a1d23;
+/* Tema oscuro (grises neutros) */
+--background:        #131313;
+--foreground:        #ededed;
+--card:              #1b1b1b;
+--popover:           #1b1b1b;
 --primary:           #3d9bff;
 --primary-foreground:#131313;
---secondary:         #262b33;
---muted:             #20242b;
---muted-foreground:  #b8c0cc;
---accent:            #262b33;
---accent-foreground: #eceff3;
---destructive:       #ff9b9b;
---border:            #363c46;
---input:             #7d8798;
+--primary-text:      var(--primary);
+--secondary:         #2a2a2a;
+--muted:             #222222;
+--muted-foreground:  #adadad;
+--accent:            var(--secondary);
+--accent-foreground: var(--foreground);
+--destructive:       #ef4444;
+--border:            #383838;
+--input:             #6b6b6b;
 --ring:              var(--muted-foreground);
---sidebar:           var(--background);
---chart-1:           #39c6b3;
+--sidebar:           var(--card);
+--chart-1:           #22c55e;
 --chart-2:           #3d9bff;
 --chart-3:           #f6ae31;
 --chart-4:           #ac86ea;
 --chart-5:           #eb7099;
---sidebar-foreground:var(--foreground);
---sidebar-primary:   #3d9bff;
---sidebar-primary-foreground: #131313;
---sidebar-accent:    #262b33;
---sidebar-accent-foreground: #eceff3;
---sidebar-border:    #363c46;
---sidebar-ring:      var(--ring);
+--success:           var(--chart-1-deep);   /* #22c55e */
+--warning-deep:      #f59e0b;
+--info:              #0ea5e9;
+
+/* Estados: solo destructive / warning / success (verde = aprobado/cerrado) / info; nunca primary.
+   Texto de estado saturado, nunca pastel; badges opacos (sin tintes con transparencia). */
+/* Sidebar: misma superficie que la tarjeta; sus tokens --sidebar-* apuntan a los del tema. */
 
 /* Links / acento */
 --link:              #0070f3;
@@ -109,12 +106,6 @@ css
 --cyan:              #50e3c2;
 --pink:              #ff0080;
 --magenta:           #eb367f;
-
-/* Semánticos */
---error:             #ee0000;
---error-deep:        #c50000;
---warning:           #f5a623;
---success:           #0070f3;   /* el azul dobla como positivo */
 
 /* Gradiente de marca (solo hero / ilustraciones) */
 --gradient-develop-start:  #007cf0;
@@ -212,7 +203,7 @@ ButtonIcon	Fondo canvas-elevated, texto ink, hairline, radius: 6px	Controles de 
 Regla dura: marketing = pill neutro de tinta. Nav/app = cuadrado 6px grafito (--primary). No mezcles las dos formas en el mismo contexto.
 
 Inputs
-TextInput: fondo bg-card (canvas-elevated), texto foreground, 1px solid border-border (nunca border-input oscuro), radius 6px, padding 8px 12px, body-md. Input, Textarea, SelectTrigger y WeekStripCalendar comparten este mismo borde hairline. En barras de herramientas o captura horizontal en escritorio, usa md:h-(--control-height-sm) (36px) conservando 44px en movil.
+TextInput: fondo bg-card (canvas-elevated), texto foreground, 1px solid border-border (nunca border-input oscuro), radius 6px, padding 8px 12px, body-md. Input, Textarea, SelectTrigger, MultiSelect y WeekStripCalendar comparten este mismo borde hairline. En barras de herramientas o captura horizontal en escritorio, usa md:h-(--control-height-sm) (36px) conservando 44px en movil.
 
 Focus: outline: 1.5px solid var(--ring) (muted-foreground); outline-offset: 1px; — nunca box-shadow de glow. Es una sola regla en app/globals.css; los componentes no declaran su foco, solo usan .focus-inset cuando su contenedor recorta el contorno.
 

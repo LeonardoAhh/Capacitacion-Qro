@@ -7,17 +7,13 @@ const STATUS_TO_VARIANT: Record<CourseMatch['status'], NonNullable<BadgeProps['v
   exact: "success",
   alias: "info",
   approximate: "warning",
-  unknown: "error",
+  unknown: "destructive",
 }
 
 export function StatusBadge({ status }: { status: CourseMatch['status'] }) {
   const meta = STATUS_META[status]
-  const Icon = meta.Icon
   const variant = STATUS_TO_VARIANT[status]
   return (
-    <Badge variant={variant} size="sm">
-      <Icon className="h-3 w-3" />
-      {meta.label}
-    </Badge>
+    <Badge variant={variant} size="sm" icon={meta.Icon}>{meta.label}</Badge>
   )
 }

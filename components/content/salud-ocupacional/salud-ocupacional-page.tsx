@@ -150,7 +150,7 @@ export function SaludOcupacionalPage() {
         )}
         {loadError
           ? (
-            <Alert variant="destructive" className="grid gap-3 bg-destructive/10">
+            <Alert variant="destructive" className="grid gap-3">
               <AlertCircle className="size-4" aria-hidden="true" />
               <AlertDescription>{loadError}</AlertDescription>
               <div>

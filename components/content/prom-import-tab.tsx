@@ -27,7 +27,7 @@ export function PromReglasPreview({
     <ResponsiveShell
       open
       onClose={onClose}
-      maxWidth="sm:max-w-3xl"
+      size="lg"
       title="Vista previa — Reglas de Promoción"
       description={`${reglasPreview.length} regla${reglasPreview.length !== 1 ? "s" : ""}`}
     >
@@ -101,7 +101,7 @@ export function PromDatosPreview({
     <ResponsiveShell
       open
       onClose={onClose}
-      maxWidth="sm:max-w-3xl"
+      size="lg"
       title="Vista previa — Datos de Empleados"
       description={`${datosPreview.length} registro${datosPreview.length !== 1 ? "s" : ""}`}
     >

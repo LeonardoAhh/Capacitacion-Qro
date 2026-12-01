@@ -6,6 +6,7 @@ import {
   ShieldQuestion,
   type LucideIcon,
 } from "lucide-react"
+import { Badge, type BadgeProps } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { daysFromToday, formatDate, type NuevoIngreso } from "@/lib/hooks"
 import {
@@ -16,27 +17,27 @@ import {
 
 export const RECO_META: Record<
   Recomendacion,
-  { label: string; icon: LucideIcon; classes: string }
+  { label: string; icon: LucideIcon; variant: NonNullable<BadgeProps["variant"]> }
 > = {
   viable: {
     label: "Viable",
     icon: CheckCircle2,
-    classes: "rounded-md bg-success/10 text-foreground border-success/30",
+    variant: "success",
   },
   revisar: {
     label: "Revisar",
     icon: AlertTriangle,
-    classes: "rounded-md bg-warning/10 text-foreground border-warning/30",
+    variant: "warning",
   },
   "no-viable": {
     label: "No recomendado",
     icon: AlertCircle,
-    classes: "rounded-md bg-destructive/10 text-destructive border-destructive/30",
+    variant: "destructive",
   },
   "sin-datos": {
     label: "Sin datos",
     icon: ShieldQuestion,
-    classes: "rounded-md bg-muted text-muted-foreground border-border",
+    variant: "secondary",
   },
 }
 
@@ -46,11 +47,6 @@ const URGENCY_TEXT: Record<UrgencyLevel, string> = {
   warning: "text-foreground",
   normal: "text-muted-foreground",
   indefinite: "text-muted-foreground",
-}
-
-const URGENCY_PILL_BG: Record<"critical" | "warning", string> = {
-  critical: "bg-destructive/15 text-destructive",
-  warning: "bg-warning/15 text-foreground",
 }
 
 export function Dato({ label, value }: { label: string; value: string }) {
@@ -99,14 +95,9 @@ export function StatusBadge({
       />
       <span className="truncate tabular-nums">{label}</span>
       {diff != null && diff >= 0 && diff <= URGENCY_THRESHOLDS.warning && (
-        <span
-          className={cn(
-            "shrink-0 rounded-md px-2 py-1 text-body-sm font-medium tabular-nums",
-            urgency === "critical" ? URGENCY_PILL_BG.critical : URGENCY_PILL_BG.warning,
-          )}
-        >
+        <Badge variant={urgency === "critical" ? "destructive" : "warning"} size="sm" className="shrink-0 tabular-nums">
           {diff === 0 ? "hoy" : `${diff}d`}
-        </span>
+        </Badge>
       )}
     </span>
   )

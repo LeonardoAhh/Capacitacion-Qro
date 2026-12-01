@@ -73,7 +73,7 @@ function PromPromoverDialogContent({
   }
 
   return (
-    <ResponsiveShell open={open} onClose={handleClose} maxWidth="sm:max-w-xl" title={PROMOTION_DIALOG_COPY.title}>
+    <ResponsiveShell open={open} onClose={handleClose} size="md" title={PROMOTION_DIALOG_COPY.title}>
       <ModalHeader title={PROMOTION_DIALOG_COPY.title} onClose={handleClose} />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-card px-4 py-4 sm:px-6">
         <PromPositionChange empleado={empleado} />

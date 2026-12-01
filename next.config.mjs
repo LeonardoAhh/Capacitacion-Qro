@@ -30,6 +30,12 @@ const nextConfig = {
 
   async redirects() {
     return [
+      // La raíz no tiene página: lleva al selector de espacio de trabajo (sin sesión, el proxy manda a /login).
+      {
+        source: "/",
+        destination: "/workspace",
+        permanent: false,
+      },
       {
         source: "/capacitacion/:path*",
         destination: "/plantilla/:path*",

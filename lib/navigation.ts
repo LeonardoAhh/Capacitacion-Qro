@@ -156,7 +156,6 @@ const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   "/promociones": "Categorías",
   "/promociones/reglas": "Reglas de promoción",
   "/asignaciones": "Asignaciones de evaluación",
-  "/calificaciones": "Calificaciones",
   "/cursos": "Cursos",
   "/desempeno": "Evaluación de Desempeño",
   "/cumplimiento": "Cumplimiento de Evaluaciones",

@@ -259,7 +259,7 @@ export default function LoginForm({ titleAs = "h1" }: { titleAs?: "h1" | "h2" })
         </div>
 
         {submitStatus === "error" && (
-          <Alert variant="destructive" id="login-error" className="bg-destructive/10">
+          <Alert variant="destructive" id="login-error">
             <AlertCircle className="size-4" aria-hidden="true" />
             <AlertDescription>{errorMessage}</AlertDescription>
           </Alert>

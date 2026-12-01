@@ -181,7 +181,7 @@ export function CapHistorialTab({
                 <TableHead scope="col" className={HEAD}>Empleado</TableHead>
                 <TableHead scope="col" className={cn(HEAD, "hidden md:table-cell")}>Puesto</TableHead>
                 <TableHead scope="col" className={cn(HEAD, "hidden w-44 lg:table-cell")}>Departamento</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-36")}>Ingreso</TableHead>
+                <TableHead scope="col" className={cn(HEAD, "w-44")}>Ingreso</TableHead>
                 <TableHead className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>
               </TableRow>
             </TableHeader>
@@ -234,7 +234,7 @@ export function CapHistorialTab({
                               <UserRoundPen aria-hidden="true" />
                               Editar empleado
                             </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => onDeleteEmployee(emp)} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                            <DropdownMenuItem onSelect={() => onDeleteEmployee(emp)} destructive>
                               <Trash2 aria-hidden="true" />
                               Eliminar
                             </DropdownMenuItem>

@@ -334,7 +334,7 @@ function OptionList({
           <button
             type="button"
             onClick={onRetry}
-            className="mt-1 rounded-sm px-1.5 py-0.5 text-body-sm font-medium text-primary underline underline-offset-2"
+            className="mt-1 rounded-sm px-1.5 py-0.5 text-body-sm font-medium text-primary-text underline underline-offset-2"
           >
             Reintentar
           </button>
@@ -387,7 +387,7 @@ function OptionList({
                 {item.label}
               </span>
               {!multi && item.selected && (
-                <Check className="ml-auto size-4 shrink-0 text-primary" aria-hidden="true" />
+                <Check className="ml-auto size-4 shrink-0 text-primary-text" aria-hidden="true" />
               )}
             </li>
           )

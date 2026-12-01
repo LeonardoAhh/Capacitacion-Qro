@@ -311,7 +311,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
                         className="flex min-h-(--menu-item-height) w-full min-w-0 cursor-pointer items-center gap-2 rounded-sm px-2.5 text-left text-body-md transition-colors hover:bg-accent focus-visible:bg-accent"
                       >
                         <Check
-                          className={cn("size-4 shrink-0 text-primary", isSelected ? "opacity-100" : "opacity-0")}
+                          className={cn("size-4 shrink-0 text-primary-text", isSelected ? "opacity-100" : "opacity-0")}
                           aria-hidden="true"
                         />
                         <span className="min-w-0 flex-1 truncate">{course.name}</span>

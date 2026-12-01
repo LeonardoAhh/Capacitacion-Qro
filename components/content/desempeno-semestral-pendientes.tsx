@@ -33,7 +33,7 @@ const COLUMNS: PendingColumn[] = [
   { label: "Empleado" },
   { label: "Puesto", className: "hidden w-56 md:table-cell" },
   { label: "Ingreso", className: "hidden w-44 lg:table-cell" },
-  { label: "Estado", className: "w-32" },
+  { label: "Estado", className: "w-36" },
   { label: "Calificación", className: "hidden w-28 text-right sm:table-cell" },
 ]
 

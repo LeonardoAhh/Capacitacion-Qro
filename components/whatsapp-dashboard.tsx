@@ -82,7 +82,7 @@ export default function WhatsAppDashboard() {
               <span className="font-bold text-foreground">{consultas.length}</span> empleados consultaron
             </span>
           </div>
-          <Badge variant="secondary" className="text-body-sm">
+          <Badge variant="secondary" size="sm">
             1 consulta por empleado
           </Badge>
         </div>

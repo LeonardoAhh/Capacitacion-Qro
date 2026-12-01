@@ -45,7 +45,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                 // Lateral: misma fila que los apartados de Plantilla y Exámenes. Móvil: pestaña de línea.
                 <TabsTrigger key={id} value={id}
                   className={lateral ? cn(SECTION_NAV_ITEM, "justify-start", current ? SECTION_NAV_ACTIVE : SECTION_NAV_IDLE) : undefined}>
-                  {lateral && <Icon aria-hidden="true" className={cn(SECTION_NAV_ICON, current && "text-primary")} />}
+                  {lateral && <Icon aria-hidden="true" className={cn(SECTION_NAV_ICON, current && "text-primary-text")} />}
                   {label}
                 </TabsTrigger>
               )

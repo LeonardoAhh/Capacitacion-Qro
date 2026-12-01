@@ -28,10 +28,25 @@ const DialogOverlay = React.forwardRef<
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
+/**
+ * Ancho desde sm (en móvil siempre es hoja inferior a todo lo ancho):
+ * xs 448px confirmaciones y formularios de 1 columna · sm 512px por defecto ·
+ * md 672px formularios de 2 columnas · lg 896px tablas o guías · xl 1024px visor de documentos.
+ */
+export type ModalSize = "xs" | "sm" | "md" | "lg" | "xl"
+
+const DIALOG_WIDTHS: Record<ModalSize, string> = {
+  xs: "sm:max-w-md",
+  sm: "sm:max-w-lg",
+  md: "sm:max-w-2xl",
+  lg: "sm:max-w-4xl",
+  xl: "sm:max-w-5xl",
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { raw?: boolean; hideClose?: boolean; footer?: React.ReactNode }
->(({ className, children, raw, hideClose, footer, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { raw?: boolean; hideClose?: boolean; footer?: React.ReactNode; size?: ModalSize }
+>(({ className, children, raw, hideClose, footer, size = "sm", ...props }, ref) => {
   return <DialogPortal>
     <DialogOverlay />
       <DialogPrimitive.Content
@@ -39,12 +54,13 @@ const DialogContent = React.forwardRef<
         className={cn(
           "fixed inset-x-0 bottom-0 top-auto z-50 flex w-full max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden ui-floating-surface rounded-t-xl rounded-b-none",
           "max-h-[85dvh]",
-          "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:max-h-[80dvh]",
+          "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:max-h-[80dvh]",
           "data-[state=open]:animate-in data-[state=closed]:animate-out",
           "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
           "data-[state=closed]:slide-out-to-bottom-4 data-[state=open]:slide-in-from-bottom-4",
           "sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95",
           "duration-200 motion-reduce:animate-none",
+          DIALOG_WIDTHS[size],
           className,
         )}
         {...props}

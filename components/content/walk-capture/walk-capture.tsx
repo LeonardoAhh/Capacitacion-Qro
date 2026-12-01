@@ -143,7 +143,7 @@ export function WalkCapture() {
         <h2 id="walk-capture-fotos" className="sr-only">Fotos del recorrido</h2>
 
         {error ? (
-          <Alert variant="destructive" className="bg-destructive/10">
+          <Alert variant="destructive">
             <AlertCircle className="size-4" aria-hidden="true" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>

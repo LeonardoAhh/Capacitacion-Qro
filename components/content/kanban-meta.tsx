@@ -244,7 +244,7 @@ export function KanbanTarjetaMenu({ tarjeta, className }: { tarjeta: KanbanTarje
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => acciones.eliminar(tarjeta)}
-          className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+          destructive>
           <Trash2 aria-hidden="true" />Eliminar
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -65,7 +65,7 @@ export function FormatoTEPage() {
           <div className="flex min-h-(--control-height-sm) items-center justify-between gap-2">
             <h2 id="te-lista" className={SECCION}>Empleados</h2>
             {filas.length > 0 && (
-              <Button type="button" variant="outline" size="sm" className="text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive" onClick={() => void vaciar()}>
+              <Button type="button" variant="outline" size="sm" className="text-muted-foreground hover:text-destructive" onClick={() => void vaciar()}>
                 <Trash2 aria-hidden="true" />
                 Vaciar lista
               </Button>

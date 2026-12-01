@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef } from "react"
 import {
+  CircleAlert,
   Search,
   Loader2,
   FileText,
@@ -23,6 +24,7 @@ import {
 } from "@/lib/hooks/useGeneradorExamen"
 import ExamenPrintFormat from "./examen-print-format"
 import type { EmpleadoBusqueda } from "@/lib/hooks/useGeneradorExamen"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 
 export default function GeneradorExamenContent() {
   const {
@@ -203,7 +205,7 @@ export default function GeneradorExamenContent() {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {cat && (
-                      <Badge variant="secondary" className="text-body-sm">
+                      <Badge variant="secondary" size="sm">
                         Cat. {cat}
                       </Badge>
                     )}
@@ -224,10 +226,10 @@ export default function GeneradorExamenContent() {
       {/* Empleado seleccionado */}
       {empleadoSeleccionado && (
         <>
-          <Card className="border-primary/30 bg-primary/5">
+          <Card className="border-primary">
             <CardContent className="flex items-center gap-3 p-6">
-              <div className="flex items-center justify-center w-10 h-10 rounded-md bg-primary/10 shrink-0">
-                <User size={18} className="text-primary" />
+              <div className="flex items-center justify-center w-10 h-10 rounded-md border border-border bg-card shrink-0">
+                <User size={18} className="text-primary-text" />
               </div>
               <div className="flex-1">
                 <p className="font-bold">{empleadoSeleccionado.nombre}</p>
@@ -273,7 +275,7 @@ export default function GeneradorExamenContent() {
                       aria-pressed={selected}
                       className={`rounded-xl border-2 p-4 text-left transition-all ${
                         selected
-                          ? "border-primary bg-primary/5"
+                          ? "border-primary bg-card"
                           : "border-border hover:border-primary/40"
                       }`}
                     >
@@ -282,7 +284,7 @@ export default function GeneradorExamenContent() {
                           {t.etiqueta}
                         </span>
                         {isAuto && (
-                          <Badge className="text-body-sm py-0 h-4">
+                          <Badge size="sm">
                             Actual
                           </Badge>
                         )}
@@ -340,11 +342,7 @@ export default function GeneradorExamenContent() {
         </div>
       )}
 
-      {error && (
-        <div className="p-4 rounded-xl border border-destructive/30 bg-destructive/10 text-destructive text-body-md">
-          {error}
-        </div>
-      )}
+      {error && <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
     </div>
   )
 }

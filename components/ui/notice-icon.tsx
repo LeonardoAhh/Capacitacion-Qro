@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 export type NoticeTone = "neutral" | "success" | "error" | "warning" | "info"
 
 export const NOTICE_TONE_CLASS: Record<NoticeTone, string> = {
-  neutral: "text-primary",
+  neutral: "text-primary-text",
   success: "text-success",
   error: "text-destructive",
   warning: "text-warning-deep",

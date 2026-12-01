@@ -12,7 +12,8 @@ import { MAX_FINDING_IMAGES, type FindingPreview } from "./finding-constraints"
 
 /**
  * Cierra un hallazgo abierto usando fotos del recorrido como evidencia de cumplimiento.
- * Los hallazgos se agrupan por departamento; el de las fotos va primero.
+ * Los hallazgos se agrupan por sus departamentos (un compartido va una sola vez, en "Almacén, Calidad");
+ * los grupos que incluyen el departamento de las fotos van primero.
  */
 export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }: {
   fotos: CapturaBandeja[]
@@ -27,13 +28,16 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
 
   const abiertos = useMemo(() => findings.filter(finding => finding.status !== "Cerrado"), [findings])
   const grupos = useMemo(() => {
-    const porArea = new Map<string, FindingPreview[]>()
+    const porAreas = new Map<string, { incluyeArea: boolean; findings: FindingPreview[] }>()
     for (const finding of abiertos) {
-      const lista = porArea.get(finding.area)
-      if (lista) lista.push(finding)
-      else porArea.set(finding.area, [finding])
+      const clave = finding.areas.join(", ")
+      const grupo = porAreas.get(clave)
+      if (grupo) grupo.findings.push(finding)
+      else porAreas.set(clave, { incluyeArea: finding.areas.includes(area), findings: [finding] })
     }
-    return [...porArea.entries()].sort(([a], [b]) => (a === area ? -1 : b === area ? 1 : a.localeCompare(b, "es")))
+    return [...porAreas.entries()]
+      .sort(([a, ga], [b, gb]) => Number(gb.incluyeArea) - Number(ga.incluyeArea) || a.localeCompare(b, "es"))
+      .map(([clave, grupo]) => [clave, grupo.findings] as const)
   }, [abiertos, area])
 
   const seleccionado = abiertos.find(finding => finding.id === elegido) ?? null
@@ -58,7 +62,7 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !guardando) onClose() }}>
-      <DialogContent className="sm:max-w-xl" footer={
+      <DialogContent size="md" footer={
         <DialogFooter>
           <Button type="button" variant="outline" disabled={guardando} onClick={onClose}>Cancelar</Button>
           <Button type="submit" form="close-finding-form" disabled={!seleccionado || excede} loading={guardando}>

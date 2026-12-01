@@ -5,7 +5,7 @@ import Image from "next/image"
 import {
   CircleAlert, CircleCheck, Clock3, EllipsisVertical, Hourglass, ImageOff, Paperclip, Pencil, RotateCcw, Trash2, type LucideIcon,
 } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { Badge, type BadgeProps } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -14,68 +14,47 @@ import { cn } from "@/lib/utils"
 import type { FindingPreview } from "./finding-constraints"
 import { findingDueDate, isFindingOverdue, type FindingDeadline, type FindingStatus } from "./finding-constraints"
 
-const STATUS_META: Record<FindingStatus, { icon: LucideIcon; className: string; solidClassName: string }> = {
-  Abierto: {
-    icon: CircleAlert,
-    className: "border-destructive/20 bg-destructive/10 text-destructive",
-    solidClassName: "border-border bg-card text-destructive",
-  },
-  "En seguimiento": {
-    icon: Clock3,
-    className: "border-warning/30 bg-warning/10 text-warning-deep",
-    solidClassName: "border-border bg-card text-warning-deep",
-  },
-  Cerrado: {
-    icon: CircleCheck,
-    className: "border-success/20 bg-success/10 text-success",
-    solidClassName: "border-border bg-card text-success",
-  },
+type BadgeVariant = NonNullable<BadgeProps["variant"]>
+
+const STATUS_META: Record<FindingStatus, { icon: LucideIcon; variant: BadgeVariant }> = {
+  Abierto: { icon: CircleAlert, variant: "destructive" },
+  "En seguimiento": { icon: Clock3, variant: "warning" },
+  Cerrado: { icon: CircleCheck, variant: "success" },
 }
 
-const DEADLINE_CLASS: Record<FindingDeadline, string> = {
-  "Corrección Inmediata": "border-destructive/20 bg-destructive/10 text-destructive",
-  "1 semana": "border-warning/30 bg-warning/10 text-warning-deep",
-  "15 días": "border-urgency-low/30 bg-urgency-low/10 text-urgency-low",
+/** Plazo holgado (15 días) va neutro: solo lo urgente lleva color. */
+const DEADLINE_VARIANT: Record<FindingDeadline, BadgeVariant> = {
+  "Corrección Inmediata": "destructive",
+  "1 semana": "warning",
+  "15 días": "outline",
 }
 
-const DEADLINE_SOLID_CLASS: Record<FindingDeadline, string> = {
-  "Corrección Inmediata": "border-border bg-card text-destructive",
-  "1 semana": "border-border bg-card text-warning-deep",
-  "15 días": "border-border bg-card text-urgency-low",
-}
-
+/** Vencido: relleno sólido, el único badge que grita (también legible sobre foto). */
 const OVERDUE_CLASS = "border-destructive bg-destructive text-destructive-foreground"
 
-const BADGE = "max-w-full gap-1 font-medium [&_svg]:size-3.5 [&_svg]:shrink-0"
-
-/** Estatus y plazo del hallazgo. `nowrap`: en una línea, recortados si no caben (tablas). `surface="solid"`: fondo opaco legible sobre foto. */
-export function FindingBadges({ finding, nowrap = false, surface = "tinted", className }: {
+/** Estatus y plazo del hallazgo. */
+export function FindingBadges({ finding, className }: {
   finding: FindingPreview
-  nowrap?: boolean
-  surface?: "tinted" | "solid"
   className?: string
 }) {
   const status = STATUS_META[finding.status]
-  const StatusIcon = status.icon
   const overdue = isFindingOverdue(finding)
   const due = findingDueDate(finding)
   const dueText = due ? isoATexto(due) : ""
-  const solid = surface === "solid"
-  const badge = cn(BADGE, nowrap ? "whitespace-nowrap [&>span:last-child]:min-w-0 [&>span:last-child]:truncate" : "whitespace-normal")
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
-      <Badge variant="outline" size="sm" className={cn(badge, solid ? status.solidClassName : status.className)} title={finding.status}>
-        <StatusIcon aria-hidden="true" /><span>{finding.status}</span>
+      <Badge variant={status.variant} size="sm" icon={status.icon} title={finding.status}>
+        {finding.status}
       </Badge>
       {/* Vencido reemplaza al plazo: lo que importa es que ya se pasó, no cuánto tenía. */}
       {overdue ? (
-        <Badge variant="outline" size="sm" className={cn(badge, OVERDUE_CLASS)} title={`Venció el ${dueText}`}>
-          <Hourglass aria-hidden="true" /><span>Vencido<span className="sr-only"> el {dueText}</span></span>
+        <Badge variant="destructive" size="sm" icon={Hourglass} className={OVERDUE_CLASS} title={`Venció el ${dueText}`}>
+          Vencido<span className="sr-only"> el {dueText}</span>
         </Badge>
       ) : finding.deadline && (
-        <Badge variant="outline" size="sm" className={cn(badge, solid ? DEADLINE_SOLID_CLASS[finding.deadline] : DEADLINE_CLASS[finding.deadline])}
+        <Badge variant={DEADLINE_VARIANT[finding.deadline]} size="sm" icon={Hourglass}
           title={dueText && finding.status !== "Cerrado" ? `Plazo: ${finding.deadline} · vence el ${dueText}` : `Plazo: ${finding.deadline}`}>
-          <Hourglass aria-hidden="true" /><span><span className="sr-only">Plazo: </span>{finding.deadline}</span>
+          <span className="sr-only">Plazo: </span>{finding.deadline}
         </Badge>
       )}
     </div>
@@ -138,9 +117,8 @@ export function Dato({ icon: Icon, label, value, className }: { icon: LucideIcon
 export function CompletionEvidenceBadge({ finding }: { finding: FindingPreview }) {
   const hasEvidence = finding.completionEvidencePaths.length > 0
   return (
-    <Badge variant="outline" size="sm" className={cn("gap-1 whitespace-nowrap font-normal [&_svg]:size-3",
-      hasEvidence ? "text-foreground" : "border-dashed text-muted-foreground")}>
-      <Paperclip aria-hidden="true" />{hasEvidence ? "Con evidencia" : "Sin evidencia"}
+    <Badge variant="outline" size="sm" icon={Paperclip} className={cn(!hasEvidence && "border-dashed text-muted-foreground")}>
+      {hasEvidence ? "Con evidencia" : "Sin evidencia"}
     </Badge>
   )
 }
@@ -186,7 +164,7 @@ export function FindingActionsMenu({ finding, onEdit, onDelete, onManageCompleti
               {!hasCompletion && <span className="ml-auto text-body-sm text-muted-foreground">Falta evidencia</span>}
             </DropdownMenuItem>)}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => onDelete(finding)} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+        <DropdownMenuItem onSelect={() => onDelete(finding)} destructive>
           <Trash2 aria-hidden="true" />Borrar
         </DropdownMenuItem>
       </DropdownMenuContent>

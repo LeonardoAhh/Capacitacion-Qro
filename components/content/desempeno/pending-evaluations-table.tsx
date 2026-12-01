@@ -38,7 +38,7 @@ const COLUMNS: PendingColumn[] = [
   { label: "Empleado" },
   { label: "Evaluación", className: "hidden w-28 md:table-cell" },
   { label: "Departamento", className: "hidden w-44 lg:table-cell" },
-  { label: "Estado", className: "w-36" },
+  { label: "Estado", className: "w-44" },
   { label: "Límite", className: "hidden w-28 sm:table-cell" },
   { label: "Acción", className: "w-32", srOnly: true },
 ];
@@ -57,7 +57,7 @@ function PendingEvaluationTableRow({ row }: { row: PendingEvaluationRow }) {
     <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{evaluacion}</TableCell>
     <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell" title={departamento}>{departamento}</TableCell>
     <TableCell>
-      <Badge variant={estado.variant} size="sm"><Clock3 className="size-3.5 shrink-0" aria-hidden="true" />{estado.label}</Badge>
+      <Badge variant={estado.variant} size="sm" icon={Clock3}>{estado.label}</Badge>
     </TableCell>
     <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground sm:table-cell">
       {limite && <time dateTime={limite}>{formatDate(limite)}</time>}

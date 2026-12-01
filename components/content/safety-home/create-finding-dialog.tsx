@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { MultiSelect } from "@/components/ui/multi-select"
 import {
   Select,
   SelectContent,
@@ -22,7 +23,6 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { JEFES_DE_AREA_POR_DEPARTAMENTO } from "@/lib/catalogos/personal"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import {
   deadlineOptionLabel,
@@ -30,6 +30,8 @@ import {
   FINDING_DEADLINES,
   FINDING_DEPARTMENTS,
   isFindingDateValid,
+  reconcileResponsibles,
+  responsibleOptionsFor,
   FINDING_STATUSES,
   isoWeek,
   MAX_FINDING_DESCRIPTION_LENGTH,
@@ -51,13 +53,6 @@ export interface FindingFromCaptures {
   photos: { id: string; path: string; url: string }[]
 }
 
-/** Si el departamento tiene un único jefe de área, lo preselecciona para evitar un clic repetitivo. */
-function defaultResponsibleFor(department: string): string {
-  if (!department) return ""
-  const options = JEFES_DE_AREA_POR_DEPARTAMENTO[department] ?? []
-  return options.length === 1 ? options[0] : ""
-}
-
 interface CreateFindingDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -68,14 +63,14 @@ interface CreateFindingDialogProps {
 
 export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures }: CreateFindingDialogProps) {
   const isFromCaptures = Boolean(fromCaptures)
-  const departments = FINDING_DEPARTMENTS
-  const initialDepartment = fromCaptures && departments.includes(fromCaptures.area) ? fromCaptures.area : ""
-  const initialResponsible = defaultResponsibleFor(initialDepartment)
+  const initialDepartments = fromCaptures && FINDING_DEPARTMENTS.includes(fromCaptures.area) ? [fromCaptures.area] : []
+  // Si el departamento tiene un único jefe de área, lo preselecciona para evitar un clic repetitivo.
+  const initialResponsibles = reconcileResponsibles(initialDepartments, [])
   const initialDescription = fromCaptures?.note?.trim().slice(0, MAX_FINDING_DESCRIPTION_LENGTH) ?? ""
   const initialDate = () => fromCaptures?.dateIso ?? hoyISO()
   const capturePhotos = fromCaptures?.photos ?? []
-  const [department, setDepartment] = useState(initialDepartment)
-  const [responsible, setResponsible] = useState(initialResponsible)
+  const [departments, setDepartments] = useState(initialDepartments)
+  const [responsibles, setResponsibles] = useState(initialResponsibles)
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState(initialDescription)
   const [status, setStatus] = useState<FindingStatus>("Abierto")
@@ -87,15 +82,13 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [saving, setSaving] = useState(false)
 
-  const responsibleOptions = department
-    ? JEFES_DE_AREA_POR_DEPARTAMENTO[department] ?? []
-    : []
+  const responsibleOptions = responsibleOptionsFor(departments)
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen && saving) return
     if (!nextOpen) {
-      setDepartment(initialDepartment)
-      setResponsible(initialResponsible)
+      setDepartments(initialDepartments)
+      setResponsibles(initialResponsibles)
       setTitle("")
       setDescription(initialDescription)
       setStatus("Abierto")
@@ -108,9 +101,9 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
     onOpenChange(nextOpen)
   }
 
-  const handleDepartmentChange = (value: string) => {
-    setDepartment(value)
-    setResponsible(defaultResponsibleFor(value))
+  const handleDepartmentsChange = (next: string[]) => {
+    setDepartments(next)
+    setResponsibles(current => reconcileResponsibles(next, current))
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -132,7 +125,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
       return
     }
     if (!isFromCaptures && step === 2) {
-      if (!department || !responsible || !dateIso) {
+      if (!departments.length || !responsibles.length || !dateIso) {
         notify.error("Falta departamento, responsable o fecha")
         return
       }
@@ -153,7 +146,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
       notify.error("El texto es demasiado largo")
       return
     }
-    if (!department || !responsible || !dateIso) {
+    if (!departments.length || !responsibles.length || !dateIso) {
       notify.error("Falta departamento, responsable o fecha")
       return
     }
@@ -176,8 +169,8 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
         {
           title: title.trim(),
           description: description.trim(),
-          area: department,
-          responsible,
+          areas: departments,
+          responsibles,
           date: dateIso,
           status,
           deadline,
@@ -232,31 +225,15 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
   const assignmentFields = (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div className="space-y-2">
-        <Label htmlFor="finding-department">Departamento</Label>
-        <Select value={department} onValueChange={handleDepartmentChange} disabled={saving}>
-          <SelectTrigger id="finding-department" aria-invalid={submitted && !department}>
-            <SelectValue placeholder="Seleccionar" />
-          </SelectTrigger>
-          <SelectContent matchTriggerWidth>
-            {departments.map((item) => (
-              <SelectItem key={item} value={item}>{item}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Label htmlFor="finding-department">Departamentos</Label>
+        <MultiSelect id="finding-department" options={FINDING_DEPARTMENTS} value={departments}
+          onValueChange={handleDepartmentsChange} disabled={saving} aria-invalid={submitted && !departments.length} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="finding-responsible">Responsable</Label>
-        <Select value={responsible} onValueChange={(value) => setResponsible(value)} disabled={saving || !department}>
-          <SelectTrigger id="finding-responsible" aria-invalid={submitted && !responsible}>
-            <SelectValue placeholder="Seleccionar" />
-          </SelectTrigger>
-          <SelectContent matchTriggerWidth>
-            {responsibleOptions.map((item) => (
-              <SelectItem key={item} value={item}>{item}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Label htmlFor="finding-responsible">Responsables</Label>
+        <MultiSelect id="finding-responsible" options={responsibleOptions} value={responsibles}
+          onValueChange={setResponsibles} disabled={saving || !departments.length} aria-invalid={submitted && !responsibles.length} />
       </div>
 
       <div className="space-y-2">
@@ -319,7 +296,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="sm:max-w-xl"
+        size="md"
         footer={
           <DialogFooter>
             <Button

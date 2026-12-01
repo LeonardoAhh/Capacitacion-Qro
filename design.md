@@ -19,26 +19,32 @@ Surfaces barely lift. Marketing cards are white (`{colors.canvas-elevated}`) on 
 
 > Source pages analyzed: the home page, the AI Gateway page, the customers page, and the pricing page. The ink/canvas/hairline trio recurs on every page; the accent blue (`{colors.link}`) surfaces on pricing, and the mesh-gradient stops live in the hero.
 
-**ViñoPlastic application themes:** The app supports persistent light, dark, and system modes. System mode follows the device color-scheme preference, applies before hydration, and responds to device preference changes without replacing the selected mode. The light palette uses grafito claro surfaces and `--primary` #0070f3 (Vercel Blue); dark mode uses grafito oscuro surfaces and a lighter `--primary` blue (#3d9bff) with dark text. Typography (Ubuntu), geometry, spacing, and elevation remain the same in both palettes. The mode is selected in Settings; only roles without Settings (evaluator) pick it from the account menu.
+**ViñoPlastic application themes:** The app supports persistent light, dark, and system modes. System mode follows the device color-scheme preference, applies before hydration, and responds to device preference changes without replacing the selected mode. The light palette uses neutral light-grey surfaces and `--primary` #0070f3 (Vercel Blue); dark mode uses neutral dark-grey surfaces and a lighter `--primary` blue (#3d9bff) with dark text. Typography (Ubuntu), geometry, spacing, and elevation remain the same in both palettes. The mode is selected in Settings; only roles without Settings (evaluator) pick it from the account menu.
 
 | UI token | Light | Dark |
 |---|---|---|
-| Background | `#f4f5f7` | `#121418` |
-| Foreground | `#14171c` | `#eceff3` |
-| Card / popover | `#ffffff` | `#1a1d23` |
+| Background | `#f1f1f1` | `#131313` |
+| Foreground | `#1c1c1c` | `#ededed` |
+| Card / popover | `#fafafa` | `#1b1b1b` |
 | Primary | `#0070f3` | `#3d9bff` |
-| Ring (focus) | muted-foreground (`hsl(0 0% 35%)`) | muted-foreground (`hsl(0 0% 68%)`) |
-| Secondary | `#e4e7ec` | `#262b33` |
-| Muted | `#eceef1` | `#20242b` |
-| Accent | `#e4e7ec` | `#262b33` |
-| Destructive | `#8f1d1d` | `#ff9b9b` |
-| Border | `#c9ced6` | `#363c46` |
-| Input | `#7a8494` | `#7d8798` |
-| Sidebar | Same as background (`#f4f5f7`) | Same as background (`#121418`) |
-| Success | `#0070f3` | `#0070f3` |
-| Warning | `#f5a623` | `#f5a623` |
+| Primary text (`--primary-text`) | `#0761d1` | `#3d9bff` |
+| Ring (focus) | muted-foreground (`#595959`) | muted-foreground (`#adadad`) |
+| Secondary / accent | `#e2e2e2` | `#2a2a2a` |
+| Muted | `#e9e9e9` | `#222222` |
+| Destructive | `#b91c1c` | `#ef4444` |
+| Border | `#cccccc` | `#383838` |
+| Input | `#808080` | `#6b6b6b` |
+| Sidebar | Same as card (`#fafafa`) | Same as card (`#1b1b1b`) |
+| Success (`--chart-1-deep`) | `#137638` | `#22c55e` |
+| Warning (dots, bars) | `#f5a623` | `#f5a623` |
+| Warning deep (text) | `#92400e` | `#f59e0b` |
+| Info | `#0369a1` | `#0ea5e9` |
 
-Chart and sidebar semantic colors are defined as theme tokens in `app/globals.css`. Charts use at most five distinct hues, `--chart-1` to `--chart-5` (teal, blue, amber, violet, rose; lighter in dark mode), never several grays: `--chart-1` marks approved/meets goal (teal, so blue stays for actions), `--chart-2` is the primary blue and `--chart-3` marks pending/partial (warning amber); failures use `--destructive`. The sidebar surface and text follow the active theme's background and foreground; its hover, selected, and border tokens remain distinct. The app keeps Ubuntu, its current radii, spacing scale, and elevation treatments. Accent customization is not available.
+State colors are saturated, never pastel, in both themes; each one passes AA (4.5:1) as text on card and background.
+
+Blue used as text or icon color always goes through `text-primary-text`, never `text-primary`: `#0070f3` reaches only 4.0:1 on the light background. `--primary` stays for fills, borders and focus/selection bars.
+
+Chart and sidebar semantic colors are defined as theme tokens in `app/globals.css`. Charts use at most five distinct hues, `--chart-1` to `--chart-5` (green, blue, amber, violet, rose; lighter in dark mode), never several grays: `--chart-1` marks approved/meets goal (pure green `#16a34a` / `#22c55e`, no blue cast, so blue stays for actions), `--chart-2` is the primary blue and `--chart-3` marks pending/partial (warning amber); failures use `--destructive`. The sidebar surface and text follow the active theme's card and foreground; its hover, selected, and border tokens remain distinct. The app keeps Ubuntu, its current radii, spacing scale, and elevation treatments. Accent customization is not available.
 
 ### Brand & Accent
 - **Ink** (`{colors.primary}` / `{colors.ink}` — #171717): the brand's defining near-black. Headings, primary CTA fill, logo, and the darkest text tier. Paired with `{colors.on-primary}` (white).
@@ -46,7 +52,7 @@ Chart and sidebar semantic colors are defined as theme tokens in `app/globals.cs
 - **Violet** (`{colors.violet}` — #7928ca), **Cyan** (`{colors.cyan}` — #50e3c2), **Pink** (`{colors.pink}` — #ff0080), **Magenta** (`{colors.magenta}` — #eb367f): the chromatic accent family, used sparingly for illustration accents and as mesh-gradient stops, never as chrome fills.
 
 ### Surface
-- **Canvas** (`{colors.canvas}`): the default page background; authenticated app values are `#f4f5f7` in light mode and `#121418` in dark mode.
+- **Canvas** (`{colors.canvas}`): the default page background; authenticated app values are `#f1f1f1` in light mode and `#131313` in dark mode.
 - **Elevated** (`{colors.canvas-elevated}` — #ffffff): pure white for cards, buttons, inputs, and code blocks lifted off the canvas.
 - **Hairline-Soft Surface** (`{colors.hairline-soft}` — #f2f2f2): the faintest grey fill for subtle alternating panels and inset wells.
 
@@ -57,12 +63,15 @@ Chart and sidebar semantic colors are defined as theme tokens in `app/globals.cs
 - **Faint** (`{colors.faint}` — #a1a1a1): the lowest tier — placeholders, disabled labels.
 
 ### Borders
-- **Hairline** (`{colors.hairline}`): the 1px border on every card, input, and divider; `#c9ced6` in light mode and `#363c46` in dark mode.
+- **Hairline** (`{colors.hairline}`): the 1px border on every card, input, and divider; `#cccccc` in light mode and `#383838` in dark mode.
 
 ### Semantic
-- **Error** (`{colors.error}` — #ee0000): validation / destructive, with a deep press tier `{colors.error-deep}` (#c50000).
-- **Warning** (`{colors.warning}` — #f5a623): caution states, with soft `{colors.warning-soft}` and deep `{colors.warning-deep}` tiers.
-- **Success** maps to `{colors.link}` (#0070f3) — the blue doubles as the positive/active signal.
+Workspace states use only these tokens (`app/globals.css`), never the primary blue and never ad-hoc greens or reds:
+- **Destructive** (`--destructive`): open/failed/overdue, validation errors and destructive actions.
+- **Warning** (`--warning` for dots and bars, `--warning-deep` for text): in progress, pending, caution.
+- **Success** (`--success` = `--chart-1-deep`, green): approved, closed, meets goal, done. Same hue as `--chart-1` in charts, so a closed item reads the same in a badge and in a graph. Blue is not a positive signal.
+- **Info** (`--info`): neutral notices and secondary informational states.
+- Anything with no state meaning (a relaxed deadline, a category) is neutral: outline badge, optionally with a small colored dot.
 
 ### Brand Gradient
 Three named two-stop gradients form the legacy Vercel gradient identity, surviving as illustration and accent washes:
@@ -222,6 +231,9 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 **`choice-toggle`** — single-choice buttons inside forms (Yes/No, severity levels)
 - One button per option in an equal-width row, separated by `{spacing.xs}`. Background `{colors.canvas-elevated}`, 1px hairline `{colors.hairline}`, rounded `{rounded.sm}`, control height, type `{typography.body-md}` at regular weight. Selected: border and text in the theme `--primary`, still no fill, weight 500. Hover: the grey `--accent` fill of outline buttons on both options; the selected one keeps its primary border and text. Exposes `aria-pressed` and stays inside a labelled group. Do not use radio circles or a grey track for these choices. Reserve `ChoiceToggle` strictly for form fields, never for view or section tabs.
 
+**`multi-select`**: choose several options in a form field or toolbar (`components/ui/multi-select.tsx`)
+- Same trigger as `Select` (shared `selectTriggerClasses` with `variant` and `size` parity: height, hairline, invalid border, chevron) and the same floating menu surface (`max-h-[min(24rem,...)]`, `sideOffset={6}`, `ui-floating-surface`); options are `DropdownMenuCheckboxItem` rows with a 16px square checkbox (`bg-card border-border` unchecked, `bg-primary border-primary text-primary-foreground` checked, `font-medium` when active) and the menu stays open while marking. The trigger shows the first chosen value truncated plus an opaque `+N` counter when more than one is selected (full comma-separated list on `title`), placeholder when empty, and an empty state if `options` is empty. Use it for form fields with more than one value (e.g. a finding's departments and responsables); keep `Select` for single values and `ChoiceToggle` for 2–4 short exclusive options.
+
 **`filter-token-bar`**: unified filters in page toolbars (`components/ui/filter-token-bar.tsx`)
 - One shared token filter bar across both workspaces replaces standalone selects and grouped `Filtros` dropdowns.
 - Mandatory context selectors (Month, Year, Department, Period) render as `locked` tokens (`[Icon Field | Value]`) with `hideAdd` when no optional filters exist.
@@ -232,6 +244,31 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 **`tabs`**: canonical navigation and view switcher (`components/ui/tabs.tsx`)
 - Both workspaces share one tab style: clean underline tabs with a `2px` `--primary` active bottom bar, `text-label-sm`, transparent background, and optional `size-4` leading icon (`gap-1.5`). Do not build boxed, pill, or button-group tab bars.
 
+### Badges
+
+**`badge`**: status and metadata labels (`components/ui/badge.tsx`)
+- One anatomy, set by the primitive: 6px radius (`rounded-md`), 1px hairline, card fill, `text-body-sm`, weight 500. `size="sm"` in tables and lists, default size in headers and toolbars. Do not override height, weight, gap, icon size or color through `className`; layout classes only (`shrink-0`, `whitespace-nowrap`, `max-w-full`, `tabular-nums`).
+- State badges (`destructive`, `warning`, `success`, `info`) always carry icon + text, so the state never depends on color alone. The primitive adds a default icon per variant (`CircleAlert`, `Clock3`, `CircleCheck`, `Info`); pass `icon` only to replace it with a more specific one (e.g. `Hourglass` for deadlines). Icons are passed through `icon`, never as children, and render `aria-hidden` at `size-3` (sm) or `size-3.5`.
+- Data badges (`outline`, `secondary`, `default`: department, shift, area, counts) have no icon unless it adds meaning the text lacks (people icon on a count, paperclip on evidence).
+- Badges never wrap and are never truncated. In fixed-layout tables, size the badge column for its longest label (icon + text + badge padding + cell padding) and take the width from columns with slack, such as the name column; truncate names or departments, never a badge.
+- Opaque, never translucent: every variant is `bg-card` with the `border-border` hairline; the state color lives only in the text and icon (`destructive`, `warning` → `--warning-deep`, `success`, `info`, `default` → `--primary-text`, `outline` → foreground). `secondary` is the grey fill. No `/10` tints: they turn pastel in light mode and change with the surface below. Badges are static labels, no hover.
+- Pick the variant; do not hand-copy color classes onto a `Badge`.
+- `default` (primary text) is not a status: never use it for states. Primary blue stays for actions and selected states.
+- Categories (e.g. accident care type) are `outline` badges with a `size-1.5` `--chart-*` dot; the hue lives in the dot, not the fill.
+- Seguridad e Higiene findings: status `Abierto` destructive, `En seguimiento` warning, `Cerrado` success; deadline `Corrección Inmediata` destructive, `1 semana` warning, `15 días` outline; `Vencido` replaces the deadline as the only solid destructive fill; the card fill keeps badges readable over photos.
+
+### Tinted surfaces
+
+- No translucent color fills anywhere in the workspace (`bg-primary/10`, `bg-success/10`, `bg-chart-*/15`…): they turn pastel in light mode. Icon tiles, step numbers, notes, selected cards and marked calendar days use `bg-card` (or a solid token) and carry the color in a solid border, icon or text.
+- Destructive menu items use `DropdownMenuItem destructive` (red text, normal grey hover); destructive icon buttons keep the ghost hover and only turn the text red. No pink hover tints.
+- Exceptions: modal scrims and darker hover shades of solid fills (`bg-primary/90`). Neutral grey translucency (`bg-muted/50`) is still pending review.
+
+### Alerts
+
+**`alert`**: inline notices and errors (`components/ui/alert.tsx`)
+- Opaque `bg-card`, like badges: no `/10` tints. `destructive` puts the state in a solid `--destructive` border, text and icon; `warning` uses a solid `--warning` border, `--warning-deep` icon and foreground text; `default` uses the hairline and foreground. Always a leading `size-4` icon (`CircleAlert` for errors, `TriangleAlert` for caution) and the text inside `AlertDescription`. Caution notices pass `role="status"`; errors keep the default `role="alert"`.
+- Never build a notice by hand with a tinted `<p>` or `<div>`; use `Alert`. Do not add background colors through `className`; layout classes only.
+
 ### Cards & Containers
 
 **`floating-surfaces`**: popovers, menus, tooltips, floating toolbars (`ui-floating-surface`)
@@ -239,6 +276,11 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 
 **`tables`**: data tables (`components/ui/table.tsx`)
 - The scroll wrapper uses `overflow-x-auto overflow-y-hidden` so horizontal scrolling works on narrow screens while `touch-target::after` on compact row actions never creates phantom vertical scrollbars.
+
+**`dialog` sizes**: width scale of `DialogContent` (`components/ui/dialog.tsx`), shared by `ResponsiveShell`, `ConfirmDialog` and `FloatingDetailPanel`
+- Pass `size`, never a `sm:max-w-*` class. On mobile every dialog is a full-width bottom sheet; the size applies from `sm`.
+- `xs` 448px: confirmations and one-column forms · `sm` 512px (default) · `md` 672px: two-column forms (e.g. a finding with departments and responsables) · `lg` 896px: tables, imports, guides · `xl` 1024px: document viewers.
+- Only full-screen overlays override the width (`sm:max-w-none`).
 
 **`floating-detail-panel`**: item detail overlay (`components/ui/floating-detail-panel.tsx`)
 - Centered `ResponsiveShell` dialog (bottom sheet on mobile) with a top-right `ui-floating-surface` bar combining `size="sm"` `< 1 de N >` controls, a `1px` vertical divider, and the `X` close button. Document-level `ArrowLeft` / `ArrowRight` handles keyboard navigation immediately on open. In 2-column `ownScroll` views (such as `FindingDetail`), left data scrolls independently with bottom-anchored metadata under a `1px` hairline while right media spans full height (`md:h-full md:min-h-80`) separated by a `1px` border.
@@ -291,3 +333,4 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 - Don't set marketing body copy in pure black (`#000000`) — the brand's ink is #171717 and body steps to `{colors.body}`. Workspace text uses the active theme's foreground tokens.
 - Don't add a second decorative system to the shared chrome. Ink Ridges is the approved exception on login and workspace selection only; other surfaces keep the established ink-on-white treatment.
 - Don't add negative tracking to text below 24px; with Ubuntu it hurts legibility.
+- Don't color states with the primary blue or with hues outside the semantic tokens; a status badge is `destructive`, `warning`, `success`, `info` or neutral.

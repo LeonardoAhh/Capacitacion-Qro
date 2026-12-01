@@ -10,11 +10,11 @@ export const CATEGORY_META: Record<IncidenciaCategory, { color: string; shortLab
   'DIA FESTIVO':         { color: 'text-info', shortLabel: 'Festivo' },
   'FALTAS JUST':         { color: 'text-warning-deep', shortLabel: 'F. Just.' },
   'SANCIÓN':             { color: 'text-destructive', shortLabel: 'Sanción' },
-  'PERMISO':             { color: 'text-primary', shortLabel: 'Permiso' },
+  'PERMISO':             { color: 'text-primary-text', shortLabel: 'Permiso' },
   'CAMBIO TURNO':        { color: 'text-info', shortLabel: 'C. Turno' },
   'INCAPACIDAD':         { color: 'text-warning-deep', shortLabel: 'Incap.' },
   'VACACIÓN':            { color: 'text-success', shortLabel: 'Vacación' },
   'TXT':                 { color: 'text-muted-foreground', shortLabel: 'TXT' },
   'DESCANSO':            { color: 'text-success', shortLabel: 'Descanso' },
-  'PERMISO HORAS':       { color: 'text-primary', shortLabel: 'Perm. Hrs' },
+  'PERMISO HORAS':       { color: 'text-primary-text', shortLabel: 'Perm. Hrs' },
 }

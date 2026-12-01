@@ -209,7 +209,7 @@ function CursoPicker({
                   )}
                 >
                   <span className="min-w-0 truncate">{course.name}</span>
-                  {active && <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />}
+                  {active && <Check className="size-4 shrink-0 text-primary-text" aria-hidden="true" />}
                 </button>
               )
             })
@@ -480,7 +480,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                 variant="outline"
                 size="sm"
                 disabled={saving}
-                className="text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+                className="text-muted-foreground hover:text-destructive"
                 onClick={() => void vaciar()}
               >
                 <Trash2 aria-hidden="true" />
@@ -560,7 +560,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                           variant="ghost"
                           size="sm"
                           disabled={saving}
-                          className="w-(--control-height-sm) px-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          className="w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive"
                           aria-label={`Quitar a ${fila.nombre}`}
                           onClick={() => quitarFila(fila.id)}
                         >

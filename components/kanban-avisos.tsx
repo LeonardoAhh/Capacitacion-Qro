@@ -169,7 +169,7 @@ export function KanbanAvisos() {
     <>
       {errorMensaje && (
         <div className="p-3">
-          <Alert variant="destructive" className="grid gap-2 bg-destructive/10 p-3 [&>svg]:left-3 [&>svg]:top-3">
+          <Alert variant="destructive" className="grid gap-2 p-3 [&>svg]:left-3 [&>svg]:top-3">
             <AlertCircle className="size-4" aria-hidden="true" />
             <AlertDescription className="text-body-sm">{errorMensaje}</AlertDescription>
             <div>

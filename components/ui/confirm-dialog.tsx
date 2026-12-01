@@ -40,11 +40,11 @@ export function confirm(options: ConfirmOptions): Promise<boolean> {
 }
 
 const TONE_STYLES: Record<ConfirmTone, { container: string; icon: React.ReactNode }> = {
-  default: { container: "bg-primary/10 text-primary", icon: <CircleHelp aria-hidden="true" /> },
-  destructive: { container: "bg-destructive/10 text-destructive", icon: <Trash2 aria-hidden="true" /> },
-  warning: { container: "bg-warning/10 text-warning-deep", icon: <OctagonAlert aria-hidden="true" /> },
-  info: { container: "bg-info/10 text-info", icon: <Info aria-hidden="true" /> },
-  success: { container: "bg-chart-1/15 text-chart-1-deep", icon: <BadgeCheck aria-hidden="true" /> },
+  default: { container: "text-primary-text", icon: <CircleHelp aria-hidden="true" /> },
+  destructive: { container: "text-destructive", icon: <Trash2 aria-hidden="true" /> },
+  warning: { container: "text-warning-deep", icon: <OctagonAlert aria-hidden="true" /> },
+  info: { container: "text-info", icon: <Info aria-hidden="true" /> },
+  success: { container: "text-success", icon: <BadgeCheck aria-hidden="true" /> },
 }
 
 interface ConfirmationDialogProps extends ConfirmOptions {
@@ -86,7 +86,7 @@ export function ConfirmationDialog({
     >
       <div className="px-4 pb-2 pt-4 sm:px-6 sm:pt-6">
         <div className="flex items-start gap-3">
-          {!minimal && <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-md border border-current/15 bg-card [&_svg]:size-4", styles.container)}>
+          {!minimal && <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card [&_svg]:size-4", styles.container)}>
             {icon ?? styles.icon}
           </div>}
           <div className={cn("min-w-0 flex-1", minimal && "space-y-1")}>

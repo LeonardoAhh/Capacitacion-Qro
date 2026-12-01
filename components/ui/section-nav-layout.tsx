@@ -120,7 +120,7 @@ export function SectionNavLayout<T extends string>({
                       // Hasta medir el indicador, la fila activa pinta su propia superficie.
                       className={cn(SECTION_NAV_ITEM, "relative", current ? cn(SECTION_NAV_ACTIVE_TEXT, !box && SECTION_NAV_ACTIVE_SURFACE) : SECTION_NAV_IDLE)}
                     >
-                      <Icon className={cn(SECTION_NAV_ICON, current && "text-primary")} aria-hidden="true" />
+                      <Icon className={cn(SECTION_NAV_ICON, current && "text-primary-text")} aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate">{itemLabel}</span>
                       {count ? <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{count}</span> : null}
                     </button>

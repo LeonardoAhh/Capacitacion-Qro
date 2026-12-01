@@ -50,16 +50,22 @@ interface DepartamentoHallazgos {
   cerrados: number
 }
 
-/** Hallazgos por departamento; primero los que tienen más vencidos y luego más abiertos. */
+/**
+ * Hallazgos por departamento; primero los que tienen más vencidos y luego más abiertos.
+ * Un hallazgo compartido cuenta en cada uno de sus departamentos.
+ */
 function porDepartamento(hallazgos: FindingSummary[]): DepartamentoHallazgos[] {
   const grupos = new Map<string, DepartamentoHallazgos>()
   for (const hallazgo of hallazgos) {
-    const fila = grupos.get(hallazgo.area) ?? { departamento: hallazgo.area, abiertos: 0, seguimiento: 0, vencidos: 0, cerrados: 0 }
-    if (hallazgo.status === "Abierto") fila.abiertos++
-    if (hallazgo.status === "En seguimiento") fila.seguimiento++
-    if (hallazgo.status === "Cerrado") fila.cerrados++
-    if (isFindingOverdue(hallazgo)) fila.vencidos++
-    grupos.set(hallazgo.area, fila)
+    const vencido = isFindingOverdue(hallazgo)
+    for (const area of hallazgo.areas) {
+      const fila = grupos.get(area) ?? { departamento: area, abiertos: 0, seguimiento: 0, vencidos: 0, cerrados: 0 }
+      if (hallazgo.status === "Abierto") fila.abiertos++
+      if (hallazgo.status === "En seguimiento") fila.seguimiento++
+      if (hallazgo.status === "Cerrado") fila.cerrados++
+      if (vencido) fila.vencidos++
+      grupos.set(area, fila)
+    }
   }
   return [...grupos.values()].sort((a, b) =>
     b.vencidos - a.vencidos || b.abiertos - a.abiertos || a.departamento.localeCompare(b.departamento, "es-MX"))

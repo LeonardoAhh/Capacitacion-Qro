@@ -11,16 +11,13 @@ export function ScoreBadge({ score, className = "" }: ScoreBadgeProps) {
   if (score == null) return null
 
   const pct = Math.min(100, Math.max(0, score))
-  const color =
-    pct < 60 ? "bg-destructive/15 text-destructive border-destructive/30" :
-    pct < UMBRAL_CALIFICACION_APROBATORIA ? "bg-warning/15 text-warning-deep border-warning/30" :
-    "bg-success/15 text-success border-success/30"
+  const variant = pct < 60 ? "destructive" : pct < UMBRAL_CALIFICACION_APROBATORIA ? "warning" : "success"
 
   return (
     <Badge
-      variant="outline"
+      variant={variant}
       aria-label={`Calificación final: ${pct} de 100`}
-      className={cn("shrink-0 px-2 text-label-sm tabular-nums", color, className)}
+      className={cn("shrink-0 tabular-nums", className)}
     >
       {pct.toFixed(0)}%
     </Badge>

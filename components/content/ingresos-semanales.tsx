@@ -224,8 +224,7 @@ export default function IngresosSemanalesContent() {
                 </div>
                 {/* Badge resumen — visible sólo cuando hay datos */}
                 {weeks.length > 0 && (
-                  <Badge variant="secondary" className="shrink-0 gap-1 self-start text-body-sm">
-                    <Users className="h-3 w-3" />
+                  <Badge variant="secondary" size="sm" icon={Users} className="shrink-0 self-start">
                     {filtered.length} · {weeks.length}sem
                   </Badge>
                 )}
@@ -283,7 +282,7 @@ export default function IngresosSemanalesContent() {
                         {activeWeek?.label ?? "—"}
                       </span>
                       {activeWeek && (
-                        <Badge variant="secondary" className="shrink-0 h-5 px-1.5 text-body-sm">
+                        <Badge variant="secondary" size="sm" className="shrink-0 tabular-nums">
                           {activeWeek.employees.length}
                         </Badge>
                       )}
@@ -425,17 +424,17 @@ export default function IngresosSemanalesContent() {
 
                           <div className="flex flex-wrap gap-1.5">
                             {r.departamento && (
-                              <Badge variant="secondary" className="text-body-sm">
+                              <Badge variant="secondary" size="sm">
                                 {r.departamento}
                               </Badge>
                             )}
                             {r.area && (
-                              <Badge variant="outline" className="text-body-sm">
+                              <Badge variant="outline" size="sm">
                                 {r.area}
                               </Badge>
                             )}
                             {r.turno && (
-                              <Badge variant="outline" className="text-body-sm">
+                              <Badge variant="outline" size="sm">
                                 T{r.turno}
                               </Badge>
                             )}
@@ -493,7 +492,7 @@ export default function IngresosSemanalesContent() {
 
                               <TableCell className="hidden md:table-cell">
                                 {r.turno ? (
-                                  <Badge variant="secondary" className="text-body-sm">
+                                  <Badge variant="secondary" size="sm">
                                     T{r.turno}
                                   </Badge>
                                 ) : (

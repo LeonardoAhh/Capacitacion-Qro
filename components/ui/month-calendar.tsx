@@ -153,7 +153,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
                       markersOnly ? "md:h-20 xl:h-24 md:flex-row md:items-start md:justify-between" : "md:h-full md:items-stretch",
                       fueraDeMes ? "bg-muted" : dayClassName?.(date),
                       "hover:bg-muted/60 focus-inset",
-                      elegido && "bg-primary/5 ring-1 ring-inset ring-primary/40",
+                      elegido && "ring-2 ring-inset ring-primary",
                     )}>
                     <span className={cn(
                       "grid size-6 shrink-0 place-items-center rounded-md text-label-sm tabular-nums md:size-7",
@@ -165,7 +165,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
                     {delDia.length > 0 && (
                       <span aria-hidden="true" className={cn("flex items-center gap-0.5 md:gap-1", markersOnly ? "md:min-h-7" : "md:hidden")}>
                         {delDia.slice(0, MARCADORES_VISIBLES).map(event => event.icon
-                          ? <event.icon key={event.id} className={cn("size-3.5 shrink-0 md:size-4", event.tone ?? "text-primary")} />
+                          ? <event.icon key={event.id} className={cn("size-3.5 shrink-0 md:size-4", event.tone ?? "text-primary-text")} />
                           : <span key={event.id} className={cn("size-1.5 rounded-sm md:size-2", event.tone ?? "bg-primary")} />)}
                         {delDia.length > MARCADORES_VISIBLES && <span className="text-body-sm text-muted-foreground">+{delDia.length - MARCADORES_VISIBLES}</span>}
                       </span>
@@ -174,7 +174,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
                     {!markersOnly && delDia.length > 0 && (
                       <span aria-hidden="true" className="hidden min-h-0 min-w-0 gap-1 md:grid">
                         {delDia.slice(0, EVENTOS_VISIBLES).map(event => (
-                          <span key={event.id} className="truncate rounded-md bg-primary/10 px-1.5 py-0.5 text-body-sm text-primary">{event.title}</span>
+                          <span key={event.id} className="truncate rounded-md border border-border bg-card px-1.5 py-0.5 text-body-sm text-primary-text">{event.title}</span>
                         ))}
                         {delDia.length > EVENTOS_VISIBLES && (
                           <span className="px-1.5 text-body-sm text-muted-foreground">+{delDia.length - EVENTOS_VISIBLES} más</span>

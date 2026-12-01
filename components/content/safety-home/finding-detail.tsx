@@ -1,12 +1,12 @@
 "use client"
 
 import type { CSSProperties } from "react"
-import { CircleCheck, ImageOff, Maximize2, Paperclip, RotateCcw, UserRound } from "lucide-react"
+import { CircleCheck, ImageOff, Maximize2, Paperclip, RotateCcw, UsersRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FloatingDetailPanel, type FloatingDetailNavigation } from "@/components/ui/floating-detail-panel"
 import { DETAIL_SIDE_QUERY, SideDetailPanel } from "@/components/ui/side-detail-panel"
 import { cn } from "@/lib/utils"
-import { FINDING_DATE_LABEL, FINDING_DETAIL_IMAGE_RATIO, UNASSIGNED_LABEL, type FindingPreview } from "./finding-constraints"
+import { FINDING_DATE_LABEL, FINDING_DETAIL_IMAGE_RATIO, type FindingPreview } from "./finding-constraints"
 import { FindingBadges, FindingImage } from "./finding-parts"
 
 export const FINDING_DETAIL_SIDE_QUERY = DETAIL_SIDE_QUERY
@@ -45,7 +45,8 @@ function FindingDetail({
   const closed = finding.status === "Cerrado"
   // Cerrar solo aparece cuando ya se puede (hay evidencia); un botón deshabilitado sin razón no ayuda.
   const canToggle = Boolean(onToggleClosed) && (closed || hasCompletion)
-  const initials = finding.responsible ? inicialesDe(finding.responsible) : ""
+  // Con un solo responsable, sus iniciales; si es compartido, el ícono de grupo.
+  const initials = finding.responsibles.length === 1 ? inicialesDe(finding.responsibles[0]) : ""
 
   return (
     <div className={cn(
@@ -101,7 +102,6 @@ function FindingDetail({
           {columnas && (
             <FindingBadges
               finding={finding}
-              surface="solid"
               className="pointer-events-none absolute left-2.5 top-2.5 hidden md:flex [&>*]:pointer-events-auto"
             />
           )}
@@ -134,18 +134,18 @@ function FindingDetail({
                   initials ? "text-foreground" : "text-muted-foreground",
                 )}
               >
-                {initials || <UserRound className="size-4" />}
+                {initials || <UsersRound className="size-4" />}
               </span>
               <div className="min-w-0">
-                <dt className="text-body-sm text-muted-foreground">Responsable</dt>
-                <dd className="break-words text-label-sm text-foreground">{finding.responsible || UNASSIGNED_LABEL}</dd>
+                <dt className="text-body-sm text-muted-foreground">{finding.responsibles.length === 1 ? "Responsable" : "Responsables"}</dt>
+                <dd className="break-words text-label-sm text-foreground">{finding.responsibles.join(", ")}</dd>
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-3 pt-3 sm:grid-cols-2 sm:gap-4">
               <div className="min-w-0">
-                <dt className="text-body-sm text-muted-foreground">Área</dt>
-                <dd className="mt-0.5 break-words text-label-sm text-foreground">{finding.area}</dd>
+                <dt className="text-body-sm text-muted-foreground">{finding.areas.length === 1 ? "Área" : "Áreas"}</dt>
+                <dd className="mt-0.5 break-words text-label-sm text-foreground">{finding.areas.join(", ")}</dd>
               </div>
               <div className="min-w-0">
                 <dt className="text-body-sm text-muted-foreground">{FINDING_DATE_LABEL}</dt>

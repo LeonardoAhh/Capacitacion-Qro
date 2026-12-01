@@ -21,7 +21,7 @@ export function PracticeNotice({ onPractice }: { onPractice: () => void }) {
   return (
     <section aria-labelledby="practice-notice-title"
       className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-(--card-padding) print:hidden">
-      <GraduationCap className="size-5 shrink-0 text-primary" aria-hidden="true" />
+      <GraduationCap className="size-5 shrink-0 text-primary-text" aria-hidden="true" />
       <div className="grid min-w-0 flex-1 gap-1">
         <h2 id="practice-notice-title" className="text-label-sm text-foreground">¿Primera vez evaluando?</h2>
         <p className="text-body-sm text-muted-foreground">Prueba con un ejemplo ficticio sin guardar datos.</p>

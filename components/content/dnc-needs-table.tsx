@@ -186,7 +186,7 @@ export function DncNeedsTable({ necesidades, puestos, departmentName, anio, canE
                       )}
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onSelect={() => onDelete(necesidad)}
-                        className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                        destructive>
                         <Trash2 aria-hidden="true" />Eliminar
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -200,7 +200,7 @@ export function DncNeedsTable({ necesidades, puestos, departmentName, anio, canE
 
       {detail && (
         <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
-          <DialogContent className="sm:max-w-2xl">
+          <DialogContent size="md">
             <DialogHeader>
               <DialogTitle>{detail.label}</DialogTitle>
               <DialogDescription>{detail.title}</DialogDescription>

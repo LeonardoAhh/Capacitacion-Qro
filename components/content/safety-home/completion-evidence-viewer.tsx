@@ -27,7 +27,7 @@ export function CompletionEvidenceViewer({ finding, onClose, onOpenImage }: Comp
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
-      <DialogContent className={cn(activePdfUrl && "h-[85dvh] sm:h-[80dvh] sm:max-w-5xl")}>
+      <DialogContent size={activePdfUrl ? "xl" : "sm"} className={cn(activePdfUrl && "h-[85dvh] sm:h-[80dvh]")}>
         <div className="flex h-full min-h-0 flex-col">
           <DialogHeader className="flex-row items-center gap-2">
             {activePdfUrl && (

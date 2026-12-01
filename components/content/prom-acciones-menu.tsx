@@ -60,7 +60,7 @@ export function PromAccionesMenu({
         {habilitado && onPrimaryAction && (
           <DropdownMenuItem onClick={onPrimaryAction} data-testid="prom-accion-primaria">
             <PrimaryIcon
-              className={`${PROMOTION_ICON.control} ${esApto ? "text-primary" : "text-muted-foreground"}`}
+              className={`${PROMOTION_ICON.control} ${esApto ? "text-primary-text" : "text-muted-foreground"}`}
               aria-hidden="true"
             />
             {primaryLabel}

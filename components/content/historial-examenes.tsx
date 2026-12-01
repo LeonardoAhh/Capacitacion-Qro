@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { History, Trash2 } from "lucide-react"
+import { CircleAlert, History, Trash2 } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { folioExamen, formatFechaExamen, useHistorialExamenes } from "@/lib/hooks/useHistorialExamenes"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { TabsToolbar } from "@/components/ui/tabs-toolbar"
@@ -90,7 +91,7 @@ export default function HistorialExamenesContent() {
           </Table>
         </div>
       ) : error ? (
-        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-(--card-padding) text-body-md text-destructive">{error}</p>
+        <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>
       ) : examenes.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-12 text-center">
           <History className="size-6 text-muted-foreground" aria-hidden="true" />
@@ -136,7 +137,7 @@ export default function HistorialExamenesContent() {
                     <TableCell className="px-1 text-center" onClick={event => event.stopPropagation()}>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="icon" className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive"
                             aria-label={`Eliminar examen ${folio}`}>
                             <Trash2 aria-hidden="true" />
                           </Button>

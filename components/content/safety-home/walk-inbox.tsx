@@ -142,7 +142,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
     {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="aspect-square w-full rounded-md" />)}
   </div>
 
-  if (error) return <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3 bg-destructive/10 [&>svg]:top-1/2 [&>svg]:-translate-y-1/2">
+  if (error) return <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3 [&>svg]:top-1/2 [&>svg]:-translate-y-1/2">
     <AlertCircle className="size-4" aria-hidden="true" />
     <AlertDescription className="min-w-0 flex-1">{error}</AlertDescription>
     <Button type="button" variant="outline" size="sm" onClick={() => void onReload()}><RotateCw aria-hidden="true" />Reintentar</Button>

@@ -23,7 +23,7 @@ const COL = {
   courses: "hidden w-20 md:table-cell",
   performance: "hidden w-24 md:table-cell",
   exam: "hidden w-20 lg:table-cell",
-  status: "w-28",
+  status: "w-36",
   actions: "w-14 px-1",
 } as const
 

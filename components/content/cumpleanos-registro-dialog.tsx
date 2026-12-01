@@ -85,7 +85,7 @@ export function CumpleanosRegistroDialog({ open, onOpenChange, onSaved }: Cumple
   return (
     <Dialog open={open} onOpenChange={change}>
       <DialogContent
-        className="sm:max-w-md"
+        size="xs"
         footer={
           <DialogFooter>
             <Button type="button" variant="outline" size="sm" onClick={() => change(false)} disabled={saving}>Cancelar</Button>

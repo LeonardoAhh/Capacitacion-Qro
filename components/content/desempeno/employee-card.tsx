@@ -35,8 +35,8 @@ export function EmployeeCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <SectionTitle>{tipoLabel ? `Evaluación de desempeño · ${tipoLabel}` : "Evaluación de desempeño"}</SectionTitle>
-            {data.periodo && <Badge variant="default" className="font-medium">{data.periodo}</Badge>}
-            {data.hito_nuevo_ingreso && <Badge variant="outline" className="font-medium">{HITOS_NUEVO_INGRESO[data.hito_nuevo_ingreso - 1].etiqueta}</Badge>}
+            {data.periodo && <Badge variant="default">{data.periodo}</Badge>}
+            {data.hito_nuevo_ingreso && <Badge variant="outline">{HITOS_NUEVO_INGRESO[data.hito_nuevo_ingreso - 1].etiqueta}</Badge>}
           </div>
           <Image src="/logo-vino-plastic.png" alt="Logotipo de VIÑOPLASTIC" width={400} height={400} className="h-10 w-auto object-contain" onError={e => {
             e.currentTarget.style.display = "none";

@@ -33,7 +33,7 @@ export function WalkCaptureDesktopNotice() {
         <ul className="space-y-2 border-t border-border pt-4">
           {PASOS.map(paso => (
             <li key={paso} className="flex items-start gap-2 text-body-sm text-muted-foreground">
-              <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+              <Check className="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden="true" />
               <span>{paso}</span>
             </li>
           ))}

@@ -91,8 +91,10 @@ const DropdownMenuItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
     inset?: boolean
+    /** Acción destructiva (Eliminar, Borrar): texto rojo; el hover es el gris de siempre, sin tinte. */
+    destructive?: boolean
   }
->(({ className, inset, ...props }, ref) => (
+>(({ className, inset, destructive, ...props }, ref) => (
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
@@ -101,6 +103,7 @@ const DropdownMenuItem = React.forwardRef<
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
       inset && "pl-8",
+      destructive && "text-destructive focus:text-destructive",
       className,
     )}
     {...props}
@@ -115,17 +118,20 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "relative flex min-h-(--menu-item-height) cursor-pointer select-none items-center rounded-md py-1.5 pl-8 pr-2 outline-none",
-      "transition-colors focus:bg-accent focus:text-accent-foreground",
+      "group relative flex min-h-(--menu-item-height) cursor-pointer select-none items-center gap-2.5 rounded-md px-2 py-1.5 outline-none",
+      "transition-colors focus:bg-accent focus:text-accent-foreground data-[state=checked]:font-medium data-[state=checked]:text-foreground",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     checked={checked}
     {...props}
   >
-    <span aria-hidden="true" className="pointer-events-none absolute left-2 flex size-4 items-center justify-center">
+    <span
+      aria-hidden="true"
+      className="flex size-4 shrink-0 items-center justify-center rounded-sm border border-border bg-card transition-colors group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary group-data-[state=checked]:text-primary-foreground"
+    >
       <DropdownMenuPrimitive.ItemIndicator>
-        <Check className="size-4" aria-hidden="true" />
+        <Check className="size-3" aria-hidden="true" />
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
     {children}

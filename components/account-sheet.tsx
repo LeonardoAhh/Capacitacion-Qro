@@ -37,7 +37,7 @@ function Opciones<T extends string>({ label, value, options, onChange }: {
             className={cn(ROW, elegida && "font-medium")} onClick={() => onChange(option.value)}>
             <option.icon className={ICON} aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{option.label}</span>
-            {elegida && <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />}
+            {elegida && <Check className="size-4 shrink-0 text-primary-text" aria-hidden="true" />}
           </button>
         )
       })}
@@ -94,7 +94,7 @@ export function AccountSheet({ open, onClose, displayName, roleLabel, workspace,
               <ChevronRight className={ICON} aria-hidden="true" />
             </Link>
           )}
-          <button type="button" className={cn(ROW, "text-destructive hover:bg-destructive/10")} disabled={signingOut} onClick={onLogout}>
+          <button type="button" className={cn(ROW, "text-destructive")} disabled={signingOut} onClick={onLogout}>
             {signingOut
               ? <Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
               : <LogOut className="size-4 shrink-0" aria-hidden="true" />}

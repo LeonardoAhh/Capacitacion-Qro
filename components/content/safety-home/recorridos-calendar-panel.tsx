@@ -40,7 +40,7 @@ function resumirPorDia(hallazgos: readonly FindingSummary[], capturas: readonly 
     if (!fecha) continue
     const dia = obtener(fecha)
     dia.hallazgos++
-    if (hallazgo.area) dia.areas.add(hallazgo.area)
+    for (const area of hallazgo.areas) dia.areas.add(area)
   }
 
   for (const captura of capturas) {
@@ -234,7 +234,7 @@ export function RecorridosCalendarPanel({ hallazgos, capturas }: {
                         "flex min-h-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md border transition-colors sm:min-h-14 motion-reduce:transition-none",
                         seleccionado
                           ? "border-primary bg-primary text-primary-foreground"
-                          : "border-primary/40 bg-primary/10 text-foreground hover:border-primary hover:bg-primary/15",
+                          : "border-primary bg-card text-foreground hover:bg-accent",
                       )}
                     >
                       <span className="text-label-sm tabular-nums leading-none">{numero}</span>
@@ -255,7 +255,7 @@ export function RecorridosCalendarPanel({ hallazgos, capturas }: {
 
             <div className="flex flex-wrap items-center gap-4 text-body-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="size-2.5 rounded-sm border border-primary/50 bg-primary/20" />
+                <span aria-hidden="true" className="size-2.5 rounded-sm border border-primary bg-card" />
                 Día con recorrido
               </span>
               <span className="inline-flex items-center gap-1.5">

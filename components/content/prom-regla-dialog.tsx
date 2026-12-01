@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useMemo, useState } from "react"
-import { Save } from "lucide-react"
+import { CircleAlert, Save } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
@@ -9,6 +9,7 @@ import { ResponsiveShell, ModalHeader, ModalFooter } from "@/components/ui/respo
 import type { ReglaPromocionInput, ReglaPromocionRow } from "@/lib/hooks/useReglasPromocionCRUD"
 import { PROMOTION_ICON } from "@/lib/promociones/icon-styles"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 
 export interface PromReglaDialogProps {
   open: boolean
@@ -103,7 +104,7 @@ export function PromReglaDialog({
     <ResponsiveShell
       open={open}
       onClose={onClose}
-      maxWidth="sm:max-w-lg"
+      size="sm"
       title={isEdit ? "Editar regla" : "Nueva regla"}
       description={regla?.puesto ?? "Regla de promoción"}
     >
@@ -212,11 +213,7 @@ export function PromReglaDialog({
           <Switch checked={activo} onCheckedChange={setActivo} />
         </div>
 
-        {error && (
-          <div className="text-body-md text-destructive bg-destructive/10 rounded-xl px-3 py-2">
-            {error}
-          </div>
-        )}
+        {error && <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
       </div>
       <ModalFooter
         onCancel={onClose}

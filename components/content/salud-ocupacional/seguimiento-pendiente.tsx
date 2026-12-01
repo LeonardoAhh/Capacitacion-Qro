@@ -24,7 +24,7 @@ export function SeguimientoPendiente({ pendientes, className }: {
           </dl>
         ) : (
           <p className="flex items-center gap-2 text-body-sm text-muted-foreground">
-            <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-chart-1-deep" />Sin pendientes
+            <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success" />Sin pendientes
           </p>
         )}
       </section>

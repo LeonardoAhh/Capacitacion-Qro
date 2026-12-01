@@ -1,32 +1,31 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+import { CircleAlert, CircleCheck, Clock3, Info, type LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Badges opacos, sin transparencia: fondo de tarjeta, borde neutro y el color del
+ * estado solo en texto e ícono. Así no hay tintes pastel y se leen igual sobre
+ * tarjeta, fondo o foto. Son etiquetas estáticas: sin hover. Nunca saltan de línea ni
+ * se recortan: la columna o el contenedor se dimensiona para la etiqueta más larga.
+ */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-md border font-bold transition-colors",
+  "inline-flex items-center whitespace-nowrap rounded-md border border-border bg-card font-medium [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default:
-          "border-primary/20 bg-primary/10 text-primary hover:bg-primary/15",
-        secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        destructive:
-          "border-destructive/20 bg-destructive/10 text-destructive hover:bg-destructive/15",
+        default: "text-primary-text",
+        secondary: "border-transparent bg-secondary text-secondary-foreground",
+        destructive: "text-destructive",
         outline: "text-foreground",
-        success:
-          "border-chart-1/30 bg-chart-1/15 text-chart-1-deep hover:bg-chart-1/20",
-        warning:
-          "border-warning/30 bg-warning/10 text-warning-deep hover:bg-warning/15",
-        info:
-          "border-info/20 bg-info/10 text-info hover:bg-info/15",
-        error:
-          "border-destructive/20 bg-destructive/10 text-destructive hover:bg-destructive/15",
+        success: "text-success",
+        warning: "text-warning-deep",
+        info: "text-info",
       },
       size: {
-        default: "px-2.5 py-0.5 text-body-sm",
-        sm: "px-2 py-0.5 text-body-sm",
+        default: "gap-1.5 px-2.5 py-0.5 text-body-sm [&_svg]:size-3.5",
+        sm: "gap-1 px-2 py-0.5 text-body-sm [&_svg]:size-3",
       },
     },
     defaultVariants: {
@@ -36,13 +35,28 @@ const badgeVariants = cva(
   }
 )
 
+/** Todo badge de estado lleva ícono: el estado no depende solo del color. */
+const STATE_ICON: Partial<Record<NonNullable<BadgeProps["variant"]>, LucideIcon>> = {
+  destructive: CircleAlert,
+  warning: Clock3,
+  success: CircleCheck,
+  info: Info,
+}
+
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof badgeVariants> {}
+    VariantProps<typeof badgeVariants> {
+  /** Ícono propio; los badges de estado usan uno por defecto. Los de datos solo lo llevan si aporta. */
+  icon?: LucideIcon
+}
 
-function Badge({ className, variant, size, ...props }: BadgeProps) {
+function Badge({ className, variant, size, icon, children, ...props }: BadgeProps) {
+  const Icon = icon ?? (variant ? STATE_ICON[variant] : undefined)
   return (
-    <span className={cn(badgeVariants({ variant, size }), className)} {...props} />
+    <span className={cn(badgeVariants({ variant, size }), className)} {...props}>
+      {Icon && <Icon aria-hidden="true" />}
+      {children}
+    </span>
   )
 }
 

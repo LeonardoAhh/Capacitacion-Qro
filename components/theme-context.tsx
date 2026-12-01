@@ -48,9 +48,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const syncSystemTheme = () => setSystemPrefersDark(colorScheme.matches)
     const storedThemeMode = localStorage.getItem(THEME_STORAGE_KEYS.colorMode)
     localStorage.removeItem(THEME_STORAGE_KEYS.legacyAccentColor)
-    document.documentElement.style.removeProperty("--brand-accent")
-    document.documentElement.style.removeProperty("--brand-accent-text")
-    document.documentElement.style.removeProperty("--brand-accent-foreground")
     document.documentElement.style.removeProperty("--ring")
 
     const storedFontSize = localStorage.getItem(THEME_STORAGE_KEYS.fontSize)

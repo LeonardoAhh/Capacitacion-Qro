@@ -33,7 +33,7 @@ export function DetailModal({ item, onBack, onEvaluate }: {
   );
 
   return <DialogContent
-    className="sm:max-w-2xl"
+    size="md"
     footer={<DialogFooter>
       {tienePendienteVigente && item.numero ? <Button className="w-full sm:w-auto" onClick={() => {
         if (!item.numero) return;

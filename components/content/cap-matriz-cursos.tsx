@@ -1,6 +1,7 @@
 "use client"
 
-import { BadgeCheck, BookOpen, Clock3, OctagonX, type LucideIcon } from "lucide-react"
+import { BadgeCheck, BookOpen, Clock3, OctagonX, TriangleAlert, type LucideIcon } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { isPassingCourseGrade } from "@/lib/capacitacion/utils"
 import type { EmployeeCourse, EmployeeProgress } from "@/lib/hooks"
@@ -52,9 +53,10 @@ const EMPTY = "rounded-xl border border-dashed border-border px-(--card-padding)
 export function CursosRequeridos({ progress }: { progress: EmployeeProgress }) {
   if (!progress.positionFound) {
     return (
-      <p role="status" className="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-body-md text-foreground">
-        El puesto no está en el catálogo. Agrégalo en el apartado Puestos de Plantilla.
-      </p>
+      <Alert variant="warning" role="status">
+        <TriangleAlert aria-hidden="true" className="size-4" />
+        <AlertDescription>El puesto no está en el catálogo. Agrégalo en el apartado Puestos de Plantilla.</AlertDescription>
+      </Alert>
     )
   }
   if (!progress.courses.length) return <p className={EMPTY}>Este puesto no tiene cursos requeridos.</p>

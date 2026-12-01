@@ -85,9 +85,6 @@ export function buildThemeBootstrapScript(): string {
   var m=document.querySelector('meta[name="theme-color"]');
   if(m)m.setAttribute("content",tc[t]);
   localStorage.removeItem(k.legacyAccentColor);
-  d.style.removeProperty("--brand-accent");
-  d.style.removeProperty("--brand-accent-text");
-  d.style.removeProperty("--brand-accent-foreground");
   d.style.removeProperty("--ring");
   var f=localStorage.getItem(k.fontSize);
   if(f&&fs[f])d.style.setProperty("--font-base-size",fs[f]);

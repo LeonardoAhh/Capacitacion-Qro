@@ -128,9 +128,8 @@
 
         --primary: 212 100% 47.6%;
         --primary-foreground: 0 0% 100%;
-        --brand-accent: var(--primary);
-        --brand-accent-text: var(--primary);
-        --brand-accent-foreground: 0 0% 100%;
+        /* Azul como texto sobre tarjeta, fondo o muted: #0761d1 pasa AA (el primario se queda en 4.0:1). */
+        --primary-text: 213 93.5% 42.4%;
 
         --secondary: 0 0% 88.5%;
         --secondary-foreground: 0 0% 16%;
@@ -141,7 +140,7 @@
         --accent: var(--secondary);
         --accent-foreground: var(--foreground);
 
-        --destructive: 0 66.28% 33.73%;
+        --destructive: 0 73.7% 41.8%;
         --destructive-foreground: 0 0% 100%;
 
         --border: 0 0% 80%;
@@ -150,9 +149,9 @@
         --ring: var(--muted-foreground);
 
         /* Paleta de gráficas: 5 tonos distinguibles como máximo, sin repetir grises.
-           1 = verde azulado de aprobado / cumple, 2 = azul de la marca (primary)
+           1 = verde de aprobado / cumple (sin tinte azul), 2 = azul de la marca (primary)
            y 3 = ámbar de aviso (pendiente / parcial). */
-        --chart-1: 173 58% 39%;
+        --chart-1: 142 76.2% 36.3%;
         --chart-2: 212 100% 47.6%;
         --chart-3: 37 91% 55%;
         --chart-4: 262 52% 55%;
@@ -171,18 +170,17 @@
         --sidebar-active: var(--card);
         --sidebar-active-shadow: 0 1px 2px hsl(0 0% 0% / 0.07), 0 1px 1px hsl(0 0% 0% / 0.04);
 
-        --success: 212 100% 47.6%;
+        /* Aprobado / cerrado / cumple: el verde de --chart-1-deep. El azul queda para acciones. */
+        --success: var(--chart-1-deep);
         --success-foreground: 0 0% 98%;
         --warning: 37.43 91.78% 54.9%;
         --warning-foreground: 0 0% 11%;
-        /* Texto de advertencia sobre superficies tenues (bg-warning/10): ámbar profundo, sin chillar. */
-        --warning-deep: 30 85% 30%;
-        /* Texto de aprobado (verde azulado de --chart-1) sobre superficies claras: tono profundo con contraste AA. */
-        --chart-1-deep: 174 72% 24%;
+        /* Texto de estado sobre tarjeta o fondo: tonos saturados (nunca pastel) con contraste AA. */
+        --warning-deep: 23 82.5% 31.4%;
+        --chart-1-deep: 142 72% 27%;
         /* Fondo tenue y opaco de --chart-1 (p. ej. la racha del calendario): no deja ver lo que hay detrás. */
-        --chart-1-soft: 168 48% 94%;
-        --urgency-low: 152 48% 30%;
-        --info: 200 60% 46%;
+        --chart-1-soft: 138 76.5% 96.7%;
+        --info: 201 96.3% 32.2%;
         --info-foreground: 0 0% 98%;
 
         /* Radios canónicos de design.md. */
@@ -250,9 +248,7 @@
 
         --primary: 212 100% 62%;
         --primary-foreground: 0 0% 7.5%;
-        --brand-accent: var(--primary);
-        --brand-accent-text: var(--primary);
-        --brand-accent-foreground: var(--primary-foreground);
+        --primary-text: var(--primary);
 
         --secondary: 0 0% 16.5%;
         --secondary-foreground: 0 0% 91%;
@@ -263,14 +259,14 @@
         --accent: var(--secondary);
         --accent-foreground: var(--foreground);
 
-        --destructive: 0 84% 74%;
+        --destructive: 0 84.2% 60.2%;
         --destructive-foreground: 0 0% 7.5%;
 
         --border: 0 0% 22%;
         --input: 0 0% 42%;
         --ring: var(--muted-foreground);
 
-        --chart-1: 172 55% 50%;
+        --chart-1: 142 70.6% 45.3%;
         --chart-2: 212 100% 62%;
         --chart-3: 38 92% 58%;
         --chart-4: 263 70% 72%;
@@ -288,14 +284,13 @@
         --sidebar-active: var(--secondary);
         --sidebar-active-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.06), 0 1px 2px hsl(0 0% 0% / 0.4);
 
-        --success: var(--primary);
-        --success-foreground: var(--primary-foreground);
-        --warning-deep: 38 90% 66%;
-        --chart-1-deep: 172 60% 62%;
-        --chart-1-soft: 173 32% 17%;
-        --info: 200 70% 62%;
+        --success: var(--chart-1-deep);
+        --success-foreground: 0 0% 7.5%;
+        --warning-deep: 38 92.1% 50.2%;
+        --chart-1-deep: 142 70.6% 45.3%;
+        --chart-1-soft: 143 34.4% 12%;
+        --info: 199 88.7% 48.4%;
         --info-foreground: 0 0% 7.5%;
-        --urgency-low: 152 48% 70%;
     }
 
     @media (min-width: 768px) {
@@ -759,10 +754,6 @@ input[type="color"]::-webkit-color-swatch {
 
 .border-primary {
     border-color: hsl(var(--primary));
-}
-
-.text-primary {
-    color: hsl(var(--primary));
 }
 
 .bg-primary\/10 {

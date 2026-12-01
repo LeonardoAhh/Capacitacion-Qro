@@ -156,7 +156,7 @@ export function InstallPrompt({ waitForChangelog = true }: {
 
       <Dialog open={stepsOpen} onOpenChange={setStepsOpen}>
         <DialogContent
-          className="sm:max-w-md"
+          size="xs"
           footer={
             <DialogFooter>
               <Button type="button" variant="outline" size="sm" className="touch-target" onClick={dismiss}>

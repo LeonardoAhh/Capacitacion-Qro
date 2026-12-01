@@ -23,7 +23,8 @@ export function DesempenoGuia({ open, onClose }: DesempenoGuiaProps) {
     <Dialog open={open} onOpenChange={nextOpen => { if (!nextOpen) onClose(); }}>
       <DialogContent
         raw
-        className={cn("overflow-hidden sm:max-h-[90dvh] sm:max-w-3xl", reducedMotion && "!animate-none")}
+        size="lg"
+        className={cn("overflow-hidden sm:max-h-[90dvh]", reducedMotion && "!animate-none")}
         // Un clic fuera no descarta el avance de la práctica; Escape y ✕ sí cierran.
         onPointerDownOutside={event => event.preventDefault()}
         onOpenAutoFocus={event => {

@@ -12,8 +12,8 @@ export function DraftNotice({ draft, onRestore, onDiscard }: {
   onRestore: () => void;
   onDiscard: () => void;
 }) {
-  return <section aria-labelledby="draft-notice-title" className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-(--card-padding) print:hidden">
-    <History className="size-5 shrink-0 text-primary" aria-hidden="true" />
+  return <section aria-labelledby="draft-notice-title" className="flex flex-wrap items-center gap-3 rounded-xl border border-primary bg-card p-(--card-padding) print:hidden">
+    <History className="size-5 shrink-0 text-primary-text" aria-hidden="true" />
     <div className="grid min-w-0 flex-1 gap-0.5">
       <h2 id="draft-notice-title" className="text-label-sm text-foreground">Captura sin terminar</h2>
       <p className="text-body-sm text-muted-foreground">Guardada en este equipo el {savedAtFormatter.format(draft.savedAt)}.</p>

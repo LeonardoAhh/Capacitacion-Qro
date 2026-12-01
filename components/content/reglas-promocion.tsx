@@ -1,7 +1,8 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { EllipsisVertical, PencilLine, Plus, Trash2 } from "lucide-react"
+import { CircleAlert, EllipsisVertical, PencilLine, Plus, Trash2 } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -42,7 +43,7 @@ function ReglaMenu({ regla, disabled, onEdit, onDelete }: AccionesProps) {
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => onEdit(regla)}><PencilLine aria-hidden="true" />Editar</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => onDelete(regla)} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+        <DropdownMenuItem onSelect={() => onDelete(regla)} destructive>
           <Trash2 aria-hidden="true" />Eliminar
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -123,7 +124,7 @@ export default function ReglasPromocionContent() {
         </Button>
       </div>
 
-      {error && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-body-md text-destructive">{error}</p>}
+      {error && <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
 
       {loading ? (
         <ReglasSkeleton />

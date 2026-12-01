@@ -378,7 +378,7 @@ export default function KanbanPage() {
         </div>
 
         {error ? (
-          <Alert variant="destructive" className="grid gap-3 bg-destructive/10 p-4 [&>svg]:left-4 [&>svg]:top-4">
+          <Alert variant="destructive" className="grid gap-3 p-4 [&>svg]:left-4 [&>svg]:top-4">
             <AlertCircle className="size-4" aria-hidden="true" />
             <AlertDescription className="text-body-md">{error}</AlertDescription>
             <div>

@@ -30,21 +30,28 @@ const TRIGGER_SIZES = {
   sm: "relative touch-target h-(--control-height-sm) text-body-md",
 } as const
 
+export type SelectTriggerVariant = keyof typeof TRIGGER_VARIANTS
+export type SelectTriggerSize = keyof typeof TRIGGER_SIZES
+
+/** Clases del trigger, compartidas con MultiSelect para que ambos controles se vean idénticos. */
+function selectTriggerClasses(variant: SelectTriggerVariant = "default", size: SelectTriggerSize = "default") {
+  return cn(
+    "group flex min-w-0 items-center justify-between gap-2 rounded-md text-foreground transition-colors data-[placeholder]:text-muted-foreground aria-[invalid=true]:border-destructive disabled:cursor-not-allowed disabled:opacity-50",
+    TRIGGER_SIZES[size],
+    TRIGGER_VARIANTS[variant],
+  )
+}
+
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
-    variant?: keyof typeof TRIGGER_VARIANTS
-    size?: keyof typeof TRIGGER_SIZES
+    variant?: SelectTriggerVariant
+    size?: SelectTriggerSize
   }
 >(({ className, children, variant = "default", size = "default", ...props }, ref) => (
   <SelectPrimitive.Trigger
     ref={ref}
-    className={cn(
-      "group flex min-w-0 items-center justify-between gap-2 rounded-md text-foreground transition-colors data-[placeholder]:text-muted-foreground aria-[invalid=true]:border-destructive disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 [&>span]:text-left",
-      TRIGGER_SIZES[size],
-      TRIGGER_VARIANTS[variant],
-      className
-    )}
+    className={cn(selectTriggerClasses(variant, size), "[&>span]:line-clamp-1 [&>span]:text-left", className)}
     {...props}
   >
     {children}
@@ -146,7 +153,7 @@ const SelectItem = React.forwardRef<
   >
     <span aria-hidden="true" className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Check className="size-4 text-primary" aria-hidden="true" />
+        <Check className="size-4 text-primary-text" aria-hidden="true" />
       </SelectPrimitive.ItemIndicator>
     </span>
 
@@ -180,4 +187,5 @@ export {
   SelectSeparator,
   SelectScrollUpButton,
   SelectScrollDownButton,
+  selectTriggerClasses,
 }

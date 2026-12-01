@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Loader2, Save, Search } from "lucide-react"
+import { CircleAlert, Loader2, Save, Search } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -14,15 +14,15 @@ import { useReglasCRUD, TRANSICION_LABEL, TRANSICION_ORDEN } from "@/lib/hooks/u
 import { useRole } from "@/lib/hooks"
 import type { TransicionKey } from "@/lib/hooks/useGeneradorExamen"
 import { CATALOGO_ORGANIZACIONAL } from "@/lib/catalogo"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 
 const DEPARTAMENTOS = Object.keys(CATALOGO_ORGANIZACIONAL)
 
-// Semantic tones use the shared color tokens from globals.css.
-// D→C = warming / next step (warning), C→B = info, B→A = final / success.
+// Tarjeta opaca; el tono va en el borde: D→C aviso, C→B info, B→A final.
 const TRANSICION_COLOR: Record<TransicionKey, string> = {
-  D_C: "bg-warning/10 border-warning/30",
-  C_B: "bg-info/10 border-info/30",
-  B_A: "bg-success/10 border-success/30",
+  D_C: "border-warning bg-card",
+  C_B: "border-info bg-card",
+  B_A: "border-success bg-card",
 }
 
 export default function ReglasExamenContent() {
@@ -89,11 +89,7 @@ export default function ReglasExamenContent() {
   return (
     <div className="space-y-4">
 
-      {error && (
-        <div className="p-3 rounded-xl border border-destructive/30 bg-destructive/10 text-destructive text-body-md">
-          {error}
-        </div>
-      )}
+      {error && <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
 
       {/* Filtro en la línea de las pestañas; filtra en vivo, sin consultar. */}
       <TabsToolbar>
@@ -155,7 +151,7 @@ export default function ReglasExamenContent() {
                           )}
                         </Button>
                       ) : (
-                        <Badge variant="outline" className="text-body-sm h-5 shrink-0">
+                        <Badge variant="outline" size="sm" className="shrink-0">
                           {regla ? "Guardado" : "Sin regla"}
                         </Badge>
                       )}

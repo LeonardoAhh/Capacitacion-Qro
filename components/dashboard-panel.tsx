@@ -142,7 +142,7 @@ export function DepartmentPager<T extends { id: string; name: string }>({ depart
 
 export function PanelError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <Alert variant="destructive" className="grid gap-3 bg-destructive/10 p-4 [&>svg]:left-4 [&>svg]:top-4">
+    <Alert variant="destructive" className="grid gap-3 p-4 [&>svg]:left-4 [&>svg]:top-4">
       <AlertCircle className="size-4" aria-hidden="true" />
       <AlertDescription className="text-body-md">{message}</AlertDescription>
       <div>

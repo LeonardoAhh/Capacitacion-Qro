@@ -36,14 +36,14 @@ export async function crearReporteSafeWalk(hallazgos: FindingPreview[], lunes: s
     return reporte.finalizar()
   }
 
-  // Resumen de la semana por departamento.
-  const departamentos = [...new Set(lista.map(hallazgo => hallazgo.area))].sort((a, b) => a.localeCompare(b, "es-MX"))
+  // Resumen de la semana por departamento; un hallazgo compartido cuenta en cada uno de sus departamentos.
+  const departamentos = [...new Set(lista.flatMap(hallazgo => hallazgo.areas))].sort((a, b) => a.localeCompare(b, "es-MX"))
   seccion(reporte, "Por departamento")
   tabla(reporte,
     [{ titulo: "Departamento" }, { titulo: "Abiertos", numerica: true }, { titulo: "En seguimiento", numerica: true },
       { titulo: "Cerrados", numerica: true }, { titulo: "Vencidos", numerica: true }],
     departamentos.map(departamento => {
-      const suyos = lista.filter(hallazgo => hallazgo.area === departamento)
+      const suyos = lista.filter(hallazgo => hallazgo.areas.includes(departamento))
       const contar = (estado: FindingPreview["status"]) => String(suyos.filter(hallazgo => hallazgo.status === estado).length)
       return [departamento, contar("Abierto"), contar("En seguimiento"), contar("Cerrado"), String(suyos.filter(hallazgo => isFindingOverdue(hallazgo)).length)]
     }),
@@ -58,8 +58,8 @@ export async function crearReporteSafeWalk(hallazgos: FindingPreview[], lunes: s
       marca: vencido ? "Vencido" : hallazgo.status,
       marcaAlerta: vencido,
       datos: [
-        { label: "Departamento", value: hallazgo.area },
-        { label: "Responsable", value: hallazgo.responsible || "Sin asignar" },
+        { label: hallazgo.areas.length === 1 ? "Departamento" : "Departamentos", value: hallazgo.areas.join(", ") },
+        { label: hallazgo.responsibles.length === 1 ? "Responsable" : "Responsables", value: hallazgo.responsibles.join(", ") },
         { label: "Fecha", value: hallazgo.date },
         { label: "Plazo", value: hallazgo.deadline ? `${hallazgo.deadline}${limite ? ` · vence ${isoATexto(limite)}` : ""}` : "Sin plazo" },
       ],

@@ -1,14 +1,14 @@
 "use client"
 
-import { useMemo, useState, type FormEvent } from "react"
+import { useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { MultiSelect } from "@/components/ui/multi-select"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { JEFES_DE_AREA_POR_DEPARTAMENTO } from "@/lib/catalogos/personal"
 import { isoATexto, textoAISO } from "@/lib/fechas"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import type { FindingPreview } from "./finding-constraints"
@@ -17,7 +17,10 @@ import {
   deadlineOptionLabel,
   FINDING_DATE_LABEL,
   FINDING_DEADLINES,
+  FINDING_DEPARTMENTS,
   isFindingDateValid,
+  reconcileResponsibles,
+  responsibleOptionsFor,
   FINDING_STATUSES,
   MAX_FINDING_DESCRIPTION_LENGTH,
   MAX_FINDING_TITLE_LENGTH,
@@ -33,27 +36,23 @@ interface Props {
 }
 
 export function EditFindingDialog({ finding, onClose, onSaved }: Props) {
-  const departments = useMemo(
-    () => Object.keys(JEFES_DE_AREA_POR_DEPARTAMENTO).sort((a, b) => a.localeCompare(b, "es")),
-    [],
-  )
   const [title, setTitle] = useState(finding.title)
   const [description, setDescription] = useState(finding.description)
-  const [area, setArea] = useState(finding.area)
-  const [responsible, setResponsible] = useState(finding.responsible ?? "")
+  const [areas, setAreas] = useState(finding.areas)
+  const [responsibles, setResponsibles] = useState(finding.responsibles)
   const [status, setStatus] = useState<FindingStatus>(finding.status)
   const [deadline, setDeadline] = useState<FindingDeadline | "">(finding.deadline ?? "")
   const [dateIso, setDateIso] = useState(() => textoAISO(finding.date) ?? "")
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
-  const responsibleOptions = JEFES_DE_AREA_POR_DEPARTAMENTO[area] ?? []
+  const responsibleOptions = responsibleOptionsFor(areas)
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (saving) return
     setSubmitted(true)
 
-    if (!title.trim() || !description.trim() || !area || !responsible || !dateIso) {
+    if (!title.trim() || !description.trim() || !areas.length || !responsibles.length || !dateIso) {
       notify.error("Faltan datos o la fecha no es válida")
       return
     }
@@ -74,8 +73,8 @@ export function EditFindingDialog({ finding, onClose, onSaved }: Props) {
       ...finding,
       title: title.trim(),
       description: description.trim(),
-      area,
-      responsible,
+      areas,
+      responsibles,
       status,
       deadline: deadline || null,
       date: isoATexto(dateIso),
@@ -93,7 +92,7 @@ export function EditFindingDialog({ finding, onClose, onSaved }: Props) {
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose() }}>
-      <DialogContent className="sm:max-w-xl" footer={
+      <DialogContent size="md" footer={
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Cancelar</Button>
           <Button type="submit" form="edit-finding-form" loading={saving}>Guardar cambios</Button>
@@ -124,18 +123,16 @@ export function EditFindingDialog({ finding, onClose, onSaved }: Props) {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="edit-finding-department">Departamento</Label>
-              <Select value={area} onValueChange={(value) => { setArea(value); setResponsible("") }} disabled={saving}>
-                <SelectTrigger id="edit-finding-department" aria-invalid={submitted && !area}><SelectValue /></SelectTrigger>
-                <SelectContent matchTriggerWidth>{departments.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent>
-              </Select>
+              <Label htmlFor="edit-finding-department">Departamentos</Label>
+              <MultiSelect id="edit-finding-department" options={FINDING_DEPARTMENTS} value={areas} disabled={saving}
+                aria-invalid={submitted && !areas.length}
+                onValueChange={(next) => { setAreas(next); setResponsibles(current => reconcileResponsibles(next, current)) }} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-finding-responsible">Responsable</Label>
-              <Select value={responsible} onValueChange={(value) => setResponsible(value)} disabled={saving || !area}>
-                <SelectTrigger id="edit-finding-responsible" aria-invalid={submitted && !responsible}><SelectValue placeholder="Seleccionar" /></SelectTrigger>
-                <SelectContent matchTriggerWidth>{responsibleOptions.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent>
-              </Select>
+              <Label htmlFor="edit-finding-responsible">Responsables</Label>
+              <MultiSelect id="edit-finding-responsible" options={responsibleOptions} value={responsibles}
+                disabled={saving || !areas.length} aria-invalid={submitted && !responsibles.length}
+                onValueChange={setResponsibles} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="edit-finding-status">Estado</Label>

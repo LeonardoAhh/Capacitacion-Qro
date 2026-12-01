@@ -43,7 +43,7 @@ export function KanbanCalendar({ tarjetas, inicio, hoy }: {
             <li key={dia} aria-current={esHoy ? "date" : undefined}
               className="flex min-w-0 gap-3 p-3 max-lg:items-baseline lg:min-h-40 lg:flex-col lg:gap-2">
               <p className={cn("flex w-16 shrink-0 items-baseline gap-1.5 text-body-sm lg:w-auto",
-                esHoy ? "font-medium text-primary" : "text-muted-foreground")}>
+                esHoy ? "font-medium text-primary-text" : "text-muted-foreground")}>
                 <span className="capitalize">{formatDiaSemana(dia)}</span>
                 <span className="tabular-nums">{Number(dia.slice(8))}</span>
               </p>

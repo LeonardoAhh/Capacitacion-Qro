@@ -82,7 +82,7 @@ function EmployeePreviewRow({ group }: { group: PreviewGroup }) {
   const isBaja = group.nombre === null
 
   return (
-    <li className={cn(isBaja && "bg-destructive/5")}>
+    <li>
       <button
         type="button"
         aria-expanded={expanded}
