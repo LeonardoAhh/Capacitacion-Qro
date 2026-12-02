@@ -22,11 +22,11 @@ Next.js (App Router) + React + TypeScript
 
 Tailwind CSS con tokens mapeados en tailwind.config.ts / globals.css vía CSS variables
 
-Ubuntu (Ubuntu Font Licence) — se carga con next/font/google en lib/fonts.ts, que la descarga al compilar y la sirve desde la app
+IBM Plex Sans (SIL Open Font License) — reemplazó a Ubuntu con el mismo ancho y altura de x, así que la escala no cambió. Se carga con next/font/google en lib/fonts.ts, que la descarga al compilar y la sirve desde la app
 
-Pesos: texto normal 400, labels 500 y encabezados 700 (Ubuntu no tiene 600).
+Pesos: texto normal 400, labels 500 y encabezados 700 (no se carga 600).
 
-Inter autohospedada (SIL Open Font License) se reserva para formatos imprimibles y PDF; la interfaz conserva Ubuntu.
+Inter autohospedada (SIL Open Font License) se reserva para formatos imprimibles y PDF; la interfaz usa IBM Plex Sans.
 
 Componentes UI tipo shadcn/ui permitidos, pero re-estilizados con los tokens de este archivo
 
@@ -122,22 +122,22 @@ heading-xl	32px	700	40px	-0.48px	Secciones mayores
 heading-lg	24px	700	32px	-0.24px	Titular del login en móvil, títulos grandes
 heading-md	20px	700	28px	0	Subsecciones / card headings
 label-sm	15px	500	22px	0	Labels fuertes, nav emphasis
-eyebrow	13px	500	18px	0	Eyebrows uppercase en Ubuntu
+eyebrow	13px	500	18px	0	Eyebrows uppercase
 body-lg	17px	400	26px	0	Párrafos lead
 body-md	15px	400	22px	0	Body default, nav, tablas
 body-sm	13px	400	18px	0	Captions, metadata
 button-lg	17px	500	22px	0	Pills de marketing
 button-md	15px	500	22px	0	Botones nav/app
-code	15px	400	22px	0	Código en Ubuntu
+code	15px	400	22px	0	Código en IBM Plex Sans
 Reglas tipográficas no negociables:
 
-Display y headings en 700. Tracking negativo leve solo desde 24px (más negativo cuanto más grande); de 20px hacia abajo, 0. Usa solo los tokens de la escala: nada de text-xs/sm/base/lg/xl, text-[Npx] ni tamaños en línea, y nada por debajo de 13px. Body y labels van 1px arriba de 12/14/16 porque Ubuntu tiene una altura x pequeña.
+Display y headings en 700. Tracking negativo leve solo desde 24px (más negativo cuanto más grande); de 20px hacia abajo, 0. Usa solo los tokens de la escala: nada de text-xs/sm/base/lg/xl, text-[Npx] ni tamaños en línea, y nada por debajo de 13px. Body y labels van 1px arriba de 12/14/16: la escala se ajustó a la altura x de Ubuntu e IBM Plex Sans tiene la misma, así que se conserva.
 
 Body siempre 400, sin tracking.
 
 No existe peso 300 ni 800/900, ni itálicas. No los uses.
 
-Ubuntu es la familia tipográfica de la interfaz, incluido el código. Los formatos imprimibles y PDF usan Inter.
+IBM Plex Sans es la familia tipográfica de la interfaz, incluido el código. Los formatos imprimibles y PDF usan Inter.
 
 3.3 Espaciado
 Base 4px. Escala: 4 · 8 · 12 · 16 · 24 · 32 · 40 · 64 · 96 · 128.
@@ -232,7 +232,7 @@ FeatureCardElevated: igual + sombra nivel 2.
 
 PricingCard: canvas-elevated, hairline, radius: 16px, padding 32px.
 
-CodeBlock: canvas-elevated, hairline, radius: 12px, padding 16px, Ubuntu code.
+CodeBlock: canvas-elevated, hairline, radius: 12px, padding 16px, código en IBM Plex Sans.
 
 Bands
 HeroBand: fondo canvas + mesh gradient (CSS/SVG), texto ink, display-xl, padding 128px 24px.
@@ -258,9 +258,9 @@ Reutiliza los dos shapes de botón por contexto (pill marketing / 6px app).
 
 1px hairline antes que cualquier sombra. Flat por defecto.
 
-Display con tracking negativo leve. Ubuntu 700.
+Display con tracking negativo leve. IBM Plex Sans 700.
 
-Eyebrows en Ubuntu uppercase para introducir secciones.
+Eyebrows uppercase para introducir secciones.
 
 Respeta la ladder de grises al elegir color de texto.
 
@@ -279,11 +279,11 @@ No añadas un segundo sistema decorativo. Excepción aprobada: login y selecció
 
 No agregues tracking negativo a textos menores de 24px.
 
-No declares ni cargues familias tipográficas distintas de Ubuntu en la interfaz; los formatos imprimibles y PDF usan Inter.
+No declares ni cargues familias tipográficas distintas de IBM Plex Sans en la interfaz; los formatos imprimibles y PDF usan Inter.
 
 No introduzcas pesos tipográficos nuevos (light/black/italic).
 
-No cargues Ubuntu con <link> ni desde una API en tiempo de ejecución; usa solo lib/fonts.ts (next/font).
+No cargues IBM Plex Sans con <link> ni desde una API en tiempo de ejecución; usa solo lib/fonts.ts (next/font).
 
 No uses --primary para texto largo ni para fills decorativos. Solo acciones primarias y estados seleccionados.
 
@@ -339,8 +339,8 @@ Checklist rápida — el agente debe verificarla:
 □ ¿Los textos siguen la ladder ink → body → mute → faint?
 □ ¿Los botones usan el shape correcto según contexto (pill vs 6px)?
 □ ¿Las cards tienen hairline de 1px y, como mucho, sombra whisper/floating?
-□ ¿Los headings usan Ubuntu 700 y los tokens de la escala (sin tamaños escritos a mano)?
-□ ¿Los textos, etiquetas y código usan Ubuntu?
+□ ¿Los headings usan IBM Plex Sans 700 y los tokens de la escala (sin tamaños escritos a mano)?
+□ ¿Los textos, etiquetas y código usan IBM Plex Sans?
 □ ¿Marketing reserva el color para el hero y las ilustraciones, y el workspace usa solo la paleta activa?
 □ ¿Los controles interactivos tienen ≥44px de hit area?
 □ ¿El focus es visible y sale de la regla única de globals.css (--ring, sin clases propias)?
