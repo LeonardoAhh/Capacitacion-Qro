@@ -52,6 +52,20 @@ function proximoCumple(
   return { fechaCumpleanios: fechaISO, diasParaCumpleanios: diasRestantes, edad }
 }
 
+/** Persona con fecha de nacimiento, de planta (`employees`) o de nuevo ingreso. */
+interface RegistroCumple {
+  id: string
+  numero: string | null
+  nombre: string
+  departamento: string | null
+  area: string | null
+  email: string | null
+  fecha_nacimiento: string | null
+  cumple_enviado_year: number | null
+  tabla: "employees" | "nuevo_ingreso"
+  tipo_contrato?: string | null
+}
+
 export function useCumpleanos(dias = 90) {
   const [loading, setLoading] = useState(true)
   const [error, setError]   = useState<string | null>(null)
@@ -71,17 +85,17 @@ export function useCumpleanos(dias = 90) {
 
       const hoy = new Date()
       const anoActual = hoy.getFullYear()
-      const mapa = new Map<string, any>()
-      const sinNumero: any[] = []
+      const mapa = new Map<string, RegistroCumple>()
+      const sinNumero: RegistroCumple[] = []
 
       for (const e of (planta ?? [])) {
-        const reg = { ...e, tabla: "employees" }
+        const reg: RegistroCumple = { ...e, tabla: "employees" }
         if (!reg.numero) sinNumero.push(reg)
         else mapa.set(reg.numero, reg)
       }
 
       for (const e of (nuevos ?? [])) {
-        const reg = { ...e, tabla: "nuevo_ingreso" }
+        const reg: RegistroCumple = { ...e, tabla: "nuevo_ingreso" }
         if (!reg.numero) { sinNumero.push(reg); continue }
         
         const existente = mapa.get(reg.numero)

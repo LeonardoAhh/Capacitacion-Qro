@@ -39,7 +39,7 @@ export function RoleGate({ children, fallback, hide = false }: RoleGateProps) {
           </div>
         </TooltipTrigger>
         <TooltipContent>
-          <p>La funciones "edit" , no estan dispobles para tu rol asignado</p>
+          <p>Tu rol no permite editar.</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
 import Dashboard from "@/components/Dashboard"
 import { Button } from "@/components/ui/button"
@@ -84,7 +84,8 @@ export function CapMatrizPage({ empleadoId, headerTitleBack }: { empleadoId: str
   // Las funciones del hook se recrean en cada render: se leen del ref para cargar una sola vez.
   const capacitacion = useCapacitacion()
   const capacitacionRef = useRef(capacitacion)
-  capacitacionRef.current = capacitacion
+  // Se actualiza al confirmar el render, antes de los efectos que lo leen.
+  useLayoutEffect(() => { capacitacionRef.current = capacitacion })
   const requestIdRef = useRef(0)
 
   const cargar = useCallback(async (force = false) => {

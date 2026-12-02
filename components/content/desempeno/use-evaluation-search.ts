@@ -78,7 +78,8 @@ export function useEvaluationSearch() {
   const [activeIdx, setActiveIdx] = useState(-1);
   // Gate de impresión: solo se puede imprimir una evaluación ya guardada y sin ediciones posteriores.
   const savedSnapshotRef = useRef<string | null>(null);
-  const baselineSnapshotRef = useRef<string | null>(null);
+  // Estado y no ref: el render lo compara para saber si hay cambios sin guardar.
+  const [baselineSnapshot, setBaselineSnapshot] = useState<string | null>(null);
   const baselineKeyRef = useRef<string | null>(null);
   const [guardado, setGuardado] = useState(false);
 
@@ -168,7 +169,7 @@ export function useEvaluationSearch() {
   useEffect(() => {
     if (!data || !identityKey) {
       baselineKeyRef.current = null;
-      baselineSnapshotRef.current = null;
+      setBaselineSnapshot(null);
       return;
     }
     if (loading) return;
@@ -181,12 +182,13 @@ export function useEvaluationSearch() {
         return;
       }
       baselineKeyRef.current = identityKey;
-      baselineSnapshotRef.current = JSON.stringify(data);
+      const snapshot = JSON.stringify(data);
+      setBaselineSnapshot(snapshot);
       const draft = userId ? readDraft(userId, identityKey) : null;
-      setPendingDraft(draft && JSON.stringify(draft.data) !== baselineSnapshotRef.current ? draft : null);
+      setPendingDraft(draft && JSON.stringify(draft.data) !== snapshot ? draft : null);
     }
   }, [data, identityKey, loading, setData, userId]);
-  const hasUnsavedChanges = Boolean(!loading && !saveSuccess && data && baselineSnapshotRef.current && JSON.stringify(data) !== baselineSnapshotRef.current && !guardado);
+  const hasUnsavedChanges = Boolean(!loading && !saveSuccess && data && baselineSnapshot && JSON.stringify(data) !== baselineSnapshot && !guardado);
 
   // Guarda la captura en este navegador mientras se edita: si se interrumpe, se retoma.
   useEffect(() => {
@@ -324,7 +326,7 @@ export function useEvaluationSearch() {
   useEffect(() => {
     if (saveSuccess && data) {
       savedSnapshotRef.current = JSON.stringify(data);
-      baselineSnapshotRef.current = JSON.stringify(data);
+      setBaselineSnapshot(JSON.stringify(data));
       setGuardado(true);
       setPendingDraft(null);
       if (userId && identityKey) clearDraft(userId, identityKey);

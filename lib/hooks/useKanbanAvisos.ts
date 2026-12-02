@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import {
@@ -24,10 +24,11 @@ export function useKanbanAvisos(userId: string | null, activo: boolean, onNuevo?
   const requestIdRef = useRef(0)
   const mountedRef = useRef(true)
   const avisosRef = useRef(avisos)
-  avisosRef.current = avisos
+  // Se actualiza al confirmar el render, antes de los efectos que lo leen.
+  useLayoutEffect(() => { avisosRef.current = avisos })
   // Siempre la última función, sin volver a suscribirse al cambiar.
   const onNuevoRef = useRef(onNuevo)
-  onNuevoRef.current = onNuevo
+  useLayoutEffect(() => { onNuevoRef.current = onNuevo })
 
   useEffect(() => {
     mountedRef.current = true

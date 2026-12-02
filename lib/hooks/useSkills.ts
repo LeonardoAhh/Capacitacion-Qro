@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase/client'
 import { notify } from '@/lib/notify'
 
@@ -14,14 +14,7 @@ export function useSkills(userId?: string) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Cargar skills al inicializar
-  useEffect(() => {
-    if (userId) {
-      fetchSkills()
-    }
-  }, [userId])
-
-  const fetchSkills = async () => {
+  const fetchSkills = useCallback(async () => {
     if (!userId) return
 
     try {
@@ -43,7 +36,14 @@ export function useSkills(userId?: string) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [userId])
+
+  // Cargar skills al inicializar
+  useEffect(() => {
+    if (userId) {
+      fetchSkills()
+    }
+  }, [userId, fetchSkills])
 
   const addSkill = async (skill: string) => {
     if (!userId) return { success: false, error: 'No user ID available' }

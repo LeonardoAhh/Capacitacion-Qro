@@ -93,7 +93,13 @@ export default function PromocionesContent({
   const [pagina, setPagina] = useState(1)
   const [empleadoPromover, setEmpleadoPromover] = useState<EmpleadoPromocion | null>(null)
   const [empleadoExamen, setEmpleadoExamen] = useState<EmpleadoPromocion | null>(null)
-  const imp = usePromocionesImport(onDatosActualizados)
+  // Desestructurado: los refs de los inputs viajan en el mismo objeto que el estado, y leer el
+  // estado a través de ese objeto en el render cuenta como leer un ref.
+  const {
+    fileInputRef, datosFileInputRef, handleFileChange, handleDatosFileChange,
+    reglasPreview, setReglasPreview, cargando, handleCargarReglas,
+    datosPreview, setDatosPreview, datosCargando, handleCargarDatos,
+  } = usePromocionesImport(onDatosActualizados)
 
   const empleadosIndexados = useMemo(
     () =>
@@ -192,26 +198,26 @@ export default function PromocionesContent({
     <div className="space-y-4">
 
       {/* Hidden file inputs */}
-      <input ref={imp.fileInputRef} type="file" accept=".json,application/json" className="hidden" onChange={imp.handleFileChange} />
-      <input ref={imp.datosFileInputRef} type="file" accept=".json,application/json" className="hidden" onChange={imp.handleDatosFileChange} />
+      <input ref={fileInputRef} type="file" accept=".json,application/json" className="hidden" onChange={handleFileChange} />
+      <input ref={datosFileInputRef} type="file" accept=".json,application/json" className="hidden" onChange={handleDatosFileChange} />
 
       {/* Import previews */}
-      {imp.reglasPreview && (
+      {reglasPreview && (
         <PromReglasPreview
-          reglasPreview={imp.reglasPreview}
-          cargando={imp.cargando}
+          reglasPreview={reglasPreview}
+          cargando={cargando}
           isReadOnly={isReadOnly}
-          onClose={() => imp.setReglasPreview(null)}
-          onConfirmar={imp.handleCargarReglas}
+          onClose={() => setReglasPreview(null)}
+          onConfirmar={handleCargarReglas}
         />
       )}
-      {imp.datosPreview && (
+      {datosPreview && (
         <PromDatosPreview
-          datosPreview={imp.datosPreview}
-          datosCargando={imp.datosCargando}
+          datosPreview={datosPreview}
+          datosCargando={datosCargando}
           isReadOnly={isReadOnly}
-          onClose={() => imp.setDatosPreview(null)}
-          onConfirmar={imp.handleCargarDatos}
+          onClose={() => setDatosPreview(null)}
+          onConfirmar={handleCargarDatos}
         />
       )}
 

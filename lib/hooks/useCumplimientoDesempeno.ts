@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { supabase } from "@/lib/supabase/client"
 import { notify } from "@/lib/notify"
 import { esElegibleParaPeriodo, esPeriodoSemestral } from "@/lib/desempeno/elegibilidad"
@@ -115,7 +115,8 @@ async function cargarEvaluacionesDelPeriodo(periodo: string): Promise<Evaluacion
 
 export function useCumplimientoDesempeno(periodo: string) {
   const activePeriod = useRef(periodo)
-  activePeriod.current = periodo
+  // Se actualiza al confirmar el render, antes de los efectos que lo leen.
+  useLayoutEffect(() => { activePeriod.current = periodo })
   const requestId = useRef(0)
   const [loading, setLoading] = useState(true)
   const [loadedPeriod, setLoadedPeriod] = useState("")

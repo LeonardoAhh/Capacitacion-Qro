@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Loader2, Plus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -42,7 +42,8 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
   // Las funciones del hook se recrean en cada render: se leen del ref.
   const capacitacion = useCapacitacion()
   const capacitacionRef = useRef(capacitacion)
-  capacitacionRef.current = capacitacion
+  // Se actualiza al confirmar el render, antes de los efectos que lo leen.
+  useLayoutEffect(() => { capacitacionRef.current = capacitacion })
 
   useEffect(() => {
     let active = true

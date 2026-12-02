@@ -16,6 +16,13 @@ const eslintConfig = [
       "react-hooks/set-state-in-effect": "warn",
     },
   },
+  {
+    // Scripts de Node en CommonJS (se ejecutan con `node`, fuera de Next).
+    files: ["scripts/**/*.js"],
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
+    },
+  },
 ]
 
 export default eslintConfig
