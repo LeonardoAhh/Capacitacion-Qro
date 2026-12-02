@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Camera } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
@@ -36,22 +35,17 @@ export function WalkCaptureDesktopNotice() {
   return (
     <section
       aria-labelledby="walk-capture-telefono"
-      className="mx-auto my-8 hidden max-w-xl gap-6 rounded-xl border border-border bg-card p-(--card-padding) md:grid"
+      className="mx-auto my-8 hidden max-w-xl gap-4 rounded-xl border border-border bg-card p-(--card-padding) dense:gap-3 md:grid"
     >
-      <div className="flex items-start gap-4">
-        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-md border border-border bg-background text-muted-foreground">
-          <Camera className="size-5" />
-        </span>
-        <div className="min-w-0 space-y-1">
-          <h2 id="walk-capture-telefono" className="text-heading-md text-foreground">Las fotos se toman con el teléfono</h2>
-          <p className="text-body-md text-muted-foreground">
-            En el recorrido abre <code className="text-code text-foreground">{SAFETY_WALK_CAPTURE_PATH}</code> en tu celular.
-            Las fotos llegan a la bandeja de Safe Walk y aquí, en la PC, las conviertes en hallazgos.
-          </p>
-        </div>
+      <div className="min-w-0 space-y-1">
+        <h2 id="walk-capture-telefono" className="text-heading-md text-foreground">Las fotos se toman con el teléfono</h2>
+        <p className="text-body-md text-muted-foreground">
+          En el recorrido abre <code className="text-code text-foreground">{SAFETY_WALK_CAPTURE_PATH}</code> en tu celular.
+          Las fotos llegan a la bandeja de Safe Walk y aquí, en la PC, las conviertes en hallazgos.
+        </p>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="status" className="text-body-md text-foreground">
           {error ? (
             <span className="text-muted-foreground">No se pudo revisar la bandeja.</span>

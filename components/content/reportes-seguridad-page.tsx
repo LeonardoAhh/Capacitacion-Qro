@@ -2,19 +2,44 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import type jsPDF from "jspdf"
-import { Download, HeartPulse, LayoutDashboard } from "lucide-react"
+import { Download, HeartPulse, LayoutDashboard, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
+import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PanelError, PanelPager } from "@/components/dashboard-panel"
 import { loadFindings } from "@/components/content/safety-home/findings-data"
 import { hoyISO, inicioSemana, semanaIso, sumarDias } from "@/lib/fechas"
 import { crearReporteAccidentes, nombreArchivoAccidentes } from "@/lib/reportes-seguridad/accidentes-pdf"
-import { crearReporteSafeWalk, nombreArchivoSafeWalk } from "@/lib/reportes-seguridad/safe-walk-pdf"
+import { cederTurno } from "@/lib/reportes-seguridad/pdf-base"
+import { crearReporteSafeWalk, nombreArchivoSafeWalk, type AvanceReporte } from "@/lib/reportes-seguridad/safe-walk-pdf"
 import { cargarAccidentes, type Accidente } from "@/lib/salud-ocupacional"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
 type Reporte = "safe-walk" | "accidentes"
+
+/** Etapa visible mientras se genera: una semana con muchas fotos tarda, y así se ve que avanza. */
+type Etapa = { fase: "buscando" } | AvanceReporte | { fase: "vista" }
+
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
+
+/** Texto, detalle y porcentaje de cada etapa (las fotos son lo más lento: llevan la mayor parte). */
+function describirEtapa(etapa: Etapa): { texto: string; detalle?: string; avance: number } {
+  switch (etapa.fase) {
+    case "buscando": return { texto: "Buscando hallazgos de la semana…", avance: 5 }
+    case "fotos": return {
+      texto: "Descargando fotos",
+      detalle: etapa.total ? `${etapa.hechas} de ${etapa.total}` : undefined,
+      avance: 5 + (etapa.total ? (etapa.hechas / etapa.total) * 70 : 70),
+    }
+    case "armando": return {
+      texto: "Armando el reporte",
+      detalle: etapa.total ? `${etapa.hechas} de ${plural(etapa.total, "hallazgo", "hallazgos")}` : undefined,
+      avance: 75 + (etapa.total ? (etapa.hechas / etapa.total) * 20 : 20),
+    }
+    case "vista": return { texto: "Preparando la vista previa…", avance: 97 }
+  }
+}
 
 /** Mismos nombres e íconos que el menú de Seguridad e Higiene. */
 const REPORTES: readonly SectionNavItem<Reporte>[] = [
@@ -33,6 +58,7 @@ export function ReportesSeguridadPage() {
   const [vistaPrevia, setVistaPrevia] = useState<string | null>(null)
   const [generando, setGenerando] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [etapa, setEtapa] = useState<Etapa>({ fase: "buscando" })
   const docRef = useRef<jsPDF | null>(null)
   const accidentesRef = useRef<Accidente[] | null>(null)
   const solicitudRef = useRef(0)
@@ -40,16 +66,23 @@ export function ReportesSeguridadPage() {
   // Solo cambia el estado después del primer await; `generar` marca antes la carga.
   const leer = useCallback(async () => {
     const solicitud = ++solicitudRef.current
+    // Solo la generación vigente mueve el avance (cambiar de semana deja atrás la anterior).
+    const avanzar = (siguiente: Etapa) => { if (solicitud === solicitudRef.current) setEtapa(siguiente) }
     try {
       let doc: jsPDF
       if (reporte === "safe-walk") {
         const hallazgos = await loadFindings({ desde: lunes, hasta: sumarDias(lunes, 6) })
-        doc = await crearReporteSafeWalk(hallazgos, lunes)
+        doc = await crearReporteSafeWalk(hallazgos, lunes, avanzar)
       } else {
         // Los accidentes no traen fotos: se cargan una vez y cada semana se filtra en memoria.
         accidentesRef.current ??= await cargarAccidentes()
+        avanzar({ fase: "armando", hechas: 0, total: 0 })
         doc = await crearReporteAccidentes(accidentesRef.current, lunes)
       }
+      if (solicitud !== solicitudRef.current) return
+      // Convertir a PDF bloquea un momento: primero se pinta el aviso.
+      avanzar({ fase: "vista" })
+      await cederTurno()
       if (solicitud !== solicitudRef.current) return
       docRef.current = doc
       setVistaPrevia(URL.createObjectURL(doc.output("blob")))
@@ -63,6 +96,7 @@ export function ReportesSeguridadPage() {
   const generar = useCallback(() => {
     setGenerando(true)
     setError(null)
+    setEtapa({ fase: "buscando" })
     return leer()
   }, [leer])
 
@@ -73,6 +107,7 @@ export function ReportesSeguridadPage() {
     setGeneradoPara(clave)
     setGenerando(true)
     setError(null)
+    setEtapa({ fase: "buscando" })
   }
   useEffect(() => { void leer() }, [leer])
   // Libera el PDF anterior al cambiar de vista previa y el último al salir de la página.
@@ -106,20 +141,42 @@ export function ReportesSeguridadPage() {
         {error ? (
           <PanelError message={error} onRetry={() => void generar()} />
         ) : (
-          <div className="relative overflow-hidden rounded-xl border bg-muted lg:min-h-0 lg:flex-1">
+          <div className="relative min-h-[70dvh] overflow-hidden rounded-xl border bg-muted lg:min-h-0 lg:flex-1">
+            {/* min-h: misma altura que la vista previa también mientras se genera la primera (si no, el aviso queda aplastado). */}
             {vistaPrevia && (
               <iframe key={vistaPrevia} src={vistaPrevia} title="Vista previa del reporte en PDF"
                 className="block h-[70dvh] w-full lg:h-full" />
             )}
-            {generando && (
-              <div role="status" className="absolute inset-0 grid place-items-center bg-muted p-(--card-padding)">
-                <span className="sr-only">Generando vista previa…</span>
-                <Skeleton aria-hidden="true" className="aspect-[8.5/11] h-full max-h-[70dvh] rounded-md" />
-              </div>
-            )}
+            {generando && <EstadoGeneracion etapa={etapa} />}
           </div>
         )}
       </div>
     </SectionNavLayout>
+  )
+}
+
+/**
+ * Mientras se genera: la silueta de la hoja y, encima, qué se está haciendo y cuánto falta.
+ * El giro y la barra siguen moviéndose aunque el navegador trabaje, así no parece congelado.
+ */
+function EstadoGeneracion({ etapa }: { etapa: Etapa }) {
+  const { texto, detalle, avance } = describirEtapa(etapa)
+  const muchasFotos = etapa.fase === "fotos" && etapa.total > 20
+  return (
+    <div className="absolute inset-0 grid grid-cols-[minmax(0,1fr)] place-items-center bg-muted p-(--card-padding)">
+      <Skeleton aria-hidden="true" className="col-start-1 row-start-1 aspect-[8.5/11] h-full max-h-[70dvh] max-w-full rounded-md" />
+      <div role="status" aria-live="polite"
+        className="col-start-1 row-start-1 z-10 grid w-full max-w-xs gap-3 rounded-md border border-border bg-card p-4">
+        <div className="flex items-start gap-3">
+          <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="text-label-sm text-foreground">{texto}</p>
+            {detalle && <p className="text-body-sm tabular-nums text-muted-foreground">{detalle}</p>}
+          </div>
+        </div>
+        <Progress value={avance} className="h-1" aria-label={detalle ? `${texto}: ${detalle}` : texto} />
+        {muchasFotos && <p className="text-body-sm text-muted-foreground">Esta semana tiene muchas fotos; puede tardar un poco.</p>}
+      </div>
+    </div>
   )
 }

@@ -155,9 +155,10 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
   const masAntigua = diasDesde(capturas[capturas.length - 1].tomadaEn)
   const grupos = porDiaYArea(capturas)
 
-  return <section aria-label="Fotos del recorrido" className="space-y-6">
-    {/* Fija al bajar por la bandeja: la selección y sus acciones siguen a la vista. */}
-    <div className="sticky top-0 z-10 flex flex-col gap-3 border-b border-border bg-background py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+  return <section aria-label="Fotos del recorrido" className="space-y-6 dense:space-y-4">
+    {/* Fija al bajar por la bandeja. Su relleno da fondo cuando queda sobre las fotos; -mt y mb lo
+        compensan para conservar el mismo ritmo que space-y (24px, 16px en compacto), sin línea extra. */}
+    <div className="sticky top-0 z-10 -mt-2 mb-4 flex flex-col gap-3 bg-background py-2 dense:mb-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:min-w-0 sm:flex-1">
         <p className="text-body-md text-muted-foreground" aria-live="polite">
           {elegidas.length
