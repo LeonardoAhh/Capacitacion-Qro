@@ -1,5 +1,6 @@
 "use client"
-import { useState, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react"
+import { useState, useEffect, useMemo, type ReactNode } from "react"
+import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import Link from "next/link"
 import {
   Building2,
@@ -107,8 +108,6 @@ function readMatrizReturnRaw(): string | null {
   }
 }
 
-/** Se lee al hidratar; no avisa de cambios porque solo se escribe al salir de la página. */
-const sinSuscripcion = () => () => {}
 
 function parseMatrizReturnState(raw: string): MatrizReturnState | null {
   try {
@@ -179,7 +178,7 @@ export function CapHistorialTab({
 
   // De vuelta de la Matriz: búsqueda, filtros, página y scroll como se dejaron. Se aplica en el
   // render (una vez por estado guardado) y el efecto lo borra para que no se repita.
-  const savedReturn = useSyncExternalStore(sinSuscripcion, readMatrizReturnRaw, () => null)
+  const savedReturn = useLecturaNavegador(readMatrizReturnRaw, null)
   const [restoredFrom, setRestoredFrom] = useState<string | null>(null)
   if (savedReturn && savedReturn !== restoredFrom) {
     setRestoredFrom(savedReturn)

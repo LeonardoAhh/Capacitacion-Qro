@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { AnimatePresence, motion } from "framer-motion"
 import { WifiOff } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
@@ -13,7 +14,10 @@ import { notify } from "@/lib/notify"
  * - Insignia fija arriba al centro mientras no hay red.
  */
 export function ConnectionStatus() {
-  const [offline, setOffline] = useState(false)
+  // Hasta el primer evento de red manda lo que dice el navegador; después, los eventos (con su debounce).
+  const sinRedAlAbrir = useLecturaNavegador(() => !navigator.onLine, false)
+  const [offlinePorEvento, setOffline] = useState<boolean | null>(null)
+  const offline = offlinePorEvento ?? sinRedAlAbrir
   const reducedMotion = useAppReducedMotion()
   const offlineToast = useRef<string | number | null>(null)
   const wasOnline = useRef<boolean>(true)
@@ -21,7 +25,6 @@ export function ConnectionStatus() {
 
   useEffect(() => {
     wasOnline.current = navigator.onLine
-    setOffline(!navigator.onLine)
 
     const handleOffline = () => {
       if (debounceRef.current) clearTimeout(debounceRef.current)

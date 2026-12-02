@@ -1,6 +1,7 @@
 "use client"
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
+import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { AlertCircle, CalendarRange, ChevronLeft, ChevronRight, LayoutTemplate, List, Plus, RotateCw, SquareKanban } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -41,6 +42,16 @@ const esVista = (value: string | null): value is Vista => VISTAS.some(item => it
 // Preferencia de vista por navegador; si el almacenamiento no está disponible, se usa el tablero.
 const VISTA_KEY = "kanban-vista"
 
+function leerVista(): Vista | null {
+  try {
+    const guardada = window.localStorage.getItem(VISTA_KEY)
+    return esVista(guardada) ? guardada : null
+  } catch {
+    // Sin almacenamiento: se queda la vista por defecto.
+    return null
+  }
+}
+
 function mensaje(cause: unknown, fallback: string) {
   return describeSupabaseError(cause, fallback)
 }
@@ -78,7 +89,10 @@ export default function KanbanPage() {
     agregarPaso, marcarPaso, eliminarPaso, comentar, eliminarComentario,
   } = useKanban()
   const userId = useUser().user?.id ?? null
-  const [vista, setVista] = useState<Vista>("tablero")
+  // La vista guardada se lee al hidratar; la que se elija después manda.
+  const guardada = useLecturaNavegador(leerVista, null)
+  const [elegida, setVista] = useState<Vista | null>(null)
+  const vista = elegida ?? guardada ?? "tablero"
   const hoy = hoyISO()
   const semanaActual = inicioSemana(hoy)
   const [semanaInicio, setSemanaInicio] = useState(semanaActual)
@@ -92,15 +106,6 @@ export default function KanbanPage() {
   const [verPlantillas, setVerPlantillas] = useState(false)
   // Las concluidas antiguas quedan ocultas hasta pedirlas; se recuerda solo en esta visita.
   const [verAnteriores, setVerAnteriores] = useState(false)
-
-  useEffect(() => {
-    try {
-      const guardada = window.localStorage.getItem(VISTA_KEY)
-      if (esVista(guardada)) setVista(guardada)
-    } catch {
-      // Sin almacenamiento: se queda la vista por defecto.
-    }
-  }, [])
 
   function cambiarVista(value: Vista) {
     setVista(value)

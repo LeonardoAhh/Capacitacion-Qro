@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 
 interface ReconocimientoResultado {
   readonly isFinal: boolean
@@ -45,7 +46,7 @@ export function useDictado({ onFinal, onError }: {
   onFinal: (texto: string) => void
   onError?: (mensaje: string) => void
 }) {
-  const [soportado, setSoportado] = useState(false)
+  const soportado = useLecturaNavegador(() => Boolean(obtenerConstructorVoz()), false)
   const [escuchando, setEscuchando] = useState(false)
   const [parcial, setParcial] = useState("")
   const instanciaRef = useRef<ReconocimientoVoz | null>(null)
@@ -58,7 +59,6 @@ export function useDictado({ onFinal, onError }: {
   }, [onFinal, onError])
 
   useEffect(() => {
-    setSoportado(Boolean(obtenerConstructorVoz()))
     return () => {
       instanciaRef.current?.abort()
       instanciaRef.current = null
