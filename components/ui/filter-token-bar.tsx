@@ -267,7 +267,9 @@ function OptionList({
   onPick,
   onRetry,
 }: OptionListProps) {
-  const [active, setActive] = React.useState(() => Math.max(0, items.findIndex((item) => item.selected)))
+  const [activeElegido, setActive] = React.useState(() => Math.max(0, items.findIndex((item) => item.selected)))
+  // Si la lista se acorta, el activo es el último que existe.
+  const active = Math.min(activeElegido, Math.max(0, items.length - 1))
   const listId = React.useId()
   const listRef = React.useRef<HTMLUListElement>(null)
 
@@ -275,10 +277,6 @@ function OptionList({
     const id = requestAnimationFrame(() => listRef.current?.focus())
     return () => cancelAnimationFrame(id)
   }, [])
-
-  React.useEffect(() => {
-    setActive((a) => Math.min(a, Math.max(0, items.length - 1)))
-  }, [items.length])
 
   React.useEffect(() => {
     const el = listRef.current?.querySelector<HTMLElement>(`[data-idx="${active}"]`)
@@ -293,10 +291,10 @@ function OptionList({
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault()
-      setActive((a) => Math.min(a + 1, items.length - 1))
+      setActive(Math.min(active + 1, items.length - 1))
     } else if (e.key === "ArrowUp") {
       e.preventDefault()
-      setActive((a) => Math.max(a - 1, 0))
+      setActive(Math.max(active - 1, 0))
     } else if (e.key === "Home") {
       e.preventDefault()
       setActive(0)
@@ -474,7 +472,7 @@ export function FilterBar({
   const [flashId, setFlashId] = React.useState<string | null>(null)
 
   const barRef = React.useRef<HTMLDivElement>(null)
-  const [focusIdx, setFocusIdx] = React.useState(0)
+  const [focusElegido, setFocusIdx] = React.useState(0)
 
   const [asyncState, setAsyncState] = React.useState<
     Record<string, { loading: boolean; error: boolean; options: FilterOption[] }>
@@ -501,9 +499,8 @@ export function FilterBar({
   })
   if (canAddMore) itemMeta.push({ kind: "add" })
 
-  React.useEffect(() => {
-    if (focusIdx > itemMeta.length - 1) setFocusIdx(Math.max(0, itemMeta.length - 1))
-  }, [itemMeta.length, focusIdx])
+  // Si se quitan tokens, el foco queda en el último que existe.
+  const focusIdx = Math.min(focusElegido, Math.max(0, itemMeta.length - 1))
 
   const focusItem = (idx: number) => {
     const clamped = Math.max(0, Math.min(idx, itemMeta.length - 1))
@@ -570,7 +567,7 @@ export function FilterBar({
       values: [],
     }
     setDraftFilter(filter)
-    setOpen({ kind: "value", filterId: filter.id })
+    abrirValor(filter.id, field)
   }
 
   const changeField = (filterId: string, fieldId: string) => {
@@ -587,7 +584,7 @@ export function FilterBar({
         ),
       )
     }
-    setOpen({ kind: "value", filterId })
+    abrirValor(filterId, field)
   }
 
   const changeOperator = (filterId: string, opValue: string) => {
@@ -664,15 +661,11 @@ export function FilterBar({
       )
   }, [])
 
-  React.useEffect(() => {
-    if (!open || open.kind !== "value") return
-    const filter = visibleFilters.find((f) => f.id === open.filterId)
-    const field = fieldById(fields, filter?.field ?? "")
-    if (field?.loadOptions && !asyncState[field.id]?.options.length) {
-      ensureOptions(field)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
+  // Abre el popover de valores y, si el campo los carga aparte y aún no hay, los pide.
+  function abrirValor(filterId: string, field: FilterFieldDef | undefined) {
+    setOpen({ kind: "value", filterId })
+    if (field?.loadOptions && !asyncState[field.id]?.options.length) ensureOptions(field)
+  }
 
   let itemIndex = 0
   const nextRef = () => {
@@ -899,7 +892,7 @@ export function FilterBar({
                   active={open?.kind === "value" && open.filterId === filter.id}
                   flash={isFlashing}
                   ariaLabel={`${field?.label ?? filter.field}: ${summary.empty ? "sin seleccionar" : summary.text}. Cambiar valor.`}
-                  onOpen={() => setOpen({ kind: "value", filterId: filter.id })}
+                  onOpen={() => abrirValor(filter.id, field)}
                 >
                   {valueContent}
                 </Segment>

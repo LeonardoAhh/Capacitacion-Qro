@@ -50,15 +50,16 @@ export function WorkspaceSwitchProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => clearCommitTimer, [clearCommitTimer])
 
-  // Si empieza el cierre de sesión o una redirección de acceso, libera la capa al instante.
+  // Si empieza el cierre de sesión o una redirección de acceso, libera la capa al instante (en el render).
+  const current = normalizePath(pathname)
+  const salidaForzada = signingOut || current === LOGIN_PATH
+  if (destino && (salidaForzada || (destino.committed && current === POST_LOGIN_PATH))) {
+    setDestino(null)
+  }
+  // Y cancela el cambio que aún no cubría la pantalla, para que no navegue después.
   useEffect(() => {
-    if (!destino) return
-    const current = normalizePath(pathname)
-    if (signingOut || current === LOGIN_PATH || (destino.committed && current === POST_LOGIN_PATH)) {
-      clearCommitTimer()
-      setDestino(null)
-    }
-  }, [clearCommitTimer, destino, pathname, signingOut])
+    if (salidaForzada) clearCommitTimer()
+  }, [clearCommitTimer, salidaForzada])
 
   useEffect(() => {
     if (!destino) return

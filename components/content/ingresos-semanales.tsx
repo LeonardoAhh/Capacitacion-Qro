@@ -170,17 +170,9 @@ export default function IngresosSemanalesContent() {
 
   // ─── Tab activo ─────────────────────────────────────────────────────────
 
-  const [activeTab, setActiveTab] = useState("")
-
-  // Ajusta el tab activo si las semanas cambian (ej. por filtro)
-  useEffect(() => {
-    if (weeks.length === 0) {
-      setActiveTab("")
-      return
-    }
-    const stillValid = weeks.some((w) => w.key === activeTab)
-    if (!stillValid) setActiveTab(weeks[0].key)
-  }, [weeks, activeTab])
+  const [tabElegido, setActiveTab] = useState("")
+  // Si las semanas cambian (ej. por filtro) y la elegida ya no está, se muestra la primera.
+  const activeTab = weeks.some((w) => w.key === tabElegido) ? tabElegido : weeks[0]?.key ?? ""
 
   const activeIdx = weeks.findIndex((w) => w.key === activeTab)
   const activeWeek = weeks[activeIdx] ?? null

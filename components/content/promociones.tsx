@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useMemo, useCallback } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import Link from "next/link"
 import {
   ChartNoAxesColumnIncreasing,
@@ -138,7 +139,9 @@ export default function PromocionesContent({
     return [...conCategoria, ...sinCategoria]
   }, [empleadosIndexados, busqueda, filters])
 
-  React.useEffect(() => { setPagina(1) }, [busqueda, filters])
+  // Buscar o filtrar regresa a la primera página.
+  useAlCambiar(busqueda, () => setPagina(1))
+  useAlCambiar(filters, () => setPagina(1))
 
   const totalPaginas = Math.ceil(todosOrdenados.length / PAGE_SIZE)
   const { paginadosConCategoria, paginadosSinCategoria } = useMemo(() => {

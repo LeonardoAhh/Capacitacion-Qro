@@ -1,5 +1,6 @@
 "use client"
-import { useState, useEffect, useMemo } from "react"
+import { useState, useMemo } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Building2, Plus } from "lucide-react"
@@ -65,7 +66,9 @@ export function CapPositionsTab({
   const safePage   = Math.min(posPage, totalPages)
   const paginated  = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
-  useEffect(() => { setPosPage(1) }, [posSearch, filters])
+  // Buscar o filtrar regresa a la primera página.
+  useAlCambiar(posSearch, () => setPosPage(1))
+  useAlCambiar(filters, () => setPosPage(1))
 
   return (
     <div className="space-y-4">

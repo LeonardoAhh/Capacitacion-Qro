@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import {
   Plus,
   Pencil,
@@ -126,8 +127,8 @@ function CursoDialog({ open, saving, inicial, onClose, onSave }: CursoDialogProp
   )
   const [errors, setErrors] = useState<Partial<Record<keyof CursoFormState, string>>>({})
 
-  // Reset form when dialog opens
-  React.useEffect(() => {
+  // Al abrir (o cambiar el curso con el diálogo abierto) el formulario parte de cero o del curso.
+  useAlCambiar(open ? (inicial ?? EMPTY_FORM) : null, () => {
     if (open) {
       setErrors({})
       setForm(
@@ -143,7 +144,7 @@ function CursoDialog({ open, saving, inicial, onClose, onSave }: CursoDialogProp
           : EMPTY_FORM
       )
     }
-  }, [open, inicial])
+  })
 
   const set = <K extends keyof CursoFormState>(key: K, value: CursoFormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }))

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { useEvaluationReducedMotion } from "./use-evaluation-motion";
 import {
   calcularPonderacion,
@@ -55,10 +56,11 @@ export function useEvaluationForm({ data, onUpdate, onGuardar, guardarDisabled, 
 
   const clearStepError = () => setStepError("");
 
-  useEffect(() => {
+  // Otra evaluación vuelve al primer paso sin errores.
+  useAlCambiar(identity, () => {
     setActiveView(1);
     setStepError("");
-  }, [identity]);
+  });
 
   const focusStep = () => requestAnimationFrame(() => {
     const heading = document.getElementById(headingId);

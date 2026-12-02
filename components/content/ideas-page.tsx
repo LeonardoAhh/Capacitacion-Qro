@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { CheckCircle2, CircleDot, Clock, Folder, Inbox, Lightbulb, RotateCw, TriangleAlert, type LucideIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -189,9 +190,10 @@ export function IdeasPage() {
     void leer(false)
   }, [leer])
 
-  useEffect(() => {
-    setPage(1)
-  }, [estado, sectionFilters, busqueda])
+  // Filtrar o buscar regresa a la primera página.
+  useAlCambiar(estado, () => setPage(1))
+  useAlCambiar(sectionFilters, () => setPage(1))
+  useAlCambiar(busqueda, () => setPage(1))
 
   const conteos = useMemo(() => {
     const counts: Record<FiltroEstado, number> = { todas: 0, nueva: 0, en_revision: 0, hecha: 0 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { dias, pendingEvalStatus } from "@/lib/desempeno/pending-status";
 import { estadoVentanaEvaluacion } from "@/lib/desempeno/hitos-nuevo-ingreso";
 import { getVentanaEntrega, semestreEnEntrega } from "@/lib/desempeno/ventana-entrega";
@@ -32,9 +33,9 @@ export function useEvaluationQueue(context: EvaluationSearchContext, enabled: bo
   // Las listas se cargan una vez; quien se evalúa en esta sesión sale de la fila sin recargar.
   const [completed, setCompleted] = useState<string[]>([]);
   const savedNumero = saveSuccess ? data?.numero_empleado : undefined;
-  useEffect(() => {
-    if (savedNumero) setCompleted(current => current.includes(savedNumero) ? current : [...current, savedNumero]);
-  }, [savedNumero]);
+  useAlCambiar(savedNumero, (numero) => {
+    if (numero) setCompleted(current => current.includes(numero) ? current : [...current, numero]);
+  });
 
   const items = useMemo<QueueItem[]>(() => {
     const nuevoIngreso = deptGroups.flatMap(group => group.items.flatMap(employee => {

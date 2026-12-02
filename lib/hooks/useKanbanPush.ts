@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { activateKanbanPush, deactivateKanbanPush, syncKanbanPush, type KanbanPushState } from "@/lib/kanban-push"
 
 export type KanbanPushHookState = KanbanPushState | "checking" | "activating" | "deactivating"
@@ -19,13 +20,12 @@ export function useKanbanPush(userId: string | null, activo: boolean) {
     return () => { mountedRef.current = false }
   }, [])
 
+  // Encender, apagar o cambiar de usuario vuelve a "checking" durante el render; el efecto solo sincroniza.
+  useAlCambiar(activo && userId ? userId : null, () => setState("checking"))
+
   useEffect(() => {
-    if (!activo || !userId) {
-      setState("checking")
-      return
-    }
+    if (!activo || !userId) return
     let active = true
-    setState("checking")
     syncKanbanPush(userId)
       .then(next => { if (active) setState(next) })
       .catch(() => { if (active) setState("inactive") })
