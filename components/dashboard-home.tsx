@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { BadgeCheck, Clock, Fingerprint, GraduationCap, ShieldCheck, Timer, TrendingUp } from "lucide-react"
-import { GreetingBar } from "@/components/greeting-bar"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { CumplimientoProvider } from "@/components/dashboard-cumplimiento-context"
 import DashboardCumplimiento from "@/components/dashboard-cumplimiento"
@@ -37,14 +36,10 @@ function DashboardContent() {
     const { Panel } = seccion
 
     return (
-        <div className="space-y-6 dense:space-y-4">
-            <GreetingBar />
-
-            {/* Navegación interna compartida: la fila activa se desliza y cada apartado entra con un fundido corto. */}
-            <SectionNavLayout label="Apartados de inicio" items={NAV} value={activa} onValueChange={setActiva}>
-                <Panel />
-            </SectionNavLayout>
-        </div>
+        // Navegación interna compartida: la fila activa se desliza y cada apartado entra con un fundido corto.
+        <SectionNavLayout label="Apartados de inicio" items={NAV} value={activa} onValueChange={setActiva}>
+            <Panel />
+        </SectionNavLayout>
     )
 }
 

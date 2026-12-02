@@ -2,6 +2,7 @@
 
 import { Target } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { PositionSelector } from "./position-selector";
 import { evaluationStyles } from "./presentation";
 import { useObjectivesCatalog } from "./use-objectives-catalog";
@@ -30,12 +31,12 @@ export function ObjectivesCatalog() {
       {!puesto ? <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-(--card-padding) py-12 text-center">
         <Target className="size-6 text-muted-foreground" aria-hidden="true" />
         <p className={evaluationStyles.description}>{COPY.choose}</p>
-      </div> : objetivos.length ? <ol className="divide-y rounded-xl border bg-card">
+      </div> : objetivos.length ? <Card asChild className="divide-y"><ol>
         {objetivos.map(obj => <li key={obj.numero} className="flex items-start gap-3 px-(--table-cell-padding-x) py-(--table-cell-padding-y)">
           <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-label-sm tabular-nums text-muted-foreground" aria-hidden="true">{obj.numero}</span>
           <span className="min-w-0 break-words text-body-md text-foreground">{obj.descripcion}</span>
         </li>)}
-      </ol> : <p className={evaluationStyles.description}>{COPY.empty}</p>}
+      </ol></Card> : <p className={evaluationStyles.description}>{COPY.empty}</p>}
     </section>
   </>;
 }

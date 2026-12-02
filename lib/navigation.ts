@@ -19,16 +19,12 @@ import {
   FileClock,
   FileSearch,
   FileText,
-  FolderOpen,
-  Handshake,
   HeartPulse,
   LayoutDashboard,
   SquareKanban,
   SquarePen,
-  TableProperties,
   Tags,
   Target,
-  UserRoundCog,
   UsersRound,
 } from "lucide-react"
 
@@ -88,9 +84,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: DESEMPENO.pages.evaluation.title, href: DESEMPENO.routes.home, icon: SquarePen },
       { label: DESEMPENO.pages.pending.title, href: DESEMPENO.routes.pending, icon: ClipboardList },
-      { label: DESEMPENO.pages.saved.title, href: DESEMPENO.routes.saved, icon: FolderOpen },
       { label: DESEMPENO.pages.objectives.title, href: DESEMPENO.routes.objectives, icon: Target },
-      { label: "Compromisos", href: "/seguimiento", icon: Handshake },
       { label: "Cumplimiento", href: "/cumplimiento", icon: BadgeCheck },
     ],
   },
@@ -99,9 +93,7 @@ export const NAV_SECTIONS: NavSection[] = [
     collapsible: true,
     items: [
       { label: "Plantilla", href: "/plantilla", icon: UsersRound },
-      { label: "Matriz de Habilidades", href: "/matriz", icon: TableProperties },
       { label: "Categorías", href: "/promociones", icon: Tags },
-      { label: "Recontratación", href: "/recontratacion", icon: UserRoundCog },
       { label: "Exámenes", href: "/examenes", icon: ClipboardPenLine },
       { label: "DNC", href: "/dnc", icon: FileSearch },
       { label: "Plan Anual", href: "/plan-anual", icon: CalendarDays },
@@ -160,11 +152,9 @@ const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   "/desempeno": "Evaluación de Desempeño",
   "/cumplimiento": "Cumplimiento de Evaluaciones",
   "/desempeno/formatos": "Formatos de Evaluación en Blanco",
-  [DESEMPENO.routes.saved]: DESEMPENO.pages.saved.title,
   [DESEMPENO.routes.pending]: DESEMPENO.pages.pending.title,
   [DESEMPENO.routes.objectives]: DESEMPENO.pages.objectives.title,
   [DESEMPENO.routes.late]: "Captura tardía",
-  "/seguimiento": "Seguimiento de Compromisos",
 }
 
 const EXTRA_ROUTE_LABELS: Record<string, string> = {
@@ -175,12 +165,8 @@ const EXTRA_ROUTE_LABELS: Record<string, string> = {
 
 const ROUTE_PREFIX_LABELS = [
   { prefix: "/plantilla/empleado/", label: "Registros del empleado" },
-  { prefix: "/plantilla/matriz/", label: "Matriz de capacitación" },
-  { prefix: "/recontratacion/", label: "Revisión de contrato" },
   { prefix: "/plan-anual/cursos-fijos/", label: "Cursos fijos" },
   { prefix: "/plan-anual/importar-dnc/", label: "Importar DNC" },
-  // Después de los overrides exactos: /promociones/reglas conserva su propia etiqueta.
-  { prefix: "/promociones/", label: "Detalle de promoción" },
 ]
 
 /** True when `pathname` is `href` itself or anywhere below it. */

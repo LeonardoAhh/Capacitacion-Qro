@@ -200,10 +200,10 @@ export function CargarCursosPage({ onSaved }: { onSaved?: () => void }) {
                 </section>
               </Card>
             ) : (
-              <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-(--card-padding) text-body-md text-foreground">
+              <Card className="flex items-center gap-2 p-(--card-padding) text-body-md text-foreground">
                 <CheckCircle2 className="size-4 shrink-0 text-chart-1-deep" aria-hidden="true" />
                 Todos los cursos coinciden con el catálogo. Listo para cargar.
-              </div>
+              </Card>
             )}
 
             <div className="flex flex-wrap items-center justify-end gap-2">

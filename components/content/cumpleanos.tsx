@@ -81,7 +81,7 @@ function BirthdayTable({ label, showHead, entries, canEdit, selectedIds, sending
       <p className="flex items-center gap-2 text-eyebrow uppercase text-muted-foreground">
         {label}<span className="tabular-nums">· {entries.length}</span>
       </p>
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <Card className="overflow-hidden">
         <Table className="table-fixed">
           {/* Anchos en colgroup: todas las tablas alinean sus columnas aunque solo la primera muestre encabezados. */}
           <colgroup>
@@ -146,7 +146,7 @@ function BirthdayTable({ label, showHead, entries, canEdit, selectedIds, sending
             })}
           </TableBody>
         </Table>
-      </div>
+      </Card>
     </section>
   )
 }

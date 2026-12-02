@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { Loader2, Plus, X } from "lucide-react"
+import { CircleAlert, Loader2, Plus, X } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useCapacitacion, useRole } from "@/lib/hooks"
 import type { Course, Position, PositionCourse } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
-import { PLANTILLA_PATH } from "@/components/content/plantilla-paths"
+import { PLANTILLA_PUESTOS_PATH } from "@/components/content/plantilla-paths"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
 type Estado =
@@ -70,12 +72,15 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
 
   if (estado.status !== "ready") {
     return (
-      <div role="alert" className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-(--card-padding)">
-        <p className="text-body-md text-foreground">
+      <Alert variant="destructive" className="grid gap-3">
+        <CircleAlert className="size-4" aria-hidden="true" />
+        <AlertDescription>
           {estado.status === "not-found" ? "No se encontró el puesto." : estado.message}
-        </p>
-        <Button asChild variant="outline" size="sm" className="touch-target"><Link href={PLANTILLA_PATH}>Volver a plantilla</Link></Button>
-      </div>
+        </AlertDescription>
+        <div>
+          <Button asChild variant="outline" size="sm" className="touch-target"><Link href={PLANTILLA_PUESTOS_PATH}>Volver a puestos</Link></Button>
+        </div>
+      </Alert>
     )
   }
 
@@ -147,7 +152,7 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
             Este puesto todavía no tiene cursos requeridos.
           </p>
         ) : (
-          <ol className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          <Card asChild className="divide-y divide-border overflow-hidden"><ol>
             {positionCourses.map(item => (
               <li key={item.id} className="flex min-h-(--control-height) min-w-0 items-center gap-3 px-4 py-2">
                 <span className="w-6 shrink-0 text-right text-body-sm tabular-nums text-muted-foreground">{item.order_index}</span>
@@ -161,7 +166,7 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
                 )}
               </li>
             ))}
-          </ol>
+          </ol></Card>
         )}
       </section>
     </div>

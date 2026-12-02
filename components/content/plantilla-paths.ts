@@ -1,8 +1,13 @@
 /** Rutas de /plantilla y sus páginas de detalle. */
 export const PLANTILLA_PATH = "/plantilla"
 
-export function puestoCursosHref(puestoId: string) {
-  return `${PLANTILLA_PATH}/puestos/${encodeURIComponent(puestoId)}`
+/** Apartado Puestos de /plantilla: a donde regresa la página de cursos de un puesto. */
+export const PLANTILLA_PUESTOS_PATH = `${PLANTILLA_PATH}?seccion=puestos`
+
+/** Cursos de un puesto; `origen=plantilla` hace que el título regrese con historial. */
+export function puestoCursosHref(puestoId: string, origen?: "plantilla") {
+  const base = `${PLANTILLA_PATH}/puestos/${encodeURIComponent(puestoId)}`
+  return origen ? `${base}?origen=${origen}` : base
 }
 
 /** Apartados de la página de registros de un empleado, en el orden de su navegación interna. */

@@ -3,6 +3,7 @@
 import { useId, useMemo, useState } from "react"
 import { ChevronDown } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { JsonImportError, JsonPasteStep, JsonReviewHeader } from "@/components/content/plantilla/json-import-step"
 import { CATEGORY_META } from "@/lib/constants/incidencias"
@@ -239,13 +240,13 @@ export function IncidenciasBulkImport({
           ]}
         />
 
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <Card className="overflow-hidden">
           <ul className="max-h-[28rem] divide-y divide-border overflow-y-auto scrollbar-thin">
             {previewGroups.map((group) => (
               <EmployeePreviewRow key={group.numero} group={group} />
             ))}
           </ul>
-        </div>
+        </Card>
 
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button type="button" variant="outline" size="sm" disabled={saving} onClick={reiniciar}>

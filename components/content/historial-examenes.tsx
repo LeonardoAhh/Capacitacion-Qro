@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { CircleAlert, History, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Card } from "@/components/ui/card"
 import { folioExamen, formatFechaExamen, useHistorialExamenes } from "@/lib/hooks/useHistorialExamenes"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { TabsToolbar } from "@/components/ui/tabs-toolbar"
@@ -54,7 +55,7 @@ export default function HistorialExamenesContent() {
       </TabsToolbar>
 
       {loading ? (
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <Card className="overflow-hidden">
           <Table aria-label="Cargando exámenes" aria-busy="true" className="table-fixed">
             <TableHeader className="bg-muted/50">
               <TableRow className="hover:bg-transparent">
@@ -82,7 +83,7 @@ export default function HistorialExamenesContent() {
               ))}
             </TableBody>
           </Table>
-        </div>
+        </Card>
       ) : error ? (
         <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>
       ) : examenes.length === 0 ? (
@@ -92,7 +93,7 @@ export default function HistorialExamenesContent() {
           <p className="text-body-sm text-muted-foreground">Los exámenes generados aparecerán aquí para consultar sus hojas de respuestas.</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <Card className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Exámenes generados</caption>
             <TableHeader className="bg-muted/50">
@@ -152,7 +153,7 @@ export default function HistorialExamenesContent() {
               })}
             </TableBody>
           </Table>
-        </div>
+        </Card>
       )}
     </div>
   )

@@ -1,13 +1,31 @@
 "use client"
 
-import { useId, useState, type ReactNode } from "react"
-import { Trash2 } from "lucide-react"
+import { useEffect, useId, useState, type ReactNode } from "react"
+import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import type { ModalSize } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ModalViews } from "@/components/ui/modal-views"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+
+const NAV_BUTTON = "w-(--control-height-sm) px-0 text-muted-foreground hover:text-foreground focus-inset"
+
+function isInteractiveInput(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || target.isContentEditable) return true
+  return Boolean(target.closest('[role="combobox"], [role="listbox"], [role="menu"]'))
+}
+
+/** Paso entre registros de la lista sin cerrar el modal. */
+export interface RecordDialogNavigation {
+  /** Posición del registro abierto, desde 1. */
+  index: number
+  total: number
+  onPrevious: () => void
+  onNext: () => void
+}
 
 type RecordView = "detail" | "delete" | `section:${string}`
 
@@ -33,6 +51,16 @@ export interface RecordDialogSection {
   label?: string
   icon?: ReactNode
   content: ReactNode
+  /** Acción principal opcional en el pie de la subvista junto a "Atrás" (p. ej. Imprimir). */
+  action?: {
+    label: string
+    icon?: ReactNode
+    onClick: () => void
+    disabled?: boolean
+    loading?: boolean
+  }
+  /** Oculta el estado de autoguardado en el encabezado de esta subvista. */
+  hideStatus?: boolean
 }
 
 export interface RecordDialogProps {
@@ -47,6 +75,8 @@ export interface RecordDialogProps {
   status?: ReactNode
   /** Apartados secundarios: filas bajo el detalle que entran a su propia vista. */
   sections?: RecordDialogSection[]
+  /** Navegación ‹ › en el encabezado del detalle para pasar entre registros sin cerrar. */
+  navigation?: RecordDialogNavigation
   remove?: RecordDialogRemove
 }
 
@@ -56,7 +86,7 @@ export interface RecordDialogProps {
  * vista dentro del mismo modal; el alto se ajusta solo. Al borrar, el modal se cierra y quien lo usa
  * anima la salida del registro en su lista. Con movimiento reducido, las vistas cambian sin desplazarse.
  */
-export function RecordDialog({ open, onClose, title, size = "md", detail, status, sections = [], remove }: RecordDialogProps) {
+export function RecordDialog({ open, onClose, title, size = "md", detail, status, sections = [], navigation, remove }: RecordDialogProps) {
   const confirmId = useId()
   const [view, setView] = useState<RecordView>("detail")
   const [direction, setDirection] = useState(1)
@@ -93,12 +123,62 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, status
   }
 
   const confirmReady = !remove?.confirmText || typed.trim() === remove.confirmText
+  const hasNavigation = Boolean(navigation && navigation.total > 1)
+
+  useEffect(() => {
+    if (!open || view !== "detail" || !hasNavigation || !navigation || busy) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || isInteractiveInput(event.target)) return
+      if (event.key === "ArrowLeft" && navigation.index > 1) {
+        event.preventDefault()
+        navigation.onPrevious()
+      } else if (event.key === "ArrowRight" && navigation.index < navigation.total) {
+        event.preventDefault()
+        navigation.onNext()
+      }
+    }
+    document.addEventListener("keydown", onKeyDown)
+    return () => document.removeEventListener("keydown", onKeyDown)
+  }, [open, view, hasNavigation, navigation, busy])
+
+  const headerAside = (
+    <>
+      {(view === "detail" || (section && !section.hideStatus)) && status}
+      {view === "detail" && hasNavigation && navigation && (
+        <nav aria-label="Cambiar de registro" className="flex shrink-0 items-center">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className={NAV_BUTTON}
+            aria-label="Anterior"
+            disabled={navigation.index <= 1 || busy}
+            onClick={navigation.onPrevious}
+          >
+            <ChevronLeft aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className={NAV_BUTTON}
+            aria-label="Siguiente"
+            disabled={navigation.index >= navigation.total || busy}
+            onClick={navigation.onNext}
+          >
+            <ChevronRight aria-hidden="true" />
+          </Button>
+          <span aria-hidden="true" className="ml-1 h-4 w-px bg-border" />
+        </nav>
+      )}
+    </>
+  )
 
   return (
     <ResponsiveShell open={open} onClose={close} size={size} title={title}>
       <ModalHeader
         title={headerTitle}
-        aside={view === "detail" || section ? status : undefined}
+        aside={headerAside}
         onClose={close}
       />
 
@@ -129,7 +209,18 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, status
         />
       )}
       {/* Las subvistas regresan igual que la confirmación de borrado: "Atrás" en el pie. */}
-      {section && <ModalFooter onCancel={() => go("detail")} cancelLabel="Atrás" />}
+      {section && (
+        <ModalFooter
+          onCancel={() => go("detail")}
+          cancelLabel="Atrás"
+          cancelDisabled={section.action?.loading}
+          onConfirm={section.action?.onClick}
+          confirmLabel={section.action?.label}
+          confirmIcon={section.action?.icon}
+          confirmDisabled={section.action?.disabled}
+          saving={section.action?.loading}
+        />
+      )}
       {view === "delete" && remove && (
         <ModalFooter
           onCancel={() => { setTyped(""); go("detail") }}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -140,7 +141,7 @@ export function PlanAnualImportarDncPage({ anio }: { anio: number }) {
             No hay cursos autorizados en las DNC de {anio}.
           </p>
         ) : (
-          <section aria-label="Cursos autorizados en las DNC" className="overflow-hidden rounded-xl border bg-card">
+          <Card asChild className="overflow-hidden"><section aria-label="Cursos autorizados en las DNC">
             <div className={cn("flex items-center gap-3 border-b bg-muted/50 px-(--card-padding) py-2 lg:grid", COLUMNAS)}>
               <label className={cn("flex items-center gap-3 text-eyebrow uppercase text-muted-foreground", disponibles.length ? "cursor-pointer" : "cursor-default")}>
                 <Checkbox checked={todas ? true : seleccionadas.length ? "indeterminate" : false} disabled={disponibles.length === 0}
@@ -158,7 +159,7 @@ export function PlanAnualImportarDncPage({ anio }: { anio: number }) {
                   onChange={cambios => actualizar(propuesta.course_id, cambios)} />
               ))}
             </ul>
-          </section>
+          </section></Card>
         )}
     </div>
   )

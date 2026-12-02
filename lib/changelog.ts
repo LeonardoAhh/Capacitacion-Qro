@@ -33,6 +33,17 @@ export interface Novedad {
 
 export const CHANGELOG: readonly Novedad[] = [
   {
+    id: "2026-12-02",
+    fecha: "2026-12-02",
+    titulo: "Todo desde el menú de Plantilla",
+    cambios: [
+      { seccion: "Plantilla", texto: "Recontratación ya no está en el menú: en Plantilla, abre Editar de un nuevo ingreso y usa Imprimir formato." },
+      { seccion: "Plantilla", texto: "La Matriz de capacitación se abre desde el menú de cada persona en Plantilla y ahí mismo puedes descargar su PDF." },
+      { seccion: "Plantilla", texto: "Evaluadas y Compromisos pasaron a Plantilla: abre Evaluaciones en el menú de cada persona y usa el filtro Con compromisos para ver quién tiene revisión." },
+      { seccion: "Plantilla", texto: "Nuevas columnas de fin de contrato, evaluaciones y fecha de ingreso; elige cuáles ver con el botón Columnas." },
+    ],
+  },
+  {
     id: "2026-12-01",
     fecha: "2026-12-01",
     titulo: "Cerrar hallazgos con fotos",

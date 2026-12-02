@@ -1,8 +1,10 @@
 "use client"
 
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
-import { Plus } from "lucide-react"
+import { CircleAlert, Plus } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { CompactPager } from "@/components/ui/compact-pager"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -170,16 +172,19 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
           {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} aria-hidden="true" className="h-(--control-height) w-full" />)}
         </div>
       ) : error ? (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-(--card-padding) py-3">
-          <p className="text-body-md text-destructive">{error}</p>
-          <Button type="button" variant="outline" size="sm" className="touch-target" onClick={() => void load()}>Reintentar</Button>
-        </div>
+        <Alert variant="destructive" className="grid gap-3">
+          <CircleAlert className="size-4" aria-hidden="true" />
+          <AlertDescription>{error}</AlertDescription>
+          <div>
+            <Button type="button" variant="outline" size="sm" className="touch-target" onClick={() => void load()}>Reintentar</Button>
+          </div>
+        </Alert>
       ) : records.length === 0 ? (
         <p className="rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
           No hay días con {config.plural} para este empleado.
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <Card className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">{capitalize(config.plural)} de #{numeroEmpleado} por día</caption>
             <TableHeader className="bg-muted/50">
@@ -223,7 +228,7 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
               })}
             </TableBody>
           </Table>
-        </div>
+        </Card>
       )}
 
       {canCapturePlantilla && (

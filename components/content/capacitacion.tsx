@@ -7,8 +7,11 @@ import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-n
 import { useCapacitacion, useNuevoIngreso, useRole } from "@/lib/hooks"
 import type { Department, Position, Course, PositionCourse, Employee, EmployeeCourse, NuevoIngreso } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
+import { supabase } from "@/lib/supabase/client"
 
 import { EmployeeRecordDialog } from "@/components/content/employee-record-dialog"
+import { CapMatrizModal } from "@/components/content/cap-matriz-modal"
+import { EmployeeEvaluationsModal } from "@/components/content/plantilla/employee-evaluations-modal"
 import type { EditEmployeeForm } from "@/components/content/employee-edit-fields"
 import type { SeguimientoValue } from "@/components/content/plantilla/seguimiento-ingreso-fields"
 import { CapNewPositionDialog } from "@/components/content/cap-new-position-dialog"
@@ -61,7 +64,7 @@ function hrefDeApartado(tab: PlantillaTab) {
 }
 
 export default function CapacitacionContent() {
-  const { canEdit, isReadOnly, employeesOnly } = useRole()
+  const { canEdit, isReadOnly, employeesOnly, supervisesEvaluations } = useRole()
   // Lo que se elige en la página manda; si no se ha elegido, el apartado guardado (solo existe en el navegador).
   const [chosenTab, setChosenTab] = useState<PlantillaTab | null>(null)
   const storedTab = useLecturaNavegador(leerApartadoGuardado, null)
@@ -81,6 +84,7 @@ export default function CapacitacionContent() {
   const [courses, setCourses] = useState<Course[]>([])
   const [employees, setEmployees] = useState<Employee[]>([])
   const [ingresos, setIngresos] = useState<NuevoIngreso[]>([])
+  const [compromisosNumeros, setCompromisosNumeros] = useState<ReadonlySet<string>>(() => new Set())
   const [empCourses, setEmpCourses] = useState<EmployeeCourse[]>([])
   const [positionCourses, setPositionCourses] = useState<PositionCourse[]>([])
   const [loadingPositions, setLoadingPositions] = useState(false)
@@ -108,12 +112,79 @@ export default function CapacitacionContent() {
 
   // Ficha del empleado: toma al empleado de la lista para mostrar lo recién guardado.
   const [fichaId, setFichaId] = useState<string | null>(null)
+  const [fichaIds, setFichaIds] = useState<string[]>([])
   const [fichaOpen, setFichaOpen] = useState(false)
   const fichaEmployee = useMemo(() => employees.find(emp => emp.id === fichaId) ?? null, [employees, fichaId])
+  const fichaListaIds = useMemo(() => {
+    const vigentes = new Set(employees.map(emp => emp.id))
+    return fichaIds.filter(id => vigentes.has(id))
+  }, [employees, fichaIds])
+  const fichaIndex = fichaId ? fichaListaIds.indexOf(fichaId) : -1
+  const fichaNavigation = useMemo(() => (
+    fichaIndex >= 0 && fichaListaIds.length > 1
+      ? {
+          index: fichaIndex + 1,
+          total: fichaListaIds.length,
+          onPrevious: () => { if (fichaIndex > 0) setFichaId(fichaListaIds[fichaIndex - 1]) },
+          onNext: () => { if (fichaIndex < fichaListaIds.length - 1) setFichaId(fichaListaIds[fichaIndex + 1]) },
+        }
+      : undefined
+  ), [fichaIndex, fichaListaIds])
   // Borrado desde la ficha: la ficha se cierra y su fila muestra "Empleado eliminado" y cae
   // (RemovedTableRow); al terminar, el empleado sale de la lista.
   const [removingId, setRemovingId] = useState<string | null>(null)
   const closeFicha = useCallback(() => setFichaOpen(false), [])
+
+  // Matriz de capacitación en panel flotante (requeridos e historial) navegando sobre los visibles.
+  const [matrizId, setMatrizId] = useState<string | null>(null)
+  const [matrizIds, setMatrizIds] = useState<string[]>([])
+  const matrizEmployee = useMemo(() => employees.find(emp => emp.id === matrizId) ?? null, [employees, matrizId])
+  const matrizListaIds = useMemo(() => {
+    const vigentes = new Set(employees.map(emp => emp.id))
+    return matrizIds.filter(id => vigentes.has(id))
+  }, [employees, matrizIds])
+  const matrizIndex = matrizId ? matrizListaIds.indexOf(matrizId) : -1
+  const matrizNavigation = useMemo(() => (
+    matrizIndex >= 0 && matrizListaIds.length > 1
+      ? {
+          index: matrizIndex + 1,
+          total: matrizListaIds.length,
+          onPrevious: () => { if (matrizIndex > 0) setMatrizId(matrizListaIds[matrizIndex - 1]) },
+          onNext: () => { if (matrizIndex < matrizListaIds.length - 1) setMatrizId(matrizListaIds[matrizIndex + 1]) },
+        }
+      : undefined
+  ), [matrizIndex, matrizListaIds])
+  const closeMatriz = useCallback(() => setMatrizId(null), [])
+
+  // Evaluaciones de desempeño en modal (sin salir de Plantilla) navegando sobre los visibles con número.
+  const [evalsId, setEvalsId] = useState<string | null>(null)
+  const [evalsIds, setEvalsIds] = useState<string[]>([])
+  const evalsEmployee = useMemo(() => employees.find(emp => emp.id === evalsId) ?? null, [employees, evalsId])
+  const evalsListaIds = useMemo(() => {
+    const vigentes = new Set(employees.filter(emp => Boolean(emp.numero)).map(emp => emp.id))
+    return evalsIds.filter(id => vigentes.has(id))
+  }, [employees, evalsIds])
+  const evalsIndex = evalsId ? evalsListaIds.indexOf(evalsId) : -1
+  const evalsNavigation = useMemo(() => (
+    evalsIndex >= 0 && evalsListaIds.length > 1
+      ? {
+          index: evalsIndex + 1,
+          total: evalsListaIds.length,
+          onPrevious: () => { if (evalsIndex > 0) setEvalsId(evalsListaIds[evalsIndex - 1]) },
+          onNext: () => { if (evalsIndex < evalsListaIds.length - 1) setEvalsId(evalsListaIds[evalsIndex + 1]) },
+        }
+      : undefined
+  ), [evalsIndex, evalsListaIds])
+  const closeEvals = useCallback(() => setEvalsId(null), [])
+  const handleCommitmentsChange = useCallback((numero: string, hasCommitments: boolean) => {
+    setCompromisosNumeros(prev => {
+      if (prev.has(numero) === hasCommitments) return prev
+      const next = new Set(prev)
+      if (hasCommitments) next.add(numero)
+      else next.delete(numero)
+      return next
+    })
+  }, [])
   const quitarEmpleado = useCallback((id: string) => {
     setEmployees(prev => prev.filter(emp => emp.id !== id))
     setRemovingId(current => current === id ? null : current)
@@ -246,6 +317,26 @@ export default function CapacitacionContent() {
     loadEmployees()
     if (leerApartadoGuardado() === "cursos") void loadCoursesTabData()
   }, [loadCoursesTabData, loadEmployees, loadPositionData])
+
+  useEffect(() => {
+    if (!supervisesEvaluations) return
+    let active = true
+    void (async () => {
+      const { data, error } = await supabase
+        .from("evaluaciones_desempeno")
+        .select("numero_empleado")
+        .not("compromisos", "is", null)
+        .neq("compromisos", "")
+      if (!active || error) return
+      const numeros = new Set<string>()
+      for (const row of data ?? []) {
+        const num = row.numero_empleado as string | null
+        if (num) numeros.add(num)
+      }
+      setCompromisosNumeros(numeros)
+    })()
+    return () => { active = false }
+  }, [supervisesEvaluations])
 
   const handleTabChange = useCallback(async (next: PlantillaTab) => {
     setChosenTab(next)
@@ -383,9 +474,22 @@ export default function CapacitacionContent() {
           <CapHistorialTab
             employees={employees}
             ingresos={ingresosPorNumero}
+            compromisosNumeros={supervisesEvaluations ? compromisosNumeros : undefined}
             loadingEmployees={loadingEmployees}
             acciones={canEdit ? <IngresoAcciones saving={ingresoSaving} onCreate={handleCreateIngreso} /> : undefined}
-            onViewEmployee={emp => { setFichaId(emp.id); setFichaOpen(true) }}
+            onViewEmployee={(emp, visibleIds) => {
+              setFichaId(emp.id)
+              setFichaIds(visibleIds ?? [emp.id])
+              setFichaOpen(true)
+            }}
+            onViewMatriz={(emp, visibleIds) => {
+              setMatrizId(emp.id)
+              setMatrizIds(visibleIds ?? [emp.id])
+            }}
+            onViewEvaluations={supervisesEvaluations ? (emp, visibleIds) => {
+              setEvalsId(emp.id)
+              setEvalsIds(visibleIds ?? [emp.id])
+            } : undefined}
             canEdit={canEdit && !isReadOnly}
             removingId={removingId}
             onRemoved={quitarEmpleado}
@@ -399,11 +503,30 @@ export default function CapacitacionContent() {
         ingreso={fichaEmployee?.numero ? ingresosPorNumero.get(fichaEmployee.numero) ?? null : null}
         open={fichaOpen}
         canEdit={canEdit && !isReadOnly}
+        navigation={fichaNavigation}
         onClose={closeFicha}
         onSave={autosaveEmployee}
         onSaveSeguimiento={autosaveSeguimiento}
         onDelete={deleteFromFicha}
       />
+
+      {matrizEmployee && (
+        <CapMatrizModal
+          employee={matrizEmployee}
+          navigation={matrizNavigation}
+          onClose={closeMatriz}
+        />
+      )}
+
+      {evalsEmployee && (
+        <EmployeeEvaluationsModal
+          employee={evalsEmployee}
+          canEdit={canEdit && !isReadOnly}
+          navigation={evalsNavigation}
+          onCommitmentsChange={handleCommitmentsChange}
+          onClose={closeEvals}
+        />
+      )}
 
       <CapNewPositionDialog
         open={newPosOpen}

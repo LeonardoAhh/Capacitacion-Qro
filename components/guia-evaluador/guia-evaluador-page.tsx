@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import { ArrowDown, ArrowRight, Info } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { WorkspaceContainer } from "@/components/ui/workspace-container"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
 import { GUIDE_COPY, GUIDE_STEPS, type GuideStep } from "@/components/content/desempeno/guide-steps"
@@ -37,7 +38,7 @@ const ACCESS_STEP = {
 export function GuiaEvaluadorPage() {
   return (
     // Toda la guía sobre el fondo de líneas de la app; las líneas acompañan el desplazamiento.
-    <WorkspaceBackdrop fixed className="bg-background sm:min-h-dvh">
+    <WorkspaceBackdrop className="bg-background sm:min-h-dvh">
       {/* Portada a pantalla completa: a la izquierda la guía; a la derecha un
           recorrido por los pasos. "Consultar pasos" baja al flujo completo. */}
       <header className="flex min-h-dvh items-center border-b border-border">
@@ -123,8 +124,7 @@ function StepCard({ anchor, index, label, title, description, children }: {
 }) {
   const headingId = `${anchor}-heading`
   return (
-    <article id={anchor} aria-labelledby={headingId}
-      className="scroll-mt-6 overflow-hidden rounded-xl border border-border bg-card">
+    <Card asChild className="scroll-mt-6 overflow-hidden"><article id={anchor} aria-labelledby={headingId}>
       <header className="flex items-start gap-4 border-b border-border p-(--card-padding)">
         <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-md border border-border bg-card text-label-sm tabular-nums text-primary-text">
           {stepNumber(index)}
@@ -136,7 +136,7 @@ function StepCard({ anchor, index, label, title, description, children }: {
         </div>
       </header>
       {children}
-    </article>
+    </article></Card>
   )
 }
 

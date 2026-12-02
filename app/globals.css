@@ -91,6 +91,9 @@
         /* Movimiento de layout (barra lateral, alto de modales): la misma curva de la app. */
         --motion-layout-duration: 280ms;
         --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        /* Resorte suave: pasa ~3% de su destino y regresa (barra lateral al abrir y cerrar). */
+        --motion-ease-spring: cubic-bezier(0.34, 1.16, 0.64, 1);
+        --motion-spring-duration: 380ms;
         /* design.md: header de 48px y workspace de 1536px. */
         --workspace-header-height: 3rem;
         --workspace-max-width: 96rem;
@@ -115,9 +118,11 @@
         --workspace-content-padding-y: 1.25rem;
         /* Elevación nivel 2 — Floating (design.md) y velo de modales. */
         --floating-shadow: 0 2px 2px hsl(0 0% 0% / 0.04), 0 8px 16px -4px hsl(0 0% 0% / 0.06);
+        /* Cards y filas que se pueden pulsar, al pasar el mouse: se elevan un poco más. */
+        --floating-shadow-hover: 0 4px 6px hsl(0 0% 0% / 0.05), 0 14px 28px -8px hsl(0 0% 0% / 0.12);
         --overlay-scrim: hsl(0 0% 0% / 0.4);
 
-        --background: 60 4% 95.1%;
+        --background: 60 4% 96.5%;
         --foreground: 240 3.3% 11.8%;
 
         --card: 60 11.1% 98.2%;
@@ -186,6 +191,8 @@
         /* Radios canónicos de design.md. */
         --radius-control: 0.375rem;
         --radius-card: 0.75rem;
+        /* Panel de contenido del workspace: un poco menos redondo que las Cards. */
+        --radius-stage: 0.5rem;
         --radius-panel: 1rem;
         --radius-category: 4rem;
         --radius-marketing: 6.25rem;
@@ -420,7 +427,7 @@ body {
     .workspace-shell[data-layout="app"] .workspace-stage {
         border: 1px solid hsl(var(--border));
         border-bottom: 0;
-        border-radius: var(--radius-card) var(--radius-card) 0 0;
+        border-radius: var(--radius-stage) var(--radius-stage) 0 0;
     }
 }
 
@@ -509,8 +516,9 @@ body {
         min-height: 0;
         overflow: hidden;
         border: 1px solid hsl(var(--border));
-        border-radius: var(--radius-card);
+        border-radius: var(--radius-stage);
         background-color: hsl(var(--background));
+        box-shadow: var(--floating-shadow);
     }
 
     /* Durante la animación de la barra el contenido ya tiene su ancho final (sidebar.tsx). */
@@ -538,7 +546,7 @@ body {
         flex: none;
         overflow: hidden;
         /* Abrir: el ancho se desliza y el contenido aparece cuando ya hay espacio para él. */
-        transition: width var(--motion-layout-duration) var(--motion-ease-out),
+        transition: width var(--motion-spring-duration) var(--motion-ease-spring),
             opacity 180ms var(--motion-ease-out) 100ms;
     }
 
@@ -546,7 +554,7 @@ body {
     .workspace-sidebar[data-collapsed="true"] {
         width: 0;
         opacity: 0;
-        transition: width var(--motion-layout-duration) var(--motion-ease-out),
+        transition: width var(--motion-spring-duration) var(--motion-ease-spring),
             opacity 120ms var(--motion-ease-out);
     }
 
@@ -798,6 +806,15 @@ input[type="color"]::-webkit-color-swatch {
     background-color: hsl(var(--primary) / 0.1);
 }
 
+/* ─── Cuadrícula de puntos ──────────────────────────────
+   Fondo de login, pantallas fuera del workspace y panel de contenido (DotGrid).
+   Gris del borde del tema; `local` hace que los puntos se desplacen con el contenido. */
+@utility dot-grid {
+    background-image: radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px);
+    background-size: var(--dot-grid-spacing, 20px) var(--dot-grid-spacing, 20px);
+    background-attachment: local;
+}
+
 /* ─── Touch target ──────────────────────────────────────
    Extiende el área interactiva a 44×44px (AGENTS.md §6) sin alterar el
    tamaño visual. Requiere un ancestro posicionado (`relative`). */
@@ -905,6 +922,38 @@ input[type="color"]::-webkit-color-swatch {
     animation: surface-enter 220ms var(--motion-ease-out) backwards;
 }
 
+/*
+ * Contenido de cada página del workspace (Dashboard): sube y aparece. Sus Cards entran después,
+ * en cascada por posición entre hermanas, con un desplazamiento menor para no sumarse al de la página.
+ */
+@keyframes page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+}
+
+@keyframes card-enter {
+    from {
+        opacity: 0;
+        transform: translateY(0.375rem);
+    }
+}
+
+.page-enter {
+    animation: page-enter 320ms var(--motion-ease-out) backwards;
+}
+
+.page-enter [data-slot="card"] {
+    animation: card-enter 280ms var(--motion-ease-out) backwards;
+    animation-delay: 60ms;
+}
+
+.page-enter [data-slot="card"]:nth-child(2) { animation-delay: 110ms; }
+.page-enter [data-slot="card"]:nth-child(3) { animation-delay: 160ms; }
+.page-enter [data-slot="card"]:nth-child(4) { animation-delay: 210ms; }
+.page-enter [data-slot="card"]:nth-child(n + 5) { animation-delay: 250ms; }
+
 /* Pestañas: el subrayado se desliza a la activa y su contenido entra con un fundido corto. */
 .tabs-indicator-animate {
     transition: transform var(--motion-layout-duration) var(--motion-ease-out),
@@ -953,7 +1002,9 @@ input[type="color"]::-webkit-color-swatch {
 
 @media (prefers-reduced-motion: reduce) {
     .surface-enter,
-    .step-enter {
+    .step-enter,
+    .page-enter,
+    .page-enter [data-slot="card"] {
         animation: none;
     }
 

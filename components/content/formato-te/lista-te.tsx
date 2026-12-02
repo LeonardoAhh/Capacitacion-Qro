@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { CompactPager } from "@/components/ui/compact-pager"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { isoATexto } from "@/lib/fechas"
@@ -43,7 +44,7 @@ export function ListaTE({ filas, onQuitar }: ListaTEProps) {
   return (
     // @container: las columnas se muestran según el ancho de la lista (a media pantalla junto a la
     // vista previa o completa), no según la pantalla.
-    <section aria-labelledby="te-hoja" className="@container overflow-hidden rounded-xl border bg-card">
+    <Card asChild className="@container overflow-hidden"><section aria-labelledby="te-hoja">
       <header className="flex min-h-12 items-center justify-between gap-3 border-b py-1 pl-(--card-padding) pr-2">
         <h2 id="te-hoja" className="text-label-sm text-foreground">Hoja {actual}</h2>
         <CompactPager label="Hojas del formato" page={actual} totalPages={hojas.length} onPageChange={setPagina} />
@@ -83,6 +84,6 @@ export function ListaTE({ filas, onQuitar }: ListaTEProps) {
           })}
         </TableBody>
       </Table>
-    </section>
+    </section></Card>
   )
 }

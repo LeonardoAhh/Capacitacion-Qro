@@ -1,19 +1,26 @@
 "use client"
 
-import { useState } from "react"
-import { RecordDialog } from "@/components/ui/record-dialog"
+import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import { CalendarCheck, Printer } from "lucide-react"
+import { Checkbox } from "@/components/ui/checkbox"
+import { ChoiceToggle } from "@/components/ui/choice-toggle"
+import { RecordDialog, type RecordDialogNavigation, type RecordDialogSection } from "@/components/ui/record-dialog"
 import { SaveStatus } from "@/components/ui/save-status"
 import { formatDate, type Employee, type NuevoIngreso } from "@/lib/hooks"
 import { combineAutosaveStatus, useAutosave } from "@/lib/hooks/useAutosave"
+import { buildRecontratacionData } from "@/lib/hooks/useRecontratacion"
+import { notify } from "@/lib/notify"
+import { OPCIONES_IMPRESION_INICIALES, RESPUESTAS_FORMATO, textoFormato, type OpcionesImpresion } from "@/lib/recontratacion-impresion"
 import { EmployeeEditFields, employeeToForm, type EditEmployeeForm } from "./employee-edit-fields"
-import { CalendarCheck } from "lucide-react"
 import { SeguimientoIngresoFields, type SeguimientoValue } from "./plantilla/seguimiento-ingreso-fields"
+import RecontratacionPrint, { type RecontratacionPrintData } from "./recontratacion-print"
 
 function Field({ label, value, wide }: { label: string; value: string | null | undefined; wide?: boolean }) {
   return (
     <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
       <dt className="text-body-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 break-words text-label-sm text-foreground">{value || "—"}</dd>
+      <dd className="mt-0.5 break-words text-label-sm text-foreground">{value || "-"}</dd>
     </div>
   )
 }
@@ -21,17 +28,25 @@ function Field({ label, value, wide }: { label: string; value: string | null | u
 const seguimientoDe = (ingreso: NuevoIngreso | null | undefined): SeguimientoValue | null =>
   ingreso ? { tipo_contrato: ingreso.tipo_contrato, rg_rec_048: ingreso.rg_rec_048 } : null
 
+/** Espera a que carguen las imágenes del formato (logo) para no imprimir la hoja sin ellas. */
+async function imagenesListas(root: HTMLElement) {
+  await Promise.all([...root.querySelectorAll("img")].map(img => img.complete ? null : img.decode().catch(() => null)))
+}
+
 /**
- * Ficha del empleado (RecordDialog): ver, editar, seguimiento y eliminar en un solo modal. Quien edita cambia los campos directamente y se
- * guardan solos tras una pausa; quien solo consulta ve los datos. Si es nuevo ingreso, debajo va
- * su seguimiento, que también se guarda solo. Borrar elimina de verdad tras escribir ELIMINAR.
+ * Ficha del empleado (RecordDialog): ver, editar, seguimiento, imprimir formato y eliminar en un
+ * solo modal. Quien edita cambia los campos directamente y se guardan solos tras una pausa; quien
+ * solo consulta ve los datos. Si es nuevo ingreso, el pie abre Seguimiento e Imprimir formato
+ * dentro del mismo modal. Borrar elimina de verdad tras escribir ELIMINAR.
  */
-export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, onClose, onSave, onSaveSeguimiento, onDelete }: {
+export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigation, onClose, onSave, onSaveSeguimiento, onDelete }: {
   employee: Employee | null
   /** Registro de seguimiento si el empleado es nuevo ingreso. */
   ingreso?: NuevoIngreso | null
   open: boolean
   canEdit: boolean
+  /** Navegación ‹ › entre empleados visibles en Plantilla sin cerrar el modal. */
+  navigation?: RecordDialogNavigation
   onClose: () => void
   /** Guardan sin notificación de éxito; el estado se ve en el encabezado. */
   onSave: (employee: Employee, form: EditEmployeeForm) => Promise<boolean>
@@ -42,6 +57,11 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, onClose
   const [form, setForm] = useState<EditEmployeeForm | null>(() => employee && employeeToForm(employee))
   const [seguimiento, setSeguimiento] = useState<SeguimientoValue | null>(() => seguimientoDe(ingreso))
   const [missingName, setMissingName] = useState(false)
+  const [printOptions, setPrintOptions] = useState<OpcionesImpresion>(OPCIONES_IMPRESION_INICIALES)
+  const [documento, setDocumento] = useState<RecontratacionPrintData | null>(null)
+  const [preparandoImpresion, setPreparandoImpresion] = useState(false)
+  const hojaRef = useRef<HTMLDivElement>(null)
+
   const autosave = useAutosave<{ employee: Employee; form: EditEmployeeForm }>(
     ({ employee: target, form: value }) => onSave(target, value),
   )
@@ -58,10 +78,33 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, onClose
       setForm(employeeToForm(employee))
       setSeguimiento(seguimientoDe(ingreso))
       setMissingName(false)
+      setPrintOptions(OPCIONES_IMPRESION_INICIALES)
+      setDocumento(null)
+      setPreparandoImpresion(false)
       autosave.reset()
       autosaveSeguimiento.reset()
     }
   }
+
+  // Al montar el formato imprimible, dispara la impresión del navegador y limpia al terminar.
+  useEffect(() => {
+    if (!documento || !hojaRef.current) return
+    let activo = true
+    const terminar = () => {
+      if (!activo) return
+      setDocumento(null)
+      setPreparandoImpresion(false)
+    }
+    void imagenesListas(hojaRef.current).then(() => {
+      if (!activo) return
+      window.addEventListener("afterprint", terminar, { once: true })
+      window.print()
+    })
+    return () => {
+      activo = false
+      window.removeEventListener("afterprint", terminar)
+    }
+  }, [documento])
 
   if (!employee) return null
 
@@ -80,53 +123,154 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, onClose
     autosaveSeguimiento.schedule({ ingreso, value: next })
   }
 
+  const updatePrintOptions = (cambios: Partial<OpcionesImpresion>) =>
+    setPrintOptions(current => ({ ...current, ...cambios }))
+
+  const imprimirFormato = async () => {
+    if (!ingreso || preparandoImpresion) return
+    setPreparandoImpresion(true)
+    try {
+      const registroActual: NuevoIngreso = {
+        ...ingreso,
+        nombre: form?.nombre.trim() ? form.nombre.trim().toLocaleUpperCase("es-MX") : ingreso.nombre,
+        puesto: form ? (form.puesto || null) : ingreso.puesto,
+        departamento: form ? (form.departamento || null) : ingreso.departamento,
+        turno: form ? (form.turno || null) : ingreso.turno,
+        jefe_area: form ? (form.jefe_directo || null) : ingreso.jefe_area,
+        tipo_contrato: seguimiento?.tipo_contrato ?? ingreso.tipo_contrato,
+        rg_rec_048: seguimiento?.rg_rec_048 ?? ingreso.rg_rec_048,
+      }
+      const cargado = await buildRecontratacionData(registroActual)
+      setDocumento(cargado)
+    } catch {
+      notify.error("No se pudo cargar el formato")
+      setPreparandoImpresion(false)
+    }
+  }
+
   const close = () => {
     // Lo pendiente se guarda al cerrar, sin esperar la pausa.
     void autosave.flush()
     void autosaveSeguimiento.flush()
+    setDocumento(null)
+    setPreparandoImpresion(false)
     onClose()
   }
 
+  const navigate = (go: () => void) => {
+    // Guarda cambios pendientes antes de saltar al empleado anterior o siguiente.
+    void autosave.flush()
+    void autosaveSeguimiento.flush()
+    go()
+  }
+
+  const resolvedNavigation: RecordDialogNavigation | undefined = navigation
+    ? {
+        ...navigation,
+        onPrevious: () => navigate(navigation.onPrevious),
+        onNext: () => navigate(navigation.onNext),
+      }
+    : undefined
+
   const status = missingName ? "error" : combineAutosaveStatus(autosave.status, autosaveSeguimiento.status)
 
-  return (
-    <RecordDialog
-      open={open}
-      onClose={close}
-      title={employee.numero ? `Empleado ${employee.numero}` : "Empleado"}
-      status={canEdit ? <SaveStatus status={status} error={missingName ? "Falta el nombre" : undefined} /> : undefined}
-      detail={canEdit && form ? (
-        <EmployeeEditFields form={form} onChange={change} />
-      ) : (
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Nombre completo" value={employee.nombre} wide />
-          <Field label="Departamento" value={employee.departamento} />
-          <Field label="Área" value={employee.area} />
-          <Field label="Puesto" value={employee.puesto} />
-          <Field label="Turno" value={employee.turno} />
-          <Field label="Jefe directo" value={employee.jefe_directo} />
-          <Field label="Fecha de ingreso" value={employee.fecha_ingreso ? formatDate(employee.fecha_ingreso) : null} />
-        </dl>
-      )}
-      sections={ingreso && seguimiento ? [{
-        id: "seguimiento",
-        title: "Seguimiento de ingreso",
-        label: "Seguimiento",
-        icon: <CalendarCheck aria-hidden="true" />,
-        content: <SeguimientoIngresoFields record={ingreso} value={seguimiento} readOnly={!canEdit} onChange={changeSeguimiento} />,
-      }] : undefined}
-      remove={canEdit ? {
-        title: "¿Eliminar empleado?",
-        // El número es lo que identifica al empleado en la ficha (y es corto); el nombre solo si no tiene número.
-        description: <p>Se eliminará {employee.numero ? `al empleado ${employee.numero}` : `a ${employee.nombre}`}{ingreso ? " con su seguimiento de ingreso" : ""}. No se puede deshacer.</p>,
-        confirmText: "ELIMINAR",
-        onConfirm: () => {
-          // Lo que faltaba guardar ya no aplica: el empleado se va.
-          autosave.reset()
-          autosaveSeguimiento.reset()
-          return onDelete(employee)
+  const sections: RecordDialogSection[] | undefined = ingreso && seguimiento
+    ? [
+        {
+          id: "seguimiento",
+          title: "Seguimiento de ingreso",
+          label: "Seguimiento",
+          icon: <CalendarCheck aria-hidden="true" />,
+          content: <SeguimientoIngresoFields record={ingreso} value={seguimiento} readOnly={!canEdit} onChange={changeSeguimiento} />,
         },
-      } : undefined}
-    />
+        {
+          id: "imprimir-formato",
+          title: "Imprimir formato",
+          label: "Imprimir formato",
+          icon: <Printer aria-hidden="true" />,
+          hideStatus: true,
+          content: (
+            <div className="grid gap-5 dense:gap-4">
+              <ChoiceToggle
+                id="reco-rg"
+                label="RG-REC-048 requisitado y entregado"
+                value={printOptions.rg}
+                options={RESPUESTAS_FORMATO}
+                onChange={rg => updatePrintOptions({ rg })}
+              />
+              <ChoiceToggle
+                id="reco-autoriza"
+                label="¿Autoriza contrato indeterminado?"
+                value={printOptions.autoriza}
+                options={RESPUESTAS_FORMATO}
+                onChange={autoriza => updatePrintOptions({ autoriza })}
+              />
+              <label className="flex min-h-(--control-height) cursor-pointer items-center gap-3 text-body-md text-foreground">
+                <Checkbox
+                  checked={printOptions.observacion}
+                  onCheckedChange={checked => updatePrintOptions({ observacion: checked === true })}
+                />
+                Mostrar «El área no entregó» en evaluaciones sin calificación
+              </label>
+            </div>
+          ),
+          action: {
+            label: "Imprimir",
+            onClick: () => void imprimirFormato(),
+            loading: preparandoImpresion,
+          },
+        },
+      ]
+    : undefined
+
+  return (
+    <>
+      <RecordDialog
+        open={open}
+        onClose={close}
+        title={employee.numero ? `Empleado ${employee.numero}` : "Empleado"}
+        status={canEdit ? <SaveStatus status={status} error={missingName ? "Falta el nombre" : undefined} /> : undefined}
+        navigation={resolvedNavigation}
+        detail={canEdit && form ? (
+          <EmployeeEditFields form={form} onChange={change} />
+        ) : (
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Nombre completo" value={employee.nombre} wide />
+            <Field label="Departamento" value={employee.departamento} />
+            <Field label="Área" value={employee.area} />
+            <Field label="Puesto" value={employee.puesto} />
+            <Field label="Turno" value={employee.turno} />
+            <Field label="Jefe directo" value={employee.jefe_directo} />
+            <Field label="Fecha de ingreso" value={employee.fecha_ingreso ? formatDate(employee.fecha_ingreso) : null} />
+          </dl>
+        )}
+        sections={sections}
+        remove={canEdit ? {
+          title: "¿Eliminar empleado?",
+          // El número es lo que identifica al empleado en la ficha (y es corto); el nombre solo si no tiene número.
+          description: <p>Se eliminará {employee.numero ? `al empleado ${employee.numero}` : `a ${employee.nombre}`}{ingreso ? " con su seguimiento de ingreso" : ""}. No se puede deshacer.</p>,
+          confirmText: "ELIMINAR",
+          onConfirm: () => {
+            // Lo que faltaba guardar ya no aplica: el empleado se va.
+            autosave.reset()
+            autosaveSeguimiento.reset()
+            return onDelete(employee)
+          },
+        } : undefined}
+      />
+
+      {/* En <body> y oculto en pantalla: solo lo ve la impresión (reglas de .print-area en globals.css). */}
+      {documento && createPortal(
+        <div ref={hojaRef} className="hidden print:block">
+          <RecontratacionPrint
+            data={documento}
+            mostrarObservacionAreaNoEntrego={printOptions.observacion}
+            rgEstado={textoFormato(printOptions.rg)}
+            autorizacionContrato={textoFormato(printOptions.autoriza)}
+          />
+        </div>,
+        document.body,
+      )}
+    </>
   )
 }

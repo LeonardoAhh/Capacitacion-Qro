@@ -4,7 +4,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DESEMPENO } from "@/lib/desempeno/presentation";
 import { cn } from "@/lib/utils";
 import { evaluationStyles } from "./presentation";
-import { EvaluationStepper } from "./evaluation-progress";
 
 /** Bloques fijos: es una vista de referencia, no una carga en curso. */
 const GHOST = "animate-none";
@@ -19,8 +18,6 @@ const SECTIONS = [DESEMPENO.sections.objetivos, DESEMPENO.sections.cumplimiento]
 export function EvaluationPlaceholder() {
   return <section aria-labelledby="evaluation-placeholder-title" className="relative isolate print:hidden">
       <div aria-hidden="true" className="pointer-events-none space-y-4 opacity-70 select-none [mask-image:linear-gradient(to_bottom,black_45%,transparent)]">
-        <EvaluationStepper activeView={1} onSelect={() => undefined} />
-
         <Card>
           <CardHeader className="space-y-3 p-(--card-padding)">
             <Skeleton className={cn(GHOST, "h-4 w-full max-w-2xl")} />

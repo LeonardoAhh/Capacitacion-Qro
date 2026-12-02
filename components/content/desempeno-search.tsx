@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,7 +31,7 @@ import { DraftNotice } from "./desempeno/draft-notice";
 import { ActionButton, GuiaButton } from "./desempeno/search-controls";
 import { useRole } from "@/lib/hooks/useRole";
 import { useUser } from "@/lib/hooks/useUser";
-import { DESEMPENO, EVALUATION_STEP_HELP } from "@/lib/desempeno/presentation";
+import { DESEMPENO, EVALUATION_STEP_HELP, EVALUATION_STEPS } from "@/lib/desempeno/presentation";
 import { HelpPopover } from "@/components/ui/help-popover";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -44,7 +45,7 @@ function EvaluationLoadingSkeleton() {
           <Skeleton className="h-(--control-height) w-28" />
           <Skeleton className="h-(--control-height) w-24" />
         </div>
-        <div className="rounded-xl border bg-card p-4 sm:p-(--card-padding)">
+        <Card className="p-4 sm:p-(--card-padding)">
           <div className="space-y-3">
             <Skeleton className="h-4 w-full max-w-2xl" />
             <Skeleton className="h-4 w-3/4 max-w-xl" />
@@ -58,7 +59,7 @@ function EvaluationLoadingSkeleton() {
               </div>
             ))}
           </div>
-        </div>
+        </Card>
         <div className="grid gap-4 md:grid-cols-2">
           {[0, 1].map(item => (
             <Skeleton key={item} className="h-32 w-full rounded-xl" />
@@ -149,6 +150,10 @@ function DesempenoSearchContent() {
       </>;
   const actions = <>
         {context.modoEdicion && data && <Badge variant="secondary">Editando</Badge>}
+        {/* Avance compacto, como en el encabezado de los modales. */}
+        {data && !saveSuccess && step !== null && <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground" aria-live="polite">
+          Paso {step} de {EVALUATION_STEPS.length}
+        </span>}
         {data && !saveSuccess && step !== null && <HelpPopover label="Instrucciones del paso">{EVALUATION_STEP_HELP[step - 1]}</HelpPopover>}
         {data && <ActionButton icon={<X />} label="Cerrar" tooltip="Cerrar evaluación" onClick={context.closeEvaluation} variant="outline" />}
       </>;

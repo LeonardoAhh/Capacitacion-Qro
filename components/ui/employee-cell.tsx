@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils"
 
-type Breakpoint = "sm" | "md" | "lg"
-const HIDE_FROM: Record<Breakpoint, string> = { sm: "sm:hidden", md: "md:hidden", lg: "lg:hidden" }
-const ORDER: Breakpoint[] = ["sm", "md", "lg"]
+type Breakpoint = "sm" | "md" | "lg" | "xl" | "2xl"
+const HIDE_FROM: Record<Breakpoint, string> = { sm: "sm:hidden", md: "md:hidden", lg: "lg:hidden", xl: "xl:hidden", "2xl": "2xl:hidden" }
+const ORDER: Breakpoint[] = ["sm", "md", "lg", "xl", "2xl"]
 
 /**
  * Empleado en una celda de tabla: en una línea ("4412 • NOMBRE") y, debajo, solo lo que ocultan las

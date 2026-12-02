@@ -1,10 +1,10 @@
 "use client"
 import { useState, useMemo } from "react"
-import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Building2, Plus } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -18,9 +18,11 @@ import {
 } from "@/components/ui/filter-token-bar"
 import type { Department, Position } from "@/lib/hooks"
 import { puestoCursosHref } from "@/components/content/plantilla-paths"
+import { useRegresoPlantilla } from "@/components/content/plantilla-return-state"
 import { cn } from "@/lib/utils"
 
 const PAGE_SIZE = 12
+const PUESTOS_RETURN_STATE_KEY = "plantilla:puestos-return-state"
 const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 interface CapPositionsTabProps {
@@ -38,6 +40,17 @@ export function CapPositionsTab({
   const [posSearch, setPosSearch] = useState("")
   const [filters, setFilters] = useState<Filter[]>([])
   const [posPage, setPosPage] = useState(1)
+
+  // De vuelta de los cursos de un puesto: búsqueda, filtros, página y scroll como se dejaron.
+  const guardarRegreso = useRegresoPlantilla(PUESTOS_RETURN_STATE_KEY, !loadingPositions, vista => {
+    setPosSearch(vista.search)
+    setFilters(vista.filters)
+    setPosPage(vista.page)
+  })
+
+  // Buscar o filtrar regresa a la primera página.
+  const buscar = (value: string) => { setPosSearch(value); setPosPage(1) }
+  const filtrar = (value: Filter[]) => { setFilters(value); setPosPage(1) }
 
   const filterFields = useMemo<FilterFieldDef[]>(() => [
     {
@@ -66,9 +79,7 @@ export function CapPositionsTab({
   const safePage   = Math.min(posPage, totalPages)
   const paginated  = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
-  // Buscar o filtrar regresa a la primera página.
-  useAlCambiar(posSearch, () => setPosPage(1))
-  useAlCambiar(filters, () => setPosPage(1))
+  const abrirPuesto = () => guardarRegreso({ search: posSearch, filters, page: safePage })
 
   return (
     <div className="space-y-4">
@@ -76,13 +87,13 @@ export function CapPositionsTab({
         label="Buscar puesto"
         placeholder="Buscar puesto…"
         value={posSearch}
-        onValueChange={setPosSearch}
+        onValueChange={buscar}
       />
       <div className="@container flex flex-wrap items-center gap-2">
         <FilterBar
           fields={filterFields}
           value={filters}
-          onChange={setFilters}
+          onChange={filtrar}
           aria-label="Filtros de puestos"
         />
         <div className="ml-auto flex items-center gap-2">
@@ -107,7 +118,7 @@ export function CapPositionsTab({
             : "No se encontraron puestos con ese filtro."}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <Card className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Puestos; abre uno para ver sus cursos</caption>
             <TableHeader className="bg-muted/50">
@@ -118,12 +129,12 @@ export function CapPositionsTab({
             </TableHeader>
             <TableBody>
               {paginated.map(pos => {
-                const href = puestoCursosHref(pos.id)
+                const href = puestoCursosHref(pos.id, "plantilla")
                 const dept = getDeptName(pos)
                 return (
-                  <TableRow key={pos.id} className="cursor-pointer" onClick={() => router.push(href)}>
+                  <TableRow key={pos.id} className="cursor-pointer" onClick={() => { abrirPuesto(); router.push(href) }}>
                     <TableCell>
-                      <Link href={href} onClick={event => event.stopPropagation()} aria-label={`Ver cursos de ${pos.name}`}
+                      <Link href={href} onClick={event => { event.stopPropagation(); abrirPuesto() }} aria-label={`Ver cursos de ${pos.name}`}
                         className="block truncate rounded-sm text-label-sm text-foreground">
                         {pos.name}
                       </Link>
@@ -135,7 +146,7 @@ export function CapPositionsTab({
               })}
             </TableBody>
           </Table>
-        </div>
+        </Card>
       )}
     </div>
   )

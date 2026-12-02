@@ -1,30 +1,26 @@
 "use client"
 
 import { useState } from "react"
-import { GraduationCap } from "lucide-react"
-import { CardContent } from "@/components/ui/card"
-import { DeptPctLineChart } from "@/components/dept-pct-line-chart"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Building2, GraduationCap } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { CHART_TOOLTIP_CLASS, DepartmentPager, ExpandablePanel, PanelEmpty, PanelError, PanelHeader, PanelStats, panelBodyClass } from "@/components/dashboard-panel"
+import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
+import { Skeleton } from "@/components/ui/skeleton"
+import { DeptPctLineChart } from "@/components/dept-pct-line-chart"
+import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError } from "@/components/dashboard-panel"
 import { ALL_DEPARTMENTS } from "@/lib/constants/filters"
 import { useCumplimientoShared } from "@/components/dashboard-cumplimiento-context"
-import { useTheme } from "@/components/theme-context"
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import {
   colorPct, textColorPct, META,
   COLORS_CUMPLIMIENTO as COLORS, type DeptCumplimiento,
 } from "@/lib/hooks/useCumplimiento"
 import { cn } from "@/lib/utils"
 
-interface BarTooltipEntry { payload: DeptCumplimiento }
+const formatInt = (value: number) => value.toLocaleString("es-MX")
 
-function BarTooltip({ active, payload, label }: { active?: boolean; payload?: BarTooltipEntry[]; label?: string }) {
-  if (!active || !payload?.length) return null
-  const d = payload[0]?.payload
+function BarTooltip({ datum: d }: { datum: DeptCumplimiento }) {
   return (
     <div className={CHART_TOOLTIP_CLASS}>
-      <p className="mb-1.5 truncate text-label-sm text-foreground">{label}</p>
+      <p className="mb-1.5 truncate text-label-sm text-foreground">{d.departamento}</p>
       <div className="space-y-1 text-muted-foreground">
         {[
           { label: "Aprobados", value: d.aprobados, color: COLORS.aprobado, cls: "text-chart-1-deep" },
@@ -36,7 +32,7 @@ function BarTooltip({ active, payload, label }: { active?: boolean; payload?: Ba
               <span className="size-2 shrink-0 rounded-sm" style={{ background: r.color }} aria-hidden="true" />
               {r.label}
             </span>
-            <span className={cn("font-bold", r.cls)}>{r.value}</span>
+            <span className={cn("font-bold", r.cls)}>{formatInt(r.value)}</span>
           </div>
         ))}
         <div className="mt-1 flex justify-between gap-4 border-t pt-1">
@@ -69,10 +65,6 @@ export default function DashboardCumplimiento() {
     cargar,
   } = useCumplimientoShared()
 
-  const prefersReduced = useMediaQuery("(prefers-reduced-motion: reduce)")
-  const { reducedMotion } = useTheme()
-  const skip = prefersReduced || reducedMotion
-
   const [deptFilter, setDeptFilter] = useState<string>(ALL_DEPARTMENTS)
 
   const filteredDeptData = deptFilter === ALL_DEPARTMENTS
@@ -87,58 +79,108 @@ export default function DashboardCumplimiento() {
 
   const isEmpty = fAsignados === 0
 
-  const stats = [
-    { color: colorPct(pctGeneral), label: "Cumplimiento", value: `${pctGeneral}%` },
-    { color: COLORS.aprobado, label: "Aprobados", value: `${fAprobados}/${fAsignados}` },
-    { color: COLORS.reprobado, label: "Reprobados", value: fReprobados },
-    { color: COLORS.pendiente, label: "Pendientes", value: fPendientes },
+  const filterFields: FilterFieldDef[] = [
+    {
+      id: "departamento",
+      label: "Departamento",
+      icon: <Building2 aria-hidden="true" />,
+      operators: [],
+      options: [
+        { value: ALL_DEPARTMENTS, label: "Todos" },
+        ...departments.map(dept => ({ value: dept.name, label: dept.name })),
+      ],
+    },
+  ]
+
+  const filters: Filter[] = [
+    { id: "departamento", field: "departamento", operator: "is", values: [deptFilter], locked: true },
   ]
 
   return (
-    <ExpandablePanel label="Cumplimiento general">
-      {({ expanded, expandButton }) => (
-        <>
-            <PanelHeader
-              actions={<>
-                <DepartmentPager departments={departments} value={deptFilter} onChange={setDeptFilter} getValue={d => d.name} />
-                {expandButton}
-              </>}
-            >
-              {!loading && !error && !isEmpty && (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <PanelStats items={stats} />
-                  <Badge variant={pctGeneral >= META ? "success" : "destructive"} size="sm">
-                    {pctGeneral >= META ? "Cumple" : "Bajo meta"} · {META}%
-                  </Badge>
-                </div>
-              )}
-            </PanelHeader>
-
-            <CardContent className={panelBodyClass(expanded)}>
-              {loading ? (
-                <SkeletonContent />
-              ) : error ? (
-                <PanelError message={error} onRetry={() => void cargar()} />
-              ) : isEmpty ? (
-                <PanelEmpty
-                  icon={<GraduationCap className="size-6 text-muted-foreground" aria-hidden="true" />}
-                  title="Sin datos de capacitación."
-                  hint="Configura puestos y cursos requeridos en Capacitación."
-                />
-              ) : filteredDeptData.length > 0 && (
-                <DeptPctLineChart
-                  data={filteredDeptData}
-                  meta={META}
-                  ticks={[0, 25, 50, 80, 100]}
-                  colorOf={colorPct}
-                  tooltip={<BarTooltip />}
-                  ariaLabel={`Cumplimiento por departamento: ${pctGeneral}% en ${filteredDeptData.length} departamentos`}
-                  expanded={expanded}
-                  animate={!skip}
-                />
-              )}
-            </CardContent>
-        </>
+    <ExpandablePanel
+      variant="band"
+      label="Cumplimiento general"
+      headerActions={
+        <FilterBar
+          hideAdd
+          aria-label="Filtrar cumplimiento por departamento"
+          fields={filterFields}
+          value={filters}
+          onChange={next => {
+            const value = next.find(item => item.field === "departamento")?.values[0]
+            if (value && value !== deptFilter) setDeptFilter(value)
+          }}
+        />
+      }
+    >
+      {({ expanded }) => (
+        <div className={cn(expanded && "flex min-h-0 flex-1 flex-col")}>
+          {loading ? (
+            <SkeletonContent />
+          ) : error ? (
+            <PanelError message={error} onRetry={() => void cargar()} />
+          ) : isEmpty ? (
+            <PanelEmpty
+              icon={<GraduationCap className="size-6 text-muted-foreground" aria-hidden="true" />}
+              title="Sin datos de capacitación."
+              hint="Configura puestos y cursos requeridos en Capacitación."
+            />
+          ) : filteredDeptData.length > 0 && (
+            <DeptPctLineChart
+              data={filteredDeptData}
+              meta={META}
+              ticks={[0, 25, 50, 80, 100]}
+              colorOf={colorPct}
+              metaLabel
+              header={{
+                title: active => active
+                  ? active.departamento
+                  : deptFilter === ALL_DEPARTMENTS
+                    ? "Cumplimiento de cursos"
+                    : deptFilter,
+                value: active => {
+                  const pct = active ? active.pct : pctGeneral
+                  return (
+                    <span className="inline-flex flex-wrap items-center gap-2.5">
+                      <span>{pct}%</span>
+                      <Badge variant={pct >= META ? "success" : "destructive"} size="sm">
+                        {pct >= META ? "Cumple" : "Bajo meta"} · {META}%
+                      </Badge>
+                    </span>
+                  )
+                },
+                caption: active => {
+                  const aprob = active ? active.aprobados : fAprobados
+                  const asig = active ? active.asignados : fAsignados
+                  return `${formatInt(aprob)} de ${formatInt(asig)} cursos aprobados`
+                },
+                trailing: active => {
+                  const rows = [
+                    { label: "Aprobados", value: active ? active.aprobados : fAprobados, color: COLORS.aprobado },
+                    { label: "Reprobados", value: active ? active.reprobados : fReprobados, color: COLORS.reprobado },
+                    { label: "Pendientes", value: active ? active.pendientes : fPendientes, color: COLORS.pendiente },
+                  ]
+                  return (
+                    <dl className="flex items-center divide-x divide-border">
+                      {rows.map(row => (
+                        <div key={row.label} className="px-3.5 first:pl-0 last:pr-0">
+                          <dt className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
+                            <span className="size-2 shrink-0 rounded-sm" style={{ background: row.color }} aria-hidden="true" />
+                            <span>{row.label}</span>
+                          </dt>
+                          <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">{formatInt(row.value)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )
+                },
+              }}
+              renderTooltip={datum => <BarTooltip datum={datum} />}
+              ariaLabel={`Cumplimiento por departamento: ${pctGeneral}% en ${filteredDeptData.length} departamentos`}
+              expanded={expanded}
+            />
+          )}
+        </div>
       )}
     </ExpandablePanel>
   )

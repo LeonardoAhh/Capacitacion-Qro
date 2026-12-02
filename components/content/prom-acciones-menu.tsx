@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import {
   ArrowUpRight,
   ClipboardPenLine,
@@ -20,12 +19,14 @@ import { calcularAptitud, isHabilitado } from "@/lib/promociones/utils"
 
 interface PromAccionesMenuProps {
   empleado: EmpleadoPromocion
+  onVerDetalle: () => void
   onPromover?: () => void
   onCapturarExamen?: () => void
 }
 
 export function PromAccionesMenu({
   empleado,
+  onVerDetalle,
   onPromover,
   onCapturarExamen,
 }: PromAccionesMenuProps) {
@@ -51,11 +52,9 @@ export function PromAccionesMenu({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end">
-        <DropdownMenuItem asChild data-testid="prom-accion-detalle">
-          <Link href={`/promociones/${encodeURIComponent(empleado.id)}`}>
-            <UserRoundSearch className={`${PROMOTION_ICON.control} text-muted-foreground`} aria-hidden="true" />
-            Ver detalle
-          </Link>
+        <DropdownMenuItem onClick={onVerDetalle} data-testid="prom-accion-detalle">
+          <UserRoundSearch className={`${PROMOTION_ICON.control} text-muted-foreground`} aria-hidden="true" />
+          Ver detalle
         </DropdownMenuItem>
         {habilitado && onPrimaryAction && (
           <DropdownMenuItem onClick={onPrimaryAction} data-testid="prom-accion-primaria">

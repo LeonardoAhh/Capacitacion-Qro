@@ -1,39 +1,32 @@
 "use client"
 
-import { ShieldCheck } from "lucide-react"
-import { CardContent } from "@/components/ui/card"
-import { DeptPctLineChart } from "@/components/dept-pct-line-chart"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { CalendarDays, CalendarRange, ShieldCheck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError, PanelHeader, PanelLegend, PanelPager, PanelStats, panelBodyClass,
-} from "@/components/dashboard-panel"
-import { useTheme } from "@/components/theme-context"
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { DeptPctLineChart } from "@/components/dept-pct-line-chart"
+import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError } from "@/components/dashboard-panel"
 import {
   useRgCumplimiento, QUARTERS, META_RG as META,
   colorPctRg as colorPct, type DeptDataRg as DeptData, type QuarterId,
 } from "@/lib/hooks/useRgCumplimiento"
 import { cn } from "@/lib/utils"
 
-interface RgTooltipEntry { payload: DeptData }
+const formatInt = (value: number) => value.toLocaleString("es-MX")
 
-function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: RgTooltipEntry[]; label?: string }) {
-  if (!active || !payload?.length) return null
-  const d = payload[0]?.payload
+function CustomTooltip({ datum: d }: { datum: DeptData }) {
   const cumple = d.pct >= META
   return (
     <div className={CHART_TOOLTIP_CLASS}>
-      <p className="mb-1.5 truncate text-label-sm text-foreground">{label}</p>
+      <p className="mb-1.5 truncate text-label-sm text-foreground">{d.departamento}</p>
       <div className="space-y-1 text-muted-foreground">
         <div className="flex items-center justify-between gap-4">
           <span>Entregados</span>
-          <span className="font-bold text-chart-1-deep">{d.entregados}</span>
+          <span className="font-bold text-chart-1-deep">{formatInt(d.entregados)}</span>
         </div>
         <div className="flex items-center justify-between gap-4">
           <span>Total</span>
-          <span className="font-medium text-foreground">{d.total}</span>
+          <span className="font-medium text-foreground">{formatInt(d.total)}</span>
         </div>
         <div className="mt-1 flex items-center justify-between gap-4 border-t pt-1">
           <span>Cumplimiento</span>
@@ -68,91 +61,115 @@ export default function RgCumplimientoChart() {
     añosDisponibles, cargar,
   } = useRgCumplimiento()
 
-  const prefersReduced = useMediaQuery("(prefers-reduced-motion: reduce)")
-  const { reducedMotion } = useTheme()
-  const skip = prefersReduced || reducedMotion
+  const añosOrdenados = [...añosDisponibles].sort((a, b) => Number(b) - Number(a))
+  const quarterLabel = QUARTERS.find(q => q.id === quarter)?.label ?? quarter
 
+  const filterFields: FilterFieldDef[] = [
+    {
+      id: "trimestre",
+      label: "Trimestre",
+      icon: <CalendarRange aria-hidden="true" />,
+      operators: [],
+      options: QUARTERS.map(q => ({ value: q.id, label: q.label })),
+    },
+    {
+      id: "anio",
+      label: "Año",
+      icon: <CalendarDays aria-hidden="true" />,
+      operators: [],
+      options: añosOrdenados.map(y => ({ value: y, label: y })),
+    },
+  ]
 
-  /** Años de menor a mayor: la flecha izquierda va al año anterior. */
-  const años = [...añosDisponibles].sort((a, b) => Number(a) - Number(b))
-  const añoIndex = años.indexOf(año)
-  const añoAnterior = años[añoIndex - 1]
-  const añoSiguiente = años[añoIndex + 1]
-
-  const kpiBadges = [
-    { color: colorPct(pctGeneral), label: "Cumplimiento", value: `${pctGeneral}%` },
-    { color: "hsl(var(--chart-1))", label: "Entregados", value: `${entregadosGeneral}/${totalGeneral}` },
+  const filters: Filter[] = [
+    { id: "trimestre", field: "trimestre", operator: "is", values: [quarter], locked: true },
+    { id: "anio", field: "anio", operator: "is", values: [año], locked: true },
   ]
 
   return (
-    <ExpandablePanel label="RG-REC-048">
-      {({ expanded, expandButton }) => (
-        <>
-            <PanelHeader
-              actions={<>
-                <PanelPager
-                  label="Año"
-                  previousLabel={añoAnterior ? `Año anterior: ${añoAnterior}` : "Sin año anterior"}
-                  nextLabel={añoSiguiente ? `Año siguiente: ${añoSiguiente}` : "Sin año siguiente"}
-                  onPrevious={añoAnterior ? () => setAño(añoAnterior) : undefined}
-                  onNext={añoSiguiente ? () => setAño(añoSiguiente) : undefined}
-                >
-                  {año}
-                </PanelPager>
-                {expandButton}
-              </>}
-            >
-              {/* Cifras, trimestres y año en una sola línea; en pantallas angostas se acomodan en varias. */}
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                {!loading && !error && totalGeneral > 0 && (
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <PanelStats items={kpiBadges} />
-                    <Badge variant={pctGeneral >= META ? "success" : "destructive"} size="sm">
-                      {pctGeneral >= META ? "Cumple" : "Bajo meta"} · {META}%
-                    </Badge>
-                  </div>
-                )}
-                <Tabs value={quarter} onValueChange={v => setQuarter(v as QuarterId)} className="w-full lg:ml-auto lg:w-auto">
-                  <TabsList className="grid w-full grid-cols-4">
-                    {QUARTERS.map(q => (
-                      <TabsTrigger key={q.id} value={q.id} className="px-1.5 sm:px-3">{q.label}</TabsTrigger>
-                    ))}
-                  </TabsList>
-                </Tabs>
-              </div>
-            </PanelHeader>
-
-            <CardContent className={panelBodyClass(expanded)}>
-              {loading ? (
-                <SkeletonContent />
-              ) : error ? (
-                <PanelError message={error} onRetry={() => void cargar()} />
-              ) : totalGeneral === 0 ? (
-                <PanelEmpty
-                  icon={<ShieldCheck className="size-6 text-muted-foreground" aria-hidden="true" />}
-                  title="Sin registros en este trimestre."
-                />
-              ) : (
-                <>
-                  <DeptPctLineChart
-                    data={chartData}
-                    meta={META}
-                    ticks={[0, 25, 50, 70, 100]}
-                    colorOf={colorPct}
-                    tooltip={<CustomTooltip />}
-                    ariaLabel={`Cumplimiento RG-REC-048: ${pctGeneral}% en ${chartData.length} departamentos`}
-                    expanded={expanded}
-                    animate={!skip}
-                    metaLabel
-                  />
-                  <PanelLegend className="mt-3" items={[
-                    { label: `Cumple (≥ ${META}%)`, color: "hsl(var(--chart-1))" },
-                    { label: `Bajo meta (< ${META}%)`, color: "hsl(var(--destructive))" },
-                  ]} />
-                </>
-              )}
-            </CardContent>
-        </>
+    <ExpandablePanel
+      variant="band"
+      label="RG-REC-048"
+      headerActions={
+        <FilterBar
+          hideAdd
+          aria-label="Filtrar RG-REC-048 por trimestre y año"
+          fields={filterFields}
+          value={filters}
+          onChange={next => {
+            const nextQuarter = next.find(item => item.field === "trimestre")?.values[0] as QuarterId | undefined
+            if (nextQuarter && nextQuarter !== quarter) setQuarter(nextQuarter)
+            const nextYear = next.find(item => item.field === "anio")?.values[0]
+            if (nextYear && nextYear !== año) setAño(nextYear)
+          }}
+        />
+      }
+    >
+      {({ expanded }) => (
+        <div className={cn(expanded && "flex min-h-0 flex-1 flex-col")}>
+          {loading ? (
+            <SkeletonContent />
+          ) : error ? (
+            <PanelError message={error} onRetry={() => void cargar()} />
+          ) : totalGeneral === 0 ? (
+            <PanelEmpty
+              icon={<ShieldCheck className="size-6 text-muted-foreground" aria-hidden="true" />}
+              title="Sin registros en este trimestre."
+            />
+          ) : (
+            <DeptPctLineChart
+              data={chartData}
+              meta={META}
+              ticks={[0, 25, 50, 70, 100]}
+              colorOf={colorPct}
+              metaLabel
+              header={{
+                title: active => active ? active.departamento : `Formatos entregados · ${quarterLabel} ${año}`,
+                value: active => {
+                  const pct = active ? active.pct : pctGeneral
+                  return (
+                    <span className="inline-flex flex-wrap items-center gap-2.5">
+                      <span>{pct}%</span>
+                      <Badge variant={pct >= META ? "success" : "destructive"} size="sm">
+                        {pct >= META ? "Cumple" : "Bajo meta"} · {META}%
+                      </Badge>
+                    </span>
+                  )
+                },
+                caption: active => {
+                  const entregados = active ? active.entregados : entregadosGeneral
+                  const total = active ? active.total : totalGeneral
+                  return `${formatInt(entregados)} de ${formatInt(total)} formatos entregados`
+                },
+                trailing: active => {
+                  const entregados = active ? active.entregados : entregadosGeneral
+                  const total = active ? active.total : totalGeneral
+                  const pendientes = Math.max(0, total - entregados)
+                  const rows = [
+                    { label: "Entregados", value: entregados, color: "hsl(var(--chart-1))" },
+                    { label: "Pendientes", value: pendientes, color: "hsl(var(--destructive))" },
+                  ]
+                  return (
+                    <dl className="flex items-center divide-x divide-border">
+                      {rows.map(row => (
+                        <div key={row.label} className="px-3.5 first:pl-0 last:pr-0">
+                          <dt className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
+                            <span className="size-2 shrink-0 rounded-sm" style={{ background: row.color }} aria-hidden="true" />
+                            <span>{row.label}</span>
+                          </dt>
+                          <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">{formatInt(row.value)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )
+                },
+              }}
+              renderTooltip={datum => <CustomTooltip datum={datum} />}
+              ariaLabel={`Cumplimiento RG-REC-048: ${pctGeneral}% en ${chartData.length} departamentos`}
+              expanded={expanded}
+            />
+          )}
+        </div>
       )}
     </ExpandablePanel>
   )

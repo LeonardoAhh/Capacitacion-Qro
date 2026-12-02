@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Check, ChevronsUpDown, Plus, Search, Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { CompactPager } from "@/components/ui/compact-pager"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { EmployeeNumberInput } from "@/components/ui/employee-inputs"
@@ -498,7 +499,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
             Elige un curso y escribe el número de empleado para agregarlo.
           </p>
         ) : (
-          <div className="@container overflow-hidden rounded-xl border bg-card">
+          <Card className="@container overflow-hidden">
             {totalPaginas > 1 && (
               <header className="flex min-h-12 items-center justify-between gap-3 border-b py-1 pl-(--card-padding) pr-2">
                 <span className="text-body-sm tabular-nums text-muted-foreground">
@@ -572,7 +573,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                 })}
               </TableBody>
             </Table>
-          </div>
+          </Card>
         )}
       </section>
     </div>

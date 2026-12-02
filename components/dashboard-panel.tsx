@@ -207,10 +207,14 @@ export interface ExpandablePanelContext {
  * Tarjeta de Inicio que se puede ampliar a pantalla completa. El contenido se pinta
  * igual en la tarjeta y en el diálogo; el estado del panel (filtros, pestañas) es el mismo.
  */
-export function ExpandablePanel({ label, testId, children }: {
+export function ExpandablePanel({ label, testId, variant = "card", headerActions, children }: {
   /** Nombre del panel para el diálogo y el botón (p. ej. "Retardos"). */
   label: string
   testId?: string
+  /** "band": marco exterior bg-muted con título + ampliar arriba y contenido en Card bg-card. */
+  variant?: "card" | "band"
+  /** Controles opcionales a la derecha del título en variante "band" (antes del botón ampliar). */
+  headerActions?: ReactNode
   children: (context: ExpandablePanelContext) => ReactNode
 }) {
   const [expanded, setExpanded] = useState(false)
@@ -218,8 +222,8 @@ export function ExpandablePanel({ label, testId, children }: {
     <Button
       type="button"
       variant="ghost"
-      size="icon"
-      className="shrink-0"
+      size={variant === "band" ? "sm" : "icon"}
+      className={cn("shrink-0", variant === "band" && "w-(--control-height-sm) px-0 text-muted-foreground hover:text-foreground")}
       aria-label={isExpanded ? `Reducir ${label}` : `Ampliar ${label} a pantalla completa`}
       onClick={() => setExpanded(!isExpanded)}
     >
@@ -227,17 +231,47 @@ export function ExpandablePanel({ label, testId, children }: {
     </Button>
   )
 
+  const renderBand = (isExpanded: boolean) => (
+    <div
+      data-testid={isExpanded ? undefined : testId}
+      className={cn(
+        "bg-muted",
+        isExpanded
+          ? "flex min-h-0 flex-1 flex-col p-2 sm:p-3"
+          : "rounded-2xl border border-border p-1.5",
+      )}
+    >
+      <div className="flex items-center justify-between gap-3 py-1.5 pl-3.5 pr-1">
+        <h2 className="min-w-0 truncate text-label-sm text-foreground">{label}</h2>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {headerActions}
+          {button(isExpanded)}
+        </div>
+      </div>
+      <Card className={cn("p-(--card-padding)", isExpanded && "flex min-h-0 flex-1 flex-col overflow-y-auto")}>
+        {children({ expanded: isExpanded, expandButton: null })}
+      </Card>
+    </div>
+  )
+
   return (
     <>
-      <Card data-testid={testId}>{children({ expanded: false, expandButton: button(false) })}</Card>
+      {variant === "band"
+        ? renderBand(false)
+        : <Card data-testid={testId}>{children({ expanded: false, expandButton: button(false) })}</Card>}
       <Dialog open={expanded} onOpenChange={setExpanded}>
         <DialogContent
           raw
-          className="inset-0 top-0 h-dvh max-h-none rounded-none bg-card safe-top safe-bottom sm:inset-0 sm:left-0 sm:top-0 sm:h-dvh sm:w-full sm:max-w-none sm:max-h-none sm:translate-x-0 sm:translate-y-0 sm:rounded-none"
+          className={cn(
+            "inset-0 top-0 h-dvh max-h-none rounded-none safe-top safe-bottom sm:inset-0 sm:left-0 sm:top-0 sm:h-dvh sm:w-full sm:max-w-none sm:max-h-none sm:translate-x-0 sm:translate-y-0 sm:rounded-none",
+            variant === "band" ? "bg-muted" : "bg-card",
+          )}
         >
           <DialogTitle className="sr-only">{label}</DialogTitle>
           <DialogDescription className="sr-only">Vista ampliada de {label}.</DialogDescription>
-          {expanded && children({ expanded: true, expandButton: button(true) })}
+          {expanded && (variant === "band"
+            ? renderBand(true)
+            : children({ expanded: true, expandButton: button(true) }))}
         </DialogContent>
       </Dialog>
     </>

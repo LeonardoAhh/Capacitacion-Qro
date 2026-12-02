@@ -1,6 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { CircleAlert } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { isoATexto } from "@/lib/fechas"
@@ -37,7 +40,10 @@ export function AccidentesEmpleado({ numeroEmpleado }: { numeroEmpleado: string 
   return (
     <div className="space-y-4">
       {error ? (
-        <p role="alert" className="rounded-xl border px-(--card-padding) py-3 text-body-md text-destructive">{error}</p>
+        <Alert variant="destructive">
+          <CircleAlert className="size-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : !accidentes ? (
         <div role="status" aria-label="Cargando accidentes" className="space-y-2">
           {Array.from({ length: 3 }, (_, index) => <Skeleton key={index} aria-hidden="true" className="h-(--control-height) w-full" />)}
@@ -47,7 +53,7 @@ export function AccidentesEmpleado({ numeroEmpleado }: { numeroEmpleado: string 
           No hay accidentes registrados para este empleado.
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <Card className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Accidentes de #{numeroEmpleado}</caption>
             <TableHeader className="bg-muted/50">
@@ -76,7 +82,7 @@ export function AccidentesEmpleado({ numeroEmpleado }: { numeroEmpleado: string 
               ))}
             </TableBody>
           </Table>
-        </div>
+        </Card>
       )}
     </div>
   )

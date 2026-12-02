@@ -2,6 +2,7 @@
 import { useState, useMemo } from "react"
 import { Download, FileSpreadsheet, FileUp, Plus } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { CompactPager } from "@/components/ui/compact-pager"
@@ -33,7 +34,7 @@ interface CapCoursesTabProps {
 
 function CoursesTableSkeleton({ rows = PAGE_SIZE }: { rows?: number }) {
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <Card className="overflow-hidden">
       <Table aria-label="Cargando cursos" aria-busy="true" className="table-fixed">
         <TableHeader className="bg-muted/50">
           <TableRow className="hover:bg-transparent">
@@ -59,7 +60,7 @@ function CoursesTableSkeleton({ rows = PAGE_SIZE }: { rows?: number }) {
           ))}
         </TableBody>
       </Table>
-    </div>
+    </Card>
   )
 }
 
@@ -149,7 +150,7 @@ export function CapCoursesTab({
                 : "No se encontraron cursos."}
             </p>
           ) : (
-            <div className="overflow-hidden rounded-xl border bg-card">
+            <Card className="overflow-hidden">
               <Table className="table-fixed">
                 <caption className="sr-only">Cursos; abre uno para ver su detalle</caption>
                 <TableHeader className="bg-muted/50">
@@ -177,7 +178,7 @@ export function CapCoursesTab({
                   ))}
                 </TableBody>
               </Table>
-            </div>
+            </Card>
           )}
         </div>
       )}

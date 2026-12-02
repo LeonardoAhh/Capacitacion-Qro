@@ -1,21 +1,18 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { CalendarDays, ClipboardCheck, HeartPulse } from "lucide-react"
-import { CardContent } from "@/components/ui/card"
+import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
+import { SeriesLineChart, type LineSeries } from "@/components/ui/line-chart"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import {
-  CHART_LINE_CURSOR, CHART_TOOLTIP_CLASS, chartActiveDot, chartDot, ExpandablePanel, PanelEmpty, PanelError,
-  PanelHeader, PanelLegend, PanelPager, PanelStats, panelBodyClass, panelChartClass,
+  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError, panelChartClass,
 } from "@/components/dashboard-panel"
 import { isFindingOverdue } from "@/components/content/safety-home/finding-constraints"
 import { loadFindingSummaries, type FindingSummary } from "@/components/content/safety-home/findings-data"
 import { RecorridosCalendarPanel } from "@/components/content/safety-home/recorridos-calendar-panel"
-import { useTheme } from "@/components/theme-context"
 import { hoyISO } from "@/lib/fechas"
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { MESES } from "@/lib/plan-anual"
 import { listarResumenCapturas, type CapturaResumen } from "@/lib/recorrido/bandeja"
 import { cargarAccidentes, META_INCIDENTES_MES, racha, type Accidente } from "@/lib/salud-ocupacional"
@@ -25,7 +22,8 @@ import { cn } from "@/lib/utils"
 const LINE_COLOR = "hsl(var(--chart-3))"
 /** Ancho mínimo por departamento: con muchos, la gráfica hace scroll horizontal en vez de encimar nombres. */
 const MIN_WIDTH_PER_DEPT = 72
-const abrevDept = (nombre: string) => nombre.length <= 12 ? nombre : `${nombre.substring(0, 11)}…`
+const abrevDept = (nombre: string) => (nombre.length <= 12 ? nombre : `${nombre.substring(0, 11)}…`)
+const formatInt = (value: number) => value.toLocaleString("es-MX")
 
 /** Una línea por estado; vencidos en el color de error, como su etiqueta en Safe Walk. */
 const SERIES_HALLAZGOS = [
@@ -50,6 +48,13 @@ interface DepartamentoHallazgos {
   cerrados: number
 }
 
+const HALLAZGOS_CHART_SERIES: readonly LineSeries<DepartamentoHallazgos>[] = SERIES_HALLAZGOS.map(serie => ({
+  id: serie.key,
+  label: serie.label,
+  color: serie.color,
+  getValue: fila => fila[serie.key],
+}))
+
 /**
  * Hallazgos por departamento; primero los que tienen más vencidos y luego más abiertos.
  * Un hallazgo compartido cuenta en cada uno de sus departamentos.
@@ -71,9 +76,7 @@ function porDepartamento(hallazgos: FindingSummary[]): DepartamentoHallazgos[] {
     b.vencidos - a.vencidos || b.abiertos - a.abiertos || a.departamento.localeCompare(b.departamento, "es-MX"))
 }
 
-function DepartamentoTooltip({ active, payload }: { active?: boolean; payload?: { payload: DepartamentoHallazgos }[] }) {
-  if (!active || !payload?.length) return null
-  const fila = payload[0].payload
+function DepartamentoTooltip({ fila }: { fila: DepartamentoHallazgos }) {
   return (
     <div className={CHART_TOOLTIP_CLASS}>
       <p className="mb-1.5 truncate text-label-sm text-foreground">{fila.departamento}</p>
@@ -84,7 +87,7 @@ function DepartamentoTooltip({ active, payload }: { active?: boolean; payload?: 
               <span className="size-2 shrink-0 rounded-sm" style={{ background: serie.color }} aria-hidden="true" />
               {serie.label}
             </span>
-            <span className="text-foreground">{fila[serie.key]}</span>
+            <span className="text-foreground">{formatInt(fila[serie.key])}</span>
           </li>
         ))}
       </ul>
@@ -94,50 +97,55 @@ function DepartamentoTooltip({ active, payload }: { active?: boolean; payload?: 
 
 function HallazgosPanel({ hallazgos }: { hallazgos: FindingSummary[] }) {
   const filas = useMemo(() => porDepartamento(hallazgos), [hallazgos])
-  const prefersReduced = useMediaQuery("(prefers-reduced-motion: reduce)")
-  const { reducedMotion } = useTheme()
-  const skip = prefersReduced || reducedMotion
   const total = (key: keyof Omit<DepartamentoHallazgos, "departamento">) => filas.reduce((sum, fila) => sum + fila[key], 0)
+  const totalRegistrados = total("abiertos") + total("seguimiento") + total("cerrados")
 
   return (
-    <ExpandablePanel label="Hallazgos por departamento">
-      {({ expanded, expandButton }) => (
-        <>
-          <PanelHeader actions={expandButton}>
-            <PanelStats items={[
-              { label: "Abiertos", value: total("abiertos") },
-              { label: "En seguimiento", value: total("seguimiento") },
-              { label: "Vencidos", value: total("vencidos") },
-              { label: "Cerrados", value: total("cerrados") },
-            ]} />
-          </PanelHeader>
-          <CardContent className={panelBodyClass(expanded)}>
-            {filas.length === 0 ? (
-              <PanelEmpty icon={<ClipboardCheck className="size-6 text-muted-foreground" aria-hidden="true" />} title="Sin hallazgos registrados." />
-            ) : (
-              <>
-                <div className={cn("w-full overflow-x-auto", expanded && "flex min-h-0 flex-1 flex-col")} role="img"
-                  aria-label={`Hallazgos de ${filas.length} departamentos: ${total("abiertos")} abiertos, ${total("vencidos")} vencidos`}>
-                  <div className={cn("text-muted-foreground", panelChartClass(expanded, "h-80"))} style={{ minWidth: filas.length * MIN_WIDTH_PER_DEPT }}>
-                    <ResponsiveContainer className="text-body-sm" width="100%" height="100%">
-                      <LineChart data={filas} margin={{ top: 16, right: 16, left: -16, bottom: 0 }}>
-                        <XAxis dataKey="departamento" tickFormatter={abrevDept} tick={{ fill: "currentColor" }} tickLine={false} axisLine={false}
-                          interval={0} angle={-35} textAnchor="end" height={72} padding={{ left: 16, right: 16 }} />
-                        <YAxis tick={{ fill: "currentColor" }} tickLine={false} axisLine={false} allowDecimals={false} />
-                        <Tooltip content={<DepartamentoTooltip />} cursor={CHART_LINE_CURSOR} />
-                        {SERIES_HALLAZGOS.map(serie => (
-                          <Line key={serie.key} name={serie.label} type="monotone" dataKey={serie.key} stroke={serie.color} strokeWidth={2}
-                            dot={chartDot(serie.color)} activeDot={chartActiveDot(serie.color)} isAnimationActive={!skip} />
-                        ))}
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-                <PanelLegend className="mt-3" items={SERIES_HALLAZGOS} />
-              </>
-            )}
-          </CardContent>
-        </>
+    <ExpandablePanel variant="band" label="Hallazgos por departamento">
+      {({ expanded }) => (
+        <div className={cn(expanded && "flex min-h-0 flex-1 flex-col")}>
+          {filas.length === 0 ? (
+            <PanelEmpty icon={<ClipboardCheck className="size-6 text-muted-foreground" aria-hidden="true" />} title="Sin hallazgos registrados." />
+          ) : (
+            <SeriesLineChart
+              data={filas}
+              series={HALLAZGOS_CHART_SERIES}
+              getXLabel={fila => abrevDept(fila.departamento)}
+              ariaLabel={`Hallazgos de ${filas.length} departamentos: ${total("abiertos")} abiertos, ${total("vencidos")} vencidos`}
+              allowDecimals={false}
+              minPointWidth={MIN_WIDTH_PER_DEPT}
+              angledXLabels
+              plotClassName={panelChartClass(expanded, "h-80")}
+              className={cn(expanded && "flex-1")}
+              header={{
+                title: active => active ? active.departamento : "Total de hallazgos",
+                value: active => {
+                  const count = active ? active.abiertos + active.seguimiento + active.cerrados : totalRegistrados
+                  return `${formatInt(count)} ${count === 1 ? "hallazgo" : "hallazgos"}`
+                },
+                caption: active => active
+                  ? `${active.vencidos} ${active.vencidos === 1 ? "vencido" : "vencidos"} en este departamento`
+                  : `${filas.length} ${filas.length === 1 ? "departamento" : "departamentos"} con registro`,
+                trailing: active => (
+                  <dl className="flex flex-wrap items-center divide-x divide-border">
+                    {SERIES_HALLAZGOS.map(serie => (
+                      <div key={serie.key} className="px-3 first:pl-0 last:pr-0">
+                        <dt className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
+                          <span className="size-2 shrink-0 rounded-sm" style={{ background: serie.color }} aria-hidden="true" />
+                          <span>{serie.label}</span>
+                        </dt>
+                        <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">
+                          {formatInt(active ? active[serie.key] : total(serie.key))}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ),
+              }}
+              renderTooltip={fila => <DepartamentoTooltip fila={fila} />}
+            />
+          )}
+        </div>
       )}
     </ExpandablePanel>
   )
@@ -145,9 +153,18 @@ function HallazgosPanel({ hallazgos }: { hallazgos: FindingSummary[] }) {
 
 interface PuntoMes { mes: string; nombre: string; accidentes: number }
 
-function MesTooltip({ active, payload }: { active?: boolean; payload?: { payload: PuntoMes }[] }) {
-  if (!active || !payload?.length) return null
-  const punto = payload[0].payload
+const ACCIDENTES_SERIES: readonly LineSeries<PuntoMes>[] = [
+  {
+    id: "accidentes",
+    label: "Accidentes",
+    color: LINE_COLOR,
+    getValue: punto => punto.accidentes,
+    area: true,
+    tip: true,
+  },
+]
+
+function MesTooltip({ punto }: { punto: PuntoMes }) {
   return (
     <div className={CHART_TOOLTIP_CLASS}>
       <p className="mb-1 text-label-sm text-foreground">{punto.nombre}</p>
@@ -162,14 +179,10 @@ function AccidentesPanel({ accidentes }: { accidentes: Accidente[] }) {
   const hoy = hoyISO()
   const anioActual = hoy.slice(0, 4)
   const anios = useMemo(
-    () => [...new Set([anioActual, ...accidentes.map(accidente => accidente.fecha.slice(0, 4))])].sort(),
+    () => [...new Set([anioActual, ...accidentes.map(accidente => accidente.fecha.slice(0, 4))])].sort((a, b) => Number(b) - Number(a)),
     [accidentes, anioActual],
   )
   const [anio, setAnio] = useState(anioActual)
-  const indice = anios.indexOf(anio)
-  const prefersReduced = useMediaQuery("(prefers-reduced-motion: reduce)")
-  const { reducedMotion } = useTheme()
-  const skip = prefersReduced || reducedMotion
 
   const puntos: PuntoMes[] = MESES.map((nombre, index) => {
     const mes = `${anio}-${String(index + 1).padStart(2, "0")}`
@@ -177,48 +190,77 @@ function AccidentesPanel({ accidentes }: { accidentes: Accidente[] }) {
   })
   const totalAnio = puntos.reduce((sum, punto) => sum + punto.accidentes, 0)
   const mesesSobreMeta = puntos.filter(punto => punto.accidentes > META_INCIDENTES_MES).length
+  const rachaActual = racha(accidentes, hoy).actual
+
+  const filterFields: FilterFieldDef[] = [
+    {
+      id: "anio",
+      label: "Año",
+      icon: <CalendarDays aria-hidden="true" />,
+      operators: [],
+      options: anios.map(y => ({ value: y, label: y })),
+    },
+  ]
+  const filters: Filter[] = [
+    { id: "anio", field: "anio", operator: "is", values: [anio], locked: true },
+  ]
 
   return (
-    <ExpandablePanel label="Accidentes por mes">
-      {({ expanded, expandButton }) => (
-        <>
-          <PanelHeader actions={<>
-            <PanelPager
-              label="Año"
-              previousLabel={indice > 0 ? `Año anterior: ${anios[indice - 1]}` : "Sin año anterior"}
-              nextLabel={indice < anios.length - 1 ? `Año siguiente: ${anios[indice + 1]}` : "Sin año siguiente"}
-              onPrevious={indice > 0 ? () => setAnio(anios[indice - 1]) : undefined}
-              onNext={indice < anios.length - 1 ? () => setAnio(anios[indice + 1]) : undefined}
-            >
-              {anio}
-            </PanelPager>
-            {expandButton}
-          </>}>
-            <PanelStats items={[
-              { label: `Accidentes ${anio}`, value: totalAnio },
-              { label: "Meses sobre la meta", value: mesesSobreMeta },
-              { label: "Días sin accidentes", value: racha(accidentes, hoy).actual },
-            ]} />
-          </PanelHeader>
-          <CardContent className={panelBodyClass(expanded)}>
-            {/* Aun sin accidentes la gráfica se muestra: la línea en cero contra la meta también informa. */}
-            <div role="img" aria-label={`Accidentes por mes en ${anio}: ${totalAnio} en total, meta de ${META_INCIDENTES_MES} al mes`}
-              className={cn("text-muted-foreground", panelChartClass(expanded, "h-72"))}>
-              <ResponsiveContainer className="text-body-sm" width="100%" height="100%">
-                <LineChart data={puntos} margin={{ top: 16, right: 8, left: -16, bottom: 0 }}>
-                  <XAxis dataKey="nombre" tickFormatter={(nombre: string) => nombre.slice(0, 3)} tick={{ fill: "currentColor" }}
-                    tickLine={false} axisLine={false} interval={0} padding={{ left: 16, right: 16 }} />
-                  <YAxis tick={{ fill: "currentColor" }} tickLine={false} axisLine={false} allowDecimals={false} />
-                  <ReferenceLine y={META_INCIDENTES_MES} stroke="hsl(var(--muted-foreground))" strokeDasharray="4 4"
-                    label={{ value: "Meta", position: "insideTopRight", fill: "hsl(var(--muted-foreground))" }} />
-                  <Tooltip content={<MesTooltip />} cursor={CHART_LINE_CURSOR} />
-                  <Line type="monotone" dataKey="accidentes" stroke={LINE_COLOR} strokeWidth={2}
-                    dot={chartDot(LINE_COLOR)} activeDot={chartActiveDot(LINE_COLOR)} isAnimationActive={!skip} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </>
+    <ExpandablePanel
+      variant="band"
+      label="Accidentes por mes"
+      headerActions={
+        <FilterBar
+          hideAdd
+          aria-label="Filtrar accidentes por año"
+          fields={filterFields}
+          value={filters}
+          onChange={next => {
+            const value = next.find(item => item.field === "anio")?.values[0]
+            if (value && value !== anio) setAnio(value)
+          }}
+        />
+      }
+    >
+      {({ expanded }) => (
+        <div className={cn(expanded && "flex min-h-0 flex-1 flex-col")}>
+          {/* Aun sin accidentes la gráfica se muestra: la línea en cero contra la meta también informa. */}
+          <SeriesLineChart
+            data={puntos}
+            series={ACCIDENTES_SERIES}
+            getXLabel={punto => punto.nombre.slice(0, 3)}
+            ariaLabel={`Accidentes por mes en ${anio}: ${totalAnio} en total, meta de ${META_INCIDENTES_MES} al mes`}
+            allowDecimals={false}
+            referenceLine={{ value: META_INCIDENTES_MES, label: `Meta ${META_INCIDENTES_MES}` }}
+            plotClassName={panelChartClass(expanded, "h-72")}
+            className={cn(expanded && "flex-1")}
+            header={{
+              title: active => active ? `${active.nombre} ${anio}` : `Accidentes en ${anio}`,
+              value: active => {
+                const count = active ? active.accidentes : totalAnio
+                return `${formatInt(count)} ${count === 1 ? "accidente" : "accidentes"}`
+              },
+              caption: active => active
+                ? active.accidentes > META_INCIDENTES_MES
+                  ? `Sobre la meta mensual (${META_INCIDENTES_MES})`
+                  : `Dentro de la meta mensual (${META_INCIDENTES_MES})`
+                : `Meta máxima: ${META_INCIDENTES_MES} por mes`,
+              trailing: (
+                <dl className="flex items-center divide-x divide-border">
+                  <div className="px-3.5 first:pl-0 last:pr-0">
+                    <dt className="text-body-sm text-muted-foreground">Meses sobre meta</dt>
+                    <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">{mesesSobreMeta}</dd>
+                  </div>
+                  <div className="px-3.5 first:pl-0 last:pr-0">
+                    <dt className="text-body-sm text-muted-foreground">Días sin accidentes</dt>
+                    <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">{formatInt(rachaActual)}</dd>
+                  </div>
+                </dl>
+              ),
+            }}
+            renderTooltip={punto => <MesTooltip punto={punto} />}
+          />
+        </div>
       )}
     </ExpandablePanel>
   )

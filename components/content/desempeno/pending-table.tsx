@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 const HEAD = "whitespace-nowrap text-eyebrow uppercase";
@@ -16,7 +17,7 @@ export interface PendingColumn {
 
 /** Tabla de pendientes: mismo marco, encabezado y densidad en Evaluar, Nuevo ingreso y Semestrales. */
 export function PendingTable({ caption, columns, children }: { caption: string; columns: PendingColumn[]; children: ReactNode }) {
-  return <div className="overflow-hidden rounded-xl border bg-card">
+  return <Card className="overflow-hidden">
     <Table className="table-fixed">
       <caption className="sr-only">{caption}</caption>
       <TableHeader className="bg-muted/50">
@@ -28,7 +29,7 @@ export function PendingTable({ caption, columns, children }: { caption: string; 
       </TableHeader>
       <TableBody>{children}</TableBody>
     </Table>
-  </div>;
+  </Card>;
 }
 
 /**

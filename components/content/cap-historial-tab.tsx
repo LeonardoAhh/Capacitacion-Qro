@@ -1,6 +1,5 @@
 "use client"
-import { useState, useEffect, useMemo, type ReactNode } from "react"
-import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
+import { useState, useMemo, type ReactNode } from "react"
 import Link from "next/link"
 import {
   Building2,
@@ -19,7 +18,7 @@ import { RemovedTableRow } from "@/components/ui/removed-item"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
 import { HeaderSearch } from "@/components/ui/header-search"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { DataTable, DataTableColumnsMenu, dataTableColumns, useDataTable, useDataTableVisibility } from "@/components/ui/data-table"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { CompactPager } from "@/components/ui/compact-pager"
 import {
@@ -30,56 +29,54 @@ import {
   type FilterFieldDef,
 } from "@/components/ui/filter-token-bar"
 import { REGISTROS_SECCIONES, registrosEmpleadoHref } from "@/components/content/plantilla-paths"
+import { useRegresoPlantilla } from "@/components/content/plantilla-return-state"
 import { CATALOGO_ORGANIZACIONAL, TURNOS } from "@/lib/catalogo"
-import { requiereAtencion, type Employee, type NuevoIngreso } from "@/lib/hooks"
+import { formatFechaCorta, hoyISO, isoATexto } from "@/lib/fechas"
+import { evalStatus, requiereAtencion, type Employee, type EvalStatus, type NuevoIngreso } from "@/lib/hooks"
 import { useRole } from "@/lib/hooks/useRole"
-import { cn } from "@/lib/utils"
 
 const PAGE_SIZE = 12
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
-const MATRIZ_RETURN_STATE_KEY = "plantilla:matriz-return-state"
-
-interface MatrizReturnState {
-  empSearch: string
-  filters: Filter[]
-  empPage: number
-  mainScrollTop: number
-  windowScrollY: number
-}
+const EMPLEADOS_RETURN_STATE_KEY = "plantilla:empleados-return-state"
 
 const INGRESO_OPTIONS = [
   { value: "nuevos-ingresos", label: "Nuevos ingresos" },
   { value: "atencion", label: "Con atención" },
 ] as const
 
-const EMPLOYEE_FILTER_FIELDS: FilterFieldDef[] = [
-  {
-    id: "departamento",
-    label: "Departamento",
-    icon: <Building2 aria-hidden="true" />,
-    operators: DEFAULT_FILTER_OPERATORS,
-    options: Object.keys(CATALOGO_ORGANIZACIONAL).map((d) => ({ value: d, label: d })),
-  },
-  {
-    id: "turno",
-    label: "Turno",
-    icon: <Clock aria-hidden="true" />,
-    operators: DEFAULT_FILTER_OPERATORS,
-    options: TURNOS.map((t) => ({ value: t, label: t })),
-  },
-  {
-    id: "ingreso",
-    label: "Seguimiento",
-    icon: <UserCheck aria-hidden="true" />,
-    operators: DEFAULT_FILTER_OPERATORS,
-    options: INGRESO_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
-  },
-]
+const COMPROMISOS_OPTION = { value: "compromisos", label: "Con compromisos" } as const
+
+function buildEmployeeFilterFields(includeCommitments: boolean): FilterFieldDef[] {
+  return [
+    {
+      id: "departamento",
+      label: "Departamento",
+      icon: <Building2 aria-hidden="true" />,
+      operators: DEFAULT_FILTER_OPERATORS,
+      options: Object.keys(CATALOGO_ORGANIZACIONAL).map((d) => ({ value: d, label: d })),
+    },
+    {
+      id: "turno",
+      label: "Turno",
+      icon: <Clock aria-hidden="true" />,
+      operators: DEFAULT_FILTER_OPERATORS,
+      options: TURNOS.map((t) => ({ value: t, label: t })),
+    },
+    {
+      id: "ingreso",
+      label: "Seguimiento",
+      icon: <UserCheck aria-hidden="true" />,
+      operators: DEFAULT_FILTER_OPERATORS,
+      options: [
+        ...INGRESO_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+        ...(includeCommitments ? [COMPROMISOS_OPTION] : []),
+      ],
+    },
+  ]
+}
 
 /** Pantallas de cada empleado, en el orden del menú. Las que piden número se omiten sin él. */
-function employeeLinks(emp: Employee): { href: string; label: string; icon: LucideIcon; restoreOnReturn?: boolean }[] {
+function employeeLinks(emp: Employee): { href: string; label: string; icon: LucideIcon }[] {
   return [
-    { href: `/plantilla/matriz/${encodeURIComponent(emp.id)}?origen=plantilla`, label: "Matriz de capacitación", icon: LayoutGrid, restoreOnReturn: true },
     // Incidencias, actas, incumplimientos, retardos y omisiones: una página con apartados internos.
     ...(emp.numero ? [
       { href: registrosEmpleadoHref(emp.numero, REGISTROS_SECCIONES[0], "plantilla"), label: "Registros", icon: FolderOpen },
@@ -87,67 +84,21 @@ function employeeLinks(emp: Employee): { href: string; label: string; icon: Luci
   ]
 }
 
-function isFilter(value: unknown): value is Filter {
-  if (typeof value !== "object" || value === null) return false
-  const filter = value as Record<string, unknown>
-  return typeof filter.id === "string" &&
-    typeof filter.field === "string" &&
-    typeof filter.operator === "string" &&
-    Array.isArray(filter.values) &&
-    filter.values.every(item => typeof item === "string") &&
-    (filter.locked === undefined || typeof filter.locked === "boolean") &&
-    (filter.readOnly === undefined || typeof filter.readOnly === "boolean")
-}
-
-/** Estado guardado al ir a la Matriz, tal cual; null en el servidor o si no hay. */
-function readMatrizReturnRaw(): string | null {
-  try {
-    return sessionStorage.getItem(MATRIZ_RETURN_STATE_KEY)
-  } catch {
-    return null
-  }
-}
-
-
-function parseMatrizReturnState(raw: string): MatrizReturnState | null {
-  try {
-    const value: unknown = JSON.parse(raw)
-    if (typeof value !== "object" || value === null) return null
-    const state = value as Record<string, unknown>
-    const filters = Array.isArray(state.filters) ? state.filters.filter(isFilter) : null
-    if (
-      typeof state.empSearch !== "string" ||
-      !filters ||
-      !Array.isArray(state.filters) ||
-      filters.length !== state.filters.length ||
-      typeof state.empPage !== "number" ||
-      !Number.isInteger(state.empPage) ||
-      state.empPage < 1 ||
-      typeof state.mainScrollTop !== "number" ||
-      typeof state.windowScrollY !== "number"
-    ) return null
-    return {
-      empSearch: state.empSearch,
-      filters,
-      empPage: state.empPage,
-      mainScrollTop: state.mainScrollTop,
-      windowScrollY: state.windowScrollY,
-    }
-  } catch (error) {
-    console.error("Could not restore plantilla matrix return state:", error)
-    return null
-  }
-}
-
 interface CapHistorialTabProps {
   employees: Employee[]
   /** Seguimiento de ingreso por número de empleado. */
   ingresos: ReadonlyMap<string, NuevoIngreso>
+  /** Números de empleado con compromisos registrados en evaluaciones de desempeño. */
+  compromisosNumeros?: ReadonlySet<string>
   loadingEmployees: boolean
   /** Alta, pendientes e incidencias (solo quien edita). */
   acciones?: ReactNode
   /** Ficha del empleado: ver, editar, seguimiento y eliminar en un solo modal. */
-  onViewEmployee: (emp: Employee) => void
+  onViewEmployee: (emp: Employee, visibleIds?: string[]) => void
+  /** Matriz de capacitación del empleado (requeridos e historial) en modal flotante. */
+  onViewMatriz: (emp: Employee, visibleIds?: string[]) => void
+  /** Historial de evaluaciones de desempeño del empleado en modal (solo roles con supervisión). */
+  onViewEvaluations?: (emp: Employee, visibleIds?: string[]) => void
   /** Quien edita lee "Editar"; quien consulta, "Ver detalles". */
   canEdit: boolean
   /** Empleado recién eliminado: su fila muestra el aviso y cae antes de salir de la tabla. */
@@ -159,41 +110,48 @@ function ingresoDeEmpleado(ingresos: ReadonlyMap<string, NuevoIngreso>, emp: Emp
   return emp.numero ? ingresos.get(emp.numero) : undefined
 }
 
+/** Color de cada evaluación: solo lo que pide atención se resalta. */
+const EVAL_TONE: Record<EvalStatus, string> = {
+  completada: "text-foreground",
+  disponible: "text-success",
+  proxima: "text-warning-deep",
+  hoy: "text-warning-deep",
+  vencida: "text-destructive",
+  pendiente: "text-foreground",
+}
+
+/** Fecha de una evaluación de nuevo ingreso, con el color de su estado como en el seguimiento; "—" sin fecha o en planta. */
+function FechaEvaluacion({ ingreso, numero }: { ingreso: NuevoIngreso | undefined; numero: 1 | 2 | 3 }) {
+  const fecha = ingreso?.[`eval_${numero}_fecha`]
+  if (!ingreso || !fecha) return <span className="text-muted-foreground">—</span>
+  const status = evalStatus(fecha, ingreso[`eval_${numero}_calificacion`], numero)
+  return <time dateTime={fecha} className={EVAL_TONE[status]}>{isoATexto(fecha)}</time>
+}
+
 export function CapHistorialTab({
-  employees, ingresos, loadingEmployees, acciones, onViewEmployee, canEdit, removingId = null, onRemoved,
+  employees, ingresos, compromisosNumeros, loadingEmployees, acciones, onViewEmployee, onViewMatriz, onViewEvaluations, canEdit, removingId = null, onRemoved,
 }: CapHistorialTabProps) {
   const { canAccess } = useRole()
+  const includeCommitments = compromisosNumeros !== undefined
+  const filterFields = useMemo(() => buildEmployeeFilterFields(includeCommitments), [includeCommitments])
   const [empSearch, setEmpSearch] = useState("")
-  // Llegada desde enlace viejo de /ingresos (?filtro=...): abre con ese filtro aplicado.
+  // Llegada desde enlace con filtro (?filtro=...): abre con ese filtro aplicado.
   const [filters, setFilters] = useState<Filter[]>(() => {
     if (typeof window === "undefined") return []
     const pedido = new URLSearchParams(window.location.search).get("filtro")
-    if (pedido === "nuevos-ingresos" || pedido === "atencion") {
+    if (pedido === "nuevos-ingresos" || pedido === "atencion" || (pedido === "compromisos" && includeCommitments)) {
       return [{ id: "url-ingreso", field: "ingreso", operator: "is", values: [pedido] }]
     }
     return []
   })
   const [empPage, setEmpPage] = useState(1)
-  const [restoreScroll, setRestoreScroll] = useState<{ main: number; window: number } | null>(null)
 
-  // De vuelta de la Matriz: búsqueda, filtros, página y scroll como se dejaron. Se aplica en el
-  // render (una vez por estado guardado) y el efecto lo borra para que no se repita.
-  const savedReturn = useLecturaNavegador(readMatrizReturnRaw, null)
-  const [restoredFrom, setRestoredFrom] = useState<string | null>(null)
-  if (savedReturn && savedReturn !== restoredFrom) {
-    setRestoredFrom(savedReturn)
-    const saved = parseMatrizReturnState(savedReturn)
-    if (saved) {
-      setEmpSearch(saved.empSearch)
-      setFilters(saved.filters)
-      setEmpPage(saved.empPage)
-      setRestoreScroll({ main: saved.mainScrollTop, window: saved.windowScrollY })
-    }
-  }
-  useEffect(() => {
-    if (!restoredFrom) return
-    try { sessionStorage.removeItem(MATRIZ_RETURN_STATE_KEY) } catch { /* no disponible */ }
-  }, [restoredFrom])
+  // De vuelta de Registros: búsqueda, filtros, página y scroll como se dejaron.
+  const guardarRegreso = useRegresoPlantilla(EMPLEADOS_RETURN_STATE_KEY, !loadingEmployees, vista => {
+    setEmpSearch(vista.search)
+    setFilters(vista.filters)
+    setEmpPage(vista.page)
+  })
 
   // Buscar o filtrar regresa a la primera página.
   const buscar = (value: string) => { setEmpSearch(value); setEmpPage(1) }
@@ -218,44 +176,160 @@ export function CapHistorialTab({
           if (fieldId === "departamento") return e.departamento ?? ""
           if (fieldId === "turno") return e.turno ?? ""
           if (fieldId === "ingreso") {
+            const tags: string[] = []
             const ingreso = ingresoDeEmpleado(ingresos, e)
-            if (!ingreso) return []
-            return requiereAtencion(ingreso) ? ["nuevos-ingresos", "atencion"] : ["nuevos-ingresos"]
+            if (ingreso) {
+              tags.push("nuevos-ingresos")
+              if (requiereAtencion(ingreso)) tags.push("atencion")
+            }
+            if (e.numero && compromisosNumeros?.has(e.numero)) {
+              tags.push("compromisos")
+            }
+            return tags
           }
           return null
         })
       })
       .sort((a, b) => parseInt(b.numero ?? "0", 10) - parseInt(a.numero ?? "0", 10))
-  }, [employees, empSearch, filters, ingresos])
+  }, [employees, empSearch, filters, ingresos, compromisosNumeros])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(empPage, totalPages)
   const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
-  useEffect(() => {
-    if (!restoreScroll || loadingEmployees) return
-    const frame = requestAnimationFrame(() => {
-      const main = document.querySelector<HTMLElement>(".workspace-main")
-      if (main) main.scrollTop = restoreScroll.main
-      window.scrollTo(0, restoreScroll.window)
-      setRestoreScroll(null)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [employees.length, loadingEmployees, restoreScroll])
-
-  const saveMatrizReturnState = () => {
-    try {
-      sessionStorage.setItem(MATRIZ_RETURN_STATE_KEY, JSON.stringify({
-        empSearch,
-        filters,
-        empPage,
-        mainScrollTop: document.querySelector<HTMLElement>(".workspace-main")?.scrollTop ?? 0,
-        windowScrollY: window.scrollY,
-      } satisfies MatrizReturnState))
-    } catch (error) {
-      console.error("Could not save plantilla matrix return state:", error)
-    }
-  }
+  const hoy = hoyISO()
+  const column = dataTableColumns<Employee>()
+  const columns = [
+    column.display({
+      id: "empleado",
+      header: "Empleado",
+      enableHiding: false,
+      meta: { minWidth: 16 },
+      cell: ({ row, table }) => {
+        const emp = row.original
+        // En celular, debajo del nombre: puesto y departamento, si la persona no los ocultó.
+        const visible = (id: string) => table.getColumn(id)?.getIsVisible() ?? false
+        return (
+          <EmployeeCell numero={emp.numero} nombre={emp.nombre} hidden={[
+            ...(visible("puesto") ? [{ text: emp.puesto, from: "md" as const }] : []),
+            ...(visible("departamento") ? [{ text: emp.departamento, from: "md" as const }] : []),
+          ]} />
+        )
+      },
+    }),
+    column.display({
+      id: "puesto",
+      header: "Puesto",
+      meta: { label: "Puesto", width: 14, cellClassName: "truncate text-body-sm text-muted-foreground" },
+      cell: ({ row }) => row.original.puesto ?? "-",
+    }),
+    column.display({
+      id: "departamento",
+      header: "Departamento",
+      meta: { label: "Departamento", width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
+      cell: ({ row }) => row.original.departamento ?? "-",
+    }),
+    column.display({
+      id: "ingreso",
+      header: "Ingreso",
+      meta: { label: "Ingreso", width: 11, mobile: true },
+      cell: ({ row }) => {
+        // Nuevos ingresos: su estado, en ámbar si algo de su seguimiento ya venció. Los demás: su fecha de ingreso.
+        const ingreso = ingresoDe(row.original)
+        if (!ingreso) {
+          const fecha = row.original.fecha_ingreso
+          return fecha
+            ? <time dateTime={fecha} className="text-body-sm tabular-nums text-muted-foreground">{isoATexto(fecha)}</time>
+            : <span className="text-body-sm text-muted-foreground">—</span>
+        }
+        return requiereAtencion(ingreso)
+          ? <Badge variant="warning" size="sm">Atención</Badge>
+          : <Badge variant="info" size="sm">Nuevo ingreso</Badge>
+      },
+    }),
+    column.display({
+      id: "fin-contrato",
+      header: "Fin de contrato",
+      meta: { label: "Fin de contrato", width: 9, cellClassName: "text-body-sm tabular-nums" },
+      cell: ({ row }) => {
+        // Solo los nuevos ingresos tienen contrato a prueba, en rojo si ya terminó; el resto es planta.
+        const ingreso = ingresoDe(row.original)
+        if (!ingreso || ingreso.tipo_contrato === "Indeterminado") return <span className="text-muted-foreground">Indeterminado</span>
+        if (!ingreso.termino_contrato) return <span className="text-muted-foreground">—</span>
+        const vencido = ingreso.termino_contrato < hoy
+        return (
+          <time dateTime={ingreso.termino_contrato} className={vencido ? "text-destructive" : "text-foreground"}>
+            {formatFechaCorta(ingreso.termino_contrato)}
+          </time>
+        )
+      },
+    }),
+    column.display({
+      id: "eval-1",
+      header: "Eval. 1",
+      meta: { label: "1.ª evaluación", width: 7, cellClassName: "text-body-sm tabular-nums" },
+      cell: ({ row }) => <FechaEvaluacion ingreso={ingresoDe(row.original)} numero={1} />,
+    }),
+    column.display({
+      id: "eval-2",
+      header: "Eval. 2",
+      meta: { label: "2.ª evaluación", width: 7, cellClassName: "text-body-sm tabular-nums" },
+      cell: ({ row }) => <FechaEvaluacion ingreso={ingresoDe(row.original)} numero={2} />,
+    }),
+    column.display({
+      id: "eval-3",
+      header: "Eval. 3",
+      meta: { label: "3.ª evaluación", width: 7, cellClassName: "text-body-sm tabular-nums" },
+      cell: ({ row }) => <FechaEvaluacion ingreso={ingresoDe(row.original)} numero={3} />,
+    }),
+    column.display({
+      id: "acciones",
+      header: () => <span className="sr-only">Acciones</span>,
+      enableHiding: false,
+      meta: { width: 3.5, headClassName: "px-1", cellClassName: "px-1 py-0 text-center" },
+      cell: ({ row }) => {
+        const emp = row.original
+        return (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={`Más opciones para ${emp.nombre}`}>
+                <EllipsisVertical aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {/* Ver, editar, seguimiento, matriz y borrar viven en modales; aquí solo enlaces a otras páginas. */}
+              <DropdownMenuItem onSelect={() => onViewEmployee(emp, filtered.map(item => item.id))}>
+                {canEdit ? <Pencil aria-hidden="true" /> : <IdCard aria-hidden="true" />}
+                {canEdit ? "Editar" : "Ver detalles"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onViewMatriz(emp, filtered.map(item => item.id))}>
+                <LayoutGrid aria-hidden="true" />
+                Matriz de capacitación
+              </DropdownMenuItem>
+              {onViewEvaluations && emp.numero && (
+                <DropdownMenuItem
+                  onSelect={() => onViewEvaluations(emp, filtered.filter(item => Boolean(item.numero)).map(item => item.id))}
+                >
+                  Evaluaciones
+                </DropdownMenuItem>
+              )}
+              {/* Solo las pantallas que el rol puede abrir (lib/constants/roles). */}
+              {employeeLinks(emp).filter(link => canAccess(link.href)).map(({ href, label, icon: Icon }) => (
+                <DropdownMenuItem key={href} asChild>
+                  <Link href={href} onClick={() => guardarRegreso({ search: empSearch, filters, page: safePage })}>
+                    <Icon aria-hidden="true" />
+                    {label}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )
+      },
+    }),
+  ]
+  const visibility = useDataTableVisibility("plantilla-empleados")
+  const table = useDataTable({ data: paginated, columns, getRowId: emp => emp.id, visibility })
 
   return (
     <div className="space-y-4">
@@ -267,13 +341,14 @@ export function CapHistorialTab({
       />
       <div className="@container flex flex-wrap items-center gap-2">
         <FilterBar
-          fields={EMPLOYEE_FILTER_FIELDS}
+          fields={filterFields}
           value={filters}
           onChange={filtrar}
           aria-label="Filtros de empleados"
         />
         <div className="ml-auto flex items-center gap-2">
           {acciones}
+          <DataTableColumnsMenu table={table} />
           <CompactPager label="Paginación de empleados" page={safePage} totalPages={totalPages} onPageChange={setEmpPage} />
         </div>
       </div>
@@ -289,71 +364,13 @@ export function CapHistorialTab({
             : "No se encontraron empleados con esa búsqueda."}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card">
-          <Table className="table-fixed">
-            <caption className="sr-only">Empleados</caption>
-            <TableHeader className="bg-muted/50">
-              <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={HEAD}>Empleado</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden md:table-cell")}>Puesto</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-44 lg:table-cell")}>Departamento</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-44")}>Ingreso</TableHead>
-                <TableHead className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {paginated.map(emp => {
-                if (emp.id === removingId) {
-                  return <RemovedTableRow key={emp.id} colSpan={5} label="Empleado eliminado" onDone={() => onRemoved?.(emp.id)} />
-                }
-                const ingreso = ingresoDe(emp)
-                return (
-                <TableRow key={emp.id}>
-                  <TableCell>
-                    <EmployeeCell numero={emp.numero} nombre={emp.nombre} hidden={[
-                      { text: emp.puesto, from: "md" },
-                      { text: emp.departamento, from: "lg" },
-                    ]} />
-                  </TableCell>
-                  <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{emp.puesto ?? "-"}</TableCell>
-                  <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{emp.departamento ?? "-"}</TableCell>
-                  <TableCell>
-                    {/* Solo los nuevos ingresos; en ámbar si algo de su seguimiento ya venció. */}
-                    {ingreso && (requiereAtencion(ingreso)
-                      ? <Badge variant="warning" size="sm">Atención</Badge>
-                      : <Badge variant="info" size="sm">Nuevo ingreso</Badge>)}
-                  </TableCell>
-                  <TableCell className="px-1 py-0 text-center">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={`Más opciones para ${emp.nombre}`}>
-                          <EllipsisVertical aria-hidden="true" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {/* Ver, editar, seguimiento y borrar viven en la ficha; aquí solo los enlaces a otras páginas. */}
-                        <DropdownMenuItem onSelect={() => onViewEmployee(emp)}>
-                          {canEdit ? <Pencil aria-hidden="true" /> : <IdCard aria-hidden="true" />}
-                          {canEdit ? "Editar" : "Ver detalles"}
-                        </DropdownMenuItem>
-                        {/* Solo las pantallas que el rol puede abrir (lib/constants/roles). */}
-                        {employeeLinks(emp).filter(link => canAccess(link.href)).map(({ href, label, icon: Icon, restoreOnReturn }) => (
-                          <DropdownMenuItem key={href} asChild>
-                            <Link href={href} onClick={restoreOnReturn ? saveMatrizReturnState : undefined}>
-                              <Icon aria-hidden="true" />
-                              {label}
-                            </Link>
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </div>
+        <DataTable
+          table={table}
+          caption="Empleados"
+          rowOverride={(row, colSpan) => row.original.id === removingId
+            ? <RemovedTableRow key={row.id} colSpan={colSpan} label="Empleado eliminado" onDone={() => onRemoved?.(row.original.id)} />
+            : null}
+        />
       )}
     </div>
   )

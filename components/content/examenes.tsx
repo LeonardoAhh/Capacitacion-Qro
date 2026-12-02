@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo } from "react"
 import { Building2, CircleAlert, Pencil, Plus, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { HeaderSearch } from "@/components/ui/header-search"
@@ -179,7 +180,7 @@ export default function ExamenesContent({
           No se encontraron preguntas.
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <Card className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Banco de preguntas</caption>
             <TableHeader className="bg-muted/50">
@@ -216,7 +217,7 @@ export default function ExamenesContent({
               ))}
             </TableBody>
           </Table>
-        </div>
+        </Card>
       )}
 
       {editor && (

@@ -2,38 +2,31 @@
 
 import type { ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {
+  DataTable,
+  dataTableColumns,
+  useDataTable,
+  useDataTableVisibility,
+  type DataTableColumnDef,
+  type DataTableInstance,
+} from "@/components/ui/data-table"
+import { EmployeeCell } from "@/components/ui/employee-cell"
 import type { EmpleadoPromocion } from "@/lib/promociones/types"
 import { getCriterionTone, getUnavailableCategoryLabel, PROMOTION_TABLE_COPY as COPY } from "@/lib/promociones/table-config"
 import { formatMeses, ultimaEvaluacion } from "@/lib/promociones/utils"
 import { getPromotionRowView } from "@/lib/promociones/table-view"
-import { cn } from "@/lib/utils"
 import { AptitudBadge } from "./prom-shared"
 import { PromAccionesMenu } from "./prom-acciones-menu"
 
-/**
- * Columnas por ancho de pantalla, con ancho fijo y texto en una línea: Empleado
- * toma el resto. En móvil quedan Empleado, Estado y Acciones; los criterios van
- * en una línea debajo del nombre.
- */
-const COL = {
-  department: "hidden w-44 xl:table-cell",
-  tenure: "hidden w-32 lg:table-cell",
-  courses: "hidden w-20 md:table-cell",
-  performance: "hidden w-24 md:table-cell",
-  exam: "hidden w-20 lg:table-cell",
-  status: "w-36",
-  actions: "w-14 px-1",
-} as const
-
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 const NUMBER = "text-right text-body-sm tabular-nums"
 
 interface Handlers {
+  onVerDetalle: (emp: EmpleadoPromocion) => void
   onPromover: (emp: EmpleadoPromocion) => void
   onCapturarExamen: (emp: EmpleadoPromocion) => void
 }
+
+type Tabla = DataTableInstance<EmpleadoPromocion>
 
 /** Valor de un criterio: en rojo solo si no cumple (el color no es la única señal). */
 function Criterio({ value, cumple }: { value: ReactNode; cumple: boolean | null }) {
@@ -42,132 +35,157 @@ function Criterio({ value, cumple }: { value: ReactNode; cumple: boolean | null 
   </span>
 }
 
-function EmployeeCell({ emp, metrics }: { emp: EmpleadoPromocion; metrics?: ReactNode }) {
-  return <TableCell>
-    <span className="block truncate text-label-sm text-foreground">{emp.nombre}</span>
-    <span className="block truncate text-body-sm text-muted-foreground">
-      {[emp.numero && `#${emp.numero}`, emp.puesto].filter(Boolean).join(" · ")}
-    </span>
-    {metrics && <span className="block truncate text-body-sm text-muted-foreground md:hidden">{metrics}</span>}
-  </TableCell>
-}
-
-function DepartmentCell({ emp }: { emp: EmpleadoPromocion }) {
-  return <TableCell className={COL.department}>
-    <span className="block truncate text-body-sm text-foreground">{emp.departamento}</span>
-    {emp.area && emp.area !== emp.departamento && <span className="block truncate text-body-sm text-muted-foreground">{emp.area}</span>}
-  </TableCell>
-}
-
-function Row({ emp, onPromover, onCapturarExamen }: { emp: EmpleadoPromocion } & Handlers) {
-  const view = getPromotionRowView(emp)
-  const cursos = <Criterio value={`${view.porcentajeCompletado}%`} cumple={view.cumpleCursos} />
-  const desempeno = view.evaluacion ? <Criterio value={view.evaluacion.calificacion} cumple={view.cumpleEvaluacion} /> : COPY.noEvaluation
-  return <TableRow>
-    <EmployeeCell emp={emp} metrics={<>{COPY.courses} {cursos} · {COPY.performance} {desempeno}</>} />
-    <DepartmentCell emp={emp} />
-    <TableCell className={cn(COL.tenure, "text-body-sm")}><Criterio value={formatMeses(view.meses)} cumple={view.cumpleTemporalidad} /></TableCell>
-    <TableCell className={cn(COL.courses, NUMBER)}>{cursos}</TableCell>
-    <TableCell className={cn(COL.performance, NUMBER, !view.evaluacion && "text-muted-foreground")}>{desempeno}</TableCell>
-    <TableCell className={cn(COL.exam, NUMBER)}>
-      {emp.calificacionExamen != null ? <Criterio value={emp.calificacionExamen} cumple={view.cumpleExamen} /> : <span className="text-muted-foreground">{COPY.unavailableValue}</span>}
-    </TableCell>
-    <TableCell className={COL.status}><AptitudBadge status={view.aptitud} /></TableCell>
-    <TableCell className={cn(COL.actions, "text-center")}>
-      <PromAccionesMenu empleado={emp} onPromover={() => onPromover(emp)} onCapturarExamen={() => onCapturarExamen(emp)} />
-    </TableCell>
-  </TableRow>
-}
-
-/** Sin categoría para promover: solo se consulta el detalle. */
-function UnavailableRow({ emp }: { emp: EmpleadoPromocion }) {
-  const evaluacion = ultimaEvaluacion(emp.evaluaciones)
-  const empty = <span className="text-muted-foreground"><span aria-hidden="true">{COPY.unavailableValue}</span><span className="sr-only">{COPY.notApplicable}</span></span>
-  return <TableRow>
-    <EmployeeCell emp={emp} />
-    <DepartmentCell emp={emp} />
-    <TableCell className={cn(COL.tenure, "text-body-sm")}>{empty}</TableCell>
-    <TableCell className={cn(COL.courses, NUMBER)}>{empty}</TableCell>
-    <TableCell className={cn(COL.performance, NUMBER, !evaluacion && "text-muted-foreground")}>{evaluacion?.calificacion ?? COPY.noEvaluation}</TableCell>
-    <TableCell className={cn(COL.exam, NUMBER)}>{empty}</TableCell>
-    <TableCell className={COL.status}><Badge variant="outline" size="sm" className="text-muted-foreground">{getUnavailableCategoryLabel(emp.puesto)}</Badge></TableCell>
-    <TableCell className={cn(COL.actions, "text-center")}><PromAccionesMenu empleado={emp} /></TableCell>
-  </TableRow>
-}
-
-function PromotionTableFrame({ label, busy, children }: { label: string; busy?: boolean; children: ReactNode }) {
-  return <div className="overflow-hidden rounded-xl border bg-card">
-    <Table aria-label={label} aria-busy={busy} className="table-fixed">
-      <TableHeader className="bg-muted/50">
-        <TableRow className="hover:bg-transparent">
-          <TableHead className={HEAD}>{COPY.employee}</TableHead>
-          <TableHead className={cn(HEAD, COL.department)}>{COPY.department}</TableHead>
-          <TableHead className={cn(HEAD, COL.tenure)}>{COPY.tenure}</TableHead>
-          <TableHead className={cn(HEAD, COL.courses, "text-right")}>{COPY.courses}</TableHead>
-          <TableHead className={cn(HEAD, COL.performance, "text-right")}>{COPY.performance}</TableHead>
-          <TableHead className={cn(HEAD, COL.exam, "text-right")}>{COPY.exam}</TableHead>
-          <TableHead className={cn(HEAD, COL.status)}>{COPY.status}</TableHead>
-          <TableHead className={COL.actions}><span className="sr-only">{COPY.actions}</span></TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>{children}</TableBody>
-    </Table>
-  </div>
-}
-
-const SKELETON_NAME_WIDTHS = ["w-44", "w-52", "w-40", "w-48", "w-36"] as const
-const SKELETON_META_WIDTHS = ["w-36", "w-44", "w-32", "w-40", "w-28"] as const
-
-function PromotionSkeletonRow({ index }: { index: number }) {
-  const nameWidth = SKELETON_NAME_WIDTHS[index % SKELETON_NAME_WIDTHS.length]
-  const metaWidth = SKELETON_META_WIDTHS[index % SKELETON_META_WIDTHS.length]
-  return (
-    <TableRow aria-hidden="true" className="hover:bg-transparent">
-      <TableCell>
-        <Skeleton className={cn("h-4 max-w-full", nameWidth)} />
-        <Skeleton className={cn("mt-1.5 h-3.5 max-w-full", metaWidth)} />
-        <Skeleton className="mt-1.5 h-3.5 w-32 md:hidden" />
-      </TableCell>
-      <TableCell className={COL.department}>
-        <Skeleton className="h-3.5 w-24" />
-        <Skeleton className="mt-1.5 h-3 w-28" />
-      </TableCell>
-      <TableCell className={COL.tenure}><Skeleton className="h-3.5 w-20" /></TableCell>
-      <TableCell className={COL.courses}><Skeleton className="ml-auto h-3.5 w-10" /></TableCell>
-      <TableCell className={COL.performance}><Skeleton className="ml-auto h-3.5 w-8" /></TableCell>
-      <TableCell className={COL.exam}><Skeleton className="ml-auto h-3.5 w-8" /></TableCell>
-      <TableCell className={COL.status}><Skeleton className="h-6 w-16 rounded-md" /></TableCell>
-      <TableCell className={cn(COL.actions, "text-center")}><Skeleton className="mx-auto size-4 rounded-sm" /></TableCell>
-    </TableRow>
-  )
-}
-
-export function PromotionTableSkeleton({ rows = 9 }: { rows?: number }) {
-  return (
-    <PromotionTableFrame label="Cargando categorías" busy>
-      {Array.from({ length: rows }, (_, index) => <PromotionSkeletonRow key={index} index={index} />)}
-    </PromotionTableFrame>
-  )
+/** Sin categoría no hay criterios que medir. */
+function SinDato() {
+  return <span className="text-muted-foreground"><span aria-hidden="true">{COPY.unavailableValue}</span><span className="sr-only">{COPY.notApplicable}</span></span>
 }
 
 /**
- * Seguimiento de promociones: una tabla para todas las pantallas. Quienes no
- * tienen categoría para promover van en una segunda tabla con su propio rótulo
- * (sin filas que abarquen columnas ocultas).
+ * Columnas de Categorías. Las dos tablas (con y sin categoría para promover) comparten ids, anchos
+ * y la elección del menú Columnas; solo cambia lo que muestra cada celda.
  */
-export function PromotionTable({ conCategoria, sinCategoria, ...handlers }: {
+function columnas(conCategoria: boolean, handlers: Handlers): DataTableColumnDef<EmpleadoPromocion>[] {
+  const column = dataTableColumns<EmpleadoPromocion>()
+  const view = (emp: EmpleadoPromocion) => getPromotionRowView(emp)
+
+  return [
+    column.display({
+      id: "empleado",
+      header: COPY.employee,
+      enableHiding: false,
+      meta: { minWidth: 16 },
+      cell: ({ row, table }) => {
+        const emp = row.original
+        const visible = (id: string) => table.getColumn(id)?.getIsVisible() ?? false
+        const detalle = conCategoria ? view(emp) : null
+        return <>
+          {/* En celular, debajo del nombre: puesto y departamento, si la persona no los ocultó. */}
+          <EmployeeCell numero={emp.numero ?? null} nombre={emp.nombre} hidden={[
+            ...(visible("puesto") ? [{ text: emp.puesto, from: "md" as const }] : []),
+            ...(visible("departamento") ? [{ text: emp.departamento, from: "md" as const }] : []),
+          ]} />
+          {detalle && <span className="block truncate text-body-sm text-muted-foreground md:hidden">
+            {COPY.courses} <Criterio value={`${detalle.porcentajeCompletado}%`} cumple={detalle.cumpleCursos} /> · {COPY.performance}{" "}
+            {detalle.evaluacion ? <Criterio value={detalle.evaluacion.calificacion} cumple={detalle.cumpleEvaluacion} /> : COPY.noEvaluation}
+          </span>}
+        </>
+      },
+    }),
+    column.display({
+      id: "puesto",
+      header: COPY.position,
+      meta: { label: COPY.position, width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
+      cell: ({ row }) => row.original.puesto || "-",
+    }),
+    column.display({
+      id: "departamento",
+      header: COPY.department,
+      meta: { label: COPY.department, width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
+      cell: ({ row }) => row.original.departamento || "-",
+    }),
+    column.display({
+      id: "temporalidad",
+      header: COPY.tenure,
+      meta: { label: COPY.tenure, width: 8, cellClassName: "text-body-sm" },
+      cell: ({ row }) => {
+        if (!conCategoria) return <SinDato />
+        const detalle = view(row.original)
+        return <Criterio value={formatMeses(detalle.meses)} cumple={detalle.cumpleTemporalidad} />
+      },
+    }),
+    column.display({
+      id: "cursos",
+      header: COPY.courses,
+      meta: { label: COPY.courses, width: 5, headClassName: "text-right", cellClassName: NUMBER },
+      cell: ({ row }) => {
+        if (!conCategoria) return <SinDato />
+        const detalle = view(row.original)
+        return <Criterio value={`${detalle.porcentajeCompletado}%`} cumple={detalle.cumpleCursos} />
+      },
+    }),
+    column.display({
+      id: "desempeno",
+      header: COPY.performance,
+      meta: { label: COPY.performance, width: 6, headClassName: "text-right", cellClassName: NUMBER },
+      cell: ({ row }) => {
+        if (!conCategoria) {
+          const evaluacion = ultimaEvaluacion(row.original.evaluaciones)
+          return evaluacion ? evaluacion.calificacion : <span className="text-muted-foreground">{COPY.noEvaluation}</span>
+        }
+        const detalle = view(row.original)
+        return detalle.evaluacion
+          ? <Criterio value={detalle.evaluacion.calificacion} cumple={detalle.cumpleEvaluacion} />
+          : <span className="text-muted-foreground">{COPY.noEvaluation}</span>
+      },
+    }),
+    column.display({
+      id: "examen",
+      header: COPY.exam,
+      meta: { label: COPY.exam, width: 5, headClassName: "text-right", cellClassName: NUMBER },
+      cell: ({ row }) => {
+        const emp = row.original
+        if (!conCategoria) return <SinDato />
+        return emp.calificacionExamen != null
+          ? <Criterio value={emp.calificacionExamen} cumple={view(emp).cumpleExamen} />
+          : <span className="text-muted-foreground">{COPY.unavailableValue}</span>
+      },
+    }),
+    column.display({
+      id: "estado",
+      header: COPY.status,
+      meta: { label: COPY.status, width: 9, mobile: true },
+      cell: ({ row }) => conCategoria
+        ? <AptitudBadge status={view(row.original).aptitud} />
+        : <Badge variant="outline" size="sm" className="text-muted-foreground">{getUnavailableCategoryLabel(row.original.puesto)}</Badge>,
+    }),
+    column.display({
+      id: "acciones",
+      header: () => <span className="sr-only">{COPY.actions}</span>,
+      enableHiding: false,
+      // Sin padding vertical: el botón de 44px no debe hacer la fila más alta que el nombre.
+      meta: { width: 3.5, headClassName: "px-1", cellClassName: "px-1 py-0 text-center" },
+      cell: ({ row }) => {
+        const emp = row.original
+        return conCategoria
+          ? <PromAccionesMenu empleado={emp} onVerDetalle={() => handlers.onVerDetalle(emp)} onPromover={() => handlers.onPromover(emp)} onCapturarExamen={() => handlers.onCapturarExamen(emp)} />
+          : <PromAccionesMenu empleado={emp} onVerDetalle={() => handlers.onVerDetalle(emp)} />
+      },
+    }),
+  ]
+}
+
+/**
+ * Las dos tablas de Categorías con una sola elección de columnas: `con` también alimenta el
+ * botón Columnas de la barra y las filas de carga.
+ */
+export function usePromotionTables({ conCategoria, sinCategoria, handlers }: {
   conCategoria: EmpleadoPromocion[]
   sinCategoria: EmpleadoPromocion[]
-} & Handlers) {
+  handlers: Handlers
+}): { con: Tabla; sin: Tabla } {
+  const visibility = useDataTableVisibility("categorias-empleados")
+  const getRowId = (emp: EmpleadoPromocion) => emp.id
+  const con = useDataTable({ data: conCategoria, columns: columnas(true, handlers), getRowId, visibility })
+  const sin = useDataTable({ data: sinCategoria, columns: columnas(false, handlers), getRowId, visibility })
+  return { con, sin }
+}
+
+export function PromotionTableSkeleton({ table, rows }: { table: Tabla; rows: number }) {
+  return <DataTable table={table} caption="Cargando categorías" loadingRows={rows} />
+}
+
+/**
+ * Seguimiento de promociones: quienes no tienen categoría para promover van en una segunda
+ * tabla con su propio rótulo.
+ */
+export function PromotionTable({ tables }: { tables: { con: Tabla; sin: Tabla } }) {
+  const hayCon = tables.con.getRowModel().rows.length > 0
+  const haySin = tables.sin.getRowModel().rows.length > 0
   return <div className="space-y-4">
-    {conCategoria.length > 0 && <PromotionTableFrame label={COPY.accessibleName}>
-      {conCategoria.map(emp => <Row key={emp.id} emp={emp} {...handlers} />)}
-    </PromotionTableFrame>}
-    {sinCategoria.length > 0 && <section aria-label={COPY.unavailableGroup} className="space-y-2">
+    {hayCon && <DataTable table={tables.con} caption={COPY.accessibleName} />}
+    {haySin && <section aria-label={COPY.unavailableGroup} className="space-y-2">
       <p className="text-eyebrow uppercase text-muted-foreground">{COPY.unavailableGroup}</p>
-      <PromotionTableFrame label={COPY.unavailableGroup}>
-        {sinCategoria.map(emp => <UnavailableRow key={emp.id} emp={emp} />)}
-      </PromotionTableFrame>
+      <DataTable table={tables.sin} caption={COPY.unavailableGroup} />
     </section>}
   </div>
 }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { CheckCircle2, CircleDot, Clock, Folder, Inbox, Lightbulb, RotateCw, TriangleAlert, type LucideIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { CompactPager } from "@/components/ui/compact-pager"
 import {
@@ -130,7 +131,7 @@ function IdeasSkeleton() {
       </div>
 
       <div aria-hidden="true" className="min-w-0 max-w-4xl">
-        <div className="divide-y divide-border rounded-xl border border-border bg-card">
+        <Card className="divide-y divide-border">
           {Array.from({ length: 4 }, (_, index) => (
             <div
               key={index}
@@ -147,7 +148,7 @@ function IdeasSkeleton() {
               <Skeleton className="h-(--control-height-sm) w-36 shrink-0 rounded-md" />
             </div>
           ))}
-        </div>
+        </Card>
       </div>
     </div>
   )
@@ -363,7 +364,7 @@ export function IdeasPage() {
             </div>
           )}
 
-          <div key={estado} className="step-enter overflow-hidden rounded-xl border border-border bg-card">
+          <Card key={estado} className="step-enter overflow-hidden">
             {visibles.length === 0 ? (
               <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
                 <Lightbulb className="size-5 text-muted-foreground" aria-hidden="true" />
@@ -426,7 +427,7 @@ export function IdeasPage() {
                 ))}
               </ul>
             )}
-          </div>
+          </Card>
         </section>
       </div>
     </>

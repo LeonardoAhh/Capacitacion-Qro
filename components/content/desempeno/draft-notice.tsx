@@ -2,6 +2,7 @@
 
 import { History } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import type { EvaluationDraft } from "@/lib/desempeno/captura-local";
 
 const savedAtFormatter = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short" });
@@ -12,7 +13,7 @@ export function DraftNotice({ draft, onRestore, onDiscard }: {
   onRestore: () => void;
   onDiscard: () => void;
 }) {
-  return <section aria-labelledby="draft-notice-title" className="flex flex-wrap items-center gap-3 rounded-xl border border-primary bg-card p-(--card-padding) print:hidden">
+  return <Card asChild className="flex flex-wrap items-center gap-3 border-primary p-(--card-padding) print:hidden"><section aria-labelledby="draft-notice-title">
     <History className="size-5 shrink-0 text-primary-text" aria-hidden="true" />
     <div className="grid min-w-0 flex-1 gap-0.5">
       <h2 id="draft-notice-title" className="text-label-sm text-foreground">Captura sin terminar</h2>
@@ -22,5 +23,5 @@ export function DraftNotice({ draft, onRestore, onDiscard }: {
       <Button type="button" variant="ghost" onClick={onDiscard}>Empezar de nuevo</Button>
       <Button type="button" onClick={onRestore}>Continuar captura</Button>
     </div>
-  </section>;
+  </section></Card>;
 }

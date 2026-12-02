@@ -51,6 +51,7 @@ const TableFooter = React.forwardRef<
 ))
 TableFooter.displayName = "TableFooter"
 
+/** Con `onClick`, la fila se eleva al pasar el mouse: toma el fondo de tarjeta y una sombra suave. */
 const TableRow = React.forwardRef<
   HTMLTableRowElement,
   React.HTMLAttributes<HTMLTableRowElement>
@@ -58,7 +59,8 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
+      "border-b transition-[background-color,box-shadow] duration-150 hover:bg-muted/50 data-[state=selected]:bg-muted motion-reduce:transition-none",
+      props.onClick && "relative cursor-pointer hover:bg-card hover:shadow-(--floating-shadow-hover)",
       className
     )}
     {...props}

@@ -24,20 +24,22 @@ export function useAutosave<T>(save: (value: T) => Promise<boolean>, delay = 800
   const pending = useRef<{ value: T } | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const running = useRef<Promise<void> | null>(null)
+  const generation = useRef(0)
 
   useEffect(() => { saveRef.current = save })
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   const flush = useCallback(async () => {
     window.clearTimeout(timer.current)
+    const gen = generation.current
     if (running.current) await running.current
     const next = pending.current
     if (!next) return
     pending.current = null
-    setStatus("saving")
+    if (gen === generation.current) setStatus("saving")
     const task = (async () => {
       const ok = await saveRef.current(next.value).catch(() => false)
-      setStatus(pending.current ? "pending" : ok ? "saved" : "error")
+      if (gen === generation.current) setStatus(pending.current ? "pending" : ok ? "saved" : "error")
     })()
     running.current = task
     await task
@@ -53,6 +55,7 @@ export function useAutosave<T>(save: (value: T) => Promise<boolean>, delay = 800
 
   /** Descarta lo pendiente y vuelve al estado inicial. */
   const reset = useCallback(() => {
+    generation.current += 1
     window.clearTimeout(timer.current)
     pending.current = null
     setStatus("idle")

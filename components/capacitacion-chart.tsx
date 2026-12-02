@@ -1,46 +1,40 @@
 "use client"
 
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts"
-import { GraduationCap } from "lucide-react"
-import { CardContent } from "@/components/ui/card"
+import { Building2, GraduationCap } from "lucide-react"
+import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
+import { SeriesLineChart, type LineSeries } from "@/components/ui/line-chart"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
-  CHART_LINE_CURSOR, CHART_TOOLTIP_CLASS, chartActiveDot, chartDot, DepartmentPager, ExpandablePanel, PanelEmpty, PanelError, PanelHeader,
-  PanelLegend, panelBodyClass, panelChartClass,
+  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError, panelChartClass,
 } from "@/components/dashboard-panel"
-import { useTheme } from "@/components/theme-context"
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { ALL_DEPARTMENTS } from "@/lib/constants/filters"
 import { cn } from "@/lib/utils"
 import {
   useCapacitacionChart,
   YEARS,
   COLORS_CHART as COLORS,
+  type MonthlyPoint,
 } from "@/lib/hooks/useCapacitacionChart"
 
-interface TooltipEntry {
-  dataKey: string
-  value: number
-  color: string
-}
-
-function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: TooltipEntry[]; label?: string }) {
-  if (!active || !payload?.length) return null
-  const dataPoints = payload.filter((p) => !p.dataKey.includes("_trend"))
+function CustomTooltip({ datum }: { datum: MonthlyPoint }) {
   return (
     <div className={CHART_TOOLTIP_CLASS}>
-      <p className="mb-1.5 text-label-sm text-foreground">{label}</p>
+      <p className="mb-1.5 text-label-sm text-foreground">{datum.month}</p>
       <div className="space-y-1">
-        {dataPoints.map((p) => (
-          <div key={p.dataKey} className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-1.5 text-muted-foreground">
-              <span className="size-2 shrink-0 rounded-sm" style={{ background: p.color }} aria-hidden="true" />
-              {p.dataKey}
-            </span>
-            <span className="font-medium text-foreground">
-              {p.value} {p.value === 1 ? "curso" : "cursos"}
-            </span>
-          </div>
-        ))}
+        {YEARS.map(year => {
+          const value = datum[year]
+          return (
+            <div key={year} className="flex items-center justify-between gap-4">
+              <span className="flex items-center gap-1.5 text-muted-foreground">
+                <span className="size-2 shrink-0 rounded-sm" style={{ background: COLORS[year] }} aria-hidden="true" />
+                {year}
+              </span>
+              <span className="font-medium text-foreground">
+                {value} {value === 1 ? "curso" : "cursos"}
+              </span>
+            </div>
+          )
+        })}
       </div>
     </div>
   )
@@ -55,96 +49,116 @@ function SkeletonContent({ className }: { className: string }) {
   )
 }
 
+const LATEST_YEAR = YEARS[YEARS.length - 1]
+
+const SERIES: readonly LineSeries<MonthlyPoint>[] = YEARS.map((year): LineSeries<MonthlyPoint> => ({
+  id: year,
+  label: year,
+  color: COLORS[year],
+  getValue: point => point[year],
+  area: year === LATEST_YEAR,
+  areaOpacity: 0.14,
+  tip: year === LATEST_YEAR,
+  connectNulls: true,
+}))
+
 export default function CapacitacionChart() {
   const {
     loading, error, departments, selectedDept, setSelectedDept,
     chartData, yearTotals, refresh,
   } = useCapacitacionChart()
 
-  const prefersReduced = useMediaQuery("(prefers-reduced-motion: reduce)")
-  const { reducedMotion } = useTheme()
-  const skip = prefersReduced || reducedMotion
-
   const isEmpty = chartData.every(
     p => p["2024"] === 0 && p["2025"] === 0 && p["2026"] === 0
   )
 
-  const legend = [
-    ...YEARS.map(year => ({ label: year, color: COLORS[year] })),
-    { label: "Tendencia", color: "hsl(var(--muted-foreground))", outline: true },
+  const latestTotal = yearTotals.find(item => item.year === LATEST_YEAR)?.total ?? 0
+
+  const filterFields: FilterFieldDef[] = [
+    {
+      id: "departamento",
+      label: "Departamento",
+      icon: <Building2 aria-hidden="true" />,
+      operators: [],
+      options: [
+        { value: ALL_DEPARTMENTS, label: "Todos" },
+        ...departments.map(dept => ({ value: dept.id, label: dept.name })),
+      ],
+    },
+  ]
+
+  const filters: Filter[] = [
+    { id: "departamento", field: "departamento", operator: "is", values: [selectedDept], locked: true },
   ]
 
   return (
-    <ExpandablePanel label="Cursos impartidos">
-      {({ expanded, expandButton }) => (
-        <>
-          <PanelHeader
-            stats={!loading && !error && !isEmpty ? yearTotals.map(({ year, total }) => ({ color: COLORS[year], label: year, value: total })) : undefined}
-            actions={<>
-              <DepartmentPager departments={departments} value={selectedDept} onChange={setSelectedDept} />
-              {expandButton}
-            </>}
-          />
-
-          <CardContent className={cn("space-y-4", panelBodyClass(expanded))}>
-            {loading ? (
-              <SkeletonContent className={panelChartClass(expanded, "h-64")} />
-            ) : error ? (
-              <PanelError message={error} onRetry={refresh} />
-            ) : isEmpty ? (
-              <PanelEmpty
-                icon={<GraduationCap className="size-6 text-muted-foreground" aria-hidden="true" />}
-                title="Sin historial de cursos."
-              />
-            ) : (
-              <>
-                <div role="img" aria-label="Cursos únicos impartidos por mes y año" className={cn("text-muted-foreground", panelChartClass(expanded, "h-75 dense:h-56"))}>
-                  <ResponsiveContainer className="text-body-sm" width="100%" height="100%">
-                    <LineChart data={chartData} margin={{ top: 10, right: 8, left: -10, bottom: 0 }}>
-                      <XAxis dataKey="month" tick={{ fill: "currentColor" }} axisLine={false} tickLine={false} padding={{ left: 16, right: 16 }} />
-                      <YAxis tick={{ fill: "currentColor" }} axisLine={false} tickLine={false} allowDecimals={false} />
-                      <Tooltip content={<CustomTooltip />} cursor={CHART_LINE_CURSOR} />
-
-                      {YEARS.map(year => (
-                        <Line
-                          key={year}
-                          type="monotone"
-                          dataKey={year}
-                          stroke={COLORS[year]}
-                          strokeWidth={2}
-                          dot={chartDot(COLORS[year])}
-                          activeDot={chartActiveDot(COLORS[year])}
-                          connectNulls
-                          isAnimationActive={!skip}
-                          animationDuration={skip ? 0 : 700}
-                          animationEasing="ease-in-out"
-                        />
-                      ))}
-
-                      {YEARS.map(year => (
-                        <Line
-                          key={`${year}_trend`}
-                          type="linear"
-                          dataKey={`${year}_trend`}
-                          stroke={COLORS[year]}
-                          strokeWidth={1.5}
-                          strokeDasharray="5 4"
-                          dot={false}
-                          activeDot={false}
-                          legendType="none"
-                          isAnimationActive={!skip}
-                          animationDuration={skip ? 0 : 900}
-                          animationEasing="ease-in-out"
-                        />
-                      ))}
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-                <PanelLegend items={legend} />
-              </>
-            )}
-          </CardContent>
-        </>
+    <ExpandablePanel
+      variant="band"
+      label="Cursos impartidos"
+      headerActions={
+        <FilterBar
+          hideAdd
+          aria-label="Filtrar cursos impartidos por departamento"
+          fields={filterFields}
+          value={filters}
+          onChange={next => {
+            const value = next.find(item => item.field === "departamento")?.values[0]
+            if (value && value !== selectedDept) setSelectedDept(value)
+          }}
+        />
+      }
+    >
+      {({ expanded }) => (
+        <div className={cn("space-y-4", expanded && "flex min-h-0 flex-1 flex-col")}>
+          {loading ? (
+            <SkeletonContent className={panelChartClass(expanded, "h-64")} />
+          ) : error ? (
+            <PanelError message={error} onRetry={refresh} />
+          ) : isEmpty ? (
+            <PanelEmpty
+              icon={<GraduationCap className="size-6 text-muted-foreground" aria-hidden="true" />}
+              title="Sin historial de cursos."
+            />
+          ) : (
+            <SeriesLineChart
+              data={chartData}
+              series={SERIES}
+              getXLabel={point => point.month}
+              ariaLabel="Cursos únicos impartidos por mes y año"
+              allowDecimals={false}
+              plotClassName={panelChartClass(expanded, "h-72 dense:h-56")}
+              className={cn(expanded && "flex-1")}
+              header={{
+                title: active => active ? `Cursos únicos · ${active.month} ${LATEST_YEAR}` : `Cursos únicos · ${LATEST_YEAR}`,
+                value: active => {
+                  const count = active ? active[LATEST_YEAR] : latestTotal
+                  return `${count} ${count === 1 ? "curso" : "cursos"}`
+                },
+                caption: active => active
+                  ? `Comparativa de ${active.month.toLowerCase()} en los últimos 3 años`
+                  : "Acumulado anual por mes",
+                trailing: active => (
+                  <dl className="flex items-center divide-x divide-border">
+                    {YEARS.map(year => {
+                      const total = yearTotals.find(item => item.year === year)?.total ?? 0
+                      const val = active ? active[year] : total
+                      return (
+                        <div key={year} className="px-3.5 first:pl-0 last:pr-0">
+                          <dt className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
+                            <span className="size-2 shrink-0 rounded-sm" style={{ background: COLORS[year] }} aria-hidden="true" />
+                            <span>{year}</span>
+                          </dt>
+                          <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">{val}</dd>
+                        </div>
+                      )
+                    })}
+                  </dl>
+                ),
+              }}
+              renderTooltip={datum => <CustomTooltip datum={datum} />}
+            />
+          )}
+        </div>
       )}
     </ExpandablePanel>
   )

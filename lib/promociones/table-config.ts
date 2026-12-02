@@ -1,6 +1,7 @@
 export const PROMOTION_TABLE_COPY = {
   accessibleName: "Seguimiento de promociones",
   employee: "Empleado",
+  position: "Puesto",
   department: "Departamento",
   tenure: "Temporalidad",
   tenureHelp: "Tiempo en el puesto actual",

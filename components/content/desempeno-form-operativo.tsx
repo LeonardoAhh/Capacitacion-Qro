@@ -14,7 +14,7 @@ import { ObjectivesCard } from "./desempeno/objectives-card";
 import { PercentageCriterionCard } from "./desempeno/percentage-criterion-card";
 import { CompetencyRatingCard } from "./desempeno/competency-rating-card";
 import { ReviewDateField } from "./desempeno/review-date-field";
-import { EvaluationNavBar, EvaluationStepper } from "./desempeno/evaluation-progress";
+import { EvaluationNavBar } from "./desempeno/evaluation-progress";
 import { ChevronLeft, ChevronRight, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -118,13 +118,12 @@ export function DesempenoForm({ data, onUpdate, onGuardar, guardarDisabled, guar
   return <form className="space-y-6 dense:space-y-4 print:hidden" onSubmit={submit} noValidate>
     <p id={percentageHelpId} className="sr-only">Ingresa un porcentaje entero de 0 a 100 o marca No aplica.</p>
     {stepHelpId && <p id={stepHelpId} className="sr-only">{EVALUATION_STEP_HELP[activeView - 1]}</p>}
-    <EvaluationStepper activeView={activeView} onSelect={context.goToView} />
 
     {activeView === 1 && <div key="step-1" className="step-enter space-y-4"><StepHeading context={context} title="Datos de la evaluación" describedBy={stepHelpId} /><EmployeeCard context={context} /></div>}
 
     {activeView === 2 && <div key="step-2" className="step-enter space-y-4">
       <StepHeading context={context} title="Objetivos" describedBy={stepHelpId} />
-      <div className="grid gap-3 lg:auto-rows-fr lg:grid-cols-2">{data.objetivos.map((item, index) => <PercentageCriterionCard
+      <div className="grid gap-3 lg:grid-cols-2">{data.objetivos.map((item, index) => <PercentageCriterionCard
         key={`${item.numero}-${index}`}
         title={`Objetivo ${item.numero}`}
         description={item.descripcion}
@@ -137,7 +136,7 @@ export function DesempenoForm({ data, onUpdate, onGuardar, guardarDisabled, guar
 
     {activeView === 3 && <div key="step-3" className="step-enter space-y-4">
       <StepHeading context={context} title="Responsabilidades" describedBy={stepHelpId} />
-      <div className="grid gap-3 lg:auto-rows-fr lg:grid-cols-2">{data.cumplimiento_responsabilidades.map((item, index) => esAutomatica(data, index) ? null : <PercentageCriterionCard
+      <div className="grid gap-3 lg:grid-cols-2">{data.cumplimiento_responsabilidades.map((item, index) => esAutomatica(data, index) ? null : <PercentageCriterionCard
           key={`${item.descripcion}-${index}`}
           title={`Responsabilidad ${index + 1}`}
           description={item.descripcion}

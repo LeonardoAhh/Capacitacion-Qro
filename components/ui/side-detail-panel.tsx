@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { ResponsiveShell } from "@/components/ui/responsive-shell"
 
 /** Igual al breakpoint `lg`: desde aquí el detalle va a un lado de la lista. */
@@ -36,10 +37,11 @@ export function SideDetailPanel({ side, title, description, onClose, children }:
 
   if (side) {
     return (
-      <aside aria-label={`Detalle: ${title}`}
-        className="sticky top-0 flex max-h-[calc(100dvh-var(--workspace-header-height)-2*var(--workspace-inset)-2*var(--workspace-content-padding-y))] min-w-0 flex-col self-start overflow-hidden rounded-xl border border-border bg-card">
-        {body}
-      </aside>
+      <Card asChild className="sticky top-0 flex max-h-[calc(100dvh-var(--workspace-header-height)-2*var(--workspace-inset)-2*var(--workspace-content-padding-y))] min-w-0 flex-col self-start overflow-hidden">
+        <aside aria-label={`Detalle: ${title}`}>
+          {body}
+        </aside>
+      </Card>
     )
   }
 

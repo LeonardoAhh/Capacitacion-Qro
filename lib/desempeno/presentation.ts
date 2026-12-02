@@ -6,12 +6,10 @@ export const DESEMPENO = {
   pages: {
     evaluation: { title: "Evaluar", description: "Busca un empleado, revisa el periodo asignado y completa su evaluación." },
     pending: { title: "Por evaluar", description: "Consulta las evaluaciones pendientes por departamento y tipo de periodo." },
-    saved: { title: "Evaluadas", description: "Revisa e imprime las evaluaciones guardadas por empleado." },
     objectives: { title: "Objetivos", description: "Consulta los objetivos SMART de cada puesto." },
   },
   routes: {
     home: "/desempeno",
-    saved: "/evaluadas",
     objectives: "/objetivos",
     pending: "/pendientes",
     late: "/regularizacion",

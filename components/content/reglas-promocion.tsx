@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { CircleAlert, EllipsisVertical, PencilLine, Plus, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -59,7 +60,7 @@ function Destino({ regla }: { regla: ReglaPromocionRow }) {
 
 function ReglasSkeleton() {
   return (
-    <div role="status" aria-label="Cargando reglas" className="overflow-hidden rounded-xl border border-border">
+    <Card role="status" aria-label="Cargando reglas" className="overflow-hidden">
       {[0, 1, 2, 3, 4].map(row => (
         <div key={row} aria-hidden="true" className="flex items-center gap-4 border-b border-border px-4 py-3 last:border-b-0">
           <Skeleton className="h-4 w-1/4" />
@@ -67,7 +68,7 @@ function ReglasSkeleton() {
           <Skeleton className="ml-auto h-4 w-1/5" />
         </div>
       ))}
-    </div>
+    </Card>
   )
 }
 
@@ -135,7 +136,7 @@ export default function ReglasPromocionContent() {
       ) : (
         <>
           {/* Tablet y escritorio */}
-          <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
+          <Card className="hidden overflow-x-auto md:block">
             <Table className="[&_td]:px-3 [&_td]:py-2 [&_th]:h-(--table-head-height) [&_th]:px-3 [&_th]:text-body-sm">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -160,10 +161,10 @@ export default function ReglasPromocionContent() {
                 ))}
               </TableBody>
             </Table>
-          </div>
+          </Card>
 
           {/* Celular: una fila por regla, mínimos en una línea */}
-          <ul className="divide-y divide-border rounded-xl border border-border bg-card md:hidden">
+          <Card asChild className="divide-y divide-border md:hidden"><ul>
             {filtered.map(regla => (
               <li key={regla.id} className={cn("flex items-start gap-2 py-3 pl-4 pr-1", !regla.activo && "text-muted-foreground")}>
                 <div className="grid min-w-0 flex-1 gap-0.5">
@@ -179,7 +180,7 @@ export default function ReglasPromocionContent() {
                 </div>
               </li>
             ))}
-          </ul>
+          </ul></Card>
 
           <p className="text-body-sm text-muted-foreground">
             {filtered.length} {filtered.length === 1 ? "regla" : "reglas"}

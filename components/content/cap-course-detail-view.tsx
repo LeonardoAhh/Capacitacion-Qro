@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { ArrowLeft, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { Badge, type BadgeProps } from "@/components/ui/badge"
 import { CompactPager } from "@/components/ui/compact-pager"
 import { HeaderSearch } from "@/components/ui/header-search"
@@ -103,7 +104,7 @@ export function CapCourseDetailView({
       <SummaryStrip items={summary} />
 
       {loadingDetails ? (
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <Card className="overflow-hidden">
           <Table aria-label={`Cargando empleados asignados a ${course.name}`} aria-busy="true" className="table-fixed">
             <TableHeader className="bg-muted/50">
               <TableRow className="hover:bg-transparent">
@@ -126,13 +127,13 @@ export function CapCourseDetailView({
               ))}
             </TableBody>
           </Table>
-        </div>
+        </Card>
       ) : filtered.length === 0 ? (
         <p className="rounded-xl border border-dashed px-(--card-padding) py-10 text-center text-body-md text-muted-foreground">
           {total === 0 ? "Ningún empleado tiene este curso asignado." : "No se encontraron empleados con esa búsqueda."}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <Card className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Empleados asignados a {course.name}</caption>
             <TableHeader className="bg-muted/50">
@@ -166,7 +167,7 @@ export function CapCourseDetailView({
               })}
             </TableBody>
           </Table>
-        </div>
+        </Card>
       )}
     </div>
   )

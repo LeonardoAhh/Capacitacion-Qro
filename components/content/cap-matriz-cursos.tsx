@@ -2,6 +2,7 @@
 
 import { BadgeCheck, BookOpen, Clock3, OctagonX, TriangleAlert, type LucideIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { isPassingCourseGrade } from "@/lib/capacitacion/utils"
@@ -57,7 +58,7 @@ function CursoRow({ nombre, fecha, calificacion, estado }: {
 const EMPTY = "rounded-xl border border-dashed border-border px-(--card-padding) py-8 text-center text-body-sm text-muted-foreground"
 
 /** Cursos que pide el puesto, en el orden del catálogo, con su estado actual. */
-export function CursosRequeridos({ progress }: { progress: EmployeeProgress }) {
+export function CursosRequeridos({ progress, flat = false }: { progress: EmployeeProgress; flat?: boolean }) {
   if (!progress.positionFound) {
     return (
       <Alert variant="warning" role="status">
@@ -67,63 +68,65 @@ export function CursosRequeridos({ progress }: { progress: EmployeeProgress }) {
     )
   }
   if (!progress.courses.length) return <p className={EMPTY}>Este puesto no tiene cursos requeridos.</p>
-  return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <Table className="table-fixed">
-        <caption className="sr-only">Cursos requeridos</caption>
-        <colgroup>
-          <col />
-          <col className="w-28" />
-          <col className="w-16" />
-        </colgroup>
-        <TableHeader className="sr-only">
-          <TableRow>
-            <TableHead scope="col">Curso</TableHead>
-            <TableHead scope="col">Fecha</TableHead>
-            <TableHead scope="col">Calificación</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {progress.courses.map(course => (
-            <CursoRow key={course.courseId} nombre={course.courseName} fecha={course.fechaAplicacion}
-              calificacion={course.calificacion} estado={course.status} />
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+  const table = (
+    <Table className="table-fixed">
+      <caption className="sr-only">Cursos requeridos</caption>
+      <colgroup>
+        <col />
+        <col className="w-28" />
+        <col className="w-16" />
+      </colgroup>
+      <TableHeader className="sr-only">
+        <TableRow>
+          <TableHead scope="col">Curso</TableHead>
+          <TableHead scope="col">Fecha</TableHead>
+          <TableHead scope="col">Calificación</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {progress.courses.map(course => (
+          <CursoRow key={course.courseId} nombre={course.courseName} fecha={course.fechaAplicacion}
+            calificacion={course.calificacion} estado={course.status} />
+        ))}
+      </TableBody>
+    </Table>
   )
+  return flat
+    ? <div className="overflow-hidden rounded-xl border border-border bg-card">{table}</div>
+    : <Card className="overflow-hidden">{table}</Card>
 }
 
 /** Último intento de cada curso registrado, incluidos los que no pide el puesto. */
-export function HistorialCursos({ courses }: { courses: EmployeeCourse[] }) {
+export function HistorialCursos({ courses, flat = false }: { courses: EmployeeCourse[]; flat?: boolean }) {
   if (!courses.length) return <p className={EMPTY}>No hay cursos registrados.</p>
-  return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <Table className="table-fixed">
-        <caption className="sr-only">Historial de cursos</caption>
-        <colgroup>
-          <col />
-          <col className="w-28" />
-          <col className="w-16" />
-        </colgroup>
-        <TableHeader className="sr-only">
-          <TableRow>
-            <TableHead scope="col">Curso</TableHead>
-            <TableHead scope="col">Fecha</TableHead>
-            <TableHead scope="col">Calificación</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {courses.map(course => {
-            const grade = course.calificacion
-            const estado: Estado = grade == null ? "registrado" : isPassingCourseGrade(grade) ? "aprobado" : "reprobado"
-            return (
-              <CursoRow key={course.id} nombre={course.course?.name ?? course.raw_course_name}
-                fecha={course.fecha_aplicacion} calificacion={grade} estado={estado} />
-            )
-          })}
-        </TableBody>
-      </Table>
-    </div>
+  const table = (
+    <Table className="table-fixed">
+      <caption className="sr-only">Historial de cursos</caption>
+      <colgroup>
+        <col />
+        <col className="w-28" />
+        <col className="w-16" />
+      </colgroup>
+      <TableHeader className="sr-only">
+        <TableRow>
+          <TableHead scope="col">Curso</TableHead>
+          <TableHead scope="col">Fecha</TableHead>
+          <TableHead scope="col">Calificación</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {courses.map(course => {
+          const grade = course.calificacion
+          const estado: Estado = grade == null ? "registrado" : isPassingCourseGrade(grade) ? "aprobado" : "reprobado"
+          return (
+            <CursoRow key={course.id} nombre={course.course?.name ?? course.raw_course_name}
+              fecha={course.fecha_aplicacion} calificacion={grade} estado={estado} />
+          )
+        })}
+      </TableBody>
+    </Table>
   )
+  return flat
+    ? <div className="overflow-hidden rounded-xl border border-border bg-card">{table}</div>
+    : <Card className="overflow-hidden">{table}</Card>
 }

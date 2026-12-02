@@ -224,7 +224,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
               const hora = HORA.format(new Date(captura.tomadaEn))
               const etiqueta = `Foto de ${captura.area}, ${hora}${captura.tomadaPor ? `, de ${captura.tomadaPor}` : ""}`
               return <li key={captura.id} className="group relative min-w-0">
-                <Card asChild className={cn("relative block w-full cursor-pointer overflow-hidden text-left transition-colors",
+                <Card asChild interactive className={cn("relative block w-full cursor-pointer overflow-hidden text-left",
                   elegida ? "border-primary" : "hover:border-foreground/20")}>
                 <button type="button" aria-pressed={elegida} onClick={() => alternar(captura.id)}
                   aria-label={etiqueta}>

@@ -47,14 +47,16 @@ import {
 } from "@/lib/promociones/utils"
 import { PromPromoverDialog } from "./prom-promover-dialog"
 import { PromExamDialog } from "./prom-exam-dialog"
+import { PromDetalleModal } from "./prom-detalle-modal"
 import { PromReglasPreview, PromDatosPreview } from "./prom-import-tab"
 import { usePromocionesImport } from "@/lib/hooks/usePromocionesImport"
-import { PromotionTable, PromotionTableSkeleton } from "./prom-table-rows"
+import { PromotionTable, PromotionTableSkeleton, usePromotionTables } from "./prom-table-rows"
+import { DataTableColumnsMenu } from "@/components/ui/data-table"
 
 // Re-export types for backward compat (page.tsx may import from here)
 export type { AptitudStatus, CursoRequerido, ReglaPromocion, EvaluacionDesempeño, EmpleadoPromocion } from "@/lib/promociones/types"
 
-const PAGE_SIZE = 9
+const PAGE_SIZE = 12
 
 const ESTADOS_FILTRO = [
   { value: "apto", label: "Apto" },
@@ -94,6 +96,7 @@ export default function PromocionesContent({
   const [pagina, setPagina] = useState(1)
   const [empleadoPromover, setEmpleadoPromover] = useState<EmpleadoPromocion | null>(null)
   const [empleadoExamen, setEmpleadoExamen] = useState<EmpleadoPromocion | null>(null)
+  const [detalleId, setDetalleId] = useState<string | null>(null)
   // Desestructurado: los refs de los inputs viajan en el mismo objeto que el estado, y leer el
   // estado a través de ese objeto en el render cuenta como leer un ref.
   const {
@@ -144,6 +147,22 @@ export default function PromocionesContent({
   useAlCambiar(filters, () => setPagina(1))
 
   const totalPaginas = Math.ceil(todosOrdenados.length / PAGE_SIZE)
+  const detalleEmpleado = useMemo(
+    () => (detalleId ? empleados.find((emp) => emp.id === detalleId) ?? null : null),
+    [empleados, detalleId],
+  )
+  const detalleIndex = detalleId ? todosOrdenados.findIndex((emp) => emp.id === detalleId) : -1
+  const detalleNavigation = useMemo(() => (
+    detalleIndex >= 0 && todosOrdenados.length > 1
+      ? {
+          index: detalleIndex + 1,
+          total: todosOrdenados.length,
+          onPrevious: () => { if (detalleIndex > 0) setDetalleId(todosOrdenados[detalleIndex - 1].id) },
+          onNext: () => { if (detalleIndex < todosOrdenados.length - 1) setDetalleId(todosOrdenados[detalleIndex + 1].id) },
+        }
+      : undefined
+  ), [detalleIndex, todosOrdenados])
+  const closeDetalle = useCallback(() => setDetalleId(null), [])
   const { paginadosConCategoria, paginadosSinCategoria } = useMemo(() => {
     const slice = todosOrdenados.slice((pagina - 1) * PAGE_SIZE, pagina * PAGE_SIZE)
     const con: EmpleadoPromocion[] = []
@@ -154,6 +173,12 @@ export default function PromocionesContent({
     }
     return { paginadosConCategoria: con, paginadosSinCategoria: sin }
   }, [todosOrdenados, pagina])
+
+  const tablas = usePromotionTables({
+    conCategoria: paginadosConCategoria,
+    sinCategoria: paginadosSinCategoria,
+    handlers: { onVerDetalle: (emp) => setDetalleId(emp.id), onPromover: setEmpleadoPromover, onCapturarExamen: setEmpleadoExamen },
+  })
 
   const hasFilters = busqueda !== "" || filters.length > 0
 
@@ -280,6 +305,7 @@ export default function PromocionesContent({
               </TooltipTrigger>
               <TooltipContent side="bottom">Reglas</TooltipContent>
             </Tooltip>
+            <DataTableColumnsMenu table={tablas.con} />
             {!loading && empleados.length > 0 && todosOrdenados.length > 0 && (
               <CompactPager label="Paginación de empleados" page={pagina} totalPages={totalPaginas} onPageChange={setPagina} />
             )}
@@ -289,7 +315,7 @@ export default function PromocionesContent({
 
       {/* Contenido principal */}
       {loading ? (
-        <PromotionTableSkeleton rows={PAGE_SIZE} />
+        <PromotionTableSkeleton table={tablas.con} rows={PAGE_SIZE} />
       ) : empleados.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center rounded-xl border border-dashed bg-card">
           <div className="mb-4 rounded-md border border-border bg-card p-4">
@@ -303,17 +329,20 @@ export default function PromocionesContent({
       ) : todosOrdenados.length === 0 ? (
         <div className="text-center py-10 text-muted-foreground text-body-md">Sin resultados para los filtros aplicados</div>
       ) : (
-        <PromotionTable
-          conCategoria={paginadosConCategoria}
-          sinCategoria={paginadosSinCategoria}
-          onPromover={setEmpleadoPromover}
-          onCapturarExamen={setEmpleadoExamen}
-        />
+        <PromotionTable tables={tablas} />
       )}
 
 
 
       {/* Dialogs */}
+
+      {detalleEmpleado && (
+        <PromDetalleModal
+          empleado={detalleEmpleado}
+          navigation={detalleNavigation}
+          onClose={closeDetalle}
+        />
+      )}
 
       {empleadoPromover && (
         <PromPromoverDialog

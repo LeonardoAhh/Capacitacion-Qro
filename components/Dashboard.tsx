@@ -9,8 +9,6 @@ import Header from "@/components/header"
 import { useRole, useUser } from "@/lib/hooks"
 import { homeFor } from "@/lib/constants/roles"
 import { WorkspaceContainer } from "@/components/ui/workspace-container"
-import { RadiantLines } from "@/components/ui/radiant-lines"
-import { useChartPalette } from "@/components/use-chart-palette"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { AppTransition } from "@/components/app-transition"
 import { useActiveWorkspace } from "@/lib/hooks/useActiveWorkspace"
@@ -45,7 +43,6 @@ export default function Dashboard({ content, headerTitle, headerTitleHref, heade
 
   const pathname = usePathname()
   const router = useRouter()
-  const palette = useChartPalette()
   // En escritorio el scroll ocurre en <main>; en móvil, en la ventana (las líneas lo siguen por defecto).
   const mainRef = useRef<HTMLElement>(null)
   // Lugar del header para la búsqueda de la página (HeaderSearch).
@@ -143,21 +140,14 @@ export default function Dashboard({ content, headerTitle, headerTitleHref, heade
             searchSlotRef={setSearchSlot}
           />
 
-          {/* Panel del contenido: en escritorio, hundido (fondo del tema, borde y radio) con las líneas radiales
-              detrás; en móvil ocupa toda la pantalla y el fondo queda fijo al viewport. */}
+          {/* Panel del contenido: en escritorio, hundido (fondo del tema, borde y radio); en móvil ocupa
+              toda la pantalla. La cuadrícula de puntos va en el propio main y se desplaza con el contenido. */}
           <div className="workspace-stage relative isolate">
-            <RadiantLines
-              colors={palette}
-              starCount={260}
-              displacement={1.4}
-              containerRef={desktop ? mainRef : undefined}
-              className="-z-10 bg-transparent opacity-30 dark:opacity-40 max-md:fixed"
-            />
             <main
               ref={mainRef}
               id={MAIN_CONTENT_ID}
               tabIndex={-1}
-              className="workspace-main min-w-0 flex-1 safe-left safe-right"
+              className="workspace-main dot-grid min-w-0 flex-1 safe-left safe-right"
             >
               {/* Un solo margen inferior: el del contenido, o el área segura del teléfono si es mayor. */}
               <WorkspaceContainer
@@ -168,7 +158,7 @@ export default function Dashboard({ content, headerTitle, headerTitleHref, heade
                 )}
               >
                 {/* Cada página entra con un desvanecido corto; header y barra lateral no se mueven. */}
-                <div className={cn("surface-enter min-w-0 space-y-6 dense:space-y-4", fillHeight && "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col")}>
+                <div className={cn("page-enter min-w-0 space-y-6 dense:space-y-4", fillHeight && "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col")}>
                   <HeaderSearchSlot.Provider value={searchSlot}>{content}</HeaderSearchSlot.Provider>
                 </div>
               </WorkspaceContainer>

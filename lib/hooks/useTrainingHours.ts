@@ -6,6 +6,8 @@ import { describeSupabaseError } from "@/lib/supabase/errors"
 
 export interface TrainingHoursMonthStat {
   month: number
+  hours: number
+  uniqueEmployees: number
   uniqueCourses: number
   inductionCourses: number
 }
@@ -98,14 +100,30 @@ export function useTrainingHours(): TrainingHoursStats {
         from += PAGE_SIZE
       }
 
-      const grouped = new Map<string, { totalHours: number; emps: Set<string>; takings: number; courses: Set<string>; monthCourses: Map<number, Set<string>> }>()
+      const grouped = new Map<string, {
+        totalHours: number
+        emps: Set<string>
+        takings: number
+        courses: Set<string>
+        monthCourses: Map<number, Set<string>>
+        monthHours: Map<number, number>
+        monthEmps: Map<number, Set<string>>
+      }>()
       for (const r of allRows) {
         const year = r.fecha_aplicacion.slice(0, 4)
         if (!/^\d{4}$/.test(year)) continue
         const month = parseInt(r.fecha_aplicacion.slice(5, 7), 10)
         const hours = durationMap.get(r.course_id) ?? 0
         if (!grouped.has(year)) {
-          grouped.set(year, { totalHours: 0, emps: new Set(), takings: 0, courses: new Set(), monthCourses: new Map() })
+          grouped.set(year, {
+            totalHours: 0,
+            emps: new Set(),
+            takings: 0,
+            courses: new Set(),
+            monthCourses: new Map(),
+            monthHours: new Map(),
+            monthEmps: new Map(),
+          })
         }
         const g = grouped.get(year)!
         g.totalHours += hours
@@ -117,6 +135,11 @@ export function useTrainingHours(): TrainingHoursStats {
           g.monthCourses.set(month, new Set())
         }
         g.monthCourses.get(month)!.add(r.course_id)
+        g.monthHours.set(month, (g.monthHours.get(month) ?? 0) + hours)
+        if (!g.monthEmps.has(month)) {
+          g.monthEmps.set(month, new Set())
+        }
+        g.monthEmps.get(month)!.add(r.employee_id)
       }
 
       const allowedYears = [String(currentYear - 2), String(currentYear - 1), String(currentYear)]
@@ -138,6 +161,8 @@ export function useTrainingHours(): TrainingHoursStats {
             }
             months.push({
               month: m,
+              hours: Math.round((g.monthHours.get(m) ?? 0) * 100) / 100,
+              uniqueEmployees: g.monthEmps.get(m)?.size ?? 0,
               uniqueCourses: monthCourseSet?.size ?? 0,
               inductionCourses: indCount,
             })

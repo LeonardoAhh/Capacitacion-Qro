@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { CheckCircle2, CircleAlert, Clock3, FileText } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
@@ -210,7 +211,7 @@ export default function DesempenoCumplimientoContent() {
               {filtersActive ? "No hay personas que coincidan con los filtros." : "No hay personas para este periodo."}
             </p>
           ) : (
-            <div className="overflow-hidden rounded-xl border bg-card">
+            <Card className="overflow-hidden">
               {/* Avance del departamento elegido. */}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-(--card-padding) py-3">
                 <p className="min-w-0 flex-1 text-body-sm text-muted-foreground">
@@ -256,7 +257,7 @@ export default function DesempenoCumplimientoContent() {
                   })}
                 </TableBody>
               </Table>
-            </div>
+            </Card>
           )}
         </div>
       </div>

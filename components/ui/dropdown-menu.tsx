@@ -25,12 +25,19 @@ const SLIDE_CLASSES =
   "data-[side=right]:slide-in-from-left-1.5 " +
   "data-[side=top]:slide-in-from-bottom-1.5"
 
+/**
+ * Superficie flotante compacta: en escritorio usa densidad 32px y body-sm (13px),
+ * en móvil conserva 44px de hit area y body-md (15px) para tacto.
+ */
 const PANEL_CLASSES = cn(
-  "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-1 scrollbar-thin",
-  "ui-floating-surface bg-popover text-body-md text-popover-foreground",
+  "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[10rem] max-w-[calc(100vw-1rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-1 scrollbar-thin",
+  "ui-floating-surface bg-popover text-body-md text-popover-foreground md:text-body-sm",
   ANIMATE_CLASSES,
   SLIDE_CLASSES,
 )
+
+const ITEM_BASE =
+  "relative flex min-h-(--menu-item-height) cursor-pointer select-none items-center gap-2 rounded-md px-2.5 py-1.5 outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 md:min-h-8"
 
 const DropdownMenuSubTrigger = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger>,
@@ -41,11 +48,11 @@ const DropdownMenuSubTrigger = React.forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "flex min-h-(--menu-item-height) cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 outline-none",
-      "transition-colors focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
-      "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-      "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-      inset && "pl-8",
+      ITEM_BASE,
+      "font-medium text-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
+      // Las acciones en menú van solo en texto; conserva únicamente la flecha derecha del submenú.
+      "[&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0 [&>svg:first-child]:hidden",
+      inset && "pl-7",
       className,
     )}
     {...props}
@@ -98,11 +105,11 @@ const DropdownMenuItem = React.forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex min-h-(--menu-item-height) cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 outline-none",
-      "transition-colors focus:bg-accent focus:text-accent-foreground",
-      "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-      "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-      inset && "pl-8",
+      ITEM_BASE,
+      "font-medium text-foreground",
+      // Las acciones del popover se presentan limpias sin ícono inicial; preserva indicadores a la derecha.
+      "[&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0 [&>svg:first-child]:hidden",
+      inset && "pl-7",
       destructive && "text-destructive focus:text-destructive",
       className,
     )}
@@ -118,7 +125,8 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "group relative flex min-h-(--menu-item-height) cursor-pointer select-none items-center gap-2.5 rounded-md px-2 py-1.5 outline-none",
+      // Como RadioItem: el texto alinea con las demás opciones y cada marcada lleva ✓ a la derecha.
+      "relative flex min-h-(--menu-item-height) cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 outline-none",
       "transition-colors focus:bg-accent focus:text-accent-foreground data-[state=checked]:font-medium data-[state=checked]:text-foreground",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
@@ -126,15 +134,10 @@ const DropdownMenuCheckboxItem = React.forwardRef<
     checked={checked}
     {...props}
   >
-    <span
-      aria-hidden="true"
-      className="flex size-4 shrink-0 items-center justify-center rounded-sm border border-border bg-card transition-colors group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary group-data-[state=checked]:text-primary-foreground"
-    >
-      <DropdownMenuPrimitive.ItemIndicator>
-        <Check className="size-3" aria-hidden="true" />
-      </DropdownMenuPrimitive.ItemIndicator>
-    </span>
-    {children}
+    <span className="min-w-0 flex-1 truncate">{children}</span>
+    <DropdownMenuPrimitive.ItemIndicator className="flex shrink-0 items-center">
+      <Check className="size-4" aria-hidden="true" />
+    </DropdownMenuPrimitive.ItemIndicator>
   </DropdownMenuPrimitive.CheckboxItem>
 ))
 DropdownMenuCheckboxItem.displayName = DropdownMenuPrimitive.CheckboxItem.displayName
@@ -147,16 +150,15 @@ const DropdownMenuRadioItem = React.forwardRef<
     ref={ref}
     className={cn(
       // El texto alinea con las demás opciones; la elegida lleva ✓ a la derecha.
-      "relative flex min-h-(--menu-item-height) cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 outline-none",
-      "transition-colors focus:bg-accent focus:text-accent-foreground data-[state=checked]:font-medium",
-      "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      ITEM_BASE,
+      "font-normal text-foreground data-[state=checked]:font-medium",
       className,
     )}
     {...props}
   >
     <span className="min-w-0 flex-1 truncate">{children}</span>
-    <DropdownMenuPrimitive.ItemIndicator className="flex shrink-0 items-center">
-      <Check className="size-4" aria-hidden="true" />
+    <DropdownMenuPrimitive.ItemIndicator className="flex shrink-0 items-center text-primary-text">
+      <Check className="size-3.5" aria-hidden="true" />
     </DropdownMenuPrimitive.ItemIndicator>
   </DropdownMenuPrimitive.RadioItem>
 ))
@@ -171,8 +173,8 @@ const DropdownMenuLabel = React.forwardRef<
   <DropdownMenuPrimitive.Label
     ref={ref}
     className={cn(
-      "px-2 py-1.5 text-label-sm text-foreground",
-      inset && "pl-8",
+      "px-2.5 pb-1 pt-2 text-eyebrow uppercase text-muted-foreground",
+      inset && "pl-7",
       className,
     )}
     {...props}
@@ -197,7 +199,7 @@ const DropdownMenuShortcut = ({
   ...props
 }: React.HTMLAttributes<HTMLSpanElement>) => (
   <span
-    className={cn("ml-auto text-body-sm text-muted-foreground", className)}
+    className={cn("ml-auto pl-4 text-body-sm font-normal tabular-nums text-muted-foreground", className)}
     {...props}
   />
 )

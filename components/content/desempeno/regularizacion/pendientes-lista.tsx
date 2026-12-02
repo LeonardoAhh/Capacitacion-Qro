@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { CompactPager } from "@/components/ui/compact-pager"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -44,7 +45,7 @@ export function PendientesLista({ items, onSelect }: {
       <CompactPager label="Paginación de evaluaciones vencidas" page={currentPage} totalPages={totalPages} onPageChange={setPage} />
     </div>
 
-    {buscando && visibles.length ? <div className="overflow-hidden rounded-xl border bg-card">
+    {buscando && visibles.length ? <Card className="overflow-hidden">
       <Table className="table-fixed">
         <caption className="sr-only">Evaluaciones vencidas</caption>
         <TableHeader className="bg-muted/50">
@@ -77,6 +78,6 @@ export function PendientesLista({ items, onSelect }: {
           })}
         </TableBody>
       </Table>
-    </div> : <EstadoVacioRegularizacion estado={items.length === 0 ? "sin-pendientes" : buscando ? "sin-coincidencias" : "inicio"} />}
+    </Card> : <EstadoVacioRegularizacion estado={items.length === 0 ? "sin-pendientes" : buscando ? "sin-coincidencias" : "inicio"} />}
   </div>
 }

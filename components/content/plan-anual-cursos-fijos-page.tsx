@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -133,7 +134,7 @@ export function PlanAnualCursosFijosPage({ anio }: { anio: number }) {
             {[0, 1, 2].map(row => <Skeleton key={row} className="h-14 w-full rounded-xl" />)}
           </div>
         ) : (
-          <section aria-label="Cursos fijos" className="overflow-hidden rounded-xl border bg-card">
+          <Card asChild className="overflow-hidden"><section aria-label="Cursos fijos">
             {/* Encabezados de columna solo cuando la fila va en una línea; antes, cada campo lleva su etiqueta. */}
             <div aria-hidden="true" className={`hidden gap-3 border-b bg-muted/50 px-(--card-padding) py-2 text-eyebrow uppercase text-muted-foreground lg:grid ${COLUMNAS}`}>
               <span>Curso</span><span>Área que solicita</span><span>Aplica para</span><span>Tipo</span><span />
@@ -185,7 +186,7 @@ export function PlanAnualCursosFijosPage({ anio }: { anio: number }) {
                 })}
               </ol>
             )}
-          </section>
+          </section></Card>
         )}
 
       <p className="text-body-sm text-muted-foreground">Quitar un curso de la lista no lo borra de los meses donde ya está.</p>

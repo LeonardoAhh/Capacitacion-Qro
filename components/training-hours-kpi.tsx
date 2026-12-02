@@ -1,36 +1,64 @@
 "use client"
 
-import { LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { useMemo } from "react"
 import { AlertTriangle, BookOpen, Clock, TrendingDown, TrendingUp, Users } from "lucide-react"
-import { CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
+import { SeriesLineChart } from "@/components/ui/line-chart"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion"
 import {
-  CHART_LINE_CURSOR, CHART_TOOLTIP_CLASS, chartActiveDot, chartDot, ExpandablePanel, PanelEmpty, PanelError, PanelHeader,
-  panelBodyClass, panelChartClass,
+  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError, panelChartClass,
 } from "@/components/dashboard-panel"
-import { useTheme } from "@/components/theme-context"
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { cn } from "@/lib/utils"
 import { useTrainingHours, type TrainingHoursYearStat } from "@/lib/hooks/useTrainingHours"
 
 const formatNumber = (value: number) => value.toLocaleString("es-MX", { maximumFractionDigits: 2 })
 const monthLabel = (month: number) => new Date(2000, month - 1).toLocaleString("es-MX", { month: "short" }).replace(".", "")
+const capitalize = (text: string) => (text ? text[0].toUpperCase() + text.slice(1) : text)
 
-interface TooltipEntry { payload: TrainingHoursYearStat; value: number }
+interface MonthlyHoursPoint {
+  key: string
+  axisLabel: string
+  fullLabel: string
+  hours: number
+  uniqueEmployees: number
+  uniqueCourses: number
+  inductionCourses: number
+}
 
-function HoursTooltip({ active, payload, label }: { active?: boolean; payload?: TooltipEntry[]; label?: string }) {
-  if (!active || !payload?.length) return null
-  const d = payload[0].payload
+function buildMonthlySeries(years: readonly TrainingHoursYearStat[]): MonthlyHoursPoint[] {
+  const flat: MonthlyHoursPoint[] = []
+  for (const yearStat of years) {
+    const shortYear = yearStat.year.slice(-2)
+    for (const m of yearStat.months) {
+      const mes = capitalize(monthLabel(m.month))
+      flat.push({
+        key: `${yearStat.year}-${String(m.month).padStart(2, "0")}`,
+        axisLabel: `${mes} ${shortYear}`,
+        fullLabel: `${mes} ${yearStat.year}`,
+        hours: m.hours,
+        uniqueEmployees: m.uniqueEmployees,
+        uniqueCourses: m.uniqueCourses,
+        inductionCourses: m.inductionCourses,
+      })
+    }
+  }
+  const firstActive = flat.findIndex(p => p.hours > 0)
+  if (firstActive < 0) return []
+  let lastActive = flat.length - 1
+  while (lastActive > firstActive && flat[lastActive].hours === 0) lastActive -= 1
+  return flat.slice(firstActive, lastActive + 1)
+}
+
+function MonthHoursTooltip({ datum }: { datum: MonthlyHoursPoint }) {
   const rows = [
-    { icon: Clock, label: "Total horas", value: `${formatNumber(d.totalHours)} h` },
-    { icon: Users, label: "Empleados", value: d.uniqueEmployees },
-    { icon: TrendingUp, label: "Promedio / emp.", value: `${d.avgHoursPerEmployee} h` },
-    { icon: BookOpen, label: "Cursos", value: d.coursesWithDuration },
+    { icon: Clock, label: "Horas", value: `${formatNumber(datum.hours)} h` },
+    { icon: Users, label: "Empleados", value: datum.uniqueEmployees },
+    { icon: BookOpen, label: "Cursos", value: datum.uniqueCourses },
   ]
   return (
-    <div data-testid="hours-kpi-tooltip" className={cn(CHART_TOOLTIP_CLASS, "min-w-52 space-y-1")}>
-      <p className="text-label-sm text-foreground">Año {label}</p>
+    <div data-testid="hours-kpi-tooltip" className={cn(CHART_TOOLTIP_CLASS, "min-w-48 space-y-1")}>
+      <p className="text-label-sm text-foreground">{datum.fullLabel}</p>
       {rows.map(({ icon: Icon, label: rowLabel, value }) => (
         <p key={rowLabel} className="flex items-center justify-between gap-4 text-muted-foreground">
           <span className="flex items-center gap-1.5"><Icon className="size-3.5" aria-hidden="true" />{rowLabel}</span>
@@ -83,73 +111,73 @@ function YearRow({ year, previous }: { year: TrainingHoursYearStat; previous: Tr
   )
 }
 
-/** Horas de capacitación: gráfica por año y detalle mensual de cada año. */
+/** Horas de capacitación: gráfica mensual en marco band y desplegables anuales en tarjeta aparte. */
 export default function TrainingHoursKPI() {
   const { loading, error, years, coursesWithDurationCount, refresh } = useTrainingHours()
-  const prefersReduced = useMediaQuery("(prefers-reduced-motion: reduce)")
-  const { reducedMotion } = useTheme()
-  const skip = prefersReduced || reducedMotion
 
+  const monthlySeries = useMemo(() => buildMonthlySeries(years), [years])
   const grandTotal = years.reduce((s, y) => s + y.totalHours, 0)
   const hasNoDuration = coursesWithDurationCount === 0
   const periodo = `${years.length} ${years.length === 1 ? "año" : "años"}`
+  const ready = !loading && !error && !hasNoDuration && years.length > 0
 
   return (
-    <ExpandablePanel label="Horas de capacitación" testId="training-hours-kpi-card">
-      {({ expanded, expandButton }) => (
-        <>
-            <PanelHeader actions={expandButton} />
-            <CardContent className={cn("space-y-4", panelBodyClass(expanded))}>
-              {loading ? (
-                <div role="status" aria-label="Cargando horas de capacitación" className="space-y-4">
-                  <span className="sr-only">Cargando horas de capacitación…</span>
-                  <Skeleton className="h-56 w-full rounded-xl" />
-                </div>
-              ) : error ? (
-                <PanelError message={error} onRetry={refresh} />
-              ) : hasNoDuration || years.length === 0 ? (
-                <PanelEmpty
-                  icon={hasNoDuration
-                    ? <AlertTriangle className="size-6 text-warning-deep" aria-hidden="true" />
-                    : <Clock className="size-6 text-muted-foreground" aria-hidden="true" />}
-                  title={hasNoDuration ? "Falta capturar la duración de los cursos." : "Sin historial reciente."}
-                />
-              ) : (
-                <>
-                  <div
-                    data-testid="hours-kpi-chart"
-                    role="img"
-                    aria-label={`Horas de capacitación en los últimos ${periodo}: ${formatNumber(grandTotal)} horas totales`}
-                    className={cn("text-muted-foreground", panelChartClass(expanded, "h-56"))}
-                  >
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={years} margin={{ top: 24, right: 8, left: -8, bottom: 0 }}>
-                        <XAxis dataKey="year" tick={{ fill: "currentColor", className: "text-body-sm" }} tickLine={false} axisLine={false} padding={{ left: 24, right: 24 }} />
-                        <YAxis tick={{ fill: "currentColor", className: "text-body-sm" }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}h`} />
-                        <Tooltip content={<HoursTooltip />} cursor={CHART_LINE_CURSOR} />
-                        <Line
-                          type="monotone"
-                          dataKey="totalHours"
-                          stroke="hsl(var(--chart-1))"
-                          strokeWidth={2}
-                          dot={chartDot("hsl(var(--chart-1))")}
-                          activeDot={chartActiveDot("hsl(var(--chart-1))")}
-                          isAnimationActive={!skip}
-                        >
-                          <LabelList dataKey="totalHours" position="top" offset={10} className="fill-foreground text-label-sm" formatter={(v: unknown) => `${v} h`} />
-                        </Line>
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
+    <div className="space-y-4">
+      <ExpandablePanel variant="band" label="Horas de capacitación" testId="training-hours-kpi-card">
+        {({ expanded }) => (
+          <>
+            {loading ? (
+              <div role="status" aria-label="Cargando horas de capacitación" className="space-y-4">
+                <span className="sr-only">Cargando horas de capacitación…</span>
+                <Skeleton className="h-64 w-full rounded-xl" />
+              </div>
+            ) : error ? (
+              <PanelError message={error} onRetry={refresh} />
+            ) : hasNoDuration || monthlySeries.length === 0 ? (
+              <PanelEmpty
+                icon={hasNoDuration
+                  ? <AlertTriangle className="size-6 text-warning-deep" aria-hidden="true" />
+                  : <Clock className="size-6 text-muted-foreground" aria-hidden="true" />}
+                title={hasNoDuration ? "Falta capturar la duración de los cursos." : "Sin historial reciente."}
+              />
+            ) : (
+              <SeriesLineChart
+                testId="hours-kpi-chart"
+                data={monthlySeries}
+                getXLabel={d => d.axisLabel}
+                ariaLabel={`Horas de capacitación por mes en los últimos ${periodo}: ${formatNumber(grandTotal)} horas totales`}
+                header={{
+                  title: active => active ? active.fullLabel : "Horas / mes",
+                  value: active => `${formatNumber(active ? active.hours : grandTotal)} h`,
+                }}
+                formatY={v => formatNumber(v)}
+                allowDecimals={false}
+                plotClassName={panelChartClass(expanded, "h-64")}
+                className={cn(expanded && "flex-1")}
+                series={[
+                  {
+                    id: "hours",
+                    label: "Horas",
+                    color: "hsl(var(--chart-1))",
+                    getValue: d => d.hours,
+                    area: true,
+                    tip: true,
+                  },
+                ]}
+                renderTooltip={d => <MonthHoursTooltip datum={d} />}
+              />
+            )}
+          </>
+        )}
+      </ExpandablePanel>
 
-                  <Accordion type="single" collapsible data-testid="hours-kpi-year-list" className="@container divide-y overflow-hidden rounded-xl border">
-                    {years.map((year, index) => <YearRow key={year.year} year={year} previous={index > 0 ? years[index - 1] : null} />)}
-                  </Accordion>
-                </>
-              )}
-            </CardContent>
-        </>
+      {ready && (
+        <Card className="overflow-hidden">
+          <Accordion type="single" collapsible data-testid="hours-kpi-year-list" className="@container divide-y">
+            {years.map((year, index) => <YearRow key={year.year} year={year} previous={index > 0 ? years[index - 1] : null} />)}
+          </Accordion>
+        </Card>
       )}
-    </ExpandablePanel>
+    </div>
   )
 }

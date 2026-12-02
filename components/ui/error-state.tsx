@@ -5,6 +5,7 @@ import Link from "next/link"
 import type { LucideIcon } from "lucide-react"
 import { AlertCircle, FileQuestion, Lock, WifiOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
 import { cn } from "@/lib/utils"
 
@@ -72,9 +73,9 @@ export function ErrorState({
   fullScreen = true,
 }: ErrorStateProps) {
   const card = (
-    <div
+    <Card
       className={cn(
-        "surface-enter mx-auto flex w-full max-w-md flex-col items-center justify-center gap-5 rounded-xl border border-border bg-card p-(--card-padding) text-center",
+        "surface-enter mx-auto flex w-full max-w-md flex-col items-center justify-center gap-5 p-(--card-padding) text-center",
         className,
       )}
     >
@@ -96,7 +97,7 @@ export function ErrorState({
           {primaryAction && <ActionButton action={primaryAction} variant="default" />}
         </div>
       )}
-    </div>
+    </Card>
   )
 
   if (!fullScreen) return card

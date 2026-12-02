@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useId } from "react"
 import { Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -248,7 +249,7 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
             No hay actas administrativas para este empleado.
           </p>
         ) : (
-          <div className="overflow-hidden rounded-xl border bg-card">
+          <Card className="overflow-hidden">
             <Table className="table-fixed">
               <caption className="sr-only">Actas administrativas de #{numeroEmpleado}</caption>
               <TableHeader className="bg-muted/50">
@@ -280,7 +281,7 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
                 ))}
               </TableBody>
             </Table>
-          </div>
+          </Card>
         )}
       </div>
 

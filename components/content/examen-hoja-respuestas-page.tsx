@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { Check } from "lucide-react"
+import { Check, CircleAlert } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { Card } from "@/components/ui/card"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Dato } from "@/components/content/recontratacion-ui"
 import {
   folioExamen,
   formatFechaExamen,
@@ -26,6 +27,15 @@ type Estado =
 const OPCIONES = ["a", "b", "c"] as const
 const SECTION_TITLE = "text-eyebrow uppercase text-muted-foreground"
 
+function Dato({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <dt className="text-body-sm text-muted-foreground">{label}</dt>
+      <dd className="break-words text-label-sm text-foreground">{value}</dd>
+    </div>
+  )
+}
+
 function HojaSkeleton() {
   return (
     <div role="status" aria-label="Cargando hoja de respuestas" className="grid gap-6 dense:gap-4">
@@ -37,14 +47,14 @@ function HojaSkeleton() {
 
       <div aria-hidden="true" className="grid gap-3">
         <span className={SECTION_TITLE}>Datos del examen</span>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-border bg-card p-4 dense:gap-y-3 dense:p-3 sm:grid-cols-4">
+        <Card className="grid grid-cols-2 gap-x-6 gap-y-4 p-4 dense:gap-y-3 dense:p-3 sm:grid-cols-4">
           {["w-12", "w-12", "w-32", "w-10"].map((width, index) => (
             <div key={index} className="grid gap-1.5">
               <Skeleton className="h-3.5 w-24" />
               <Skeleton className={cn("h-4", width)} />
             </div>
           ))}
-        </div>
+        </Card>
       </div>
 
       <div aria-hidden="true" className="grid gap-3">
@@ -54,7 +64,7 @@ function HojaSkeleton() {
         </div>
         <div className="grid gap-3 xl:grid-cols-2">
           {Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="grid gap-3 rounded-xl border border-border bg-card p-(--card-padding)">
+            <Card key={index} className="grid gap-3 p-(--card-padding)">
               <Skeleton className="h-4 w-4/5" />
               <div className="grid gap-2">
                 {OPCIONES.map(opcion => (
@@ -64,7 +74,7 @@ function HojaSkeleton() {
                   </div>
                 ))}
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       </div>
@@ -75,7 +85,7 @@ function HojaSkeleton() {
 /** Una pregunta con sus tres opciones; la correcta se marca en verde con ✓. */
 function Pregunta({ pregunta, numero }: { pregunta: PreguntaExamen; numero: number }) {
   return (
-    <li className="grid gap-3 rounded-xl border border-border bg-card p-(--card-padding)">
+    <Card asChild className="grid gap-3 p-(--card-padding)"><li>
       <p className="text-label-sm text-foreground">
         <span className="mr-1.5 tabular-nums text-muted-foreground">{numero}.</span>{pregunta.pregunta}
       </p>
@@ -99,7 +109,7 @@ function Pregunta({ pregunta, numero }: { pregunta: PreguntaExamen; numero: numb
           )
         })}
       </ul>
-    </li>
+    </li></Card>
   )
 }
 
@@ -141,8 +151,9 @@ export function ExamenHojaRespuestasPage({ id }: { id: string }) {
 
   if (estado.status === "missing") {
     return (
-      <div role="alert" className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-4">
-        <p className="text-body-md text-foreground">{estado.message}</p>
+      <Alert variant="destructive" className="grid gap-3">
+        <CircleAlert className="size-4" aria-hidden="true" />
+        <AlertDescription>{estado.message}</AlertDescription>
         <div className="flex flex-wrap items-center gap-2">
           {estado.retryable && (
             <Button
@@ -160,7 +171,7 @@ export function ExamenHojaRespuestasPage({ id }: { id: string }) {
           )}
           <Button asChild variant="outline" size="sm" className="touch-target"><Link href={EXAMENES_HISTORIAL_HREF}>Volver al historial</Link></Button>
         </div>
-      </div>
+      </Alert>
     )
   }
 
@@ -177,12 +188,12 @@ export function ExamenHojaRespuestasPage({ id }: { id: string }) {
 
       <section aria-labelledby="hoja-datos" className="grid gap-3">
         <h3 id="hoja-datos" className={SECTION_TITLE}>Datos del examen</h3>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-border bg-card p-4 dense:gap-y-3 dense:p-3 sm:grid-cols-4">
+        <Card asChild className="grid grid-cols-2 gap-x-6 gap-y-4 p-4 dense:gap-y-3 dense:p-3 sm:grid-cols-4"><dl>
           <Dato label="Categoría actual" value={examen.categoria_actual || "-"} />
           <Dato label="Categoría destino" value={examen.categoria_destino || "-"} />
           <Dato label="Fecha" value={formatFechaExamen(examen.created_at)} />
           <Dato label="Preguntas" value={String(examen.preguntas.length)} />
-        </dl>
+        </dl></Card>
       </section>
 
       <section aria-labelledby="hoja-preguntas" className="grid gap-3">

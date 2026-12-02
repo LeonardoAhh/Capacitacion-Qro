@@ -38,7 +38,7 @@ Si el proyecto difiere de esto, pregunta antes de añadir dependencias nuevas.
 3.1 Color
 css
 /* Tema claro (grises neutros) */
---background:        #f3f3f2;
+--background:        #f6f6f6;
 --foreground:        #1d1d1f;
 --card:              #fbfbfa;
 --popover:           #fbfbfa;
@@ -174,9 +174,15 @@ Resumen de evaluación pendiente: max-width: 960px, centrado dentro del workspac
 
 Gutters del workspace: 16px móvil → 24px tablet → 32px laptop+.
 
-Frame del workspace: en login, panel canvas-elevated con hairline de 1px y radio 12px. En el workspace autenticado, sidebar y header van directo sobre el lienzo (canvas-elevated), sin divisor entre ellos; el main es un panel hundido a su derecha y bajo el header, con el fondo del tema (canvas), hairline de 1px y radio 12px, y es el que hace scroll. Margen exterior de 16px en tablet y 24px en laptop/desktop, sin sombra. En móvil todo es full-bleed sin borde ni radio y el header comparte el fondo del tema sin línea inferior.
+Frame del workspace: en login, panel canvas-elevated con hairline de 1px y radio 12px. En el workspace autenticado, sidebar y header van directo sobre el lienzo (canvas-elevated), sin divisor entre ellos; el main es un panel hundido a su derecha y bajo el header, con el fondo del tema (canvas), hairline de 1px, radio de 8px (--radius-stage, un poco menos que las Cards de 12px) y sombra --floating-shadow, y es el que hace scroll. Margen exterior de 16px en tablet y 24px en laptop/desktop. En móvil el panel entra como hoja a todo el ancho bajo el header, con esquinas superiores de 8px.
+
+Movimiento del workspace (se apaga con "reducir movimiento"): el contenido de cada página sube y aparece (page-enter, 320ms) y sus Cards entran en cascada (card-enter). Las Cards clicables (Card interactive u onClick) y las filas con onClick se elevan al pasar el mouse (--floating-shadow-hover). La barra lateral abre y cierra con un resorte suave (--motion-ease-spring, 380ms).
+
+Fondo: cuadrícula de puntos (components/ui/dot-grid.tsx, utilidad dot-grid en globals.css), 1px cada 20px en el gris del borde del tema. La usan WorkspaceBackdrop (login, carga, selección, mantenimiento, errores, guía) y el panel de contenido (.workspace-main dot-grid). Los puntos se desplazan con el contenido. Sin fondos de color ni animados.
 
 Sidebar: 44px mínimo de hit area; ruta activa con fondo blanco y borde visible. Sin divisores. Orden fijo definido en lib/navigation.ts: rutas sueltas arriba (Inicio, Kanban) y después grupos colapsables (Desempeño, Capacitación, Motivacional) con título en eyebrow uppercase y chevron, y rutas en orden alfabético dentro de cada grupo; cada grupo recuerda si quedó abierto o cerrado, el de la ruta activa se abre al entrar y un grupo sin rutas visibles para el rol no se muestra. En desktop, viewport-bound con scroll en el main; se oculta por completo con un botón de ícono en el header, antes del título, y la preferencia persiste entre rutas; las vistas sin header en escritorio (evaluador) siempre la muestran. Arriba muestra el ícono del sistema y el espacio de trabajo actual (Capacitación, Seguridad e Higiene o, para el evaluador, Desempeño); los nombres largos pasan a dos renglones, no se recortan. El drawer móvil conserva su marca y permanece expandido. Usa radio de 6px en links y controles; no uses rounded-full.
+
+Navegación interna (components/ui/section-nav-layout.tsx, SECTION_NAV_*): misma densidad que el sidebar, filas de 44px en móvil y 32px desde md, texto body-md, ícono size-3.5 desde md y apartado activo en font-medium. La comparten Plantilla y las demás páginas con apartados, Configuración, Novedades e Ideas.
 
 Header: altura de 48px; comparte grid y gutters con el main; título a la izquierda, cuenta a la derecha. Controles con 44px mínimo.
 
@@ -218,6 +224,7 @@ Un solo patron de tabs en todo el sistema: linea inferior --primary de 2px, text
 Popovers, tablas y paneles de detalle
 Superficies flotantes (Popover, Tooltip, menus, barras flotantes): ui-floating-surface (hairline + --floating-shadow + radius 6px), sideOffset={6}, overflow-hidden y transicion de 130ms. Todo popover custom con role="dialog" debe llevar data-side="bottom" o "top".
 Tablas (components/ui/table.tsx): el wrapper usa overflow-x-auto overflow-y-hidden para que touch-target::after no genere scroll vertical fantasma.
+DataTable (components/ui/data-table.tsx, TanStack Table v9): useDataTableVisibility + useDataTable + DataTable + DataTableColumnsMenu. Menú "Columnas" en la barra para ocultar columnas, recordado por tabla; dos tablas con las mismas columnas comparten una visibilidad. loadingRows para el estado de carga. La vista sigue filtrando y paginando. Encabezado igual al resto (eyebrow sobre bg-muted/50); celda de acciones con py-0. En uso en Plantilla y Categorías.
 Paneles de detalle flotantes (components/ui/floating-detail-panel.tsx): barra flotante ui-floating-surface con botones size="sm", divisor hairline de 1px entre paginacion y cierre, teclado ArrowLeft/ArrowRight en document y layout de 2 columnas con foto full-bleed (border-l) y datos con ownScroll.
 
 Importacion JSON y Novedades

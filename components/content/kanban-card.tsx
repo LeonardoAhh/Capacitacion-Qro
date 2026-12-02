@@ -21,7 +21,7 @@ export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
   if (tarjeta.id === removingId) return <RemovedCard label="Tarjeta eliminada" onDone={() => quitar(tarjeta.id)} />
 
   return (
-    <Card asChild>
+    <Card asChild interactive>
     <article
       draggable
       onDragStart={event => {

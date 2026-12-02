@@ -2,6 +2,7 @@
 
 import { Check, Copy, Download, MessageSquareShare, Users } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { WA_CHAR_LIMIT, type ShareFormat } from "@/lib/ingresos/share-messages"
@@ -40,7 +41,7 @@ export function IngresosSharePreview({
   const CopyIcon = copied ? Check : Copy
 
   return (
-    <section aria-labelledby="share-preview-title" className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card lg:absolute lg:inset-0">
+    <Card asChild className="flex min-w-0 flex-col overflow-hidden lg:absolute lg:inset-0"><section aria-labelledby="share-preview-title">
       <header className="flex min-h-(--control-height) flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-1 pl-4 pr-1">
         <h2 id="share-preview-title" className="text-eyebrow uppercase text-muted-foreground">Vista previa</h2>
         <div className="flex items-center gap-1.5">
@@ -94,6 +95,6 @@ export function IngresosSharePreview({
           </Button>
         </div>
       </footer>
-    </section>
+    </section></Card>
   )
 }

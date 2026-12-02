@@ -91,7 +91,7 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
                 onCheckedChange={checked => toggle(option, checked === true)}
                 onSelect={event => event.preventDefault()}
               >
-                <span className="min-w-0 flex-1 truncate">{option}</span>
+                {option}
               </DropdownMenuCheckboxItem>
             ))
           )}

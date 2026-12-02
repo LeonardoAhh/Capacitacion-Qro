@@ -2,6 +2,7 @@
 
 import { AlertCircle, RotateCw } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PendingEvaluationsTable, type PendingEvaluationRow } from "./pending-evaluations-table";
@@ -35,9 +36,9 @@ export function PendingSummary({ context, rows, page, totalPages }: {
     </Alert>
   );
 
-  if (rows.length === 0) return <p className="rounded-xl border bg-card p-(--card-padding) text-body-md text-muted-foreground">
+  if (rows.length === 0) return <Card asChild className="p-(--card-padding) text-body-md text-muted-foreground"><p>
     Sin evaluaciones vencidas ni próximas.
-  </p>;
+  </p></Card>;
 
   return <section aria-label="Evaluaciones pendientes">
     <PendingEvaluationsTable caption={`Evaluaciones vencidas y próximas, de la más cercana a hoy. Página ${page} de ${totalPages}`} rows={rows} />
