@@ -408,6 +408,23 @@ body {
 }
 
 /*
+ * Móvil: como en escritorio, header y lienzo van sobre el color de tarjeta y el contenido entra
+ * como una hoja (fondo del tema, hairline y esquinas superiores de 12px). Ocupa todo el ancho
+ * para no quitarle espacio a tablas y fotos; el documento sigue haciendo el scroll.
+ */
+@media (max-width: 767.98px) {
+    body:has(.workspace-shell[data-layout="app"]) {
+        background-color: hsl(var(--card));
+    }
+
+    .workspace-shell[data-layout="app"] .workspace-stage {
+        border: 1px solid hsl(var(--border));
+        border-bottom: 0;
+        border-radius: var(--radius-card) var(--radius-card) 0 0;
+    }
+}
+
+/*
  * Móvil: el documento hace scroll y el header queda fijo arriba. El header
  * reserva la barra de estado con su propio fondo; así en iOS (barra
  * translúcida) el contenido nunca pasa por debajo, y en Android, donde
@@ -423,6 +440,7 @@ body {
 .workspace-content-fill {
     min-height: calc(
         100dvh - var(--workspace-header-height) - env(safe-area-inset-top, 0px)
+        - 1px /* borde superior de la hoja en móvil */
         - var(--workspace-content-padding-y)
         - max(var(--workspace-content-padding-y), env(safe-area-inset-bottom, 0px))
     );
