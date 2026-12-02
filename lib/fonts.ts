@@ -1,9 +1,11 @@
-import { Ubuntu } from "next/font/google"
+import { IBM_Plex_Sans } from "next/font/google"
 
-// Ubuntu (Ubuntu Font Licence): pesos 400 (texto), 500 (etiquetas) y 700 (encabezados).
+// IBM Plex Sans (SIL Open Font License): pesos 400 (texto), 500 (etiquetas) y 700 (encabezados).
+// Mide lo mismo que la Ubuntu anterior (ancho y altura de la x), así que la escala tipográfica,
+// los pesos y los espaciados no cambian y ningún texto se recorta de más.
 // next/font la descarga al compilar y la sirve desde la propia app: el navegador no consulta
 // Google en tiempo de ejecución.
-const fontSans = Ubuntu({
+const fontSans = IBM_Plex_Sans({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "700"],
   variable: "--font-sans",

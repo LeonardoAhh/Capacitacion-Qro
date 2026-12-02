@@ -1,8 +1,8 @@
 ## Overview
 
-The marketing surface follows the Ubuntu system's near-white canvas and near-black ink, with color reserved for the hero mesh gradient and illustration accents. The ViñoPlastic workspace supports the explicit light and dark palettes below; its theme changes colors only, preserving Ubuntu, geometry, spacing, and elevation.
+The marketing surface follows the Ubuntu system's near-white canvas and near-black ink, with color reserved for the hero mesh gradient and illustration accents. The ViñoPlastic workspace supports the explicit light and dark palettes below; its theme changes colors only, preserving IBM Plex Sans, geometry, spacing, and elevation.
 
-Typography does the heavy lifting. **Ubuntu** is the only typeface throughout the interface, from tightly-tracked display headlines to labels and code. Buttons split into two shapes by context: the marketing CTAs are fully rounded black **pills** (`{rounded.pill}` — 100px, "Start Deploying" / "Get a Demo"), while nav and in-app controls use a tight 6px square (`{rounded.sm}`, "Sign Up" / "Log In"). The contrast between the rounded marketing pill and the square app button is itself a deliberate signal of which surface you're on.
+Typography does the heavy lifting. **IBM Plex Sans** is the only typeface throughout the interface, from tightly-tracked display headlines to labels and code. Buttons split into two shapes by context: the marketing CTAs are fully rounded black **pills** (`{rounded.pill}` — 100px, "Start Deploying" / "Get a Demo"), while nav and in-app controls use a tight 6px square (`{rounded.sm}`, "Sign Up" / "Log In"). The contrast between the rounded marketing pill and the square app button is itself a deliberate signal of which surface you're on.
 
 Surfaces barely lift. Marketing cards are white (`{colors.canvas-elevated}`) on the near-white canvas, separated by a 1px hairline and, at most, a whisper-soft layered shadow. Workspace surfaces use the active theme's card and border tokens. Feature sections are built from precise grids of hairline cards, often holding thin node-graph or code-editor illustrations rendered in the same restrained palette.
 
@@ -10,7 +10,7 @@ Surfaces barely lift. Marketing cards are white (`{colors.canvas-elevated}`) on 
 - Marketing uses a neutral ink ladder on a near-white canvas; workspace colors resolve from the selected light or dark palette.
 - The multi-stop mesh gradient (cyan → blue → violet → magenta → amber) stays confined to the hero; login and workspace selection share a local Ink Ridges illustration in the active theme's neutral palette.
 - Two button shapes by context: rounded black **pills** (`{rounded.pill}`) for marketing CTAs, tight 6px squares (`{rounded.sm}`) for nav/app controls.
-- Ubuntu for all text, including lightly-tracked display type (`{typography.display-xl}` at -0.96px), uppercase technical eyebrows, and code.
+- IBM Plex Sans for all text, including lightly-tracked display type (`{typography.display-xl}` at -0.96px), uppercase technical eyebrows, and code.
 - Hairline-bordered cards in precise grids; depth via 1px border + whisper shadow, never heavy elevation.
 - The classic Vercel gradient trio (develop/preview/ship) survives as a named accent system: `{colors.gradient-develop-start}`→end, preview, ship.
 - Color-block page rhythm: white hero with mesh gradient → logo strip → hairline feature-card grid → code-editor band → template cards → black-text CTA band → grey footer.
@@ -19,7 +19,7 @@ Surfaces barely lift. Marketing cards are white (`{colors.canvas-elevated}`) on 
 
 > Source pages analyzed: the home page, the AI Gateway page, the customers page, and the pricing page. The ink/canvas/hairline trio recurs on every page; the accent blue (`{colors.link}`) surfaces on pricing, and the mesh-gradient stops live in the hero.
 
-**ViñoPlastic application themes:** The app supports persistent light, dark, and system modes. System mode follows the device color-scheme preference, applies before hydration, and responds to device preference changes without replacing the selected mode. Both themes use the **Grafito** palette: graphite greys with no visible tint, never pure white or black. Light uses `--primary` #1463d8; dark uses a lighter `--primary` (#7cb1ff) with dark text. Typography (Ubuntu), geometry, spacing, and elevation remain the same in both palettes. The mode is selected in Settings; only roles without Settings (evaluator) pick it from the account menu.
+**ViñoPlastic application themes:** The app supports persistent light, dark, and system modes. System mode follows the device color-scheme preference, applies before hydration, and responds to device preference changes without replacing the selected mode. Both themes use the **Grafito** palette: graphite greys with no visible tint, never pure white or black. Light uses `--primary` #1463d8; dark uses a lighter `--primary` (#7cb1ff) with dark text. Typography (IBM Plex Sans), geometry, spacing, and elevation remain the same in both palettes. The mode is selected in Settings; only roles without Settings (evaluator) pick it from the account menu.
 
 | UI token | Light | Dark |
 |---|---|---|
@@ -48,7 +48,7 @@ Contrast target, measured against the card:
 
 Blue used as text or icon color always goes through `text-primary-text`, never `text-primary`. `--primary` stays for fills, borders and focus/selection bars.
 
-Chart and sidebar semantic colors are defined as theme tokens in `app/globals.css`. Charts use at most five distinct hues, `--chart-1` to `--chart-5` (green, blue, amber, violet, rose; lighter in dark mode), never several grays: `--chart-1` marks approved/meets goal (pure green `#16a34a` / `#22c55e`, no blue cast, so blue stays for actions), `--chart-2` is the primary blue and `--chart-3` marks pending/partial (warning amber); failures use `--destructive`. The sidebar surface and text follow the active theme's card and foreground; its hover, selected, and border tokens remain distinct. The app keeps Ubuntu, its current radii, spacing scale, and elevation treatments. Accent customization is not available.
+Chart and sidebar semantic colors are defined as theme tokens in `app/globals.css`. Charts use at most five distinct hues, `--chart-1` to `--chart-5` (green, blue, amber, violet, rose; lighter in dark mode), never several grays: `--chart-1` marks approved/meets goal (pure green `#16a34a` / `#22c55e`, no blue cast, so blue stays for actions), `--chart-2` is the primary blue and `--chart-3` marks pending/partial (warning amber); failures use `--destructive`. The sidebar surface and text follow the active theme's card and foreground; its hover, selected, and border tokens remain distinct. The app keeps IBM Plex Sans, its current radii, spacing scale, and elevation treatments. Accent customization is not available.
 
 ### Brand & Accent
 - **Ink** (`{colors.primary}` / `{colors.ink}` — #171717): the brand's defining near-black. Headings, primary CTA fill, logo, and the darkest text tier. Paired with `{colors.on-primary}` (white).
@@ -87,7 +87,7 @@ These, blended together, form the hero's multi-stop mesh.
 ## Typography
 
 ### Font Family
-The system uses **Ubuntu** for UI, prose, labels, and code. The same font is reused by application error surfaces. Printable formats and generated PDFs use locally bundled **Inter**.
+The system uses **IBM Plex Sans** for UI, prose, labels, and code. It replaced Ubuntu with the same width and x-height, so the type scale, weights and spacing did not change. The same font is reused by application error surfaces. Printable formats and generated PDFs use locally bundled **Inter**.
 
 ### Hierarchy
 
@@ -99,21 +99,21 @@ The system uses **Ubuntu** for UI, prose, labels, and code. The same font is reu
 | `{typography.heading-lg}` | 24px | 700 | 32px | -0.24px | Login introductory headline on mobile, large titles |
 | `{typography.heading-md}` | 20px | 700 | 28px | 0 | Sub-section / card headings |
 | `{typography.label-sm}` | 15px | 500 | 22px | 0 | Strong labels, nav emphasis |
-| `{typography.eyebrow}` | 13px | 500 | 18px | 0 | Uppercase Ubuntu section labels |
+| `{typography.eyebrow}` | 13px | 500 | 18px | 0 | Uppercase section labels |
 | `{typography.body-lg}` | 17px | 400 | 26px | 0 | Lead paragraphs, large body |
 | `{typography.body-md}` | 15px | 400 | 22px | 0 | Default body, nav links, table cells |
 | `{typography.body-sm}` | 13px | 400 | 18px | 0 | Captions, footnotes, metadata |
 | `{typography.button-lg}` | 17px | 500 | 22px | 0 | Marketing pill button labels |
 | `{typography.button-md}` | 15px | 500 | 22px | 0 | Nav / app button labels |
-| `{typography.code}` | 15px | 400 | 22px | 0 | Code blocks and inline code (Ubuntu) |
+| `{typography.code}` | 15px | 400 | 22px | 0 | Code blocks and inline code (IBM Plex Sans) |
 
 ### Principles
-- Ubuntu is already compact: only headings of 24px and up get a light negative tracking (-0.01em to -0.025em, tighter as size grows); headings of 20px, labels and body sit at 0. The scale is ordered largest to smallest: display-2xl, display-xl, heading-xl, heading-lg, heading-md, body-lg, label-sm / body-md, eyebrow / body-sm. Components use these tokens only — never `text-xs/sm/base/lg/xl`, arbitrary `text-[Npx]` or inline sizes — and nothing renders below 13px. Body and label sizes sit 1px above the usual 12/14/16 steps because Ubuntu has a small x-height.
-- Three weights: 700 for headings, 500 for buttons/labels, and 400 for everything else (Ubuntu ships no 600). There is no light or black weight, and no italic.
-- Ubuntu is used consistently for interface headings, body copy, labels, and code. Printable formats and PDFs use Inter.
+- IBM Plex Sans is already compact: only headings of 24px and up get a light negative tracking (-0.01em to -0.025em, tighter as size grows); headings of 20px, labels and body sit at 0. The scale is ordered largest to smallest: display-2xl, display-xl, heading-xl, heading-lg, heading-md, body-lg, label-sm / body-md, eyebrow / body-sm. Components use these tokens only — never `text-xs/sm/base/lg/xl`, arbitrary `text-[Npx]` or inline sizes — and nothing renders below 13px. Body and label sizes sit 1px above the usual 12/14/16 steps; the scale was tuned for Ubuntu's small x-height and IBM Plex Sans matches it, so the steps stay.
+- Three weights: 700 for headings, 500 for buttons/labels, and 400 for everything else (600 is not loaded). There is no light or black weight, and no italic.
+- IBM Plex Sans is used consistently for interface headings, body copy, labels, and code. Printable formats and PDFs use Inter.
 
 ### Font License
-Ubuntu is licensed under the Ubuntu Font Licence and loaded through `next/font/google` (`lib/fonts.ts`) with weights 400, 500 and 700; Next.js downloads it at build time and serves it from the app, so browsers never request Google at runtime. Keep heading weight at 700 and keep the light negative tracking only on large headings.
+IBM Plex Sans is licensed under the SIL Open Font License and loaded through `next/font/google` (`lib/fonts.ts`) with weights 400, 500 and 700; Next.js downloads it at build time and serves it from the app, so browsers never request Google at runtime. Keep heading weight at 700 and keep the light negative tracking only on large headings.
 
 Inter is self-hosted for print under the SIL Open Font License (`public/fonts/Inter-OFL.txt`). Browser printing uses its variable WOFF2 file; generated PDFs embed the regular and bold TTF files.
 
@@ -333,7 +333,7 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 - Background `{colors.canvas-elevated}`, 1px hairline `{colors.hairline}`, ink text `{colors.ink}`, type `{typography.body-md}`, rounded `{rounded.lg}`, padding `{spacing.xl}`.
 
 **`code-block`** — code / terminal surface
-- Background `{colors.canvas-elevated}`, ink text `{colors.ink}`, 1px hairline `{colors.hairline}`, Ubuntu code `{typography.code}`, rounded `{rounded.md}`, padding `{spacing.md}`. Syntax rendered in the ink-and-accent palette.
+- Background `{colors.canvas-elevated}`, ink text `{colors.ink}`, 1px hairline `{colors.hairline}`, IBM Plex Sans code `{typography.code}`, rounded `{rounded.md}`, padding `{spacing.md}`. Syntax rendered in the ink-and-accent palette.
 
 ### Bands
 
@@ -358,7 +358,7 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 - In marketing, confine color to the hero mesh gradient and small illustration accents; in the workspace, use the active theme palette and reserve its primary for actions and selected states.
 - Use the two button shapes by context: black pill (`{components.button-primary}`) for marketing CTAs, 6px square (`{components.button-primary-sm}`) for nav/app.
 - Define cards and inputs with a 1px hairline (`{colors.hairline}`) before any shadow — flat is the default.
-- Use Ubuntu for all typography. Set display headings at weight 700 with light negative tracking; keep section labels uppercase.
+- Use IBM Plex Sans for all typography. Set display headings at weight 700 with light negative tracking; keep section labels uppercase.
 - Step the grey text ladder deliberately: `{colors.ink}` → `{colors.body}` → `{colors.mute}` → `{colors.faint}`.
 
 ### Don't
@@ -367,5 +367,5 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 - Don't pile on shadows — depth is a 1px hairline plus, at most, a finely-layered low-alpha shadow stack.
 - Don't set marketing body copy in pure black (`#000000`) — the brand's ink is #171717 and body steps to `{colors.body}`. Workspace text uses the active theme's foreground tokens.
 - Don't add a second decorative system to the shared chrome. Ink Ridges is the approved exception on login and workspace selection only; other surfaces keep the established ink-on-white treatment.
-- Don't add negative tracking to text below 24px; with Ubuntu it hurts legibility.
+- Don't add negative tracking to text below 24px; at those sizes it hurts legibility.
 - Don't color states with the primary blue or with hues outside the semantic tokens; a status badge is `destructive`, `warning`, `success`, `info` or neutral.

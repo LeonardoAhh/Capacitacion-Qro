@@ -32,7 +32,7 @@
 @theme {
     /* Escala tipográfica (de mayor a menor): display-2xl 56 · display-xl 48 · heading-xl 32 · heading-lg 24 ·
        heading-md 20 · body-lg 16 · label-sm / body-md 14 · eyebrow / body-sm 12 (px con base de 16).
-       Tracking pensado para Ubuntu: negativo leve solo en titulares; texto y etiquetas en 0. */
+       Tracking pensado para IBM Plex Sans: negativo leve solo en titulares; texto y etiquetas en 0. */
     --text-display-2xl: 3.5rem;
     --text-display-2xl--line-height: 3.5rem;
     --text-display-2xl--letter-spacing: -0.025em;
