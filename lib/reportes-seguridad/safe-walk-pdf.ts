@@ -4,12 +4,12 @@
  */
 import type jsPDF from "jspdf"
 import type { FindingPreview } from "@/components/content/safety-home/finding-constraints"
-import { findingDueDate, isFindingOverdue } from "@/components/content/safety-home/finding-constraints"
+import { FINDING_DEADLINES, findingDueDate, isFindingOverdue } from "@/components/content/safety-home/finding-constraints"
 import { isPdfPath } from "@/components/content/safety-home/finding-file-types"
 import { hoyISO, isoATexto, semanaIso } from "@/lib/fechas"
 import {
-  cederTurno, crearReporte, encabezadoRegistro, etiqueta, fechaLarga, fotos, parrafo, precargarFotos,
-  PROPORCION_FOTO_PDF, seccion, separador, tabla, titulo,
+  altoRegistroCompacto, cederTurno, crearReporte, encabezadoCompacto, etiqueta, fechaLarga, fotos, parrafo, precargarFotos,
+  PROPORCION_FOTO_PDF, seccion, separador, subseccion, tabla, titulo,
 } from "./pdf-base"
 
 /** En español: el reporte lo leen dirección, gerencia y jefaturas (Safe Walk en el sistema). */
@@ -20,9 +20,42 @@ export function nombreArchivoSafeWalk(lunes: string) {
   return `recorridos-de-seguridad-semana-${semana}-${anio}.pdf`
 }
 
+const fechaOrdenable = (fecha: string) => fecha.split("/").reverse().join("")
+
 /** Hallazgos de la semana, del más antiguo al más reciente (como sucedieron). */
 const ordenar = (hallazgos: FindingPreview[]) =>
-  [...hallazgos].sort((a, b) => a.date.split("/").reverse().join("").localeCompare(b.date.split("/").reverse().join("")))
+  [...hallazgos].sort((a, b) => fechaOrdenable(a.date).localeCompare(fechaOrdenable(b.date)))
+
+/** Prioridad por plazo: Corrección inmediata primero; sin plazo, al final. */
+const prioridad = (hallazgo: FindingPreview) => {
+  const indice = hallazgo.deadline ? FINDING_DEADLINES.indexOf(hallazgo.deadline) : -1
+  return indice === -1 ? FINDING_DEADLINES.length : indice
+}
+
+/**
+ * Detalle por departamento (cada jefe encuentra lo suyo junto), en orden alfabético; dentro, lo
+ * más urgente primero y luego por fecha. Un hallazgo de varios departamentos va en el primero.
+ */
+function porDepartamento(lista: FindingPreview[]): [string, FindingPreview[]][] {
+  const grupos = new Map<string, FindingPreview[]>()
+  for (const hallazgo of lista) {
+    const departamento = hallazgo.areas[0] ?? "Sin departamento"
+    const grupo = grupos.get(departamento)
+    if (grupo) grupo.push(hallazgo)
+    else grupos.set(departamento, [hallazgo])
+  }
+  return [...grupos.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, "es-MX"))
+    .map(([departamento, hallazgos]) => [departamento, [...hallazgos].sort((a, b) =>
+      prioridad(a) - prioridad(b) || fechaOrdenable(a.date).localeCompare(fechaOrdenable(b.date)))])
+}
+
+/** Plazo legible; si vence el mismo día que se detectó (inmediato) no repite la fecha. */
+function textoPlazo(hallazgo: FindingPreview) {
+  if (!hallazgo.deadline) return "Sin plazo"
+  const limite = findingDueDate(hallazgo)
+  return limite && isoATexto(limite) !== hallazgo.date ? `${hallazgo.deadline}, vence ${isoATexto(limite)}` : hallazgo.deadline
+}
 
 /** Avance para la pantalla: primero se descargan las fotos y luego se arma hallazgo por hallazgo. */
 export type AvanceReporte = { fase: "fotos" | "armando"; hechas: number; total: number }
@@ -71,40 +104,54 @@ export async function crearReporteSafeWalk(
   )
 
   seccion(reporte, "Detalle de hallazgos")
-  for (const [index, hallazgo] of lista.entries()) {
-    onAvance?.({ fase: "armando", hechas: index, total: lista.length })
-    await cederTurno()
-    const vencido = isFindingOverdue(hallazgo)
-    const limite = findingDueDate(hallazgo)
-    encabezadoRegistro(reporte, {
-      titulo: `${index + 1}. ${hallazgo.title}`,
-      marca: vencido ? "Vencido" : hallazgo.status,
-      marcaAlerta: vencido,
-      datos: [
-        { label: hallazgo.areas.length === 1 ? "Departamento" : "Departamentos", value: hallazgo.areas.join(", ") },
-        { label: hallazgo.responsibles.length === 1 ? "Responsable" : "Responsables", value: hallazgo.responsibles.join(", ") },
-        { label: "Fecha", value: hallazgo.date },
-        { label: "Plazo", value: hallazgo.deadline ? `${hallazgo.deadline}${limite ? ` · vence ${isoATexto(limite)}` : ""}` : "Sin plazo" },
-      ],
-    })
-    parrafo(reporte, hallazgo.description)
-
-    if (hallazgo.evidences?.length) {
-      etiqueta(reporte, "Evidencia")
-      await fotos(reporte, hallazgo.evidences, precargadas)
-    }
-
-    // Cierre: las fotos van en la rejilla; los PDF no se pueden incrustar y se indica que existen.
-    const fotosCierre = fotosDeCierre(hallazgo)
-    const pdfsCierre = hallazgo.completionEvidencePaths.filter(path => isPdfPath(path)).length
-    if (fotosCierre.length || pdfsCierre) {
-      etiqueta(reporte, "Cierre")
-      if (fotosCierre.length) await fotos(reporte, fotosCierre, precargadas)
-      if (pdfsCierre) {
-        parrafo(reporte, pdfsCierre === 1 ? "Incluye 1 documento PDF de cierre, disponible en el sistema." : `Incluye ${pdfsCierre} documentos PDF de cierre, disponibles en el sistema.`, { size: 8.5, color: "muted" })
+  let numero = 0
+  let hechos = 0
+  for (const [departamento, hallazgos] of porDepartamento(lista)) {
+    const registros = hallazgos.map(hallazgo => {
+      const vencido = isFindingOverdue(hallazgo)
+      const fotosCierre = fotosDeCierre(hallazgo)
+      return {
+        hallazgo,
+        fotosCierre,
+        pdfsCierre: hallazgo.completionEvidencePaths.filter(path => isPdfPath(path)).length,
+        registro: {
+          titulo: `${++numero}. ${hallazgo.title}`,
+          marca: vencido ? "Vencido" : hallazgo.status,
+          marcaAlerta: vencido,
+          // Una línea: dónde, quién, cuándo y para cuándo.
+          meta: [hallazgo.areas.join(", "), hallazgo.responsibles.join(", "), hallazgo.date, textoPlazo(hallazgo)].join(" · "),
+          texto: hallazgo.description,
+          grupos: [
+            { etiqueta: "Evidencia", fotos: hallazgo.evidences?.length ?? 0 },
+            { etiqueta: "Cierre", fotos: fotosCierre.length },
+          ],
+        },
       }
+    })
+    subseccion(reporte, departamento, hallazgos.length === 1 ? "1 hallazgo" : `${hallazgos.length} hallazgos`,
+      registros[0] ? altoRegistroCompacto(reporte, registros[0].registro) : 0)
+
+    for (const { hallazgo, fotosCierre, pdfsCierre, registro } of registros) {
+      onAvance?.({ fase: "armando", hechas: hechos++, total: lista.length })
+      await cederTurno()
+      encabezadoCompacto(reporte, registro)
+      parrafo(reporte, hallazgo.description)
+
+      if (hallazgo.evidences?.length) {
+        etiqueta(reporte, "Evidencia")
+        await fotos(reporte, hallazgo.evidences, precargadas)
+      }
+
+      // Cierre: las fotos van en la rejilla; los PDF no se pueden incrustar y se indica que existen.
+      if (fotosCierre.length || pdfsCierre) {
+        etiqueta(reporte, "Cierre")
+        if (fotosCierre.length) await fotos(reporte, fotosCierre, precargadas)
+        if (pdfsCierre) {
+          parrafo(reporte, pdfsCierre === 1 ? "Incluye 1 documento PDF de cierre, disponible en el sistema." : `Incluye ${pdfsCierre} documentos PDF de cierre, disponibles en el sistema.`, { size: 8.5, color: "muted" })
+        }
+      }
+      separador(reporte)
     }
-    separador(reporte)
   }
   onAvance?.({ fase: "armando", hechas: lista.length, total: lista.length })
 
