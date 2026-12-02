@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { motion } from "framer-motion"
 import { Trash2 } from "lucide-react"
 
@@ -79,11 +79,41 @@ function RemovedItem({ label, avisoClassName, onDone }: { label: string; avisoCl
   )
 }
 
+/**
+ * Columnas que el encabezado muestra ahora. En móvil las columnas ocultas (`hidden md:table-cell`)
+ * no existen, y un colSpan mayor crea columnas fantasma que en `table-fixed` se quedan con el ancho.
+ */
+function visibleColumns(cell: HTMLTableCellElement): number | null {
+  const head = cell.closest("table")?.tHead?.rows[0]
+  if (!head) return null
+  let total = 0
+  for (const th of Array.from(head.cells)) {
+    if (getComputedStyle(th).display !== "none") total += th.colSpan
+  }
+  return total || null
+}
+
 /** Fila de tabla de un registro recién borrado (Plantilla, Plan anual, DNC, exámenes, Safe Walk…). */
 export function RemovedTableRow({ colSpan, label, onDone }: { colSpan: number; label: string; onDone: () => void }) {
+  const cellRef = useRef<HTMLTableCellElement>(null)
+  const [span, setSpan] = useState(colSpan)
+
+  // El encabezado cambia de tamaño cuando cambian sus columnas: al girar el teléfono, al cruzar
+  // un breakpoint o al abrir el panel de detalle.
+  useLayoutEffect(() => {
+    const cell = cellRef.current
+    const head = cell?.closest("table")?.tHead
+    if (!cell || !head) return
+    const measure = () => setSpan(visibleColumns(cell) ?? colSpan)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(head)
+    return () => observer.disconnect()
+  }, [colSpan])
+
   return (
     <TableRow className="hover:bg-transparent">
-      <TableCell colSpan={colSpan} className="p-0">
+      <TableCell ref={cellRef} colSpan={span} className="p-0">
         <RemovedItem label={label} onDone={onDone}
           avisoClassName="px-(--table-cell-padding-x) py-(--table-cell-padding-y)" />
       </TableCell>
