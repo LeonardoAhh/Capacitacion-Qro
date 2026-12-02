@@ -33,31 +33,38 @@ interface UseCursosReturn {
   refetch: () => void
 }
 
+async function obtenerCursos(): Promise<Curso[]> {
+  const { data, error } = await supabase
+    .from("cursos")
+    .select("*")
+    .eq("activo", true)
+    .order("orden", { ascending: true, nullsFirst: false })
+  if (error) throw new Error(error.message)
+  return data ?? []
+}
+
 export function useCursos(): UseCursosReturn {
   const [cursos, setCursos] = useState<Curso[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchCursos = useCallback(async () => {
+  // El estado se actualiza en los callbacks de la promesa, después de responder.
+  const leer = useCallback(() =>
+    obtenerCursos().then(
+      (data) => { setCursos(data); setError(null) },
+      (cause: unknown) => {
+        setError(cause instanceof Error ? cause.message : String(cause))
+        notify.error("No se pudieron cargar los cursos")
+      },
+    ).finally(() => setLoading(false)), [])
+
+  const fetchCursos = useCallback(() => {
     setLoading(true)
     setError(null)
-    const { data, error: sbError } = await supabase
-      .from("cursos")
-      .select("*")
-      .eq("activo", true)
-      .order("orden", { ascending: true, nullsFirst: false })
-    if (sbError) {
-      setError(sbError.message)
-      notify.error("No se pudieron cargar los cursos")
-    } else {
-      setCursos(data ?? [])
-    }
-    setLoading(false)
-  }, [])
+    return leer()
+  }, [leer])
 
-  useEffect(() => {
-    fetchCursos()
-  }, [fetchCursos])
+  useEffect(() => { void leer() }, [leer])
 
   return { cursos, loading, error, refetch: fetchCursos }
 }

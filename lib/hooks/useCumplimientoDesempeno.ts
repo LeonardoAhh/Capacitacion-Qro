@@ -127,9 +127,9 @@ export function useCumplimientoDesempeno(periodo: string) {
 
   const cargar = useCallback(async ({ background = false }: { background?: boolean } = {}) => {
     if (!periodo) return
+    // Sin setState antes del await: `loading` y `error` se leen contra el periodo cargado,
+    // así que un periodo nuevo ya se ve cargando sin marcarlo aquí.
     const currentRequest = ++requestId.current
-    if (!background) setLoading(true)
-    setError(null)
     try {
       const [empRes, nuevoRes, evaluaciones, entregaRes] = await Promise.all([
         supabase
@@ -277,6 +277,7 @@ export function useCumplimientoDesempeno(periodo: string) {
         fisicos: fisicosGlobal,
         porcentajeEntregadas: totalGlobal === 0 ? 0 : Math.round((entregadasGlobal / totalGlobal) * 100),
       })
+      setError(null)
       setLoadedPeriod(periodo)
     } catch (e) {
       if (currentRequest !== requestId.current || activePeriod.current !== periodo) return
@@ -294,6 +295,7 @@ export function useCumplimientoDesempeno(periodo: string) {
   }, [periodo])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cargar solo cambia el estado después de un await; el análisis no lo distingue.
     void cargar()
   }, [cargar])
 

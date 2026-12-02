@@ -29,22 +29,29 @@ export default function WhatsAppDashboard() {
   const [search, setSearch] = useState("")
   const [isPending, startTransition] = useTransition()
 
-  const fetchConsultas = useCallback(async () => {
-    setLoading(true)
-    const { data, error } = await supabase
-      .from("whatsapp_consultas")
-      .select("numero, phone, queried_at")
-      .order("queried_at", { ascending: false })
-    if (error) {
-      console.error("[WhatsApp dashboard] Supabase error:", error)
-      notify.error("No se pudieron cargar las consultas")
-    } else {
-      setConsultas(data ?? [])
-    }
-    setLoading(false)
-  }, [])
+  // El estado se actualiza en el callback de la promesa, después de responder.
+  const leer = useCallback(() =>
+    Promise.resolve(
+      supabase
+        .from("whatsapp_consultas")
+        .select("numero, phone, queried_at")
+        .order("queried_at", { ascending: false }),
+    ).then(({ data, error }) => {
+      if (error) {
+        console.error("[WhatsApp dashboard] Supabase error:", error)
+        notify.error("No se pudieron cargar las consultas")
+      } else {
+        setConsultas(data ?? [])
+      }
+      setLoading(false)
+    }), [])
 
-  useEffect(() => { fetchConsultas() }, [fetchConsultas])
+  const fetchConsultas = useCallback(() => {
+    setLoading(true)
+    return leer()
+  }, [leer])
+
+  useEffect(() => { void leer() }, [leer])
 
   async function handleReset(numero: string) {
     const ok = await notify.confirm({

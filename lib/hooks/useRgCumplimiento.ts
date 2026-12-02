@@ -59,30 +59,40 @@ export function useRgCumplimiento() {
     return () => { mountedRef.current = false }
   }, [])
 
-  const cargar = useCallback(async () => {
+  // El estado se actualiza en los callbacks de la promesa, después de responder.
+  const leer = useCallback(() => {
     const currentRequest = ++requestIdRef.current
-    setLoading(true)
-    setError(null)
-    try {
-      const { data, error: queryError } = await supabase
+    // Promise.resolve: el constructor de Supabase solo trae `then`.
+    return Promise.resolve(
+      supabase
         .from("nuevo_ingreso")
         .select("fecha_vencimiento_rg, departamento, rg_rec_048")
-        .not("fecha_vencimiento_rg", "is", null)
-      if (queryError) throw queryError
-      if (!mountedRef.current || currentRequest !== requestIdRef.current) return
-      setRegistros((data ?? []) as RegistroRaw[])
-    } catch (err) {
-      if (!mountedRef.current || currentRequest !== requestIdRef.current) return
-      console.error("RG cumplimiento error:", err instanceof Error ? err.message : JSON.stringify(err))
-      setError(describeSupabaseError(err, "No se pudo cargar el cumplimiento de RG-REC-048"))
-    } finally {
-      if (mountedRef.current && currentRequest === requestIdRef.current) {
-        setLoading(false)
-      }
-    }
+        .not("fecha_vencimiento_rg", "is", null),
+    )
+      .then(({ data, error: queryError }) => {
+        if (queryError) throw queryError
+        if (!mountedRef.current || currentRequest !== requestIdRef.current) return
+        setRegistros((data ?? []) as RegistroRaw[])
+      })
+      .catch((err: unknown) => {
+        if (!mountedRef.current || currentRequest !== requestIdRef.current) return
+        console.error("RG cumplimiento error:", err instanceof Error ? err.message : JSON.stringify(err))
+        setError(describeSupabaseError(err, "No se pudo cargar el cumplimiento de RG-REC-048"))
+      })
+      .finally(() => {
+        if (mountedRef.current && currentRequest === requestIdRef.current) {
+          setLoading(false)
+        }
+      })
   }, [])
 
-  useEffect(() => { void cargar() }, [cargar])
+  const cargar = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return leer()
+  }, [leer])
+
+  useEffect(() => { void leer() }, [leer])
 
   const añoNum = parseInt(año, 10)
   const mesesQ: readonly number[] = QUARTERS.find((q) => q.id === quarter)!.meses

@@ -45,8 +45,10 @@ export function IncidenciasPage({ numeroEmpleado }: { numeroEmpleado: string }) 
   }, [fetchByEmpleado, numeroEmpleado])
 
   useEffect(() => {
-    void loadRecords()
-  }, [loadRecords, numeroEmpleado])
+    let active = true
+    void fetchByEmpleado(numeroEmpleado).then(rows => { if (active) setRecords(rows) })
+    return () => { active = false }
+  }, [fetchByEmpleado, numeroEmpleado])
 
   useEffect(() => {
     const monthValues = emptyByCategory(0)

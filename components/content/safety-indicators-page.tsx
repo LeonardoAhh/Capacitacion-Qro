@@ -230,8 +230,8 @@ export function SafetyIndicatorsPage() {
   const [error, setError] = useState<string | null>(null)
   const [seccion, setSeccion] = useState<Seccion>("hallazgos")
 
-  const cargar = useCallback(async () => {
-    setError(null)
+  // Solo cambia el estado después del primer await; `cargar` marca antes la carga.
+  const leer = useCallback(async () => {
     try {
       const [hallazgos, capturas, accidentes] = await Promise.all([
         loadFindingSummaries(),
@@ -244,7 +244,13 @@ export function SafetyIndicatorsPage() {
     }
   }, [])
 
-  useEffect(() => { void cargar() }, [cargar])
+  const cargar = useCallback(() => {
+    setError(null)
+    return leer()
+  }, [leer])
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- leer solo cambia el estado después de un await; el análisis no lo distingue.
+  useEffect(() => { void leer() }, [leer])
 
   if (error) return <PanelError message={error} onRetry={() => void cargar()} />
   if (!datos) {

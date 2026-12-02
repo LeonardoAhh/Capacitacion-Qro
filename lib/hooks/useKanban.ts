@@ -53,10 +53,9 @@ export function useKanban() {
     return () => { mountedRef.current = false }
   }, [])
 
-  const cargar = useCallback(async () => {
+  // Solo cambia el estado después del await; `cargar` marca antes la carga.
+  const leer = useCallback(async () => {
     const currentRequest = ++requestIdRef.current
-    setLoading(true)
-    setError(null)
     // RLS limita "Mi día" a las filas de quien consulta.
     const [tarjetasResult, miembrosResult, plantillasResult, miDiaResult, pasosResult, comentariosResult] = await Promise.all([
       supabase.from(TABLA).select(KANBAN_COLUMNS_SELECT).order("created_at"),
@@ -83,9 +82,16 @@ export function useKanban() {
     setLoading(false)
   }, [])
 
+  const cargar = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return leer()
+  }, [leer])
+
   useEffect(() => {
     let active = true
-    void cargar()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- leer solo cambia el estado después de un await; el análisis no lo distingue.
+    void leer()
 
     const channel = supabase
       .channel(`kanban_tarjetas_${Math.random().toString(36).slice(2)}`)
@@ -132,7 +138,7 @@ export function useKanban() {
       active = false
       void supabase.removeChannel(channel)
     }
-  }, [cargar])
+  }, [leer])
 
   const crear = useCallback(async (datos: DatosTarjeta) => {
     const { data, error: dbError } = await supabase.from(TABLA).insert(datos).select(KANBAN_COLUMNS_SELECT).single()

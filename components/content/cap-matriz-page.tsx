@@ -88,14 +88,18 @@ export function CapMatrizPage({ empleadoId, headerTitleBack }: { empleadoId: str
   useLayoutEffect(() => { capacitacionRef.current = capacitacion })
   const requestIdRef = useRef(0)
 
+  // Con otro empleado, el estado vuelve a partir de su caché (durante el render, sin efecto).
+  const [estadoDe, setEstadoDe] = useState(empleadoId)
+  if (estadoDe !== empleadoId) {
+    setEstadoDe(empleadoId)
+    setEstado(cachedInitial ? { status: "ready", ...cachedInitial.data } : { status: "loading" })
+  }
+
+  // Solo cambia el estado después del await: el estado inicial ya refleja el caché.
   const cargar = useCallback(async (force = false) => {
     const requestId = ++requestIdRef.current
     const cached = matrizCache.get(empleadoId)
-    if (!force && cached && Date.now() - cached.at < CACHE_TTL_MS) {
-      setEstado({ status: "ready", ...cached.data })
-      return
-    }
-    if (!cached) setEstado({ status: "loading" })
+    if (!force && cached && Date.now() - cached.at < CACHE_TTL_MS) return
 
     const { fetchEmployeeCourses, fetchEmployeeProgress } = capacitacionRef.current
     // Lanza empleado e historial en paralelo desde el primer instante.
@@ -165,6 +169,7 @@ export function CapMatrizPage({ empleadoId, headerTitleBack }: { empleadoId: str
               size="sm"
               className="touch-target"
               onClick={() => {
+                if (!matrizCache.get(empleadoId)) setEstado({ status: "loading" })
                 void cargar(true).catch(cause => {
                   setEstado({
                     status: "error",

@@ -66,94 +66,108 @@ interface RegistroCumple {
   tipo_contrato?: string | null
 }
 
+async function obtenerCumpleanos(dias: number): Promise<CumpleanosData> {
+  const [{ data: planta, error: errP }, { data: nuevos, error: errN }] = await Promise.all([
+    supabase.from("employees").select("id, numero, nombre, departamento, area, email, fecha_nacimiento, cumple_enviado_year").not("fecha_nacimiento", "is", null),
+    supabase.from("nuevo_ingreso").select("id, numero, nombre, departamento, area, email, fecha_nacimiento, cumple_enviado_year, tipo_contrato").not("fecha_nacimiento", "is", null),
+  ])
+
+  if (errP) throw new Error(errP.message)
+  if (errN) throw new Error(errN.message)
+
+  const hoy = new Date()
+  const anoActual = hoy.getFullYear()
+  const mapa = new Map<string, RegistroCumple>()
+  const sinNumero: RegistroCumple[] = []
+
+  for (const e of (planta ?? [])) {
+    const reg: RegistroCumple = { ...e, tabla: "employees" }
+    if (!reg.numero) sinNumero.push(reg)
+    else mapa.set(reg.numero, reg)
+  }
+
+  for (const e of (nuevos ?? [])) {
+    const reg: RegistroCumple = { ...e, tabla: "nuevo_ingreso" }
+    if (!reg.numero) { sinNumero.push(reg); continue }
+    
+    const existente = mapa.get(reg.numero)
+    if (!existente) {
+      mapa.set(reg.numero, reg)
+      continue
+    }
+    if (reg.tipo_contrato !== "Indeterminado") {
+      if (!reg.email && existente.email) reg.email = existente.email
+      if (!reg.fecha_nacimiento && existente.fecha_nacimiento) reg.fecha_nacimiento = existente.fecha_nacimiento
+      mapa.set(reg.numero, reg)
+    } else {
+      if (!existente.email && reg.email) existente.email = reg.email
+    }
+  }
+
+  const todosRaw = [...mapa.values(), ...sinNumero]
+  const resultado: CumpleanosEntry[] = []
+
+  for (const r of todosRaw) {
+    if (!r.fecha_nacimiento) continue
+    const { fechaCumpleanios, diasParaCumpleanios, edad } = proximoCumple(r.fecha_nacimiento, hoy)
+    if (diasParaCumpleanios < 0 || diasParaCumpleanios > dias) continue
+
+    resultado.push({
+      id: r.id,
+      tabla: r.tabla,
+      numero: r.numero,
+      nombre: r.nombre,
+      departamento: r.departamento,
+      area: r.area,
+      email: r.email,
+      fecha_nacimiento: r.fecha_nacimiento,
+      edad,
+      diasParaCumpleanios,
+      fechaCumpleanios,
+      yaEnviado: r.cumple_enviado_year === anoActual,
+    })
+  }
+
+  resultado.sort((a, b) => a.diasParaCumpleanios - b.diasParaCumpleanios)
+
+  return {
+    hoy:          resultado.filter((e) => e.diasParaCumpleanios === 0),
+    estaSemana:   resultado.filter((e) => e.diasParaCumpleanios >= 1  && e.diasParaCumpleanios <= 7),
+    esteMes:      resultado.filter((e) => e.diasParaCumpleanios >= 8  && e.diasParaCumpleanios <= 30),
+    proximamente: resultado.filter((e) => e.diasParaCumpleanios >= 31 && e.diasParaCumpleanios <= 90),
+    todos:        resultado,
+  }
+}
+
 export function useCumpleanos(dias = 90) {
   const [loading, setLoading] = useState(true)
   const [error, setError]   = useState<string | null>(null)
   const [data, setData]     = useState<CumpleanosData>(EMPTY)
 
-  const cargar = useCallback(async () => {
+  // El estado se actualiza en los callbacks de la promesa, después de responder.
+  const leer = useCallback(() =>
+    obtenerCumpleanos(dias).then(
+      (resultado) => { setData(resultado); setError(null) },
+      (err: unknown) => {
+        setError(describeSupabaseError(err, "No se pudieron cargar los cumpleaños"))
+        setData(EMPTY)
+      },
+    ).finally(() => setLoading(false)), [dias])
+
+  const cargar = useCallback(() => {
     setLoading(true)
     setError(null)
-    try {
-      const [{ data: planta, error: errP }, { data: nuevos, error: errN }] = await Promise.all([
-        supabase.from("employees").select("id, numero, nombre, departamento, area, email, fecha_nacimiento, cumple_enviado_year").not("fecha_nacimiento", "is", null),
-        supabase.from("nuevo_ingreso").select("id, numero, nombre, departamento, area, email, fecha_nacimiento, cumple_enviado_year, tipo_contrato").not("fecha_nacimiento", "is", null),
-      ])
+    return leer()
+  }, [leer])
 
-      if (errP) throw new Error(errP.message)
-      if (errN) throw new Error(errN.message)
-
-      const hoy = new Date()
-      const anoActual = hoy.getFullYear()
-      const mapa = new Map<string, RegistroCumple>()
-      const sinNumero: RegistroCumple[] = []
-
-      for (const e of (planta ?? [])) {
-        const reg: RegistroCumple = { ...e, tabla: "employees" }
-        if (!reg.numero) sinNumero.push(reg)
-        else mapa.set(reg.numero, reg)
-      }
-
-      for (const e of (nuevos ?? [])) {
-        const reg: RegistroCumple = { ...e, tabla: "nuevo_ingreso" }
-        if (!reg.numero) { sinNumero.push(reg); continue }
-        
-        const existente = mapa.get(reg.numero)
-        if (!existente) {
-          mapa.set(reg.numero, reg)
-          continue
-        }
-        if (reg.tipo_contrato !== "Indeterminado") {
-          if (!reg.email && existente.email) reg.email = existente.email
-          if (!reg.fecha_nacimiento && existente.fecha_nacimiento) reg.fecha_nacimiento = existente.fecha_nacimiento
-          mapa.set(reg.numero, reg)
-        } else {
-          if (!existente.email && reg.email) existente.email = reg.email
-        }
-      }
-
-      const todosRaw = [...mapa.values(), ...sinNumero]
-      const resultado: CumpleanosEntry[] = []
-
-      for (const r of todosRaw) {
-        if (!r.fecha_nacimiento) continue
-        const { fechaCumpleanios, diasParaCumpleanios, edad } = proximoCumple(r.fecha_nacimiento, hoy)
-        if (diasParaCumpleanios < 0 || diasParaCumpleanios > dias) continue
-
-        resultado.push({
-          id: r.id,
-          tabla: r.tabla,
-          numero: r.numero,
-          nombre: r.nombre,
-          departamento: r.departamento,
-          area: r.area,
-          email: r.email,
-          fecha_nacimiento: r.fecha_nacimiento,
-          edad,
-          diasParaCumpleanios,
-          fechaCumpleanios,
-          yaEnviado: r.cumple_enviado_year === anoActual,
-        })
-      }
-
-      resultado.sort((a, b) => a.diasParaCumpleanios - b.diasParaCumpleanios)
-
-      setData({
-        hoy:          resultado.filter((e) => e.diasParaCumpleanios === 0),
-        estaSemana:   resultado.filter((e) => e.diasParaCumpleanios >= 1  && e.diasParaCumpleanios <= 7),
-        esteMes:      resultado.filter((e) => e.diasParaCumpleanios >= 8  && e.diasParaCumpleanios <= 30),
-        proximamente: resultado.filter((e) => e.diasParaCumpleanios >= 31 && e.diasParaCumpleanios <= 90),
-        todos:        resultado,
-      })
-    } catch (err) {
-      setError(describeSupabaseError(err, "No se pudieron cargar los cumpleaños"))
-      setData(EMPTY)
-    } finally {
-      setLoading(false)
-    }
-  }, [dias])
-
-  useEffect(() => { cargar() }, [cargar])
+  // Al cambiar los días, se vuelve a mostrar la carga (durante el render, sin efecto).
+  const [cargadoPara, setCargadoPara] = useState(dias)
+  if (cargadoPara !== dias) {
+    setCargadoPara(dias)
+    setLoading(true)
+    setError(null)
+  }
+  useEffect(() => { void leer() }, [leer])
 
   return { loading, error, ...data, recargar: cargar }
 }

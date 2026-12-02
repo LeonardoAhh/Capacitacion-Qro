@@ -352,10 +352,8 @@ export function usePromociones() {
     return () => { mountedRef.current = false }
   }, [])
 
+  // Solo cambia el estado después del await; `recargar` marca antes la carga.
   const cargarDatos = useCallback(async (force = true) => {
-    const hasCache = cachedEmpleados !== null
-    if (!hasCache) setLoading(true)
-    setError(null)
     try {
       const result = await loadPromociones(force)
       if (mountedRef.current) setEmpleados(result)
@@ -369,17 +367,19 @@ export function usePromociones() {
     }
   }, [])
 
+  // El estado inicial ya parte del caché; si sigue vigente no hay nada que pedir.
   useEffect(() => {
     const isFresh = cachedEmpleados !== null && Date.now() - cachedAt < CACHE_TTL_MS
-    if (isFresh) {
-      setEmpleados(cachedEmpleados!)
-      setLoading(false)
-      return
-    }
+    if (isFresh) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cargarDatos solo cambia el estado después de un await; el análisis no lo distingue.
     void cargarDatos(false)
   }, [cargarDatos])
 
-  const recargar = useCallback(() => cargarDatos(true), [cargarDatos])
+  const recargar = useCallback(() => {
+    if (cachedEmpleados === null) setLoading(true)
+    setError(null)
+    return cargarDatos(true)
+  }, [cargarDatos])
 
   const promoverEmpleado = useCallback(async (
     empleadoId: string,

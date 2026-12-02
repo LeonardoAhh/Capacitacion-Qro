@@ -160,10 +160,9 @@ export function useRegistrosSemana(config: RegistroPorDiaConfig, tipo: TipoPerio
   const [data, setData] = useState<RegistrosSemana | null>(null)
   const requestIdRef = useRef(0)
 
-  const load = useCallback(async () => {
+  // Solo cambia el estado después del primer await; `load` marca antes la carga.
+  const leer = useCallback(async () => {
     const request = ++requestIdRef.current
-    setLoading(true)
-    setError(null)
     try {
       const fechas = fechasDe(tipo, inicio)
       const periodo = new Set(fechas)
@@ -189,10 +188,26 @@ export function useRegistrosSemana(config: RegistroPorDiaConfig, tipo: TipoPerio
     }
   }, [config, tipo, inicio])
 
+  const load = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return leer()
+  }, [leer])
+
+  // Al cambiar de tabla o periodo, se vuelve a mostrar la carga (durante el render, sin efecto).
+  const clave = `${config.tabla}|${tipo}|${inicio}`
+  const [cargadoPara, setCargadoPara] = useState(clave)
+  if (cargadoPara !== clave) {
+    setCargadoPara(clave)
+    setLoading(true)
+    setError(null)
+  }
   useEffect(() => {
-    void load()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- leer solo cambia el estado después de un await; el análisis no lo distingue.
+    void leer()
+    // Al desmontar o cambiar de periodo, la respuesta en curso se descarta.
     return () => { requestIdRef.current++ }
-  }, [load])
+  }, [leer])
 
   return { loading, error, data, refresh: load }
 }

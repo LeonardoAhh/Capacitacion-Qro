@@ -46,8 +46,8 @@ export function useSemestralPendientes(periodo: string, filterDepartamentos?: st
   const [totalEmployees, setTotalEmployees] = useState(0)
   const [totalPendientes, setTotalPendientes] = useState(0)
 
-  const cargar = useCallback(async () => {
-    setLoading(true)
+  // Solo cambia el estado después del primer await; `cargar` marca antes la carga.
+  const leer = useCallback(async () => {
     try {
       const { data: empData, error } = await supabase
         .from("employees")
@@ -151,7 +151,20 @@ export function useSemestralPendientes(periodo: string, filterDepartamentos?: st
     }
   }, [periodo, filterDepartamentos])
 
-  useEffect(() => { if (enabled) cargar() }, [cargar, enabled])
+  const cargar = useCallback(() => {
+    setLoading(true)
+    return leer()
+  }, [leer])
+
+  // Al habilitarse o cambiar el periodo, se vuelve a mostrar la carga (durante el render, sin efecto).
+  const clave = enabled ? `${periodo}|${(filterDepartamentos ?? []).join(",")}` : null
+  const [cargadoPara, setCargadoPara] = useState(clave)
+  if (cargadoPara !== clave) {
+    setCargadoPara(clave)
+    if (clave) setLoading(true)
+  }
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- leer solo cambia el estado después de un await; el análisis no lo distingue.
+  useEffect(() => { if (enabled) void leer() }, [leer, enabled])
 
   return { loading, deptGroups, totalEmployees, totalPendientes, cargar }
 }

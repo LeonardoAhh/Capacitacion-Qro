@@ -33,22 +33,14 @@ export default function ReportesContent() {
   const [generating, setGenerating] = useState(false)
   const [page, setPage] = useState(1)
 
-  const loadEmployees = async () => {
-    setLoading(true)
-    try {
-      const data = await fetchEmployees()
-      setEmployees(data)
-    } catch (err) {
-      console.error(err)
-      notify.error("No se pudieron cargar los empleados")
-    } finally {
-      setLoading(false)
-    }
-  }
-
   // Una sola carga al abrir: las funciones de useCapacitacion cambian en cada render.
   useEffect(() => {
-    loadEmployees()
+    fetchEmployees()
+      .then(setEmployees, (err: unknown) => {
+        console.error(err)
+        notify.error("No se pudieron cargar los empleados")
+      })
+      .finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
