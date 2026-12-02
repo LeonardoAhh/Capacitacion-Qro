@@ -1,6 +1,7 @@
 "use client"
 
-import React, { useId, useState, useEffect } from "react"
+import React, { useId, useState } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -34,9 +35,9 @@ export function CapNewCourseDialog({ open, saving, onClose, onSave }: CapNewCour
     notify.error(mensaje)
   }
 
-  useEffect(() => {
-    if (open) { setName(''); setTipo('INDUCCIÓN'); setDuration(''); setError(null) }
-  }, [open])
+  useAlCambiar(open, (abierto) => {
+    if (abierto) { setName(''); setTipo('INDUCCIÓN'); setDuration(''); setError(null) }
+  })
 
   const handleConfirm = () => {
     if (!name.trim()) { mostrarError('Falta el nombre del curso'); return }

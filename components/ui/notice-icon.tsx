@@ -26,7 +26,11 @@ interface NoticeIconProps {
 export function NoticeIcon({ icon, tone = "neutral", spin = false }: NoticeIconProps) {
   const reducedMotion = useAppReducedMotion()
   const [current, setCurrent] = useState<IconNode>(Circle)
-  useEffect(() => { setCurrent(icon) }, [icon])
+  // Arranca en círculo y se transforma al ícono en el siguiente cuadro, para que se vea la animación.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setCurrent(icon))
+    return () => cancelAnimationFrame(frame)
+  }, [icon])
 
   return (
     <span className={cn("flex shrink-0", NOTICE_TONE_CLASS[tone])} aria-hidden="true">

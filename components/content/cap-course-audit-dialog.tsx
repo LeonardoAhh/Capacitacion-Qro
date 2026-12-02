@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { Check, ChevronsUpDown, Download, Search, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -31,12 +32,12 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
   const [courseSearch, setCourseSearch] = useState("")
   const [isExporting, setIsExporting] = useState(false)
 
-  useEffect(() => {
-    if (!open) {
+  useAlCambiar(open, (abierto) => {
+    if (!abierto) {
       setCoursePickerOpen(false)
       setCourseSearch("")
     }
-  }, [open])
+  })
 
   const sortedCourses = useMemo(() => {
     return [...courses].sort((a, b) => a.name.localeCompare(b.name, "es-MX"))

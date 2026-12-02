@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useId, useState } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { Check, ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -50,7 +51,8 @@ export function IncidenciasPage({ numeroEmpleado }: { numeroEmpleado: string }) 
     return () => { active = false }
   }, [fetchByEmpleado, numeroEmpleado])
 
-  useEffect(() => {
+  // Al llegar registros o cambiar de mes, la captura parte de lo guardado (durante el render).
+  const cargarMes = () => {
     const monthValues = emptyByCategory(0)
     const monthNotes = emptyByCategory("")
     for (const record of records) {
@@ -61,7 +63,9 @@ export function IncidenciasPage({ numeroEmpleado }: { numeroEmpleado: string }) 
     setValues(monthValues)
     setNotes(monthNotes)
     setDirty(false)
-  }, [records, selectedMonth])
+  }
+  useAlCambiar(records, cargarMes)
+  useAlCambiar(selectedMonth, cargarMes)
 
   const total = Object.values(values).reduce((sum, value) => sum + value, 0)
   const notedCategories = INCIDENCIA_CATEGORIES.filter(category => values[category] > 0 || notes[category].trim())

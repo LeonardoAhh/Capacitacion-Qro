@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableHeader } from "@/components/ui/table"
 import { EmpleadoHeader, EmpleadoRow, SkeletonRow } from "@/components/content/recontratacion-employee-row"
@@ -17,7 +18,7 @@ export default function RecontratacionContent() {
   const [records, setRecords] = useState<NuevoIngreso[]>([])
   const [search, setSearch] = useState("")
   const [filterDept, setFilterDept] = useState("all")
-  const [page, setPage] = useState(1)
+  const [pageElegida, setPage] = useState(1)
   // Registro cuyo formato se va a imprimir: primero se eligen las opciones en un modal.
   const [imprimiendo, setImprimiendo] = useState<{ numero: string; nombre: string } | null>(null)
 
@@ -53,17 +54,16 @@ export default function RecontratacionContent() {
   }, [records, search, filterDept])
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  // Si el filtro deja menos páginas, se muestra la última que existe.
+  const page = Math.min(pageElegida, pageCount)
   const paged = useMemo(
     () => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
     [filtered, page],
   )
 
-  useEffect(() => {
-    setPage(1)
-  }, [search, filterDept])
-  useEffect(() => {
-    if (page > pageCount) setPage(pageCount)
-  }, [page, pageCount])
+  // Buscar o filtrar regresa a la primera página.
+  useAlCambiar(search, () => setPage(1))
+  useAlCambiar(filterDept, () => setPage(1))
 
   // Estable: el modal lo usa como oyente de "afterprint".
   const cerrarImpresion = useCallback(() => setImprimiendo(null), [])

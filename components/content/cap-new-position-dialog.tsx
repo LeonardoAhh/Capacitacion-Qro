@@ -1,6 +1,7 @@
 "use client"
 
-import React, { useId, useState, useEffect } from "react"
+import React, { useId, useState } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -27,9 +28,9 @@ export function CapNewPositionDialog({ open, saving, departments, onClose, onSav
     notify.error(mensaje)
   }
 
-  useEffect(() => {
-    if (open) { setName(''); setDeptId(''); setError(null) }
-  }, [open])
+  useAlCambiar(open, (abierto) => {
+    if (abierto) { setName(''); setDeptId(''); setError(null) }
+  })
 
   const handleConfirm = () => {
     if (!name.trim()) { mostrarError('Falta el nombre del puesto'); return }

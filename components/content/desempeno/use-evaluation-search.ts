@@ -2,6 +2,7 @@
 
 import { SEARCH_OPTIONS } from "@/lib/desempeno/presentation";
 import { useEffect, useState, useRef, useCallback } from "react";
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useDesempeno } from "@/lib/hooks/useDesempeno";
 import { EVALUADORES_PUESTO, normalizarPeriodoDesempeno } from "@/lib/catalogo";
@@ -27,7 +28,9 @@ function rememberedEvaluator(userId: string | undefined, data: DesempenoData): s
 export function useEvaluationSearch() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [numeroBuscado, setNumeroBuscado] = useState("");
+  // El número de ?q= (enlace directo) llena el buscador desde el primer render.
+  const [numeroBuscado, setNumeroBuscado] = useState(() =>
+    searchParams.has('evalId') ? "" : searchParams.get('q') ?? "");
   const {
     data,
     setData,
@@ -76,11 +79,10 @@ export function useEvaluationSearch() {
   const [showSugg, setShowSugg] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   // Gate de impresión: solo se puede imprimir una evaluación ya guardada y sin ediciones posteriores.
-  const savedSnapshotRef = useRef<string | null>(null);
-  // Estado y no ref: el render lo compara para saber si hay cambios sin guardar.
+  // Estado y no refs: el render los compara para saber si hay cambios sin guardar o si se puede imprimir.
+  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
   const [baselineSnapshot, setBaselineSnapshot] = useState<string | null>(null);
-  const baselineKeyRef = useRef<string | null>(null);
-  const [guardado, setGuardado] = useState(false);
+  const [baselineKey, setBaselineKey] = useState<string | null>(null);
 
   // Cargar evaluación desde URL si existe evalId
   useEffect(() => {
@@ -120,20 +122,20 @@ export function useEvaluationSearch() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Debounce de sugerencias (≥2 caracteres).
-  useEffect(() => {
-    let cancelled = false;
-    const term = numeroBuscado.trim();
-    if (term.length < SEARCH_OPTIONS.minLength) {
-      setSuggestions([]);
-      setSuggLoading(false);
-      setSuggestionError(false);
-      return;
-    }
-    setSuggLoading(true);
-    setSuggestionError(false);
+  // Debounce de sugerencias (≥2 caracteres). Cambiar el término limpia y marca la carga en el render;
+  // el efecto solo espera y busca.
+  const termSugerencias = numeroBuscado.trim();
+  const claveSugerencias = termSugerencias.length >= SEARCH_OPTIONS.minLength ? termSugerencias : null;
+  useAlCambiar(claveSugerencias, (clave) => {
     setSuggestions([]);
-    setActiveIdx(-1);
+    setSuggestionError(false);
+    setSuggLoading(clave !== null);
+    if (clave) setActiveIdx(-1);
+  });
+  useEffect(() => {
+    if (!claveSugerencias) return;
+    let cancelled = false;
+    const term = claveSugerencias;
     const t = setTimeout(async () => {
       try {
         const res = await buscarSugerencias(term);
@@ -153,7 +155,7 @@ export function useEvaluationSearch() {
       cancelled = true;
       clearTimeout(t);
     };
-  }, [numeroBuscado, buscarSugerencias]);
+  }, [claveSugerencias, buscarSugerencias]);
   const doBuscar = useCallback(async (valor: string) => {
     const v = valor.trim();
     if (!v) return;
@@ -165,28 +167,28 @@ export function useEvaluationSearch() {
   }, [buscarEmpleado, resetSaveSuccess]);
 
   const identityKey = data ? `${data.numero_empleado}:${normalizarPeriodoDesempeno(data.periodo)}` : null;
-  useEffect(() => {
-    if (!data || !identityKey) {
-      baselineKeyRef.current = null;
+  // Línea base de "cambios sin guardar": se fija durante el render al llegar otra evaluación.
+  if (!data || !identityKey) {
+    if (baselineKey !== null || baselineSnapshot !== null) {
+      setBaselineKey(null);
       setBaselineSnapshot(null);
-      return;
     }
-    if (loading) return;
-    if (baselineKeyRef.current !== identityKey) {
-      // El evaluador de la última evaluación guardada se propone antes de fijar la línea base,
-      // así no cuenta como cambio sin guardar.
-      const evaluador = rememberedEvaluator(userId, data);
-      if (evaluador) {
-        setData({ ...data, evaluador_nombre: evaluador, evaluador_puesto: EVALUADORES_PUESTO[evaluador] ?? "" });
-        return;
-      }
-      baselineKeyRef.current = identityKey;
+  } else if (!loading && baselineKey !== identityKey) {
+    // El evaluador de la última evaluación guardada se propone antes de fijar la línea base,
+    // así no cuenta como cambio sin guardar (al tener evaluador, rememberedEvaluator da null).
+    const evaluador = rememberedEvaluator(userId, data);
+    if (evaluador) {
+      setData({ ...data, evaluador_nombre: evaluador, evaluador_puesto: EVALUADORES_PUESTO[evaluador] ?? "" });
+    } else {
+      setBaselineKey(identityKey);
       const snapshot = JSON.stringify(data);
       setBaselineSnapshot(snapshot);
       const draft = userId ? readDraft(userId, identityKey) : null;
       setPendingDraft(draft && JSON.stringify(draft.data) !== snapshot ? draft : null);
     }
-  }, [data, identityKey, loading, setData, userId]);
+  }
+  // Solo se imprime lo guardado y sin ediciones posteriores.
+  const guardado = data ? savedSnapshot === JSON.stringify(data) : false;
   const hasUnsavedChanges = Boolean(!loading && !saveSuccess && data && baselineSnapshot && JSON.stringify(data) !== baselineSnapshot && !guardado);
 
   // Guarda la captura en este navegador mientras se edita: si se interrumpe, se retoma.
@@ -271,6 +273,10 @@ export function useEvaluationSearch() {
     await doBuscar(valor);
   }, [confirmAndForget, confirmDiscard, doBuscar]);
 
+  // Un ?q= nuevo con la página abierta también llena el buscador (durante el render).
+  const qParam = searchParams.has('evalId') ? null : searchParams.get('q');
+  useAlCambiar(qParam, (nuevo) => { if (nuevo) setNumeroBuscado(nuevo); });
+
   // Realizar búsqueda inicial si existe el parámetro 'q'
   useEffect(() => {
     const q = searchParams.get('q');
@@ -278,7 +284,8 @@ export function useEvaluationSearch() {
     if (searchParams.has('evalId') || handledQueryRef.current === q) return;
     handledQueryRef.current = q;
     if (q) {
-      setNumeroBuscado(q);
+      // Sincroniza con la URL (sistema externo): la búsqueda limpia la interfaz antes de pedir datos.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       doBuscar(q);
       const newParams = new URLSearchParams(searchParams.toString());
       newParams.delete('q');
@@ -310,24 +317,18 @@ export function useEvaluationSearch() {
     }
   };
 
-  // Al editar o cargar otro empleado se deshabilita imprimir hasta volver a guardar.
-  useEffect(() => {
-    if (!data) {
-      savedSnapshotRef.current = null;
-      setGuardado(false);
-      return;
-    }
-    setGuardado(savedSnapshotRef.current === JSON.stringify(data));
-  }, [data]);
-
   // Tras guardar con éxito, fija el snapshot como "limpio", borra el borrador local y
   // recuerda al evaluador para proponerlo en la siguiente evaluación.
+  useAlCambiar(saveSuccess, (ok) => {
+    if (ok && data) {
+      const snapshot = JSON.stringify(data);
+      setSavedSnapshot(snapshot);
+      setBaselineSnapshot(snapshot);
+      setPendingDraft(null);
+    }
+  });
   useEffect(() => {
     if (saveSuccess && data) {
-      savedSnapshotRef.current = JSON.stringify(data);
-      setBaselineSnapshot(JSON.stringify(data));
-      setGuardado(true);
-      setPendingDraft(null);
       if (userId && identityKey) clearDraft(userId, identityKey);
       if (userId && data.evaluador_nombre) writeLastEvaluator(userId, data.evaluador_nombre);
     }
@@ -379,9 +380,7 @@ export function useEvaluationSearch() {
     setShowSugg,
     activeIdx,
     setActiveIdx,
-    savedSnapshotRef,
     guardado,
-    setGuardado,
     hasUnsavedChanges,
     pendingDraft,
     restoreDraft,

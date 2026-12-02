@@ -1,6 +1,7 @@
 "use client"
 
-import { useId, useState, useEffect } from "react"
+import { useId, useState } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -26,13 +27,14 @@ export function CapEditCourseDialog({ course, open, saving, onClose, onSave }: C
   const [tipo, setTipo] = useState<string>('INDUCCIÓN')
   const [duration, setDuration] = useState('')
 
-  useEffect(() => {
-    if (open && course) {
-      setName(course.name)
-      setTipo(course.tipo ?? 'INDUCCIÓN')
-      setDuration(course.duration_hours != null ? String(course.duration_hours) : '')
+  // Al abrir (o cambiar de curso con el diálogo abierto) el formulario parte del curso.
+  useAlCambiar(open ? course : null, (abierto) => {
+    if (abierto) {
+      setName(abierto.name)
+      setTipo(abierto.tipo ?? 'INDUCCIÓN')
+      setDuration(abierto.duration_hours != null ? String(abierto.duration_hours) : '')
     }
-  }, [open, course])
+  })
 
   const handleConfirm = () => {
     if (!course) return

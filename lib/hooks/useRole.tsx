@@ -1,6 +1,7 @@
 "use client"
 
 import { createContext, useCallback, useContext, useState, useEffect, type ReactNode } from 'react'
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { supabase } from '@/lib/supabase/client'
 import { useUser } from './useUser'
 import { canAccessRoute, FALLBACK_ROLE, ROLE_POLICIES, toAppRole, type AppRole, type RolePolicy } from '@/lib/constants/roles'
@@ -55,14 +56,16 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   const [departamentos, setDepartamentos] = useState<string[] | null>(null)
   const [loading, setLoading] = useState(true)
 
+  // Otro usuario (o ninguno) no hereda el rol anterior: se reinicia durante el render.
+  useAlCambiar(user?.id ?? null, (userId) => {
+    setRole(DEFAULT_ROLE)
+    setDepartamentos(null)
+    setLoading(userId !== null)
+  })
+  const sinUsuario = !userLoading && !user
+
   useEffect(() => {
-    if (userLoading) return
-    if (!user) {
-      setRole(DEFAULT_ROLE)
-      setDepartamentos(null)
-      setLoading(false)
-      return
-    }
+    if (userLoading || !user) return
 
     let isMounted = true
 
@@ -95,7 +98,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   const canAccess = useCallback((path: string) => canAccessRoute(role, path), [role])
 
   return (
-    <RoleContext.Provider value={{ role, departamentos, ...permissions(role, !!user), canAccess, loading }}>
+    <RoleContext.Provider value={{ role, departamentos, ...permissions(role, !!user), canAccess, loading: sinUsuario ? false : loading }}>
       {children}
     </RoleContext.Provider>
   )

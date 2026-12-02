@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { AnimatePresence, motion } from "framer-motion"
 import { Megaphone as MegaphoneIcon } from "lucide"
 import { ChartColumn, ClipboardPenLine, FileClock, FileText, HardHat, HeartPulse, LayoutDashboard, Megaphone, Monitor, PanelLeft, Search, Tags, UserPlus, UsersRound, X, type LucideIcon } from "lucide-react"
@@ -99,12 +100,12 @@ export function Changelog() {
     return () => clearTimeout(timer)
   }, [])
 
-  useEffect(() => {
-    if (abierto) {
+  useAlCambiar(abierto, (abre) => {
+    if (abre) {
       setPage(1)
       setSelectedSection(null)
     }
-  }, [abierto])
+  })
 
   const mostrarAviso = listo && nuevo && !cerradoAviso && !abierto && Boolean(ultima)
   const novedad = CHANGELOG[page - 1] ?? ultima

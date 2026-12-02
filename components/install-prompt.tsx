@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
+import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { AnimatePresence, motion } from "framer-motion"
 import { Smartphone } from "lucide"
 import { Plus, Share, X } from "lucide-react"
@@ -54,14 +55,13 @@ export function InstallPrompt({ waitForChangelog = true }: {
 }) {
   const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [visible, setVisible] = useState(false)
-  const [isIos, setIsIos] = useState(false)
+  const isIos = useLecturaNavegador(isIOS, false)
   const [stepsOpen, setStepsOpen] = useState(false)
   const reduced = useAppReducedMotion()
   const { nuevo: hayNovedades } = useChangelog()
 
   useEffect(() => {
     if (isStandalone() || recentlyDismissed()) return
-    setIsIos(isIOS())
 
     const showTimer = setTimeout(() => setVisible(true), SHOW_AFTER_MS)
     const onBeforeInstall = (event: Event) => {

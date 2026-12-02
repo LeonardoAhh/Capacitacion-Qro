@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { CATALOGO_ORGANIZACIONAL } from "@/lib/catalogos/organizacion"
 import {
   addAssignment, byName, loadAssignments, loadEvaluatorAccounts, removeAssignment, saveAccountDepartments, searchEmployees,
@@ -53,9 +54,8 @@ export function useEvaluatorAssignments(enabled: boolean) {
     return () => { active = false }
   }, [enabled])
 
-  useEffect(() => {
-    setDepartments(selectedAccount?.departamentos ?? [])
-  }, [selectedAccount])
+  // Al elegir otra cuenta, las áreas parten de las suyas.
+  useAlCambiar(selectedAccount, (cuenta) => setDepartments(cuenta?.departamentos ?? []))
 
   const confirmDiscard = useCallback(() => notify.confirm({
     title: "Descartar cambios",

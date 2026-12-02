@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
+import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { usePathname } from "next/navigation"
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -18,6 +19,14 @@ import { SIDEBAR_ICON, SIDEBAR_ICON_BOX, SIDEBAR_ROW, SIDEBAR_ROW_BASE, SIDEBAR_
 // Mismo límite que `md`; la visibilidad del panel sigue en CSS.
 import { DESKTOP_QUERY } from "@/lib/hooks/useMediaQuery"
 
+function leerColapsada(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true"
+  } catch {
+    // Sin almacenamiento (se lee en cada render): se queda expandida, sin repetir el error.
+    return false
+  }
+}
 
 export interface SidebarApi {
   showMobileSidebar: boolean
@@ -63,23 +72,16 @@ export function useSidebar(): SidebarApi & {
   setShowMobileSidebar: (v: boolean) => void
 } {
   const [showMobileSidebar, setShowMobileSidebar] = useState(false)
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
-  const [preferenceLoaded, setPreferenceLoaded] = useState(false)
+  // La preferencia guardada se lee al hidratar (null en el servidor); lo que se elija después manda.
+  const guardada = useLecturaNavegador(leerColapsada, null)
+  const [elegida, setIsSidebarCollapsed] = useState<boolean | null>(null)
+  const isSidebarCollapsed = elegida ?? guardada ?? false
+  const preferenceLoaded = guardada !== null
 
   const openMobileSidebar = useCallback(() => setShowMobileSidebar(true), [])
   const toggleSidebar = useCallback(() => {
     freezeMainDuringToggle()
-    setIsSidebarCollapsed((collapsed) => !collapsed)
-  }, [])
-
-  useEffect(() => {
-    try {
-      setIsSidebarCollapsed(window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true")
-    } catch (error) {
-      console.error("No se pudo leer la preferencia de la barra lateral.", error)
-    } finally {
-      setPreferenceLoaded(true)
-    }
+    setIsSidebarCollapsed((collapsed) => !(collapsed ?? leerColapsada()))
   }, [])
 
   useEffect(() => {

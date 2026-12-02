@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { Check, ChevronsUpDown, Download, Search, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -88,12 +89,12 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
   const codeFieldId = useId()
   const dateFieldId = useId()
 
-  useEffect(() => {
-    if (!open) {
+  useAlCambiar(open, (abierto) => {
+    if (!abierto) {
       setPickerOpen(false)
       setCourseSearch("")
     }
-  }, [open])
+  })
 
   useEffect(() => {
     if (!pickerOpen) return

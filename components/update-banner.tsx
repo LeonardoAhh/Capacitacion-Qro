@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { addToast, closeToast } from "@/components/ui/toast/toast-store"
 import { APP_UPDATE_COMPLETED_KEY, useAppUpdate } from "@/lib/hooks/useAppUpdate"
 
@@ -19,6 +20,15 @@ const UPDATED_DURATION_MS = 3000
  * un solo toast compacto sin descripciones largas que pasa de disponible
  * a cargando y finalmente a actualizado en su lugar.
  */
+function leerMarcaActualizada(): boolean {
+  try {
+    return sessionStorage.getItem(APP_UPDATE_COMPLETED_KEY) === "1"
+  } catch {
+    // Storage unavailable in restricted browser contexts.
+    return false
+  }
+}
+
 export function UpdateBanner() {
   const { status, applyUpdate } = useAppUpdate()
   const [preview, setPreview] = useState<BannerState>(null)
@@ -41,15 +51,21 @@ export function UpdateBanner() {
     }
   }, [])
 
+  // La marca "recién actualizada" se lee al hidratar y se muestra una vez; el efecto la borra.
+  const marcaActualizada = useLecturaNavegador(leerMarcaActualizada, false)
+  const [marcaVista, setMarcaVista] = useState(false)
+  if (marcaActualizada && !marcaVista) {
+    setMarcaVista(true)
+    setCompleted(true)
+  }
   useEffect(() => {
+    if (!marcaVista) return
     try {
-      if (sessionStorage.getItem(APP_UPDATE_COMPLETED_KEY) !== "1") return
       sessionStorage.removeItem(APP_UPDATE_COMPLETED_KEY)
-      setCompleted(true)
     } catch {
       // Storage unavailable in restricted browser contexts.
     }
-  }, [])
+  }, [marcaVista])
 
   useEffect(() => {
     if (!completed) return

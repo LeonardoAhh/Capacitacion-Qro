@@ -19,6 +19,14 @@ const eslintConfig = [
     },
   },
   {
+    // Vistas de impresión: <img> directo para que el logo salga al imprimir sin
+    // depender del optimizador de next/image.
+    files: ["components/**/*-print.tsx"],
+    rules: {
+      "@next/next/no-img-element": "off",
+    },
+  },
+  {
     // Scripts de Node en CommonJS (se ejecutan con `node`, fuera de Next).
     files: ["scripts/**/*.js"],
     rules: {

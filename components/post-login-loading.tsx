@@ -16,7 +16,6 @@ export function PostLoginLoading() {
 
   const [ready, setReady] = useState(false)
   const [accessSaved, setAccessSaved] = useState(false)
-  const [exiting, setExiting] = useState(false)
 
   // Registra el inicio de sesión (Inicio muestra el anterior). Si falla, igual se continúa.
   useEffect(() => {
@@ -28,19 +27,20 @@ export function PostLoginLoading() {
     return () => window.clearTimeout(timer)
   }, [prefersReducedMotion])
 
+  // Con rol, tiempo mínimo y acceso registrado, la transición sale y luego se navega.
+  const exiting = !roleLoading && ready && accessSaved
+
   useEffect(() => {
-    if (roleLoading || !ready || !accessSaved) return
+    if (!exiting) return
 
     // Al iniciar sesión siempre se elige espacio de trabajo; sin espacios (evaluador), su inicio fijo.
     const destination = ROLE_POLICIES[role].workspaces.length === 0 ? homeFor(role) : POST_LOGIN_PATH
-    setExiting(true)
-
     const timer = window.setTimeout(() => {
       router.replace(destination)
     }, prefersReducedMotion ? 0 : APP_TRANSITION_EXIT_MS)
 
     return () => window.clearTimeout(timer)
-  }, [roleLoading, ready, accessSaved, role, router, prefersReducedMotion])
+  }, [exiting, role, router, prefersReducedMotion])
 
   const statusLabel = roleLoading
     ? WORKSPACE_SELECTION.postLogin.checkingAccess
