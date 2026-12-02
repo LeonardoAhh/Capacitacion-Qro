@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect, useMemo, useRef, type ReactNode } from "react"
+import { useState, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react"
 import Link from "next/link"
 import {
   Building2,
@@ -8,6 +8,7 @@ import {
   FolderOpen,
   IdCard,
   LayoutGrid,
+  Pencil,
   UserCheck,
   type LucideIcon,
 } from "lucide-react"
@@ -97,11 +98,20 @@ function isFilter(value: unknown): value is Filter {
     (filter.readOnly === undefined || typeof filter.readOnly === "boolean")
 }
 
-function readMatrizReturnState(): MatrizReturnState | null {
+/** Estado guardado al ir a la Matriz, tal cual; null en el servidor o si no hay. */
+function readMatrizReturnRaw(): string | null {
   try {
-    const raw = sessionStorage.getItem(MATRIZ_RETURN_STATE_KEY)
-    if (!raw) return null
-    sessionStorage.removeItem(MATRIZ_RETURN_STATE_KEY)
+    return sessionStorage.getItem(MATRIZ_RETURN_STATE_KEY)
+  } catch {
+    return null
+  }
+}
+
+/** Se lee al hidratar; no avisa de cambios porque solo se escribe al salir de la página. */
+const sinSuscripcion = () => () => {}
+
+function parseMatrizReturnState(raw: string): MatrizReturnState | null {
+  try {
     const value: unknown = JSON.parse(raw)
     if (typeof value !== "object" || value === null) return null
     const state = value as Record<string, unknown>
@@ -139,13 +149,19 @@ interface CapHistorialTabProps {
   acciones?: ReactNode
   /** Ficha del empleado: ver, editar, seguimiento y eliminar en un solo modal. */
   onViewEmployee: (emp: Employee) => void
+  /** Quien edita lee "Editar"; quien consulta, "Ver detalles". */
+  canEdit: boolean
   /** Empleado recién eliminado: su fila muestra el aviso y cae antes de salir de la tabla. */
   removingId?: string | null
   onRemoved?: (id: string) => void
 }
 
+function ingresoDeEmpleado(ingresos: ReadonlyMap<string, NuevoIngreso>, emp: Employee) {
+  return emp.numero ? ingresos.get(emp.numero) : undefined
+}
+
 export function CapHistorialTab({
-  employees, ingresos, loadingEmployees, acciones, onViewEmployee, removingId = null, onRemoved,
+  employees, ingresos, loadingEmployees, acciones, onViewEmployee, canEdit, removingId = null, onRemoved,
 }: CapHistorialTabProps) {
   const { canAccess } = useRole()
   const [empSearch, setEmpSearch] = useState("")
@@ -160,20 +176,31 @@ export function CapHistorialTab({
   })
   const [empPage, setEmpPage] = useState(1)
   const [restoreScroll, setRestoreScroll] = useState<{ main: number; window: number } | null>(null)
-  const restoreFilters = useRef(false)
-  const initializedFilters = useRef(false)
 
+  // De vuelta de la Matriz: búsqueda, filtros, página y scroll como se dejaron. Se aplica en el
+  // render (una vez por estado guardado) y el efecto lo borra para que no se repita.
+  const savedReturn = useSyncExternalStore(sinSuscripcion, readMatrizReturnRaw, () => null)
+  const [restoredFrom, setRestoredFrom] = useState<string | null>(null)
+  if (savedReturn && savedReturn !== restoredFrom) {
+    setRestoredFrom(savedReturn)
+    const saved = parseMatrizReturnState(savedReturn)
+    if (saved) {
+      setEmpSearch(saved.empSearch)
+      setFilters(saved.filters)
+      setEmpPage(saved.empPage)
+      setRestoreScroll({ main: saved.mainScrollTop, window: saved.windowScrollY })
+    }
+  }
   useEffect(() => {
-    const saved = readMatrizReturnState()
-    if (!saved) return
-    restoreFilters.current = true
-    setEmpSearch(saved.empSearch)
-    setFilters(saved.filters)
-    setEmpPage(saved.empPage)
-    setRestoreScroll({ main: saved.mainScrollTop, window: saved.windowScrollY })
-  }, [])
+    if (!restoredFrom) return
+    try { sessionStorage.removeItem(MATRIZ_RETURN_STATE_KEY) } catch { /* no disponible */ }
+  }, [restoredFrom])
 
-  const ingresoDe = (emp: Employee) => (emp.numero ? ingresos.get(emp.numero) : undefined)
+  // Buscar o filtrar regresa a la primera página.
+  const buscar = (value: string) => { setEmpSearch(value); setEmpPage(1) }
+  const filtrar = (value: Filter[]) => { setFilters(value); setEmpPage(1) }
+
+  const ingresoDe = (emp: Employee) => ingresoDeEmpleado(ingresos, emp)
 
   const filtered = useMemo(() => {
     const query = empSearch.toLowerCase()
@@ -192,7 +219,7 @@ export function CapHistorialTab({
           if (fieldId === "departamento") return e.departamento ?? ""
           if (fieldId === "turno") return e.turno ?? ""
           if (fieldId === "ingreso") {
-            const ingreso = ingresoDe(e)
+            const ingreso = ingresoDeEmpleado(ingresos, e)
             if (!ingreso) return []
             return requiereAtencion(ingreso) ? ["nuevos-ingresos", "atencion"] : ["nuevos-ingresos"]
           }
@@ -205,18 +232,6 @@ export function CapHistorialTab({
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(empPage, totalPages)
   const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
-
-  useEffect(() => {
-    if (!initializedFilters.current) {
-      initializedFilters.current = true
-      return
-    }
-    if (restoreFilters.current) {
-      restoreFilters.current = false
-      return
-    }
-    setEmpPage(1)
-  }, [empSearch, filters])
 
   useEffect(() => {
     if (!restoreScroll || loadingEmployees) return
@@ -249,13 +264,13 @@ export function CapHistorialTab({
         label="Buscar empleado"
         placeholder="Buscar empleado…"
         value={empSearch}
-        onValueChange={setEmpSearch}
+        onValueChange={buscar}
       />
       <div className="@container flex flex-wrap items-center gap-2">
         <FilterBar
           fields={EMPLOYEE_FILTER_FIELDS}
           value={filters}
-          onChange={setFilters}
+          onChange={filtrar}
           aria-label="Filtros de empleados"
         />
         <div className="ml-auto flex items-center gap-2">
@@ -319,8 +334,8 @@ export function CapHistorialTab({
                       <DropdownMenuContent align="end">
                         {/* Ver, editar, seguimiento y borrar viven en la ficha; aquí solo los enlaces a otras páginas. */}
                         <DropdownMenuItem onSelect={() => onViewEmployee(emp)}>
-                          <IdCard aria-hidden="true" />
-                          Ver ficha
+                          {canEdit ? <Pencil aria-hidden="true" /> : <IdCard aria-hidden="true" />}
+                          {canEdit ? "Editar" : "Ver detalles"}
                         </DropdownMenuItem>
                         {/* Solo las pantallas que el rol puede abrir (lib/constants/roles). */}
                         {employeeLinks(emp).filter(link => canAccess(link.href)).map(({ href, label, icon: Icon, restoreOnReturn }) => (

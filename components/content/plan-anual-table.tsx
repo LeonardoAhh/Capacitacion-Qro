@@ -9,6 +9,7 @@ interface PlanAnualTableProps {
   onOpen: (curso: CursoPlan) => void
   onMetrics: (curso: CursoPlan) => void
   onView: (curso: CursoPlan) => void
+  canEdit: boolean
   /** Curso recién eliminado: su fila muestra el aviso y cae antes de salir de la tabla. */
   removingId?: string | null
   onRemoved?: (id: string) => void
@@ -16,7 +17,7 @@ interface PlanAnualTableProps {
 
 const CELDA_LISTA = "line-clamp-1 max-w-56"
 
-export function PlanAnualTable({ cursos, onOpen, onMetrics, onView, removingId = null, onRemoved }: PlanAnualTableProps) {
+export function PlanAnualTable({ cursos, onOpen, onMetrics, onView, canEdit, removingId = null, onRemoved }: PlanAnualTableProps) {
   return (
     <Table aria-label={cursos.length ? "Cursos del mes" : "Cursos del mes, sin registros"}
       className="min-w-max [&_td]:px-3 [&_td]:py-1 [&_th]:h-9 [&_th]:px-3">
@@ -56,7 +57,7 @@ export function PlanAnualTable({ cursos, onOpen, onMetrics, onView, removingId =
             <TableCell className="text-center">{curso.tipo === "interno" ? "Sí" : <span className="text-muted-foreground">-</span>}</TableCell>
             <TableCell className="text-center">{curso.tipo === "externo" ? "Sí" : <span className="text-muted-foreground">-</span>}</TableCell>
             <TableCell className="text-right">
-              <PlanAnualActionsMenu curso={curso} onOpen={onOpen} onMetrics={onMetrics} onView={onView} />
+              <PlanAnualActionsMenu curso={curso} onOpen={onOpen} onMetrics={onMetrics} onView={onView} canEdit={canEdit} />
             </TableCell>
           </TableRow>
         ))}

@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowLeft, EllipsisVertical, FileText, Plus } from "lucide-react"
+import { ArrowLeft, EllipsisVertical, Pencil, Plus } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -125,7 +125,7 @@ export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onB
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={() => onView(accidente)}><FileText aria-hidden="true" />Ver ficha</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => onView(accidente)}><Pencil aria-hidden="true" />Editar</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>

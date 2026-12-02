@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Image from "next/image"
 import {
-  CircleAlert, CircleCheck, Clock3, EllipsisVertical, FileText, Hourglass, ImageOff, Paperclip, RotateCcw, type LucideIcon,
+  CircleAlert, CircleCheck, Clock3, EllipsisVertical, Hourglass, ImageOff, Paperclip, Pencil, RotateCcw, type LucideIcon,
 } from "lucide-react"
 import { Badge, type BadgeProps } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -134,7 +134,7 @@ interface FindingActionsMenuProps {
   className?: string
 }
 
-/** Menú ⋮ con Ver ficha (editar y borrar), evidencia de cumplimiento y Cerrar/Reabrir; solo para quien gestiona Seguridad e Higiene. */
+/** Menú ⋮ con Editar (la ficha, que también elimina), evidencia de cumplimiento y Cerrar/Reabrir; solo para quien gestiona Seguridad e Higiene. */
 export function FindingActionsMenu({ finding, onView, onManageCompletion, onToggleClosed, className }: FindingActionsMenuProps) {
   const closed = finding.status === "Cerrado"
   const hasCompletion = finding.completionEvidencePaths.length > 0
@@ -147,7 +147,7 @@ export function FindingActionsMenu({ finding, onView, onManageCompletion, onTogg
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => onView(finding)}>
-          <FileText aria-hidden="true" />Ver ficha
+          <Pencil aria-hidden="true" />Editar
         </DropdownMenuItem>
         {onManageCompletion && (
           <DropdownMenuItem onSelect={() => onManageCompletion(finding)}>

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CircleCheck, CircleDashed, CircleX, EllipsisVertical, FileText } from "lucide-react"
+import { CircleCheck, CircleDashed, CircleX, EllipsisVertical, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -189,7 +189,7 @@ export function DncNeedsTable({ necesidades, puestos, departmentName, anio, canE
                       {necesidad.autorizacion !== "no_autorizado" && (
                         <KanbanCrearDesdeItem datos={tarjetaDeNecesidad(necesidad, departmentName, anio)} />
                       )}
-                      <DropdownMenuItem onSelect={() => onView(necesidad)}><FileText aria-hidden="true" />Ver ficha</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => onView(necesidad)}><Pencil aria-hidden="true" />Editar</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
