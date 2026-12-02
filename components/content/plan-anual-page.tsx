@@ -285,7 +285,7 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
       {ready && (
         <Card>
           <PlanAnualTable cursos={visibleCourses} onOpen={setProgressCourse} onMetrics={setMetricsCourse}
-            onView={openFicha} removingId={removingId} onRemoved={quitarCurso} />
+            onView={openFicha} canEdit={canEdit} removingId={removingId} onRemoved={quitarCurso} />
         </Card>
       )}
 

@@ -8,6 +8,7 @@ import {
   FolderOpen,
   IdCard,
   LayoutGrid,
+  Pencil,
   UserCheck,
   type LucideIcon,
 } from "lucide-react"
@@ -139,13 +140,15 @@ interface CapHistorialTabProps {
   acciones?: ReactNode
   /** Ficha del empleado: ver, editar, seguimiento y eliminar en un solo modal. */
   onViewEmployee: (emp: Employee) => void
+  /** Quien edita lee "Editar"; quien consulta, "Ver detalles". */
+  canEdit: boolean
   /** Empleado recién eliminado: su fila muestra el aviso y cae antes de salir de la tabla. */
   removingId?: string | null
   onRemoved?: (id: string) => void
 }
 
 export function CapHistorialTab({
-  employees, ingresos, loadingEmployees, acciones, onViewEmployee, removingId = null, onRemoved,
+  employees, ingresos, loadingEmployees, acciones, onViewEmployee, canEdit, removingId = null, onRemoved,
 }: CapHistorialTabProps) {
   const { canAccess } = useRole()
   const [empSearch, setEmpSearch] = useState("")
@@ -319,8 +322,8 @@ export function CapHistorialTab({
                       <DropdownMenuContent align="end">
                         {/* Ver, editar, seguimiento y borrar viven en la ficha; aquí solo los enlaces a otras páginas. */}
                         <DropdownMenuItem onSelect={() => onViewEmployee(emp)}>
-                          <IdCard aria-hidden="true" />
-                          Ver ficha
+                          {canEdit ? <Pencil aria-hidden="true" /> : <IdCard aria-hidden="true" />}
+                          {canEdit ? "Editar" : "Ver detalles"}
                         </DropdownMenuItem>
                         {/* Solo las pantallas que el rol puede abrir (lib/constants/roles). */}
                         {employeeLinks(emp).filter(link => canAccess(link.href)).map(({ href, label, icon: Icon, restoreOnReturn }) => (

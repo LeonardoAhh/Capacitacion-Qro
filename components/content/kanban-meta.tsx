@@ -2,8 +2,8 @@
 
 import { createContext, useContext } from "react"
 import {
-  ArrowRightLeft, BellRing, CalendarDays, CircleSlash, Copy, EllipsisVertical, FileText, Flag, HandHelping, LayoutTemplate,
-  ListChecks, ListTodo, MessageSquare, Sun, SunDim, UserPlus,
+  ArrowRightLeft, BellRing, CalendarDays, CircleSlash, Copy, EllipsisVertical, Flag, HandHelping, LayoutTemplate,
+  ListChecks, ListTodo, MessageSquare, Pencil, Sun, SunDim, UserPlus,
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -187,7 +187,7 @@ export function useKanbanAcciones(): KanbanAcciones {
   return acciones
 }
 
-/** Menú ⋮ agrupado: la ficha (editar y eliminar), mover, mi día y el equipo. */
+/** Menú ⋮ agrupado: Editar (la ficha, que también elimina), mover, mi día y el equipo. */
 export function KanbanTarjetaMenu({ tarjeta, className }: { tarjeta: KanbanTarjeta; className?: string }) {
   const acciones = useKanbanAcciones()
   const concluida = tarjeta.estado === "concluido"
@@ -202,7 +202,7 @@ export function KanbanTarjetaMenu({ tarjeta, className }: { tarjeta: KanbanTarje
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => acciones.ver(tarjeta)}><FileText aria-hidden="true" />Ver ficha</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => acciones.ver(tarjeta)}><Pencil aria-hidden="true" />Editar</DropdownMenuItem>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger><ArrowRightLeft aria-hidden="true" />Mover a</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>

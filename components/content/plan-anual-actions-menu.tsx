@@ -1,6 +1,6 @@
 "use client"
 
-import { BarChart3, CalendarClock, EllipsisVertical, FileText } from "lucide-react"
+import { BarChart3, CalendarClock, EllipsisVertical, FileText, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -18,6 +18,8 @@ interface PlanAnualActionsMenuProps {
   onMetrics: (curso: CursoPlan) => void
   /** Ficha del curso: editar y eliminar en un solo modal (solo lectura para quien consulta). */
   onView: (curso: CursoPlan) => void
+  /** Quien edita lee "Editar"; quien consulta, "Ver detalles". */
+  canEdit: boolean
 }
 
 /** Tarjeta para preparar el curso: vence al final de su mes o en la fecha reprogramada. */
@@ -35,7 +37,7 @@ function tarjetaDelCurso(curso: CursoPlan): TarjetaDesde {
   }
 }
 
-export function PlanAnualActionsMenu({ curso, onOpen, onMetrics, onView }: PlanAnualActionsMenuProps) {
+export function PlanAnualActionsMenu({ curso, onOpen, onMetrics, onView, canEdit }: PlanAnualActionsMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -52,7 +54,7 @@ export function PlanAnualActionsMenu({ curso, onOpen, onMetrics, onView }: PlanA
         </DropdownMenuItem>
         <KanbanCrearDesdeItem datos={tarjetaDelCurso(curso)} />
         <DropdownMenuItem onSelect={() => onView(curso)}>
-          <FileText aria-hidden="true" />Ver ficha
+          {canEdit ? <><Pencil aria-hidden="true" />Editar</> : <><FileText aria-hidden="true" />Ver detalles</>}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

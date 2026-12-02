@@ -379,6 +379,7 @@ export default function CapacitacionContent() {
             loadingEmployees={loadingEmployees}
             acciones={canEdit ? <IngresoAcciones saving={ingresoSaving} onCreate={handleCreateIngreso} /> : undefined}
             onViewEmployee={emp => { setFichaId(emp.id); setFichaOpen(true) }}
+            canEdit={canEdit && !isReadOnly}
             removingId={removingId}
             onRemoved={quitarEmpleado}
           />
