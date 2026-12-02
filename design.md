@@ -309,6 +309,13 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 **`floating-detail-panel`**: item detail overlay (`components/ui/floating-detail-panel.tsx`)
 - Centered `ResponsiveShell` dialog (bottom sheet on mobile) with a top-right `ui-floating-surface` bar combining `size="sm"` `< 1 de N >` controls, a `1px` vertical divider, and the `X` close button. Document-level `ArrowLeft` / `ArrowRight` handles keyboard navigation immediately on open. In 2-column `ownScroll` views (such as `FindingDetail`), left data scrolls independently with bottom-anchored metadata under a `1px` hairline while right media spans full height (`md:h-full md:min-h-80`) separated by a `1px` border.
 
+**`walk-capture`**: photos from the Safety walk to findings (`components/content/walk-capture/*`, `components/content/safety-home/walk-inbox.tsx`)
+- Phone only (`/recorrido`, below `md`); on tablet and PC the route shows one card saying photos are taken with the phone, how many wait in the tray (`contarBandeja`, no signed URLs) and a button to Safe Walk opened on the tray (`?seccion=fotos`).
+- The area is a locked `FilterBar` token remembered per phone. The first time it is empty ("Seleccionar…") and the camera button stays disabled until an area is chosen, so no photo is tagged with a default area.
+- Under the area, one status line explains the thumbnail icons: "N sin subir" with Reintentar (destructive), "Subiendo N fotos…", "N fotos en el teléfono: se suben solas al tener señal" (clock), or "Todas en la bandeja de Safe Walk" (success).
+- The camera viewer uses opaque surfaces (`bg-card`, solid shutter); its round shutter is the one radius exception, by camera convention.
+- PC tray: the selection toolbar is sticky at the top of the panel; each area group offers "Elegir grupo" and "Crear hallazgo" (or "Elige hasta 6 por hallazgo" when it has more photos than a finding takes). The expand button on each photo is always visible, not hover-only. Creating keeps the rest of the selection.
+
 **`bulk-json-import`**: 2-step JSON import (`components/content/plantilla/json-import-step.tsx`)
 - Lives in lateral sidebar tabs (`SECTION_NAV_*`), not modals. Step 1 shows a fixed-height non-resizable paste textarea (`h-64 resize-none`) with a concise single-object placeholder that produces no scrollbar when empty, plus `Validar` (validation errors stay inline). Step 2 hides the editor and shows review stats, `Editar JSON`, `Cancelar`, and the primary load button.
 

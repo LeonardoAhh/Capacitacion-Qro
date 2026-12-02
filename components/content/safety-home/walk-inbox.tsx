@@ -104,8 +104,8 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
     })
   }
 
-  const crear = () => {
-    const ordenadas = [...elegidas].sort((a, b) => a.tomadaEn.localeCompare(b.tomadaEn))
+  const crear = (fotos: CapturaBandeja[]) => {
+    const ordenadas = [...fotos].sort((a, b) => a.tomadaEn.localeCompare(b.tomadaEn))
     const notas = [...new Set(ordenadas.map(captura => captura.nota.trim()).filter(Boolean))]
     setCreando({
       area: areaDominante(ordenadas),
@@ -156,7 +156,8 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
   const grupos = porDiaYArea(capturas)
 
   return <section aria-label="Fotos del recorrido" className="space-y-6">
-    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+    {/* Fija al bajar por la bandeja: la selección y sus acciones siguen a la vista. */}
+    <div className="sticky top-0 z-10 flex flex-col gap-3 border-b border-border bg-background py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:min-w-0 sm:flex-1">
         <p className="text-body-md text-muted-foreground" aria-live="polite">
           {elegidas.length
@@ -171,7 +172,8 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
           </Button>
         )}
       </div>
-      <div className="flex items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
+      {/* En pantalla angosta, Crear ocupa una fila y las otras dos se reparten la siguiente. */}
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
         <Button type="button" variant="outline" size="sm" disabled={!elegidas.length || descartando} loading={descartando}
           onClick={() => void descartar()}>
           <Trash2 aria-hidden="true" />Descartar
@@ -180,7 +182,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
           onClick={() => setCerrando({ fotos: [...elegidas].sort((a, b) => a.tomadaEn.localeCompare(b.tomadaEn)), area: areaDominante(elegidas) })}>
           <CircleCheck aria-hidden="true" />Cerrar hallazgo
         </Button>
-        <Button type="button" size="sm" disabled={!elegidas.length || excede} onClick={crear}>
+        <Button type="button" size="sm" className="order-first col-span-2 sm:order-none" disabled={!elegidas.length || excede} onClick={() => crear(elegidas)}>
           <Plus aria-hidden="true" />Crear hallazgo
         </Button>
       </div>
@@ -195,13 +197,23 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
         const todasElegidas = fotos.every(foto => seleccion.includes(foto.id))
         const urlsGrupo = fotos.map(foto => foto.url)
         return <div key={`${dia}-${area}`} className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <h3 className="text-eyebrow uppercase text-muted-foreground">
               {area} <span className="tabular-nums">· {fotos.length}</span>
             </h3>
-            <Button type="button" variant="ghost" size="xs" className="text-muted-foreground" onClick={() => alternarGrupo(fotos)}>
-              {todasElegidas ? "Quitar grupo" : "Elegir grupo"}
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button type="button" variant="ghost" size="xs" className="text-muted-foreground" onClick={() => alternarGrupo(fotos)}>
+                {todasElegidas ? "Quitar grupo" : "Elegir grupo"}
+              </Button>
+              {/* Lo usual es un hallazgo por área: crearlo con el grupo sin elegir foto por foto. */}
+              {fotos.length <= MAX_FINDING_IMAGES ? (
+                <Button type="button" variant="ghost" size="xs" onClick={() => crear(fotos)}>
+                  <Plus aria-hidden="true" />Crear hallazgo
+                </Button>
+              ) : (
+                <span className="px-2 text-body-sm text-muted-foreground">Elige hasta {MAX_FINDING_IMAGES} por hallazgo</span>
+              )}
+            </div>
           </div>
 
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
@@ -232,7 +244,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
                   aria-label={`Ampliar ${etiqueta}`}
                   title="Ver en grande"
                   onClick={() => setAmpliada({ src: captura.url, alt: etiqueta, evidences: urlsGrupo })}
-                  className="touch-target absolute left-1.5 top-1.5 grid size-7 cursor-pointer place-items-center rounded-md border border-border bg-card/90 text-foreground opacity-0 transition-opacity hover:bg-card focus-visible:opacity-100 group-hover:opacity-100 motion-reduce:transition-none"
+                  className="touch-target absolute left-1.5 top-1.5 grid size-7 cursor-pointer place-items-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent motion-reduce:transition-none"
                 >
                   <Maximize2 className="size-3.5" aria-hidden="true" />
                 </button>
@@ -264,8 +276,10 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
     {creando && <CreateFindingDialog key={creando.photos.map(photo => photo.id).join()} open fromCaptures={creando}
       onOpenChange={open => { if (!open) setCreando(null) }}
       onCreate={async (week, year, findingId) => {
-        await marcarCapturasUsadas(creando.photos.map(photo => photo.id), findingId)
-        setSeleccion([])
+        const usadas = creando.photos.map(photo => photo.id)
+        await marcarCapturasUsadas(usadas, findingId)
+        // Solo salen las fotos usadas: lo demás que estaba elegido sigue elegido.
+        setSeleccion(actual => actual.filter(id => !usadas.includes(id)))
         notify.success("Hallazgo creado")
         await Promise.all([onReload(), onFindingCreated(week, year)])
       }} />}

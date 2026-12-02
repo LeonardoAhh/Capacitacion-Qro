@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { AlertCircle, CalendarDays, Camera, ClipboardCheck, Hourglass, Plus, RotateCw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -38,10 +39,17 @@ function FindingEmptyState({ canEdit }: { canEdit: boolean }) {
   )
 }
 
+function leerSeccionPedida(): "fotos" | null {
+  return new URLSearchParams(window.location.search).get("seccion") === "fotos" ? "fotos" : null
+}
+
 export function SafetyHome() {
   const { canManageSafety: canEdit } = useRole()
   const inbox = useWalkInbox(canEdit)
-  const [activeTab, setActiveTab] = useState<"hallazgos" | "fotos">("hallazgos")
+  // ?seccion=fotos (enlace desde Walk Capture en la PC) abre la bandeja; lo que se elija después manda.
+  const pedida = useLecturaNavegador(leerSeccionPedida, null)
+  const [elegida, setActiveTab] = useState<"hallazgos" | "fotos" | null>(null)
+  const activeTab = elegida ?? pedida ?? "hallazgos"
   const [findingPreviews, setFindingPreviews] = useState<FindingPreview[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
