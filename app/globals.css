@@ -418,6 +418,16 @@ body {
     height: calc(var(--workspace-header-height) + env(safe-area-inset-top, 0px));
 }
 
+/* Contenido que ocupa al menos el alto visible bajo el header (descontando el relleno del panel),
+   para anclar acciones abajo, al alcance del pulgar (Walk Capture en el teléfono). */
+.workspace-content-fill {
+    min-height: calc(
+        100dvh - var(--workspace-header-height) - env(safe-area-inset-top, 0px)
+        - var(--workspace-content-padding-y)
+        - max(var(--workspace-content-padding-y), env(safe-area-inset-bottom, 0px))
+    );
+}
+
 @media (min-width: 768px) {
     html:has(.workspace-shell),
     body:has(.workspace-shell) {

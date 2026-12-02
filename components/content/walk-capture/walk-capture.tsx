@@ -133,7 +133,8 @@ export function WalkCapture() {
     <>
       <WalkCaptureDesktopNotice />
 
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-6 md:hidden">
+      {/* Ocupa la pantalla para que la cámara y la galería queden abajo, al alcance del pulgar. */}
+      <div className="workspace-content-fill mx-auto flex w-full max-w-xl flex-col gap-6 md:hidden">
       <div className="space-y-2">
         <AreaFilter area={area} onChange={elegirArea} />
         {/* Una línea que explica los íconos de las miniaturas: dónde están las fotos ahora. */}
@@ -255,7 +256,7 @@ export function WalkCapture() {
       </section>
 
       {/* Al alcance del pulgar: importar desde galería o abrir el visor sin mover la mano. */}
-      <div className="sticky bottom-0 z-10 border-t border-border bg-background pt-3 safe-bottom-content">
+      <div className="sticky bottom-0 z-10 mt-auto border-t border-border bg-background pt-3 safe-bottom-content">
         <input
           ref={camaraNativaRef}
           type="file"
