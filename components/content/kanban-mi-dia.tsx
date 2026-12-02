@@ -1,6 +1,7 @@
 "use client"
 
 import { Sun, X } from "lucide-react"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { KanbanPrioridadFlag, useKanbanAcciones } from "@/components/content/kanban-meta"
@@ -16,7 +17,8 @@ export function KanbanMiDia({ tarjetas }: { tarjetas: KanbanTarjeta[] }) {
   const hechas = tarjetas.filter(tarjeta => tarjeta.estado === "concluido").length
 
   return (
-    <section aria-labelledby="kanban-mi-dia" className="rounded-xl border border-border bg-card">
+    <Card asChild>
+    <section aria-labelledby="kanban-mi-dia">
       <header className="flex min-h-(--control-height) items-center gap-2 border-b border-border px-3">
         <Sun className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <h2 id="kanban-mi-dia" className="text-label-sm text-foreground">Mi día</h2>
@@ -48,5 +50,6 @@ export function KanbanMiDia({ tarjetas }: { tarjetas: KanbanTarjeta[] }) {
         })}
       </ul>
     </section>
+    </Card>
   )
 }

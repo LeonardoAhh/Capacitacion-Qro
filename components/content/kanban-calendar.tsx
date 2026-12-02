@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
+import { Card } from "@/components/ui/card"
 import { Flag } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { COLOR_PRIORIDAD, useKanbanAcciones } from "@/components/content/kanban-meta"
@@ -35,7 +36,8 @@ export function KanbanCalendar({ tarjetas, inicio, hoy }: {
 
   return (
     <section aria-labelledby="kanban-semana">
-      <ol className="grid overflow-hidden rounded-xl border border-border bg-card max-lg:divide-y max-lg:divide-border lg:grid-cols-7 lg:divide-x lg:divide-border">
+      <Card asChild>
+      <ol className="grid overflow-hidden max-lg:divide-y max-lg:divide-border lg:grid-cols-7 lg:divide-x lg:divide-border">
         {dias.map(dia => {
           const lista = porDia.get(dia) ?? []
           const esHoy = dia === hoy
@@ -71,6 +73,7 @@ export function KanbanCalendar({ tarjetas, inicio, hoy }: {
           )
         })}
       </ol>
+      </Card>
     </section>
   )
 }

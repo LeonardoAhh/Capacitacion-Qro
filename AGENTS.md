@@ -161,10 +161,9 @@ Bimodal: 6px cuadrado para chrome funcional, pill para marketing y tabs, 12–16
 
 3.5 Elevación
 Nivel	Tratamiento	Uso
-0 — Flat	1px solid var(--hairline), sin sombra	Default en cards, inputs, divisores
-1 — Whisper	Hairline + 0 1px 1px rgba(0,0,0,0.04)	Cards ligeramente elevadas
-2 — Floating	0 2px 2px rgba(0,0,0,0.04), 0 8px 16px -4px rgba(0,0,0,0.06) + inset hairline	Menús, modales, tooltips
-Flat es el default. Una sombra pesada es un bug de diseño.
+0 — Flat	1px solid var(--hairline), sin sombra	Inputs, divisores, barras de control, vacíos punteados
+2 — Floating	--floating-shadow (0 2px 2px 4% + 0 8px 16px -4px 6%) + hairline	Cards de contenido (primitiva Card), menús, modales, tooltips
+No hay otro nivel. Una sombra más pesada que floating es un bug de diseño.
 
 3.6 Layout
 Contenedor centrado ~1200px con gutters.
@@ -226,9 +225,7 @@ Cargas masivas JSON: flujo compartido de 2 pasos (components/content/plantilla/j
 Novedades (lib/changelog.ts): español cotidiano sin jerga tecnica, titulos de una linea (<= 35 caracteres) y viñetas cortas que quepan en sm:h-[19rem] sin scroll vertical.
 
 Cards
-FeatureCard: canvas-elevated, hairline, radius: 12px, padding 24px, body-md.
-
-FeatureCardElevated: igual + sombra nivel 2.
+Card (components/ui/card.tsx): bg-card, hairline, radius 12px y sombra floating. Toda superficie de contenido la usa (paneles, tarjetas de Kanban, contenedores de tablas, calendarios); con asChild viste article/section/ol sin div extra. No armes divs "rounded-xl border bg-card" a mano. Dentro de una Card, las agrupaciones internas (tablas, acordeones, recuadros) solo llevan hairline: nunca una sombra dentro de otra.
 
 PricingCard: canvas-elevated, hairline, radius: 16px, padding 32px.
 
@@ -256,7 +253,7 @@ Color solo en dos sitios: hero mesh gradient + acentos de ilustración. Nada má
 
 Reutiliza los dos shapes de botón por contexto (pill marketing / 6px app).
 
-1px hairline antes que cualquier sombra. Flat por defecto.
+Controles y barras planos; contenido en Card (hairline + sombra floating).
 
 Display con tracking negativo leve. IBM Plex Sans 700.
 
@@ -338,7 +335,7 @@ Checklist rápida — el agente debe verificarla:
 □ ¿Las superficies usan los tokens del tema activo (background, card, popover)?
 □ ¿Los textos siguen la ladder ink → body → mute → faint?
 □ ¿Los botones usan el shape correcto según contexto (pill vs 6px)?
-□ ¿Las cards tienen hairline de 1px y, como mucho, sombra whisper/floating?
+□ ¿Las superficies de contenido usan la primitiva Card (hairline + sombra floating) y no divs armados a mano?
 □ ¿Los headings usan IBM Plex Sans 700 y los tokens de la escala (sin tamaños escritos a mano)?
 □ ¿Los textos, etiquetas y código usan IBM Plex Sans?
 □ ¿Marketing reserva el color para el hero y las ilustraciones, y el workspace usa solo la paleta activa?

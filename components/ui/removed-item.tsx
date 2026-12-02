@@ -159,5 +159,5 @@ export function RemovedTableRow({ colSpan, label, onDone }: { colSpan: number; l
 
 /** Tarjeta recién borrada en un tablero (Kanban): misma superficie que la tarjeta, con el aviso. */
 export function RemovedCard({ label, onDone }: { label: string; onDone: () => void }) {
-  return <RemovedItem label={label} onDone={onDone} avisoClassName="rounded-md border border-border bg-card p-3" />
+  return <RemovedItem label={label} onDone={onDone} avisoClassName="rounded-xl border border-border bg-card p-3 shadow-(--floating-shadow)" />
 }

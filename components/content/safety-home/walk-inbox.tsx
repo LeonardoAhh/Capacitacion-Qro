@@ -4,6 +4,7 @@ import { useState } from "react"
 import { AlertCircle, Check, CircleCheck, Maximize2, Plus, RotateCw, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { aISO, formatFechaCorta, hoyISO } from "@/lib/fechas"
 import { descartarCapturas, marcarCapturasUsadas, type CapturaBandeja } from "@/lib/recorrido/bandeja"
@@ -139,7 +140,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
   }
 
   if (cargando) return <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6" aria-label="Cargando fotos del recorrido">
-    {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="aspect-square w-full rounded-md" />)}
+    {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="aspect-square w-full rounded-xl" />)}
   </div>
 
   if (error) return <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3 [&>svg]:top-1/2 [&>svg]:-translate-y-1/2">
@@ -223,10 +224,10 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
               const hora = HORA.format(new Date(captura.tomadaEn))
               const etiqueta = `Foto de ${captura.area}, ${hora}${captura.tomadaPor ? `, de ${captura.tomadaPor}` : ""}`
               return <li key={captura.id} className="group relative min-w-0">
+                <Card asChild className={cn("relative block w-full cursor-pointer overflow-hidden text-left transition-colors",
+                  elegida ? "border-primary" : "hover:border-foreground/20")}>
                 <button type="button" aria-pressed={elegida} onClick={() => alternar(captura.id)}
-                  aria-label={etiqueta}
-                  className={cn("relative block w-full cursor-pointer overflow-hidden rounded-md border bg-card text-left transition-colors",
-                    elegida ? "border-primary" : "border-border hover:border-foreground/20")}>
+                  aria-label={etiqueta}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada temporal de Storage */}
                   <img src={captura.url} alt="" loading="lazy" width={240} height={240} className="aspect-square w-full bg-muted object-cover" />
                   {/* Marca de elegida: cuadro primario de 6px de radio, como los controles; sin fondo blanco detrás. */}
@@ -240,6 +241,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
                     {hora}{captura.tomadaPor && ` · ${captura.tomadaPor}`}
                   </span>
                 </button>
+                </Card>
                 <button
                   type="button"
                   aria-label={`Ampliar ${etiqueta}`}

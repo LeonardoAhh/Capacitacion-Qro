@@ -1,6 +1,7 @@
 "use client"
 
 import { RemovedCard } from "@/components/ui/removed-item"
+import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import {
   KanbanApoyo, KanbanBloqueo, KanbanFechas, KanbanPersonas, KanbanPrioridadFlag, KanbanResumen, KanbanTarjetaMenu,
@@ -20,6 +21,7 @@ export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
   if (tarjeta.id === removingId) return <RemovedCard label="Tarjeta eliminada" onDone={() => quitar(tarjeta.id)} />
 
   return (
+    <Card asChild>
     <article
       draggable
       onDragStart={event => {
@@ -27,7 +29,7 @@ export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
         event.dataTransfer.effectAllowed = "move"
       }}
       aria-label={tarjeta.titulo}
-      className="group relative grid cursor-grab gap-1 rounded-md border border-border bg-card p-3 active:cursor-grabbing"
+      className="group relative grid cursor-grab gap-1 p-3 active:cursor-grabbing"
     >
       {/* El menú ⋮ flota en la esquina: la fila del tipo mide lo que su texto y la tarjeta no crece por el botón. */}
       <div className="flex items-center gap-2 pr-6">
@@ -60,5 +62,6 @@ export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
         </div>
       </div>
     </article>
+    </Card>
   )
 }

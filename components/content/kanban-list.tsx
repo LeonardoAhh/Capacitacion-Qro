@@ -1,6 +1,7 @@
 "use client"
 
 import { RemovedTableRow } from "@/components/ui/removed-item"
+import { Card } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import {
@@ -20,14 +21,14 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
   const { ver, removingId, quitar } = useKanbanAcciones()
   if (tarjetas.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-border bg-card px-4 py-10 text-center">
+      <Card className="border-dashed px-4 py-10 text-center shadow-none">
         <p className="text-body-md text-muted-foreground">Sin tarjetas en el tablero.</p>
-      </div>
+      </Card>
     )
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border">
+    <Card className="overflow-hidden">
       <Table aria-label="Tarjetas" className="min-w-[48rem] [&_td]:px-3 [&_td]:py-2 [&_th]:h-(--table-head-height) [&_th]:px-3 [&_th]:text-body-sm">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -87,6 +88,6 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
           })}
         </TableBody>
       </Table>
-    </div>
+    </Card>
   )
 }

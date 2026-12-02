@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import { Camera, CameraOff, ChevronLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 
 export type VistaPermiso = "explicar" | "denegado" | "no-disponible"
 
@@ -59,7 +60,7 @@ export function CameraPermission({ vista, onPrimary, onFallback, onClose }: {
         </span>
         <h2 className="text-heading-lg text-foreground">{titulo}</h2>
         <p className="text-body-md text-muted-foreground">{texto}</p>
-        {vista === "denegado" && <section aria-labelledby="camara-pasos" className="mt-3 w-full rounded-xl border border-border bg-card p-(--card-padding) text-left">
+        {vista === "denegado" && <Card asChild className="mt-3 w-full p-(--card-padding) text-left"><section aria-labelledby="camara-pasos">
           <h3 id="camara-pasos" className="text-label-sm text-foreground">Cómo activarla</h3>
           <ol className="mt-3 grid gap-3">
             {PASOS_PERMISO.map((paso, index) => <li key={index} className="flex gap-3 text-body-md text-muted-foreground">
@@ -67,7 +68,7 @@ export function CameraPermission({ vista, onPrimary, onFallback, onClose }: {
               <span>{paso}</span>
             </li>)}
           </ol>
-        </section>}
+        </section></Card>}
       </div>
     </div>
 

@@ -11,7 +11,7 @@ Surfaces barely lift. Marketing cards are white (`{colors.canvas-elevated}`) on 
 - The multi-stop mesh gradient (cyan → blue → violet → magenta → amber) stays confined to the hero; login and workspace selection share a local Ink Ridges illustration in the active theme's neutral palette.
 - Two button shapes by context: rounded black **pills** (`{rounded.pill}`) for marketing CTAs, tight 6px squares (`{rounded.sm}`) for nav/app controls.
 - IBM Plex Sans for all text, including lightly-tracked display type (`{typography.display-xl}` at -0.96px), uppercase technical eyebrows, and code.
-- Hairline-bordered cards in precise grids; depth via 1px border + whisper shadow, never heavy elevation.
+- Hairline-bordered cards in precise grids; depth via 1px border + the soft layered `--floating-shadow`, never heavy elevation.
 - The classic Vercel gradient trio (develop/preview/ship) survives as a named accent system: `{colors.gradient-develop-start}`→end, preview, ship.
 - Color-block page rhythm: white hero with mesh gradient → logo strip → hairline feature-card grid → code-editor band → template cards → black-text CTA band → grey footer.
 
@@ -163,11 +163,10 @@ The hero mesh gradient is a CSS/SVG composition that scales fluidly. Feature ill
 
 | Level | Treatment | Use |
 |---|---|---|
-| 0 — Flat | 1px hairline (`{colors.hairline}`), no shadow | Default feature cards, inputs, dividers, the canvas |
-| 1 — Whisper | Border + `0px 1px 1px rgba(0,0,0,0.04)` micro-shadow | Lightly-raised cards |
-| 2 — Floating | Layered soft shadow (`0px 2px 2px` + `0px 8px 16px -4px` low-alpha black) + inset hairline | Menus, modals, tooltips |
+| 0 — Flat | 1px hairline (`{colors.hairline}`), no shadow | Inputs, dividers, toolbars, control bars, empty-state placeholders, the canvas |
+| 2 — Floating | `--floating-shadow` (`0 2px 2px` 4% + `0 8px 16px -4px` 6% black) + hairline | Content cards (`Card`), menus, modals, tooltips |
 
-Depth is deliberately minimal. The system prefers a crisp 1px hairline plus the near-white-on-white surface step to a shadow; when a surface floats, it uses a finely-layered, very-low-alpha shadow stack rather than a single heavy drop.
+Depth is deliberately minimal: two levels only. Controls stay flat on a 1px hairline; content cards and floating surfaces share one finely-layered, very-low-alpha shadow stack (`--floating-shadow`), never a single heavy drop. In dark mode the shadow barely reads, so the hairline and surface step carry the separation.
 
 ### Decorative Depth
 The hero **mesh gradient** is a soft multi-stop bloom of the brand accent colors against the white canvas. Login and workspace selection share Ink Ridges as a local background; its paper and ink follow the active theme. Feature illustrations (ink node-graphs, code editors) add a sense of product depth without color. No glows, no heavy gradients elsewhere.
@@ -323,11 +322,11 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 **`bulk-json-import`**: 2-step JSON import (`components/content/plantilla/json-import-step.tsx`)
 - Lives in lateral sidebar tabs (`SECTION_NAV_*`), not modals. Step 1 shows a fixed-height non-resizable paste textarea (`h-64 resize-none`) with a concise single-object placeholder that produces no scrollbar when empty, plus `Validar` (validation errors stay inline). Step 2 hides the editor and shows review stats, `Editar JSON`, `Cancelar`, and the primary load button.
 
-**`feature-card`** — flat hairline content card
-- Background `{colors.canvas-elevated}`, 1px hairline `{colors.hairline}`, ink text `{colors.ink}`, type `{typography.body-md}`, rounded `{rounded.md}`, padding `{spacing.lg}`. The workhorse grid tile, often holding a node-graph or code illustration.
-
-**`feature-card-elevated`** — lifted card variant
-- Same chrome as `feature-card` with the Level-2 floating shadow for menus / featured tiles.
+**`card`**: workspace content surface (`components/ui/card.tsx`)
+- `bg-card`, 1px hairline, `rounded-xl` (12px) and the Level-2 `--floating-shadow`. Every content surface uses it: panels, task cards, table wrappers, calendars, summaries. Do not hand-build `rounded-xl border bg-card` divs.
+- `asChild` dresses a semantic element (`article`, `section`, `ol`, a draggable item) without wrapping it in an extra `div`.
+- Stays flat (no `Card`, or `shadow-none`): control bars such as Kanban column headers (6px), dashed empty placeholders and drop zones.
+- Inside a `Card`, inner groupings (a table wrapper, an accordion, stat tiles) keep only the hairline: one shadow per stack, never a card with shadow inside another. Example: each `/inicio` panel is the `Card` (`ExpandablePanel`); its tables and month tiles stay flat.
 
 **`pricing-card`** — pricing tier card
 - Background `{colors.canvas-elevated}`, 1px hairline `{colors.hairline}`, ink text `{colors.ink}`, type `{typography.body-md}`, rounded `{rounded.lg}`, padding `{spacing.xl}`.

@@ -1,5 +1,6 @@
 "use client"
 
+import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { RemovedTableRow } from "@/components/ui/removed-item"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -41,7 +42,7 @@ interface FindingListProps {
 export function FindingList({ findings, selectedId, narrow, onSelect, canEdit, onView, onManageCompletion, onToggleClosed, removingId = null, onRemoved }: FindingListProps) {
   const col = columns(narrow)
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
+    <Card className="min-w-0 overflow-hidden">
       <Table className="table-fixed">
         <TableHeader className="bg-muted/50">
           <TableRow className="hover:bg-transparent">
@@ -93,16 +94,16 @@ export function FindingList({ findings, selectedId, narrow, onSelect, canEdit, o
           })}
         </TableBody>
       </Table>
-    </div>
+    </Card>
   )
 }
 
 export function FindingListSkeleton() {
   return (
-    <div
+    <Card
       role="status"
       aria-label="Cargando hallazgos"
-      className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card"
+      className="divide-y divide-border overflow-hidden"
     >
       <span className="sr-only">Cargando hallazgos…</span>
       {Array.from({ length: 4 }, (_, row) => (
@@ -111,6 +112,6 @@ export function FindingListSkeleton() {
           <Skeleton className="h-3 w-2/3" />
         </div>
       ))}
-    </div>
+    </Card>
   )
 }
