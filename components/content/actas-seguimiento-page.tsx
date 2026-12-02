@@ -155,11 +155,19 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
     setRecords(data)
   }, [fetchByEmpleado, numeroEmpleado])
 
-  useEffect(() => {
+  // Con otro empleado, la lista se vacía durante el render; el efecto solo pide sus actas.
+  const [registrosDe, setRegistrosDe] = useState(numeroEmpleado)
+  if (registrosDe !== numeroEmpleado) {
+    setRegistrosDe(numeroEmpleado)
     setRecords([])
     setPage(1)
-    void load()
-  }, [load, numeroEmpleado])
+  }
+
+  useEffect(() => {
+    let active = true
+    void fetchByEmpleado(numeroEmpleado).then(data => { if (active) setRecords(data) })
+    return () => { active = false }
+  }, [fetchByEmpleado, numeroEmpleado])
 
   const closeForm = () => { setShowForm(false) }
 

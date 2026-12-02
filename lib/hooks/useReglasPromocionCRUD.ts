@@ -31,29 +31,34 @@ export interface ReglaPromocionInput {
   activo: boolean
 }
 
+async function obtenerReglasPromocion(): Promise<ReglaPromocionRow[]> {
+  const { data, error } = await supabase
+    .from("reglas_promocion")
+    .select("*")
+    .order("puesto")
+  if (error) throw error
+  return (data as ReglaPromocionRow[]) ?? []
+}
+
 export function useReglasPromocionCRUD(onChange?: () => void) {
   const [reglas, setReglas] = useState<ReglaPromocionRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const cargar = useCallback(async () => {
+  // El estado se actualiza en los callbacks de la promesa, después de responder.
+  const leer = useCallback(() =>
+    obtenerReglasPromocion().then(
+      (data) => { setReglas(data); setError(null) },
+      (e: unknown) => setError(describeSupabaseError(e, "No se pudieron cargar las reglas")),
+    ).finally(() => setLoading(false)), [])
+
+  const cargar = useCallback(() => {
     setLoading(true)
     setError(null)
-    try {
-      const { data, error: err } = await supabase
-        .from("reglas_promocion")
-        .select("*")
-        .order("puesto")
-      if (err) throw err
-      setReglas((data as ReglaPromocionRow[]) ?? [])
-    } catch (e: unknown) {
-      setError(describeSupabaseError(e, "No se pudieron cargar las reglas"))
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+    return leer()
+  }, [leer])
 
-  useEffect(() => { cargar() }, [cargar])
+  useEffect(() => { void leer() }, [leer])
 
   const guardar = useCallback(
     async (input: ReglaPromocionInput): Promise<void> => {

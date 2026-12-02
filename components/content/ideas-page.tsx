@@ -164,23 +164,30 @@ export function IdeasPage() {
   const headingId = useId()
   const requestIdRef = useRef(0)
 
-  const cargar = useCallback(async (force = false) => {
+  // El estado se actualiza en los callbacks de la promesa, después de responder.
+  const leer = useCallback((force: boolean) => {
     const requestId = ++requestIdRef.current
-    setLoadError(null)
-    if (force) setIdeas(null)
-    try {
-      const rows = await cargarIdeas(force)
-      if (requestId === requestIdRef.current) setIdeas(rows)
-    } catch {
-      if (requestId === requestIdRef.current) {
-        setLoadError("No se pudieron cargar las ideas de mejora")
-      }
-    }
+    return cargarIdeas(force).then(
+      rows => {
+        if (requestId !== requestIdRef.current) return
+        setIdeas(rows)
+        setLoadError(null)
+      },
+      () => {
+        if (requestId === requestIdRef.current) setLoadError("No se pudieron cargar las ideas de mejora")
+      },
+    )
   }, [])
 
+  const cargar = useCallback((force = false) => {
+    setLoadError(null)
+    if (force) setIdeas(null)
+    return leer(force)
+  }, [leer])
+
   useEffect(() => {
-    void cargar(false)
-  }, [cargar])
+    void leer(false)
+  }, [leer])
 
   useEffect(() => {
     setPage(1)

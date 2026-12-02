@@ -16,36 +16,41 @@ export interface CursoPublico {
 
 export type CursoPublicoInput = Omit<CursoPublico, 'id' | 'created_at'>
 
+async function obtenerCursosPublicos(soloActivos: boolean): Promise<CursoPublico[]> {
+  let query = supabase
+    .from('cursos_publicos')
+    .select('*')
+    .order('orden', { ascending: true })
+    .order('created_at', { ascending: true })
+  if (soloActivos) query = query.eq('activo', true)
+  const { data, error } = await query
+  if (error) throw error
+  return data ?? []
+}
+
 export function useCursosPublicos(soloActivos = false) {
   const [cursos, setCursos] = useState<CursoPublico[]>([])
   const [loading, setLoading] = useState(true)
 
-  const fetchCursos = useCallback(async () => {
+  // El estado se actualiza en los callbacks de la promesa, después de responder.
+  const leer = useCallback(() =>
+    obtenerCursosPublicos(soloActivos).then(
+      setCursos,
+      (e: unknown) => notify.error(describeSupabaseError(e, 'No se pudieron cargar los cursos')),
+    ).finally(() => setLoading(false)), [soloActivos])
+
+  const fetchCursos = useCallback(() => {
     setLoading(true)
-    try {
-      let query = supabase
-        .from('cursos_publicos')
-        .select('*')
-        .order('orden', { ascending: true })
-        .order('created_at', { ascending: true })
+    return leer()
+  }, [leer])
 
-      if (soloActivos) {
-        query = query.eq('activo', true)
-      }
-
-      const { data, error: err } = await query
-      if (err) throw err
-      setCursos(data ?? [])
-    } catch (e) {
-      notify.error(describeSupabaseError(e, 'No se pudieron cargar los cursos'))
-    } finally {
-      setLoading(false)
-    }
-  }, [soloActivos])
-
-  useEffect(() => {
-    fetchCursos()
-  }, [fetchCursos])
+  // Al cambiar el filtro, se vuelve a mostrar la carga (durante el render, sin efecto).
+  const [cargadoPara, setCargadoPara] = useState(soloActivos)
+  if (cargadoPara !== soloActivos) {
+    setCargadoPara(soloActivos)
+    setLoading(true)
+  }
+  useEffect(() => { void leer() }, [leer])
 
   const crear = useCallback(async (input: CursoPublicoInput) => {
     const { error: err } = await supabase.from('cursos_publicos').insert(input)

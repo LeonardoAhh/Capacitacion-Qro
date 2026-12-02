@@ -37,10 +37,9 @@ export function ReportesSeguridadPage() {
   const accidentesRef = useRef<Accidente[] | null>(null)
   const solicitudRef = useRef(0)
 
-  const generar = useCallback(async () => {
+  // Solo cambia el estado después del primer await; `generar` marca antes la carga.
+  const leer = useCallback(async () => {
     const solicitud = ++solicitudRef.current
-    setGenerando(true)
-    setError(null)
     try {
       let doc: jsPDF
       if (reporte === "safe-walk") {
@@ -61,7 +60,21 @@ export function ReportesSeguridadPage() {
     }
   }, [reporte, lunes])
 
-  useEffect(() => { void generar() }, [generar])
+  const generar = useCallback(() => {
+    setGenerando(true)
+    setError(null)
+    return leer()
+  }, [leer])
+
+  // Al cambiar de reporte o semana, se vuelve a mostrar la generación (durante el render, sin efecto).
+  const clave = `${reporte}|${lunes}`
+  const [generadoPara, setGeneradoPara] = useState(clave)
+  if (generadoPara !== clave) {
+    setGeneradoPara(clave)
+    setGenerando(true)
+    setError(null)
+  }
+  useEffect(() => { void leer() }, [leer])
   // Libera el PDF anterior al cambiar de vista previa y el último al salir de la página.
   useEffect(() => () => { if (vistaPrevia) URL.revokeObjectURL(vistaPrevia) }, [vistaPrevia])
 

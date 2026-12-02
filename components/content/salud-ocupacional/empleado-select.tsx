@@ -35,11 +35,18 @@ export function EmpleadoSelect({ id, value, onChange, invalid }: {
   const [error, setError] = useState(false)
   const [activo, setActivo] = useState(0)
 
+  // El número marca "buscando" durante el render (y uno vacío limpia); el efecto solo busca.
+  const digitos = numero.trim()
+  const [buscadoPara, setBuscadoPara] = useState(digitos)
+  if (buscadoPara !== digitos) {
+    setBuscadoPara(digitos)
+    if (digitos) setLoading(true)
+    else { setResultados([]); setLoading(false); setError(false) }
+  }
+
   useEffect(() => {
-    const digitos = numero.trim()
-    if (!digitos) { setResultados([]); setLoading(false); setError(false); return }
+    if (!digitos) return
     let active = true
-    setLoading(true)
     const timer = window.setTimeout(() => {
       buscarEmpleadosPorNumero(digitos)
         .then(rows => { if (active) { setResultados(rows); setActivo(0); setError(false) } })
@@ -47,7 +54,7 @@ export function EmpleadoSelect({ id, value, onChange, invalid }: {
         .finally(() => { if (active) setLoading(false) })
     }, SEARCH_DELAY_MS)
     return () => { active = false; window.clearTimeout(timer) }
-  }, [numero])
+  }, [digitos])
 
   function elegir(empleado: EmpleadoEncontrado) {
     onChange({ numero: empleado.numero, nombre: empleado.nombre })

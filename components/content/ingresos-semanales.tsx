@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback, useMemo } from "react"
+import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import { registrosEmpleadoHref } from "@/components/content/plantilla-paths"
 import {
@@ -143,13 +143,11 @@ export default function IngresosSemanalesContent() {
 
   // ─── Carga inicial ──────────────────────────────────────────────────────
 
-  const load = useCallback(async () => {
-    setRecords(await fetchAll())
-  }, [fetchAll])
-
   useEffect(() => {
-    load()
-  }, [load])
+    let active = true
+    void fetchAll().then(rows => { if (active) setRecords(rows) })
+    return () => { active = false }
+  }, [fetchAll])
 
   // ─── Filtro por búsqueda ────────────────────────────────────────────────
 

@@ -21,12 +21,11 @@ export default function RecontratacionContent() {
   // Registro cuyo formato se va a imprimir: primero se eligen las opciones en un modal.
   const [imprimiendo, setImprimiendo] = useState<{ numero: string; nombre: string } | null>(null)
 
-  const load = useCallback(async () => {
-    setRecords(await fetchAll())
-  }, [fetchAll])
   useEffect(() => {
-    void load()
-  }, [load])
+    let active = true
+    void fetchAll().then(rows => { if (active) setRecords(rows) })
+    return () => { active = false }
+  }, [fetchAll])
 
   const departments = useMemo(
     () =>

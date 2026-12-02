@@ -172,9 +172,8 @@ export default function DesempenoSeguimiento() {
   const [filters, setFilters] = useState<Filter[]>([])
   const [page, setPage] = useState(1)
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+  // Solo cambia el estado después del primer await; `load` marca antes la carga.
+  const leer = useCallback(async () => {
     try {
       const { data, error: dbErr } = await supabase
         .from("evaluaciones_desempeno")
@@ -235,7 +234,14 @@ export default function DesempenoSeguimiento() {
     }
   }, [])
 
-  useEffect(() => { void load() }, [load])
+  const load = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return leer()
+  }, [leer])
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- leer solo cambia el estado después de un await; el análisis no lo distingue.
+  useEffect(() => { void leer() }, [leer])
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()

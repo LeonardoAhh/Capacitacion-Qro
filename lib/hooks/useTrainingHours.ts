@@ -45,10 +45,9 @@ export function useTrainingHours(): TrainingHoursStats {
     return () => { mountedRef.current = false }
   }, [])
 
-  const load = useCallback(async () => {
+  // Solo cambia el estado después del primer await; `load` marca antes la carga.
+  const leer = useCallback(async () => {
     const currentRequest = ++requestIdRef.current
-    setLoading(true)
-    setError(null)
     try {
       const currentYear = new Date().getFullYear()
       const { data: coursesData, error: coursesError } = await supabase
@@ -169,7 +168,14 @@ export function useTrainingHours(): TrainingHoursStats {
     }
   }, [])
 
-  useEffect(() => { void load() }, [load])
+  const load = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return leer()
+  }, [leer])
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- leer solo cambia el estado después de un await; el análisis no lo distingue.
+  useEffect(() => { void leer() }, [leer])
 
   return {
     loading,

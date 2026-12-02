@@ -89,40 +89,48 @@ export function useCapacitacionChart() {
   const [error, setError] = useState<string | null>(null)
   const requestIdRef = useRef(0)
 
-  const loadData = useCallback(async () => {
+  // El estado se actualiza en los callbacks de la promesa, después de responder.
+  const leer = useCallback(() => {
     const currentRequest = ++requestIdRef.current
-    setLoading(true)
-    setError(null)
-    try {
-      const [deptResult, courseRows] = await Promise.all([
-        supabase.from("departments").select("id, name").order("name"),
-        fetchAllRows<CourseRow>((from, to) =>
-          supabase
-            .from("employee_courses")
-            .select("course_id, raw_course_name, fecha_aplicacion, departamento_empleado")
-            .not("fecha_aplicacion", "is", null)
-            .gte("fecha_aplicacion", CHART_START_DATE)
-            .lt("fecha_aplicacion", CHART_END_DATE)
-            .range(from, to),
-        ),
-      ])
-      if (deptResult.error) throw deptResult.error
-      if (currentRequest !== requestIdRef.current) return
-      setDepartments(deptResult.data ?? [])
-      setRows(courseRows)
-    } catch (err) {
-      if (currentRequest !== requestIdRef.current) return
-      console.error("Chart error:", err instanceof Error ? err.message : JSON.stringify(err))
-      setError(describeSupabaseError(err, "No se pudieron cargar los cursos impartidos"))
-    } finally {
-      if (currentRequest === requestIdRef.current) setLoading(false)
-    }
+    return Promise.all([
+      supabase.from("departments").select("id, name").order("name"),
+      fetchAllRows<CourseRow>((from, to) =>
+        supabase
+          .from("employee_courses")
+          .select("course_id, raw_course_name, fecha_aplicacion, departamento_empleado")
+          .not("fecha_aplicacion", "is", null)
+          .gte("fecha_aplicacion", CHART_START_DATE)
+          .lt("fecha_aplicacion", CHART_END_DATE)
+          .range(from, to),
+      ),
+    ])
+      .then(([deptResult, courseRows]) => {
+        if (deptResult.error) throw deptResult.error
+        if (currentRequest !== requestIdRef.current) return
+        setDepartments(deptResult.data ?? [])
+        setRows(courseRows)
+      })
+      .catch((err: unknown) => {
+        if (currentRequest !== requestIdRef.current) return
+        console.error("Chart error:", err instanceof Error ? err.message : JSON.stringify(err))
+        setError(describeSupabaseError(err, "No se pudieron cargar los cursos impartidos"))
+      })
+      .finally(() => {
+        if (currentRequest === requestIdRef.current) setLoading(false)
+      })
   }, [])
 
+  const loadData = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return leer()
+  }, [leer])
+
   useEffect(() => {
-    void loadData()
+    void leer()
+    // Al desmontar, la respuesta en curso se descarta.
     return () => { requestIdRef.current++ }
-  }, [loadData])
+  }, [leer])
 
   const { points: chartData, totals: yearTotals } = useMemo(() => {
     if (selectedDept === ALL_DEPARTMENTS) return buildChart(rows)

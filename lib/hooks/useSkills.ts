@@ -11,39 +11,46 @@ export interface ApiResponse<T> {
 
 export function useSkills(userId?: string) {
   const [skills, setSkills] = useState<string[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(Boolean(userId))
   const [error, setError] = useState<string | null>(null)
 
-  const fetchSkills = useCallback(async () => {
-    if (!userId) return
-
-    try {
-      setLoading(true)
-      setError(null)
-
-      const { data, error } = await supabase
+  // El estado se actualiza en los callbacks de la promesa, después de responder.
+  const leer = useCallback(() => {
+    if (!userId) return Promise.resolve()
+    return Promise.resolve(
+      supabase
         .from('skills')
         .select('skill_name')
         .eq('user_id', userId)
-        .order('created_at', { ascending: true })
-
-      if (error) throw error
-
-      setSkills(data?.map(item => item.skill_name) || [])
-    } catch (err) {
-      setError('Failed to fetch skills')
-      console.error('Error fetching skills:', err instanceof Error ? err.message : JSON.stringify(err))
-    } finally {
-      setLoading(false)
-    }
+        .order('created_at', { ascending: true }),
+    )
+      .then(({ data, error }) => {
+        if (error) throw error
+        setSkills(data?.map(item => item.skill_name) || [])
+        setError(null)
+      })
+      .catch((err: unknown) => {
+        setError('Failed to fetch skills')
+        console.error('Error fetching skills:', err instanceof Error ? err.message : JSON.stringify(err))
+      })
+      .finally(() => setLoading(false))
   }, [userId])
 
-  // Cargar skills al inicializar
-  useEffect(() => {
-    if (userId) {
-      fetchSkills()
-    }
-  }, [userId, fetchSkills])
+  const fetchSkills = useCallback(() => {
+    if (!userId) return Promise.resolve()
+    setLoading(true)
+    setError(null)
+    return leer()
+  }, [userId, leer])
+
+  // Con usuario, se muestra la carga desde el primer render y al cambiar de usuario.
+  const [cargadoPara, setCargadoPara] = useState(userId)
+  if (cargadoPara !== userId) {
+    setCargadoPara(userId)
+    setLoading(Boolean(userId))
+    setError(null)
+  }
+  useEffect(() => { void leer() }, [leer])
 
   const addSkill = async (skill: string) => {
     if (!userId) return { success: false, error: 'No user ID available' }

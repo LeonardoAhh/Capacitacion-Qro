@@ -35,10 +35,9 @@ export function useKanbanAvisos(userId: string | null, activo: boolean, onNuevo?
     return () => { mountedRef.current = false }
   }, [])
 
-  const cargar = useCallback(async (mostrarCarga = false) => {
+  const cargar = useCallback(async () => {
     if (!userId) return
     const currentRequest = ++requestIdRef.current
-    if (mostrarCarga) setLoading(true)
     const hoy = hoyISO()
     const [avisosResult, tarjetasResult] = await Promise.all([
       supabase.from(TABLA).select(KANBAN_AVISOS_SELECT).order("created_at", { ascending: false }).limit(LIMITE_AVISOS),
@@ -59,19 +58,30 @@ export function useKanbanAvisos(userId: string | null, activo: boolean, onNuevo?
     setLoading(false)
   }, [userId])
 
-  const recargar = useCallback(() => cargar(false), [cargar])
+  const recargar = useCallback(() => cargar(), [cargar])
 
-  useEffect(() => {
-    if (!activo || !userId) {
-      requestIdRef.current += 1
+  // Encender, apagar o cambiar de usuario se refleja durante el render; el efecto solo se suscribe.
+  const clave = activo && userId ? userId : null
+  const [cargadoPara, setCargadoPara] = useState(clave)
+  if (cargadoPara !== clave) {
+    setCargadoPara(clave)
+    if (clave) setLoading(true)
+    else {
       setAvisos([])
       setPorVencer([])
       setError(null)
       setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!activo || !userId) {
+      requestIdRef.current += 1
       return
     }
     let active = true
-    void cargar(true)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cargar solo cambia el estado después de un await; el análisis no lo distingue.
+    void cargar()
 
     const channel = supabase
       .channel(`kanban_avisos_${Math.random().toString(36).slice(2)}`)

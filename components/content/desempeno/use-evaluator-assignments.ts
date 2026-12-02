@@ -84,10 +84,17 @@ export function useEvaluatorAssignments(enabled: boolean) {
     setSelectedUserId(userId)
   }
 
+  // Al elegir otra cuenta, la carga se marca durante el render; el efecto solo pide los datos.
+  const assignmentsKey = enabled && selectedUserId ? selectedUserId : null
+  const [assignmentsFor, setAssignmentsFor] = useState<string | null>(null)
+  if (assignmentsFor !== assignmentsKey) {
+    setAssignmentsFor(assignmentsKey)
+    if (assignmentsKey) setLoadingAssignments(true)
+  }
+
   useEffect(() => {
     if (!selectedUserId || !enabled) return
     let active = true
-    setLoadingAssignments(true)
     loadAssignments(selectedUserId)
       .then(({ numbers, employees }) => {
         if (!active) return
@@ -99,19 +106,27 @@ export function useEvaluatorAssignments(enabled: boolean) {
     return () => { active = false }
   }, [selectedUserId, enabled])
 
+  // Igual con la búsqueda: el término válido marca "buscando" en el render y uno corto limpia los resultados.
+  const term = query.trim()
+  const searchKey = enabled && term.length >= SEARCH_MIN_LENGTH ? term : null
+  const [searchedFor, setSearchedFor] = useState<string | null>(null)
+  if (searchedFor !== searchKey) {
+    setSearchedFor(searchKey)
+    if (searchKey) setSearching(true)
+    else { setResults([]); setSearching(false) }
+  }
+
   useEffect(() => {
-    const term = query.trim()
-    if (!enabled || term.length < SEARCH_MIN_LENGTH) { setResults([]); setSearching(false); return }
+    if (!searchKey) return
     let active = true
-    setSearching(true)
     const timer = window.setTimeout(() => {
-      searchEmployees(term)
+      searchEmployees(searchKey)
         .then(employees => { if (active) setResults(employees) })
         .catch(() => { if (active) notify.error("No se pudo buscar empleados") })
         .finally(() => { if (active) setSearching(false) })
     }, SEARCH_DELAY_MS)
     return () => { active = false; window.clearTimeout(timer) }
-  }, [query, enabled])
+  }, [searchKey])
 
   const toggleDepartment = (department: string, checked: boolean) =>
     setDepartments(current => checked ? [...current, department] : current.filter(value => value !== department))

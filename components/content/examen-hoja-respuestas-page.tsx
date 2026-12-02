@@ -116,13 +116,17 @@ export function ExamenHojaRespuestasPage({ id }: { id: string }) {
     setEstado(examen ? { status: "ready", examen } : { status: "missing", message: "No se encontró el examen." })
   }, [id])
 
+  // Con otro examen, el estado vuelve a partir de su caché (durante el render, sin efecto).
+  const [estadoPara, setEstadoPara] = useState(id)
+  if (estadoPara !== id) {
+    setEstadoPara(id)
+    const cached = obtenerExamenHistorialCache(id)
+    setEstado(cached ? { status: "ready", examen: cached } : { status: "loading" })
+  }
+
   useEffect(() => {
     let active = true
-    const cached = obtenerExamenHistorialCache(id)
-    if (cached) {
-      setEstado({ status: "ready", examen: cached })
-      return
-    }
+    if (obtenerExamenHistorialCache(id)) return
     obtenerExamenHistorial(id)
       .then(examen => {
         if (active) setEstado(examen ? { status: "ready", examen } : { status: "missing", message: "No se encontró el examen." })

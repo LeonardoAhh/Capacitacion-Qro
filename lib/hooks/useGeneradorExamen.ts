@@ -244,30 +244,35 @@ export function useGeneradorExamen() {
 // Hook para gestionar reglas (CRUD en UI de administración)
 // ─────────────────────────────────────────────────────────────────────────────
 
+async function obtenerReglasExamen(): Promise<ReglaExamen[]> {
+  const { data, error } = await supabase
+    .from("reglas_examen")
+    .select("*")
+    .order("departamento")
+    .order("transicion")
+  if (error) throw error
+  return (data as ReglaExamen[]) ?? []
+}
+
 export function useReglasCRUD() {
   const [reglas, setReglas] = useState<ReglaExamen[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const cargar = useCallback(async () => {
+  // El estado se actualiza en los callbacks de la promesa, después de responder.
+  const leer = useCallback(() =>
+    obtenerReglasExamen().then(
+      (data) => { setReglas(data); setError(null) },
+      (e: unknown) => setError(describeSupabaseError(e, "No se pudieron cargar las reglas")),
+    ).finally(() => setLoading(false)), [])
+
+  const cargar = useCallback(() => {
     setLoading(true)
     setError(null)
-    try {
-      const { data, error: err } = await supabase
-        .from("reglas_examen")
-        .select("*")
-        .order("departamento")
-        .order("transicion")
-      if (err) throw err
-      setReglas((data as ReglaExamen[]) ?? [])
-    } catch (e: unknown) {
-      setError(describeSupabaseError(e, "No se pudieron cargar las reglas"))
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+    return leer()
+  }, [leer])
 
-  useEffect(() => { cargar() }, [cargar])
+  useEffect(() => { void leer() }, [leer])
 
   const guardar = useCallback(
     async (departamento: string, transicion: TransicionKey, num_preguntas: number) => {

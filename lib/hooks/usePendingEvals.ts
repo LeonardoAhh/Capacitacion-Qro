@@ -216,9 +216,11 @@ export function usePendingEvals(
 
   const cargar = useCallback(() => load(false), [load])
 
-  useEffect(() => {
+  // Al deshabilitarse, el estado se limpia durante el render; el efecto solo descarta la respuesta en curso.
+  const [estabaHabilitado, setEstabaHabilitado] = useState(enabled)
+  if (estabaHabilitado !== enabled) {
+    setEstabaHabilitado(enabled)
     if (!enabled) {
-      requestId.current += 1
       setLoading(false)
       setRefreshing(false)
       setError(null)
@@ -226,6 +228,12 @@ export function usePendingEvals(
       setTotalEmployees(0)
       setTotalVencidas(0)
       setTotalProximas(0)
+    }
+  }
+
+  useEffect(() => {
+    if (!enabled) {
+      requestId.current += 1
       return
     }
     let cancelled = false
