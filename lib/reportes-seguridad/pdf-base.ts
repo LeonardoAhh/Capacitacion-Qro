@@ -358,6 +358,78 @@ export function encabezadoRegistro(
   reporte.y += 1.5
 }
 
+/** Título de grupo dentro de una sección (p. ej. un departamento), con un detalle en gris. */
+export function subseccion(reporte: ReportePdf, texto: string, detalle: string, altoSiguiente = 0) {
+  // Un grupo no empieza al pie de una página: va junto con su primer registro.
+  asegurar(reporte, Math.min(10 + altoSiguiente, BOTTOM - TOP))
+  const { doc } = reporte
+  doc.setFont(PRINT_FONT_FAMILY, "bold").setFontSize(10).setTextColor(COLOR.ink)
+  doc.text(texto, PAGE.margin, reporte.y + 4)
+  const ancho = doc.getTextWidth(texto)
+  doc.setFont(PRINT_FONT_FAMILY, "normal").setFontSize(8.5).setTextColor(COLOR.muted)
+  doc.text(`· ${detalle}`, PAGE.margin + ancho + 1.5, reporte.y + 4)
+  reporte.y += 9
+}
+
+interface RegistroCompacto {
+  titulo: string
+  marca: string
+  marcaAlerta?: boolean
+  /** Datos en una línea (se ajusta si no cabe). */
+  meta: string
+  texto: string
+  /** Etiquetas y cuántas fotos lleva cada grupo (p. ej. Evidencia: 3). */
+  grupos: { etiqueta: string; fotos: number }[]
+}
+
+const lineasDe = (doc: jsPDF, texto: string, size: number, ancho: number, bold = false) => {
+  doc.setFont(PRINT_FONT_FAMILY, bold ? "bold" : "normal").setFontSize(size)
+  return doc.splitTextToSize(texto, ancho) as string[]
+}
+
+/** Alto completo de un registro compacto, con sus fotos. */
+export function altoRegistroCompacto(reporte: ReportePdf, registro: RegistroCompacto) {
+  const { doc } = reporte
+  const anchoFoto = (CONTENT_WIDTH - FOTO_ESPACIO * (FOTO_COLUMNAS - 1)) / FOTO_COLUMNAS
+  const altoFila = anchoFoto / FOTO_PROPORCION + FOTO_ESPACIO
+  const titulo = lineasDe(doc, registro.titulo, 11.5, CONTENT_WIDTH - 40, true).length * lineHeight(11.5)
+  const meta = lineasDe(doc, registro.meta, 8.5, CONTENT_WIDTH).length * lineHeight(8.5)
+  const texto = lineasDe(doc, registro.texto, 9.5, CONTENT_WIDTH).length * lineHeight(9.5) + 2
+  const fotos = registro.grupos.reduce((total, grupo) =>
+    total + (grupo.fotos ? 5.5 + Math.ceil(grupo.fotos / FOTO_COLUMNAS) * altoFila + 1 : 0), 0)
+  return titulo + 2 + meta + 3 + texto + fotos + 9
+}
+
+/**
+ * Registro compacto: título con su marca a la derecha y los datos en una línea gris.
+ * Todo el bloque (texto y fotos) se pasa entero a la página siguiente si no cabe;
+ * si es más alto que una página, al menos el encabezado, el texto y la primera fila de fotos.
+ */
+export function encabezadoCompacto(reporte: ReportePdf, registro: RegistroCompacto) {
+  const { doc } = reporte
+  const completo = altoRegistroCompacto(reporte, registro)
+  const anchoFoto = (CONTENT_WIDTH - FOTO_ESPACIO * (FOTO_COLUMNAS - 1)) / FOTO_COLUMNAS
+  const primeraFila = registro.grupos.some(grupo => grupo.fotos) ? 5.5 + anchoFoto / FOTO_PROPORCION + FOTO_ESPACIO : 0
+  const minimo = completo - registro.grupos.reduce((total, grupo) =>
+    total + (grupo.fotos ? 5.5 + Math.ceil(grupo.fotos / FOTO_COLUMNAS) * (anchoFoto / FOTO_PROPORCION + FOTO_ESPACIO) + 1 : 0), 0) + primeraFila
+  asegurar(reporte, completo <= BOTTOM - TOP ? completo : Math.min(minimo, BOTTOM - TOP))
+
+  const lineasTitulo = lineasDe(doc, registro.titulo, 11.5, CONTENT_WIDTH - 40, true)
+  doc.setTextColor(COLOR.ink)
+  lineasTitulo.forEach((linea, index) => doc.text(linea, PAGE.margin, reporte.y + 4 + index * lineHeight(11.5)))
+  doc.setFont(PRINT_FONT_FAMILY, "bold").setFontSize(8.5).setTextColor(registro.marcaAlerta ? COLOR.alert : COLOR.ink)
+  doc.text(registro.marca, PAGE.width - PAGE.margin, reporte.y + 4, { align: "right" })
+  reporte.y += 4 + (lineasTitulo.length - 1) * lineHeight(11.5) + 2
+
+  const lineasMeta = lineasDe(doc, registro.meta, 8.5, CONTENT_WIDTH)
+  doc.setTextColor(COLOR.muted)
+  lineasMeta.forEach(linea => {
+    reporte.y += lineHeight(8.5)
+    doc.text(linea, PAGE.margin, reporte.y - lineHeight(8.5) * 0.25)
+  })
+  reporte.y += 3
+}
+
 /** Etiqueta pequeña antes de un grupo (p. ej. "Evidencia"). */
 export function etiqueta(reporte: ReportePdf, texto: string) {
   asegurar(reporte, 12)
