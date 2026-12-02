@@ -32,6 +32,7 @@ export function PlanAnualCursosFijosPage({ anio }: { anio: number }) {
   const router = useRouter()
   const { canEdit, loading: roleLoading } = useRole()
   const catalogo = useCatalogoCursos()
+  const cargarCatalogo = catalogo.cargar
   const [filas, setFilas] = useState<Fila[] | null>(null)
   const [nextKey, setNextKey] = useState(0)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -41,7 +42,7 @@ export function PlanAnualCursosFijosPage({ anio }: { anio: number }) {
   const volver = rutaPlan(anio)
 
   useEffect(() => {
-    catalogo.cargar()
+    cargarCatalogo()
     let active = true
     cargarCursosFijos().then(lista => {
       if (!active) return
@@ -51,7 +52,7 @@ export function PlanAnualCursosFijosPage({ anio }: { anio: number }) {
       if (active) setLoadError(describeSupabaseError(cause, "No se pudieron cargar los cursos fijos"))
     })
     return () => { active = false }
-  }, [catalogo.cargar])
+  }, [cargarCatalogo])
 
   const confirmDiscard = useCallback(() => notify.confirm({
     title: "Descartar cambios",

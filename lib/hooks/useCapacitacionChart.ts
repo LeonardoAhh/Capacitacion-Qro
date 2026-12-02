@@ -128,8 +128,9 @@ export function useCapacitacionChart() {
 
   useEffect(() => {
     void leer()
-    // Al desmontar, la respuesta en curso se descarta.
-    return () => { requestIdRef.current++ }
+    // Al desmontar, la respuesta en curso se descarta (el contador vive en el ref, no en un nodo).
+    const requestId = requestIdRef
+    return () => { requestId.current++ }
   }, [leer])
 
   const { points: chartData, totals: yearTotals } = useMemo(() => {

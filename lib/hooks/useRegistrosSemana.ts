@@ -205,8 +205,9 @@ export function useRegistrosSemana(config: RegistroPorDiaConfig, tipo: TipoPerio
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- leer solo cambia el estado después de un await; el análisis no lo distingue.
     void leer()
-    // Al desmontar o cambiar de periodo, la respuesta en curso se descarta.
-    return () => { requestIdRef.current++ }
+    // Al desmontar o cambiar de periodo, la respuesta en curso se descarta (el contador vive en el ref).
+    const requestId = requestIdRef
+    return () => { requestId.current++ }
   }, [leer])
 
   return { loading, error, data, refresh: load }
