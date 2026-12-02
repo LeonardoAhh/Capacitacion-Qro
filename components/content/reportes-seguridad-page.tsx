@@ -121,8 +121,8 @@ export function ReportesSeguridadPage() {
     <SectionNavLayout label="Reportes semanales" items={REPORTES} value={reporte} onValueChange={setReporte} fill>
       {/* Desde lg la vista previa toma el alto restante: el main no hace scroll. */}
       <div className="space-y-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
-        {/* Una fila: semana a la izquierda, descarga a la derecha. */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Una fila: semana a la izquierda, descarga a la derecha; en el teléfono, mitad y mitad. */}
+        <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:justify-between">
           <PanelPager
             label="Semana"
             previousLabel="Semana anterior"
@@ -131,9 +131,11 @@ export function ReportesSeguridadPage() {
             onNext={lunes < actual ? () => setLunes(sumarDias(lunes, 7)) : undefined}
             className="whitespace-nowrap"
           >
-            Semana {semanaIso(lunes).semana}
+            {/* "Sem" para que quepa junto a Descargar; el lector de pantalla oye "Semana". */}
+            <span aria-hidden="true">Sem {semanaIso(lunes).semana}</span>
+            <span className="sr-only">Semana {semanaIso(lunes).semana}</span>
           </PanelPager>
-          <Button type="button" size="sm" className="touch-target" onClick={descargar} disabled={generando || Boolean(error)} aria-busy={generando || undefined}>
+          <Button type="button" size="sm" className="touch-target w-full sm:w-auto" onClick={descargar} disabled={generando || Boolean(error)} aria-busy={generando || undefined}>
             <Download aria-hidden="true" />Descargar PDF
           </Button>
         </div>
