@@ -19,30 +19,34 @@ Surfaces barely lift. Marketing cards are white (`{colors.canvas-elevated}`) on 
 
 > Source pages analyzed: the home page, the AI Gateway page, the customers page, and the pricing page. The ink/canvas/hairline trio recurs on every page; the accent blue (`{colors.link}`) surfaces on pricing, and the mesh-gradient stops live in the hero.
 
-**ViñoPlastic application themes:** The app supports persistent light, dark, and system modes. System mode follows the device color-scheme preference, applies before hydration, and responds to device preference changes without replacing the selected mode. The light palette uses neutral light-grey surfaces and `--primary` #0070f3 (Vercel Blue); dark mode uses neutral dark-grey surfaces and a lighter `--primary` blue (#3d9bff) with dark text. Typography (Ubuntu), geometry, spacing, and elevation remain the same in both palettes. The mode is selected in Settings; only roles without Settings (evaluator) pick it from the account menu.
+**ViñoPlastic application themes:** The app supports persistent light, dark, and system modes. System mode follows the device color-scheme preference, applies before hydration, and responds to device preference changes without replacing the selected mode. Both themes use the **Grafito** palette: graphite greys with no visible tint, never pure white or black. Light uses `--primary` #1463d8; dark uses a lighter `--primary` (#7cb1ff) with dark text. Typography (Ubuntu), geometry, spacing, and elevation remain the same in both palettes. The mode is selected in Settings; only roles without Settings (evaluator) pick it from the account menu.
 
 | UI token | Light | Dark |
 |---|---|---|
-| Background | `#f1f1f1` | `#131313` |
-| Foreground | `#1c1c1c` | `#ededed` |
-| Card / popover | `#fafafa` | `#1b1b1b` |
-| Primary | `#0070f3` | `#3d9bff` |
-| Primary text (`--primary-text`) | `#0761d1` | `#3d9bff` |
-| Ring (focus) | muted-foreground (`#595959`) | muted-foreground (`#adadad`) |
-| Secondary / accent | `#e2e2e2` | `#2a2a2a` |
-| Muted | `#e9e9e9` | `#222222` |
-| Destructive | `#b91c1c` | `#ef4444` |
-| Border | `#cccccc` | `#383838` |
-| Input | `#808080` | `#6b6b6b` |
-| Sidebar | Same as card (`#fafafa`) | Same as card (`#1b1b1b`) |
-| Success (`--chart-1-deep`) | `#137638` | `#22c55e` |
+| Background | `#f3f3f2` | `#141415` |
+| Foreground | `#1d1d1f` | `#e7e7ea` |
+| Card / popover | `#fbfbfa` | `#1c1c1e` |
+| Primary | `#1463d8` | `#7cb1ff` |
+| Primary text (`--primary-text`) | `#1152b4` | `#84b6ff` |
+| Ring (focus) | muted-foreground (`#56565b`) | muted-foreground (`#b9b9bf`) |
+| Secondary / accent | `#e1e1de` | `#2e2e31` |
+| Muted | `#ebebe9` | `#252528` |
+| Muted foreground | `#56565b` | `#b9b9bf` |
+| Destructive | `#a82116` | `#f79d95` |
+| Border (hairline) | `#cdcdc9` | `#3a3a40` |
+| Input (field border) | `#929289` | `#666671` |
+| Sidebar | Same as card (`#fbfbfa`) | Same as card (`#1c1c1e`) |
+| Success (`--chart-1-deep`) | `#116338` | `#47ca8b` |
 | Warning (dots, bars) | `#f5a623` | `#f5a623` |
-| Warning deep (text) | `#92400e` | `#f59e0b` |
-| Info | `#0369a1` | `#0ea5e9` |
+| Warning deep (text) | `#8f3e0e` | `#f0a43e` |
+| Info | `#0a5b8d` | `#6bbdeb` |
 
-State colors are saturated, never pastel, in both themes; each one passes AA (4.5:1) as text on card and background.
+Contrast target, measured against the card:
+- Body text, muted text, `--primary-text` and state text reach WCAG **AAA (7:1)** in both themes. Body text sits at 16:1 (light) and 14:1 (dark), not 21:1: maximum contrast also tires the eye.
+- Dark mode is also checked with **APCA** (the WCAG 3 draft), because WCAG 2 overrates light text on dark: body Lc 91, muted Lc 63, state colors and blue text Lc 60 or more. Pushing state colors higher turns them pastel; they stay saturated.
+- Field borders (`--input`) and the focus ring reach **3:1** (WCAG 1.4.11). The card hairline (`--border`, 1.5:1) is decorative and only separates surfaces.
 
-Blue used as text or icon color always goes through `text-primary-text`, never `text-primary`: `#0070f3` reaches only 4.0:1 on the light background. `--primary` stays for fills, borders and focus/selection bars.
+Blue used as text or icon color always goes through `text-primary-text`, never `text-primary`. `--primary` stays for fills, borders and focus/selection bars.
 
 Chart and sidebar semantic colors are defined as theme tokens in `app/globals.css`. Charts use at most five distinct hues, `--chart-1` to `--chart-5` (green, blue, amber, violet, rose; lighter in dark mode), never several grays: `--chart-1` marks approved/meets goal (pure green `#16a34a` / `#22c55e`, no blue cast, so blue stays for actions), `--chart-2` is the primary blue and `--chart-3` marks pending/partial (warning amber); failures use `--destructive`. The sidebar surface and text follow the active theme's card and foreground; its hover, selected, and border tokens remain distinct. The app keeps Ubuntu, its current radii, spacing scale, and elevation treatments. Accent customization is not available.
 
@@ -52,7 +56,7 @@ Chart and sidebar semantic colors are defined as theme tokens in `app/globals.cs
 - **Violet** (`{colors.violet}` — #7928ca), **Cyan** (`{colors.cyan}` — #50e3c2), **Pink** (`{colors.pink}` — #ff0080), **Magenta** (`{colors.magenta}` — #eb367f): the chromatic accent family, used sparingly for illustration accents and as mesh-gradient stops, never as chrome fills.
 
 ### Surface
-- **Canvas** (`{colors.canvas}`): the default page background; authenticated app values are `#f1f1f1` in light mode and `#131313` in dark mode.
+- **Canvas** (`{colors.canvas}`): the default page background; authenticated app values are `#f3f3f2` in light mode and `#141415` in dark mode.
 - **Elevated** (`{colors.canvas-elevated}` — #ffffff): pure white for cards, buttons, inputs, and code blocks lifted off the canvas.
 - **Hairline-Soft Surface** (`{colors.hairline-soft}` — #f2f2f2): the faintest grey fill for subtle alternating panels and inset wells.
 
@@ -63,7 +67,7 @@ Chart and sidebar semantic colors are defined as theme tokens in `app/globals.cs
 - **Faint** (`{colors.faint}` — #a1a1a1): the lowest tier — placeholders, disabled labels.
 
 ### Borders
-- **Hairline** (`{colors.hairline}`): the 1px border on every card, input, and divider; `#cccccc` in light mode and `#383838` in dark mode.
+- **Hairline** (`{colors.hairline}`): the 1px border on every card and divider; `#cdcdc9` in light mode and `#3a3a40` in dark mode. Form fields use the stronger `--input` border instead.
 
 ### Semantic
 Workspace states use only these tokens (`app/globals.css`), never the primary blue and never ad-hoc greens or reds:
@@ -225,7 +229,7 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 ### Inputs & Forms
 
 **`text-input`** — default form field
-- Background `bg-card` (`{colors.canvas-elevated}`), ink text `text-foreground`, 1px hairline `border-border` (`{colors.hairline}`, never heavy `border-input`), type `{typography.body-md}`, rounded `{rounded.sm}` (`6px`), padding `{spacing.xs} {spacing.sm}`. `Input`, `Textarea`, `SelectTrigger`, and `WeekStripCalendar` share this exact hairline chrome and subtle hover tint.
+- Background `bg-card` (`{colors.canvas-elevated}`), ink text `text-foreground`, 1px field border `border-input` (3:1 against the card, as WCAG 1.4.11 asks so people can see where to type; hover darkens it to `muted-foreground`), type `{typography.body-md}`, rounded `{rounded.sm}` (`6px`), padding `{spacing.xs} {spacing.sm}`. `Input`, `Textarea`, `SelectTrigger` (and `MultiSelect`, which shares its classes), and `WeekStripCalendar` share this exact chrome. Cards, badges, buttons and filter tokens keep the lighter hairline.
 - When inputs sit inside page toolbars or horizontal capture rows on desktop (`md+`), align height to `md:h-(--control-height-sm)` (`36px`) while keeping `44px` (`--control-height`) on mobile touch screens.
 - Person names (`PersonNameInput`) are typed and stored in uppercase, letters only: the input converts as you type and saving uppercases again, so stored names stay consistent with the rest of Plantilla.
 - `Select` lists have no scroll arrows (Radix's arrows scrolled on mouse hover). Long lists scroll with wheel, touch or keyboard and show the same thin scrollbar as menus (`scrollbar-thin`, max height 24rem).

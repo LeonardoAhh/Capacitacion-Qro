@@ -48,8 +48,8 @@ export default function Header({
   return (
     // Altura y barra de estado: .workspace-header en globals.css.
     // En escritorio el header queda sobre el lienzo (sin fondo ni línea propia);
-    // en móvil comparte el fondo del contenido con velo translúcido al hacer scroll y sin línea inferior.
-    <header className={cn("workspace-header sticky top-0 z-20 shrink-0 bg-background/85 backdrop-blur-sm md:bg-transparent md:backdrop-blur-none", mobileOnly && "md:hidden")}>
+    // en móvil va sobre el color de tarjeta y el contenido entra debajo como una hoja (globals.css).
+    <header className={cn("workspace-header sticky top-0 z-20 shrink-0 bg-card md:bg-transparent", mobileOnly && "md:hidden")}>
       {/* Ocupa todo el ancho junto a la barra lateral: el ancho máximo solo aplica al contenido del panel. */}
       <WorkspaceContainer fullWidth className="flex h-full items-center gap-2">
         <Button
