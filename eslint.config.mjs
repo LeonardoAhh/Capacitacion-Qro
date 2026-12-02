@@ -3,7 +3,8 @@ import typescript from "eslint-config-next/typescript"
 
 const eslintConfig = [
   {
-    ignores: [".next/**", "node_modules/**", "out/**"],
+    // .agents, .claude, .codex e .impeccable traen scripts de herramientas, no código de la app.
+    ignores: [".next/**", "node_modules/**", "out/**", ".agents/**", ".claude/**", ".codex/**", ".impeccable/**", "skills/**"],
   },
   ...coreWebVitals,
   ...typescript,
