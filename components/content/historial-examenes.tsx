@@ -12,19 +12,10 @@ import { Button } from "@/components/ui/button"
 import { CompactPager } from "@/components/ui/compact-pager"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+import { RemovedTableRow } from "@/components/ui/removed-item"
 import { examenHojaHref } from "@/components/content/examenes-tabs"
 import { cn } from "@/lib/utils"
+import { notify } from "@/lib/notify"
 
 // 9 filas de dos líneas caben con la barra superior en una pantalla de escritorio sin scroll.
 const PAGE_SIZE = 9
@@ -33,7 +24,9 @@ const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 /** Historial: tabla de exámenes generados; cada fila abre su hoja de respuestas. */
 export default function HistorialExamenesContent() {
   const router = useRouter()
-  const { examenes, loading, error, buscar, eliminar } = useHistorialExamenes()
+  const { examenes, loading, error, buscar, eliminar, quitar } = useHistorialExamenes()
+  // Examen recién borrado: su fila muestra "Examen eliminado" y cae (RemovedTableRow) antes de salir.
+  const [removingId, setRemovingId] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [page, setPage] = useState(1)
 
@@ -117,6 +110,10 @@ export default function HistorialExamenesContent() {
                 const folio = folioExamen(ex)
                 const href = examenHojaHref(ex.id)
                 const nombre = ex.empleado?.nombre ?? "Empleado desconocido"
+                if (ex.id === removingId) {
+                  return <RemovedTableRow key={ex.id} colSpan={6} label="Examen eliminado"
+                    onDone={() => { quitar(ex.id); setRemovingId(current => current === ex.id ? null : current) }} />
+                }
                 return (
                   <TableRow key={ex.id} className="cursor-pointer" onClick={() => router.push(href)}>
                     <TableCell>
@@ -135,28 +132,20 @@ export default function HistorialExamenesContent() {
                     <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{formatFechaExamen(ex.created_at)}</TableCell>
                     <TableCell className="hidden text-right text-body-sm tabular-nums text-foreground sm:table-cell">{ex.preguntas.length}</TableCell>
                     <TableCell className="px-1 text-center" onClick={event => event.stopPropagation()}>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive"
-                            aria-label={`Eliminar examen ${folio}`}>
-                            <Trash2 aria-hidden="true" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>¿Eliminar examen?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Esta acción no se puede deshacer. Se eliminará el historial de este examen (Folio: {folio}).
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => eliminar(ex.id)}>
-                              Eliminar
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                      <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive"
+                        aria-label={`Eliminar examen ${folio}`}
+                        onClick={async () => {
+                          const confirmed = await notify.confirm({
+                            title: "Eliminar examen",
+                            description: `Esta acción no se puede deshacer. Se eliminará el historial de este examen (Folio: ${folio}).`,
+                            confirmLabel: "Eliminar",
+                            tone: "destructive",
+                            appearance: "minimal",
+                          })
+                          if (confirmed && await eliminar(ex.id)) setRemovingId(ex.id)
+                        }}>
+                        <Trash2 aria-hidden="true" />
+                      </Button>
                     </TableCell>
                   </TableRow>
                 )

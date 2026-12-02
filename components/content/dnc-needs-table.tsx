@@ -1,12 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { CircleCheck, CircleDashed, CircleX, EllipsisVertical, Pencil, Trash2 } from "lucide-react"
+import { CircleCheck, CircleDashed, CircleX, EllipsisVertical, FileText } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { TruncatedText } from "@/components/ui/truncated-text"
+import { RemovedTableRow } from "@/components/ui/removed-item"
 import { cn } from "@/lib/utils"
 import { MESES } from "@/lib/plan-anual"
 import { puestosDeNecesidad, type DncNecesidad, type DncPosition } from "@/lib/dnc"
@@ -20,8 +21,11 @@ interface DncNeedsTableProps {
   /** Año del reporte: ubica el mes sugerido al crear una tarjeta. */
   anio: number
   canEdit: boolean
-  onEdit: (necesidad: DncNecesidad) => void
-  onDelete: (necesidad: DncNecesidad) => void
+  /** Ficha de la necesidad: editar, autorización y eliminar en un solo modal. */
+  onView: (necesidad: DncNecesidad) => void
+  /** Necesidad recién eliminada: su fila muestra el aviso y cae antes de salir de la tabla. */
+  removingId?: string | null
+  onRemoved?: (id: string) => void
 }
 
 type TextColumn = "necesidad" | "curso_nombre" | "puestos" | "funcion_actividad" | "motivo" | "beneficio"
@@ -121,7 +125,7 @@ function tarjetaDeNecesidad(necesidad: DncNecesidad, departmentName: string, ani
   }
 }
 
-export function DncNeedsTable({ necesidades, puestos, departmentName, anio, canEdit, onEdit, onDelete }: DncNeedsTableProps) {
+export function DncNeedsTable({ necesidades, puestos, departmentName, anio, canEdit, onView, removingId = null, onRemoved }: DncNeedsTableProps) {
   const [detail, setDetail] = useState<Detail | null>(null)
   // El detalle se conserva al cerrar para que la animación de salida no quede vacía.
   const [detailOpen, setDetailOpen] = useState(false)
@@ -144,7 +148,9 @@ export function DncNeedsTable({ necesidades, puestos, departmentName, anio, canE
               </TableCell>
             </TableRow>
           )}
-          {necesidades.map(necesidad => (
+          {necesidades.map(necesidad => necesidad.id === removingId ? (
+            <RemovedTableRow key={necesidad.id} colSpan={canEdit ? 9 : 8} label="Necesidad eliminada" onDone={() => onRemoved?.(necesidad.id)} />
+          ) : (
             <TableRow key={necesidad.id} className="hover:bg-transparent">
               {TEXT_COLUMNS.map((column, index) => {
                 const value = valueOf(necesidad, column.key)
@@ -180,15 +186,10 @@ export function DncNeedsTable({ necesidades, puestos, departmentName, anio, canE
                         setDetailOpen(true)
                       }} />
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem onSelect={() => onEdit(necesidad)}><Pencil aria-hidden="true" />Editar</DropdownMenuItem>
                       {necesidad.autorizacion !== "no_autorizado" && (
                         <KanbanCrearDesdeItem datos={tarjetaDeNecesidad(necesidad, departmentName, anio)} />
                       )}
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onSelect={() => onDelete(necesidad)}
-                        destructive>
-                        <Trash2 aria-hidden="true" />Eliminar
-                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => onView(necesidad)}><FileText aria-hidden="true" />Ver ficha</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
@@ -199,21 +200,20 @@ export function DncNeedsTable({ necesidades, puestos, departmentName, anio, canE
       </Table>
 
       {detail && (
-        <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
-          <DialogContent size="md">
-            <DialogHeader>
-              <DialogTitle>{detail.label}</DialogTitle>
-              <DialogDescription>{detail.title}</DialogDescription>
-            </DialogHeader>
+        <ResponsiveShell open={detailOpen} onClose={() => setDetailOpen(false)} size="md" title={detail.label} description={detail.title}>
+          <ModalHeader title={detail.label} onClose={() => setDetailOpen(false)} />
+          <ModalBody className="space-y-2">
+            <p className="text-body-md text-muted-foreground">{detail.title}</p>
             {Array.isArray(detail.content) ? (
               <ul className="divide-y divide-border">
                 {detail.content.map(item => <li key={item} className="py-2 text-body-md uppercase text-foreground">{item}</li>)}
               </ul>
             ) : (
-              <p className="whitespace-pre-line break-words pb-2 text-body-md uppercase text-foreground">{detail.content}</p>
+              <p className="whitespace-pre-line break-words text-body-md uppercase text-foreground">{detail.content}</p>
             )}
-          </DialogContent>
-        </Dialog>
+          </ModalBody>
+          <ModalFooter onCancel={() => setDetailOpen(false)} cancelLabel="Cerrar" />
+        </ResponsiveShell>
       )}
     </>
   )

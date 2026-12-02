@@ -2,7 +2,7 @@
 
 import { Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { KanbanPrioridadFlag, KanbanTipoLabel } from "@/components/content/kanban-meta"
 import type { KanbanPlantilla } from "@/lib/kanban"
 
@@ -18,7 +18,7 @@ export function KanbanPlantillasDialog({ plantillas, onDelete, onClose }: Kanban
   return (
     <ResponsiveShell open onClose={onClose} size="xs" title="Plantillas">
       <ModalHeader title="Plantillas" onClose={onClose} />
-      <div className="min-h-0 overflow-y-auto px-4 py-2 sm:px-6">
+      <ModalBody className="py-2">
         {ordenadas.length ? (
           <ul className="divide-y divide-border">
             {ordenadas.map(plantilla => (
@@ -40,7 +40,7 @@ export function KanbanPlantillasDialog({ plantillas, onDelete, onClose }: Kanban
         ) : (
           <p className="py-4 text-body-md text-muted-foreground">Guarda una tarjeta como plantilla desde su menú ⋮.</p>
         )}
-      </div>
+      </ModalBody>
       <ModalFooter onCancel={onClose} cancelLabel="Cerrar" />
     </ResponsiveShell>
   )

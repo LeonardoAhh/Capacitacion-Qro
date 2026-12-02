@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Dashboard from "@/components/Dashboard"
 import { EmpleadoRegistrosPage } from "@/components/content/empleado-registros-page"
 import { isRegistrosSeccion, PLANTILLA_PATH, REGISTROS_SECCIONES } from "@/components/content/plantilla-paths"
 
@@ -21,16 +20,13 @@ export default async function EmpleadoRegistrosRoute({
   const desdeIngresos = origen === ORIGEN_INGRESOS
 
   return (
-    <Dashboard
+    <EmpleadoRegistrosPage
+      key={numeroEmpleado}
+      numeroEmpleado={numeroEmpleado}
+      seccionInicial={isRegistrosSeccion(seccion) ? seccion : REGISTROS_SECCIONES[0]}
       headerTitleHref={desdeIngresos ? "/ingresos-semanales" : PLANTILLA_PATH}
       headerTitleHrefLabel={desdeIngresos ? "Volver a ingresos semanales" : "Volver a plantilla"}
-      content={
-        <EmpleadoRegistrosPage
-          key={numeroEmpleado}
-          numeroEmpleado={numeroEmpleado}
-          seccionInicial={isRegistrosSeccion(seccion) ? seccion : REGISTROS_SECCIONES[0]}
-        />
-      }
+      headerTitleBack={origen === "plantilla"}
     />
   )
 }

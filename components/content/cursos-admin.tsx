@@ -20,7 +20,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ResponsiveShell, ModalHeader, ModalFooter } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { useCursosPublicos, type CursoPublico, type CursoPublicoInput } from "@/lib/hooks"
 import { useRole } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
@@ -203,8 +203,8 @@ function CursoDialog({ open, saving, inicial, onClose, onSave }: CursoDialogProp
         onClose={onClose}
       />
 
-      <div className="flex-1 overflow-y-auto overscroll-contain">
-        <div className="space-y-5 px-4 py-5">
+      <ModalBody className="space-y-5">
+        
           {/* Nombre */}
           <div className="space-y-1.5">
             <Label htmlFor="nombre">Nombre del curso *</Label>
@@ -309,8 +309,8 @@ function CursoDialog({ open, saving, inicial, onClose, onSave }: CursoDialogProp
               </div>
             </div>
           )}
-        </div>
-      </div>
+        
+      </ModalBody>
       <ModalFooter
         onCancel={onClose}
         onConfirm={handleSave}

@@ -15,10 +15,12 @@ import {
   type Accidente, type DatosAccidente,
 } from "@/lib/salud-ocupacional"
 import { AccidenteDialog } from "./accidente-dialog"
+import { AccidenteRecord } from "./accidente-record"
 import { AccidentesDetalle } from "./accidentes-detalle"
 import { IndicadoresAccidentes } from "./indicadores-accidentes"
 
-type Dialogo = { modo: "crear"; fecha: string } | { modo: "editar"; accidente: Accidente } | null
+// Registrar va en su asistente; editar y eliminar, en la ficha del accidente.
+type Dialogo = { modo: "crear"; fecha: string } | null
 
 export function SaludOcupacionalPage() {
   const hoy = hoyISO()
@@ -27,6 +29,11 @@ export function SaludOcupacionalPage() {
   const [detalle, setDetalle] = useState<string | null>(null)
   const [dialogo, setDialogo] = useState<Dialogo>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  // Ficha del accidente: toma el accidente de la lista para mostrar lo recién guardado.
+  const [fichaId, setFichaId] = useState<string | null>(null)
+  const [fichaOpen, setFichaOpen] = useState(false)
+  // Accidente recién eliminado: su fila muestra el aviso y cae (RemovedTableRow).
+  const [removingId, setRemovingId] = useState<string | null>(null)
   const { canManageSafety } = useRole()
   const [accidentes, setAccidentes] = useState<Accidente[]>([])
   const [loading, setLoading] = useState(true)
@@ -73,56 +80,66 @@ export function SaludOcupacionalPage() {
   }
 
   async function guardar(datos: DatosAccidente) {
-    if (dialogo?.modo === "editar") {
-      const actualizado = await actualizarAccidente(dialogo.accidente.id, datos)
-      setAccidentes(current => current.map(accidente => accidente.id === actualizado.id ? actualizado : accidente))
-      notify.success("Accidente actualizado")
-    } else {
-      const nuevo = await crearAccidente(datos)
-      setAccidentes(current => [nuevo, ...current])
-      notify.success("Accidente registrado")
-    }
+    const nuevo = await crearAccidente(datos)
+    setAccidentes(current => [nuevo, ...current])
+    notify.success("Accidente registrado")
     setSelected(datos.fecha)
     setMonth(datos.fecha)
     if (detalle) setDetalle(datos.fecha)
     setDialogo(null)
   }
 
-  async function eliminar(accidente: Accidente) {
-    const confirmed = await notify.confirm({
-      title: "Eliminar accidente",
-      description: `Se eliminará el accidente de ${accidente.colaborador}.`,
-      confirmLabel: "Eliminar",
-      tone: "destructive",
-      appearance: "minimal",
-    })
-    if (!confirmed) return
+  /** Autoguardado desde la ficha: sin aviso de éxito (el estado se ve en el encabezado). */
+  async function guardarDesdeFicha(accidente: Accidente, datos: DatosAccidente) {
     try {
-      await eliminarAccidente(accidente.id)
+      const actualizado = await actualizarAccidente(accidente.id, datos)
+      setAccidentes(current => current.map(item => item.id === actualizado.id ? actualizado : item))
+      return true
     } catch (err) {
-      notify.error(describeSupabaseError(err, "No se pudo eliminar el accidente"))
-      return
+      notify.error(describeSupabaseError(err, "No se pudo guardar el accidente"))
+      return false
     }
-    const restantes = accidentes.filter(item => item.id !== accidente.id)
-    setAccidentes(restantes)
-    if (selectedId === accidente.id) setSelectedId(null)
-    if (!restantes.some(item => item.fecha === accidente.fecha)) setDetalle(null)
-    notify.success("Accidente eliminado")
   }
 
-  const modal = dialogo && (
-    <AccidenteDialog key={dialogo.modo === "editar" ? dialogo.accidente.id : "nuevo"}
-      accidente={dialogo.modo === "editar" ? dialogo.accidente : null}
-      fecha={dialogo.modo === "crear" ? dialogo.fecha : dialogo.accidente.fecha}
-      onClose={() => setDialogo(null)} onSave={guardar} />
-  )
+  /** Borrado real desde la ficha; la fila muestra "Accidente eliminado" y cae. */
+  async function eliminarDesdeFicha(accidente: Accidente) {
+    try {
+      await eliminarAccidente(accidente.id)
+      // Se marca aquí y no al cerrar: la ficha se cierra en el mismo instante con su onClose anterior.
+      setRemovingId(accidente.id)
+      return true
+    } catch (err) {
+      notify.error(describeSupabaseError(err, "No se pudo eliminar el accidente"))
+      return false
+    }
+  }
+
+  // Al terminar la animación sale de la lista; si era el último de su día, se vuelve al calendario.
+  function quitarAccidente(id: string) {
+    const accidente = accidentes.find(item => item.id === id)
+    const restantes = accidentes.filter(item => item.id !== id)
+    setAccidentes(restantes)
+    setRemovingId(current => current === id ? null : current)
+    if (selectedId === id) setSelectedId(null)
+    if (accidente && !restantes.some(item => item.fecha === accidente.fecha)) setDetalle(null)
+  }
+
+  const modal = <>
+    {dialogo && (
+      <AccidenteDialog key="nuevo" accidente={null} fecha={dialogo.fecha}
+        onClose={() => setDialogo(null)} onSave={guardar} />
+    )}
+    <AccidenteRecord accidente={accidentes.find(item => item.id === fichaId) ?? null} open={fichaOpen}
+      onClose={() => setFichaOpen(false)} onSave={guardarDesdeFicha} onDelete={eliminarDesdeFicha} />
+  </>
 
   if (detalle && delDetalle.length) {
     return <>
       <AccidentesDetalle titulo={formatDiaCompleto(detalle)} accidentes={delDetalle} canEdit={canManageSafety}
         selectedId={selectedId} onSelect={setSelectedId}
         onBack={() => { setDetalle(null); setSelectedId(null) }} onCreate={() => setDialogo({ modo: "crear", fecha: detalle })}
-        onEdit={accidente => setDialogo({ modo: "editar", accidente })} onDelete={eliminar} />
+        onView={accidente => { setFichaId(accidente.id); setFichaOpen(true) }}
+        removingId={removingId} onRemoved={quitarAccidente} />
       {modal}
     </>
   }

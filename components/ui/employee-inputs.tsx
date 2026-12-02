@@ -24,11 +24,13 @@ export function EmployeeNumberInput({ onValueChange, className, ...props }: Empl
   )
 }
 
-/** Nombre de persona: solo letras, espacios, apóstrofo y guion. */
+/** Nombre de persona: solo letras, espacios, apóstrofo y guion; se escribe y se guarda en mayúsculas. */
 export function PersonNameInput({ onValueChange, ...props }: EmployeeInputProps) {
   return (
     <Input
       autoComplete="off"
+      autoCapitalize="characters"
+      spellCheck={false}
       {...props}
       onChange={event => onValueChange(limpiarNombre(event.target.value))}
     />

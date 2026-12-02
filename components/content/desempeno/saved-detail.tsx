@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ResponsiveShell } from "@/components/ui/responsive-shell";
+import { ModalBody, ResponsiveShell } from "@/components/ui/responsive-shell";
 import { SavedEvaluationCard } from "./saved-evaluation-card";
 import { SAVED_DETAIL } from "./saved-detail-copy";
 import { empleadoDetalle, type SavedEvaluationsContext } from "./use-saved-evaluations";
@@ -24,13 +24,13 @@ export function SavedDetail({ context }: { context: SavedEvaluationsContext }) {
           <X aria-hidden="true" />
         </Button>
       </header>
-      <div className="min-h-0 overflow-y-auto overscroll-contain p-(--card-padding) safe-bottom-content">
+      <ModalBody className="safe-bottom-content">
         {empleadoSel.evals.length ? <ul className="divide-y rounded-xl border bg-card">
           {empleadoSel.evals.map(ev => <li key={ev.id}>
             <SavedEvaluationCard evaluation={ev} actions={context} />
           </li>)}
         </ul> : <p className="py-4 text-body-md text-muted-foreground">{SAVED_DETAIL.empty}</p>}
-      </div>
+      </ModalBody>
     </ResponsiveShell>
   );
 }

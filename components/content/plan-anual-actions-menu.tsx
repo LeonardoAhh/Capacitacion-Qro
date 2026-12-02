@@ -1,12 +1,11 @@
 "use client"
 
-import { BarChart3, CalendarClock, EllipsisVertical, Pencil, Trash2 } from "lucide-react"
+import { BarChart3, CalendarClock, EllipsisVertical, FileText } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { KanbanCrearDesdeItem } from "@/components/content/kanban-crear-desde"
@@ -15,11 +14,10 @@ import { MESES, nombreCursoPlan, type CursoPlan } from "@/lib/plan-anual"
 
 interface PlanAnualActionsMenuProps {
   curso: CursoPlan
-  canEdit: boolean
   onOpen: (curso: CursoPlan) => void
   onMetrics: (curso: CursoPlan) => void
-  onEdit: (curso: CursoPlan) => void
-  onDelete: (curso: CursoPlan) => void
+  /** Ficha del curso: editar y eliminar en un solo modal (solo lectura para quien consulta). */
+  onView: (curso: CursoPlan) => void
 }
 
 /** Tarjeta para preparar el curso: vence al final de su mes o en la fecha reprogramada. */
@@ -37,7 +35,7 @@ function tarjetaDelCurso(curso: CursoPlan): TarjetaDesde {
   }
 }
 
-export function PlanAnualActionsMenu({ curso, canEdit, onOpen, onMetrics, onEdit, onDelete }: PlanAnualActionsMenuProps) {
+export function PlanAnualActionsMenu({ curso, onOpen, onMetrics, onView }: PlanAnualActionsMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -53,18 +51,9 @@ export function PlanAnualActionsMenu({ curso, canEdit, onOpen, onMetrics, onEdit
           <BarChart3 aria-hidden="true" />Métricas
         </DropdownMenuItem>
         <KanbanCrearDesdeItem datos={tarjetaDelCurso(curso)} />
-        {canEdit && (
-          <>
-            <DropdownMenuItem onSelect={() => onEdit(curso)}>
-              <Pencil aria-hidden="true" />Editar curso
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => onDelete(curso)}
-              destructive>
-              <Trash2 aria-hidden="true" />Eliminar
-            </DropdownMenuItem>
-          </>
-        )}
+        <DropdownMenuItem onSelect={() => onView(curso)}>
+          <FileText aria-hidden="true" />Ver ficha
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

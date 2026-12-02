@@ -6,7 +6,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { notify } from "@/lib/notify"
 import {
   EXAM_DIALOG_COPY,
@@ -136,7 +136,7 @@ export function PromExamDialog({
       description={empleado.nombre}
     >
       <ModalHeader title={EXAM_DIALOG_COPY.title} onClose={handleClose} />
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-card px-4 py-4 sm:px-6">
+      <ModalBody className="space-y-4">
         <PromEmployeeSummary empleado={empleado} />
 
         <form id="prom-exam-form" noValidate className="space-y-4" onSubmit={event => { event.preventDefault(); guardar() }}>
@@ -203,7 +203,7 @@ export function PromExamDialog({
             </AlertDescription>
           </Alert>
         )}
-      </div>
+      </ModalBody>
 
       <ModalFooter
         onCancel={handleClose}

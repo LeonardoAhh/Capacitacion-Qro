@@ -6,9 +6,7 @@ import { Smartphone } from "lucide"
 import { Plus, Share, X } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { NoticeIcon } from "@/components/ui/notice-icon"
 import { useChangelog } from "@/lib/hooks/useChangelog"
 
@@ -154,24 +152,9 @@ export function InstallPrompt({ waitForChangelog = true }: {
         )}
       </AnimatePresence>
 
-      <Dialog open={stepsOpen} onOpenChange={setStepsOpen}>
-        <DialogContent
-          size="xs"
-          footer={
-            <DialogFooter>
-              <Button type="button" variant="outline" size="sm" className="touch-target" onClick={dismiss}>
-                Ahora no
-              </Button>
-              <Button type="button" size="sm" className="touch-target" onClick={() => setStepsOpen(false)}>
-                Entendido
-              </Button>
-            </DialogFooter>
-          }
-        >
-          <DialogHeader>
-            <DialogTitle>Instalar en iPhone o iPad</DialogTitle>
-            <DialogDescription className="sr-only">Dos pasos en Safari.</DialogDescription>
-          </DialogHeader>
+      <ResponsiveShell open={stepsOpen} onClose={() => setStepsOpen(false)} size="xs" title="Instalar en iPhone o iPad" description="Dos pasos en Safari.">
+        <ModalHeader title="Instalar en iPhone o iPad" onClose={() => setStepsOpen(false)} />
+        <ModalBody>
           <ol className="space-y-3 text-body-md text-foreground">
             <li className="flex items-center gap-2">
               <span className="text-label-sm tabular-nums text-muted-foreground">1.</span>
@@ -188,8 +171,9 @@ export function InstallPrompt({ waitForChangelog = true }: {
               </span>
             </li>
           </ol>
-        </DialogContent>
-      </Dialog>
+        </ModalBody>
+        <ModalFooter onCancel={dismiss} cancelLabel="Ahora no" onConfirm={() => setStepsOpen(false)} confirmLabel="Entendido" />
+      </ResponsiveShell>
     </>
   )
 }

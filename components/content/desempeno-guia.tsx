@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { EvaluationTutorial } from "./desempeno/evaluation-tutorial";
+import { EvaluationTutorial, TUTORIAL_STEPS_COUNT } from "./desempeno/evaluation-tutorial";
 import { useEvaluationReducedMotion } from "./desempeno/use-evaluation-motion";
 import { cn } from "@/lib/utils";
 
@@ -15,12 +15,18 @@ interface DesempenoGuiaProps {
 
 /** Práctica de evaluación con datos ficticios. Se abre a petición (Guía o aviso de práctica) y se cierra con Escape o ✕. */
 export function DesempenoGuia({ open, onClose }: DesempenoGuiaProps) {
+  const [step, setStep] = useState(1);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const reducedMotion = useEvaluationReducedMotion();
 
+  const handleClose = () => {
+    setStep(1);
+    onClose();
+  };
+
   return (
-    <Dialog open={open} onOpenChange={nextOpen => { if (!nextOpen) onClose(); }}>
+    <Dialog open={open} onOpenChange={nextOpen => { if (!nextOpen) handleClose(); }}>
       <DialogContent
         raw
         size="lg"
@@ -37,18 +43,21 @@ export function DesempenoGuia({ open, onClose }: DesempenoGuiaProps) {
           previousFocusRef.current?.focus();
         }}
       >
-        <header className="flex shrink-0 items-center gap-2 border-b px-4 py-2">
-          <DialogTitle ref={titleRef} tabIndex={-1} className="min-w-0 flex-1 text-label-sm">
+        <header className="flex shrink-0 items-center gap-4 border-b bg-card px-4 py-1 sm:px-6">
+          <DialogTitle ref={titleRef} tabIndex={-1} className="min-w-0 flex-1 text-heading-md text-foreground">
             Práctica de evaluación
           </DialogTitle>
           <DialogDescription className="sr-only">
             Practica cada sección de una evaluación con datos ficticios. Ningún dato se guarda.
           </DialogDescription>
-          <Button type="button" variant="ghost" size="icon" className="shrink-0" onClick={onClose} aria-label="Salir de la práctica">
+          <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground" aria-live="polite">
+            Paso {step} de {TUTORIAL_STEPS_COUNT}
+          </span>
+          <Button type="button" variant="ghost" size="icon" className="shrink-0" onClick={handleClose} aria-label="Salir de la práctica">
             <X aria-hidden="true" />
           </Button>
         </header>
-        <EvaluationTutorial onFinish={onClose} />
+        <EvaluationTutorial onFinish={handleClose} onStepChange={setStep} />
       </DialogContent>
     </Dialog>
   );

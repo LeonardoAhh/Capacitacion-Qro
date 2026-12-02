@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { formatDate } from "@/lib/hooks/useNuevoIngreso";
-import { PendingEmployeeCell, PendingTable, type PendingColumn } from "./pending-table";
+import { EmployeeCell } from "@/components/ui/employee-cell";
+import { PendingTable, type PendingColumn } from "./pending-table";
 
 /** Filas por hoja en las tablas de Evaluar (supervisión y evaluador). */
 export const PENDING_PAGE_SIZE = 10;
@@ -49,7 +50,7 @@ function PendingEvaluationTableRow({ row }: { row: PendingEvaluationRow }) {
 
   return <TableRow>
     <TableCell>
-      <PendingEmployeeCell numero={numero} nombre={nombre} hidden={[
+      <EmployeeCell numero={numero} nombre={nombre} hidden={[
         { text: evaluacion, from: "md" },
         { text: departamento, from: "lg" },
       ]} />

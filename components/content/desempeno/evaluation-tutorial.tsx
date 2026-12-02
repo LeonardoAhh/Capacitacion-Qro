@@ -42,6 +42,8 @@ const TUTORIAL_STEPS = [
   "Impresión y entrega",
 ] as const;
 
+export const TUTORIAL_STEPS_COUNT = TUTORIAL_STEPS.length
+
 function validPercentage(value: string) {
   return /^\d{1,3}$/.test(value) && Number(value) <= 100;
 }
@@ -70,7 +72,10 @@ function PercentagePractice({ id, label, value, onChange }: {
   </div>;
 }
 
-export function EvaluationTutorial({ onFinish }: { onFinish: () => void }) {
+export function EvaluationTutorial({ onFinish, onStepChange }: {
+  onFinish: () => void;
+  onStepChange?: (current: number) => void;
+}) {
   const [step, setStep] = useState(0);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(false);
@@ -146,6 +151,7 @@ export function EvaluationTutorial({ onFinish }: { onFinish: () => void }) {
 
   const goTo = (next: number) => {
     setStep(next);
+    onStepChange?.(next + 1);
     scrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
   };
 
@@ -161,11 +167,7 @@ export function EvaluationTutorial({ onFinish }: { onFinish: () => void }) {
       ? "min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 sm:p-6"
       : "min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain p-4 sm:p-6"}>
       <div className="space-y-3">
-        <div className="flex items-center justify-between gap-3 text-body-sm tabular-nums text-muted-foreground">
-          <span>Paso {step + 1} de {TUTORIAL_STEPS.length}</span>
-          <span>{Math.round(((step + 1) / TUTORIAL_STEPS.length) * 100)}%</span>
-        </div>
-        <Progress value={((step + 1) / TUTORIAL_STEPS.length) * 100} aria-label="Progreso del tutorial" />
+        <Progress value={((step + 1) / TUTORIAL_STEPS.length) * 100} aria-label={`Progreso del tutorial: paso ${step + 1} de ${TUTORIAL_STEPS.length}`} />
         <div className="space-y-1">
           <h3 ref={headingRef} tabIndex={-1} className="rounded-md text-heading-md text-foreground">{TUTORIAL_STEPS[step]}</h3>
         </div>

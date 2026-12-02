@@ -6,4 +6,6 @@ export const NUMERO_EMPLEADO_MAX = 5
 export const limpiarNumeroEmpleado = (valor: string) => valor.replace(/\D/g, "").slice(0, NUMERO_EMPLEADO_MAX)
 
 /** Solo letras (con acentos y ñ), espacios, apóstrofo y guion; sin espacios dobles. */
-export const limpiarNombre = (valor: string) => valor.replace(/[^\p{L}\p{M} '-]/gu, "").replace(/ {2,}/g, " ")
+/** Solo letras, espacios, apóstrofo y guion, en mayúsculas (como en el resto de la plantilla). */
+export const limpiarNombre = (valor: string) =>
+  valor.replace(/[^\p{L}\p{M} '-]/gu, "").replace(/ {2,}/g, " ").toLocaleUpperCase("es-MX")

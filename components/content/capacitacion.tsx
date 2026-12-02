@@ -4,10 +4,12 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { Briefcase, BookOpen, BookUp, ClipboardList, FileUp, MessageSquareShare } from "lucide-react"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { useCapacitacion, useNuevoIngreso, useRole } from "@/lib/hooks"
-import type { Department, Position, Course, PositionCourse, Employee, EmployeeCourse, NuevoIngreso, NuevoIngresoUpdate } from "@/lib/hooks"
+import type { Department, Position, Course, PositionCourse, Employee, EmployeeCourse, NuevoIngreso } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
 
-import { CapEditEmployeeDialog, type EditEmployeeForm } from "@/components/content/cap-edit-employee-dialog"
+import { EmployeeRecordDialog } from "@/components/content/employee-record-dialog"
+import type { EditEmployeeForm } from "@/components/content/employee-edit-fields"
+import type { SeguimientoValue } from "@/components/content/plantilla/seguimiento-ingreso-fields"
 import { CapNewPositionDialog } from "@/components/content/cap-new-position-dialog"
 import { CapNewCourseDialog } from "@/components/content/cap-new-course-dialog"
 import { CapEditCourseDialog } from "@/components/content/cap-edit-course-dialog"
@@ -16,7 +18,6 @@ import { CapPositionsTab } from "@/components/content/cap-positions-tab"
 import { CapCoursesTab } from "@/components/content/cap-courses-tab"
 import { CapHistorialTab } from "@/components/content/cap-historial-tab"
 import { IngresoAcciones } from "@/components/content/plantilla/ingreso-acciones"
-import { SeguimientoIngresoDialog } from "@/components/content/plantilla/seguimiento-ingreso-dialog"
 import { IngresosSharePage } from "@/components/content/IngresosSharePage"
 import { CargarCursosPage } from "@/components/content/cargar-cursos-page"
 import { IncidenciasBulkImport } from "@/components/content/incidencias-bulk-import"
@@ -56,14 +57,13 @@ export default function CapacitacionContent() {
 
     createPosition, createCourse, updateCourse,
   } = useCapacitacion()
-  const { saving: ingresoSaving, fetchAll: fetchIngresos, createRecord, updateRecord, deleteRecord } = useNuevoIngreso()
+  const { saving: ingresoSaving, fetchAll: fetchIngresos, createRecord, updateRecord } = useNuevoIngreso()
 
   const [departments, setDepartments] = useState<Department[]>([])
   const [positions, setPositions] = useState<Position[]>([])
   const [courses, setCourses] = useState<Course[]>([])
   const [employees, setEmployees] = useState<Employee[]>([])
   const [ingresos, setIngresos] = useState<NuevoIngreso[]>([])
-  const [seguimiento, setSeguimiento] = useState<NuevoIngreso | null>(null)
   const [empCourses, setEmpCourses] = useState<EmployeeCourse[]>([])
   const [positionCourses, setPositionCourses] = useState<PositionCourse[]>([])
   const [loadingPositions, setLoadingPositions] = useState(false)
@@ -75,6 +75,8 @@ export default function CapacitacionContent() {
   const positionsLoaded = useRef(false)
   const positionsLoadPromise = useRef<Promise<void> | null>(null)
   const coursesLoaded = useRef(false)
+  // Copia en estado para dibujar: la referencia solo se lee dentro de las cargas, nunca al renderizar.
+  const [coursesReady, setCoursesReady] = useState(false)
   const coursesTabDataLoaded = useRef(false)
   const coursesTabDataVersion = useRef(0)
   const coursesTabLoadPromise = useRef<Promise<void> | null>(null)
@@ -87,10 +89,18 @@ export default function CapacitacionContent() {
   const [editCourseTarget, setEditCourseTarget] = useState<Course | null>(null)
   const [editCourseSaving, setEditCourseSaving] = useState(false)
 
-  const [editEmpOpen, setEditEmpOpen] = useState(false)
-  const [editEmpTarget, setEditEmpTarget] = useState<Employee | null>(null)
-  const [editEmpSaving, setEditEmpSaving] = useState(false)
-
+  // Ficha del empleado: toma al empleado de la lista para mostrar lo recién guardado.
+  const [fichaId, setFichaId] = useState<string | null>(null)
+  const [fichaOpen, setFichaOpen] = useState(false)
+  const fichaEmployee = useMemo(() => employees.find(emp => emp.id === fichaId) ?? null, [employees, fichaId])
+  // Borrado desde la ficha: la ficha se cierra y su fila muestra "Empleado eliminado" y cae
+  // (RemovedTableRow); al terminar, el empleado sale de la lista.
+  const [removingId, setRemovingId] = useState<string | null>(null)
+  const closeFicha = useCallback(() => setFichaOpen(false), [])
+  const quitarEmpleado = useCallback((id: string) => {
+    setEmployees(prev => prev.filter(emp => emp.id !== id))
+    setRemovingId(current => current === id ? null : current)
+  }, [])
 
 
   const loadCoursesData = useCallback(async () => {
@@ -101,11 +111,14 @@ export default function CapacitacionContent() {
   }, [fetchCourses])
 
   const loadEmployees = useCallback((refresh = false) => {
+    // Al refrescar con la tabla ya cargada (p. ej. tras crear un empleado) no se muestra el
+    // esqueleto: la tabla se queda y se actualiza en su lugar al llegar los datos.
+    const enSegundoPlano = refresh && employeesLoaded.current
     if (refresh) employeesLoaded.current = false
     if (employeesLoaded.current) return Promise.resolve()
     if (employeesLoadPromise.current) return employeesLoadPromise.current
 
-    setLoadingEmployees(true)
+    if (!enSegundoPlano) setLoadingEmployees(true)
     const loadPromise = (async () => {
       try {
         // Plantilla y el seguimiento de ingreso se muestran en la misma tabla.
@@ -179,6 +192,7 @@ export default function CapacitacionContent() {
 
         setCourses(courseData)
         coursesLoaded.current = true
+        setCoursesReady(true)
         setLoadingCourses(false)
 
         // 2. Relación puestos-cursos e historial en paralelo sin bloquear la lista de cursos.
@@ -264,46 +278,50 @@ export default function CapacitacionContent() {
     }
   }, [invalidateCoursesTabData, updateCourse, loadCoursesData])
 
-  const handleSaveEditEmp = useCallback(async (form: EditEmployeeForm) => {
-    if (!editEmpTarget) return
-    setEditEmpSaving(true)
-    const result = await updateEmployee(editEmpTarget.id, {
-      nombre: form.nombre.trim(),
+  /**
+   * Autoguardado de la ficha del empleado: sin aviso de éxito (la ficha muestra su estado) y la fila
+   * se actualiza en su lugar, sin recargar la tabla en cada pausa.
+   */
+  const autosaveEmployee = useCallback(async (emp: Employee, form: EditEmployeeForm) => {
+    const changes = {
+      nombre: form.nombre.trim().toLocaleUpperCase("es-MX"),
       puesto: form.puesto || null, departamento: form.departamento || null,
       area: form.area || null, turno: form.turno || null,
       fecha_ingreso: form.fecha_ingreso || null, jefe_directo: form.jefe_directo || null,
-      evaluacion_desempeno: form.evaluacion_desempeno.trim() || null,
-    })
-    setEditEmpSaving(false)
-    if (result.success) {
-      invalidateCoursesTabData()
-      setEditEmpOpen(false); setEditEmpTarget(null); loadEmployees(true)
-      if (result.aviso) notify.warning('Empleado actualizado', { description: result.aviso })
-      else notify.success('Empleado actualizado')
-    } else {
+    }
+    const result = await updateEmployee(emp.id, changes)
+    if (!result.success) {
       notify.error(result.error ?? 'No se pudo actualizar')
+      return false
     }
-  }, [editEmpTarget, invalidateCoursesTabData, updateEmployee, loadEmployees])
+    invalidateCoursesTabData()
+    setEmployees(prev => prev.map(item => item.id === emp.id ? { ...item, ...changes } : item))
+    // Su seguimiento recalcula fechas al cambiar el ingreso: se refresca sin recargar la tabla.
+    if (emp.numero && ingresosPorNumero.has(emp.numero)) setIngresos(await fetchIngresos())
+    if (result.aviso) notify.warning('Empleado actualizado', { description: result.aviso })
+    return true
+  }, [invalidateCoursesTabData, updateEmployee, ingresosPorNumero, fetchIngresos])
 
-
-  const handleDeleteEmployee = useCallback(async (emp: Employee) => {
-    const ok = await notify.confirm({
-      title: "Eliminar empleado",
-      description: `Se eliminará a ${emp.nombre}, también su seguimiento de ingreso. Sus cursos se conservan en los indicadores. No se puede deshacer.`,
-      confirmLabel: "Eliminar",
-      tone: "destructive",
-      requireInputText: "ELIMINAR",
-    })
-    if (!ok) return
+  /** Borrado real desde la ficha; la confirmación (escribir ELIMINAR) y el aviso final los pone la ficha. */
+  const deleteFromFicha = useCallback(async (emp: Employee) => {
     const result = await deleteEmployee(emp.id, emp.numero)
-    if (result.success) {
-      invalidateCoursesTabData()
-      setEmployees(prev => prev.filter(e => e.id !== emp.id))
-      notify.success('Empleado eliminado')
-    } else {
+    if (!result.success) {
       notify.error(result.error ?? 'No se pudo eliminar')
+      return false
     }
+    invalidateCoursesTabData()
+    // Se marca aquí y no al cerrar: la ficha se cierra en el mismo instante con su onClose anterior.
+    setRemovingId(emp.id)
+    return true
   }, [deleteEmployee, invalidateCoursesTabData])
+
+  /** Autoguardado del seguimiento desde la ficha: sin aviso de éxito y sin recargar la tabla. */
+  const autosaveSeguimiento = useCallback(async (ingreso: NuevoIngreso, value: SeguimientoValue) => {
+    const result = await updateRecord(ingreso.id, value)
+    if (!result.success) return false
+    setIngresos(prev => prev.map(item => item.id === ingreso.id ? { ...item, ...value } : item))
+    return true
+  }, [updateRecord])
 
   /** Alta única: Plantilla y seguimiento de ingreso (lib/hooks/useNuevoIngreso). */
   const handleCreateIngreso = useCallback(async (data: Omit<NuevoIngreso, "id" | "created_at" | "updated_at">) => {
@@ -311,27 +329,6 @@ export default function CapacitacionContent() {
     if (result.success) { invalidateCoursesTabData(); void loadEmployees(true) }
     return result.success
   }, [createRecord, invalidateCoursesTabData, loadEmployees])
-
-  const handleSaveSeguimiento = useCallback(async (id: string, updates: NuevoIngresoUpdate) => {
-    const result = await updateRecord(id, updates)
-    if (!result.success) return
-    setSeguimiento(null)
-    void loadEmployees(true)
-  }, [updateRecord, loadEmployees])
-
-  const handleRemoveSeguimiento = useCallback(async (ingreso: NuevoIngreso) => {
-    const ok = await notify.confirm({
-      title: "Quitar del seguimiento",
-      description: `${ingreso.nombre} deja de mostrarse como nuevo ingreso. Seguirá en Plantilla.`,
-      confirmLabel: "Quitar",
-      tone: "destructive",
-    })
-    if (!ok) return
-    const result = await deleteRecord(ingreso.id)
-    if (!result.success) return
-    setSeguimiento(null)
-    setIngresos(prev => prev.filter(item => item.id !== ingreso.id))
-  }, [deleteRecord])
 
   const secciones = canEdit ? SECCIONES : SECCIONES.filter(seccion => !SOLO_EDICION.includes(seccion.id))
   const currentTab: PlantillaTab = employeesOnly || !secciones.some(seccion => seccion.id === activeTab) ? "historial" : activeTab
@@ -365,7 +362,7 @@ export default function CapacitacionContent() {
         ) : currentTab === "cursos" ? (
           <CapCoursesTab
             courses={courses}
-            loadingCourses={loadingCourses || !coursesLoaded.current}
+            loadingCourses={loadingCourses || !coursesReady}
             loadingDetails={loadingCourseDetails}
             isReadOnly={isReadOnly}
             positions={positions}
@@ -380,37 +377,25 @@ export default function CapacitacionContent() {
             employees={employees}
             ingresos={ingresosPorNumero}
             loadingEmployees={loadingEmployees}
-            canEdit={canEdit}
             acciones={canEdit ? <IngresoAcciones saving={ingresoSaving} onCreate={handleCreateIngreso} /> : undefined}
-            onEditEmployee={(emp) => { setEditEmpTarget(emp); setEditEmpOpen(true) }}
-            onDeleteEmployee={handleDeleteEmployee}
-            onSeguimiento={setSeguimiento}
+            onViewEmployee={emp => { setFichaId(emp.id); setFichaOpen(true) }}
+            removingId={removingId}
+            onRemoved={quitarEmpleado}
           />
         )}
       </SectionNavLayout>
 
 
-      <SeguimientoIngresoDialog
-        key={seguimiento?.id ?? "sin-seguimiento"}
-        record={seguimiento}
-        open={seguimiento !== null}
-        saving={ingresoSaving}
-        readOnly={!canEdit}
-        onClose={() => setSeguimiento(null)}
-        onSave={(id, updates) => void handleSaveSeguimiento(id, updates)}
-        onRemove={ingreso => void handleRemoveSeguimiento(ingreso)}
+      <EmployeeRecordDialog
+        employee={fichaEmployee}
+        ingreso={fichaEmployee?.numero ? ingresosPorNumero.get(fichaEmployee.numero) ?? null : null}
+        open={fichaOpen}
+        canEdit={canEdit && !isReadOnly}
+        onClose={closeFicha}
+        onSave={autosaveEmployee}
+        onSaveSeguimiento={autosaveSeguimiento}
+        onDelete={deleteFromFicha}
       />
-
-      <CapEditEmployeeDialog
-        employee={editEmpTarget}
-        open={editEmpOpen}
-        saving={editEmpSaving}
-        isReadOnly={isReadOnly}
-        onClose={() => { setEditEmpOpen(false); setEditEmpTarget(null) }}
-        onSave={handleSaveEditEmp}
-      />
-
-
 
       <CapNewPositionDialog
         open={newPosOpen}

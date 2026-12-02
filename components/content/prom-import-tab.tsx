@@ -3,7 +3,7 @@
 import React from "react"
 import { FileUp } from "lucide-react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ResponsiveShell, ModalHeader, ModalFooter } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import type { ReglaPromocionJSON, DatosPromocionJSON } from "@/lib/promociones/types"
 
 // ─── Preview de Reglas ─────────────────────────────────────────────────────
@@ -37,7 +37,7 @@ export function PromReglasPreview({
         onClose={onClose}
       />
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+      <ModalBody className="space-y-3">
         <p className="text-body-sm text-muted-foreground">
           Si ya existe una regla para el mismo puesto, será reemplazada.
         </p>
@@ -68,7 +68,7 @@ export function PromReglasPreview({
             </TableBody>
           </Table>
         </div>
-      </div>
+      </ModalBody>
       <ModalFooter
         onCancel={onClose}
         onConfirm={onConfirmar}
@@ -111,7 +111,7 @@ export function PromDatosPreview({
         onClose={onClose}
       />
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+      <ModalBody className="space-y-3">
         <p className="text-body-sm text-muted-foreground">
           El enlace es por <strong>N.N</strong> (número de empleado). Si ya existe un registro se actualizará.
         </p>
@@ -152,7 +152,7 @@ export function PromDatosPreview({
             </TableBody>
           </Table>
         </div>
-      </div>
+      </ModalBody>
       <ModalFooter
         onCancel={onClose}
         onConfirm={onConfirmar}

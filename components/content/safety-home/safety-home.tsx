@@ -1,28 +1,23 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { AlertCircle, CalendarDays, Camera, ClipboardCheck, Hourglass, Loader2, Plus, RotateCw } from "lucide-react"
+import { AlertCircle, CalendarDays, Camera, ClipboardCheck, Hourglass, Plus, RotateCw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { FilterBar, SINGLE_FILTER_OPERATORS, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
 import { SectionNavLayout } from "@/components/ui/section-nav-layout"
-import { textoAISO } from "@/lib/fechas"
 import { useRole } from "@/lib/hooks/useRole"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { PanelEmpty } from "@/components/dashboard-panel"
 import { CompletionEvidenceDialog } from "./completion-evidence-dialog"
 import { CompletionEvidenceViewer } from "./completion-evidence-viewer"
 import { CreateFindingDialog } from "./create-finding-dialog"
-import { EditFindingDialog } from "./edit-finding-dialog"
 import type { FindingPreview } from "./finding-constraints"
-import { findingDueDate, isFindingOverdue, isoWeek, sortWeekKeysDesc } from "./finding-constraints"
+import { findingDueDate, isFindingOverdue, sortWeekKeysDesc } from "./finding-constraints"
 import { FindingFloatingPanel } from "./finding-detail"
 import { FindingList, FindingListSkeleton } from "./finding-list"
-import { deleteFinding, loadFindings, setFindingStatus } from "./findings-data"
+import { FindingRecord } from "./finding-record"
+import { deleteFinding, loadFindings, setFindingStatus, updateFinding } from "./findings-data"
 import { notify } from "@/lib/notify"
 import { ImageExpansion } from "./image-expansion"
 import { useWalkInbox } from "./use-walk-inbox"
@@ -54,10 +49,12 @@ export function SafetyHome() {
   const [expandedCompletion, setExpandedCompletion] = useState<FindingPreview | null>(null)
   const [expandedCompletionImage, setExpandedCompletionImage] = useState<{ src: string; evidences: string[]; alt: string } | null>(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
-  const [editing, setEditing] = useState<FindingPreview | null>(null)
+  // Ficha del hallazgo: toma el hallazgo de la lista para mostrar lo recién guardado.
+  const [fichaId, setFichaId] = useState<string | null>(null)
+  const [fichaOpen, setFichaOpen] = useState(false)
+  // Hallazgo recién borrado: su fila muestra el aviso y cae (RemovedTableRow).
+  const [removingId, setRemovingId] = useState<string | null>(null)
   const [managingCompletion, setManagingCompletion] = useState<FindingPreview | null>(null)
-  const [deleting, setDeleting] = useState<FindingPreview | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
   const populatedWeeks = useMemo(
     () => sortWeekKeysDesc([...new Set(findingPreviews.map(weekKeyOf))]),
     [findingPreviews],
@@ -112,6 +109,40 @@ export function SafetyHome() {
   )
   const selectedIndex = filteredFindings.findIndex((finding) => finding.id === selectedId)
   const selectedFinding = selectedIndex >= 0 ? filteredFindings[selectedIndex] : null
+
+  // Ficha del hallazgo (editar y borrar). El autoguardado actualiza la fila en su lugar.
+  const saveFromFicha = async (updated: FindingPreview) => {
+    try {
+      await updateFinding(updated)
+      setFindingPreviews((current) => current.map((item) => item.id === updated.id ? updated : item))
+      return true
+    } catch (err) {
+      notify.error(describeSupabaseError(err, "No se pudo guardar el hallazgo"))
+      return false
+    }
+  }
+
+  // Borrado desde la ficha: la ficha se cierra y la fila muestra "Hallazgo eliminado" y cae.
+  const deleteFromFicha = async (finding: FindingPreview) => {
+    try {
+      await deleteFinding(finding)
+      // Se marca aquí y no al cerrar: la ficha se cierra en el mismo instante con su onClose anterior.
+      setRemovingId(finding.id)
+      return true
+    } catch (err) {
+      notify.error(describeSupabaseError(err, "No se pudo borrar el hallazgo"))
+      return false
+    }
+  }
+
+  // Al terminar la animación, el hallazgo sale de la lista; si era el último de su semana, se pasa a la más reciente.
+  const quitarHallazgo = (id: string) => {
+    const remaining = findingPreviews.filter((item) => item.id !== id)
+    const remainingWeeks = sortWeekKeysDesc([...new Set(remaining.map(weekKeyOf))])
+    setFindingPreviews(remaining)
+    setSelectedWeek(remainingWeeks.includes(selectedWeek) ? selectedWeek : remainingWeeks[0] ?? "")
+    setRemovingId((current) => current === id ? null : current)
+  }
 
   // Cerrar exige evidencia de cumplimiento (la acción solo se habilita con ella); reabrir vuelve a En seguimiento.
   const toggleClosed = async (finding: FindingPreview) => {
@@ -227,8 +258,9 @@ export function SafetyHome() {
                 narrow={false}
                 onSelect={(finding) => setSelectedId(finding.id)}
                 canEdit={canEdit}
-                onEdit={setEditing}
-                onDelete={setDeleting}
+                onView={(finding) => { setFichaId(finding.id); setFichaOpen(true) }}
+                removingId={removingId}
+                onRemoved={quitarHallazgo}
                 onManageCompletion={setManagingCompletion}
                 onToggleClosed={toggleClosed}
               />
@@ -283,21 +315,13 @@ export function SafetyHome() {
           />
         )}
 
-        {editing && (
-          <EditFindingDialog
-            key={editing.id}
-            finding={editing}
-            onClose={() => setEditing(null)}
-            onSaved={async (updated) => {
-              const iso = textoAISO(updated.date)
-              const updatedWeek = iso ? `${iso.slice(0, 4)}-${isoWeek(iso)}` : undefined
-              await refreshFindings(
-                updatedWeek && updatedWeek !== selectedWeek ? updatedWeek : undefined,
-                "El hallazgo se guardó, pero no se pudo actualizar la lista. Recarga la página.",
-              )
-            }}
-          />
-        )}
+        <FindingRecord
+          finding={findingPreviews.find((item) => item.id === fichaId) ?? null}
+          open={fichaOpen}
+          onClose={() => setFichaOpen(false)}
+          onSave={saveFromFicha}
+          onDelete={deleteFromFicha}
+        />
 
         {managingCompletion && (
           <CompletionEvidenceDialog
@@ -308,45 +332,6 @@ export function SafetyHome() {
           />
         )}
 
-        <AlertDialog open={!!deleting} onOpenChange={(open) => { if (!open && !isDeleting) setDeleting(null) }}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>¿Borrar hallazgo?</AlertDialogTitle>
-              <AlertDialogDescription>Se borrará el hallazgo y sus evidencias.</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
-              <AlertDialogAction
-                disabled={isDeleting}
-                aria-busy={isDeleting || undefined}
-                className="bg-destructive text-destructive-foreground ui-hover-destructive"
-                onClick={async (event) => {
-                  event.preventDefault()
-                  if (!deleting) return
-                  setIsDeleting(true)
-                  try {
-                    await deleteFinding(deleting)
-                    const remaining = findingPreviews.filter((item) => item.id !== deleting.id)
-                    const remainingWeeks = sortWeekKeysDesc([...new Set(remaining.map(weekKeyOf))])
-                    const nextWeek = remainingWeeks.includes(selectedWeek) ? selectedWeek : remainingWeeks[0] ?? ""
-                    setFindingPreviews(remaining)
-                    setSelectedWeek(nextWeek)
-                    setDeleting(null)
-                    setError("")
-                  } catch (err) {
-                    setError(describeSupabaseError(err, "No se pudo borrar el hallazgo"))
-                    setDeleting(null)
-                  } finally {
-                    setIsDeleting(false)
-                  }
-                }}
-              >
-                {isDeleting && <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-                Borrar
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
 
         <CreateFindingDialog
           open={isCreateOpen}

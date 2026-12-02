@@ -11,7 +11,6 @@ import {
   formatMes, INCIDENCIA_CATEGORIES, useIncidencias,
   type IncidenciaCategory, type IncidenciaRecord,
 } from "@/lib/hooks/useIncidencias"
-import { supabase } from "@/lib/supabase/client"
 import { notify } from "@/lib/notify"
 import { registerUnsavedChangesGuard } from "@/lib/unsaved-changes"
 
@@ -35,7 +34,6 @@ export function IncidenciasPage({ numeroEmpleado }: { numeroEmpleado: string }) 
   const { loading, saving, fetchByEmpleado, saveMonth } = useIncidencias()
   const fieldId = useId()
   const formId = `${fieldId}-form`
-  const [identity, setIdentity] = useState<{ nombre: string; puesto: string | null } | null>(null)
   const [selectedMonth, setSelectedMonth] = useState(currentMonth)
   const [records, setRecords] = useState<IncidenciaRecord[]>([])
   const [values, setValues] = useState(() => emptyByCategory(0))
@@ -48,18 +46,6 @@ export function IncidenciasPage({ numeroEmpleado }: { numeroEmpleado: string }) 
 
   useEffect(() => {
     void loadRecords()
-    let active = true
-    const loadIdentity = async () => {
-      const employee = await supabase.from("employees").select("nombre,puesto").eq("numero", numeroEmpleado).maybeSingle()
-      if (employee.data) {
-        if (active) setIdentity(employee.data)
-        return
-      }
-      const recentHire = await supabase.from("nuevo_ingreso").select("nombre,puesto").eq("numero", numeroEmpleado).limit(1)
-      if (active) setIdentity(recentHire.data?.[0] ?? null)
-    }
-    void loadIdentity()
-    return () => { active = false }
   }, [loadRecords, numeroEmpleado])
 
   useEffect(() => {
@@ -121,29 +107,20 @@ export function IncidenciasPage({ numeroEmpleado }: { numeroEmpleado: string }) 
 
   return (
     <div className="space-y-4">
-      {/* Barra única: empleado a la izquierda; mes y guardado a la derecha. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="min-w-0">
-          {identity ? <p className="truncate text-label-sm text-foreground">{identity.nombre}</p> : <Skeleton className="mb-1 h-4 w-48" />}
-          <p className="truncate text-body-sm tabular-nums text-muted-foreground">
-            #{numeroEmpleado}{identity?.puesto && ` · ${identity.puesto}`}
-          </p>
-        </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <nav aria-label="Cambiar mes" className="flex items-center gap-1">
-            <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" disabled={saving} onClick={() => void selectMonth(shiftMonth(selectedMonth, -1))} aria-label="Mes anterior">
-              <ChevronLeft aria-hidden="true" />
-            </Button>
-            <span aria-live="polite" className="min-w-32 text-center text-label-sm text-foreground">{formatMes(selectedMonth)}</span>
-            <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" disabled={saving} onClick={() => void selectMonth(shiftMonth(selectedMonth, 1))} aria-label="Mes siguiente">
-              <ChevronRight aria-hidden="true" />
-            </Button>
-          </nav>
-          <Button type="submit" form={formId} size="sm" className="touch-target" disabled={!dirty || saving || loading} aria-busy={saving || undefined}>
-            {saving ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Check aria-hidden="true" />}
-            Guardar cambios
+      <div className="flex flex-wrap items-center gap-2">
+        <nav aria-label="Cambiar mes" className="flex items-center gap-1">
+          <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" disabled={saving} onClick={() => void selectMonth(shiftMonth(selectedMonth, -1))} aria-label="Mes anterior">
+            <ChevronLeft aria-hidden="true" />
           </Button>
-        </div>
+          <span aria-live="polite" className="min-w-32 text-center text-label-sm text-foreground">{formatMes(selectedMonth)}</span>
+          <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" disabled={saving} onClick={() => void selectMonth(shiftMonth(selectedMonth, 1))} aria-label="Mes siguiente">
+            <ChevronRight aria-hidden="true" />
+          </Button>
+        </nav>
+        <Button type="submit" form={formId} size="sm" className="touch-target ml-auto" disabled={!dirty || saving || loading} aria-busy={saving || undefined}>
+          {saving ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Check aria-hidden="true" />}
+          Guardar cambios
+        </Button>
       </div>
 
       {loading ? (

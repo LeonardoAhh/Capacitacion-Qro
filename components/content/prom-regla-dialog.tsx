@@ -5,7 +5,7 @@ import { CircleAlert, Save } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
-import { ResponsiveShell, ModalHeader, ModalFooter } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import type { ReglaPromocionInput, ReglaPromocionRow } from "@/lib/hooks/useReglasPromocionCRUD"
 import { PROMOTION_ICON } from "@/lib/promociones/icon-styles"
 import { describeSupabaseError } from "@/lib/supabase/errors"
@@ -114,7 +114,7 @@ export function PromReglaDialog({
         onClose={onClose}
       />
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+      <ModalBody className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label className="text-body-sm text-muted-foreground">Puesto actual</Label>
@@ -214,7 +214,7 @@ export function PromReglaDialog({
         </div>
 
         {error && <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
-      </div>
+      </ModalBody>
       <ModalFooter
         onCancel={onClose}
         onConfirm={handleGuardar}

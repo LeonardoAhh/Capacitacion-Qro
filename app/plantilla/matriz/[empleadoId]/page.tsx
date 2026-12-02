@@ -1,7 +1,5 @@
 import type { Metadata } from "next"
-import Dashboard from "@/components/Dashboard"
 import { CapMatrizPage } from "@/components/content/cap-matriz-page"
-import { PLANTILLA_PATH } from "@/components/content/plantilla-paths"
 
 export const metadata: Metadata = {
   title: "Matriz de capacitación",
@@ -9,16 +7,15 @@ export const metadata: Metadata = {
 
 export default async function MatrizCapacitacionRoute({
   params,
+  searchParams,
 }: {
   params: Promise<{ empleadoId: string }>
+  searchParams: Promise<{ origen?: string }>
 }) {
   const { empleadoId } = await params
+  const { origen } = await searchParams
 
   return (
-    <Dashboard
-      headerTitleHref={PLANTILLA_PATH}
-      headerTitleHrefLabel="Volver a plantilla"
-      content={<CapMatrizPage key={empleadoId} empleadoId={empleadoId} />}
-    />
+    <CapMatrizPage key={empleadoId} empleadoId={empleadoId} headerTitleBack={origen === "plantilla"} />
   )
 }

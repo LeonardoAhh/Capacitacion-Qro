@@ -1,5 +1,6 @@
 "use client"
 
+import { RemovedCard } from "@/components/ui/removed-item"
 import { cn } from "@/lib/utils"
 import {
   KanbanApoyo, KanbanBloqueo, KanbanFechas, KanbanPersonas, KanbanPrioridadFlag, KanbanResumen, KanbanTarjetaMenu,
@@ -14,8 +15,9 @@ interface KanbanCardProps {
 
 /** Tarjeta compacta: tipo, título, bloqueo, descripción breve, fechas, avance y personas. Arrastrable entre columnas. */
 export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
-  const { ver, resumenes } = useKanbanAcciones()
+  const { ver, resumenes, removingId, quitar } = useKanbanAcciones()
   const concluida = tarjeta.estado === "concluido"
+  if (tarjeta.id === removingId) return <RemovedCard label="Tarjeta eliminada" onDone={() => quitar(tarjeta.id)} />
 
   return (
     <article

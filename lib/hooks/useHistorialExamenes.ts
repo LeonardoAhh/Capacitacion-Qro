@@ -204,8 +204,7 @@ export function useHistorialExamenes() {
       if (cachedList) {
         cachedList = { data: cachedList.data.filter((ex) => ex.id !== id), at: cachedList.at }
       }
-      setExamenes((prev) => prev.filter((ex) => ex.id !== id))
-      notify.success("Examen eliminado")
+      // La tabla anima la fila con "Examen eliminado" y luego lo quita con `quitar`.
       return true
     } catch (e: unknown) {
       console.error(e)
@@ -214,5 +213,10 @@ export function useHistorialExamenes() {
     }
   }, [])
 
-  return { examenes, loading, error, buscar, eliminar }
+  /** Quita de la lista un examen ya borrado (al terminar la animación de su fila). */
+  const quitar = useCallback((id: string) => {
+    setExamenes((prev) => prev.filter((ex) => ex.id !== id))
+  }, [])
+
+  return { examenes, loading, error, buscar, eliminar, quitar }
 }

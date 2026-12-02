@@ -13,8 +13,10 @@ import { KanbanAvisos } from "@/components/kanban-avisos"
 import { SidebarToggleIcon } from "@/components/ui/sidebar-toggle-icon"
 
 interface HeaderProps {
+  title?: string
   titleHref?: string
   titleHrefLabel?: string
+  titleBack?: boolean
   showMobileSidebar: boolean
   onOpenSidebar: () => void
   /** Escritorio: la barra lateral está oculta por completo. */
@@ -27,8 +29,10 @@ interface HeaderProps {
 }
 
 export default function Header({
+  title,
   titleHref,
   titleHrefLabel,
+  titleBack = false,
   showMobileSidebar,
   onOpenSidebar,
   sidebarCollapsed,
@@ -39,7 +43,7 @@ export default function Header({
   const sidebarLabel = sidebarCollapsed ? "Mostrar Menú" : "Ocultar Menú"
   const pathname = usePathname()
   const router = useRouter()
-  const pageLabel = getRouteLabel(pathname)
+  const pageLabel = title ?? getRouteLabel(pathname)
 
   return (
     // Altura y barra de estado: .workspace-header en globals.css.
@@ -88,9 +92,19 @@ export default function Header({
               {titleHref ? <Link href={titleHref}
                 // Con una captura sin guardar se confirma antes de volver.
                 onNavigate={event => {
-                  if (!hasUnsavedChanges()) return
-                  event.preventDefault()
-                  void confirmUnsavedChanges().then(confirmed => { if (confirmed) router.push(titleHref) })
+                  if (hasUnsavedChanges()) {
+                    event.preventDefault()
+                    void confirmUnsavedChanges().then(confirmed => {
+                      if (!confirmed) return
+                      if (titleBack) router.back()
+                      else router.push(titleHref)
+                    })
+                    return
+                  }
+                  if (titleBack) {
+                    event.preventDefault()
+                    router.back()
+                  }
                 }}
                 aria-label={titleHrefLabel ? `${pageLabel}. ${titleHrefLabel}` : pageLabel} className="inline-flex min-h-(--control-height) max-w-full items-center gap-2 rounded-md pr-2 transition-colors hover:text-primary-text">
                 <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />

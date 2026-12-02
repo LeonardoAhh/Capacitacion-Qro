@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { MESES, nombreCursoPlan, type CursoSeguimiento, type DatosSeguimiento } from "@/lib/plan-anual"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
@@ -81,7 +81,7 @@ export function PlanAnualProgressDialog({ curso, canEdit, onClose, onSave }: Pla
         <Detail label="Aplica para" value={curso.aplica_para} />
       </dl>
       {canEdit ? (
-        <div className="grid gap-4 overflow-y-auto p-(--card-padding) sm:grid-cols-2">
+        <ModalBody className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1 sm:col-span-2">
             <p className="text-label-sm text-muted-foreground">Periodo programado</p>
             <p className="text-body-md text-foreground">{periodoProgramado}</p>
@@ -134,9 +134,10 @@ export function PlanAnualProgressDialog({ curso, canEdit, onClose, onSave }: Pla
             </div>
           )}
           {error && <p role="alert" className="text-body-sm text-destructive sm:col-span-2">{error}</p>}
-        </div>
+        </ModalBody>
       ) : (
-        <dl className="grid gap-4 p-6 sm:grid-cols-2">
+        <ModalBody>
+          <dl className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Detail label="Periodo programado" value={periodoProgramado} />
           </div>
@@ -156,6 +157,7 @@ export function PlanAnualProgressDialog({ curso, canEdit, onClose, onSave }: Pla
             </div>
           )}
         </dl>
+        </ModalBody>
       )}
       <ModalFooter onCancel={onClose} cancelLabel="Cerrar" onConfirm={canEdit ? handleSave : undefined}
         confirmLabel="Guardar seguimiento" saving={saving} />

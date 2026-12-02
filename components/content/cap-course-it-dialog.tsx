@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { isoATexto } from "@/lib/fechas"
 import type { Course, Employee, EmployeeCourse } from "@/lib/hooks"
@@ -240,7 +240,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
     >
       <ModalHeader title="Exportar formato IT" onClose={handleClose} />
 
-      <div className="space-y-4 overflow-y-auto bg-card px-4 py-4 sm:px-6">
+      <ModalBody className="space-y-4">
         <p className="text-body-sm text-muted-foreground">
           Hoja: hoja1 · Columnas: NoEmpleado, CodCurso, FechaAplicacion, Calificacion y Observaciones.
         </p>
@@ -379,7 +379,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
             </span>
           </div>
         )}
-      </div>
+      </ModalBody>
 
       <ModalFooter
         onCancel={handleClose}

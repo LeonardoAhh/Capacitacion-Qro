@@ -8,7 +8,8 @@ import { type SemestralEmployee, type SemestralDeptGroup } from "@/lib/hooks/use
 import { formatDate } from "@/lib/hooks/useNuevoIngreso"
 import { getCierrePeriodo, mesesDeAntiguedad } from "@/lib/desempeno/elegibilidad"
 import { DepartmentPage } from "./desempeno/department-page"
-import { PendingEmployeeCell, PendingTable, type PendingColumn } from "./desempeno/pending-table"
+import { EmployeeCell } from "@/components/ui/employee-cell"
+import { PendingTable, type PendingColumn } from "./desempeno/pending-table"
 
 interface Props {
   /** Periodo semestral elegido: la antigüedad se mide a su cierre (la misma fecha de la regla de elegibilidad). */
@@ -82,7 +83,7 @@ export default function DesempenoSemestralPendientes({ periodo, loading, deptGro
           return (
             <TableRow key={item.dbId}>
               <TableCell>
-                <PendingEmployeeCell numero={item.numero} nombre={item.nombre} hidden={[
+                <EmployeeCell numero={item.numero} nombre={item.nombre} hidden={[
                   { text: item.puesto, from: "md" },
                   { text: ingreso && `Ingreso ${ingreso}`, from: "lg" },
                 ]} />

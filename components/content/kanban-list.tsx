@@ -1,5 +1,6 @@
 "use client"
 
+import { RemovedTableRow } from "@/components/ui/removed-item"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import {
@@ -16,7 +17,7 @@ interface KanbanListProps {
 
 /** Vista de lista: una fila por tarjeta, con las mismas piezas que la vista de tablero. */
 export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
-  const { ver } = useKanbanAcciones()
+  const { ver, removingId, quitar } = useKanbanAcciones()
   if (tarjetas.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-border bg-card px-4 py-10 text-center">
@@ -41,6 +42,9 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
         </TableHeader>
         <TableBody>
           {tarjetas.map(tarjeta => {
+            if (tarjeta.id === removingId) {
+              return <RemovedTableRow key={tarjeta.id} colSpan={7} label="Tarjeta eliminada" onDone={() => quitar(tarjeta.id)} />
+            }
             const responsable = tarjeta.responsable_id ? miembros.get(tarjeta.responsable_id) ?? null : null
             return (
               <TableRow key={tarjeta.id}>

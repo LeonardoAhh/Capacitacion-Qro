@@ -696,6 +696,16 @@ body {
     border-radius: var(--radius-avatar);
 }
 
+/* Radix oculta la barra del Select (la reemplaza con flechas que desplazan al pasar el mouse);
+   sin esas flechas, la lista muestra la barra fina como el resto de menús. */
+.ui-select-viewport[data-radix-select-viewport] {
+    scrollbar-width: thin;
+}
+
+.ui-select-viewport[data-radix-select-viewport]::-webkit-scrollbar {
+    display: block;
+}
+
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
     background-color: hsl(var(--muted-foreground) / var(--scrollbar-thumb-hover-opacity));
 }

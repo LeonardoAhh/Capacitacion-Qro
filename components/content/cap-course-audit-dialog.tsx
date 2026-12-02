@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import type { Course, Employee, EmployeeCourse } from "@/lib/hooks"
 import { getLatestEmployeeCourseAttempts, normalizeCourseName } from "@/lib/hooks/useCapacitacion"
 import { notify } from "@/lib/notify"
@@ -169,7 +169,7 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
         onClose={handleClose}
       />
 
-      <div className="space-y-4 overflow-y-auto bg-card px-4 py-4 sm:px-6">
+      <ModalBody className="space-y-4">
         <p className="text-body-md text-muted-foreground">
           Último intento por empleado del curso seleccionado.
         </p>
@@ -268,7 +268,7 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
             </span>
           </div>
         )}
-      </div>
+      </ModalBody>
 
       <ModalFooter
         onCancel={handleClose}

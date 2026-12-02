@@ -1,11 +1,10 @@
 "use client"
 
 import { useId, useState } from "react"
-import { Button } from "@/components/ui/button"
 import { DateTextInput } from "@/components/ui/date-text-input"
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { normalizeBirthdayDate } from "@/lib/cumpleanos"
 import { notify } from "@/lib/notify"
 import { EmployeeNumberInput } from "@/components/ui/employee-inputs"
@@ -83,22 +82,9 @@ export function CumpleanosRegistroDialog({ open, onOpenChange, onSaved }: Cumple
   }
 
   return (
-    <Dialog open={open} onOpenChange={change}>
-      <DialogContent
-        size="xs"
-        footer={
-          <DialogFooter>
-            <Button type="button" variant="outline" size="sm" onClick={() => change(false)} disabled={saving}>Cancelar</Button>
-            <Button type="submit" form={formId} size="sm" loading={saving}>
-              Guardar
-            </Button>
-          </DialogFooter>
-        }
-      >
-        <DialogHeader>
-          <DialogTitle>Nuevo cumpleaños</DialogTitle>
-        </DialogHeader>
-
+    <ResponsiveShell open={open} onClose={() => change(false)} size="xs" title="Nuevo cumpleaños">
+      <ModalHeader title="Nuevo cumpleaños" onClose={() => change(false)} />
+      <ModalBody>
         <form key={version} id={formId} className="grid gap-4"
           onSubmit={event => { event.preventDefault(); void save() }}>
           <div className={FIELD}>
@@ -118,8 +104,11 @@ export function CumpleanosRegistroDialog({ open, onOpenChange, onSaved }: Cumple
               value={email} onChange={event => setEmail(event.target.value)} disabled={saving} />
           </div>
           {error && <p id={errorId} role="alert" className="text-body-sm text-destructive">{error}</p>}
+          {/* Enter en un campo envía el formulario. */}
+          <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
         </form>
-      </DialogContent>
-    </Dialog>
+      </ModalBody>
+      <ModalFooter onCancel={() => change(false)} onConfirm={() => void save()} saving={saving} />
+    </ResponsiveShell>
   )
 }

@@ -5,7 +5,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { isoATexto } from "@/lib/fechas"
 import { cargarAccidentesDeEmpleado, SEVERIDADES, type Accidente } from "@/lib/salud-ocupacional"
-import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { cn } from "@/lib/utils"
 
@@ -25,7 +24,6 @@ const incapacidadLabel = (accidente: Accidente) =>
  */
 export function AccidentesEmpleado({ numeroEmpleado }: { numeroEmpleado: string }) {
   const [accidentes, setAccidentes] = useState<Accidente[] | null>(null)
-  const [nombre, setNombre] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -33,19 +31,11 @@ export function AccidentesEmpleado({ numeroEmpleado }: { numeroEmpleado: string 
     cargarAccidentesDeEmpleado(numeroEmpleado)
       .then(rows => { if (active) setAccidentes(rows) })
       .catch(caught => { if (active) setError(describeSupabaseError(caught, "No se pudieron cargar los accidentes")) })
-    supabase.from("employees").select("nombre").eq("numero", numeroEmpleado).maybeSingle()
-      .then(({ data }) => { if (active) setNombre(data?.nombre ?? null) })
     return () => { active = false }
   }, [numeroEmpleado])
 
   return (
     <div className="space-y-4">
-      {/* Mismo encabezado que los demás apartados de Registros. */}
-      <div className="min-w-0">
-        {nombre ? <p className="truncate text-label-sm text-foreground">{nombre}</p> : <Skeleton className="mb-1 h-4 w-48" />}
-        <p className="text-body-sm tabular-nums text-muted-foreground">#{numeroEmpleado}</p>
-      </div>
-
       {error ? (
         <p role="alert" className="rounded-xl border px-(--card-padding) py-3 text-body-md text-destructive">{error}</p>
       ) : !accidentes ? (
@@ -59,7 +49,7 @@ export function AccidentesEmpleado({ numeroEmpleado }: { numeroEmpleado: string 
       ) : (
         <div className="overflow-hidden rounded-xl border bg-card">
           <Table className="table-fixed">
-            <caption className="sr-only">Accidentes de {nombre ?? `#${numeroEmpleado}`}</caption>
+            <caption className="sr-only">Accidentes de #{numeroEmpleado}</caption>
             <TableHeader className="bg-muted/50">
               <TableRow className="hover:bg-transparent">
                 <TableHead scope="col" className={cn(HEAD, "w-28")}>Fecha</TableHead>

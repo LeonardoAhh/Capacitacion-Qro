@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback, useMemo } from "react"
-import { Building2, CircleAlert, Loader2, Pencil, Plus, Trash2 } from "lucide-react"
+import { Building2, CircleAlert, Pencil, Plus, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -16,15 +16,14 @@ import {
   type FilterFieldDef,
 } from "@/components/ui/filter-token-bar"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+import { RemovedTableRow } from "@/components/ui/removed-item"
 import { useRole } from "@/lib/hooks"
 import { PreguntaExamenDialog } from "@/components/content/pregunta-examen-dialog"
 import type { PreguntaExamen, PreguntaInsert } from "@/lib/hooks/useExamenes"
 import { CATALOGO_ORGANIZACIONAL } from "@/lib/catalogo"
 import { cn } from "@/lib/utils"
+import { notify } from "@/lib/notify"
+import { describeSupabaseError } from "@/lib/supabase/errors"
 
 const DEPARTAMENTOS = Object.keys(CATALOGO_ORGANIZACIONAL)
 const EXAMEN_FILTER_FIELDS: FilterFieldDef[] = [
@@ -50,20 +49,22 @@ interface ExamenesContentProps {
   onCrear: (pregunta: PreguntaInsert) => Promise<PreguntaExamen>
   onActualizar: (id: string, cambios: Partial<PreguntaInsert>) => Promise<PreguntaExamen>
   onEliminar: (id: string) => Promise<void>
+  /** Quita de la lista una pregunta ya borrada, al terminar la animación de su fila. */
+  onQuitar: (id: string) => void
 }
 
 /** Pregunta en edición: `id` null crea una nueva. */
 type Editor = { id: string | null; initial: PreguntaInsert | null }
 
 export default function ExamenesContent({
-  preguntas, loading, error, totalBanco = null, onBuscar, onCrear, onActualizar, onEliminar,
+  preguntas, loading, error, totalBanco = null, onBuscar, onCrear, onActualizar, onEliminar, onQuitar,
 }: ExamenesContentProps) {
   const { isReadOnly } = useRole()
   const [searchTerm, setSearchTerm] = useState("")
   const [departamento, setDepartamento] = useState(FILTER_ALL)
   const [editor, setEditor] = useState<Editor | null>(null)
-  const [deleteId, setDeleteId] = useState<string | null>(null)
-  const [deleting, setDeleting] = useState(false)
+  // Pregunta recién borrada: su fila muestra el aviso y cae antes de salir de la lista.
+  const [removingId, setRemovingId] = useState<string | null>(null)
   const [page, setPage] = useState(1)
 
   // El banco se consulta con texto, con departamento o con ambos.
@@ -107,16 +108,21 @@ export default function ExamenesContent({
     if (consultando) onBuscar(searchTerm, depFiltro)
   }
 
-  const handleDelete = async () => {
-    if (!deleteId) return
-    setDeleting(true)
+  const handleDelete = async (id: string) => {
+    const confirmed = await notify.confirm({
+      title: "Eliminar pregunta",
+      description: "Esta acción no se puede deshacer. La pregunta será eliminada permanentemente del banco.",
+      confirmLabel: "Eliminar",
+      tone: "destructive",
+      appearance: "minimal",
+    })
+    if (!confirmed) return
     try {
-      await onEliminar(deleteId)
-      setDeleteId(null)
-    } catch {
-      // error se maneja en el hook
-    } finally {
-      setDeleting(false)
+      await onEliminar(id)
+      // La fila muestra "Pregunta eliminada" y cae (RemovedTableRow) antes de salir de la lista.
+      setRemovingId(id)
+    } catch (cause) {
+      notify.error(describeSupabaseError(cause, "No se pudo eliminar la pregunta"))
     }
   }
 
@@ -185,7 +191,10 @@ export default function ExamenesContent({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginadas.map(p => (
+              {paginadas.map(p => p.id === removingId ? (
+                <RemovedTableRow key={p.id} colSpan={4} label="Pregunta eliminada"
+                  onDone={() => { onQuitar(p.id); setRemovingId(current => current === p.id ? null : current) }} />
+              ) : (
                 <TableRow key={p.id}>
                   <TableCell>
                     <span className="block truncate text-label-sm text-foreground">{p.pregunta}</span>
@@ -198,7 +207,7 @@ export default function ExamenesContent({
                       <Button variant="ghost" size="icon" className="text-muted-foreground" onClick={() => openEdit(p)} disabled={isReadOnly} aria-label="Editar pregunta">
                         <Pencil aria-hidden="true" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => setDeleteId(p.id)} disabled={isReadOnly} aria-label="Eliminar pregunta">
+                      <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => void handleDelete(p.id)} disabled={isReadOnly} aria-label="Eliminar pregunta">
                         <Trash2 aria-hidden="true" />
                       </Button>
                     </div>
@@ -215,28 +224,6 @@ export default function ExamenesContent({
           onClose={() => setEditor(null)} onSave={handleSave} />
       )}
 
-      {/* Confirmar eliminación */}
-      <AlertDialog open={!!deleteId} onOpenChange={open => !open && setDeleteId(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar pregunta?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta acción no se puede deshacer. La pregunta será eliminada permanentemente del banco.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDelete}
-              disabled={isReadOnly || deleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {deleting && <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-              Eliminar
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   )
 }

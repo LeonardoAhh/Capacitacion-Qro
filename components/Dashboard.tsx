@@ -24,14 +24,16 @@ import { cn } from "@/lib/utils"
 
 interface DashboardProps {
   content?: ReactNode
+  headerTitle?: string
   headerTitleHref?: string
   headerTitleHrefLabel?: string
+  headerTitleBack?: boolean
   fullWidth?: boolean
   /** Desde lg, el contenido ocupa exactamente el alto del panel (vistas de una sola pantalla, p. ej. calendarios). */
   fillHeight?: boolean
 }
 
-export default function Dashboard({ content, headerTitleHref, headerTitleHrefLabel, fullWidth = false, fillHeight = false }: DashboardProps) {
+export default function Dashboard({ content, headerTitle, headerTitleHref, headerTitleHrefLabel, headerTitleBack, fullWidth = false, fillHeight = false }: DashboardProps) {
   const {
     showMobileSidebar,
     setShowMobileSidebar,
@@ -129,8 +131,10 @@ export default function Dashboard({ content, headerTitleHref, headerTitleHrefLab
 
         <div className="workspace-frame">
           <Header
+            title={headerTitle}
             titleHref={headerTitleHref}
             titleHrefLabel={headerTitleHrefLabel}
+            titleBack={headerTitleBack}
             showMobileSidebar={showMobileSidebar}
             onOpenSidebar={openMobileSidebar}
             sidebarCollapsed={isSidebarCollapsed}

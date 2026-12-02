@@ -1,0 +1,102 @@
+"use client"
+
+import { useState } from "react"
+import { ShieldCheck } from "lucide-react"
+import { RecordDialog } from "@/components/ui/record-dialog"
+import { SaveStatus } from "@/components/ui/save-status"
+import { useAutosave } from "@/lib/hooks/useAutosave"
+import type { DatosNecesidad, DncCourse, DncNecesidad, DncPosition, ProgramacionCurso } from "@/lib/dnc"
+import { DncNeedAuthorizationStep, DncNeedDetailsStep, DncNeedIdentityStep } from "./dnc-need-steps"
+import { faltaAutorizacion, faltaIdentidad, faltaJustificacion, formDeNecesidad, valorNecesidad } from "./dnc-need-dialog"
+
+/**
+ * Ficha de una necesidad DNC (RecordDialog, como la del empleado): necesidad, puestos,
+ * justificación y programación se editan juntos y se guardan solos; la autorización es su propio
+ * apartado en el pie y Eliminar va a la izquierda.
+ */
+export function DncNeedRecord({ necesidad, open, cursos, cursosLoading, cursosError, puestos, departmentName, programacionDe, onClose, onSave, onDelete }: {
+  necesidad: DncNecesidad | null
+  open: boolean
+  cursos: DncCourse[]
+  cursosLoading: boolean
+  cursosError: string | null
+  puestos: DncPosition[]
+  departmentName: string
+  /** Mes y tipo con los que el curso ya está en otras DNC del año. */
+  programacionDe: (courseId: string) => ProgramacionCurso | null
+  onClose: () => void
+  /** Guarda sin aviso de éxito; devuelve false si falló (y ya avisó el error). */
+  onSave: (necesidad: DncNecesidad, datos: DatosNecesidad) => Promise<boolean>
+  /** Elimina la necesidad; devuelve false si falló (y ya avisó el error). */
+  onDelete: (necesidad: DncNecesidad) => Promise<boolean>
+}) {
+  const [form, setForm] = useState<DatosNecesidad>(() => formDeNecesidad(necesidad))
+  const [falta, setFalta] = useState<string | null>(null)
+  const autosave = useAutosave<{ necesidad: DncNecesidad; datos: DatosNecesidad }>(({ necesidad: target, datos }) => onSave(target, datos))
+
+  // Cada apertura parte de los datos actuales de la necesidad.
+  const [openedFor, setOpenedFor] = useState<string | null>(open ? necesidad?.id ?? null : null)
+  const currentKey = open ? necesidad?.id ?? null : null
+  if (currentKey !== openedFor) {
+    setOpenedFor(currentKey)
+    if (open && necesidad) {
+      setForm(formDeNecesidad(necesidad))
+      setFalta(null)
+      autosave.reset()
+    }
+  }
+
+  if (!necesidad) return null
+
+  const change = (next: DatosNecesidad) => {
+    setForm(next)
+    const motivo = faltaIdentidad(next) ?? faltaJustificacion(next) ?? faltaAutorizacion(next)
+    setFalta(motivo)
+    // Incompleta no se guarda: todos los campos del formato son obligatorios.
+    if (motivo) autosave.reset()
+    else autosave.schedule({ necesidad, datos: next })
+  }
+  // Al editar se respetan mes y tipo guardados: cambiar el curso no los mueve.
+  const update = (field: keyof DatosNecesidad, value: string | number) => change({ ...form, [field]: valorNecesidad(field, value) })
+
+  const close = () => {
+    // Lo pendiente se guarda al cerrar, sin esperar la pausa.
+    void autosave.flush()
+    onClose()
+  }
+
+  const programacion = form.course_id ? programacionDe(form.course_id) : null
+
+  return (
+    <RecordDialog
+      open={open}
+      onClose={close}
+      size="xl"
+      title={necesidad.curso_nombre || "Necesidad"}
+      status={<SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />}
+      detail={(
+        <div className="grid gap-5 dense:gap-4">
+          <DncNeedIdentityStep form={form} onChange={update} cursos={cursos} cursosLoading={cursosLoading}
+            cursosError={cursosError} puestos={puestos} departmentName={departmentName}
+            onPositionsChange={positionIds => change({ ...form, position_ids: positionIds })} />
+          <DncNeedDetailsStep form={form} onChange={update} programacion={programacion} />
+        </div>
+      )}
+      sections={[{
+        id: "autorizacion",
+        title: "Autorización",
+        icon: <ShieldCheck aria-hidden="true" />,
+        content: <DncNeedAuthorizationStep form={form} onChange={update} />,
+      }]}
+      remove={{
+        title: "¿Eliminar necesidad?",
+        description: <p>Se eliminará «{necesidad.curso_nombre}» del reporte. No se puede deshacer.</p>,
+        onConfirm: () => {
+          // Lo que faltaba guardar ya no aplica: la necesidad se va.
+          autosave.reset()
+          return onDelete(necesidad)
+        },
+      }}
+    />
+  )
+}

@@ -8,6 +8,7 @@ import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/fil
 import { Skeleton } from "@/components/ui/skeleton"
 import { DncCreateDialog } from "@/components/content/dnc-create-dialog"
 import { DncNeedDialog } from "@/components/content/dnc-need-dialog"
+import { DncNeedRecord } from "@/components/content/dnc-need-record"
 import { DncReport } from "@/components/content/dnc-report"
 import { useRole } from "@/lib/hooks"
 import { useCatalogoCursos } from "@/lib/hooks/useCatalogoCursos"
@@ -34,6 +35,11 @@ export default function DncPage() {
   const [catalogError, setCatalogError] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [needDialog, setNeedDialog] = useState<DncNecesidad | "new" | null>(null)
+  // Ficha de la necesidad: toma la necesidad de la lista para mostrar lo recién guardado.
+  const [fichaId, setFichaId] = useState<string | null>(null)
+  const [fichaOpen, setFichaOpen] = useState(false)
+  // Borrado desde la ficha: la fila muestra "Necesidad eliminada" y cae (RemovedTableRow).
+  const [removingId, setRemovingId] = useState<string | null>(null)
   const cursos = useCatalogoCursos()
 
   // Departamentos, puestos y años no dependen del año visible: una sola carga por visita.
@@ -106,9 +112,20 @@ export default function DncPage() {
     setNeedDialog(need)
   }
 
-  async function handleSaveNeed(datos: DatosNecesidad) {
-    if (!selectedReport) return
-    const saved = await guardarNecesidadDnc(selectedReport.id, datos, needDialog && needDialog !== "new" ? needDialog : undefined)
+  function openFicha(need: DncNecesidad) {
+    cursos.cargar()
+    setFichaId(need.id)
+    setFichaOpen(true)
+  }
+
+  function quitarNecesidad(id: string) {
+    setNeeds(current => current.filter(item => item.id !== id))
+    setRemovingId(current => current === id ? null : current)
+  }
+
+  /** Guarda la necesidad y alinea mes y tipo del mismo curso en las demás DNC del año. */
+  async function persistNeed(reporteId: string, datos: DatosNecesidad, actual?: DncNecesidad) {
+    const saved = await guardarNecesidadDnc(reporteId, datos, actual)
     // Un curso tiene un solo mes y tipo en el año: las demás DNC con ese curso toman los guardados.
     const programacion = { mes_sugerido: saved.mes_sugerido, tipo: saved.tipo }
     const desfasadas = needs.filter(need => need.course_id && need.course_id === saved.course_id && need.id !== saved.id
@@ -120,25 +137,36 @@ export default function DncPage() {
         ? updated.map(need => need.id === saved.id ? saved : need)
         : [...updated, saved]
     })
+  }
+
+  async function handleSaveNeed(datos: DatosNecesidad) {
+    if (!selectedReport) return
+    await persistNeed(selectedReport.id, datos)
     setNeedDialog(null)
     notify.success("Necesidad guardada")
   }
 
-  async function handleDeleteNeed(need: DncNecesidad) {
-    const confirmed = await notify.confirm({
-      title: "Eliminar necesidad",
-      description: `Se eliminará «${need.curso_nombre}» del reporte.`,
-      confirmLabel: "Eliminar",
-      tone: "destructive",
-      appearance: "minimal",
-    })
-    if (!confirmed) return
+  /** Autoguardado desde la ficha: sin aviso de éxito (el estado se ve en el encabezado). */
+  async function saveFromFicha(need: DncNecesidad, datos: DatosNecesidad) {
+    try {
+      await persistNeed(need.reporte_id, datos, need)
+      return true
+    } catch (cause) {
+      notify.error(describeSupabaseError(cause, "No se pudo guardar la necesidad"))
+      return false
+    }
+  }
+
+  /** Borrado real desde la ficha; la fila muestra el aviso y cae (RemovedTableRow). */
+  async function deleteFromFicha(need: DncNecesidad) {
     try {
       await eliminarNecesidadDnc(need.id)
-      setNeeds(current => current.filter(item => item.id !== need.id))
-      notify.success("Necesidad eliminada")
+      // Se marca aquí y no al cerrar: la ficha se cierra en el mismo instante con su onClose anterior.
+      setRemovingId(need.id)
+      return true
     } catch (cause) {
       notify.error(describeSupabaseError(cause, "No se pudo eliminar la necesidad"))
+      return false
     }
   }
 
@@ -205,7 +233,7 @@ export default function DncPage() {
         <DncReport key={selectedReport.id} reporte={selectedReport} necesidades={reportNeeds}
           puestos={reportPositions} canEdit={canEdit} filtros={filtros}
           onSaveHeader={handleSaveHeader} onAdd={() => openNeedDialog("new")}
-          onEdit={openNeedDialog} onDelete={handleDeleteNeed} />
+          onView={openFicha} removingId={removingId} onRemoved={quitarNecesidad} />
       )}
       {ready && !selectedReport && (
         <Card className="p-(--card-padding) text-center text-body-md text-muted-foreground">
@@ -226,6 +254,13 @@ export default function DncPage() {
           departmentName={nombreDepartamento(selectedReport)}
           programacionDe={courseId => programacionPrevia(needs, reports, courseId, selectedReport.id)}
           onClose={() => setNeedDialog(null)} onSave={handleSaveNeed} />
+      )}
+      {selectedReport && (
+        <DncNeedRecord necesidad={needs.find(need => need.id === fichaId) ?? null} open={fichaOpen}
+          cursos={cursos.cursos} cursosLoading={cursos.loading} cursosError={cursos.error} puestos={reportPositions}
+          departmentName={nombreDepartamento(selectedReport)}
+          programacionDe={courseId => programacionPrevia(needs, reports, courseId, selectedReport.id)}
+          onClose={() => setFichaOpen(false)} onSave={saveFromFicha} onDelete={deleteFromFicha} />
       )}
     </div>
   )

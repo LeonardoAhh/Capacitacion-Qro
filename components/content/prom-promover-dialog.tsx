@@ -5,7 +5,7 @@ import { ArrowUpRight, TriangleAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Label } from "@/components/ui/label"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { PROMOTION_DIALOG_COPY, PROMOTION_DIALOG_TYPE, todayAsLocalDate } from "@/lib/promociones/dialog-config"
 import type { ConfirmarPromocionInput, EmpleadoPromocion } from "@/lib/promociones/types"
 import { PROMOTION_ICON } from "@/lib/promociones/icon-styles"
@@ -75,7 +75,7 @@ function PromPromoverDialogContent({
   return (
     <ResponsiveShell open={open} onClose={handleClose} size="md" title={PROMOTION_DIALOG_COPY.title}>
       <ModalHeader title={PROMOTION_DIALOG_COPY.title} onClose={handleClose} />
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-card px-4 py-4 sm:px-6">
+      <ModalBody className="space-y-4">
         <PromPositionChange empleado={empleado} />
         <PromPromotionCriteria empleado={empleado} />
 
@@ -94,7 +94,7 @@ function PromPromoverDialogContent({
           <TriangleAlert aria-hidden="true" className={PROMOTION_ICON.control} />
           <AlertDescription>{PROMOTION_DIALOG_COPY.notEligible}</AlertDescription>
         </Alert>}
-      </div>
+      </ModalBody>
 
       <ModalFooter
         onCancel={handleClose}

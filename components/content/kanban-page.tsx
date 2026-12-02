@@ -10,7 +10,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { DIAS_SEMANA, KanbanCalendar } from "@/components/content/kanban-calendar"
 import { KanbanCardDialog } from "@/components/content/kanban-card-dialog"
 import { KanbanColumn } from "@/components/content/kanban-column"
-import { KanbanDetailDialog } from "@/components/content/kanban-detail-dialog"
+import { KanbanCardRecord } from "@/components/content/kanban-card-record"
 import { KanbanList } from "@/components/content/kanban-list"
 import { KanbanAccionesProvider, type KanbanAcciones, type ResumenTarjeta } from "@/components/content/kanban-meta"
 import { KanbanMiDia } from "@/components/content/kanban-mi-dia"
@@ -27,6 +27,8 @@ import {
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
 type Vista = "tablero" | "lista" | "calendario"
+/** Más que la animación de la tarjeta borrada (aviso, caída y cierre del hueco). */
+const RESPALDO_BORRADO_MS = 2500
 
 const VISTAS: { value: Vista; label: string; icon: typeof List }[] = [
   { value: "tablero", label: "Tablero", icon: SquareKanban },
@@ -72,7 +74,7 @@ function KanbanEnlaces({ listo, onAbrir, onNueva }: {
 export default function KanbanPage() {
   const {
     tarjetas, miembros, plantillas, miDia, loading, error, recargar,
-    pasos, comentarios, crear, actualizar, mover, eliminar, alternarMiDia, crearPlantilla, eliminarPlantilla,
+    pasos, comentarios, crear, actualizar, mover, eliminar, quitar, alternarMiDia, crearPlantilla, eliminarPlantilla,
     agregarPaso, marcarPaso, eliminarPaso, comentar, eliminarComentario,
   } = useKanban()
   const userId = useUser().user?.id ?? null
@@ -85,6 +87,8 @@ export default function KanbanPage() {
   const [nota, setNota] = useState<KanbanNotaConfig | null>(null)
   // Solo el id: la tarjeta se toma de la lista para reflejar cambios en tiempo real.
   const [detalleId, setDetalleId] = useState<string | null>(null)
+  // Tarjeta recién eliminada: muestra el aviso y cae (RemovedCard) antes de salir del tablero.
+  const [removingId, setRemovingId] = useState<string | null>(null)
   const [verPlantillas, setVerPlantillas] = useState(false)
   // Las concluidas antiguas quedan ocultas hasta pedirlas; se recuerda solo en esta visita.
   const [verAnteriores, setVerAnteriores] = useState(false)
@@ -204,20 +208,46 @@ export default function KanbanPage() {
     }
   }
 
-  async function handleDelete(tarjeta: KanbanTarjeta) {
-    const confirmed = await notify.confirm({
-      title: "Eliminar tarjeta",
-      description: `Se eliminará «${tarjeta.titulo}» para todo el equipo.`,
-      confirmLabel: "Eliminar",
-      tone: "destructive",
-      appearance: "minimal",
-    })
-    if (!confirmed) return
+  /** Autoguardado desde la ficha: sin aviso de éxito (el estado se ve en el encabezado). */
+  async function saveFromFicha(tarjeta: KanbanTarjeta, datos: DatosTarjeta) {
+    try {
+      await actualizar(tarjeta.id, datos)
+    } catch (cause) {
+      notify.error(mensaje(cause, "No se pudo guardar la tarjeta"))
+      return false
+    }
+    if (tarjeta.estado !== "concluido" && datos.estado === "concluido" && datos.repeticion !== "ninguna") {
+      notify.success("Se programó el siguiente recordatorio")
+    }
+    if (datos.estado === "en_progreso" && (tarjeta.estado !== "en_progreso" || tarjeta.responsable_id !== datos.responsable_id)) {
+      avisarLimite(datos.responsable_id, tarjeta.id)
+    }
+    return true
+  }
+
+  /** Saca del tablero una tarjeta ya borrada; se puede llamar más de una vez. */
+  function terminarBorrado(id: string) {
+    quitar(id)
+    setRemovingId(current => current === id ? null : current)
+  }
+
+  /** Borrado real desde la ficha; la tarjeta muestra "Tarjeta eliminada" y cae (RemovedCard). */
+  async function deleteFromFicha(tarjeta: KanbanTarjeta) {
     try {
       await eliminar(tarjeta.id)
-      notify.success("Tarjeta eliminada")
+      if (vista === "calendario") {
+        // El calendario no dibuja tarjetas: sale de una vez, sin animación.
+        terminarBorrado(tarjeta.id)
+        return true
+      }
+      // Se marca aquí y no al cerrar: la ficha se cierra en el mismo instante con su onClose anterior.
+      setRemovingId(tarjeta.id)
+      // Respaldo si la tarjeta no está a la vista (otra página de la columna): sale igual al terminar el tiempo.
+      window.setTimeout(() => terminarBorrado(tarjeta.id), RESPALDO_BORRADO_MS)
+      return true
     } catch (cause) {
       notify.error(mensaje(cause, "No se pudo eliminar la tarjeta"))
+      return false
     }
   }
 
@@ -260,7 +290,6 @@ export default function KanbanPage() {
     resumenes,
     ver: tarjeta => setDetalleId(tarjeta.id),
     mover: (tarjeta, estado) => void handleMove(tarjeta.id, estado),
-    editar: tarjeta => setDialog({ tarjeta, estado: tarjeta.estado }),
     duplicar: tarjeta => {
       const { tipo, estado, prioridad, titulo, descripcion, fecha_inicio, fecha_limite, responsable_id, repeticion, colaboradores } = tarjeta
       setDialog({
@@ -320,7 +349,8 @@ export default function KanbanPage() {
       },
     }),
     desbloquear: tarjeta => void cambiar(tarjeta, { bloqueo_motivo: null }, "Tarjeta desbloqueada"),
-    eliminar: tarjeta => void handleDelete(tarjeta),
+    removingId,
+    quitar: terminarBorrado,
   }
 
   return (
@@ -421,23 +451,21 @@ export default function KanbanPage() {
             estadoInicial={dialog.estado} base={dialog.base} duplicando={dialog.duplicando} miembros={miembros} plantillas={plantillas}
             onClose={() => setDialog(null)} onSave={handleSave} />
         )}
-        {detalle && !dialog && (
-          <KanbanDetailDialog key={detalle.id} tarjeta={detalle} miembros={miembrosPorId} userId={userId}
-            pasos={pasos.filter(paso => paso.tarjeta_id === detalle.id)}
-            comentarios={comentarios.filter(comentario => comentario.tarjeta_id === detalle.id)}
+        {!dialog && (
+          <KanbanCardRecord key={detalle?.id ?? "sin-ficha"} tarjeta={detalle} miembros={miembros} miembrosPorId={miembrosPorId} userId={userId}
+            pasos={detalle ? pasos.filter(paso => paso.tarjeta_id === detalle.id) : []}
+            comentarios={detalle ? comentarios.filter(comentario => comentario.tarjeta_id === detalle.id) : []}
             onClose={() => setDetalleId(null)}
-            onEdit={() => {
-              setDetalleId(null)
-              setDialog({ tarjeta: detalle, estado: detalle.estado })
-            }}
-            onAgregarPaso={texto => agregarPaso(detalle.id, texto)}
+            onSave={saveFromFicha}
+            onDelete={deleteFromFicha}
+            onAgregarPaso={texto => detalle ? agregarPaso(detalle.id, texto) : Promise.resolve()}
             onMarcarPaso={(paso, hecho) => {
               marcarPaso(paso.id, hecho).catch(cause => notify.error(mensaje(cause, "No se pudo actualizar el paso")))
             }}
             onEliminarPaso={paso => {
               eliminarPaso(paso.id).catch(cause => notify.error(mensaje(cause, "No se pudo eliminar el paso")))
             }}
-            onComentar={texto => comentar(detalle.id, texto)}
+            onComentar={texto => detalle ? comentar(detalle.id, texto) : Promise.resolve()}
             onEliminarComentario={comentario => void handleDeleteComentario(comentario.id)} />
         )}
         {nota && <KanbanNotaDialog config={nota} onClose={() => setNota(null)} />}

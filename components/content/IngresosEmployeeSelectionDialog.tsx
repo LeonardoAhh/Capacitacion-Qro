@@ -1,11 +1,10 @@
 "use client"
 
 import { useId, useMemo, useState } from "react"
-import { Search } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { SearchInput } from "@/components/ui/search-input"
 import type { EmployeePending } from "@/lib/hooks/usePendingEvals"
 import { etiquetaTurno, SEARCH_MAX_LENGTH, tieneVencida, type ShareTopic } from "@/lib/ingresos/share-messages"
 
@@ -27,7 +26,6 @@ export function IngresosEmployeeSelectionDialog({
 }: IngresosEmployeeSelectionDialogProps) {
   const [draftIds, setDraftIds] = useState(() => new Set(selectedIds))
   const [query, setQuery] = useState("")
-  const searchId = useId()
   const allId = useId()
 
   const visibles = useMemo(() => {
@@ -63,13 +61,10 @@ export function IngresosEmployeeSelectionDialog({
       description="Elige quiénes aparecerán en el mensaje">
       <ModalHeader title="Seleccionar empleados" onClose={onClose} />
 
-      <div className="grid shrink-0 gap-2 border-b border-border px-4 py-3 sm:px-6">
-        <label htmlFor={searchId} className="sr-only">Buscar empleado</label>
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <Input id={searchId} type="search" placeholder="Buscar por nombre o número" autoComplete="off"
-            value={query} maxLength={SEARCH_MAX_LENGTH} className="pl-9" onChange={event => setQuery(event.target.value)} />
-        </div>
+      {/* Búsqueda y "Todos" fijos sobre la lista, con el mismo margen lateral que el cuerpo. */}
+      <div className="grid shrink-0 gap-2 border-b border-border px-(--card-padding) py-3">
+        <SearchInput label="Buscar empleado" placeholder="Buscar por nombre o número" autoComplete="off"
+          value={query} maxLength={SEARCH_MAX_LENGTH} onValueChange={setQuery} />
         <label htmlFor={allId} className="flex min-h-(--control-height) cursor-pointer items-center gap-3 rounded-md px-2 text-label-sm text-foreground hover:bg-muted">
           <Checkbox id={allId} checked={todos ? true : seleccionadosVisibles > 0 ? "indeterminate" : false}
             onCheckedChange={toggleVisibles} disabled={!visibles.length} />
@@ -80,7 +75,7 @@ export function IngresosEmployeeSelectionDialog({
         </label>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-2 sm:px-6">
+      <ModalBody className="py-2">
         {visibles.length ? (
           <ul aria-label="Empleados" className="grid">
             {visibles.map(employee => {
@@ -106,7 +101,7 @@ export function IngresosEmployeeSelectionDialog({
         ) : (
           <p className="py-6 text-center text-body-sm text-muted-foreground">Sin resultados.</p>
         )}
-      </div>
+      </ModalBody>
 
       <ModalFooter onCancel={onClose} onConfirm={() => onApply(draftIds)} confirmLabel="Aplicar selección" />
     </ResponsiveShell>

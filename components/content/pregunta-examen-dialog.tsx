@@ -1,17 +1,16 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
-import { Stepper } from "@/components/ui/stepper"
+import { ModalViews } from "@/components/ui/modal-views"
 import type { PreguntaInsert } from "@/lib/hooks/useExamenes"
 import { cn } from "@/lib/utils"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
-const PASOS = ["Pregunta", "Opciones", "Respuesta"] as const
 type Paso = 1 | 2 | 3
 const OPCIONES = [
   { value: "a", field: "opcion_a", label: "Opción A" },
@@ -37,26 +36,19 @@ export function PreguntaExamenDialog({ initial, departamentos, readOnly, onClose
   const editing = initial !== null
   const title = editing ? "Editar pregunta" : "Nueva pregunta"
   const [step, setStep] = useState<Paso>(1)
+  // 1: avanza (entra desde la derecha); -1: regresa.
+  const [direction, setDirection] = useState(1)
   const [form, setForm] = useState<PreguntaInsert>(initial ?? EMPTY)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const isFirstRender = useRef(true)
-  useEffect(() => {
-    // El primer paso enfoca el título del modal (ResponsiveShell); los demás, su primer campo.
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
-    document.getElementById(PRIMER_CAMPO[step])?.focus()
-  }, [step])
 
   const update = (field: keyof PreguntaInsert, value: string) => {
     setForm(current => ({ ...current, [field]: value }))
     setError(null)
   }
 
-  const goTo = (next: Paso) => { setError(null); setStep(next) }
+  const goTo = (next: Paso) => { setError(null); setDirection(next > step ? 1 : -1); setStep(next) }
 
   const handleContinue = () => {
     if (step === 1) {
@@ -81,9 +73,12 @@ export function PreguntaExamenDialog({ initial, departamentos, readOnly, onClose
 
   return (
     <ResponsiveShell open onClose={onClose} size="md" title={title}>
-      <ModalHeader title={title} onClose={onClose} />
-      <div className="grid min-h-0 gap-5 overflow-y-auto p-(--card-padding)">
-        <Stepper steps={PASOS} current={step} />
+      <ModalHeader title={title} step={{ current: step, total: 3 }} onClose={onClose} />
+      {/* Asistente en el mismo modal: el paso vive en el encabezado y cada vista entra deslizándose (ModalViews).
+          Al abrir, el foco va al título del modal; al cambiar de paso, a su primer campo. */}
+      <ModalViews view={`paso-${step}`} direction={direction} focusOnEnter={false}
+        onEnter={() => document.getElementById(PRIMER_CAMPO[step])?.focus()}>
+      <div className="grid gap-5">
 
         {step === 1 && <div className="grid gap-4">
           <div className="space-y-1.5">
@@ -135,8 +130,9 @@ export function PreguntaExamenDialog({ initial, departamentos, readOnly, onClose
 
         {error && <p role="alert" className="-mt-2 text-body-sm text-destructive">{error}</p>}
       </div>
+      </ModalViews>
       <ModalFooter onCancel={step === 1 ? onClose : () => goTo(step === 3 ? 2 : 1)}
-        cancelLabel={step === 1 ? "Cancelar" : "Volver"}
+        cancelLabel={step === 1 ? "Cancelar" : "Atrás"}
         onConfirm={step === 3 ? handleSave : handleContinue}
         confirmLabel={step === 3 ? (editing ? "Guardar cambios" : "Guardar pregunta") : "Continuar"}
         saving={saving} confirmDisabled={step === 3 && readOnly} />

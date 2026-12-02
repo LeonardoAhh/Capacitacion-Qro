@@ -2,8 +2,8 @@
 
 import { createContext, useContext } from "react"
 import {
-  ArrowRightLeft, BellRing, CalendarDays, CircleSlash, Copy, EllipsisVertical, Flag, HandHelping, LayoutTemplate,
-  ListChecks, ListTodo, MessageSquare, Pencil, Sun, SunDim, Trash2, UserPlus,
+  ArrowRightLeft, BellRing, CalendarDays, CircleSlash, Copy, EllipsisVertical, FileText, Flag, HandHelping, LayoutTemplate,
+  ListChecks, ListTodo, MessageSquare, Sun, SunDim, UserPlus,
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -162,10 +162,9 @@ export interface KanbanAcciones {
   userId: string | null
   miDia: Set<string>
   resumenes: Map<string, ResumenTarjeta>
-  /** Abre el detalle (checklist y comentarios). */
+  /** Abre la ficha: contenido, seguimiento, pasos, comentarios y eliminar. */
   ver: (tarjeta: KanbanTarjeta) => void
   mover: (tarjeta: KanbanTarjeta, estado: KanbanEstado) => void
-  editar: (tarjeta: KanbanTarjeta) => void
   duplicar: (tarjeta: KanbanTarjeta) => void
   guardarPlantilla: (tarjeta: KanbanTarjeta) => void
   alternarMiDia: (tarjeta: KanbanTarjeta) => void
@@ -174,7 +173,9 @@ export interface KanbanAcciones {
   tomar: (tarjeta: KanbanTarjeta) => void
   bloquear: (tarjeta: KanbanTarjeta) => void
   desbloquear: (tarjeta: KanbanTarjeta) => void
-  eliminar: (tarjeta: KanbanTarjeta) => void
+  /** Tarjeta recién eliminada: muestra el aviso y cae antes de salir del tablero. */
+  removingId: string | null
+  quitar: (id: string) => void
 }
 
 const KanbanAccionesContext = createContext<KanbanAcciones | null>(null)
@@ -186,7 +187,7 @@ export function useKanbanAcciones(): KanbanAcciones {
   return acciones
 }
 
-/** Menú ⋮ agrupado: la tarjeta, mi día, el equipo y, al final, eliminar. */
+/** Menú ⋮ agrupado: la ficha (editar y eliminar), mover, mi día y el equipo. */
 export function KanbanTarjetaMenu({ tarjeta, className }: { tarjeta: KanbanTarjeta; className?: string }) {
   const acciones = useKanbanAcciones()
   const concluida = tarjeta.estado === "concluido"
@@ -201,7 +202,7 @@ export function KanbanTarjetaMenu({ tarjeta, className }: { tarjeta: KanbanTarje
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => acciones.editar(tarjeta)}><Pencil aria-hidden="true" />Editar</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => acciones.ver(tarjeta)}><FileText aria-hidden="true" />Ver ficha</DropdownMenuItem>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger><ArrowRightLeft aria-hidden="true" />Mover a</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
@@ -242,11 +243,6 @@ export function KanbanTarjetaMenu({ tarjeta, className }: { tarjeta: KanbanTarje
             )}
           </>
         )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => acciones.eliminar(tarjeta)}
-          destructive>
-          <Trash2 aria-hidden="true" />Eliminar
-        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

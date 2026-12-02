@@ -2,7 +2,7 @@
 
 import { flushSync } from "react-dom"
 import { Printer } from "lucide-react"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 
 interface PrintInstructionDialogProps {
   open: boolean
@@ -46,7 +46,7 @@ export function PrintInstructionDialog({ open, onOpenChange, onConfirm }: PrintI
     >
       <ModalHeader title={PRINT_GUIDE.title} onClose={close} />
 
-      <div className="min-h-0 overflow-y-auto overscroll-contain p-4 sm:px-6">
+      <ModalBody>
         <p className="text-body-md text-muted-foreground">{PRINT_GUIDE.description}</p>
         <ol className="mt-4 space-y-3" aria-label="Ajustes antes de imprimir">
           {PRINT_GUIDE.steps.map((step, index) => (
@@ -62,7 +62,7 @@ export function PrintInstructionDialog({ open, onOpenChange, onConfirm }: PrintI
           ))}
         </ol>
         <p className="mt-4 rounded-md bg-muted p-3 text-body-sm text-muted-foreground">{PRINT_GUIDE.note}</p>
-      </div>
+      </ModalBody>
 
       <ModalFooter
         onCancel={close}

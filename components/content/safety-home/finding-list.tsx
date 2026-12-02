@@ -1,6 +1,7 @@
 "use client"
 
 import { Skeleton } from "@/components/ui/skeleton"
+import { RemovedTableRow } from "@/components/ui/removed-item"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import type { FindingPreview } from "./finding-constraints"
@@ -29,13 +30,15 @@ interface FindingListProps {
   narrow: boolean
   onSelect: (finding: FindingPreview) => void
   canEdit: boolean
-  onEdit: (finding: FindingPreview) => void
-  onDelete: (finding: FindingPreview) => void
+  onView: (finding: FindingPreview) => void
   onManageCompletion: (finding: FindingPreview) => void
   onToggleClosed: (finding: FindingPreview) => void
+  /** Hallazgo recién borrado: su fila muestra el aviso y cae antes de salir de la lista. */
+  removingId?: string | null
+  onRemoved?: (id: string) => void
 }
 
-export function FindingList({ findings, selectedId, narrow, onSelect, canEdit, onEdit, onDelete, onManageCompletion, onToggleClosed }: FindingListProps) {
+export function FindingList({ findings, selectedId, narrow, onSelect, canEdit, onView, onManageCompletion, onToggleClosed, removingId = null, onRemoved }: FindingListProps) {
   const col = columns(narrow)
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
@@ -52,6 +55,9 @@ export function FindingList({ findings, selectedId, narrow, onSelect, canEdit, o
         </TableHeader>
         <TableBody>
           {findings.map((finding) => {
+            if (finding.id === removingId) {
+              return <RemovedTableRow key={finding.id} colSpan={canEdit ? 6 : 5} label="Hallazgo eliminado" onDone={() => onRemoved?.(finding.id)} />
+            }
             const selected = finding.id === selectedId
             return (
               <TableRow key={finding.id} data-state={selected ? "selected" : undefined}
@@ -79,7 +85,7 @@ export function FindingList({ findings, selectedId, narrow, onSelect, canEdit, o
                 </TableCell>
                 {canEdit && (
                   <TableCell className="px-1 py-0 text-center" onClick={(event) => event.stopPropagation()}>
-                    <FindingActionsMenu finding={finding} onEdit={onEdit} onDelete={onDelete} onManageCompletion={onManageCompletion} onToggleClosed={onToggleClosed} />
+                    <FindingActionsMenu finding={finding} onView={onView} onManageCompletion={onManageCompletion} onToggleClosed={onToggleClosed} />
                   </TableCell>
                 )}
               </TableRow>

@@ -18,10 +18,26 @@ import {
 export interface ModalHeaderProps {
   title: string
   subtitle?: string
+  /** Indicador de asistente por pasos junto al botón de cerrar ("Paso X de Y"). */
+  step?: { current: number; total: number }
+  /** Estado breve junto al botón de cerrar (p. ej. SaveStatus). */
+  aside?: React.ReactNode
   onClose?: () => void
 }
 
-export function ModalHeader({ title, subtitle, onClose }: ModalHeaderProps) {
+/**
+ * Cuerpo de un modal entre ModalHeader y ModalFooter: ocupa el alto libre, hace scroll por dentro
+ * y usa el margen de tarjeta. La separación entre campos va en `className` (p. ej. "space-y-4").
+ */
+export function ModalBody({ className, children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-(--card-padding)", className)}>
+      {children}
+    </div>
+  )
+}
+
+export function ModalHeader({ title, subtitle, step, aside, onClose }: ModalHeaderProps) {
   return (
     <DialogHeader className="sticky top-0 z-10 mb-0 flex-row items-center justify-between gap-4 border-b bg-card px-4 py-1 text-left sm:px-6">
       <div className="flex-1 min-w-0">
@@ -30,6 +46,12 @@ export function ModalHeader({ title, subtitle, onClose }: ModalHeaderProps) {
           <p className="sr-only">{subtitle}</p>
         )}
       </div>
+      {step && (
+        <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground" aria-live="polite">
+          Paso {step.current} de {step.total}
+        </span>
+      )}
+      {aside}
       {onClose && (
         <DialogClose asChild>
           <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label="Cerrar modal">
@@ -47,6 +69,8 @@ export interface ModalSecondaryAction {
   onClick: () => void
   disabled?: boolean
   variant?: 'secondary' | 'outline' | 'ghost'
+  /** Acción destructiva (Eliminar): texto rojo, sin tinte de fondo. */
+  destructive?: boolean
 }
 
 export interface ModalFooterProps {
@@ -61,6 +85,8 @@ export interface ModalFooterProps {
   confirmVariant?: 'primary' | 'destructive' | 'warning'
   saving?: boolean
   secondaryAction?: ModalSecondaryAction
+  /** Botones de navegación a la derecha, antes de Cancelar/Confirmar (p. ej. abrir un apartado). */
+  actions?: ModalSecondaryAction[]
 }
 
 export function ModalFooter({
@@ -75,6 +101,7 @@ export function ModalFooter({
   confirmVariant = 'primary',
   saving,
   secondaryAction,
+  actions,
 }: ModalFooterProps) {
   // Button no tiene variante warning; se aplica con tokens semánticos.
   const confirmButtonVariant = confirmVariant === 'destructive' ? "destructive" : "default"
@@ -90,7 +117,7 @@ export function ModalFooter({
             size="sm"
             onClick={secondaryAction.onClick}
             disabled={saving || secondaryAction.disabled}
-            className="touch-target w-full sm:w-auto"
+            className={cn("touch-target w-full sm:w-auto", secondaryAction.destructive && "text-destructive hover:text-destructive")}
           >
             {secondaryAction.icon}
             {secondaryAction.label}
@@ -98,6 +125,13 @@ export function ModalFooter({
         )}
       </div>
       <div className="flex items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
+        {actions?.map(action => (
+          <Button key={action.label} type="button" variant={action.variant ?? "outline"} size="sm" className="touch-target"
+            onClick={action.onClick} disabled={saving || action.disabled}>
+            {action.icon}
+            {action.label}
+          </Button>
+        ))}
         {onCancel && (
           <Button type="button" variant="outline" size="sm" className="touch-target" onClick={onCancel} disabled={saving || cancelDisabled}>
             {cancelLabel}

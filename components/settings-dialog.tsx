@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Palette, SlidersHorizontal, UserRound, X, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useUser } from "@/lib/hooks/useUser"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
@@ -63,11 +63,11 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
               <X aria-hidden="true" />
             </Button>
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-(--card-padding) safe-bottom-content">
+          <ModalBody className="safe-bottom-content">
             <TabsContent value="perfil" className="mt-0"><ProfileSettings /></TabsContent>
             <TabsContent value="apariencia" className="mt-0"><AppearanceSettings /></TabsContent>
             {advanced && <TabsContent value="avanzado" className="mt-0"><DeveloperSettings onNavigate={close} /></TabsContent>}
-          </div>
+          </ModalBody>
         </div>
       </Tabs>
     </ResponsiveShell>

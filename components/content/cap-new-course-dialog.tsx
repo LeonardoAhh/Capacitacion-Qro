@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { TIPOS_CURSOS } from "@/lib/catalogo"
 import { notify } from "@/lib/notify"
 
@@ -67,56 +67,53 @@ export function CapNewCourseDialog({ open, saving, onClose, onSave }: CapNewCour
         onClose={onClose}
       />
 
-      <div className="flex-1 overflow-y-auto overscroll-contain">
-        <div className="space-y-4 p-(--card-padding)">
-          <div className="space-y-1.5">
-            <Label htmlFor={nameId}>Nombre del curso</Label>
+      <ModalBody className="space-y-4">
+        <div className="min-w-0 space-y-2">
+          <Label htmlFor={nameId}>Nombre del curso</Label>
+          <Input
+            id={nameId}
+            data-testid="new-course-name-input"
+            placeholder="Ej. Seguridad industrial básica"
+            value={name}
+            onChange={e => setName(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') handleConfirm() }}
+            aria-invalid={error?.startsWith("El nombre") || undefined}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="min-w-0 space-y-2">
+            <Label id={typeId}>Tipo de curso</Label>
+            <Select value={tipo} onValueChange={setTipo}>
+              <SelectTrigger data-testid="new-course-tipo-select" aria-labelledby={typeId}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent matchTriggerWidth>
+                {TIPOS_CURSOS.map(t => (
+                  <SelectItem key={t} value={t}>{t}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="min-w-0 space-y-2">
+            <Label htmlFor={durationId}>Duración (horas)</Label>
             <Input
-              id={nameId}
-              data-testid="new-course-name-input"
-              placeholder="Ej. Seguridad industrial básica"
-              value={name}
-              onChange={e => setName(e.target.value)}
+              id={durationId}
+              data-testid="new-course-duration-input"
+              type="number"
+              inputMode="decimal"
+              step="0.25"
+              min="0"
+              placeholder="Ej. 1.5"
+              value={duration}
+              onChange={e => setDuration(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') handleConfirm() }}
-              aria-invalid={error?.startsWith("El nombre") || undefined}
+              aria-invalid={error?.startsWith("La duración") || undefined}
             />
           </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label id={typeId}>Tipo de curso</Label>
-              <Select value={tipo} onValueChange={setTipo}>
-                <SelectTrigger data-testid="new-course-tipo-select" aria-labelledby={typeId}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent matchTriggerWidth>
-                  {TIPOS_CURSOS.map(t => (
-                    <SelectItem key={t} value={t}>{t}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor={durationId}>Duración (horas)</Label>
-              <Input
-                id={durationId}
-                data-testid="new-course-duration-input"
-                type="number"
-                inputMode="decimal"
-                step="0.25"
-                min="0"
-                placeholder="Ej. 1.5"
-                value={duration}
-                onChange={e => setDuration(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') handleConfirm() }}
-                aria-invalid={error?.startsWith("La duración") || undefined}
-              />
-            </div>
-          </div>
-
         </div>
-      </div>
+      </ModalBody>
 
       <ModalFooter
         onCancel={onClose}

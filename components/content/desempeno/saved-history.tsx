@@ -8,7 +8,8 @@ import { esPeriodoSemestral } from "@/lib/desempeno/elegibilidad";
 import { DESEMPENO } from "@/lib/desempeno/presentation";
 import { cn } from "@/lib/utils";
 import { evaluationStyles } from "./presentation";
-import { PendingEmployeeCell, PendingTable, type PendingColumn } from "./pending-table";
+import { EmployeeCell } from "@/components/ui/employee-cell";
+import { PendingTable, type PendingColumn } from "./pending-table";
 import type { SavedEvaluationsContext } from "./use-saved-evaluations";
 
 /**
@@ -75,7 +76,7 @@ export function SavedHistory({ context }: { context: SavedEvaluationsContext }) 
               <button type="button" aria-label={`Ver evaluaciones de ${e.nombre}`}
                 onClick={event => { event.stopPropagation(); setSelectedNumero(e.numero); }}
                 className="block w-full min-w-0 rounded-sm text-left">
-                <PendingEmployeeCell numero={e.numero} nombre={e.nombre} hidden={[
+                <EmployeeCell numero={e.numero} nombre={e.nombre} hidden={[
                   { text: lastEval?.periodo, from: "sm" },
                   { text: e.puesto, from: "md" },
                 ]} />

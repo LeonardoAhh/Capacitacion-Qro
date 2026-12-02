@@ -858,7 +858,6 @@ export function useCapacitacion() {
       turno: string | null
       fecha_ingreso: string | null
       jefe_directo: string | null
-      evaluacion_desempeno: string | null
     }
   ): Promise<{ success: boolean; error?: string; aviso?: string }> => {
     try {

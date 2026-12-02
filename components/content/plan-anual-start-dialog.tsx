@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { YearChoice } from "@/components/ui/year-choice"
 import { useDatosPorAnio } from "@/lib/hooks/useDatosPorAnio"
 import { MESES } from "@/lib/plan-anual"
@@ -57,7 +57,7 @@ export function PlanAnualStartDialog({ anios, anioInicial, preferredMonth, carga
   return (
     <ResponsiveShell open onClose={onClose} size="sm" title="Iniciar mes">
       <ModalHeader title="Iniciar mes" subtitle={`Plan anual ${anio}`} onClose={onClose} />
-      <div className="grid gap-4 p-(--card-padding)">
+      <ModalBody className="grid gap-4">
         <YearChoice id="plan-anio" years={anios} value={anio} onChange={elegirAnio} />
         <div className="grid gap-2">
           <Label htmlFor="plan-mes">Mes de {anio}</Label>
@@ -77,7 +77,7 @@ export function PlanAnualStartDialog({ anios, anioInicial, preferredMonth, carga
           <p className="text-body-sm text-muted-foreground">El mes quedará listo para agregar cursos.</p>
         </div>
         {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
-      </div>
+      </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={handleStart} confirmLabel="Iniciar mes" saving={saving} />
     </ResponsiveShell>
   )

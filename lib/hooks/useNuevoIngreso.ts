@@ -163,6 +163,7 @@ export function useNuevoIngreso() {
     }
   }
 
+  /** Sin aviso de éxito: lo usa el autoguardado de la ficha, que muestra su propio estado. */
   const updateRecord = async (id: string, updates: NuevoIngresoUpdate): Promise<{ success: boolean; error?: string }> => {
     setSaving(true)
     try {
@@ -179,26 +180,9 @@ export function useNuevoIngreso() {
         ? await supabase.from('employees').update(compartidos).eq('numero', actualizado.numero)
         : { error: null }
       if (plantillaError) notify.warning('Seguimiento actualizado', { description: 'No se pudo actualizar en Plantilla' })
-      else notify.success('Seguimiento actualizado')
       return { success: true }
     } catch (err) {
       const msg = describeSupabaseError(err, 'No se pudo actualizar')
-      notify.error(msg)
-      return { success: false, error: msg }
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const deleteRecord = async (id: string): Promise<{ success: boolean; error?: string }> => {
-    setSaving(true)
-    try {
-      const { error } = await supabase.from('nuevo_ingreso').delete().eq('id', id)
-      if (error) throw error
-      notify.success('Registro eliminado')
-      return { success: true }
-    } catch (err) {
-      const msg = describeSupabaseError(err, 'No se pudo eliminar')
       notify.error(msg)
       return { success: false, error: msg }
     } finally {
@@ -248,5 +232,5 @@ export function useNuevoIngreso() {
     }
   }
 
-  return { loading, saving, fetchAll, importRecords, updateRecord, deleteRecord, createRecord }
+  return { loading, saving, fetchAll, importRecords, updateRecord, createRecord }
 }

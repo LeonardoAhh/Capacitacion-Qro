@@ -11,10 +11,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useRole } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
 import { useCatalogoCursos } from "@/lib/hooks/useCatalogoCursos"
-import { cargarAniosPlan, cargarCursosFijos, cargarMesesIniciados, cargarPlan, completarCursosFijos, eliminarCurso, guardarCurso, guardarSeguimiento, iniciarMes, MESES, nombreCursoPlan, ordenarCursosMes, type CursoFijo, type CursoPlan, type CursoSeguimiento, type DatosCurso, type DatosSeguimiento } from "@/lib/plan-anual"
+import { cargarAniosPlan, cargarCursosFijos, cargarMesesIniciados, cargarPlan, completarCursosFijos, eliminarCurso, guardarCurso, guardarSeguimiento, iniciarMes, MESES, ordenarCursosMes, type CursoFijo, type CursoPlan, type CursoSeguimiento, type DatosCurso, type DatosSeguimiento } from "@/lib/plan-anual"
 import { anioInicial, aniosConDatos, aniosParaCrear, rutaCursosFijos, rutaImportarDnc } from "@/lib/plan-anual-rutas"
 import { LinkPendingIcon } from "@/components/ui/link-pending-icon"
 import { PlanAnualCourseDialog } from "@/components/content/plan-anual-course-dialog"
+import { PlanAnualCourseRecord } from "@/components/content/plan-anual-course-record"
 import { PlanAnualStartDialog } from "@/components/content/plan-anual-start-dialog"
 import { PlanAnualTable } from "@/components/content/plan-anual-table"
 import { PlanAnualProgressDialog } from "@/components/content/plan-anual-progress-dialog"
@@ -65,7 +66,12 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
   const [error, setError] = useState<string | null>(null)
   const [startOpen, setStartOpen] = useState(false)
   const [fijos, setFijos] = useState<CursoFijo[]>([])
-  const [courseDialog, setCourseDialog] = useState<CursoPlan | "new" | null>(null)
+  const [addOpen, setAddOpen] = useState(false)
+  // Ficha del curso: toma el curso de la lista para mostrar lo recién guardado.
+  const [fichaId, setFichaId] = useState<string | null>(null)
+  const [fichaOpen, setFichaOpen] = useState(false)
+  // Borrado desde la ficha: la ficha se cierra y la fila muestra "Curso eliminado" y cae (RemovedTableRow).
+  const [removingId, setRemovingId] = useState<string | null>(null)
   const [progressCourse, setProgressCourse] = useState<CursoSeguimiento | null>(null)
   const [metricsCourse, setMetricsCourse] = useState<CursoPlan | null>(null)
   const catalogo = useCatalogoCursos()
@@ -127,9 +133,24 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
       : [...current, saved])
   }
 
-  function openCourseDialog(course: CursoPlan | "new") {
+  function openAddCourse() {
     catalogo.cargar()
-    setCourseDialog(course)
+    setAddOpen(true)
+  }
+
+  function openFicha(course: CursoPlan) {
+    catalogo.cargar()
+    setFichaId(course.id)
+    setFichaOpen(true)
+  }
+
+  function closeFicha() {
+    setFichaOpen(false)
+  }
+
+  function quitarCurso(id: string) {
+    setCourses(current => current.filter(item => item.id !== id))
+    setRemovingId(current => current === id ? null : current)
   }
 
   async function handleStart(anio: number, month: number) {
@@ -151,32 +172,41 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
     notify.success(`${MESES[month - 1]} listo para capturar cursos`)
   }
 
-  async function handleSave(data: DatosCurso) {
-    const editing = courseDialog && courseDialog !== "new" ? courseDialog : null
-    if (visibleCourses.some(course => course.course_id === data.course_id && course.id !== editing?.id)) {
+  async function handleAdd(data: DatosCurso) {
+    if (visibleCourses.some(course => course.course_id === data.course_id)) {
       throw new Error(`Ese curso ya está en ${MESES[selectedMonth - 1]}.`)
     }
     const nextOrder = Math.max(0, ...visibleCourses.map(course => course.orden)) + 1
-    upsertCourse(await guardarCurso(year, selectedMonth, nextOrder, data, courseDialog && courseDialog !== "new" ? courseDialog : undefined))
-    setCourseDialog(null)
+    upsertCourse(await guardarCurso(year, selectedMonth, nextOrder, data))
+    setAddOpen(false)
     notify.success("Curso guardado")
   }
 
-  async function handleDelete(course: CursoPlan) {
-    const confirmed = await notify.confirm({
-      title: "Eliminar curso",
-      description: `Se eliminará «${nombreCursoPlan(course)}» de ${MESES[selectedMonth - 1]}.`,
-      confirmLabel: "Eliminar",
-      tone: "destructive",
-      appearance: "minimal",
-    })
-    if (!confirmed) return
+  /** Autoguardado desde la ficha: sin aviso de éxito (el estado se ve en el encabezado). */
+  async function saveFromFicha(course: CursoPlan, data: DatosCurso) {
+    if (courses.some(item => item.mes === course.mes && item.course_id === data.course_id && item.id !== course.id)) {
+      notify.error(`Ese curso ya está en ${MESES[course.mes - 1]}.`)
+      return false
+    }
+    try {
+      upsertCourse(await guardarCurso(course.anio, course.mes, course.orden, data, course))
+      return true
+    } catch (cause) {
+      notify.error(describeSupabaseError(cause, "No se pudo guardar el curso"))
+      return false
+    }
+  }
+
+  /** Borrado real desde la ficha; el aviso en la fila lo pone la tabla al cerrarse la ficha. */
+  async function deleteFromFicha(course: CursoPlan) {
     try {
       await eliminarCurso(course.id)
-      setCourses(current => current.filter(item => item.id !== course.id))
-      notify.success("Curso eliminado")
+      // Se marca aquí y no al cerrar: la ficha se cierra en el mismo instante con su onClose anterior.
+      setRemovingId(course.id)
+      return true
     } catch (cause) {
       notify.error(describeSupabaseError(cause, "No se pudo eliminar el curso"))
+      return false
     }
   }
 
@@ -241,7 +271,7 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
                 <ToolbarAction icon={Printer} label="Imprimir" disabled={courses.length === 0} onClick={() => window.print()} />
                 {canEdit && <ToolbarAction icon={Pin} label="Cursos fijos" href={rutaCursosFijos(year)} />}
                 {canEdit && <ToolbarAction icon={FileInput} label="Importar DNC" href={rutaImportarDnc(year)} />}
-                {canEdit && monthStarted && <ToolbarAction icon={Plus} label="Agregar curso" onClick={() => openCourseDialog("new")} />}
+                {canEdit && monthStarted && <ToolbarAction icon={Plus} label="Agregar curso" onClick={openAddCourse} />}
                 {canEdit && <ToolbarAction icon={CalendarPlus} label="Iniciar mes" variant="default" onClick={() => setStartOpen(true)} />}
               </div>
             </TooltipProvider>
@@ -254,8 +284,8 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
 
       {ready && (
         <Card>
-          <PlanAnualTable cursos={visibleCourses} canEdit={canEdit} onOpen={setProgressCourse} onMetrics={setMetricsCourse}
-            onEdit={openCourseDialog} onDelete={handleDelete} />
+          <PlanAnualTable cursos={visibleCourses} onOpen={setProgressCourse} onMetrics={setMetricsCourse}
+            onView={openFicha} removingId={removingId} onRemoved={quitarCurso} />
         </Card>
       )}
 
@@ -265,12 +295,14 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
         <PlanAnualStartDialog anios={aniosParaCrear(year)} anioInicial={year} preferredMonth={selectedMonth}
           cargarIniciados={cargarMesesIniciados} onClose={() => setStartOpen(false)} onStart={handleStart} />
       )}
-      {courseDialog && (
-        <PlanAnualCourseDialog key={courseDialog === "new" ? "new" : courseDialog.id}
-          curso={courseDialog === "new" ? null : courseDialog} mes={MESES[selectedMonth - 1]}
+      {addOpen && (
+        <PlanAnualCourseDialog mes={MESES[selectedMonth - 1]}
           catalog={catalogo.cursos} catalogLoading={catalogo.loading} catalogError={catalogo.error}
-          onClose={() => setCourseDialog(null)} onSave={handleSave} />
+          onClose={() => setAddOpen(false)} onSave={handleAdd} />
       )}
+      <PlanAnualCourseRecord curso={courses.find(item => item.id === fichaId) ?? null} open={fichaOpen} canEdit={canEdit}
+        catalog={catalogo.cursos} catalogLoading={catalogo.loading} catalogError={catalogo.error}
+        onClose={closeFicha} onSave={saveFromFicha} onDelete={deleteFromFicha} />
       {progressCourse && (
         <PlanAnualProgressDialog key={progressCourse.id} curso={progressCourse} canEdit={canEdit}
           onClose={() => setProgressCourse(null)} onSave={handleProgressSave} />

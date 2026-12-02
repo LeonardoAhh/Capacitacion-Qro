@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { YearChoice } from "@/components/ui/year-choice"
 import type { DncDepartment } from "@/lib/dnc"
 import { useDatosPorAnio } from "@/lib/hooks/useDatosPorAnio"
@@ -55,7 +55,7 @@ export function DncCreateDialog({ anios, anioInicial, departamentos, cargarOcupa
   return (
     <ResponsiveShell open onClose={onClose} size="sm" title="Crear DNC" description={`Reporte anual ${anio}`}>
       <ModalHeader title="Crear DNC" subtitle={`Año ${anio}`} onClose={onClose} />
-      <div className="grid gap-4 p-(--card-padding)">
+      <ModalBody className="grid gap-4">
         <YearChoice id="dnc-anio-nuevo" years={anios} value={anio} onChange={elegirAnio} />
         <div className="grid gap-2">
           <Label htmlFor="dnc-departamento-nuevo">Departamento</Label>
@@ -73,7 +73,7 @@ export function DncCreateDialog({ anios, anioInicial, departamentos, cargarOcupa
           </Select>
         </div>
         {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
-      </div>
+      </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={handleCreate} confirmLabel="Crear reporte" saving={saving} />
     </ResponsiveShell>
   )

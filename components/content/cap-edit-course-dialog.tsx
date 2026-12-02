@@ -4,7 +4,7 @@ import { useId, useState, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { TIPOS_CURSOS } from "@/lib/catalogo"
 import type { Course } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
@@ -58,8 +58,8 @@ export function CapEditCourseDialog({ course, open, saving, onClose, onSave }: C
     >
       <ModalHeader title="Editar curso" onClose={onClose} />
 
-      <div className="flex-1 overflow-y-auto overscroll-contain">
-        <div className="space-y-4 p-(--card-padding)">
+      <ModalBody className="space-y-4">
+        
           <div className="space-y-2">
             <Label htmlFor={nameId}>Nombre del curso</Label>
             <Input
@@ -109,8 +109,8 @@ export function CapEditCourseDialog({ course, open, saving, onClose, onSave }: C
             </div>
           </div>
 
-        </div>
-      </div>
+        
+      </ModalBody>
       <ModalFooter
         onCancel={onClose}
         onConfirm={handleConfirm}

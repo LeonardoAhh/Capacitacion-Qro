@@ -104,6 +104,7 @@ export function ConfirmationDialog({
               ref={inputRef}
               id="confirm-required-text"
               value={inputValue}
+              maxLength={requireInputText.length}
               onChange={event => onInputChange(isUppercaseTarget ? event.target.value.toLocaleUpperCase("es-MX") : event.target.value)}
               onKeyDown={event => {
                 if (event.key === "Enter" && !confirmDisabled) {

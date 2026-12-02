@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Download, FileSpreadsheet } from "lucide-react"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { notify } from "@/lib/notify"
 
 interface CapReportPreviewDialogProps {
@@ -56,7 +56,7 @@ export function CapReportPreviewDialog({
         onClose={handleClose}
       />
 
-      <div className="space-y-3 bg-card px-4 py-4 sm:px-6">
+      <ModalBody className="space-y-3">
         <p className="text-body-md text-muted-foreground">
           Una fila por empleado y curso, solo el último intento.
         </p>
@@ -70,7 +70,7 @@ export function CapReportPreviewDialog({
             {employeeCount.toLocaleString("es-MX")} empleados · {courseCount.toLocaleString("es-MX")} cursos
           </span>
         </div>
-      </div>
+      </ModalBody>
 
       <ModalFooter
         onCancel={handleClose}

@@ -1,60 +1,17 @@
 "use client"
 
-import { useState, useEffect, type ReactNode } from "react"
-import { DateTextInput } from "@/components/ui/date-text-input"
-import { Input } from "@/components/ui/input"
+import { useState } from "react"
+import { EmployeeNumberInput } from "@/components/ui/employee-inputs"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ResponsiveShell, ModalHeader, ModalFooter } from "@/components/ui/responsive-shell"
+import { ModalViews } from "@/components/ui/modal-views"
+import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { fechasDeIngreso } from "@/lib/hooks/useNuevoIngreso"
 import type { NuevoIngreso } from "@/lib/hooks"
-import { CATALOGO_ORGANIZACIONAL, TURNOS, JEFES_DE_AREA_POR_DEPARTAMENTO } from "@/lib/catalogo"
-import { EmployeeNumberInput, PersonNameInput } from "@/components/ui/employee-inputs"
+import { hoyISO } from "@/lib/fechas"
 import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { numeroEmpleadoEnUso } from "@/lib/validations/numero-empleado-en-uso"
-
-// ─────────────────────────────────────────────────────────────────────────────
-
-interface FormFieldProps {
-  id: string
-  label: string
-  required?: boolean
-  children: ReactNode
-}
-
-function FormField({ id, label, required = false, children }: FormFieldProps) {
-  return (
-    <div className="min-w-0 space-y-2">
-      <Label htmlFor={id}>
-        {label}
-        {required && <><span aria-hidden="true" className="text-destructive"> *</span><span className="sr-only"> (obligatorio)</span></>}
-      </Label>
-      {children}
-    </div>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-
-interface NuevoEmpleadoForm {
-  numero: string
-  nombre: string
-  puesto: string
-  departamento: string
-  area: string
-  turno: string
-  fecha_ingreso: string
-  jefe_area: string
-}
-
-const FORM_INICIAL: NuevoEmpleadoForm = {
-  numero: '', nombre: '', puesto: '', departamento: '', area: '',
-  turno: '', fecha_ingreso: new Date().toISOString().split('T')[0],
-  jefe_area: '',
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
+import { EmployeeEditFields, emptyEmployeeForm, missingEmployeeFields, type EditEmployeeForm } from "./employee-edit-fields"
 
 export interface CreateEmployeeDialogProps {
   open: boolean
@@ -64,49 +21,52 @@ export interface CreateEmployeeDialogProps {
   onCreate: (data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>) => Promise<void>
 }
 
+/**
+ * Alta de empleado con los mismos campos y ancho que su ficha (EmployeeEditFields, `md`); además
+ * pide el número. Al no existir aún el registro, guarda con Guardar en lugar de autoguardado.
+ * Si el número ya está en Plantilla, la confirmación entra deslizándose en el mismo modal
+ * (como Eliminar en la ficha), sin abrir otro.
+ */
 export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: CreateEmployeeDialogProps) {
-  const [form, setForm] = useState<NuevoEmpleadoForm>(FORM_INICIAL)
+  const [numero, setNumero] = useState("")
+  const [form, setForm] = useState<EditEmployeeForm>(() => emptyEmployeeForm(hoyISO()))
   const [checking, setChecking] = useState(false)
   // Número repetido: el campo queda marcado hasta que se cambie.
   const [numeroRepetido, setNumeroRepetido] = useState(false)
+  // Nombre de quien ya tiene el número en Plantilla: con valor, se muestra la confirmación.
+  const [enPlantilla, setEnPlantilla] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (open) { setForm(FORM_INICIAL); setNumeroRepetido(false) }
-  }, [open])
-
-  const set = (key: keyof NuevoEmpleadoForm, value: string) => {
-    setForm(prev => ({ ...prev, [key]: value }))
-    if (key === 'numero') setNumeroRepetido(false)
+  // Cada apertura empieza en blanco, con el ingreso en hoy.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) {
+      setNumero("")
+      setForm(emptyEmployeeForm(hoyISO()))
+      setNumeroRepetido(false)
+      setEnPlantilla(null)
+    }
   }
 
-  const departamentos = Object.keys(CATALOGO_ORGANIZACIONAL)
-  const areasDisponibles = form.departamento ? (CATALOGO_ORGANIZACIONAL[form.departamento]?.areas || []) : []
-  const puestosDisponibles = form.departamento ? (CATALOGO_ORGANIZACIONAL[form.departamento]?.puestos || []) : []
-
-  const setDepartamento = (v: string) => {
-    const jefe = JEFES_DE_AREA_POR_DEPARTAMENTO[v]?.[0] ?? ''
-    setForm(prev => ({
-      ...prev, departamento: v, area: '', puesto: '', jefe_area: jefe,
-    }))
+  const volverAlFormulario = () => {
+    setEnPlantilla(null)
+    setNumeroRepetido(true)
   }
 
   const handleCreate = async () => {
-    if (!form.numero.trim()) { notify.error('Falta el número de empleado'); return }
-    if (!form.nombre.trim()) { notify.error('Falta el nombre'); return }
-    if (!form.departamento) { notify.error('Falta el departamento'); return }
-    if (!form.area) { notify.error('Falta el área'); return }
-    if (!form.puesto) { notify.error('Falta el puesto'); return }
-    if (!form.turno) { notify.error('Falta el turno'); return }
-    if (!form.fecha_ingreso.trim()) { notify.error('Falta la fecha de ingreso'); return }
+    const faltan = [...(numero.trim() ? [] : ["el número de empleado"]), ...missingEmployeeFields(form)]
+    if (faltan.length) { notify.error(`Falta ${faltan[0]}`); return }
 
     setChecking(true)
+    let ocupadoEnPlantilla: string | null = null
     try {
-      const ocupadoPor = await numeroEmpleadoEnUso('nuevo_ingreso', form.numero.trim())
+      const ocupadoPor = await numeroEmpleadoEnUso('nuevo_ingreso', numero.trim())
       if (ocupadoPor) {
         setNumeroRepetido(true)
-        notify.error(`El número ${form.numero.trim()} ya está registrado`, { description: ocupadoPor })
+        notify.error(`El número ${numero.trim()} ya está registrado`, { description: ocupadoPor })
         return
       }
+      ocupadoEnPlantilla = await numeroEmpleadoEnUso('employees', numero.trim())
     } catch (error) {
       notify.error(describeSupabaseError(error, 'No se pudo revisar el número'))
       return
@@ -114,18 +74,28 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
       setChecking(false)
     }
 
+    // Ya en Plantilla: el alta solo agregaría su seguimiento y le pediría las evaluaciones de
+    // nuevo ingreso. Se confirma para no hacerlo por error con un número equivocado.
+    if (ocupadoEnPlantilla) {
+      setEnPlantilla(ocupadoEnPlantilla)
+      return
+    }
+    await registrar()
+  }
+
+  const registrar = async () => {
     const fi = form.fecha_ingreso
-    const data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'> = {
-      numero: form.numero.trim(),
-      nombre: form.nombre.trim().toUpperCase(),
-      puesto: form.puesto.trim() || null,
-      departamento: form.departamento.trim() || null,
-      area: form.area.trim() || null,
-      turno: form.turno.trim() || null,
+    await onCreate({
+      numero: numero.trim(),
+      nombre: form.nombre.trim().toLocaleUpperCase("es-MX"),
+      puesto: form.puesto || null,
+      departamento: form.departamento || null,
+      area: form.area || null,
+      turno: form.turno || null,
       fecha_ingreso: fi,
       curp: null,
       escolaridad: null,
-      jefe_area: form.jefe_area.trim() || null,
+      jefe_area: form.jefe_directo || null,
       ...fechasDeIngreso(fi, form.departamento),
       eval_1_calificacion: null,
       eval_2_calificacion: null,
@@ -135,85 +105,55 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
       fecha_nacimiento: null,
       email: null,
       cumple_enviado_year: null,
-    }
-    await onCreate(data)
+    })
   }
 
   return (
-    <ResponsiveShell
-      open={open}
-      onClose={onClose}
-      size="sm"
-      title="Nuevo empleado"
-      description="Formulario para registrar a un nuevo trabajador en el sistema."
-    >
-      <ModalHeader title="Nuevo empleado" onClose={onClose} />
+    <ResponsiveShell open={open} onClose={onClose} size="md" title="Nuevo empleado">
+      <ModalHeader title={enPlantilla ? "Ya está en Plantilla" : "Nuevo empleado"} onClose={onClose} />
 
-      <div className="flex-1 overflow-y-auto overscroll-contain">
-        <div className="space-y-4 p-(--card-padding)">
+      <ModalViews view={enPlantilla ? "confirmar" : "formulario"} direction={enPlantilla ? 1 : -1} focusOnEnter={Boolean(enPlantilla)}>
+        {enPlantilla ? (
+          <p className="text-body-md text-muted-foreground">
+            El número <span className="tabular-nums text-foreground">{numero.trim()}</span> es de{" "}
+            <span className="text-foreground">{enPlantilla}</span>. Si continúas, se registra como nuevo ingreso y se le
+            piden sus evaluaciones de desempeño de nuevo ingreso.
+          </p>
+        ) : (
+          <EmployeeEditFields
+            form={form}
+            onChange={setForm}
+            required
+            showJefe={false}
+            numberField={
+              <div className="min-w-0 space-y-2">
+                <Label htmlFor="nuevo-empleado-numero">
+                  Número de empleado<span aria-hidden="true" className="text-destructive"> *</span><span className="sr-only"> (obligatorio)</span>
+                </Label>
+                <EmployeeNumberInput id="nuevo-empleado-numero" required aria-invalid={numeroRepetido || undefined} value={numero}
+                  onValueChange={value => { setNumero(value); setNumeroRepetido(false) }} />
+              </div>
+            }
+          />
+        )}
+      </ModalViews>
 
-          {/* Mismo orden y rejilla que Nuevo empleado de /plantilla. */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField id="numero" label="Número de empleado" required>
-              <EmployeeNumberInput id="numero" required aria-invalid={numeroRepetido || undefined} value={form.numero} onValueChange={value => set('numero', value)} />
-            </FormField>
-            <FormField id="fecha_ingreso" label="Fecha de ingreso" required>
-              <DateTextInput id="fecha_ingreso" value={form.fecha_ingreso} onValueChange={fecha => set('fecha_ingreso', fecha)} />
-            </FormField>
-
-            <div className="min-w-0 sm:col-span-2">
-              <FormField id="nombre" label="Nombre completo" required>
-                <PersonNameInput id="nombre" value={form.nombre} onValueChange={value => set('nombre', value)} />
-              </FormField>
-            </div>
-
-            <FormField id="departamento" label="Departamento" required>
-              <Select value={form.departamento} onValueChange={setDepartamento}>
-                <SelectTrigger id="departamento"><SelectValue placeholder="Selecciona" /></SelectTrigger>
-                <SelectContent className="max-h-56">
-                  {departamentos.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </FormField>
-            <FormField id="area" label="Área" required>
-              <Select value={form.area} onValueChange={v => set('area', v)} disabled={!form.departamento}>
-                <SelectTrigger id="area"><SelectValue placeholder="Selecciona" /></SelectTrigger>
-                <SelectContent className="max-h-56">
-                  {areasDisponibles.map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </FormField>
-
-            <FormField id="puesto" label="Puesto" required>
-              <Select value={form.puesto} onValueChange={v => set('puesto', v)} disabled={!form.departamento}>
-                <SelectTrigger id="puesto"><SelectValue placeholder="Selecciona" /></SelectTrigger>
-                <SelectContent className="max-h-56">
-                  {puestosDisponibles.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </FormField>
-            <FormField id="turno" label="Turno" required>
-              <Select value={form.turno} onValueChange={v => set('turno', v)}>
-                <SelectTrigger id="turno"><SelectValue placeholder="Selecciona" /></SelectTrigger>
-                <SelectContent className="max-h-56">
-                  {TURNOS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </FormField>
-
-            {/* Se llena solo con el departamento. */}
-            <FormField id="jefe_area" label="Jefe de área">
-              <Input id="jefe_area" readOnly value={form.jefe_area} placeholder="Según el departamento" title={form.jefe_area || undefined} />
-            </FormField>
-          </div>
-        </div>
-      </div>
-      <ModalFooter
-        onCancel={onClose}
-        onConfirm={handleCreate}
-        saving={saving || checking}
-        confirmDisabled={!form.numero.trim() || !form.nombre.trim()}
-      />
+      {enPlantilla ? (
+        <ModalFooter
+          onCancel={volverAlFormulario}
+          cancelLabel="Atrás"
+          onConfirm={() => void registrar()}
+          confirmLabel="Registrar como nuevo ingreso"
+          saving={saving}
+        />
+      ) : (
+        <ModalFooter
+          onCancel={onClose}
+          onConfirm={handleCreate}
+          saving={saving || checking}
+          confirmDisabled={!numero.trim() || !form.nombre.trim()}
+        />
+      )}
     </ResponsiveShell>
   )
 }

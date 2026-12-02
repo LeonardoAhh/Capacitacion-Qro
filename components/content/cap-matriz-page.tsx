@@ -1,7 +1,8 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
+import Dashboard from "@/components/Dashboard"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CursosRequeridos, HistorialCursos } from "@/components/content/cap-matriz-cursos"
@@ -39,17 +40,6 @@ function ensureCacheAuthReset() {
 const SECTION_TITLE = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
 const SKELETON_ROW_WIDTHS = ["w-52", "w-44", "w-60", "w-48", "w-56", "w-40"] as const
 
-/** Avance del puesto en una línea: aprobados contra requeridos y su porcentaje. */
-function Avance({ progress }: { progress: EmployeeProgress }) {
-  const porcentaje = Math.round((progress.aprobados / progress.totalRequired) * 100)
-  return (
-    <p className="flex items-baseline gap-2 whitespace-nowrap text-body-sm tabular-nums text-muted-foreground">
-      {progress.aprobados} de {progress.totalRequired} aprobados
-      <span className="text-label-sm text-foreground">{porcentaje}%</span>
-    </p>
-  )
-}
-
 function SkeletonCourseList({ title, rows }: { title: string; rows: number }) {
   return (
     <div className="grid gap-3">
@@ -74,13 +64,6 @@ function SkeletonCourseList({ title, rows }: { title: string; rows: number }) {
 function MatrizSkeleton() {
   return (
     <div role="status" aria-label="Cargando matriz de capacitación" className="grid gap-6 dense:gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="grid gap-1.5">
-          <Skeleton className="h-3.5 w-20" />
-          <Skeleton className="h-6 w-72 max-w-full" />
-        </div>
-        <Skeleton className="h-4 w-36" />
-      </div>
       <div aria-hidden="true" className="grid items-start gap-6 dense:gap-4 lg:grid-cols-2">
         <SkeletonCourseList title="Requeridos" rows={6} />
         <SkeletonCourseList title="Historial" rows={6} />
@@ -93,7 +76,7 @@ function MatrizSkeleton() {
  * Matriz de capacitación de un empleado: los cursos que pide su puesto y su
  * historial. En escritorio se ven lado a lado; en celular, uno debajo del otro.
  */
-export function CapMatrizPage({ empleadoId }: { empleadoId: string }) {
+export function CapMatrizPage({ empleadoId, headerTitleBack }: { empleadoId: string; headerTitleBack: boolean }) {
   const cachedInitial = matrizCache.get(empleadoId)
   const [estado, setEstado] = useState<Estado>(() =>
     cachedInitial ? { status: "ready", ...cachedInitial.data } : { status: "loading" }
@@ -165,10 +148,11 @@ export function CapMatrizPage({ empleadoId }: { empleadoId: string }) {
     }
   }, [cargar])
 
-  if (estado.status === "loading") return <MatrizSkeleton />
-
-  if (estado.status !== "ready") {
-    return (
+  let content: ReactNode
+  if (estado.status === "loading") {
+    content = <MatrizSkeleton />
+  } else if (estado.status !== "ready") {
+    content = (
       <div role="alert" className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-(--card-padding)">
         <p className="text-body-md text-foreground">
           {estado.status === "not-found" ? "No se encontró el empleado." : estado.message}
@@ -195,33 +179,47 @@ export function CapMatrizPage({ empleadoId }: { empleadoId: string }) {
         </div>
       </div>
     )
+  } else {
+    const { courses, progress } = estado
+    const porcentaje = progress.totalRequired > 0
+      ? Math.round((progress.aprobados / progress.totalRequired) * 100)
+      : 0
+    content = (
+      <div className="grid gap-6 dense:gap-4">
+        <div className="grid items-start gap-6 dense:gap-4 lg:grid-cols-2">
+          <section aria-labelledby="matriz-requeridos" className="grid gap-3">
+            <h3 id="matriz-requeridos" className={`${SECTION_TITLE} justify-between`}>
+              <span className="flex items-baseline gap-2">
+                Requeridos <span>{progress.totalRequired}</span>
+              </span>
+              {progress.positionFound && progress.totalRequired > 0 && (
+                <span className="text-label-sm text-foreground">{porcentaje}%</span>
+              )}
+            </h3>
+            <CursosRequeridos progress={progress} />
+          </section>
+          <section aria-labelledby="matriz-historial" className="grid gap-3">
+            <h3 id="matriz-historial" className={SECTION_TITLE}>
+              Historial <span>{courses.length}</span>
+            </h3>
+            <HistorialCursos courses={courses} />
+          </section>
+        </div>
+      </div>
+    )
   }
 
-  const { employee, courses, progress } = estado
-  return (
-    <div className="grid gap-6 dense:gap-4">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="grid min-w-0 gap-1">
-          {employee.numero && <p className="text-body-sm tabular-nums text-muted-foreground">Núm. {employee.numero}</p>}
-          <h2 className="break-words text-heading-md text-foreground">{employee.nombre}</h2>
-        </div>
-        {progress.positionFound && progress.totalRequired > 0 && <Avance progress={progress} />}
-      </header>
+  const headerTitle = estado.status === "ready"
+    ? `${estado.employee.numero ? `${estado.employee.numero} · ` : ""}${estado.employee.nombre}`
+    : "Matriz de capacitación"
 
-      <div className="grid items-start gap-6 dense:gap-4 lg:grid-cols-2">
-        <section aria-labelledby="matriz-requeridos" className="grid gap-3">
-          <h3 id="matriz-requeridos" className={SECTION_TITLE}>
-            Requeridos <span className="tabular-nums">{progress.totalRequired}</span>
-          </h3>
-          <CursosRequeridos progress={progress} />
-        </section>
-        <section aria-labelledby="matriz-historial" className="grid gap-3">
-          <h3 id="matriz-historial" className={SECTION_TITLE}>
-            Historial <span className="tabular-nums">{courses.length}</span>
-          </h3>
-          <HistorialCursos courses={courses} />
-        </section>
-      </div>
-    </div>
+  return (
+    <Dashboard
+      headerTitle={headerTitle}
+      headerTitleHref={PLANTILLA_PATH}
+      headerTitleHrefLabel="Volver a plantilla"
+      headerTitleBack={headerTitleBack}
+      content={content}
+    />
   )
 }

@@ -3,6 +3,7 @@
 import { BadgeCheck, BookOpen, Clock3, OctagonX, TriangleAlert, type LucideIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { isPassingCourseGrade } from "@/lib/capacitacion/utils"
 import type { EmployeeCourse, EmployeeProgress } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
@@ -29,24 +30,30 @@ function CursoRow({ nombre, fecha, calificacion, estado }: {
 }) {
   const { icon: Icon, color, label } = ESTADO[estado]
   return (
-    // Una sola línea (densidad compacta): nombre, fecha y calificación; el nombre largo salta de renglón.
-    <li className="flex min-h-(--control-height) items-center gap-3 px-4 py-2">
-      <Icon className={cn("size-4 shrink-0", color)} aria-hidden="true" />
-      <p className="min-w-0 flex-1 break-words text-label-sm text-foreground">
-        <span className="sr-only">{label}: </span>{nombre}
-      </p>
-      {fecha && <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{formatDate(fecha)}</span>}
-      {calificacion != null && (
-        <Badge variant={estado === "aprobado" ? "success" : "destructive"} size="sm" className="min-w-8 shrink-0 justify-center tabular-nums"
-          aria-label={`Calificación ${calificacion}`}>
-          {calificacion}
-        </Badge>
-      )}
-    </li>
+    <TableRow>
+      <TableCell className="text-label-sm text-foreground">
+        <div className="flex min-w-0 items-center gap-3">
+          <Icon className={cn("size-4 shrink-0", color)} aria-hidden="true" />
+          <p className="min-w-0 break-words">
+            <span className="sr-only">{label}: </span>{nombre}
+          </p>
+        </div>
+      </TableCell>
+      <TableCell className="w-28 px-2 text-right text-body-sm tabular-nums text-muted-foreground">
+        {fecha ? formatDate(fecha) : null}
+      </TableCell>
+      <TableCell className="w-16 px-2 text-right">
+        {calificacion != null && (
+          <Badge variant={estado === "aprobado" ? "success" : "destructive"} size="sm" className="min-w-8 justify-center tabular-nums"
+            aria-label={`Calificación ${calificacion}`}>
+            {calificacion}
+          </Badge>
+        )}
+      </TableCell>
+    </TableRow>
   )
 }
 
-const LIST = "divide-y divide-border rounded-xl border border-border bg-card"
 const EMPTY = "rounded-xl border border-dashed border-border px-(--card-padding) py-8 text-center text-body-sm text-muted-foreground"
 
 /** Cursos que pide el puesto, en el orden del catálogo, con su estado actual. */
@@ -61,12 +68,29 @@ export function CursosRequeridos({ progress }: { progress: EmployeeProgress }) {
   }
   if (!progress.courses.length) return <p className={EMPTY}>Este puesto no tiene cursos requeridos.</p>
   return (
-    <ul className={LIST}>
-      {progress.courses.map(course => (
-        <CursoRow key={course.courseId} nombre={course.courseName} fecha={course.fechaAplicacion}
-          calificacion={course.calificacion} estado={course.status} />
-      ))}
-    </ul>
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <Table className="table-fixed">
+        <caption className="sr-only">Cursos requeridos</caption>
+        <colgroup>
+          <col />
+          <col className="w-28" />
+          <col className="w-16" />
+        </colgroup>
+        <TableHeader className="sr-only">
+          <TableRow>
+            <TableHead scope="col">Curso</TableHead>
+            <TableHead scope="col">Fecha</TableHead>
+            <TableHead scope="col">Calificación</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {progress.courses.map(course => (
+            <CursoRow key={course.courseId} nombre={course.courseName} fecha={course.fechaAplicacion}
+              calificacion={course.calificacion} estado={course.status} />
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   )
 }
 
@@ -74,15 +98,32 @@ export function CursosRequeridos({ progress }: { progress: EmployeeProgress }) {
 export function HistorialCursos({ courses }: { courses: EmployeeCourse[] }) {
   if (!courses.length) return <p className={EMPTY}>No hay cursos registrados.</p>
   return (
-    <ul className={LIST}>
-      {courses.map(course => {
-        const grade = course.calificacion
-        const estado: Estado = grade == null ? "registrado" : isPassingCourseGrade(grade) ? "aprobado" : "reprobado"
-        return (
-          <CursoRow key={course.id} nombre={course.course?.name ?? course.raw_course_name}
-            fecha={course.fecha_aplicacion} calificacion={grade} estado={estado} />
-        )
-      })}
-    </ul>
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <Table className="table-fixed">
+        <caption className="sr-only">Historial de cursos</caption>
+        <colgroup>
+          <col />
+          <col className="w-28" />
+          <col className="w-16" />
+        </colgroup>
+        <TableHeader className="sr-only">
+          <TableRow>
+            <TableHead scope="col">Curso</TableHead>
+            <TableHead scope="col">Fecha</TableHead>
+            <TableHead scope="col">Calificación</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {courses.map(course => {
+            const grade = course.calificacion
+            const estado: Estado = grade == null ? "registrado" : isPassingCourseGrade(grade) ? "aprobado" : "reprobado"
+            return (
+              <CursoRow key={course.id} nombre={course.course?.name ?? course.raw_course_name}
+                fecha={course.fecha_aplicacion} calificacion={grade} estado={estado} />
+            )
+          })}
+        </TableBody>
+      </Table>
+    </div>
   )
 }

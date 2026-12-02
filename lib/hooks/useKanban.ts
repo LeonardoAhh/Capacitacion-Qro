@@ -41,6 +41,8 @@ export function useKanban() {
   const [error, setError] = useState<string | null>(null)
   // Última lista conocida, para revertir un movimiento optimista.
   const tarjetasRef = useRef(tarjetas)
+  // Tarjetas borradas aquí que siguen en pantalla mientras su animación termina (ver `quitar`).
+  const borrandoRef = useRef(new Set<string>())
   tarjetasRef.current = tarjetas
   const requestIdRef = useRef(0)
   const mountedRef = useRef(true)
@@ -90,7 +92,8 @@ export function useKanban() {
         if (!active) return
         if (payload.eventType === "DELETE") {
           const id = (payload.old as { id?: string }).id
-          if (id) setTarjetas(current => current.filter(tarjeta => tarjeta.id !== id))
+          // El borrado propio lo quita `quitar` al terminar la animación de su tarjeta.
+          if (id && !borrandoRef.current.has(id)) setTarjetas(current => current.filter(tarjeta => tarjeta.id !== id))
           return
         }
         setTarjetas(current => upsert(current, payload.new as KanbanTarjeta))
@@ -156,9 +159,19 @@ export function useKanban() {
     }
   }, [actualizar])
 
+  /** Borra en la base; la tarjeta sigue en pantalla para su animación hasta llamar a `quitar`. */
   const eliminar = useCallback(async (id: string) => {
+    borrandoRef.current.add(id)
     const { error: dbError } = await supabase.from(TABLA).delete().eq("id", id)
-    if (dbError) throw new Error(describeSupabaseError(dbError, "No se pudo eliminar la tarjeta"))
+    if (dbError) {
+      borrandoRef.current.delete(id)
+      throw new Error(describeSupabaseError(dbError, "No se pudo eliminar la tarjeta"))
+    }
+  }, [])
+
+  /** Quita del tablero una tarjeta ya borrada (al terminar la animación de su tarjeta). */
+  const quitar = useCallback((id: string) => {
+    borrandoRef.current.delete(id)
     setTarjetas(current => current.filter(tarjeta => tarjeta.id !== id))
     setMiDia(current => {
       const next = new Set(current)
@@ -232,7 +245,7 @@ export function useKanban() {
 
   return {
     tarjetas, miembros, plantillas, miDia, pasos, comentarios, loading, error, recargar: cargar,
-    crear, actualizar, mover, eliminar, alternarMiDia, crearPlantilla, eliminarPlantilla,
+    crear, actualizar, mover, eliminar, quitar, alternarMiDia, crearPlantilla, eliminarPlantilla,
     agregarPaso, marcarPaso, eliminarPaso, comentar, eliminarComentario,
   }
 }

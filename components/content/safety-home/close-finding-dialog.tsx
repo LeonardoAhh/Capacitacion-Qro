@@ -1,8 +1,7 @@
 "use client"
 
 import { useMemo, useState, type FormEvent } from "react"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cerrarHallazgoConCapturas, type CapturaBandeja } from "@/lib/recorrido/bandeja"
@@ -44,8 +43,8 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
   const lugares = seleccionado ? MAX_FINDING_IMAGES - seleccionado.completionEvidencePaths.length : MAX_FINDING_IMAGES
   const excede = fotos.length > lugares
 
-  const guardar = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const guardar = async (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault()
     if (!seleccionado || excede || guardando) return
     setGuardando(true)
     try {
@@ -60,24 +59,16 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
     }
   }
 
-  return (
-    <Dialog open onOpenChange={(open) => { if (!open && !guardando) onClose() }}>
-      <DialogContent size="md" footer={
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={guardando} onClick={onClose}>Cancelar</Button>
-          <Button type="submit" form="close-finding-form" disabled={!seleccionado || excede} loading={guardando}>
-            Cerrar hallazgo
-          </Button>
-        </DialogFooter>
-      }>
-        <form id="close-finding-form" onSubmit={guardar} className="space-y-5">
-          <DialogHeader>
-            <DialogTitle>Cerrar hallazgo</DialogTitle>
-            <DialogDescription>
-              {fotos.length === 1 ? "La foto queda" : `Las ${fotos.length} fotos quedan`} como evidencia de cumplimiento del hallazgo que elijas.
-            </DialogDescription>
-          </DialogHeader>
+  const cerrar = () => { if (!guardando) onClose() }
 
+  return (
+    <ResponsiveShell open onClose={cerrar} size="md" title="Cerrar hallazgo">
+      <ModalHeader title="Cerrar hallazgo" onClose={cerrar} />
+      <ModalBody>
+        <form id="close-finding-form" onSubmit={guardar} className="space-y-5">
+          <p className="text-body-md text-muted-foreground">
+            {fotos.length === 1 ? "La foto queda" : `Las ${fotos.length} fotos quedan`} como evidencia de cumplimiento del hallazgo que elijas.
+          </p>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {fotos.map((foto, index) => (
               <li key={foto.id}>
@@ -117,7 +108,9 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
             </div>
           )}
         </form>
-      </DialogContent>
-    </Dialog>
+      </ModalBody>
+      <ModalFooter onCancel={cerrar} onConfirm={() => void guardar()} confirmLabel="Cerrar hallazgo"
+        confirmDisabled={!seleccionado || excede} saving={guardando} />
+    </ResponsiveShell>
   )
 }

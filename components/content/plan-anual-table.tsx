@@ -1,20 +1,22 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { TruncatedText } from "@/components/ui/truncated-text"
+import { RemovedTableRow } from "@/components/ui/removed-item"
 import { nombreCursoPlan, type CursoPlan } from "@/lib/plan-anual"
 import { PlanAnualActionsMenu } from "@/components/content/plan-anual-actions-menu"
 
 interface PlanAnualTableProps {
   cursos: CursoPlan[]
-  canEdit: boolean
   onOpen: (curso: CursoPlan) => void
   onMetrics: (curso: CursoPlan) => void
-  onEdit: (curso: CursoPlan) => void
-  onDelete: (curso: CursoPlan) => void
+  onView: (curso: CursoPlan) => void
+  /** Curso recién eliminado: su fila muestra el aviso y cae antes de salir de la tabla. */
+  removingId?: string | null
+  onRemoved?: (id: string) => void
 }
 
 const CELDA_LISTA = "line-clamp-1 max-w-56"
 
-export function PlanAnualTable({ cursos, canEdit, onOpen, onMetrics, onEdit, onDelete }: PlanAnualTableProps) {
+export function PlanAnualTable({ cursos, onOpen, onMetrics, onView, removingId = null, onRemoved }: PlanAnualTableProps) {
   return (
     <Table aria-label={cursos.length ? "Cursos del mes" : "Cursos del mes, sin registros"}
       className="min-w-max [&_td]:px-3 [&_td]:py-1 [&_th]:h-9 [&_th]:px-3">
@@ -39,7 +41,9 @@ export function PlanAnualTable({ cursos, canEdit, onOpen, onMetrics, onEdit, onD
             </TableCell>
           </TableRow>
         )}
-        {cursos.map(curso => (
+        {cursos.map(curso => curso.id === removingId ? (
+          <RemovedTableRow key={curso.id} colSpan={6} label="Curso eliminado" onDone={() => onRemoved?.(curso.id)} />
+        ) : (
           <TableRow key={curso.id}>
             <TableCell className="min-w-64 max-w-lg whitespace-normal font-medium">{nombreCursoPlan(curso)}</TableCell>
             {/* Una línea por celda; si no cabe, el texto abre el detalle del curso con todo el contenido. */}
@@ -52,8 +56,7 @@ export function PlanAnualTable({ cursos, canEdit, onOpen, onMetrics, onEdit, onD
             <TableCell className="text-center">{curso.tipo === "interno" ? "Sí" : <span className="text-muted-foreground">-</span>}</TableCell>
             <TableCell className="text-center">{curso.tipo === "externo" ? "Sí" : <span className="text-muted-foreground">-</span>}</TableCell>
             <TableCell className="text-right">
-              <PlanAnualActionsMenu curso={curso} canEdit={canEdit} onOpen={onOpen} onMetrics={onMetrics}
-                onEdit={onEdit} onDelete={onDelete} />
+              <PlanAnualActionsMenu curso={curso} onOpen={onOpen} onMetrics={onMetrics} onView={onView} />
             </TableCell>
           </TableRow>
         ))}

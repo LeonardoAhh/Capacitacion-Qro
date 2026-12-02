@@ -4,7 +4,7 @@ import React, { useId, useState, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import type { Department } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
 
@@ -52,36 +52,34 @@ export function CapNewPositionDialog({ open, saving, departments, onClose, onSav
         onClose={onClose}
       />
 
-      <div className="flex-1 overflow-y-auto overscroll-contain">
-        <div className="space-y-4 p-(--card-padding)">
-          <div className="space-y-1.5">
-            <Label htmlFor={nameId}>Nombre del puesto</Label>
-            <Input
-              id={nameId}
-              placeholder="Ej. Operador de producción"
-              value={name}
-              onChange={e => setName(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') handleConfirm() }}
-              aria-invalid={error?.startsWith("El nombre") || undefined}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label id={departmentId}>Departamento</Label>
-            <Select value={deptId} onValueChange={setDeptId}>
-              <SelectTrigger
-                aria-labelledby={departmentId}
-                aria-invalid={error?.startsWith("Selecciona") || undefined}
-              >
-                <SelectValue placeholder="Selecciona departamento" />
-              </SelectTrigger>
-              <SelectContent matchTriggerWidth>
-                {departments.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
+      <ModalBody className="space-y-4">
+        <div className="min-w-0 space-y-2">
+          <Label htmlFor={nameId}>Nombre del puesto</Label>
+          <Input
+            id={nameId}
+            placeholder="Ej. Operador de producción"
+            value={name}
+            onChange={e => setName(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') handleConfirm() }}
+            aria-invalid={error?.startsWith("El nombre") || undefined}
+          />
         </div>
-      </div>
-      
+        <div className="min-w-0 space-y-2">
+          <Label id={departmentId}>Departamento</Label>
+          <Select value={deptId} onValueChange={setDeptId}>
+            <SelectTrigger
+              aria-labelledby={departmentId}
+              aria-invalid={error?.startsWith("Selecciona") || undefined}
+            >
+              <SelectValue placeholder="Selecciona departamento" />
+            </SelectTrigger>
+            <SelectContent matchTriggerWidth>
+              {departments.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      </ModalBody>
+
       <ModalFooter
         onCancel={onClose}
         onConfirm={handleConfirm}

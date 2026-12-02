@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ChoiceToggle } from "@/components/ui/choice-toggle"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import RecontratacionPrint, { type RecontratacionPrintData } from "@/components/content/recontratacion-print"
 import { useRecontratacion } from "@/lib/hooks/useRecontratacion"
 import { notify } from "@/lib/notify"
@@ -65,7 +65,7 @@ export function RecontratacionPrintDialog({ numero, nombre, data, onClose }: {
     <>
       <ResponsiveShell open={!documento} onClose={onClose} size="sm" title="Imprimir formato">
         <ModalHeader title="Imprimir formato" subtitle={`${nombre} · No. ${numero}`} onClose={onClose} />
-        <div className="grid min-h-0 gap-5 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5 dense:gap-4 dense:px-4 dense:py-4">
+        <ModalBody className="grid gap-5 dense:gap-4">
           <ChoiceToggle id="reco-rg" label="RG-REC-048 requisitado y entregado" value={opciones.rg} options={RESPUESTAS_FORMATO}
             onChange={rg => cambiar({ rg })} />
           <ChoiceToggle id="reco-autoriza" label="¿Autoriza contrato indeterminado?" value={opciones.autoriza} options={RESPUESTAS_FORMATO}
@@ -74,7 +74,7 @@ export function RecontratacionPrintDialog({ numero, nombre, data, onClose }: {
             <Checkbox checked={opciones.observacion} onCheckedChange={checked => cambiar({ observacion: checked === true })} />
             Mostrar «El área no entregó» en evaluaciones sin calificación
           </label>
-        </div>
+        </ModalBody>
         <ModalFooter onCancel={onClose} onConfirm={() => void imprimir()} saving={preparando} confirmLabel="Imprimir" />
       </ResponsiveShell>
 

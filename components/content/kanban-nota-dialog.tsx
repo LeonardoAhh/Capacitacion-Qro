@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { limpiarAlEscribir, MAX_NOTA, normalizarTexto } from "@/lib/kanban"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
@@ -47,7 +47,8 @@ export function KanbanNotaDialog({ config, onClose }: { config: KanbanNotaConfig
   return (
     <ResponsiveShell open onClose={onClose} size="xs" title={config.title} description={config.description}>
       <ModalHeader title={config.title} onClose={onClose} />
-      <form className="grid gap-2 px-4 py-4 sm:px-6"
+      <ModalBody>
+<form className="grid gap-2"
         onSubmit={event => {
           event.preventDefault()
           void handleSave()
@@ -71,6 +72,7 @@ export function KanbanNotaDialog({ config, onClose }: { config: KanbanNotaConfig
           }} />
         {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
       </form>
+</ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={() => void handleSave()} saving={saving} confirmLabel={config.confirmLabel} />
     </ResponsiveShell>
   )

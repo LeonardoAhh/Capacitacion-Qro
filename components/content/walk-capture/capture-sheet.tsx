@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { FINDING_DEPARTMENTS } from "@/components/content/safety-home/finding-constraints"
 import { notify } from "@/lib/notify"
 import { MAX_NOTA_CAPTURA, type Captura } from "@/lib/recorrido/capturas"
@@ -50,7 +50,7 @@ export function CaptureSheet({ captura, estado, onAreaChange, onNoteChange, onDe
   return (
     <ResponsiveShell open onClose={cerrar} size="xs" title="Foto del recorrido">
       <ModalHeader title="Foto del recorrido" subtitle={resumen} onClose={cerrar} />
-      <div className="grid gap-4 overflow-y-auto p-(--card-padding)">
+      <ModalBody className="grid gap-4">
         <BlobImage
           blob={captura.foto}
           alt={`Foto de ${captura.area}, ${horaDeCaptura(captura.tomadaEn)}`}
@@ -102,7 +102,7 @@ export function CaptureSheet({ captura, estado, onAreaChange, onNoteChange, onDe
             )}
           </div>
         </div>
-      </div>
+      </ModalBody>
       <ModalFooter
         onConfirm={cerrar}
         confirmLabel="Listo"

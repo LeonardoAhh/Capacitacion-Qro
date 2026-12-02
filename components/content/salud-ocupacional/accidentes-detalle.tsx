@@ -1,10 +1,11 @@
 "use client"
 
-import { ArrowLeft, EllipsisVertical, Pencil, Plus, Trash2 } from "lucide-react"
+import { ArrowLeft, EllipsisVertical, FileText, Plus } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { RemovedTableRow } from "@/components/ui/removed-item"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ATENCIONES, TONO_RIESGO, type Accidente } from "@/lib/salud-ocupacional"
 import { cn } from "@/lib/utils"
@@ -25,7 +26,7 @@ const COL = {
  * Detalle de un día: reemplaza calendario y panel lateral con la tabla de sus accidentes.
  * Clic en una fila abre su detalle en un panel flotante; editar y eliminar desde el menú de cada fila.
  */
-export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onBack, onSelect, onCreate, onEdit, onDelete }: {
+export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onBack, onSelect, onCreate, onView, removingId = null, onRemoved }: {
   titulo: string
   accidentes: Accidente[]
   selectedId: string | null
@@ -33,8 +34,11 @@ export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onB
   onBack: () => void
   onSelect: (id: string | null) => void
   onCreate: () => void
-  onEdit: (accidente: Accidente) => void
-  onDelete: (accidente: Accidente) => void
+  /** Ficha del accidente: editar y eliminar en un solo modal. */
+  onView: (accidente: Accidente) => void
+  /** Accidente recién eliminado: su fila muestra el aviso y cae antes de salir de la lista. */
+  removingId?: string | null
+  onRemoved?: (id: string) => void
 }) {
   const indice = accidentes.findIndex(accidente => accidente.id === selectedId)
   const seleccionado = indice >= 0 ? accidentes[indice] : null
@@ -77,6 +81,9 @@ export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onB
             <TableBody>
               {accidentes.map(accidente => {
                 const selected = accidente.id === seleccionado?.id
+                if (accidente.id === removingId) {
+                  return <RemovedTableRow key={accidente.id} colSpan={canEdit ? 6 : 5} label="Accidente eliminado" onDone={() => onRemoved?.(accidente.id)} />
+                }
                 const atenciones = ATENCIONES.filter(atencion => accidente.atenciones.includes(atencion.value))
                 return (
                   <TableRow key={accidente.id} data-state={selected ? "selected" : undefined} className="cursor-pointer" onClick={() => onSelect(accidente.id)}>
@@ -118,10 +125,7 @@ export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onB
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={() => onEdit(accidente)}><Pencil aria-hidden="true" />Editar</DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => onDelete(accidente)} destructive>
-                              <Trash2 aria-hidden="true" />Eliminar
-                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => onView(accidente)}><FileText aria-hidden="true" />Ver ficha</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>

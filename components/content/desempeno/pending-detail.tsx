@@ -1,9 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { ChevronLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell";
 import { useRouter } from "next/navigation";
 import { type EmployeePending } from "@/lib/hooks/usePendingEvals";
 import { formatDate } from "@/lib/hooks/useNuevoIngreso";
@@ -18,9 +16,9 @@ const DATA_LABEL = "text-body-sm text-muted-foreground";
 const DATA_VALUE = "mt-1 text-label-sm text-foreground";
 
 /** Detalle de pendientes: evaluaciones a la izquierda y datos del empleado a la derecha. */
-export function DetailModal({ item, onBack, onEvaluate }: {
+export function DetailModal({ item, onClose, onEvaluate }: {
   item: EmployeePending;
-  onBack?: () => void;
+  onClose: () => void;
   onEvaluate?: () => void;
 }) {
   const router = useRouter();
@@ -32,26 +30,12 @@ export function DetailModal({ item, onBack, onEvaluate }: {
     estadoVentanaEvaluacion(entry.numeroEvaluacion, entry.diasDiff) === "disponible"
   );
 
-  return <DialogContent
-    size="md"
-    footer={<DialogFooter>
-      {tienePendienteVigente && item.numero ? <Button className="w-full sm:w-auto" onClick={() => {
-        if (!item.numero) return;
-        onEvaluate?.();
-        router.push(`/desempeno?q=${encodeURIComponent(item.numero)}`);
-      }}>
-        Evaluar empleado
-      </Button> : <p className="text-body-md text-muted-foreground">{!item.numero ? "Falta el número de empleado." : "No hay una evaluación pendiente del periodo vigente."}</p>}
-    </DialogFooter>}
-  >
-    {onBack && <Button type="button" variant="ghost" size="sm" onClick={onBack} className="-ml-2 mb-2 pl-2 pr-3">
-      <ChevronLeft aria-hidden="true" />Volver a la lista
-    </Button>}
-    <DialogHeader>
-      <DialogDescription className="text-body-sm tabular-nums">{numeroLabel(item.numero)}</DialogDescription>
-      <DialogTitle>{item.nombre}</DialogTitle>
-    </DialogHeader>
+  const puedeEvaluar = tienePendienteVigente && Boolean(item.numero);
 
+  return <ResponsiveShell open onClose={onClose} size="md" title={item.nombre} description={numeroLabel(item.numero)}>
+    <ModalHeader title={item.nombre} onClose={onClose} />
+    <ModalBody className="space-y-4">
+    <p className="text-body-sm tabular-nums text-muted-foreground">{numeroLabel(item.numero)}</p>
     <div className="grid gap-6 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section aria-labelledby={evaluationsId} className="min-w-0 space-y-2">
         <h3 id={evaluationsId} className={SECTION_TITLE}>Evaluaciones pendientes</h3>
@@ -97,5 +81,16 @@ export function DetailModal({ item, onBack, onEvaluate }: {
         </dl>
       </section>
     </div>
-  </DialogContent>;
+    {!puedeEvaluar && <p className="text-body-md text-muted-foreground">
+      {!item.numero ? "Falta el número de empleado." : "No hay una evaluación pendiente del periodo vigente."}
+    </p>}
+    </ModalBody>
+    <ModalFooter onCancel={onClose} cancelLabel="Cerrar"
+      onConfirm={puedeEvaluar ? () => {
+        if (!item.numero) return;
+        onEvaluate?.();
+        router.push(`/desempeno?q=${encodeURIComponent(item.numero)}`);
+      } : undefined}
+      confirmLabel="Evaluar empleado" />
+  </ResponsiveShell>;
 }

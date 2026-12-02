@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { CompactPager } from "@/components/ui/compact-pager"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import {
@@ -23,7 +23,6 @@ import {
 import { useRole } from "@/lib/hooks"
 import { formatDate } from "@/lib/hooks/useNuevoIngreso"
 import { notify } from "@/lib/notify"
-import { supabase } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 
 const PAGE_SIZE = 9
@@ -103,7 +102,7 @@ function ActaDetalle({ acta, canEdit, canDelete, onClose, onChangeEstatus, onDel
   const { label } = revision(acta)
   return <ResponsiveShell open onClose={onClose} title="Acta administrativa" description={`Registrada el ${formatDate(acta.fecha)}`} size="sm">
     <ModalHeader title="Acta administrativa" onClose={onClose} />
-    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-(--card-padding)">
+    <ModalBody className="space-y-4">
       <dl className="grid grid-cols-2 gap-4">
         <div>
           <dt className="text-label-sm text-muted-foreground">Fecha</dt>
@@ -132,7 +131,7 @@ function ActaDetalle({ acta, canEdit, canDelete, onClose, onChangeEstatus, onDel
           <Trash2 aria-hidden="true" />
         </Button>}
       </div>}
-    </div>
+    </ModalBody>
   </ResponsiveShell>
 }
 
@@ -145,7 +144,6 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
   const { loading, saving, fetchByEmpleado, create, update, remove } = useActasSeguimiento()
 
   const [records, setRecords] = useState<ActaSeguimiento[]>([])
-  const [nombreEmpleado, setNombreEmpleado] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
@@ -159,13 +157,8 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
 
   useEffect(() => {
     setRecords([])
-    setNombreEmpleado(null)
     setPage(1)
     void load()
-    let active = true
-    supabase.from("employees").select("nombre").eq("numero", numeroEmpleado).maybeSingle()
-      .then(({ data }) => { if (active) setNombreEmpleado(data?.nombre ?? null) })
-    return () => { active = false }
   }, [load, numeroEmpleado])
 
   const closeForm = () => { setShowForm(false) }
@@ -228,13 +221,7 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
   return (
     <>
       <div className="space-y-4">
-        {/* Barra única: empleado a la izquierda; alertas, captura y página a la derecha. */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="min-w-0">
-            {nombreEmpleado ? <p className="truncate text-label-sm text-foreground">{nombreEmpleado}</p> : <Skeleton className="mb-1 h-4 w-48" />}
-            <p className="text-body-sm tabular-nums text-muted-foreground">#{numeroEmpleado}</p>
-          </div>
-          <div className="ml-auto flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
             {vencidos > 0 && <Badge variant="destructive" size="sm" className="tabular-nums">{vencidos} {vencidos === 1 ? "revisión vencida" : "revisiones vencidas"}</Badge>}
             {canCapturePlantilla && (
               <Button type="button" size="sm" className="touch-target" onClick={() => { setForm(blankForm()); setShowForm(true) }}>
@@ -242,7 +229,6 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
               </Button>
             )}
             <CompactPager label="Paginación de actas" page={currentPage} totalPages={totalPages} onPageChange={setPage} />
-          </div>
         </div>
 
         {loading ? (
@@ -256,7 +242,7 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
         ) : (
           <div className="overflow-hidden rounded-xl border bg-card">
             <Table className="table-fixed">
-              <caption className="sr-only">Actas administrativas de {nombreEmpleado ?? `#${numeroEmpleado}`}</caption>
+              <caption className="sr-only">Actas administrativas de #{numeroEmpleado}</caption>
               <TableHeader className="bg-muted/50">
                 <TableRow className="hover:bg-transparent">
                   <TableHead scope="col" className={HEAD}>Descripción</TableHead>
@@ -295,33 +281,34 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
           onClose={() => setSelectedId(null)} onChangeEstatus={handleChangeEstatus} onDelete={handleDelete} />
       )}
 
-      <ResponsiveShell open={showForm} onClose={closeForm} title="Nueva acta administrativa" description={nombreEmpleado ?? `#${numeroEmpleado}`} size="sm">
+      <ResponsiveShell open={showForm} onClose={closeForm} title="Nueva acta administrativa" description={`#${numeroEmpleado}`} size="sm">
         <ModalHeader title="Nueva acta administrativa" onClose={closeForm} />
-        <form id={formId} onSubmit={event => { event.preventDefault(); void handleSave() }}
-          className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-(--card-padding)">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="min-w-0 space-y-1.5">
-              <Label htmlFor={`${formId}-fecha`}>Fecha <span aria-hidden="true">*</span><span className="sr-only"> (obligatoria)</span></Label>
-              <DateTextInput id={`${formId}-fecha`} required value={form.fecha}
-                onValueChange={fecha => setForm(f => ({ ...f, fecha }))} />
+        <ModalBody>
+          <form id={formId} onSubmit={event => { event.preventDefault(); void handleSave() }} className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0 space-y-1.5">
+                <Label htmlFor={`${formId}-fecha`}>Fecha <span aria-hidden="true">*</span><span className="sr-only"> (obligatoria)</span></Label>
+                <DateTextInput id={`${formId}-fecha`} required value={form.fecha}
+                  onValueChange={fecha => setForm(f => ({ ...f, fecha }))} />
+              </div>
+              <div className="min-w-0 space-y-1.5">
+                <Label htmlFor={`${formId}-fecha-seguimiento`}>Fecha de revisión</Label>
+                <DateTextInput id={`${formId}-fecha-seguimiento`} value={form.fecha_seguimiento}
+                  onValueChange={fecha_seguimiento => setForm(f => ({ ...f, fecha_seguimiento }))} />
+              </div>
+              <div className="min-w-0 space-y-1.5">
+                <Label htmlFor={`${formId}-estatus`}>Estatus</Label>
+                <EstatusSelect id={`${formId}-estatus`} value={form.estatus} onChange={estatus => setForm(f => ({ ...f, estatus }))} />
+              </div>
             </div>
-            <div className="min-w-0 space-y-1.5">
-              <Label htmlFor={`${formId}-fecha-seguimiento`}>Fecha de revisión</Label>
-              <DateTextInput id={`${formId}-fecha-seguimiento`} value={form.fecha_seguimiento}
-                onValueChange={fecha_seguimiento => setForm(f => ({ ...f, fecha_seguimiento }))} />
+            <div className="space-y-1.5">
+              <Label htmlFor={`${formId}-descripcion`}>Descripción o motivo</Label>
+              <Textarea id={`${formId}-descripcion`} value={form.descripcion}
+                onChange={e => setForm(f => ({ ...f, descripcion: e.target.value }))}
+                placeholder="Describe brevemente el motivo o los compromisos acordados…" className="min-h-24" />
             </div>
-            <div className="min-w-0 space-y-1.5">
-              <Label htmlFor={`${formId}-estatus`}>Estatus</Label>
-              <EstatusSelect id={`${formId}-estatus`} value={form.estatus} onChange={estatus => setForm(f => ({ ...f, estatus }))} />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor={`${formId}-descripcion`}>Descripción o motivo</Label>
-            <Textarea id={`${formId}-descripcion`} value={form.descripcion}
-              onChange={e => setForm(f => ({ ...f, descripcion: e.target.value }))}
-              placeholder="Describe brevemente el motivo o los compromisos acordados…" className="min-h-24" />
-          </div>
-        </form>
+          </form>
+        </ModalBody>
         <ModalFooter onCancel={closeForm} onConfirm={() => void handleSave()} saving={saving} />
       </ResponsiveShell>
     </>

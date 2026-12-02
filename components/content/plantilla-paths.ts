@@ -9,6 +9,11 @@ export function puestoCursosHref(puestoId: string) {
 export const REGISTROS_SECCIONES = ["incidencias", "actas", "incumplimientos", "retardos", "omisiones", "accidentes"] as const
 export type RegistrosSeccion = (typeof REGISTROS_SECCIONES)[number]
 
+export interface EmpleadoIdentidad {
+  nombre: string
+  puesto: string | null
+}
+
 export function isRegistrosSeccion(value: unknown): value is RegistrosSeccion {
   return typeof value === "string" && (REGISTROS_SECCIONES as readonly string[]).includes(value)
 }

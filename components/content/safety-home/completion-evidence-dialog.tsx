@@ -1,8 +1,7 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { addCompletionEvidence } from "./findings-data"
 import type { FindingPreview } from "./finding-constraints"
@@ -19,8 +18,8 @@ export function CompletionEvidenceDialog({ finding, onClose, onSaved }: Completi
   const [files, setFiles] = useState<File[]>([])
   const [saving, setSaving] = useState(false)
 
-  const save = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const save = async (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault()
     if (!files.length || saving) return
     setSaving(true)
     try {
@@ -34,25 +33,20 @@ export function CompletionEvidenceDialog({ finding, onClose, onSaved }: Completi
     }
   }
 
+  const close = () => { if (!saving) onClose() }
+
   return (
-    <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose() }}>
-      <DialogContent footer={
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={saving} onClick={onClose}>Cancelar</Button>
-          <Button type="submit" form="completion-evidence-form" disabled={!files.length} loading={saving}>
-            Guardar evidencia
-          </Button>
-        </DialogFooter>
-      }>
+    <ResponsiveShell open onClose={close} title="Evidencia de cumplimiento" description={finding.title}>
+      <ModalHeader title="Evidencia de cumplimiento" onClose={close} />
+      <ModalBody>
         <form id="completion-evidence-form" onSubmit={save} className="space-y-4">
-          <DialogHeader>
-            <DialogTitle>Evidencia de cumplimiento</DialogTitle>
-            <DialogDescription className="truncate" title={finding.title}>{finding.title}</DialogDescription>
-          </DialogHeader>
+          <p className="truncate text-body-md text-muted-foreground" title={finding.title}>{finding.title}</p>
           <FindingFileField label="Archivos" files={files} onChange={setFiles} acceptPdf
             existingCount={finding.completionEvidencePaths.length} disabled={saving} />
         </form>
-      </DialogContent>
-    </Dialog>
+      </ModalBody>
+      <ModalFooter onCancel={close} onConfirm={() => void save()} confirmLabel="Guardar evidencia"
+        confirmDisabled={!files.length} saving={saving} />
+    </ResponsiveShell>
   )
 }

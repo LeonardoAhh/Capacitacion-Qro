@@ -2,7 +2,6 @@
 
 import { CheckCircle2, Clock3 } from "lucide-react";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
-import { Dialog } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { pendingEvalStatus, usePendingEvals, type EmployeePending } from "@/lib/hooks/usePendingEvals";
@@ -12,7 +11,8 @@ import { estadoVentanaEvaluacion } from "@/lib/desempeno/hitos-nuevo-ingreso";
 import { cn } from "@/lib/utils";
 import { DepartmentPage } from "./department-page";
 import { DetailModal } from "./pending-detail";
-import { PendingEmployeeCell, PendingGroupRow, PendingTable, type PendingColumn } from "./pending-table";
+import { EmployeeCell } from "@/components/ui/employee-cell";
+import { PendingGroupRow, PendingTable, type PendingColumn } from "./pending-table";
 
 interface MensualProps {
   loading: boolean;
@@ -130,7 +130,7 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
               <button type="button" aria-haspopup="dialog" aria-label={`Ver evaluaciones de ${item.nombre}`}
                 onClick={event => { event.stopPropagation(); onSelectId(item.dbId); }}
                 className="block w-full min-w-0 rounded-sm text-left">
-                <PendingEmployeeCell numero={item.numero} nombre={item.nombre} hidden={[
+                <EmployeeCell numero={item.numero} nombre={item.nombre} hidden={[
                   { text: proxima && `Límite ${formatDate(proxima.entry.fecha)}`, from: "sm" },
                   { text: proxima?.entry.periodo, from: "md" },
                   { text: `Plan ${plan.text.toLowerCase()}`, from: "lg" },
@@ -159,8 +159,6 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
       ])}
     </PendingTable>
 
-    <Dialog open={!!current} onOpenChange={open => !open && onSelectId(null)}>
-      {current ? <DetailModal key={current.dbId} item={current} /> : null}
-    </Dialog>
+    {current ? <DetailModal key={current.dbId} item={current} onClose={() => onSelectId(null)} /> : null}
   </DepartmentPage>;
 }

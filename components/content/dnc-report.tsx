@@ -22,8 +22,9 @@ interface DncReportProps {
   filtros: ReactNode
   onSaveHeader: (cambios: CambiosEncabezadoDnc) => Promise<void>
   onAdd: () => void
-  onEdit: (necesidad: DncNecesidad) => void
-  onDelete: (necesidad: DncNecesidad) => void
+  onView: (necesidad: DncNecesidad) => void
+  removingId?: string | null
+  onRemoved?: (id: string) => void
 }
 
 function formatFecha(value: string | null): string {
@@ -44,7 +45,7 @@ const MENSAJE_REQUERIDO: Record<CampoEncabezado, string> = {
   fecha_elaboracion: "Indica la fecha de elaboración.",
 }
 
-export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, onSaveHeader, onAdd, onEdit, onDelete }: DncReportProps) {
+export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, onSaveHeader, onAdd, onView, removingId, onRemoved }: DncReportProps) {
   const [nombre, setNombre] = useState(reporte.responsable_nombre ?? "")
   const [fecha, setFecha] = useState(reporte.fecha_elaboracion ?? "")
   // Jefes del departamento; un responsable guardado que ya no esté en el catálogo se conserva como opción.
@@ -174,7 +175,7 @@ export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, onS
       <section aria-label="Necesidades de capacitación">
         <Card className="overflow-hidden">
           <DncNeedsTable necesidades={necesidades} puestos={puestos} departmentName={nombreDepartamento(reporte)} anio={reporte.anio}
-            canEdit={canEdit} onEdit={onEdit} onDelete={onDelete} />
+            canEdit={canEdit} onView={onView} removingId={removingId} onRemoved={onRemoved} />
         </Card>
       </section>
 

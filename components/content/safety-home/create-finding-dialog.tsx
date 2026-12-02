@@ -1,20 +1,12 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
-import { AutoHeight } from "@/components/ui/auto-height"
-import { Button } from "@/components/ui/button"
 import { DateTextInput } from "@/components/ui/date-text-input"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { ModalViews } from "@/components/ui/modal-views"
 import { MultiSelect } from "@/components/ui/multi-select"
+import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import {
   Select,
   SelectContent,
@@ -80,6 +72,13 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
   const [images, setImages] = useState<File[]>([])
   const [submitted, setSubmitted] = useState(false)
   const [step, setStep] = useState<1 | 2 | 3>(1)
+  // 1: avanza (entra desde la derecha); -1: regresa.
+  const [direction, setDirection] = useState(1)
+  const goTo = (next: 1 | 2 | 3) => {
+    setSubmitted(false)
+    setDirection(next > step ? 1 : -1)
+    setStep(next)
+  }
   const [saving, setSaving] = useState(false)
 
   const responsibleOptions = responsibleOptionsFor(departments)
@@ -106,8 +105,8 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
     setResponsibles(current => reconcileResponsibles(next, current))
   }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const handleSubmit = async (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault()
     if (saving) return
     setSubmitted(true)
 
@@ -120,8 +119,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
         notify.error("El texto es demasiado largo")
         return
       }
-      setSubmitted(false)
-      setStep(2)
+      goTo(2)
       return
     }
     if (!isFromCaptures && step === 2) {
@@ -133,8 +131,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
         notify.error("La fecha no puede ser posterior a hoy", { description: "Es el día en que se detectó" })
         return
       }
-      setSubmitted(false)
-      setStep(3)
+      goTo(3)
       return
     }
 
@@ -293,45 +290,18 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
 
   const isFinalStep = isFromCaptures || step === 3
 
-  return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        size="md"
-        footer={
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={saving}
-              onClick={() => {
-                if (isFromCaptures || step === 1) handleOpenChange(false)
-                else {
-                  setSubmitted(false)
-                  setStep(step === 3 ? 2 : 1)
-                }
-              }}
-            >
-              {isFromCaptures || step === 1 ? "Cancelar" : "Atrás"}
-            </Button>
-            <Button type="submit" form="create-finding-form" loading={saving}>
-              {isFinalStep ? "Crear hallazgo" : "Continuar"}
-            </Button>
-          </DialogFooter>
-        }
-      >
-        <form id="create-finding-form" onSubmit={handleSubmit} className="space-y-6" noValidate>
-          <DialogHeader className="flex-row items-center justify-between gap-3">
-            <DialogTitle>Nuevo hallazgo</DialogTitle>
-            {!isFromCaptures && (
-              <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground" aria-live="polite">Paso {step} de 3</span>
-            )}
-            <DialogDescription className="sr-only">
-              {isFromCaptures
-                ? "Formulario en un paso para convertir fotos del recorrido en un hallazgo de Safe Walk."
-                : "Formulario en tres pasos para registrar un hallazgo de Safe Walk."}
-            </DialogDescription>
-          </DialogHeader>
+  const dialogTitle = "Nuevo hallazgo"
 
+  return (
+    <ResponsiveShell open={open} onClose={() => handleOpenChange(false)} size="md" title={dialogTitle}
+      description={isFromCaptures
+        ? "Formulario en un paso para convertir fotos del recorrido en un hallazgo de Safe Walk."
+        : "Formulario en tres pasos para registrar un hallazgo de Safe Walk."}>
+      <ModalHeader title={dialogTitle} onClose={() => handleOpenChange(false)}
+        step={isFromCaptures ? undefined : { current: step, total: 3 }} />
+      {/* Cada paso entra deslizándose en el mismo modal (ModalViews), como los demás asistentes. */}
+      <form id="create-finding-form" onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
+        <ModalViews view={isFromCaptures ? "fotos" : `paso-${step}`} direction={direction} focusOnEnter={!isFromCaptures && step !== 1}>
           {isFromCaptures ? (
             <div className="space-y-5">
               {captureStrip}
@@ -340,7 +310,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
               {assignmentFields}
             </div>
           ) : (
-            <AutoHeight>
+            <>
               {step === 1 ? (
                 titleAndDescriptionFields
               ) : step === 2 ? (
@@ -353,10 +323,18 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
                     onChange={(files) => setImages(files)} required existingCount={capturePhotos.length} disabled={saving} />
                 </div>
               )}
-            </AutoHeight>
+            </>
           )}
-        </form>
-      </DialogContent>
-    </Dialog>
+        </ModalViews>
+        {/* Enter en un campo envía el formulario. */}
+        <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
+      </form>
+      <ModalFooter
+        onCancel={() => { if (isFromCaptures || step === 1) handleOpenChange(false); else goTo(step === 3 ? 2 : 1) }}
+        cancelLabel={isFromCaptures || step === 1 ? "Cancelar" : "Atrás"}
+        onConfirm={() => void handleSubmit()}
+        confirmLabel={isFinalStep ? "Crear hallazgo" : "Continuar"}
+        saving={saving} />
+    </ResponsiveShell>
   )
 }

@@ -52,6 +52,7 @@ function BancoTab() {
     crear,
     actualizar,
     eliminar,
+    quitar,
     contarTotal,
   } = useExamenes()
   const [totalBanco, setTotalBanco] = useState<number | null>(null)
@@ -81,6 +82,7 @@ function BancoTab() {
       onCrear={crear}
       onActualizar={actualizar}
       onEliminar={eliminar}
+      onQuitar={quitar}
     />
   )
 }

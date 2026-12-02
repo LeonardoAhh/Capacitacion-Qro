@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { nombreCursoPlan, type CursoPlan } from "@/lib/plan-anual"
 import { cargarMetricasCurso, type CourseMetrics } from "@/lib/plan-anual-metrics"
 import { describeSupabaseError } from "@/lib/supabase/errors"
@@ -34,7 +34,7 @@ export function PlanAnualMetricsDialog({ curso, onClose }: PlanAnualMetricsDialo
     <ResponsiveShell open onClose={onClose} size="sm" title={nombreCursoPlan(curso)}
       description={`Personal pendiente de ${nombreCursoPlan(curso)}`}>
       <ModalHeader title={nombreCursoPlan(curso)} onClose={onClose} />
-      <div className="px-(--card-padding) py-4">
+      <ModalBody>
         {!curso.course_id ? (
           <p className="text-body-md text-muted-foreground">Este curso aún no está vinculado al catálogo de Plantilla.</p>
         ) : error ? (
@@ -61,7 +61,7 @@ export function PlanAnualMetricsDialog({ curso, onClose }: PlanAnualMetricsDialo
         ) : (
           <Skeleton className="h-20 w-full rounded-md" aria-label="Cargando métricas" />
         )}
-      </div>
+      </ModalBody>
       <ModalFooter onCancel={onClose} cancelLabel="Cerrar" />
     </ResponsiveShell>
   )

@@ -80,6 +80,11 @@ export function useExamenes() {
       .delete()
       .eq("id", id)
     if (err) throw err
+    // La tabla anima la fila con "Pregunta eliminada" y luego la quita con `quitar`.
+  }, [])
+
+  /** Quita del banco cargado una pregunta ya borrada (al terminar la animación de su fila). */
+  const quitar = useCallback((id: string) => {
     setPreguntas((prev) => prev.filter((p) => p.id !== id))
   }, [])
 
@@ -110,5 +115,5 @@ export function useExamenes() {
     return aActualizar.length
   }, [])
 
-  return { preguntas, loading, error, buscar, crear, actualizar, eliminar, contarTotal, normalizarDepartamentos }
+  return { preguntas, loading, error, buscar, crear, actualizar, eliminar, quitar, contarTotal, normalizarDepartamentos }
 }

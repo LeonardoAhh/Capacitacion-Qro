@@ -1,38 +1,20 @@
 "use client"
 
 import { useState } from "react"
-import { HandHelping, Trash2, X } from "lucide-react"
+import { Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Progress } from "@/components/ui/progress"
 import { Textarea } from "@/components/ui/textarea"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { cn } from "@/lib/utils"
+import { KanbanAvatar } from "@/components/content/kanban-meta"
 import {
-  KanbanApoyo, KanbanAvatar, KanbanBloqueo, KanbanFechas, KanbanPersonas, KanbanPrioridadFlag, KanbanTipoLabel,
-} from "@/components/content/kanban-meta"
-import {
-  etiquetaEstado, formatHace, limpiarAlEscribir, MAX_COMENTARIO, MAX_PASO, MAX_PASOS, normalizarTexto,
+  formatHace, limpiarAlEscribir, MAX_COMENTARIO, MAX_PASO, MAX_PASOS, normalizarTexto,
   type KanbanComentario, type KanbanMiembro, type KanbanPaso, type KanbanTarjeta,
 } from "@/lib/kanban"
 import { describeSupabaseError } from "@/lib/supabase/errors"
-
-interface KanbanDetailDialogProps {
-  tarjeta: KanbanTarjeta
-  miembros: Map<string, KanbanMiembro>
-  pasos: KanbanPaso[]
-  comentarios: KanbanComentario[]
-  userId: string | null
-  onClose: () => void
-  onEdit: () => void
-  onAgregarPaso: (texto: string) => Promise<void>
-  onMarcarPaso: (paso: KanbanPaso, hecho: boolean) => void
-  onEliminarPaso: (paso: KanbanPaso) => void
-  onComentar: (texto: string) => Promise<void>
-  onEliminarComentario: (comentario: KanbanComentario) => void
-}
 
 const SECTION_TITLE = "flex items-baseline gap-2 text-label-sm text-foreground"
 
@@ -40,8 +22,8 @@ function mensaje(cause: unknown, fallback: string) {
   return describeSupabaseError(cause, fallback)
 }
 
-/** Pasos de la tarjeta: marcar, quitar y agregar sin salir del detalle. */
-function Checklist({ tarjeta, pasos, onAgregar, onMarcar, onEliminar }: {
+/** Pasos de la tarjeta: marcar, quitar y agregar sin salir de la ficha. */
+export function KanbanChecklist({ tarjeta, pasos, onAgregar, onMarcar, onEliminar }: {
   tarjeta: KanbanTarjeta
   pasos: KanbanPaso[]
   onAgregar: (texto: string) => Promise<void>
@@ -117,7 +99,7 @@ function Checklist({ tarjeta, pasos, onAgregar, onMarcar, onEliminar }: {
 }
 
 /** Hilo breve en orden cronológico; cada quien puede borrar solo lo suyo. */
-function Comentarios({ tarjeta, comentarios, miembros, userId, onComentar, onEliminar }: {
+export function KanbanComentarios({ tarjeta, comentarios, miembros, userId, onComentar, onEliminar }: {
   tarjeta: KanbanTarjeta
   comentarios: KanbanComentario[]
   miembros: Map<string, KanbanMiembro>
@@ -197,48 +179,5 @@ function Comentarios({ tarjeta, comentarios, miembros, userId, onComentar, onEli
       </form>
       {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
     </section>
-  )
-}
-
-/** Detalle de la tarjeta: información, checklist y comentarios. La edición abre el asistente. */
-export function KanbanDetailDialog({
-  tarjeta, miembros, pasos, comentarios, userId, onClose, onEdit,
-  onAgregarPaso, onMarcarPaso, onEliminarPaso, onComentar, onEliminarComentario,
-}: KanbanDetailDialogProps) {
-  const concluida = tarjeta.estado === "concluido"
-  return (
-    <ResponsiveShell open onClose={onClose} size="md" title={tarjeta.titulo}>
-      <ModalHeader title={tarjeta.titulo} onClose={onClose} />
-      <div className="grid min-h-0 content-start gap-5 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
-        <div className="grid gap-3">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <KanbanTipoLabel tipo={tarjeta.tipo} />
-            <span className="text-body-sm text-foreground">{etiquetaEstado(tarjeta.estado)}</span>
-            <KanbanPrioridadFlag prioridad={tarjeta.prioridad} />
-            <KanbanFechas tarjeta={tarjeta} />
-            <span className="ml-auto flex items-center gap-2">
-              <KanbanApoyo tarjeta={tarjeta} />
-              <KanbanPersonas tarjeta={tarjeta} miembros={miembros} />
-            </span>
-          </div>
-          {!concluida && <KanbanBloqueo tarjeta={tarjeta} />}
-          {tarjeta.necesita_apoyo && tarjeta.apoyo_nota && (
-            <p className="flex items-start gap-1.5 text-body-sm text-foreground">
-              <HandHelping className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
-              <span>Pide apoyo: {tarjeta.apoyo_nota}</span>
-            </p>
-          )}
-          {tarjeta.descripcion && (
-            <p className="whitespace-pre-line break-words text-body-md text-muted-foreground">{tarjeta.descripcion}</p>
-          )}
-        </div>
-
-        <Checklist tarjeta={tarjeta} pasos={pasos} onAgregar={onAgregarPaso} onMarcar={onMarcarPaso} onEliminar={onEliminarPaso} />
-        <div className="border-t border-border" aria-hidden="true" />
-        <Comentarios tarjeta={tarjeta} comentarios={comentarios} miembros={miembros} userId={userId}
-          onComentar={onComentar} onEliminar={onEliminarComentario} />
-      </div>
-      <ModalFooter onCancel={onClose} cancelLabel="Cerrar" onConfirm={onEdit} confirmLabel="Editar" />
-    </ResponsiveShell>
   )
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CompactPager } from "@/components/ui/compact-pager"
@@ -9,8 +9,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/lib/utils"
 import { useRole } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
-import { supabase } from "@/lib/supabase/client"
-import { describeSupabaseError } from "@/lib/supabase/errors"
 import { useRegistrosPorDia } from "@/lib/hooks/useRegistrosPorDia"
 import {
   capitalize, formatCount, formatMinutes, formatMonth, isValidDate, MAX_CANTIDAD, recordDate, sortRecords, textosRegistro, tipoLabels, today,
@@ -31,7 +29,6 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
   const { canCapturePlantilla } = useRole()
   const { loading, saving, error, fetchByEmpleado, reloadByEmpleado, saveForEmpleadoDia } = useRegistrosPorDia(config)
   const [records, setRecords] = useState<RegistroPorDia[]>([])
-  const [nombreEmpleado, setNombreEmpleado] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [formDate, setFormDate] = useState(today)
   const [formCount, setFormCount] = useState("1")
@@ -39,7 +36,6 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
   const [formTipos, setFormTipos] = useState<string[]>([])
   const [formError, setFormError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
-  const newRecordRef = useRef<HTMLButtonElement>(null)
 
   const load = useCallback(async () => {
     setRecords(await reloadByEmpleado(numeroEmpleado))
@@ -50,19 +46,6 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
     void fetchByEmpleado(numeroEmpleado).then(data => {
       if (active) setRecords(data)
     })
-    supabase
-      .from("employees")
-      .select("nombre")
-      .eq("numero", numeroEmpleado)
-      .maybeSingle()
-      .then(({ data, error: dbError }) => {
-        if (!active) return
-        if (dbError) {
-          notify.error(describeSupabaseError(dbError, "No se pudo cargar el empleado"))
-          return
-        }
-        setNombreEmpleado(data?.nombre ?? null)
-      })
     return () => {
       active = false
     }
@@ -172,21 +155,14 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
 
   return (
     <div className="space-y-4">
-      {/* Barra única: empleado a la izquierda; captura y página a la derecha. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="min-w-0">
-          {nombreEmpleado ? <p className="truncate text-label-sm text-foreground">{nombreEmpleado}</p> : <Skeleton className="mb-1 h-4 w-48" />}
-          <p className="text-body-sm tabular-nums text-muted-foreground">#{numeroEmpleado}</p>
-        </div>
-        <div className="ml-auto flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
           {canCapturePlantilla && (
-            <Button ref={newRecordRef} type="button" size="sm" className="touch-target" onClick={openForm}>
+            <Button type="button" size="sm" className="touch-target" onClick={openForm}>
               <Plus aria-hidden="true" />
               {textosRegistro(config).nuevo}
             </Button>
           )}
           <CompactPager label={`Paginación de ${config.plural}`} page={currentPage} totalPages={totalPages} onPageChange={setPage} />
-        </div>
       </div>
 
       {loading ? (
@@ -205,7 +181,7 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
       ) : (
         <div className="overflow-hidden rounded-xl border bg-card">
           <Table className="table-fixed">
-            <caption className="sr-only">{capitalize(config.plural)} de {nombreEmpleado ?? `#${numeroEmpleado}`} por día</caption>
+            <caption className="sr-only">{capitalize(config.plural)} de #{numeroEmpleado} por día</caption>
             <TableHeader className="bg-muted/50">
               <TableRow className="hover:bg-transparent">
                 <TableHead scope="col" className={HEAD}>Día</TableHead>
@@ -266,15 +242,12 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
           existing={existingDateRecord
             ? { cantidad: existingDateRecord.cantidad, minutos: existingDateRecord.minutos ?? 0, tipos: existingDateRecord.tipos ?? [] }
             : null}
-          employeeName={nombreEmpleado ?? "Empleado"}
-          employeeNumber={numeroEmpleado}
           error={formError}
           onDateChange={selectDate}
           onCountChange={setFormCount}
           onMinutesChange={setFormMinutes}
           onTiposChange={setFormTipos}
           onSave={handleSave}
-          onReturnFocus={() => newRecordRef.current?.focus()}
         />
       )}
     </div>
