@@ -51,11 +51,15 @@ async function blobDeUrl(url: string): Promise<Blob> {
   return response.blob()
 }
 
+/** JPEG listo para `addImage`; null si la foto no se pudo cargar (se dibuja un recuadro "no disponible"). */
+export type FotoPdf = Uint8Array | null
+
 /**
- * Foto para el PDF: recortada al centro a la proporción de su celda y comprimida a JPEG,
- * para que el archivo no pese de más. Null si no se pudo cargar.
+ * Foto para el PDF: recortada al centro a la proporción de su celda y comprimida a JPEG.
+ * 720 px de ancho dan ~300 dpi en la celda de 6 cm: nítida impresa y ligera de armar.
+ * `toBlob` codifica sin bloquear la interfaz (a diferencia de `toDataURL`).
  */
-export async function fotoParaPdf(url: string, proporcion: number, anchoMax = 1000): Promise<string | null> {
+export async function fotoParaPdf(url: string, proporcion: number, anchoMax = 720): Promise<FotoPdf> {
   try {
     const bitmap = await createImageBitmap(await blobDeUrl(url))
     const fuenteProporcion = bitmap.width / bitmap.height
@@ -70,11 +74,43 @@ export async function fotoParaPdf(url: string, proporcion: number, anchoMax = 10
     if (!context) return null
     context.drawImage(bitmap, (bitmap.width - recorte.w) / 2, (bitmap.height - recorte.h) / 2, recorte.w, recorte.h, 0, 0, canvas.width, canvas.height)
     bitmap.close()
-    return canvas.toDataURL("image/jpeg", 0.72)
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", 0.72))
+    return blob ? new Uint8Array(await blob.arrayBuffer()) : null
   } catch {
     return null
   }
 }
+
+/** Fotos descargadas a la vez: rápido sin saturar la red del teléfono o la PC. */
+const DESCARGAS_SIMULTANEAS = 6
+
+/**
+ * Descarga y prepara todas las fotos del reporte antes de dibujarlo, varias a la vez,
+ * avisando cuántas van. Devuelve cada foto por su URL.
+ */
+export async function precargarFotos(
+  urls: string[],
+  proporcion: number,
+  onAvance?: (hechas: number, total: number) => void,
+): Promise<Map<string, FotoPdf>> {
+  const unicas = [...new Set(urls)]
+  const listas = new Map<string, FotoPdf>()
+  let siguiente = 0
+  let hechas = 0
+  onAvance?.(0, unicas.length)
+  const trabajador = async () => {
+    while (siguiente < unicas.length) {
+      const url = unicas[siguiente++]
+      listas.set(url, await fotoParaPdf(url, proporcion))
+      onAvance?.(++hechas, unicas.length)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(DESCARGAS_SIMULTANEAS, unicas.length) }, trabajador))
+  return listas
+}
+
+/** Cede el hilo un instante para que la interfaz pinte el avance entre pasos pesados. */
+export const cederTurno = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 
 /** Logo de la empresa sin el margen blanco del archivo, para que se alinee con el texto. */
 async function logoRecortado(): Promise<{ data: string; proporcion: number } | null> {
@@ -335,11 +371,16 @@ const FOTO_COLUMNAS = 3
 const FOTO_ESPACIO = 4
 
 /** Fotos en rejilla de tres columnas, recortadas a 4:3 y comprimidas. */
-export async function fotos(reporte: ReportePdf, urls: string[]) {
+/** Proporción de las celdas de foto: para precargarlas ya recortadas. */
+export const PROPORCION_FOTO_PDF = FOTO_PROPORCION
+
+/** Rejilla de fotos; con `precargadas` usa las ya listas y solo descarga las que falten. */
+export async function fotos(reporte: ReportePdf, urls: string[], precargadas?: Map<string, FotoPdf>) {
   const { doc } = reporte
   const ancho = (CONTENT_WIDTH - FOTO_ESPACIO * (FOTO_COLUMNAS - 1)) / FOTO_COLUMNAS
   const alto = ancho / FOTO_PROPORCION
-  const imagenes = await Promise.all(urls.map(url => fotoParaPdf(url, FOTO_PROPORCION)))
+  const imagenes = await Promise.all(urls.map(url =>
+    precargadas?.has(url) ? precargadas.get(url) ?? null : fotoParaPdf(url, FOTO_PROPORCION)))
   for (let inicio = 0; inicio < imagenes.length; inicio += FOTO_COLUMNAS) {
     asegurar(reporte, alto + FOTO_ESPACIO)
     imagenes.slice(inicio, inicio + FOTO_COLUMNAS).forEach((imagen, index) => {

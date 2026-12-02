@@ -46,6 +46,31 @@ export async function loadFindingSummaries(): Promise<FindingSummary[]> {
   }))
 }
 
+/** Lote máximo por petición de firmado (la API acepta listas; se parte para no mandar cuerpos enormes). */
+const LOTE_FIRMAS = 200
+
+/**
+ * Firma muchas rutas con pocas peticiones. Una ruta que no se pudo firmar queda fuera del mapa
+ * (la foto se omite, como antes con la firma individual).
+ */
+async function firmarRutas(rutas: string[]): Promise<Map<string, string>> {
+  const unicas = [...new Set(rutas)]
+  const firmadas = new Map<string, string>()
+  for (let inicio = 0; inicio < unicas.length; inicio += LOTE_FIRMAS) {
+    const lote = unicas.slice(inicio, inicio + LOTE_FIRMAS)
+    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(lote, 3600)
+    if (error) {
+      console.warn("No se pudieron firmar evidencias de Safe Walk:", error)
+      continue
+    }
+    for (const item of data ?? []) {
+      if (item.path && item.signedUrl && !item.error) firmadas.set(item.path, item.signedUrl)
+      else if (item.error) console.warn("No se pudo firmar evidencia de Safe Walk:", item.path, item.error)
+    }
+  }
+  return firmadas
+}
+
 /** Hallazgos con sus fotos firmadas; con `rango` (AAAA-MM-DD), solo los de esas fechas (reporte semanal). */
 export async function loadFindings(rango?: { desde: string; hasta: string }): Promise<FindingPreview[]> {
   let query = supabase.from("safety_findings")
@@ -56,19 +81,14 @@ export async function loadFindings(rango?: { desde: string; hasta: string }): Pr
     .order("created_at", { ascending: false })
   if (error) throw error
 
-  return Promise.all(((data ?? []) as FindingRow[]).map(async (row) => {
-    const signPath = async (path: string) => {
-      const { data: signed, error: signError } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600)
-      if (signError || !signed?.signedUrl) {
-        console.warn("No se pudo firmar evidencia de Safe Walk:", path, signError)
-        return ""
-      }
-      return signed.signedUrl
-    }
-    const [rawUrls, completionUrls] = await Promise.all([
-      Promise.all(row.evidence_paths.map(signPath)),
-      Promise.all(row.completion_evidence_paths.map(signPath)),
-    ])
+  const rows = (data ?? []) as FindingRow[]
+  // Una sola petición firma todas las fotos (antes era una por foto).
+  const firmadas = await firmarRutas(rows.flatMap(row => [...row.evidence_paths, ...row.completion_evidence_paths]))
+  const signPath = (path: string) => firmadas.get(path) ?? ""
+
+  return rows.map((row) => {
+    const rawUrls = row.evidence_paths.map(signPath)
+    const completionUrls = row.completion_evidence_paths.map(signPath)
     const urls = rawUrls.filter(Boolean)
     const [year] = row.finding_date.split("-")
     return {
@@ -89,7 +109,7 @@ export async function loadFindings(rango?: { desde: string; hasta: string }): Pr
       completionEvidencePaths: row.completion_evidence_paths,
       completionEvidences: completionUrls,
     }
-  }))
+  })
 }
 
 export async function updateFinding(finding: FindingPreview): Promise<void> {
