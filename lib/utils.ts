@@ -23,7 +23,9 @@ export function generarFolioExamen(id: string, numeroEmpleado?: string | null, f
   if (fecha) {
     try {
       year = new Date(fecha).getFullYear().toString().slice(-2)
-    } catch (e) {}
+    } catch {
+      // Si falla, se conserva el año actual.
+    }
   }
   return `EX-${year}-${num}-${uuidShort}`
 }

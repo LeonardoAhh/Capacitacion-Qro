@@ -1,5 +1,4 @@
 // TIMESTAMP: 2026-12-02T00:02:40.599Z
-const CACHE_NAME = "vinoplastic-v5"
 const STATIC_CACHE = "vinoplastic-static-v5"
 const API_CACHE = "vinoplastic-api-v5"
 
@@ -43,26 +42,26 @@ self.addEventListener("fetch", (event) => {
 
   // Supabase → Network First (datos siempre frescos, fallback a cache)
   if (url.hostname.includes("supabase.co")) {
-    event.respondWith(networkFirst(request, API_CACHE, 24 * 60 * 60))
+    event.respondWith(networkFirst(request, API_CACHE))
     return
   }
 
   // Assets estáticos de Next.js → Network First
   if (url.pathname.startsWith("/_next/static/")) {
-    event.respondWith(networkFirst(request, STATIC_CACHE, 365 * 24 * 60 * 60))
+    event.respondWith(networkFirst(request, STATIC_CACHE))
     return
   }
 
   // Páginas de la app → Network First con fallback
   if (url.origin === self.location.origin && !url.pathname.startsWith("/api/")) {
-    event.respondWith(networkFirst(request, STATIC_CACHE, 60 * 60))
+    event.respondWith(networkFirst(request, STATIC_CACHE))
     return
   }
 })
 
 // ─── Estrategias ──────────────────────────────────────────────────────────────
 
-async function networkFirst(request, cacheName, maxAgeSeconds = 3600) {
+async function networkFirst(request, cacheName) {
   try {
     const response = await fetch(request)
     if (response.ok) {

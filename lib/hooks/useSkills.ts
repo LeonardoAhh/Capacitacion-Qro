@@ -58,7 +58,7 @@ export function useSkills(userId?: string) {
         return { success: false, error: 'Skill already exists' }
       }
 
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('skills')
         .insert({
           user_id: userId,

@@ -14,6 +14,8 @@ const eslintConfig = [
       // inside effects. New code must derive state during render instead
       // (see components/sidebar.tsx / desempeno-pendientes.tsx for examples).
       "react-hooks/set-state-in-effect": "warn",
+      // Un guion bajo marca lo que se descarta a propósito (p. ej. al quitar un campo con `...rest`).
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true }],
     },
   },
   {
