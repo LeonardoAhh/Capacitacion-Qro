@@ -119,7 +119,7 @@ export function CameraCapture({ area, onAreaChange, total, ultima, onShot, onNot
       {/* Zona del pulgar: nota breve, cambio de área y disparador para operar a una mano. */}
       <div className="relative z-10 space-y-3 px-6 pt-3 safe-bottom-content">
         {textoNota && (
-          <div className="mx-auto flex max-w-sm items-center justify-center gap-2 rounded-md border border-border bg-card/90 px-3 py-1.5 text-body-sm text-foreground">
+          <div className="mx-auto flex max-w-sm items-center justify-center gap-2 rounded-md border border-border bg-card px-3 py-1.5 text-body-sm text-foreground">
             {dictado.escuchando
               ? <Mic className="size-3.5 shrink-0 text-destructive" aria-hidden="true" />
               : <StickyNote className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
@@ -138,7 +138,7 @@ export function CameraCapture({ area, onAreaChange, total, ultima, onShot, onNot
           {/* Disparador circular por convención de cámara (excepción al radio de 6px de los controles). */}
           <button type="button" onClick={() => void disparar()} disabled={estado !== "lista" || !area}
             aria-label={area ? "Tomar foto" : "Elige el área para tomar fotos"}
-            className="size-18 cursor-pointer rounded-full border-4 border-foreground bg-foreground/90 bg-clip-content p-1 transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none" />
+            className="size-18 cursor-pointer rounded-full border-4 border-foreground bg-foreground bg-clip-content p-1 transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none" />
           <div className="justify-self-end">
             {dictado.soportado && ultima && (
               <Button

@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react"
-import { AlertCircle, Camera, Clock, ImagePlus, Loader2, RotateCw, StickyNote } from "lucide-react"
+import { AlertCircle, Camera, CircleCheck, Clock, ImagePlus, Loader2, RotateCw, StickyNote } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { BlobImage } from "@/components/ui/blob-image"
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,8 @@ import { CaptureSheet } from "./capture-sheet"
 import { WalkCaptureDesktopNotice } from "./mobile-only-notice"
 import { ESTADO_SUBIDA, horaDeCaptura } from "./presentation"
 import { useWalkCaptures } from "./use-walk-captures"
+
+const fotos = (n: number) => `${n} ${n === 1 ? "foto" : "fotos"}`
 
 /** Agrupa fotos por área conservando el orden de la más reciente. */
 function agruparPorArea(capturas: readonly Captura[]): [string, Captura[]][] {
@@ -44,8 +46,10 @@ export function WalkCapture() {
   const abierta = capturas.find(captura => captura.id === abiertaId) ?? null
   const cerrarCamara = useCallback(() => setCamaraAbierta(false), [])
   const grupos = useMemo(() => agruparPorArea(capturas), [capturas])
-  // Fallidas, o pendientes sin señal: el botón Subir las reintenta (también suben solas al volver la señal).
+  // Fallidas, o pendientes sin señal: Reintentar las sube (también suben solas al volver la señal).
   const sinSubir = capturas.filter(captura => estadoDe(captura) === "error").length
+  const subiendo = capturas.filter(captura => estadoDe(captura) === "subiendo").length
+  const enTelefono = capturas.filter(captura => estadoDe(captura) === "en-telefono").length
 
   if (roleLoading) {
     return (
@@ -130,12 +134,38 @@ export function WalkCapture() {
       <WalkCaptureDesktopNotice />
 
       <div className="mx-auto flex w-full max-w-xl flex-col gap-6 md:hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="space-y-2">
         <AreaFilter area={area} onChange={elegirArea} />
-        {sinSubir > 0 && (
-          <Button type="button" variant="outline" size="sm" onClick={() => void reintentar()}>
-            <RotateCw aria-hidden="true" />Subir {sinSubir}
-          </Button>
+        {/* Una línea que explica los íconos de las miniaturas: dónde están las fotos ahora. */}
+        {!cargando && !error && capturas.length > 0 && (
+          <div role="status" className="flex min-h-(--control-height-sm) items-center justify-between gap-2 text-body-sm">
+            {sinSubir > 0 ? (
+              <>
+                <span className="flex items-center gap-1.5 text-destructive">
+                  <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+                  {fotos(sinSubir)} sin subir
+                </span>
+                <Button type="button" variant="outline" size="sm" onClick={() => void reintentar()}>
+                  <RotateCw aria-hidden="true" />Reintentar
+                </Button>
+              </>
+            ) : subiendo > 0 ? (
+              <span className="flex items-center gap-1.5 text-muted-foreground">
+                <Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                Subiendo {fotos(subiendo + enTelefono)}…
+              </span>
+            ) : enTelefono > 0 ? (
+              <span className="flex items-center gap-1.5 text-muted-foreground">
+                <Clock className="size-4 shrink-0" aria-hidden="true" />
+                {fotos(enTelefono)} en el teléfono: se suben solas al tener señal
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5 text-success">
+                <CircleCheck className="size-4 shrink-0" aria-hidden="true" />
+                Todas en la bandeja de Safe Walk
+              </span>
+            )}
+          </div>
         )}
       </div>
 
@@ -156,7 +186,7 @@ export function WalkCapture() {
           </div>
         ) : capturas.length === 0 ? (
           <p className="rounded-xl border border-dashed p-(--card-padding) text-center text-body-md text-muted-foreground">
-            Aún no hay fotos. Elige el área y toma la primera.
+            {area ? `Aún no hay fotos. Toma la primera en ${area}.` : "Aún no hay fotos. Elige el área y toma la primera."}
           </p>
         ) : (
           grupos.map(([grupoArea, fotos]) => (

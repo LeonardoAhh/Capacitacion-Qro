@@ -84,6 +84,15 @@ export async function cambiarNotaEnBandeja(id: string, nota: string): Promise<vo
 }
 
 /** Fotos pendientes de todo el equipo, de la más reciente a la más antigua, con URL firmada. */
+/** Cuántas fotos esperan clasificación, sin traerlas ni firmar sus URLs. */
+export async function contarBandeja(): Promise<number> {
+  const { count, error } = await supabase.from("safety_captures")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pendiente")
+  if (error) throw error
+  return count ?? 0
+}
+
 export async function listarBandeja(): Promise<CapturaBandeja[]> {
   let { data, error } = await supabase.from("safety_captures")
     .select("id,photo_path,department,note,taken_at,taken_by_name")
