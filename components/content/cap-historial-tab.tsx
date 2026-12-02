@@ -1,4 +1,5 @@
 "use client"
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useMemo, type ReactNode } from "react"
 import Link from "next/link"
 import {
@@ -20,7 +21,6 @@ import { Button } from "@/components/ui/button"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { DataTable, DataTableColumnsMenu, dataTableColumns, useDataTable, useDataTableVisibility } from "@/components/ui/data-table"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { CompactPager } from "@/components/ui/compact-pager"
 import {
   DEFAULT_FILTER_OPERATORS,
   FilterBar,
@@ -52,7 +52,7 @@ function buildEmployeeFilterFields(includeCommitments: boolean): FilterFieldDef[
       label: "Departamento",
       icon: <Building2 aria-hidden="true" />,
       operators: DEFAULT_FILTER_OPERATORS,
-      options: Object.keys(CATALOGO_ORGANIZACIONAL).map((d) => ({ value: d, label: d })),
+      options: Object.keys(CATALOGO_ORGANIZACIONAL).map((d) => ({ value: d, label: nombrePropio(d) })),
     },
     {
       id: "turno",
@@ -79,7 +79,7 @@ function employeeLinks(emp: Employee): { href: string; label: string; icon: Luci
   return [
     // Incidencias, actas, incumplimientos, retardos y omisiones: una página con apartados internos.
     ...(emp.numero ? [
-      { href: registrosEmpleadoHref(emp.numero, REGISTROS_SECCIONES[0], "plantilla"), label: "Registros", icon: FolderOpen },
+      { href: registrosEmpleadoHref(emp.numero, REGISTROS_SECCIONES[0], "plantilla"), label: "Incidencias", icon: FolderOpen },
     ] : []),
   ]
 }
@@ -221,13 +221,13 @@ export function CapHistorialTab({
       id: "puesto",
       header: "Puesto",
       meta: { label: "Puesto", width: 14, cellClassName: "truncate text-body-sm text-muted-foreground" },
-      cell: ({ row }) => row.original.puesto ?? "-",
+      cell: ({ row }) => nombrePropio(row.original.puesto) ?? "-",
     }),
     column.display({
       id: "departamento",
       header: "Departamento",
       meta: { label: "Departamento", width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
-      cell: ({ row }) => row.original.departamento ?? "-",
+      cell: ({ row }) => nombrePropio(row.original.departamento) ?? "-",
     }),
     column.display({
       id: "ingreso",
@@ -292,7 +292,7 @@ export function CapHistorialTab({
         return (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={`Más opciones para ${emp.nombre}`}>
+              <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={`Más opciones para ${nombrePropio(emp.nombre)}`}>
                 <EllipsisVertical aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
@@ -349,7 +349,6 @@ export function CapHistorialTab({
         <div className="ml-auto flex items-center gap-2">
           {acciones}
           <DataTableColumnsMenu table={table} />
-          <CompactPager label="Paginación de empleados" page={safePage} totalPages={totalPages} onPageChange={setEmpPage} />
         </div>
       </div>
 
@@ -367,6 +366,7 @@ export function CapHistorialTab({
         <DataTable
           table={table}
           caption="Empleados"
+          pagination={{ page: safePage, pageSize: PAGE_SIZE, total: filtered.length, onPageChange: setEmpPage, label: "Paginación de empleados" }}
           rowOverride={(row, colSpan) => row.original.id === removingId
             ? <RemovedTableRow key={row.id} colSpan={colSpan} label="Empleado eliminado" onDone={() => onRemoved?.(row.original.id)} />
             : null}

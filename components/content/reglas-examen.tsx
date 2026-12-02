@@ -1,7 +1,8 @@
 "use client"
 
+import { Spinner } from "@/components/ui/spinner"
 import { useMemo, useState } from "react"
-import { CircleAlert, Loader2, Save, Search } from "lucide-react"
+import { CircleAlert, Save, Search } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -145,7 +146,7 @@ export default function ReglasExamenContent() {
                           title="Guardar"
                         >
                           {isSaving ? (
-                            <Loader2 size={12} className="animate-spin" />
+                            <Spinner className="size-3" />
                           ) : (
                             <Save size={12} />
                           )}

@@ -1,26 +1,18 @@
 import { pendingEvalStatus } from "@/lib/desempeno/pending-status"
 import type { EmployeePending, PendingEvalEntry } from "@/lib/hooks/usePendingEvals"
 
-/** Compartir pendientes de nuevo ingreso: filtros, conteos y textos para WhatsApp o correo. */
+/** Compartir pendientes de nuevo ingreso por correo: filtros, conteos y el mensaje. */
 
 export const COPY_RESET_DELAY_MS = 2_000
-/** Límite práctico de un mensaje prellenado en wa.me. */
-export const WA_CHAR_LIMIT = 65_000
 export const SEARCH_MAX_LENGTH = 80
 export const TODOS = "all"
 
 export type ShareTopic = "evals" | "rg"
-export type ShareFormat = "whatsapp" | "email"
 export type TemplateType = "formal" | "informal" | "urgent"
 
 export const TOPIC_OPTIONS: { value: ShareTopic; label: string }[] = [
   { value: "evals", label: "Evaluaciones" },
   { value: "rg", label: "RG-REC-048" },
-]
-
-export const FORMAT_OPTIONS: { value: ShareFormat; label: string }[] = [
-  { value: "whatsapp", label: "WhatsApp" },
-  { value: "email", label: "Correo" },
 ]
 
 export const TEMPLATE_OPTIONS: { value: TemplateType; label: string }[] = [
@@ -152,7 +144,7 @@ function resumen(employees: EmployeePending[], topic: ShareTopic, incluirTodas: 
   ].filter(Boolean).join(" · ")
 }
 
-/** Estructura común a WhatsApp y correo: encabezado, resumen, grupos y cierre. */
+/** Estructura del mensaje de correo: encabezado, resumen, grupos y cierre. */
 function contenido({ employees, filterDept, filterTurno, template, topic, priorizar, incluirTodas }: BuildMessageOptions) {
   const plantilla = TEMPLATES[template]
   const filtros = [
@@ -196,28 +188,6 @@ function contenido({ employees, filterDept, filterTurno, template, topic, priori
 
 function sinPendientes(topic: ShareTopic) {
   return `No hay ${TOPIC_TEXT[topic]} por atender con los filtros seleccionados.`
-}
-
-/** Texto con el formato de WhatsApp (*negritas*, _cursivas_). */
-export function buildWhatsAppMessage(options: BuildMessageOptions): string {
-  if (!options.employees.length) return sinPendientes(options.topic)
-  const { titulo, resumen, nota, filtros, mostrarEncabezado, grupos, cierre } = contenido(options)
-  const lines = [`*${titulo}*`, resumen, ""]
-  if (nota) lines.push(`_${nota}_`, "")
-  for (const [nombre, valor] of filtros) lines.push(`*${nombre}:* ${valor}`)
-  if (filtros.length) lines.push("")
-
-  for (const [departamento, lineas] of grupos) {
-    if (mostrarEncabezado(departamento)) lines.push(`*${departamento}*`)
-    for (const { empleado, detalles, departamento: area } of lineas) {
-      lines.push(`${empleado.nombre}${empleado.numero ? ` (#${empleado.numero})` : ""}${area ? ` · ${area}` : ""}`)
-      for (const detalle of detalles) lines.push(`  - ${detalle}`)
-    }
-    lines.push("")
-  }
-
-  lines.push(`_${cierre}_`, `_${FIRMA}_`)
-  return lines.join("\n")
 }
 
 function escapeHtml(value: string) {

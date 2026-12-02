@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { Check, ChevronsUpDown, Download, Search, Users } from "lucide-react"
@@ -171,10 +172,6 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
       />
 
       <ModalBody className="space-y-4">
-        <p className="text-body-md text-muted-foreground">
-          Último intento por empleado del curso seleccionado.
-        </p>
-
         <div className="space-y-2">
           <Label htmlFor="audit-course-picker">Curso</Label>
           <Popover
@@ -229,7 +226,7 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
                         type="button"
                         role="option"
                         aria-selected={isSelected}
-                        title={course.name}
+                        title={nombrePropio(course.name)}
                         onClick={() => {
                           setSelectedCourseId(course.id)
                           setCoursePickerOpen(false)
@@ -241,7 +238,7 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
                           className={cn("size-4 shrink-0 text-primary-text", isSelected ? "opacity-100" : "opacity-0")}
                           aria-hidden="true"
                         />
-                        <span className="min-w-0 flex-1 truncate">{course.name}</span>
+                        <span className="min-w-0 flex-1 truncate">{nombrePropio(course.name)}</span>
                       </button>
                     )
                   })

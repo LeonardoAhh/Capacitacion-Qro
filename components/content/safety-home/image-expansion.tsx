@@ -15,13 +15,15 @@ interface ImageExpansionProps {
   alt: string
   ratio: number
   evidences?: string[]
+  /** Miniaturas para la tira, en el mismo orden que `evidences`; sin ellas, las fotos completas. */
+  thumbs?: string[]
   label?: string
   onClose: () => void
 }
 
 const FOCUSABLE_SELECTOR = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
 
-export function ImageExpansion({ src, alt, ratio, evidences, label = "Imágenes del hallazgo", onClose }: ImageExpansionProps) {
+export function ImageExpansion({ src, alt, ratio, evidences, thumbs, label = "Imágenes del hallazgo", onClose }: ImageExpansionProps) {
   const evidenceList = useMemo(() => (evidences?.length ? evidences : [src]), [evidences, src])
   const [activeEvidence, setActiveEvidence] = useState(src)
   const reducedMotion = useAppReducedMotion()
@@ -182,7 +184,7 @@ export function ImageExpansion({ src, alt, ratio, evidences, label = "Imágenes 
                 >
                   <AspectRatio ratio={16 / 9} className="w-full">
                     <Image
-                      src={evidence}
+                      src={thumbs?.[evidenceIndex] || evidence}
                       unoptimized
                       alt=""
                       fill

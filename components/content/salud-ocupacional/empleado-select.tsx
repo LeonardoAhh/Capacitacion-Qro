@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useId, useState, type KeyboardEvent } from "react"
 import { ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -79,7 +80,7 @@ export function EmpleadoSelect({ id, value, onChange, invalid }: {
         <Button id={id} type="button" variant="outline" aria-invalid={invalid || undefined}
           className={cn("w-full justify-between px-3 font-normal", invalid && "border-destructive")}>
           <span className={cn("min-w-0 truncate", !value && "text-muted-foreground")}>
-            {value ? <><span className="tabular-nums text-muted-foreground">#{value.numero}</span> · {value.nombre}</> : "Selecciona un colaborador"}
+            {value ? <><span className="tabular-nums text-muted-foreground">#{value.numero}</span> · {nombrePropio(value.nombre)}</> : "Selecciona un colaborador"}
           </span>
           <ChevronDown className="shrink-0 text-muted-foreground" aria-hidden="true" />
         </Button>
@@ -103,9 +104,9 @@ export function EmpleadoSelect({ id, value, onChange, invalid }: {
                 <li key={empleado.numero} id={`${listId}-${index}`} role="option" aria-selected={index === activo}
                   onMouseDown={event => event.preventDefault()} onMouseEnter={() => setActivo(index)} onClick={() => elegir(empleado)}
                   className={cn("grid min-h-(--control-height) cursor-pointer content-center gap-0.5 rounded-sm px-2 py-1.5", index === activo && "bg-muted")}>
-                  <span className="truncate text-body-md text-foreground"><span className="tabular-nums text-muted-foreground">#{empleado.numero}</span> · {empleado.nombre}</span>
-                  {(empleado.puesto || empleado.departamento) && (
-                    <span className="truncate text-body-sm text-muted-foreground">{empleado.puesto ?? empleado.departamento}</span>
+                  <span className="truncate text-body-md text-foreground"><span className="tabular-nums text-muted-foreground">#{empleado.numero}</span> · {nombrePropio(empleado.nombre)}</span>
+                  {(nombrePropio(empleado.puesto) || nombrePropio(empleado.departamento)) && (
+                    <span className="truncate text-body-sm text-muted-foreground">{nombrePropio(empleado.puesto) ?? nombrePropio(empleado.departamento)}</span>
                   )}
                 </li>
               ))}

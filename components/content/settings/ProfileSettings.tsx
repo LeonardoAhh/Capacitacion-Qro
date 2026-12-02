@@ -1,9 +1,9 @@
 "use client"
 
+import { Spinner } from "@/components/ui/spinner"
 import { useEffect, useRef, useState, type ChangeEvent } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Loader2 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -94,7 +94,7 @@ export function ProfileSettings() {
           const error = errors[name]?.message
           const describedBy = error ? `${name}-error` : hint ? `${name}-hint` : undefined
           return (
-            <div key={name} className="space-y-1.5">
+            <div key={name} className="space-y-2">
               <Label htmlFor={name} className="text-label-sm text-foreground">{label}</Label>
               <Input id={name} {...register(name)} aria-invalid={Boolean(error)} aria-describedby={describedBy} />
               {error
@@ -103,7 +103,7 @@ export function ProfileSettings() {
             </div>
           )
         })}
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label htmlFor="email" className="text-label-sm text-foreground">Correo</Label>
           <Input id="email" type="email" value={user?.email || ""} readOnly className="bg-muted/40 text-muted-foreground" />
         </div>
@@ -114,7 +114,7 @@ export function ProfileSettings() {
       <div className="flex justify-end gap-2">
         {isDirty && <Button type="button" variant="ghost" size="sm" onClick={() => reset()} disabled={isSubmitting}>Descartar</Button>}
         <Button type="submit" size="sm" disabled={isSubmitting || !isDirty}>
-          {isSubmitting && <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+          {isSubmitting && <Spinner />}
           Guardar
         </Button>
       </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, type ReactNode } from "react"
 import { AlertCircle, ChevronLeft, ChevronRight, Maximize2, Minimize2, RotateCw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -121,7 +122,7 @@ export function DepartmentPager<T extends { id: string; name: string }>({ depart
 }) {
   const options = [
     { value: ALL_DEPARTMENTS, name: "Departamentos" },
-    ...departments.map(department => ({ value: getValue ? getValue(department) : department.id, name: department.name })),
+    ...departments.map(department => ({ value: getValue ? getValue(department) : department.id, name: nombrePropio(department.name) })),
   ]
   const index = Math.max(0, options.findIndex(option => option.value === value))
   const previous = options[index - 1]

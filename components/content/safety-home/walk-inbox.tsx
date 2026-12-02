@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react"
 import { AlertCircle, Check, CircleCheck, Maximize2, Plus, RotateCw, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -87,7 +88,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
   const [creando, setCreando] = useState<FindingFromCaptures | null>(null)
   const [cerrando, setCerrando] = useState<{ fotos: CapturaBandeja[]; area: string } | null>(null)
   const [descartando, setDescartando] = useState(false)
-  const [ampliada, setAmpliada] = useState<{ src: string; alt: string; evidences: string[] } | null>(null)
+  const [ampliada, setAmpliada] = useState<{ src: string; alt: string; evidences: string[]; thumbs: string[] } | null>(null)
   // Lo que ya no está en la bandeja (descartado o usado en otra PC) sale de la selección.
   const elegidas = capturas.filter(captura => seleccion.includes(captura.id))
   const excede = elegidas.length > MAX_FINDING_IMAGES
@@ -113,7 +114,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
       // La fecha del hallazgo es el día de la primera foto.
       dateIso: aISO(new Date(ordenadas[0].tomadaEn)),
       note: notas.join("\n").slice(0, MAX_FINDING_DESCRIPTION_LENGTH),
-      photos: ordenadas.map(captura => ({ id: captura.id, path: captura.ruta, url: captura.url })),
+      photos: ordenadas.map(captura => ({ id: captura.id, path: captura.ruta, url: captura.miniatura })),
     })
   }
 
@@ -198,6 +199,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
       {areas.map(({ area, fotos }) => {
         const todasElegidas = fotos.every(foto => seleccion.includes(foto.id))
         const urlsGrupo = fotos.map(foto => foto.url)
+        const miniaturasGrupo = fotos.map(foto => foto.miniatura)
         return <div key={`${dia}-${area}`} className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <h3 className="text-eyebrow uppercase text-muted-foreground">
@@ -222,14 +224,14 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
             {fotos.map(captura => {
               const elegida = seleccion.includes(captura.id)
               const hora = HORA.format(new Date(captura.tomadaEn))
-              const etiqueta = `Foto de ${captura.area}, ${hora}${captura.tomadaPor ? `, de ${captura.tomadaPor}` : ""}`
+              const etiqueta = `Foto de ${nombrePropio(captura.area)}, ${hora}${captura.tomadaPor ? `, de ${captura.tomadaPor}` : ""}`
               return <li key={captura.id} className="group relative min-w-0">
                 <Card asChild interactive className={cn("relative block w-full cursor-pointer overflow-hidden text-left",
                   elegida ? "border-primary" : "hover:border-foreground/20")}>
                 <button type="button" aria-pressed={elegida} onClick={() => alternar(captura.id)}
                   aria-label={etiqueta}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada temporal de Storage */}
-                  <img src={captura.url} alt="" loading="lazy" width={240} height={240} className="aspect-square w-full bg-muted object-cover" />
+                  <img src={captura.miniatura} alt="" loading="lazy" width={240} height={240} className="aspect-square w-full bg-muted object-cover" />
                   {/* Marca de elegida: cuadro primario de 6px de radio, como los controles; sin fondo blanco detrás. */}
                   {elegida && <span aria-hidden="true" className="absolute right-2 top-2 grid size-6 place-items-center rounded-md bg-primary text-primary-foreground">
                     <Check className="size-4" />
@@ -246,7 +248,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
                   type="button"
                   aria-label={`Ampliar ${etiqueta}`}
                   title="Ver en grande"
-                  onClick={() => setAmpliada({ src: captura.url, alt: etiqueta, evidences: urlsGrupo })}
+                  onClick={() => setAmpliada({ src: captura.url, alt: etiqueta, evidences: urlsGrupo, thumbs: miniaturasGrupo })}
                   className="touch-target absolute left-1.5 top-1.5 grid size-7 cursor-pointer place-items-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent motion-reduce:transition-none"
                 >
                   <Maximize2 className="size-3.5" aria-hidden="true" />
@@ -264,6 +266,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
         alt={ampliada.alt}
         ratio={4 / 3}
         evidences={ampliada.evidences}
+        thumbs={ampliada.thumbs}
         label="Fotos del recorrido"
         onClose={() => setAmpliada(null)}
       />

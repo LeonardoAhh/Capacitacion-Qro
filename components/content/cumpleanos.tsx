@@ -1,12 +1,14 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { Spinner } from "@/components/ui/spinner"
 import { useMemo, useState, type ReactNode } from "react"
-import { AlertCircle, Cake, Loader2, Plus, RefreshCw, Search, Send } from "lucide-react"
+import { AlertCircle, Cake, Plus, RefreshCw, Search, Send } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import { CompactPager } from "@/components/ui/compact-pager"
+import { TablePagination } from "@/components/ui/table-pagination"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -53,6 +55,8 @@ const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 interface BirthdayTableProps {
   label: string
+  /** Pie de la tabla (la paginación va en la última del listado). */
+  footer?: React.ReactNode
   /** Solo la primera tabla muestra encabezados; las siguientes los dejan para lectores de pantalla. */
   showHead: boolean
   entries: CumpleanosEntry[]
@@ -65,17 +69,17 @@ interface BirthdayTableProps {
 
 /** Etiqueta accesible del botón de envío según el caso de la persona. */
 function sendLabel(entry: CumpleanosEntry) {
-  if (entry.diasParaCumpleanios > BIRTHDAY_LOOKAHEAD_DAYS) return `Enviar felicitación atrasada a ${entry.nombre}`
-  if (entry.yaEnviado) return `Reenviar felicitación a ${entry.nombre}`
-  if (!entry.email) return `${entry.nombre} no tiene correo registrado`
-  return `Enviar felicitación a ${entry.nombre}`
+  if (entry.diasParaCumpleanios > BIRTHDAY_LOOKAHEAD_DAYS) return `Enviar felicitación atrasada a ${nombrePropio(entry.nombre)}`
+  if (entry.yaEnviado) return `Reenviar felicitación a ${nombrePropio(entry.nombre)}`
+  if (!entry.email) return `${nombrePropio(entry.nombre)} no tiene correo registrado`
+  return `Enviar felicitación a ${nombrePropio(entry.nombre)}`
 }
 
 /**
  * Un periodo (Hoy, Próximos 7 días…): rótulo con su total y una tabla. Cada periodo
  * es su propia tabla para no usar filas que abarquen columnas ocultas en móvil.
  */
-function BirthdayTable({ label, showHead, entries, canEdit, selectedIds, sendingId, onToggle, onSend }: BirthdayTableProps) {
+function BirthdayTable({ label, footer, showHead, entries, canEdit, selectedIds, sendingId, onToggle, onSend }: BirthdayTableProps) {
   return (
     <section aria-label={label} className="space-y-2">
       <p className="flex items-center gap-2 text-eyebrow uppercase text-muted-foreground">
@@ -112,11 +116,11 @@ function BirthdayTable({ label, showHead, entries, canEdit, selectedIds, sending
                   {canEdit && (
                     <TableCell className="px-1 text-center">
                       <Checkbox checked={selected} onCheckedChange={() => onToggle(key)} disabled={!selectable}
-                        aria-label={`Seleccionar a ${entry.nombre}`} />
+                        aria-label={`Seleccionar a ${nombrePropio(entry.nombre)}`} />
                     </TableCell>
                   )}
                   <TableCell>
-                    <span className="block truncate text-label-sm text-foreground">{entry.nombre}</span>
+                    <span className="block truncate text-label-sm text-foreground">{nombrePropio(entry.nombre)}</span>
                     {/* En móvil el detalle es la fecha; desde sm, el número y el correo. */}
                     <span className="block truncate text-body-sm text-muted-foreground sm:hidden">
                       {fecha} · {entry.edad} años{entry.yaEnviado ? " · Enviado" : ""}
@@ -137,7 +141,7 @@ function BirthdayTable({ label, showHead, entries, canEdit, selectedIds, sending
                   {canEdit && (
                     <TableCell className="px-1 text-center">
                       <Button variant="ghost" size="icon" disabled={!entry.email || sending} onClick={() => onSend(entry)} aria-label={sendLabel(entry)}>
-                        {sending ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Send aria-hidden="true" />}
+                        {sending ? <Spinner /> : <Send aria-hidden="true" />}
                       </Button>
                     </TableCell>
                   )}
@@ -146,6 +150,7 @@ function BirthdayTable({ label, showHead, entries, canEdit, selectedIds, sending
             })}
           </TableBody>
         </Table>
+        {footer}
       </Card>
     </section>
   )
@@ -277,7 +282,7 @@ export default function CumpleanosContent() {
     try {
       const result = await sendRecords([entry], true)
       if (result.exitosos === 1) {
-        notify.success(`Felicitación enviada a ${entry.nombre.split(" ")[0]}`)
+        notify.success(`Felicitación enviada a ${nombrePropio(entry.nombre).split(" ")[0]}`)
         setSelectedIds((current) => {
           const next = new Set(current)
           next.delete(key)
@@ -389,7 +394,7 @@ export default function CumpleanosContent() {
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {selectedCount > 0 && (
             <Button size="sm" disabled={sendingBulk} onClick={() => void handleSendSelected()}>
-              {sendingBulk ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Send aria-hidden="true" />}
+              {sendingBulk ? <Spinner /> : <Send aria-hidden="true" />}
               Enviar {selectedCount} {selectedCount === 1 ? "correo" : "correos"}
             </Button>
           )}
@@ -399,7 +404,6 @@ export default function CumpleanosContent() {
               <span aria-live="polite">{selectedCount > 0 ? `${selectedCount} seleccionados` : "Seleccionar todos"}</span>
             </label>
           )}
-          <CompactPager label="Paginación de cumpleaños" page={safePage} totalPages={totalPages} onPageChange={handlePageChange} />
         </div>
       </div>
       </div>
@@ -414,10 +418,13 @@ export default function CumpleanosContent() {
           action={<Button variant="outline" size="sm" onClick={() => handleSearchChange("")}>Limpiar búsqueda</Button>} />
       ) : (
         <div className="space-y-4">
-          {periods.filter((period) => period.entries.length > 0).map((period, index) => (
+          {periods.filter((period) => period.entries.length > 0).map((period, index, visibles) => (
             <BirthdayTable
               key={period.key}
               label={period.label}
+              footer={index === visibles.length - 1
+                ? <TablePagination page={safePage} pageSize={PAGE_SIZE} total={filteredEntries.length} onPageChange={handlePageChange} label="Paginación de cumpleaños" />
+                : undefined}
               showHead={index === 0}
               entries={period.entries}
               canEdit={canEdit}

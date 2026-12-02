@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import React, { useState } from "react"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import {
@@ -207,7 +208,7 @@ function CursoDialog({ open, saving, inicial, onClose, onSave }: CursoDialogProp
       <ModalBody className="space-y-5">
         
           {/* Nombre */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="nombre">Nombre del curso *</Label>
             <Input
               id="nombre"
@@ -221,7 +222,7 @@ function CursoDialog({ open, saving, inicial, onClose, onSave }: CursoDialogProp
           </div>
 
           {/* Descripción */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="descripcion">Descripción</Label>
             <Textarea
               id="descripcion"
@@ -234,7 +235,7 @@ function CursoDialog({ open, saving, inicial, onClose, onSave }: CursoDialogProp
           </div>
 
           {/* URL */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="url">URL del curso *</Label>
             <Input
               id="url"
@@ -248,7 +249,7 @@ function CursoDialog({ open, saving, inicial, onClose, onSave }: CursoDialogProp
           </div>
 
           {/* Imagen URL */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="imagen_url">URL de imagen (opcional)</Label>
             <Input
               id="imagen_url"
@@ -278,7 +279,7 @@ function CursoDialog({ open, saving, inicial, onClose, onSave }: CursoDialogProp
           </div>
 
           {/* Orden */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="orden">Orden de aparición</Label>
             <Input
               id="orden"
@@ -302,7 +303,7 @@ function CursoDialog({ open, saving, inicial, onClose, onSave }: CursoDialogProp
 
           {/* QR Preview */}
           {qrPreview && (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label>Vista previa del QR</Label>
               <div className="inline-block rounded-md border border-border bg-white p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -349,7 +350,7 @@ function CursoRow({ curso, canEdit, onEdit, onToggle, onDelete }: CursoRowProps)
           {/* Info */}
           <div className="flex-1 min-w-0 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-bold text-body-md truncate">{curso.nombre}</span>
+              <span className="font-bold text-body-md truncate">{nombrePropio(curso.nombre)}</span>
               <Badge variant={curso.activo ? "default" : "secondary"} size="sm" className="shrink-0">
                 {curso.activo ? "Activo" : "Oculto"}
               </Badge>
@@ -554,7 +555,7 @@ export default function CursosAdminContent() {
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
-              Se eliminará permanentemente <strong>{deleteTarget?.nombre}</strong>. No se puede deshacer.
+              Se eliminará permanentemente <strong>{nombrePropio(deleteTarget?.nombre)}</strong>. No se puede deshacer.
             </AlertDescription>
           </Alert>
         </div>

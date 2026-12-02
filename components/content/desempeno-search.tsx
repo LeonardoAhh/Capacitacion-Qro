@@ -26,7 +26,7 @@ import { queueRow, useEvaluationQueue, type QueueItem } from "./desempeno/use-ev
 import { pendingSummaryRows } from "./desempeno/pending-summary-rows";
 import { PENDING_PAGE_SIZE } from "./desempeno/pending-evaluations-table";
 import { usePaginacion } from "@/lib/hooks/usePaginacion";
-import { CompactPager } from "@/components/ui/compact-pager";
+import { TablePagination } from "@/components/ui/table-pagination";
 import { DraftNotice } from "./desempeno/draft-notice";
 import { ActionButton, GuiaButton } from "./desempeno/search-controls";
 import { useRole } from "@/lib/hooks/useRole";
@@ -111,7 +111,7 @@ function DesempenoSearchContent() {
     ? queue.items.map(item => queueRow(item, startEvaluation))
     : pendingSummaryRows(context.deptGroups, supervisesEvaluations, evaluarNumero);
   const pagina = usePaginacion(tableRows, PENDING_PAGE_SIZE);
-  const showPager = emptyState && (isEvaluador ? !queue.loading : !context.pendingLoading && !context.pendingError);
+  const pie = <TablePagination page={pagina.page} pageSize={PENDING_PAGE_SIZE} total={pagina.total} onPageChange={pagina.setPage} label="Paginación de evaluaciones pendientes" />;
   // Los errores de búsqueda se comunican con toast (sin banner en la página).
   useEffect(() => {
     if (!error) {
@@ -164,12 +164,11 @@ function DesempenoSearchContent() {
       {!data && <PracticeNotice onPractice={() => setGuiaOpen(true)} />}
       {!data && <SearchPanel context={context} actions={<>
         {start}{actions}
-        {showPager && <CompactPager label="Paginación de evaluaciones pendientes" page={pagina.page} totalPages={pagina.totalPages} onPageChange={pagina.setPage} />}
       </>} />}
 
       {/* Estado vacío: el evaluador ve a quién le toca; supervisión, el resumen de pendientes. */}
-      {!isEvaluador && <PendingSummary context={context} rows={pagina.rows} page={pagina.page} totalPages={pagina.totalPages} />}
-      {isEvaluador && emptyState && <EvaluationQueue rows={pagina.rows} page={pagina.page} totalPages={pagina.totalPages} loading={queue.loading} overdue={queue.overdue} />}
+      {!isEvaluador && <PendingSummary context={context} rows={pagina.rows} page={pagina.page} totalPages={pagina.totalPages} footer={pie} />}
+      {isEvaluador && emptyState && <EvaluationQueue rows={pagina.rows} page={pagina.page} totalPages={pagina.totalPages} loading={queue.loading} overdue={queue.overdue} footer={pie} />}
 
       {loading && <EvaluationLoadingSkeleton />}
 

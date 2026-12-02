@@ -3,12 +3,11 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { AlertCircle, CalendarRange, ChevronLeft, ChevronRight, LayoutTemplate, List, Plus, RotateCw, SquareKanban } from "lucide-react"
+import { AlertCircle, LayoutTemplate, List, Plus, RotateCw, SquareKanban } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { DIAS_SEMANA, KanbanCalendar } from "@/components/content/kanban-calendar"
 import { KanbanCardDialog } from "@/components/content/kanban-card-dialog"
 import { KanbanColumn } from "@/components/content/kanban-column"
 import { KanbanCardRecord } from "@/components/content/kanban-card-record"
@@ -21,20 +20,19 @@ import { useKanban, type CambiosTarjeta } from "@/lib/hooks/useKanban"
 import { useUser } from "@/lib/hooks/useUser"
 import { notify } from "@/lib/notify"
 import {
-  enProgresoDe, esConcluidaAntigua, formatFechaCorta, hoyISO, inicioSemana, KANBAN_COLUMNAS, leerNuevaTarjeta, LIMITE_EN_PROGRESO,
-  MAX_TITULO, ordenarTarjetas, PARAM_TARJETA, plantillaDesdeTarjeta, sumarDias,
+  enProgresoDe, esConcluidaAntigua, KANBAN_COLUMNAS, leerNuevaTarjeta, LIMITE_EN_PROGRESO,
+  MAX_TITULO, ordenarTarjetas, PARAM_TARJETA, plantillaDesdeTarjeta,
   type DatosTarjeta, type KanbanEstado, type KanbanPlantilla, type KanbanTarjeta, type TarjetaDesde,
 } from "@/lib/kanban"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
-type Vista = "tablero" | "lista" | "calendario"
+type Vista = "tablero" | "lista"
 /** Más que la animación de la tarjeta borrada (aviso, caída y cierre del hueco). */
 const RESPALDO_BORRADO_MS = 2500
 
 const VISTAS: { value: Vista; label: string; icon: typeof List }[] = [
   { value: "tablero", label: "Tablero", icon: SquareKanban },
   { value: "lista", label: "Lista", icon: List },
-  { value: "calendario", label: "Semana", icon: CalendarRange },
 ]
 
 const esVista = (value: string | null): value is Vista => VISTAS.some(item => item.value === value)
@@ -93,10 +91,6 @@ export default function KanbanPage() {
   const guardada = useLecturaNavegador(leerVista, null)
   const [elegida, setVista] = useState<Vista | null>(null)
   const vista = elegida ?? guardada ?? "tablero"
-  const hoy = hoyISO()
-  const semanaActual = inicioSemana(hoy)
-  const [semanaInicio, setSemanaInicio] = useState(semanaActual)
-  const semanaFin = sumarDias(semanaInicio, DIAS_SEMANA - 1)
   const [dialog, setDialog] = useState<{ tarjeta: KanbanTarjeta | null; estado: KanbanEstado; base?: DatosTarjeta; duplicando?: boolean } | null>(null)
   const [nota, setNota] = useState<KanbanNotaConfig | null>(null)
   // Solo el id: la tarjeta se toma de la lista para reflejar cambios en tiempo real.
@@ -240,11 +234,6 @@ export default function KanbanPage() {
   async function deleteFromFicha(tarjeta: KanbanTarjeta) {
     try {
       await eliminar(tarjeta.id)
-      if (vista === "calendario") {
-        // El calendario no dibuja tarjetas: sale de una vez, sin animación.
-        terminarBorrado(tarjeta.id)
-        return true
-      }
       // Se marca aquí y no al cerrar: la ficha se cierra en el mismo instante con su onClose anterior.
       setRemovingId(tarjeta.id)
       // Respaldo si la tarjeta no está a la vista (otra página de la columna): sale igual al terminar el tiempo.
@@ -375,28 +364,6 @@ export default function KanbanPage() {
             </TabsList>
           </Tabs>
 
-          {vista === "calendario" && !loading && !error && (
-            <div className="flex shrink-0 items-center gap-0.5">
-              <Button type="button" variant="ghost" size="xs" className="px-1 text-muted-foreground" aria-label="Semana anterior"
-                onClick={() => setSemanaInicio(sumarDias(semanaInicio, -DIAS_SEMANA))}>
-                <ChevronLeft aria-hidden="true" />
-              </Button>
-              <h2 id="kanban-semana" className="whitespace-nowrap px-1 text-label-sm tabular-nums text-foreground">
-                {formatFechaCorta(semanaInicio)} a {formatFechaCorta(semanaFin)}
-              </h2>
-              <Button type="button" variant="ghost" size="xs" className="px-1 text-muted-foreground" aria-label="Semana siguiente"
-                onClick={() => setSemanaInicio(sumarDias(semanaInicio, DIAS_SEMANA))}>
-                <ChevronRight aria-hidden="true" />
-              </Button>
-              {semanaInicio !== semanaActual && (
-                <Button type="button" variant="ghost" size="xs" className="text-muted-foreground"
-                  onClick={() => setSemanaInicio(semanaActual)}>
-                  Hoy
-                </Button>
-              )}
-            </div>
-          )}
-
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {plantillas.length > 0 && (
               <Button type="button" variant="outline" size="sm" className="w-(--control-height-sm) px-0" aria-label={`Plantillas (${plantillas.length})`} title="Plantillas"
@@ -430,9 +397,7 @@ export default function KanbanPage() {
         ) : (
           <>
             <KanbanMiDia tarjetas={deMiDia} />
-            {vista === "calendario" ? (
-              <KanbanCalendar tarjetas={tarjetas} inicio={semanaInicio} hoy={hoy} />
-            ) : vista === "lista" ? (
+            {vista === "lista" ? (
               <div className="grid gap-2">
                 <KanbanList tarjetas={enLista} miembros={miembrosPorId} />
                 {verAnterioresBoton}
@@ -442,7 +407,6 @@ export default function KanbanPage() {
                 {porColumna.map(columna => (
                   <KanbanColumn key={columna.estado} estado={columna.estado} label={columna.label} tarjetas={columna.tarjetas}
                     miembros={miembrosPorId}
-                    onAdd={estado => setDialog({ tarjeta: null, estado })}
                     footer={columna.estado === "concluido" ? verAnterioresBoton : undefined}
                     onDropCard={(id, estado) => void handleMove(id, estado)} />
                 ))}

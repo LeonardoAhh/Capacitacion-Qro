@@ -1,9 +1,10 @@
 "use client"
 
+import { TablePagination } from "@/components/ui/table-pagination"
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { CompactPager } from "@/components/ui/compact-pager"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { EvaluacionVencida } from "@/lib/desempeno/regularizacion/servicio"
@@ -41,9 +42,6 @@ export function PendientesLista({ items, onSelect }: {
     {/* La búsqueda va en el header (lupa). */}
     <HeaderSearch value={query} onValueChange={value => { setQuery(value); setPage(1) }}
       label="Buscar por número, nombre o periodo" placeholder="Buscar por número, nombre o periodo…" />
-    <div className="flex justify-end">
-      <CompactPager label="Paginación de evaluaciones vencidas" page={currentPage} totalPages={totalPages} onPageChange={setPage} />
-    </div>
 
     {buscando && visibles.length ? <Card className="overflow-hidden">
       <Table className="table-fixed">
@@ -61,7 +59,7 @@ export function PendientesLista({ items, onSelect }: {
             const tipo = tipoEvaluacion(item)
             return <TableRow key={`${item.numero}:${item.periodo}:${item.hito_nuevo_ingreso ?? "planta"}`} className="cursor-pointer" onClick={() => onSelect(item)}>
               <TableCell>
-                <span className="block truncate text-label-sm text-foreground">{item.nombre}</span>
+                <span className="block truncate text-label-sm text-foreground">{nombrePropio(item.nombre)}</span>
                 <span className="block truncate text-body-sm tabular-nums text-muted-foreground">#{item.numero} · {item.periodo}<span className="md:hidden"> · {tipo}</span></span>
               </TableCell>
               <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{tipo}</TableCell>
@@ -70,7 +68,7 @@ export function PendientesLista({ items, onSelect }: {
               </TableCell>
               <TableCell className="text-right">
                 <Button type="button" size="sm" variant="outline" className="touch-target" onClick={event => { event.stopPropagation(); onSelect(item) }}
-                  aria-label={`Capturar ${item.hito_nuevo_ingreso ? `${tipo} de ` : ""}${item.periodo} de ${item.nombre}`}>
+                  aria-label={`Capturar ${item.hito_nuevo_ingreso ? `${tipo} de ` : ""}${item.periodo} de ${nombrePropio(item.nombre)}`}>
                   Capturar
                 </Button>
               </TableCell>
@@ -78,6 +76,7 @@ export function PendientesLista({ items, onSelect }: {
           })}
         </TableBody>
       </Table>
+      <TablePagination page={currentPage} pageSize={PAGE_SIZE} total={visibles.length} onPageChange={setPage} label="Paginación de evaluaciones vencidas" />
     </Card> : <EstadoVacioRegularizacion estado={items.length === 0 ? "sin-pendientes" : buscando ? "sin-coincidencias" : "inicio"} />}
   </div>
 }

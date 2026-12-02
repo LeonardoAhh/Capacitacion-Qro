@@ -51,6 +51,10 @@ export interface FindingPreview {
   evidencePaths: string[]
   completionEvidencePaths: string[]
   completionEvidences?: string[]
+  /** Miniaturas en el mismo orden que `evidences` (la foto completa si no tiene). */
+  evidenceThumbs?: string[]
+  /** Miniaturas en el mismo orden que `completionEvidencePaths`. */
+  completionThumbs?: string[]
 }
 
 /**

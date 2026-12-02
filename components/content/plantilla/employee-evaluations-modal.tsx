@@ -1,9 +1,11 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { Spinner } from "@/components/ui/spinner"
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import Link from "next/link"
-import { ChevronLeft, ChevronRight, CircleAlert, Loader2, Pencil, Printer, RotateCw, Trash2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, CircleAlert, Pencil, Printer, RotateCw, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -274,7 +276,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
     onClose()
   }
 
-  const heading = employee.numero ? `Empleado ${employee.numero}` : employee.nombre
+  const heading = employee.numero ? `Empleado ${employee.numero}` : nombrePropio(employee.nombre)
   const headerTitle = inDelete ? "¿Eliminar evaluación?" : heading
 
   const headerAside = !inDelete && hasNavigation && navigation ? (
@@ -313,7 +315,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
         open
         onClose={close}
         size="sm"
-        title={`Evaluaciones de ${employee.nombre}`}
+        title={`Evaluaciones de ${nombrePropio(employee.nombre)}`}
         description="Historial de evaluaciones de desempeño del empleado."
         contentClassName="print:hidden"
       >
@@ -443,7 +445,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
                                   aria-label={`${printing ? "Preparando impresión" : "Imprimir"}: ${periodoLabel}`}
                                   onClick={() => void handlePrint(ev.id)}
                                 >
-                                  {printing ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Printer aria-hidden="true" />}
+                                  {printing ? <Spinner /> : <Printer aria-hidden="true" />}
                                 </Button>
                               </IconAction>
                               {canEdit && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { ObjectivesCatalogContext } from "./use-objectives-catalog";
 
@@ -18,8 +19,8 @@ export function PositionSelector({
     </SelectTrigger>
     <SelectContent className="max-h-80">
       {departamentos.map(([depto, { puestos }]) => <SelectGroup key={depto}>
-          <SelectLabel>{depto}</SelectLabel>
-          {puestos.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+          <SelectLabel>{nombrePropio(depto)}</SelectLabel>
+          {puestos.map(p => <SelectItem key={p} value={p}>{nombrePropio(p)}</SelectItem>)}
         </SelectGroup>)}
     </SelectContent>
   </Select>;

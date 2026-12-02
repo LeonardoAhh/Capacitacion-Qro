@@ -1,8 +1,9 @@
 "use client"
 
+import { Spinner } from "@/components/ui/spinner"
 import { useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
-import { AlertCircle, Bell, BellOff, CalendarDays, Loader2, RotateCw, X } from "lucide-react"
+import { AlertCircle, Bell, BellOff, CalendarDays, RotateCw, X } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
@@ -158,7 +159,7 @@ export function KanbanAvisos() {
           title="Desactivar notificaciones en este dispositivo"
           onClick={() => configurarPush(push.desactivar, "Notificaciones desactivadas en este dispositivo")}>
           {desactivandoPush
-            ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            ? <Spinner />
             : <BellOff aria-hidden="true" />}
         </Button>
       )}

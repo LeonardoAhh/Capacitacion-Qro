@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
 import { CircleAlert, EllipsisVertical, PencilLine, Plus, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -37,7 +38,7 @@ function ReglaMenu({ regla, disabled, onEdit, onDelete }: AccionesProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" disabled={disabled} aria-label={`Acciones para ${regla.puesto}`}>
+        <Button type="button" variant="ghost" size="icon" disabled={disabled} aria-label={`Acciones para ${nombrePropio(regla.puesto)}`}>
           <EllipsisVertical aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
@@ -93,7 +94,7 @@ export default function ReglasPromocionContent() {
   async function handleDelete(regla: ReglaPromocionRow) {
     const ok = await confirm({
       title: "Eliminar regla",
-      description: `Se eliminará la regla de «${regla.puesto}». Esta acción no se puede deshacer.`,
+      description: `Se eliminará la regla de «${nombrePropio(regla.puesto)}». Esta acción no se puede deshacer.`,
       tone: "destructive",
       confirmLabel: "Eliminar",
     })
@@ -111,7 +112,7 @@ export default function ReglasPromocionContent() {
   )
   const activa = (regla: ReglaPromocionRow) => (
     <Switch checked={regla.activo} onCheckedChange={value => toggle(regla, value)} disabled={isReadOnly}
-      aria-label={`Regla de ${regla.puesto} ${regla.activo ? "activa" : "inactiva"}`} />
+      aria-label={`Regla de ${nombrePropio(regla.puesto)} ${regla.activo ? "activa" : "inactiva"}`} />
   )
 
   return (
@@ -150,7 +151,7 @@ export default function ReglasPromocionContent() {
               <TableBody>
                 {filtered.map(regla => (
                   <TableRow key={regla.id} className={cn(!regla.activo && "text-muted-foreground")}>
-                    <TableCell className="text-label-sm">{regla.puesto}</TableCell>
+                    <TableCell className="text-label-sm">{nombrePropio(regla.puesto)}</TableCell>
                     <TableCell className="text-body-md text-muted-foreground"><Destino regla={regla} /></TableCell>
                     {CRITERIOS.map(criterio => (
                       <TableCell key={criterio.label} className="text-right text-body-md tabular-nums">{criterio.valor(regla)}</TableCell>
@@ -168,7 +169,7 @@ export default function ReglasPromocionContent() {
             {filtered.map(regla => (
               <li key={regla.id} className={cn("flex items-start gap-2 py-3 pl-4 pr-1", !regla.activo && "text-muted-foreground")}>
                 <div className="grid min-w-0 flex-1 gap-0.5">
-                  <p className="break-words text-label-sm">{regla.puesto}</p>
+                  <p className="break-words text-label-sm">{nombrePropio(regla.puesto)}</p>
                   <p className="break-words text-body-sm text-muted-foreground"><span aria-hidden="true">→ </span><Destino regla={regla} /></p>
                   <p className="text-body-sm tabular-nums text-muted-foreground">
                     {CRITERIOS.map(criterio => criterio.resumen(criterio.valor(regla))).join(" · ")}

@@ -1,14 +1,16 @@
 "use client"
+import { TablePagination } from "@/components/ui/table-pagination"
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useMemo } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Building2, Plus } from "lucide-react"
+import { Building2, EllipsisVertical, Pencil, Plus } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { CompactPager } from "@/components/ui/compact-pager"
 import {
   DEFAULT_FILTER_OPERATORS,
   FilterBar,
@@ -31,10 +33,11 @@ interface CapPositionsTabProps {
   loadingPositions: boolean
   isReadOnly: boolean
   onNewPosition: () => void
+  onEditPosition: (position: Position) => void
 }
 
 export function CapPositionsTab({
-  departments, positions, loadingPositions, isReadOnly, onNewPosition,
+  departments, positions, loadingPositions, isReadOnly, onNewPosition, onEditPosition,
 }: CapPositionsTabProps) {
   const router = useRouter()
   const [posSearch, setPosSearch] = useState("")
@@ -58,7 +61,7 @@ export function CapPositionsTab({
       label: "Departamento",
       icon: <Building2 aria-hidden="true" />,
       operators: DEFAULT_FILTER_OPERATORS,
-      options: departments.map((d) => ({ value: d.id, label: d.name })),
+      options: departments.map((d) => ({ value: d.id, label: nombrePropio(d.name) })),
     },
   ], [departments])
 
@@ -103,7 +106,6 @@ export function CapPositionsTab({
               <span className="hidden @3xl:inline">Nuevo puesto</span>
             </Button>
           )}
-          <CompactPager label="Paginación de puestos" page={safePage} totalPages={totalPages} onPageChange={setPosPage} />
         </div>
       </div>
 
@@ -125,27 +127,44 @@ export function CapPositionsTab({
               <TableRow className="hover:bg-transparent">
                 <TableHead scope="col" className={HEAD}>Puesto</TableHead>
                 <TableHead scope="col" className={cn(HEAD, "hidden w-56 sm:table-cell")}>Departamento</TableHead>
+                {!isReadOnly && <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
               {paginated.map(pos => {
                 const href = puestoCursosHref(pos.id, "plantilla")
-                const dept = getDeptName(pos)
+                const dept = nombrePropio(getDeptName(pos))
                 return (
                   <TableRow key={pos.id} className="cursor-pointer" onClick={() => { abrirPuesto(); router.push(href) }}>
                     <TableCell>
-                      <Link href={href} onClick={event => { event.stopPropagation(); abrirPuesto() }} aria-label={`Ver cursos de ${pos.name}`}
+                      <Link href={href} onClick={event => { event.stopPropagation(); abrirPuesto() }} aria-label={`Ver cursos de ${nombrePropio(pos.name)}`}
                         className="block truncate rounded-sm text-label-sm text-foreground">
-                        {pos.name}
+                        {nombrePropio(pos.name)}
                       </Link>
                       {dept && <span className="block truncate text-body-sm text-muted-foreground sm:hidden">{dept}</span>}
                     </TableCell>
                     <TableCell className="hidden truncate text-body-sm text-muted-foreground sm:table-cell">{dept ?? "-"}</TableCell>
+                    {!isReadOnly && (
+                      // Sin padding vertical: el botón de 44px no debe hacer la fila más alta que el nombre.
+                      <TableCell className="px-1 py-0 text-center" onClick={event => event.stopPropagation()}>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={`Más opciones para ${nombrePropio(pos.name)}`}>
+                              <EllipsisVertical aria-hidden="true" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onSelect={() => onEditPosition(pos)}><Pencil aria-hidden="true" />Editar</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    )}
                   </TableRow>
                 )
               })}
             </TableBody>
           </Table>
+          <TablePagination page={safePage} pageSize={PAGE_SIZE} total={filtered.length} onPageChange={setPosPage} label="Paginación de puestos" />
         </Card>
       )}
     </div>

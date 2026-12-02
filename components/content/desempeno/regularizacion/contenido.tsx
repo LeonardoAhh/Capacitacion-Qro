@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { DesempenoForm } from "@/components/content/desempeno-form-operativo"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -25,7 +26,7 @@ export function RegularizacionContenido() {
     {flow.error && <Alert variant="destructive" role="alert"><AlertTitle>No se pudo completar la operación</AlertTitle><AlertDescription>{flow.error}</AlertDescription></Alert>}
     {flow.success && <Alert role="status"><AlertTitle>Captura guardada</AlertTitle><AlertDescription>{flow.success}</AlertDescription></Alert>}
 
-    {flow.selected ? <section aria-label={`Captura tardía de ${flow.selected.nombre}`} className="space-y-6 dense:space-y-4">
+    {flow.selected ? <section aria-label={`Captura tardía de ${nombrePropio(flow.selected.nombre)}`} className="space-y-6 dense:space-y-4">
       {flow.loadingDraft ? <Skeleton className="h-48 w-full rounded-xl" role="status" aria-label="Preparando evaluación" /> : flow.data && <DesempenoForm
         data={flow.data}
         onUpdate={flow.setData}

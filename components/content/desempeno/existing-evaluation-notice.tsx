@@ -1,4 +1,5 @@
 import { CheckCircle2 } from "lucide-react"
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Card, CardContent } from "@/components/ui/card"
 import type { EvaluationSearchContext } from "./use-evaluation-search"
 
@@ -13,7 +14,7 @@ export function ExistingEvaluationNotice({ evaluation }: { evaluation: SavedEval
       <div className="min-w-0 flex-1">
         <h2 className="text-label-sm text-foreground">Evaluación ya guardada</h2>
         <p className="mt-1 break-words text-body-md text-foreground">
-          {evaluation.nombre || `Empleado #${evaluation.numero}`} · {evaluation.periodo}
+          {nombrePropio(evaluation.nombre) || `Empleado #${evaluation.numero}`} · {evaluation.periodo}
         </p>
         <p className="mt-1 text-body-sm text-muted-foreground">
           Este periodo ya está completo. Busca otra persona para continuar.

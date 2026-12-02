@@ -1,7 +1,9 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { Spinner } from "@/components/ui/spinner"
 import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react"
-import { AlertCircle, Camera, CircleCheck, Clock, ImagePlus, Loader2, RotateCw, StickyNote } from "lucide-react"
+import { AlertCircle, Camera, CircleCheck, Clock, ImagePlus, RotateCw, StickyNote } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { BlobImage } from "@/components/ui/blob-image"
 import { Button } from "@/components/ui/button"
@@ -152,7 +154,7 @@ export function WalkCapture() {
               </>
             ) : subiendo > 0 ? (
               <span className="flex items-center gap-1.5 text-muted-foreground">
-                <Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                <Spinner className="size-4 shrink-0" />
                 Subiendo {fotos(subiendo + enTelefono)}…
               </span>
             ) : enTelefono > 0 ? (
@@ -204,7 +206,7 @@ export function WalkCapture() {
                       <button
                         type="button"
                         onClick={() => setAbiertaId(captura.id)}
-                        aria-label={`Foto de ${captura.area}, ${horaDeCaptura(captura.tomadaEn)}, ${ESTADO_SUBIDA[estado]}. Cambiar área o borrar`}
+                        aria-label={`Foto de ${nombrePropio(captura.area)}, ${horaDeCaptura(captura.tomadaEn)}, ${ESTADO_SUBIDA[estado]}. Cambiar área o borrar`}
                         className={cn(
                           "group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-md border bg-muted transition-colors focus-inset motion-reduce:transition-none",
                           conError ? "border-destructive" : "border-border hover:border-muted-foreground/60",
@@ -227,7 +229,7 @@ export function WalkCapture() {
                             aria-hidden="true"
                             className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-md border border-border bg-card text-foreground"
                           >
-                            <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
+                            <Spinner className="size-3.5" />
                           </span>
                         ) : estado === "en-telefono" ? (
                           <span

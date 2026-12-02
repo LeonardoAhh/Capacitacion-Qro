@@ -17,6 +17,7 @@ import {
 } from "@tanstack/react-table"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { TablePagination, type TablePaginationProps } from "@/components/ui/table-pagination"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -122,17 +123,22 @@ export function useDataTable<T extends RowData>({ data, columns, getRowId, visib
   })
 }
 
+/** Paginación del pie (TablePagination). */
+export type DataTablePagination = TablePaginationProps
+
 /**
  * Superficie de la tabla: Card con encabezado eyebrow sobre fondo gris, como el resto del sistema.
  * `rowOverride` sustituye una fila completa (p. ej. `RemovedTableRow` mientras sale) y recibe
  * cuántas columnas se ven para su `colSpan`. Con `loadingRows`, la tabla muestra ese número de
- * filas de carga con las mismas columnas, en lugar de sus datos.
+ * filas de carga con las mismas columnas, en lugar de sus datos. Con `pagination`, la tabla termina
+ * con un pie que muestra el rango ("1–12 de 379") y las flechas de página.
  */
-export function DataTable<T extends RowData>({ table, caption, rowOverride, loadingRows, className }: {
+export function DataTable<T extends RowData>({ table, caption, rowOverride, loadingRows, pagination, className }: {
   table: DataTableInstance<T>
   caption: string
   rowOverride?: (row: DataTableRow<T>, colSpan: number) => ReactNode
   loadingRows?: number
+  pagination?: DataTablePagination
   className?: string
 }) {
   const visibles = table.getVisibleLeafColumns()
@@ -180,6 +186,7 @@ export function DataTable<T extends RowData>({ table, caption, rowOverride, load
           ))}
         </TableBody>
       </Table>
+      {pagination && <TablePagination {...pagination} />}
     </Card>
   )
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import {
   ArrowUpRight,
   ClipboardPenLine,
@@ -45,7 +46,7 @@ export function PromAccionesMenu({
         <Button
           variant="ghost"
           size="icon"
-          aria-label={`Acciones para ${empleado.nombre}`}
+          aria-label={`Acciones para ${nombrePropio(empleado.nombre)}`}
         >
           <EllipsisVertical aria-hidden="true" className={PROMOTION_ICON.control} />
         </Button>

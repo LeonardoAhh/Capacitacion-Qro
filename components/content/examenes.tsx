@@ -1,5 +1,7 @@
 "use client"
 
+import { TablePagination } from "@/components/ui/table-pagination"
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useCallback, useMemo } from "react"
 import { Building2, CircleAlert, Pencil, Plus, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -8,7 +10,6 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { TabsToolbar } from "@/components/ui/tabs-toolbar"
-import { CompactPager } from "@/components/ui/compact-pager"
 import { FILTER_ALL } from "@/components/ui/filter-menu"
 import {
   FilterBar,
@@ -33,7 +34,7 @@ const EXAMEN_FILTER_FIELDS: FilterFieldDef[] = [
     label: "Departamento",
     icon: <Building2 aria-hidden="true" />,
     operators: SINGLE_FILTER_OPERATORS,
-    options: DEPARTAMENTOS.map((d) => ({ value: d, label: d })),
+    options: DEPARTAMENTOS.map((d) => ({ value: d, label: nombrePropio(d) })),
   },
 ]
 const RESPUESTA_LABELS: Record<string, string> = { a: "A", b: "B", c: "C" }
@@ -156,7 +157,6 @@ export default function ExamenesContent({
           <Plus aria-hidden="true" />
           <span className="hidden @3xl:inline">Nueva pregunta</span>
         </Button>
-        {consultando && <CompactPager label="Paginación de preguntas" page={currentPage} totalPages={totalPages} onPageChange={setPage} />}
       </TabsToolbar>
 
       {error && (
@@ -199,9 +199,9 @@ export default function ExamenesContent({
                 <TableRow key={p.id}>
                   <TableCell>
                     <span className="block truncate text-label-sm text-foreground">{p.pregunta}</span>
-                    <span className="block truncate text-body-sm text-muted-foreground md:hidden">{p.departamento}</span>
+                    <span className="block truncate text-body-sm text-muted-foreground md:hidden">{nombrePropio(p.departamento)}</span>
                   </TableCell>
-                  <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{p.departamento}</TableCell>
+                  <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{nombrePropio(p.departamento)}</TableCell>
                   <TableCell className="text-center text-label-sm text-foreground">{RESPUESTA_LABELS[p.respuesta_correcta]}</TableCell>
                   <TableCell className="px-1 py-0">
                     <div className="flex justify-end">
@@ -217,6 +217,7 @@ export default function ExamenesContent({
               ))}
             </TableBody>
           </Table>
+          <TablePagination page={currentPage} pageSize={PAGE_SIZE} total={preguntas.length} onPageChange={setPage} label="Paginación de preguntas" />
         </Card>
       )}
 

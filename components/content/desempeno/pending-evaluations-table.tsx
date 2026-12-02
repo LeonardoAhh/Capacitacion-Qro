@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Clock3 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -73,8 +74,8 @@ function PendingEvaluationTableRow({ row }: { row: PendingEvaluationRow }) {
 }
 
 /** Tabla de evaluaciones pendientes de Evaluar: misma estructura para supervisión y evaluador. */
-export function PendingEvaluationsTable({ caption, rows }: { caption: string; rows: readonly PendingEvaluationRow[] }) {
-  return <PendingTable caption={caption} columns={COLUMNS}>
+export function PendingEvaluationsTable({ caption, rows, footer }: { caption: string; rows: readonly PendingEvaluationRow[]; footer?: ReactNode }) {
+  return <PendingTable caption={caption} columns={COLUMNS} footer={footer}>
     {rows.map(row => <PendingEvaluationTableRow key={row.key} row={row} />)}
   </PendingTable>;
 }

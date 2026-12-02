@@ -122,6 +122,12 @@ export function requiereAtencion(r: NuevoIngreso): boolean {
 // Hook
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Se emite en `window` tras dar de alta un empleado, desde Plantilla o desde las acciones rápidas
+ * del header, para que Plantilla recargue su tabla si está abierta.
+ */
+export const EMPLEADO_CREADO_EVENT = 'plantilla:empleado-creado'
+
 export function useNuevoIngreso() {
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -220,6 +226,7 @@ export function useNuevoIngreso() {
         }])
         if (plantillaError) throw plantillaError
       }
+      window.dispatchEvent(new Event(EMPLEADO_CREADO_EVENT))
       notify.success('Empleado registrado', enPlantilla ? { description: 'Ya estaba en Plantilla; se agregó su seguimiento' } : undefined)
       return { success: true }
     } catch (err) {

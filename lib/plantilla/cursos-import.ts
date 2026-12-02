@@ -1,14 +1,12 @@
 /**
- * Carga masiva de cursos tomados.
- * Formato: [{ "numero": "1582", "curso": "Inducción", "fecha": "DD/MM/AAAA", "calificación": "9" }].
- * Los nombres de curso se resuelven contra el catálogo (exacto, alias o aproximado) y
- * lo que no coincide se revisa en pantalla antes de guardar.
+ * Guardado de cursos tomados (captura rápida de Cargar cursos): lectura de la calificación y
+ * guardado por lotes, que actualiza el curso si el empleado ya lo tenía.
  */
 
 import { supabase } from "@/lib/supabase/client"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
 import { normalizeCourseName, type CourseMatch } from "@/lib/hooks/useCapacitacion"
-import { crearListaErrores, leerFechaDMY, leerListaJson, leerTexto } from "@/lib/plantilla/json-import"
+import { leerTexto } from "@/lib/plantilla/json-import"
 
 const CALIFICACION_MAX = 10
 const CHUNK_SIZE = 200
@@ -22,15 +20,6 @@ export interface FilaCurso {
   calificacion: number | null
 }
 
-export interface CursosArchivo {
-  filas: FilaCurso[]
-  /** Filas leídas del archivo. */
-  total: number
-  /** Filas del mismo empleado y curso: se conserva la última. */
-  repetidas: number
-  errores: string[]
-}
-
 export function leerCalificacion(value: unknown): number | null | undefined {
   const texto = leerTexto(value)
   if (texto === "") return null
@@ -38,32 +27,6 @@ export function leerCalificacion(value: unknown): number | null | undefined {
   if (!/^\d+([.,]\d{1,2})?$/.test(texto)) return undefined
   const calificacion = Number(texto.replace(",", "."))
   return calificacion <= CALIFICACION_MAX ? calificacion : undefined
-}
-
-export function leerCursosJson(texto: string): CursosArchivo {
-  const lectura = leerListaJson(texto)
-  if ("error" in lectura) return { filas: [], total: 0, repetidas: 0, errores: [lectura.error] }
-
-  const errores = crearListaErrores()
-  const porEmpleadoCurso = new Map<string, FilaCurso>()
-  let repetidas = 0
-
-  lectura.filas.forEach((registro, index) => {
-    const numero = leerTexto(registro.numero)
-    const curso = leerTexto(registro.curso)
-    const fecha = leerFechaDMY(registro.fecha)
-    const calificacion = leerCalificacion(registro["calificación"] ?? registro.calificacion)
-    if (!numero) return errores.agregar(index + 1, "falta el número de empleado")
-    if (!curso) return errores.agregar(index + 1, "falta el nombre del curso")
-    if (!fecha) return errores.agregar(index + 1, "la fecha debe ser DD/MM/AAAA y existir")
-    if (calificacion === undefined) return errores.agregar(index + 1, "la calificación debe ir de 0 a 10, con hasta dos decimales")
-
-    const clave = `${numero}|${normalizeCourseName(curso)}`
-    if (porEmpleadoCurso.has(clave)) repetidas++
-    porEmpleadoCurso.set(clave, { numero, curso, fecha, calificacion })
-  })
-
-  return { filas: [...porEmpleadoCurso.values()], total: lectura.filas.length, repetidas, errores: errores.lista() }
 }
 
 interface ExistingRow { id: string; employee_id: string; course_id: string | null; raw_course_name: string }

@@ -1,9 +1,10 @@
 "use client"
 
 import { useEffect, useRef, type ComponentProps } from "react"
-import { LoaderCircle, Search, X } from "lucide-react"
+import { Search, X } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { Spinner } from "@/components/ui/spinner"
 
 const SEARCH_DELAY_MS = 300
 
@@ -37,13 +38,12 @@ export function SearchInput({
     onSearch?.(next)
   }
 
-  const Icon = loading ? LoaderCircle : Search
 
   return (
     <div className={cn("relative min-w-0", className)}>
-      <Icon aria-hidden="true"
-        className={cn("pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground",
-          loading && "animate-spin motion-reduce:animate-none")} />
+      {loading
+        ? <Spinner className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        : <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />}
       <Input
         type="search"
         aria-label={label}

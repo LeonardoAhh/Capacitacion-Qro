@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useRef } from "react"
 import { CheckCircle2, ChevronRight, Printer, UserRoundPlus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -34,7 +35,7 @@ export function DesempenoSaveSuccess({ visible, nombre, calificacion, onPrint, o
         <CheckCircle2 className="mt-1 size-5 shrink-0 text-foreground" aria-hidden="true" />
         <div className="min-w-0">
           <h2 className="text-heading-md text-foreground">Evaluación guardada</h2>
-          <p className="break-words text-body-md text-muted-foreground">{nombre ? `${nombre} · ` : ""}{calificacion !== undefined ? `${calificacion}% · ${approved ? "Resultado aprobatorio" : "Requiere seguimiento"}` : "Lista para imprimir"}</p>
+          <p className="break-words text-body-md text-muted-foreground">{nombre ? `${nombrePropio(nombre)} · ` : ""}{calificacion !== undefined ? `${calificacion}% · ${approved ? "Resultado aprobatorio" : "Requiere seguimiento"}` : "Lista para imprimir"}</p>
           {onEdit && <button type="button" onClick={onEdit} className="mt-2 rounded-sm text-label-sm text-foreground underline-offset-4 hover:underline">Corregir datos</button>}
         </div>
       </div>
@@ -45,7 +46,7 @@ export function DesempenoSaveSuccess({ visible, nombre, calificacion, onPrint, o
     </CardContent>
     {/* Primero imprimir; después, la siguiente persona de su lista en un clic. */}
     {next && <CardContent className="flex flex-wrap items-center justify-between gap-3 border-t p-(--card-padding)">
-      <p className="min-w-0 text-body-md text-muted-foreground">Sigue: <span className="font-medium text-foreground">{next.nombre}</span></p>
+      <p className="min-w-0 text-body-md text-muted-foreground">Sigue: <span className="font-medium text-foreground">{nombrePropio(next.nombre)}</span></p>
       <Button type="button" variant="outline" onClick={next.onStart}>Evaluar a la siguiente<ChevronRight aria-hidden="true" /></Button>
     </CardContent>}
   </Card>

@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useId } from "react"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -75,7 +76,7 @@ export function ShareFilters({
             <SelectTrigger id={deptId}><SelectValue /></SelectTrigger>
             <SelectContent className="max-h-72">
               <SelectItem value={TODOS}>Todos</SelectItem>
-              {departments.map(department => <SelectItem key={department} value={department}>{department}</SelectItem>)}
+              {departments.map(department => <SelectItem key={department} value={department}>{nombrePropio(department)}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>

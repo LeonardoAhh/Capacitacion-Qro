@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useSyncExternalStore } from "react"
 import { Building2 } from "lucide-react"
 import { FilterBar, type FilterFieldDef } from "@/components/ui/filter-token-bar"
@@ -11,7 +12,7 @@ const AREA_FIELD: FilterFieldDef = {
   label: "Área",
   icon: <Building2 aria-hidden="true" />,
   operators: [],
-  options: FINDING_DEPARTMENTS.map(area => ({ value: area, label: area })),
+  options: FINDING_DEPARTMENTS.map(area => ({ value: area, label: nombrePropio(area) })),
 }
 
 /** Última área usada en este teléfono. La primera vez queda vacía: se elige antes de disparar para no etiquetar mal. */

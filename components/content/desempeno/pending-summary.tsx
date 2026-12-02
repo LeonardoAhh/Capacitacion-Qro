@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { AlertCircle, RotateCw } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
@@ -8,13 +9,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PendingEvaluationsTable, type PendingEvaluationRow } from "./pending-evaluations-table";
 import type { EvaluationSearchContext } from "./use-evaluation-search";
 
-/** Resumen de supervisión: tabla paginada con las vencidas y próximas; su paginador va en la fila del buscador. */
-export function PendingSummary({ context, rows, page, totalPages }: {
+/** Resumen de supervisión: tabla paginada con las vencidas y próximas; su paginación va al pie de la tabla. */
+export function PendingSummary({ context, rows, page, totalPages, footer }: {
   context: EvaluationSearchContext;
   /** Filas de la hoja actual. */
   rows: readonly PendingEvaluationRow[];
   page: number;
   totalPages: number;
+  /** Pie de la tabla: su paginación. */
+  footer?: ReactNode;
 }) {
   const { data, existingEvaluation, pendingLoading, pendingError, recargarPendientes, loading } = context;
   if (loading || data || existingEvaluation) return null;
@@ -41,6 +44,6 @@ export function PendingSummary({ context, rows, page, totalPages }: {
   </p></Card>;
 
   return <section aria-label="Evaluaciones pendientes">
-    <PendingEvaluationsTable caption={`Evaluaciones vencidas y próximas, de la más cercana a hoy. Página ${page} de ${totalPages}`} rows={rows} />
+    <PendingEvaluationsTable caption={`Evaluaciones vencidas y próximas, de la más cercana a hoy. Página ${page} de ${totalPages}`} rows={rows} footer={footer} />
   </section>;
 }

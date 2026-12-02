@@ -71,49 +71,80 @@ function normalizeCategory(key: string): IncidenciaCategory | null {
     : null
 }
 
-/** Parse JSON array into insertable records */
-export function parseIncidenciasJSON(
-  raw: IncidenciaMensual[],
-): { records: IncidenciaInsert[]; errors: string[] } {
-  const records: IncidenciaInsert[] = []
+/** Máximo por categoría en un mes: no hay más días que esos. */
+const MAX_VALOR_MES = 31
+/** Filas por petición al cargar: una sola petición con miles de filas puede fallar a medias. */
+const LOTE_IMPORTACION = 500
+/** Pares empleado-mes por petición al quitar ceros (el filtro va en la URL). */
+const LOTE_CEROS = 40
+
+/** Categoría que el archivo trae en 0: si ya estaba guardada, se quita. */
+export type IncidenciaCero = Pick<IncidenciaInsert, 'numero_empleado' | 'mes' | 'categoria'>
+
+export interface IncidenciasArchivo {
+  /** Solo valores mayores que 0: un 0 no se guarda (igual que la captura manual). */
+  records: IncidenciaInsert[]
+  zeros: IncidenciaCero[]
+  /** Valores repetidos para el mismo empleado, mes y categoría: se usa el último. */
+  repetidas: number
+  errors: string[]
+}
+
+/** AAAA-MM real (mes 01 a 12) y no posterior al mes actual. */
+function mesValido(mes: string): boolean {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) return false
+  const hoy = new Date()
+  const actual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`
+  return mes <= actual
+}
+
+/**
+ * Lee el JSON de la carga masiva. Cada fila es un empleado-mes con una columna por categoría:
+ * los valores deben ser enteros de 0 a 31; un 0 o una celda vacía significan "sin incidencia".
+ */
+export function parseIncidenciasJSON(raw: IncidenciaMensual[]): IncidenciasArchivo {
+  const porClave = new Map<string, IncidenciaInsert>()
   const errors: string[] = []
+  let repetidas = 0
 
   raw.forEach((rawItem, idx) => {
+    const fila = idx + 1
     // Normaliza llaves: recorta espacios (ej. Excel exporta "mes " con espacio).
     const item: IncidenciaMensual = { numero_empleado: '', mes: '' }
-    for (const [k, v] of Object.entries(rawItem)) item[k.trim()] = v
+    for (const [k, v] of Object.entries(rawItem ?? {})) item[k.trim()] = v
 
-    if (!item.numero_empleado) {
-      errors.push(`Fila ${idx + 1}: falta numero_empleado`)
-      return
-    }
-    if (!item.mes || !/^\d{4}-\d{2}$/.test(item.mes)) {
-      errors.push(`Fila ${idx + 1}: mes inválido (usar YYYY-MM)`)
-      return
-    }
+    const numero = String(item.numero_empleado ?? '').trim()
+    const mes = String(item.mes ?? '').trim()
+    if (!numero) { errors.push(`Fila ${fila}: falta numero_empleado`); return }
+    if (!mesValido(mes)) { errors.push(`Fila ${fila}: mes "${mes}" no válido (AAAA-MM, de 01 a 12 y no futuro)`); return }
 
-    // Extract category values from object keys
     for (const [key, value] of Object.entries(item)) {
       if (key === 'numero_empleado' || key === 'mes') continue
       const cat = normalizeCategory(key)
-      if (!cat) {
-        errors.push(`Fila ${idx + 1}: categoría desconocida "${key}"`)
+      if (!cat) { errors.push(`Fila ${fila}: categoría desconocida "${key}"`); continue }
+      if (value === null || value === undefined || String(value).trim() === '') continue
+      const valor = typeof value === 'number' ? value : Number(String(value).trim())
+      if (!Number.isInteger(valor) || valor < 0 || valor > MAX_VALOR_MES) {
+        errors.push(`Fila ${fila}: "${key}" debe ser un número entero de 0 a ${MAX_VALOR_MES} (llegó "${value}")`)
         continue
       }
-      const numVal = typeof value === 'number' ? value : parseFloat(String(value ?? '0'))
-      if (isNaN(numVal)) continue
-      records.push({
-        numero_empleado: String(item.numero_empleado),
-        mes: item.mes,
-        categoria: cat,
-        valor: numVal,
-        notas: null,
-      })
+      const clave = `${numero}|${mes}|${cat}`
+      if (porClave.has(clave)) repetidas++
+      porClave.set(clave, { numero_empleado: numero, mes, categoria: cat, valor, notas: null })
     }
   })
 
-  return { records, errors }
+  const todas = [...porClave.values()]
+  return {
+    records: todas.filter(record => record.valor > 0),
+    zeros: todas.filter(record => record.valor === 0).map(({ numero_empleado, mes, categoria }) => ({ numero_empleado, mes, categoria })),
+    repetidas,
+    errors,
+  }
 }
+
+/** Valor de un filtro `in` de PostgREST: entre comillas, porque las categorías llevan espacios. */
+const enLista = (valores: string[]) => `(${valores.map(valor => `"${valor.replace(/"/g, '\\"')}"`).join(',')})`
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Hook
@@ -204,29 +235,50 @@ export function useIncidencias() {
     }
   }, [])
 
-  /** Bulk import incidencias from JSON (upsert logic: delete existing month data first) */
+  /**
+   * Carga masiva: primero quita las categorías que el archivo trae en 0 (si estaban guardadas) y
+   * luego guarda o actualiza el resto, por lotes. La clave es empleado + mes + categoría.
+   */
   const importBulk = useCallback(async (
     records: IncidenciaInsert[],
+    zeros: IncidenciaCero[] = [],
   ): Promise<{ success: boolean; error?: string; count: number }> => {
     setSaving(true)
+    let guardados = 0
     try {
-      if (records.length === 0) throw new Error('No hay registros para importar')
+      if (records.length === 0 && zeros.length === 0) throw new Error('No hay registros para importar')
 
-      // Native upsert leveraging UNIQUE (numero_empleado, mes, categoria)
-      const { error } = await supabase
-        .from('incidencias')
-        .upsert(records, { 
-          onConflict: 'numero_empleado,mes,categoria',
-          ignoreDuplicates: false // Update existing, insert new
-        })
-      if (error) throw error
+      // Ceros agrupados por empleado-mes: se borran solo esas categorías de esa persona en ese mes.
+      const porEmpleadoMes = new Map<string, IncidenciaCero[]>()
+      for (const cero of zeros) {
+        const clave = `${cero.numero_empleado}|${cero.mes}`
+        porEmpleadoMes.set(clave, [...(porEmpleadoMes.get(clave) ?? []), cero])
+      }
+      const grupos = [...porEmpleadoMes.values()]
+      for (let inicio = 0; inicio < grupos.length; inicio += LOTE_CEROS) {
+        const filtro = grupos.slice(inicio, inicio + LOTE_CEROS).map(grupo =>
+          `and(numero_empleado.eq.${enLista([grupo[0].numero_empleado]).slice(1, -1)},mes.eq.${grupo[0].mes},categoria.in.${enLista(grupo.map(cero => cero.categoria))})`,
+        ).join(',')
+        const { error } = await supabase.from('incidencias').delete().or(filtro)
+        if (error) throw error
+      }
 
-      notify.success(`${records.length} incidencias importadas`)
+      for (let inicio = 0; inicio < records.length; inicio += LOTE_IMPORTACION) {
+        const lote = records.slice(inicio, inicio + LOTE_IMPORTACION)
+        const { error } = await supabase
+          .from('incidencias')
+          .upsert(lote, { onConflict: 'numero_empleado,mes,categoria', ignoreDuplicates: false })
+        if (error) throw error
+        guardados += lote.length
+      }
+
+      notify.success(`${records.length} incidencias cargadas`)
       return { success: true, count: records.length }
     } catch (err) {
       const msg = describeSupabaseError(err, 'No se pudieron importar las incidencias')
-      notify.error(msg)
-      return { success: false, error: msg, count: 0 }
+      // Lo que entró antes del error ya quedó guardado; volver a cargar el mismo archivo no duplica.
+      notify.error(msg, guardados > 0 ? { description: `Se guardaron ${guardados} de ${records.length}. Puedes volver a cargar el mismo archivo.` } : undefined)
+      return { success: false, error: msg, count: guardados }
     } finally {
       setSaving(false)
     }

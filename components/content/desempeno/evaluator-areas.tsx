@@ -1,5 +1,5 @@
-import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import { Checkbox } from "@/components/ui/checkbox"
 import { EvaluatorPanel } from "./evaluator-panel"
 import type { EvaluatorAssignmentsState } from "./use-evaluator-assignments"
@@ -14,7 +14,7 @@ export function EvaluatorAreas({ departmentOptions, departments, toggleDepartmen
       description="Incluye a todas las personas del departamento. Desmarca todas para usar solo asignaciones individuales."
       aside={
         <Button type="button" size="sm" onClick={saveDepartments} disabled={!hasDepartmentChanges || busy}>
-          {saving && <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+          {saving && <Spinner />}
           Guardar
         </Button>
       }

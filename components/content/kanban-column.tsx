@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { KanbanCard } from "@/components/content/kanban-card"
@@ -15,7 +15,6 @@ interface KanbanColumnProps {
   label: string
   tarjetas: KanbanTarjeta[]
   miembros: Map<string, KanbanMiembro>
-  onAdd: (estado: KanbanEstado) => void
   onDropCard: (id: string, estado: KanbanEstado) => void
   /** Contenido opcional al pie de la columna (p. ej. "Ver anteriores"). */
   footer?: ReactNode
@@ -30,7 +29,7 @@ function KanbanColumnEmpty() {
 }
 
 /** Columna del tablero: encabezado con conteo, lista de tarjetas y zona para soltar. */
-export function KanbanColumn({ estado, label, tarjetas, miembros, onAdd, onDropCard, footer }: KanbanColumnProps) {
+export function KanbanColumn({ estado, label, tarjetas, miembros, onDropCard, footer }: KanbanColumnProps) {
   const [dragOver, setDragOver] = useState(false)
   const [page, setPage] = useState(1)
   const titleId = `kanban-columna-${estado}`
@@ -61,16 +60,12 @@ export function KanbanColumn({ estado, label, tarjetas, miembros, onAdd, onDropC
         dragOver ? "outline outline-primary" : "outline-transparent",
       )}
     >
-      {/* Izquierda: título, conteo y agregar. Derecha: páginas de la columna (solo si hay más de una). */}
+      {/* Izquierda: título y conteo (se agrega con Nueva tarjeta de la barra). Derecha: páginas de la columna (solo si hay más de una). */}
       <header className="flex min-h-(--control-height) items-center gap-1 rounded-md border border-border bg-card pl-3 pr-1">
         <h2 id={titleId} className="text-label-sm text-foreground">{label}</h2>
         <span className="ml-1 text-body-sm tabular-nums text-muted-foreground">
           {tarjetas.length}<span className="sr-only"> {tarjetas.length === 1 ? "tarjeta" : "tarjetas"}</span>
         </span>
-        <Button type="button" variant="ghost" size="xs" className="px-1 text-muted-foreground" onClick={() => onAdd(estado)}
-          aria-label={`Agregar tarjeta en ${label}`}>
-          <Plus aria-hidden="true" />
-        </Button>
         {totalPages > 1 && (
           <nav aria-label={`Páginas de ${label}`} className="ml-auto flex items-center gap-0.5">
             <span className="sr-only" aria-live="polite">Página {currentPage} de {totalPages}</span>

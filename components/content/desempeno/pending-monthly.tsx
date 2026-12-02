@@ -1,5 +1,6 @@
 "use client";
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { CheckCircle2, Clock3 } from "lucide-react";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -117,7 +118,7 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
   if (!activeGroup) return null;
 
   return <DepartmentPage pageKey={activeGroup.departamento} direction={direction}>
-    <PendingTable caption={`Evaluaciones pendientes de ${activeGroup.departamento}`} columns={COLUMNS}>
+    <PendingTable caption={`Evaluaciones pendientes de ${nombrePropio(activeGroup.departamento)}`} columns={COLUMNS}>
       {agrupar(activeGroup.items).map(([grupo, items]) => [
         <PendingGroupRow key={grupo} columns={COLUMNS}>{grupo} <span className="tabular-nums">· {items.length}</span></PendingGroupRow>,
         ...items.map(item => {
@@ -127,7 +128,7 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
           return <TableRow key={item.dbId} data-state={selected ? "selected" : undefined} className="cursor-pointer" onClick={() => onSelectId(item.dbId)}>
             <TableCell>
               {/* El botón da acceso con teclado; toda la fila también responde al clic. */}
-              <button type="button" aria-haspopup="dialog" aria-label={`Ver evaluaciones de ${item.nombre}`}
+              <button type="button" aria-haspopup="dialog" aria-label={`Ver evaluaciones de ${nombrePropio(item.nombre)}`}
                 onClick={event => { event.stopPropagation(); onSelectId(item.dbId); }}
                 className="block w-full min-w-0 rounded-sm text-left">
                 <EmployeeCell numero={item.numero} nombre={item.nombre} hidden={[

@@ -1,8 +1,9 @@
 "use client"
 
 import type { ButtonHTMLAttributes, ReactNode } from "react"
-import { Check, Loader2 } from "lucide-react"
+import { Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import { LOGIN, loginStyles } from "@/lib/login/presentation"
 import { cn } from "@/lib/utils"
 
@@ -16,7 +17,6 @@ interface LoginSubmitButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 export function LoginSubmitButton({ status, children, className, ...props }: LoginSubmitButtonProps) {
   const isLoading = status === "loading"
   const isSuccess = status === "success"
-  const Icon = isLoading ? Loader2 : Check
 
   return (
     <Button
@@ -26,9 +26,8 @@ export function LoginSubmitButton({ status, children, className, ...props }: Log
       aria-busy={isLoading}
       {...props}
     >
-      {(isLoading || isSuccess) && (
-        <Icon className={cn("size-4", isLoading && "animate-spin motion-reduce:animate-none")} aria-hidden="true" />
-      )}
+      {isLoading && <Spinner />}
+      {isSuccess && <Check className="size-4" aria-hidden="true" />}
       <span>{isLoading ? LOGIN.submitting : isSuccess ? LOGIN.success : status === "error" ? LOGIN.retry : children}</span>
     </Button>
   )

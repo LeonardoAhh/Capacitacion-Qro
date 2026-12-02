@@ -1,16 +1,21 @@
 import { aISO } from "@/lib/fechas"
 import { supabase } from "@/lib/supabase/client"
+import { comprimirImagen, MINIATURA_CALIDAD_JPEG, MINIATURA_LADO_MAXIMO, rutaMiniatura } from "@/lib/imagen/comprimir"
+import { firmarRutas } from "@/lib/storage/firmas"
 import { MAX_NOTA_CAPTURA, type Captura } from "./capturas"
 
 /** Mismo bucket que los hallazgos: al usarse, la ruta de la foto pasa tal cual al hallazgo. */
 const BUCKET = "safety-findings"
-const URL_VIGENCIA_S = 3600
+/** Los nombres son únicos y nunca cambian: el navegador puede guardarlos una semana. */
+const CACHE_ARCHIVO = "604800"
 
 /** Foto pendiente en la bandeja del equipo, lista para mostrarse en la PC. */
 export interface CapturaBandeja {
   id: string
   ruta: string
   url: string
+  /** Miniatura para la cuadrícula; la foto completa si no tiene (fotos anteriores). */
+  miniatura: string
   area: string
   nota: string
   tomadaEn: string
@@ -48,8 +53,17 @@ export async function subirCaptura(captura: Captura, userId?: string): Promise<v
   const uid = userId ?? await obtenerUsuarioBandeja()
   const ruta = `${uid}/capturas/${captura.id}.jpg`
   const { error: errorArchivo } = await supabase.storage.from(BUCKET)
-    .upload(ruta, captura.foto, { contentType: "image/jpeg", upsert: false })
+    .upload(ruta, captura.foto, { contentType: "image/jpeg", upsert: false, cacheControl: CACHE_ARCHIVO })
   if (errorArchivo && !yaExiste(errorArchivo)) throw errorArchivo
+  // La miniatura es un extra: si falla, la cuadrícula usa la foto completa.
+  try {
+    const miniatura = await comprimirImagen(captura.foto, MINIATURA_LADO_MAXIMO, MINIATURA_CALIDAD_JPEG)
+    const { error: errorMiniatura } = await supabase.storage.from(BUCKET)
+      .upload(rutaMiniatura(ruta), miniatura, { contentType: "image/jpeg", upsert: false, cacheControl: CACHE_ARCHIVO })
+    if (errorMiniatura && !yaExiste(errorMiniatura)) console.warn("No se pudo subir la miniatura de la foto:", errorMiniatura)
+  } catch (causa) {
+    console.warn("No se pudo preparar la miniatura de la foto:", causa)
+  }
   const base = {
     id: captura.id,
     photo_path: ruta,
@@ -109,14 +123,14 @@ export async function listarBandeja(): Promise<CapturaBandeja[]> {
   if (error) throw error
   const filas = (data ?? []) as FilaCaptura[]
   if (!filas.length) return []
-  const { data: firmadas, error: errorFirmas } = await supabase.storage.from(BUCKET)
-    .createSignedUrls(filas.map(fila => fila.photo_path), URL_VIGENCIA_S)
-  if (errorFirmas) throw errorFirmas
-  const urls = new Map((firmadas ?? []).map(firmada => [firmada.path, firmada.signedUrl]))
+  // Firmas reutilizadas mientras sigan vigentes: el navegador no vuelve a descargar lo que ya tiene.
+  const rutas = filas.map(fila => fila.photo_path)
+  const urls = await firmarRutas(BUCKET, [...rutas, ...rutas.map(rutaMiniatura)])
   return filas.map(fila => ({
     id: fila.id,
     ruta: fila.photo_path,
     url: urls.get(fila.photo_path) ?? "",
+    miniatura: urls.get(rutaMiniatura(fila.photo_path)) ?? urls.get(fila.photo_path) ?? "",
     area: fila.department,
     nota: (fila.note ?? "").trim(),
     tomadaEn: fila.taken_at,
@@ -135,7 +149,7 @@ export async function descartarCapturas(ids: string[]): Promise<void> {
   if (error) throw error
   const rutas = (data ?? []).map(fila => (fila as { photo_path: string }).photo_path)
   if (!rutas.length) return
-  const { error: errorArchivos } = await supabase.storage.from(BUCKET).remove(rutas)
+  const { error: errorArchivos } = await supabase.storage.from(BUCKET).remove([...rutas, ...rutas.map(rutaMiniatura)])
   if (errorArchivos) console.error("No se pudieron borrar los archivos de las fotos descartadas.", errorArchivos)
 }
 

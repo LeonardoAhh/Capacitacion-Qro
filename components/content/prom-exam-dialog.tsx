@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useRef, useState } from "react"
 import { ClipboardCheck, Trash2, TriangleAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -112,7 +113,7 @@ export function PromExamDialog({
     if (disabled) return
     const confirmed = await notify.confirm({
       title: "Borrar examen",
-      description: `Se eliminará la calificación de examen de ${empleado.nombre}.`,
+      description: `Se eliminará la calificación de examen de ${nombrePropio(empleado.nombre)}.`,
       confirmLabel: "Borrar",
       tone: "destructive",
     })
@@ -133,7 +134,7 @@ export function PromExamDialog({
       onClose={handleClose}
       size="sm"
       title={EXAM_DIALOG_COPY.title}
-      description={empleado.nombre}
+      description={nombrePropio(empleado.nombre)}
     >
       <ModalHeader title={EXAM_DIALOG_COPY.title} onClose={handleClose} />
       <ModalBody className="space-y-4">

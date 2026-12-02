@@ -120,6 +120,9 @@ export interface Department {
   created_at: string
 }
 
+/** Se emite en `window` (detail: id del puesto) al asignar cursos desde las acciones rápidas. */
+export const PUESTO_CURSOS_EVENT = 'plantilla:puesto-cursos'
+
 export interface Position {
   id: string
   name: string
@@ -878,20 +881,25 @@ export function useCapacitacion() {
 
   // ── Asignar / quitar curso de puesto ─────────────────────────────────────
 
-  const addCourseToPosition = async (
+  /**
+   * Asigna varios cursos a un puesto en una sola inserción, al final de su orden (desde
+   * `firstOrderIndex`). Avisa con PUESTO_CURSOS_EVENT para que Plantilla y la página del puesto
+   * vuelvan a leer sus cursos.
+   */
+  const addCoursesToPosition = async (
     positionId: string,
-    courseId: string,
-    orderIndex: number
+    courseIds: string[],
+    firstOrderIndex: number,
   ): Promise<{ success: boolean; error?: string }> => {
     try {
       const { error } = await supabase
         .from('position_courses')
-        .insert([{ position_id: positionId, course_id: courseId, order_index: orderIndex }])
+        .insert(courseIds.map((courseId, index) => ({ position_id: positionId, course_id: courseId, order_index: firstOrderIndex + index })))
       if (error) throw new Error(error.message)
+      window.dispatchEvent(new CustomEvent(PUESTO_CURSOS_EVENT, { detail: positionId }))
       return { success: true }
     } catch (err) {
-      const msg = describeSupabaseError(err, 'No se pudo asignar el curso')
-      return { success: false, error: msg }
+      return { success: false, error: describeSupabaseError(err, 'No se pudieron asignar los cursos') }
     }
   }
 
@@ -926,6 +934,58 @@ export function useCapacitacion() {
     } catch (err) {
       const msg = describeSupabaseError(err, 'No se pudo crear el puesto')
       return { success: false, error: msg }
+    }
+  }
+
+  /**
+   * Edita un puesto. Los empleados se ligan a su puesto por el nombre: al renombrarlo, Plantilla,
+   * nuevos ingresos y su regla de promoción pasan al nombre nuevo para no perder sus cursos
+   * requeridos. Las evaluaciones ya hechas conservan el puesto que tenían.
+   */
+  const updatePosition = async (
+    position: Pick<Position, 'id' | 'name'>,
+    name: string,
+    departmentId: string,
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const nuevo = name.trim().toLocaleUpperCase('es-MX')
+      const { error } = await supabase.from('positions').update({ name: nuevo, department_id: departmentId }).eq('id', position.id)
+      if (error) throw new Error(error.message)
+      if (nuevo !== position.name) {
+        for (const tabla of ['employees', 'nuevo_ingreso', 'reglas_promocion'] as const) {
+          const { error: renameError } = await supabase.from(tabla).update({ puesto: nuevo }).eq('puesto', position.name)
+          if (renameError) throw new Error(renameError.message)
+        }
+      }
+      return { success: true }
+    } catch (err) {
+      return { success: false, error: describeSupabaseError(err, 'No se pudo editar el puesto') }
+    }
+  }
+
+  /**
+   * Borra un puesto con sus cursos requeridos. No se borra si algún empleado lo tiene (habría que
+   * cambiarlo de puesto primero) ni si lo usa la DNC.
+   */
+  const deletePosition = async (
+    position: Pick<Position, 'id' | 'name'>,
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const { count, error: countError } = await supabase
+        .from('employees').select('id', { count: 'exact', head: true }).eq('puesto', position.name)
+      if (countError) throw new Error(countError.message)
+      if (count) {
+        return { success: false, error: `${count === 1 ? 'Un empleado tiene' : `${count} empleados tienen`} este puesto. Cámbialos de puesto antes de borrarlo.` }
+      }
+      const { error } = await supabase.from('positions').delete().eq('id', position.id)
+      if (error) {
+        // La DNC no deja borrar un puesto que usa (ON DELETE RESTRICT).
+        if (error.code === '23503') return { success: false, error: 'La DNC usa este puesto; quítalo de sus necesidades antes de borrarlo.' }
+        throw new Error(error.message)
+      }
+      return { success: true }
+    } catch (err) {
+      return { success: false, error: describeSupabaseError(err, 'No se pudo borrar el puesto') }
     }
   }
 
@@ -994,9 +1054,11 @@ export function useCapacitacion() {
     deleteEmployee,
     updateEmployee,
     createPosition,
+    updatePosition,
+    deletePosition,
     createCourse,
     updateCourse,
-    addCourseToPosition,
+    addCoursesToPosition,
     removeCourseFromPosition,
     migrateGrades,
   }

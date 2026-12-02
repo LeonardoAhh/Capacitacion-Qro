@@ -17,8 +17,8 @@ export interface CreateEmployeeDialogProps {
   open: boolean
   saving: boolean
   onClose: () => void
-  /** Guarda en Plantilla y crea su seguimiento de ingreso. */
-  onCreate: (data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>) => Promise<void>
+  /** Guarda en Plantilla y crea su seguimiento de ingreso; `true` si se registró. */
+  onCreate: (data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>) => Promise<boolean>
 }
 
 /**
@@ -26,6 +26,8 @@ export interface CreateEmployeeDialogProps {
  * pide el número. Al no existir aún el registro, guarda con Guardar en lugar de autoguardado.
  * Si el número ya está en Plantilla, la confirmación entra deslizándose en el mismo modal
  * (como Eliminar en la ficha), sin abrir otro.
+ * Tras guardar, el modal sigue abierto para capturar al siguiente: se limpia todo salvo la fecha de
+ * ingreso (un grupo suele entrar el mismo día) y el foco vuelve al número. Se cierra a mano.
  */
 export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: CreateEmployeeDialogProps) {
   const [numero, setNumero] = useState("")
@@ -35,6 +37,8 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
   const [numeroRepetido, setNumeroRepetido] = useState(false)
   // Nombre de quien ya tiene el número en Plantilla: con valor, se muestra la confirmación.
   const [enPlantilla, setEnPlantilla] = useState<string | null>(null)
+  // Con al menos un alta en esta apertura, el botón secundario dice Cerrar en lugar de Cancelar.
+  const [registrados, setRegistrados] = useState(0)
 
   // Cada apertura empieza en blanco, con el ingreso en hoy.
   const [wasOpen, setWasOpen] = useState(open)
@@ -45,6 +49,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
       setForm(emptyEmployeeForm(hoyISO()))
       setNumeroRepetido(false)
       setEnPlantilla(null)
+      setRegistrados(0)
     }
   }
 
@@ -85,7 +90,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
 
   const registrar = async () => {
     const fi = form.fecha_ingreso
-    await onCreate({
+    const registrado = await onCreate({
       numero: numero.trim(),
       nombre: form.nombre.trim().toLocaleUpperCase("es-MX"),
       puesto: form.puesto || null,
@@ -106,6 +111,13 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
       email: null,
       cumple_enviado_year: null,
     })
+    if (!registrado) return
+    setRegistrados(total => total + 1)
+    setNumero("")
+    setForm(emptyEmployeeForm(fi))
+    setNumeroRepetido(false)
+    setEnPlantilla(null)
+    requestAnimationFrame(() => document.getElementById("nuevo-empleado-numero")?.focus())
   }
 
   return (
@@ -149,6 +161,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
       ) : (
         <ModalFooter
           onCancel={onClose}
+          cancelLabel={registrados ? "Cerrar" : undefined}
           onConfirm={handleCreate}
           saving={saving || checking}
           confirmDisabled={!numero.trim() || !form.nombre.trim()}

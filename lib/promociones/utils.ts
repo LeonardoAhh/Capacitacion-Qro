@@ -88,3 +88,13 @@ export function calcularDesbloqueoExamen(empleado: EmpleadoPromocion): Date | nu
   }
   return null
 }
+
+/**
+ * Orden de Categorías (tabla y reportes): primero quienes tienen categoría para promover, luego
+ * los demás; cada grupo por número de empleado.
+ */
+export function ordenarPorCategoria(empleados: readonly EmpleadoPromocion[]): EmpleadoPromocion[] {
+  const porNumero = [...empleados].sort((a, b) => parseInt(a.numero ?? "0", 10) - parseInt(b.numero ?? "0", 10))
+  const conCategoria = (emp: EmpleadoPromocion) => isHabilitado(emp.puesto) || emp.regla != null
+  return [...porNumero.filter(conCategoria), ...porNumero.filter(emp => !conCategoria(emp))]
+}

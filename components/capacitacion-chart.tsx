@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Building2, GraduationCap } from "lucide-react"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
 import { SeriesLineChart, type LineSeries } from "@/components/ui/line-chart"
@@ -82,7 +83,7 @@ export default function CapacitacionChart() {
       operators: [],
       options: [
         { value: ALL_DEPARTMENTS, label: "Todos" },
-        ...departments.map(dept => ({ value: dept.id, label: dept.name })),
+        ...departments.map(dept => ({ value: dept.id, label: nombrePropio(dept.name) })),
       ],
     },
   ]

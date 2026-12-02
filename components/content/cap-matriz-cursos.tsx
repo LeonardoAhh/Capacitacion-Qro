@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { BadgeCheck, BookOpen, Clock3, OctagonX, TriangleAlert, type LucideIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
@@ -36,7 +37,7 @@ function CursoRow({ nombre, fecha, calificacion, estado }: {
         <div className="flex min-w-0 items-center gap-3">
           <Icon className={cn("size-4 shrink-0", color)} aria-hidden="true" />
           <p className="min-w-0 break-words">
-            <span className="sr-only">{label}: </span>{nombre}
+            <span className="sr-only">{label}: </span>{nombrePropio(nombre)}
           </p>
         </div>
       </TableCell>

@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react"
 import { Mic, MicOff, Trash2 } from "lucide-react"
 import { BlobImage } from "@/components/ui/blob-image"
@@ -53,7 +54,7 @@ export function CaptureSheet({ captura, estado, onAreaChange, onNoteChange, onDe
       <ModalBody className="grid gap-4">
         <BlobImage
           blob={captura.foto}
-          alt={`Foto de ${captura.area}, ${horaDeCaptura(captura.tomadaEn)}`}
+          alt={`Foto de ${nombrePropio(captura.area)}, ${horaDeCaptura(captura.tomadaEn)}`}
           className="aspect-[4/3] w-full rounded-md border border-border bg-muted object-cover"
         />
         <p className="text-body-sm tabular-nums text-muted-foreground">{resumen}</p>

@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { ArrowLeft, Menu } from "lucide-react"
@@ -26,6 +27,10 @@ interface HeaderProps {
   mobileOnly?: boolean
   /** Lugar donde la página pone su búsqueda (HeaderSearch), antes de los avisos. */
   searchSlotRef?: (element: HTMLDivElement | null) => void
+  /** Botón de acciones rápidas del workspace (QuickActions), entre la búsqueda y los avisos. */
+  quickActions?: ReactNode
+  /** Mismo ancho que el contenido de la página: sin tope solo en las vistas a todo lo ancho. */
+  fullWidth?: boolean
 }
 
 export default function Header({
@@ -39,6 +44,8 @@ export default function Header({
   onToggleSidebar,
   mobileOnly = false,
   searchSlotRef,
+  quickActions,
+  fullWidth = false,
 }: HeaderProps) {
   const sidebarLabel = sidebarCollapsed ? "Mostrar Menú" : "Ocultar Menú"
   const pathname = usePathname()
@@ -50,8 +57,8 @@ export default function Header({
     // En escritorio el header queda sobre el lienzo (sin fondo ni línea propia);
     // en móvil va sobre el color de tarjeta y el contenido entra debajo como una hoja (globals.css).
     <header className={cn("workspace-header sticky top-0 z-20 shrink-0 bg-card md:bg-transparent", mobileOnly && "md:hidden")}>
-      {/* Ocupa todo el ancho junto a la barra lateral: el ancho máximo solo aplica al contenido del panel. */}
-      <WorkspaceContainer fullWidth className="flex h-full items-center gap-2">
+      {/* Mismo contenedor que el contenido (96rem): título y botones alineados con la página de abajo. */}
+      <WorkspaceContainer fullWidth={fullWidth} className="flex h-full items-center gap-2">
         <Button
           type="button"
           variant="ghost"
@@ -116,6 +123,7 @@ export default function Header({
 
         <div ref={searchSlotRef} className="flex min-w-0 shrink items-center" />
 
+        {!mobileOnly && quickActions}
         {!mobileOnly && <KanbanAvisos />}
       </WorkspaceContainer>
     </header>

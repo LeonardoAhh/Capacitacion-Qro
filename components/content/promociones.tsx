@@ -6,9 +6,6 @@ import Link from "next/link"
 import {
   ChartNoAxesColumnIncreasing,
   CircleDot,
-  Download,
-  FileSpreadsheet,
-  FileText,
   SlidersHorizontal,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -20,23 +17,12 @@ import {
   type FilterFieldDef,
 } from "@/components/ui/filter-token-bar"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { notify } from "@/lib/notify"
-import { exportPromocionesPDF, exportPromocionesExcel } from "@/lib/promociones/export"
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
   TooltipProvider,
 } from "@/components/ui/tooltip"
 import { useRole } from "@/lib/hooks"
-import { CompactPager } from "@/components/ui/compact-pager"
 import { HeaderSearch } from "@/components/ui/header-search"
 import type { ConfirmarPromocionInput, EmpleadoPromocion, ExamenPromocionInput } from "@/lib/promociones/types"
 import { PROMOTION_ICON } from "@/lib/promociones/icon-styles"
@@ -146,7 +132,6 @@ export default function PromocionesContent({
   useAlCambiar(busqueda, () => setPagina(1))
   useAlCambiar(filters, () => setPagina(1))
 
-  const totalPaginas = Math.ceil(todosOrdenados.length / PAGE_SIZE)
   const detalleEmpleado = useMemo(
     () => (detalleId ? empleados.find((emp) => emp.id === detalleId) ?? null : null),
     [empleados, detalleId],
@@ -180,47 +165,6 @@ export default function PromocionesContent({
     handlers: { onVerDetalle: (emp) => setDetalleId(emp.id), onPromover: setEmpleadoPromover, onCapturarExamen: setEmpleadoExamen },
   })
 
-  const hasFilters = busqueda !== "" || filters.length > 0
-
-  const [exporting, setExporting] = useState(false)
-  const exportMeta = useMemo(() => {
-    const estadoValues = filters.filter((f) => f.field === "estado").flatMap((f) => f.values)
-    return {
-      filtros: {
-        busqueda,
-        estado: estadoValues.length ? estadoValues.join(",") : "todos",
-      },
-    }
-  }, [busqueda, filters])
-
-  const handleExportPDF = useCallback(async () => {
-    if (todosOrdenados.length === 0) { notify.error("No hay registros para descargar"); return }
-    setExporting(true)
-    try {
-      await exportPromocionesPDF(todosOrdenados, exportMeta)
-      notify.success(`PDF generado (${todosOrdenados.length} registros)`)
-    } catch (e) {
-      console.error(e)
-      notify.error("No se pudo descargar el PDF")
-    } finally {
-      setExporting(false)
-    }
-  }, [todosOrdenados, exportMeta])
-
-  const handleExportExcel = useCallback(async () => {
-    if (todosOrdenados.length === 0) { notify.error("No hay registros para descargar"); return }
-    setExporting(true)
-    try {
-      await exportPromocionesExcel(todosOrdenados, exportMeta)
-      notify.success(`Excel generado (${todosOrdenados.length} registros)`)
-    } catch (e) {
-      console.error(e)
-      notify.error("No se pudo descargar el Excel")
-    } finally {
-      setExporting(false)
-    }
-  }, [todosOrdenados, exportMeta])
-
   return (
     <TooltipProvider delayDuration={300}>
     <div className="space-y-4">
@@ -250,7 +194,7 @@ export default function PromocionesContent({
       )}
 
       {/* La búsqueda va en el header (lupa). Barra: estado a la izquierda; descargar, reglas y
-          página a la derecha. Descargar y Reglas muestran su texto desde 36rem de ancho. */}
+          página a la derecha. Reglas muestra su texto desde 36rem de ancho; el reporte está en las acciones rápidas. */}
       <HeaderSearch value={busqueda} onValueChange={setBusqueda} label="Buscar empleado, puesto o número"
         placeholder="Buscar empleado, puesto, número…" />
       <div className="@container">
@@ -263,37 +207,6 @@ export default function PromocionesContent({
           aria-label="Filtros de categorías"
         />
         <div className="ml-auto flex shrink-0 items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="touch-target"
-                  disabled={loading || todosOrdenados.length === 0}
-                  loading={exporting}
-                  data-testid="promociones-export-trigger"
-                  aria-label="Descargar"
-                >
-                  <Download aria-hidden="true" />
-                  <span className="hidden @xl:inline">Descargar</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                <DropdownMenuLabel className="text-body-sm font-normal text-muted-foreground">
-                  {todosOrdenados.length} registro{todosOrdenados.length !== 1 ? "s" : ""}
-                  {hasFilters ? " (filtrados)" : ""}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleExportPDF} data-testid="promociones-export-pdf" className="gap-2 cursor-pointer">
-                  <FileText aria-hidden="true" className={`${PROMOTION_ICON.control} text-destructive`} />
-                  <span>Reporte PDF</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleExportExcel} data-testid="promociones-export-excel" className="gap-2 cursor-pointer">
-                  <FileSpreadsheet aria-hidden="true" className={`${PROMOTION_ICON.control} text-success`} />
-                  <span>Reporte Excel</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button asChild variant="outline" size="sm" className="touch-target">
@@ -306,9 +219,6 @@ export default function PromocionesContent({
               <TooltipContent side="bottom">Reglas</TooltipContent>
             </Tooltip>
             <DataTableColumnsMenu table={tablas.con} />
-            {!loading && empleados.length > 0 && todosOrdenados.length > 0 && (
-              <CompactPager label="Paginación de empleados" page={pagina} totalPages={totalPaginas} onPageChange={setPagina} />
-            )}
         </div>
       </div>
       </div>
@@ -329,7 +239,8 @@ export default function PromocionesContent({
       ) : todosOrdenados.length === 0 ? (
         <div className="text-center py-10 text-muted-foreground text-body-md">Sin resultados para los filtros aplicados</div>
       ) : (
-        <PromotionTable tables={tablas} />
+        <PromotionTable tables={tablas}
+          pagination={{ page: pagina, pageSize: PAGE_SIZE, total: todosOrdenados.length, onPageChange: setPagina, label: "Paginación de empleados" }} />
       )}
 
 

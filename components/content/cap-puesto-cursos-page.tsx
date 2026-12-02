@@ -1,15 +1,17 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { Spinner } from "@/components/ui/spinner"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { CircleAlert, Loader2, Plus, X } from "lucide-react"
+import { CircleAlert, X } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useCapacitacion, useRole } from "@/lib/hooks"
-import type { Course, Position, PositionCourse } from "@/lib/hooks"
+import type { Position, PositionCourse } from "@/lib/hooks"
+import { PUESTO_CURSOS_EVENT } from "@/lib/hooks/useCapacitacion"
 import { notify } from "@/lib/notify"
 import { PLANTILLA_PUESTOS_PATH } from "@/components/content/plantilla-paths"
 import { describeSupabaseError } from "@/lib/supabase/errors"
@@ -18,7 +20,7 @@ type Estado =
   | { status: "loading" }
   | { status: "error"; message: string }
   | { status: "not-found" }
-  | { status: "ready"; position: Position; positionCourses: PositionCourse[]; courses: Course[] }
+  | { status: "ready"; position: Position; positionCourses: PositionCourse[] }
 
 const SECTION_TITLE = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
 
@@ -34,12 +36,10 @@ function PuestoSkeleton() {
   )
 }
 
-/** Cursos requeridos de un puesto, en orden; quien edita puede asignar y quitar. */
+/** Cursos requeridos de un puesto, en orden; quien edita puede quitarlos. Se asignan con Asignar cursos de las acciones rápidas. */
 export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
   const { isReadOnly } = useRole()
   const [estado, setEstado] = useState<Estado>({ status: "loading" })
-  const [assignCourseId, setAssignCourseId] = useState("")
-  const [saving, setSaving] = useState(false)
   const [removingId, setRemovingId] = useState<string | null>(null)
   // Las funciones del hook se recrean en cada render: se leen del ref.
   const capacitacion = useCapacitacion()
@@ -49,12 +49,12 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
 
   useEffect(() => {
     let active = true
-    const { fetchPositions, fetchPositionCourses, fetchCourses } = capacitacionRef.current
-    Promise.all([fetchPositions(), fetchPositionCourses(puestoId), fetchCourses()])
-      .then(([positions, positionCourses, courses]) => {
+    const { fetchPositions, fetchPositionCourses } = capacitacionRef.current
+    Promise.all([fetchPositions(), fetchPositionCourses(puestoId)])
+      .then(([positions, positionCourses]) => {
         if (!active) return
         const position = positions.find(item => item.id === puestoId)
-        setEstado(position ? { status: "ready", position, positionCourses, courses } : { status: "not-found" })
+        setEstado(position ? { status: "ready", position, positionCourses } : { status: "not-found" })
       })
       .catch(cause => {
         if (active) setEstado({ status: "error", message: describeSupabaseError(cause, "No se pudieron cargar los cursos del puesto") })
@@ -67,6 +67,13 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
     const positionCourses = await capacitacionRef.current.fetchPositionCourses(puestoId)
     setEstado(current => current.status === "ready" ? { ...current, positionCourses } : current)
   }, [puestoId])
+
+  // Cursos asignados a este puesto desde las acciones rápidas.
+  useEffect(() => {
+    const alAsignar = (event: Event) => { if ((event as CustomEvent<string>).detail === puestoId) void recargar() }
+    window.addEventListener(PUESTO_CURSOS_EVENT, alAsignar)
+    return () => window.removeEventListener(PUESTO_CURSOS_EVENT, alAsignar)
+  }, [puestoId, recargar])
 
   if (estado.status === "loading") return <PuestoSkeleton />
 
@@ -84,23 +91,7 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
     )
   }
 
-  const { position, positionCourses, courses } = estado
-  const disponibles = courses.filter(course => !positionCourses.some(item => item.course_id === course.id))
-
-  const asignar = async () => {
-    if (!assignCourseId) return
-    setSaving(true)
-    const nextOrder = positionCourses.length > 0 ? Math.max(...positionCourses.map(item => item.order_index)) + 1 : 1
-    const result = await capacitacionRef.current.addCourseToPosition(position.id, assignCourseId, nextOrder)
-    if (result.success) {
-      setAssignCourseId("")
-      await recargar()
-      notify.success("Curso asignado")
-    } else {
-      notify.error(result.error ?? "No se pudo asignar el curso")
-    }
-    setSaving(false)
-  }
+  const { position, positionCourses } = estado
 
   const quitar = async (item: PositionCourse) => {
     setRemovingId(item.id)
@@ -116,31 +107,12 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
 
   return (
     <div className="grid gap-6 dense:gap-4">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <header>
         <div className="grid min-w-0 gap-1">
-          {position.department?.name && <p className="text-body-sm text-muted-foreground">{position.department.name}</p>}
-          <h2 className="break-words text-heading-md text-foreground">{position.name}</h2>
+          {position.department?.name && <p className="text-body-sm text-muted-foreground">{nombrePropio(position.department.name)}</p>}
+          <h2 className="break-words text-heading-md text-foreground">{nombrePropio(position.name)}</h2>
         </div>
 
-        {/* Asignar: el curso nuevo se agrega al final del orden. */}
-        {!isReadOnly && (
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            <Select value={assignCourseId} onValueChange={setAssignCourseId} disabled={disponibles.length === 0}>
-              <SelectTrigger size="sm" className="min-w-0 flex-1 sm:w-72 sm:flex-none" aria-label="Curso para asignar">
-                <SelectValue placeholder={disponibles.length === 0 ? "Todos los cursos asignados" : "Selecciona un curso…"} />
-              </SelectTrigger>
-              <SelectContent matchTriggerWidth>
-                {disponibles.map(course => (
-                  <SelectItem key={course.id} value={course.id}>{course.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button type="button" size="sm" disabled={!assignCourseId || saving} aria-busy={saving || undefined} onClick={asignar}>
-              {saving ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Plus aria-hidden="true" />}
-              Asignar
-            </Button>
-          </div>
-        )}
       </header>
 
       <section aria-labelledby="puesto-cursos" className="grid gap-3">
@@ -156,12 +128,12 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
             {positionCourses.map(item => (
               <li key={item.id} className="flex min-h-(--control-height) min-w-0 items-center gap-3 px-4 py-2">
                 <span className="w-6 shrink-0 text-right text-body-sm tabular-nums text-muted-foreground">{item.order_index}</span>
-                <span className="min-w-0 flex-1 truncate text-label-sm text-foreground" title={item.course.name}>{item.course.name}</span>
+                <span className="min-w-0 flex-1 truncate text-label-sm text-foreground" title={nombrePropio(item.course.name)}>{nombrePropio(item.course.name)}</span>
                 {item.course.tipo && <span className="hidden shrink-0 text-body-sm text-muted-foreground sm:inline">{item.course.tipo}</span>}
                 {!isReadOnly && (
                   <Button type="button" variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:text-destructive"
-                    disabled={removingId === item.id} aria-label={`Quitar ${item.course.name}`} onClick={() => quitar(item)}>
-                    {removingId === item.id ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <X aria-hidden="true" />}
+                    disabled={removingId === item.id} aria-label={`Quitar ${nombrePropio(item.course.name)}`} onClick={() => quitar(item)}>
+                    {removingId === item.id ? <Spinner /> : <X aria-hidden="true" />}
                   </Button>
                 )}
               </li>

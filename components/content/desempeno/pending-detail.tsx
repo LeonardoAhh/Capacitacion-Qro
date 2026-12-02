@@ -1,5 +1,6 @@
 "use client";
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useId } from "react";
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell";
 import { useRouter } from "next/navigation";
@@ -32,8 +33,8 @@ export function DetailModal({ item, onClose, onEvaluate }: {
 
   const puedeEvaluar = tienePendienteVigente && Boolean(item.numero);
 
-  return <ResponsiveShell open onClose={onClose} size="md" title={item.nombre} description={numeroLabel(item.numero)}>
-    <ModalHeader title={item.nombre} onClose={onClose} />
+  return <ResponsiveShell open onClose={onClose} size="md" title={nombrePropio(item.nombre)} description={numeroLabel(item.numero)}>
+    <ModalHeader title={nombrePropio(item.nombre)} onClose={onClose} />
     <ModalBody className="space-y-4">
     <p className="text-body-sm tabular-nums text-muted-foreground">{numeroLabel(item.numero)}</p>
     <div className="grid gap-6 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

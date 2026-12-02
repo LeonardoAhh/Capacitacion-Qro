@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react"
 import {
   BookOpen,
@@ -152,8 +153,8 @@ function CursosSection({ empleado }: { empleado: EmpleadoPromocion }) {
       {pendientes.map((curso, index) => (
         <li key={`${curso.nombre}-${index}`} className="flex items-center gap-2.5 py-2.5 first:pt-0 last:pb-0">
           <Circle className="size-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
-          <span title={curso.nombre} className="min-w-0 flex-1 truncate text-body-md text-foreground">
-            {curso.nombre}
+          <span title={nombrePropio(curso.nombre)} className="min-w-0 flex-1 truncate text-body-md text-foreground">
+            {nombrePropio(curso.nombre)}
           </span>
         </li>
       ))}
@@ -172,11 +173,11 @@ export function PromDetalleModal({ empleado, navigation, onClose }: {
 }) {
   const [section, setSection] = useState<DetalleSection>("criterios")
   const cursosFaltantes = empleado.cursosRequeridos.filter(curso => !curso.completado).length
-  const heading = empleado.numero ? `Empleado ${empleado.numero}` : empleado.nombre
+  const heading = empleado.numero ? `Empleado ${empleado.numero}` : nombrePropio(empleado.nombre)
 
   return (
     <FloatingDetailPanel
-      title={`Detalle de promoción: ${empleado.nombre}`}
+      title={`Detalle de promoción: ${nombrePropio(empleado.nombre)}`}
       description="Criterios de promoción, evaluaciones de desempeño y cursos pendientes del empleado."
       size="md"
       navigation={navigation ? { ...navigation, showCount: false } : undefined}

@@ -1,5 +1,6 @@
 "use client";
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { SectionTitle } from "./presentation";
 import Image from "next/image";
 import { DESEMPENO } from "@/lib/desempeno/presentation";
@@ -49,10 +50,10 @@ export function EmployeeCard({
           <span className="font-medium tabular-nums">{data.numero_empleado || "Sin dato"}</span>
         </FieldValue>
         <FieldValue label={DESEMPENO.fields.name}>
-          <span className="font-medium">{data.nombre || "Sin dato"}</span>
+          <span className="font-medium">{nombrePropio(data.nombre) || "Sin dato"}</span>
         </FieldValue>
         <FieldValue label={DESEMPENO.fields.position}>
-          <span className="font-medium">{data.puesto || "Sin asignar"}</span>
+          <span className="font-medium">{nombrePropio(data.puesto) || "Sin asignar"}</span>
         </FieldValue>
         <FieldValue label={DESEMPENO.fields.evaluator}>
           {canEdit

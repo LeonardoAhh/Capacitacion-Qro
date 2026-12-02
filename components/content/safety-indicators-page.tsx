@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { CalendarDays, ClipboardCheck, HeartPulse } from "lucide-react"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
@@ -22,7 +23,10 @@ import { cn } from "@/lib/utils"
 const LINE_COLOR = "hsl(var(--chart-3))"
 /** Ancho mínimo por departamento: con muchos, la gráfica hace scroll horizontal en vez de encimar nombres. */
 const MIN_WIDTH_PER_DEPT = 72
-const abrevDept = (nombre: string) => (nombre.length <= 12 ? nombre : `${nombre.substring(0, 11)}…`)
+const abrevDept = (departamento: string) => {
+  const nombre = nombrePropio(departamento)
+  return nombre.length <= 12 ? nombre : `${nombre.substring(0, 11)}…`
+}
 const formatInt = (value: number) => value.toLocaleString("es-MX")
 
 /** Una línea por estado; vencidos en el color de error, como su etiqueta en Safe Walk. */
@@ -79,7 +83,7 @@ function porDepartamento(hallazgos: FindingSummary[]): DepartamentoHallazgos[] {
 function DepartamentoTooltip({ fila }: { fila: DepartamentoHallazgos }) {
   return (
     <div className={CHART_TOOLTIP_CLASS}>
-      <p className="mb-1.5 truncate text-label-sm text-foreground">{fila.departamento}</p>
+      <p className="mb-1.5 truncate text-label-sm text-foreground">{nombrePropio(fila.departamento)}</p>
       <ul className="space-y-1">
         {SERIES_HALLAZGOS.map(serie => (
           <li key={serie.key} className="flex items-center justify-between gap-4">
@@ -118,7 +122,7 @@ function HallazgosPanel({ hallazgos }: { hallazgos: FindingSummary[] }) {
               plotClassName={panelChartClass(expanded, "h-80")}
               className={cn(expanded && "flex-1")}
               header={{
-                title: active => active ? active.departamento : "Total de hallazgos",
+                title: active => active ? nombrePropio(active.departamento) : "Total de hallazgos",
                 value: active => {
                   const count = active ? active.abiertos + active.seguimiento + active.cerrados : totalRegistrados
                   return `${formatInt(count)} ${count === 1 ? "hallazgo" : "hallazgos"}`
@@ -235,7 +239,7 @@ function AccidentesPanel({ accidentes }: { accidentes: Accidente[] }) {
             plotClassName={panelChartClass(expanded, "h-72")}
             className={cn(expanded && "flex-1")}
             header={{
-              title: active => active ? `${active.nombre} ${anio}` : `Accidentes en ${anio}`,
+              title: active => active ? `${nombrePropio(active.nombre)} ${anio}` : `Accidentes en ${anio}`,
               value: active => {
                 const count = active ? active.accidentes : totalAnio
                 return `${formatInt(count)} ${count === 1 ? "accidente" : "accidentes"}`

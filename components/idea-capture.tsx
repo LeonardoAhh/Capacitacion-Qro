@@ -1,8 +1,9 @@
 "use client"
 
+import { Spinner } from "@/components/ui/spinner"
 import { cloneElement, useId, useRef, useState, type ButtonHTMLAttributes, type FormEvent, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
-import { ChevronLeft, ChevronRight, Lightbulb, Loader2, SendHorizontal } from "lucide-react"
+import { ChevronLeft, ChevronRight, Lightbulb, SendHorizontal } from "lucide-react"
 import { AutoHeight } from "@/components/ui/auto-height"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -165,7 +166,7 @@ export function IdeaCapture({ workspace, triggerClassName, iconBoxClassName, ico
             ) : (
               <Button key="enviar" type="button" variant="ghost" size="xs" className="size-8 shrink-0 px-0 text-primary-text" aria-label="Enviar idea"
                 disabled={saving} aria-busy={saving || undefined} onClick={() => void enviar()}>
-                {saving ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <SendHorizontal aria-hidden="true" />}
+                {saving ? <Spinner /> : <SendHorizontal aria-hidden="true" />}
               </Button>
             )}
           </div>

@@ -1,16 +1,16 @@
 "use client"
 
+import { TablePagination } from "@/components/ui/table-pagination"
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
-import { ArrowLeft, Pencil } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge, type BadgeProps } from "@/components/ui/badge"
-import { CompactPager } from "@/components/ui/compact-pager"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SummaryStrip } from "@/components/ui/summary-strip"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { getTipoCursoByName } from "@/lib/catalogo"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSortButton, tableAriaSort, type TableSortDirection } from "@/components/ui/table"
 import { empleadosAsignadosAlCurso } from "@/lib/capacitacion/course-metrics"
 import { formatDate } from "@/lib/hooks/useNuevoIngreso"
 import { cn } from "@/lib/utils"
@@ -27,6 +27,8 @@ const ESTADOS: { estado: Estado; label: string; plural: string; variant: NonNull
   { estado: "reprobado", label: "Reprobado", plural: "Reprobados", variant: "destructive", tone: "text-destructive" },
   { estado: "pendiente", label: "Pendiente", plural: "Pendientes", variant: "warning", tone: "text-warning-deep" },
 ]
+/** Del más urgente al resuelto: pendiente, reprobado, aprobado. */
+const PRIORIDAD_PENDIENTE: Record<Estado, number> = { pendiente: 0, reprobado: 1, aprobado: 2 }
 const ESTADO_META = Object.fromEntries(ESTADOS.map(meta => [meta.estado, meta])) as Record<Estado, (typeof ESTADOS)[number]>
 
 interface CapCourseDetailViewProps {
@@ -37,15 +39,16 @@ interface CapCourseDetailViewProps {
   empCourses: EmployeeCourse[]
   loadingDetails?: boolean
   onBack: () => void
-  onEdit: (course: Course) => void
   isReadOnly?: boolean
 }
 
 export function CapCourseDetailView({
-  course, employees, positions, positionCourses, empCourses, loadingDetails = false, onBack, onEdit, isReadOnly,
+  course, employees, positions, positionCourses, empCourses, loadingDetails = false, onBack,
 }: CapCourseDetailViewProps) {
   const [search, setSearch] = useState("")
   const [page, setPage] = useState(1)
+  // Orden por estado: "asc" pone primero los pendientes, "desc" los aprobados; null, el de siempre.
+  const [ordenEstado, setOrdenEstado] = useState<TableSortDirection>(null)
 
   const asignados = useMemo(
     () => empleadosAsignadosAlCurso(course.id, employees, positions, positionCourses, empCourses),
@@ -54,9 +57,18 @@ export function CapCourseDetailView({
 
   const term = search.toLowerCase()
   const filtered = asignados.filter(row => row.nombre.toLowerCase().includes(term) || (row.puesto ?? "").toLowerCase().includes(term))
+  const ordenados = ordenEstado
+    ? [...filtered].sort((a, b) => (PRIORIDAD_PENDIENTE[a.estado] - PRIORIDAD_PENDIENTE[b.estado]) * (ordenEstado === "asc" ? 1 : -1))
+    : filtered
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages)
-  const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const paginated = ordenados.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+
+  // Cada clic: pendientes primero → aprobados primero → sin orden. Vuelve a la primera página.
+  const cambiarOrdenEstado = () => {
+    setOrdenEstado(actual => actual === null ? "asc" : actual === "asc" ? "desc" : null)
+    setPage(1)
+  }
 
   const total = asignados.length
   const percent = (count: number) => `${total ? Math.round((count / total) * 100) : 0}% del total`
@@ -68,8 +80,6 @@ export function CapCourseDetailView({
     }),
   ]
 
-  const courseType = course.tipo || getTipoCursoByName(course.name)
-  const duration = course.duration_hours != null ? `${course.duration_hours} h` : "Sin duración"
 
   return (
     <div className="space-y-4">
@@ -81,23 +91,13 @@ export function CapCourseDetailView({
         onValueChange={(value) => { setSearch(value); setPage(1) }}
       />
 
-      {/* Una fila: volver, nombre con tipo y duración, y a la derecha edición y paginación. */}
+      {/* Una fila: volver, nombre del curso y a la derecha la paginación. */}
       <header className="@container flex flex-wrap items-center gap-x-2 gap-y-2">
         <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0 text-muted-foreground" aria-label="Volver a cursos">
           <ArrowLeft aria-hidden="true" />
         </Button>
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
-          <h2 className="min-w-0 max-w-full truncate text-heading-md text-foreground" title={course.name}>{course.name}</h2>
-          <p className="shrink-0 text-body-sm text-muted-foreground">{courseType} · {duration}</p>
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          {!isReadOnly && (
-            <Button variant="outline" size="sm" className="touch-target" onClick={() => onEdit(course)} aria-label="Editar curso">
-              <Pencil aria-hidden="true" />
-              <span className="hidden @3xl:inline">Editar curso</span>
-            </Button>
-          )}
-          <CompactPager label="Paginación de empleados del curso" page={safePage} totalPages={totalPages} onPageChange={setPage} />
+          <h2 className="min-w-0 max-w-full truncate text-heading-md text-foreground" title={nombrePropio(course.name)}>{nombrePropio(course.name)}</h2>
         </div>
       </header>
 
@@ -105,7 +105,7 @@ export function CapCourseDetailView({
 
       {loadingDetails ? (
         <Card className="overflow-hidden">
-          <Table aria-label={`Cargando empleados asignados a ${course.name}`} aria-busy="true" className="table-fixed">
+          <Table aria-label={`Cargando empleados asignados a ${nombrePropio(course.name)}`} aria-busy="true" className="table-fixed">
             <TableHeader className="bg-muted/50">
               <TableRow className="hover:bg-transparent">
                 <TableHead scope="col" className={HEAD}>Empleado</TableHead>
@@ -135,14 +135,19 @@ export function CapCourseDetailView({
       ) : (
         <Card className="overflow-hidden">
           <Table className="table-fixed">
-            <caption className="sr-only">Empleados asignados a {course.name}</caption>
+            <caption className="sr-only">Empleados asignados a {nombrePropio(course.name)}</caption>
             <TableHeader className="bg-muted/50">
               <TableRow className="hover:bg-transparent">
                 <TableHead scope="col" className={HEAD}>Empleado</TableHead>
                 <TableHead scope="col" className={cn(HEAD, "hidden md:table-cell")}>Puesto</TableHead>
                 <TableHead scope="col" className={cn(HEAD, "hidden w-28 sm:table-cell")}>Fecha</TableHead>
                 <TableHead scope="col" className={cn(HEAD, "hidden w-28 text-right sm:table-cell")}>Calificación</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-36")}>Estado</TableHead>
+                <TableHead scope="col" className={cn(HEAD, "w-36")} aria-sort={tableAriaSort(ordenEstado)}>
+                  <TableSortButton direction={ordenEstado} onClick={cambiarOrdenEstado}
+                    title={ordenEstado === null ? "Pendientes primero" : ordenEstado === "asc" ? "Aprobados primero" : "Quitar orden"}>
+                    Estado
+                  </TableSortButton>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -152,13 +157,13 @@ export function CapCourseDetailView({
                 return (
                   <TableRow key={row.id}>
                     <TableCell>
-                      <span className="block truncate text-label-sm text-foreground">{row.nombre}</span>
+                      <span className="block truncate text-label-sm text-foreground">{nombrePropio(row.nombre)}</span>
                       <span className="block truncate text-body-sm text-muted-foreground md:hidden">
-                        {row.puesto ?? "-"}
+                        {nombrePropio(row.puesto) ?? "-"}
                         <span className="sm:hidden"> · {formatDate(row.fecha)} · {calificacion}</span>
                       </span>
                     </TableCell>
-                    <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{row.puesto ?? "-"}</TableCell>
+                    <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{nombrePropio(row.puesto) ?? "-"}</TableCell>
                     <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground sm:table-cell">{formatDate(row.fecha)}</TableCell>
                     <TableCell className="hidden text-right text-body-sm tabular-nums text-foreground sm:table-cell">{calificacion}</TableCell>
                     <TableCell><Badge variant={meta.variant} size="sm">{meta.label}</Badge></TableCell>
@@ -167,6 +172,7 @@ export function CapCourseDetailView({
               })}
             </TableBody>
           </Table>
+          <TablePagination page={safePage} pageSize={PAGE_SIZE} total={filtered.length} onPageChange={setPage} label="Paginación de empleados del curso" />
         </Card>
       )}
     </div>

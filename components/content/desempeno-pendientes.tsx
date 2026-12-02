@@ -1,5 +1,6 @@
 "use client";
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { EvaluationWorkspace } from "./desempeno/workspace";
 import { EASE_OUT } from "./desempeno/pending-presentation";
 import { useEvaluationReducedMotion } from "./desempeno/use-evaluation-motion";
@@ -87,20 +88,20 @@ export default function DesempenoPendientes() {
           <div className="flex min-w-0 items-center justify-between gap-4 max-sm:w-full">
             {vista === "mensual" && !loading && totalEmployees > 0 && <PendingLegend />}
             {vista === "mensual" && !loading && deptGroups.length > 1 && monthlyIndex >= 0 && <DepartmentPager
-              label={monthlyGroup.departamento}
+              label={nombrePropio(monthlyGroup.departamento)}
               index={monthlyIndex}
               total={deptGroups.length}
-              previousLabel={deptGroups[monthlyIndex - 1]?.departamento}
-              nextLabel={deptGroups[monthlyIndex + 1]?.departamento}
+              previousLabel={nombrePropio(deptGroups[monthlyIndex - 1]?.departamento)}
+              nextLabel={nombrePropio(deptGroups[monthlyIndex + 1]?.departamento)}
               onPrevious={() => navigateMonthly(-1)}
               onNext={() => navigateMonthly(1)}
             />}
             {vista === "semestral" && !semestrales.loading && semestrales.deptGroups.length > 1 && semestralIndex >= 0 && <DepartmentPager
-              label={semestralGroup.departamento}
+              label={nombrePropio(semestralGroup.departamento)}
               index={semestralIndex}
               total={semestrales.deptGroups.length}
-              previousLabel={semestrales.deptGroups[semestralIndex - 1]?.departamento}
-              nextLabel={semestrales.deptGroups[semestralIndex + 1]?.departamento}
+              previousLabel={nombrePropio(semestrales.deptGroups[semestralIndex - 1]?.departamento)}
+              nextLabel={nombrePropio(semestrales.deptGroups[semestralIndex + 1]?.departamento)}
               onPrevious={() => navigateSemestral(-1)}
               onNext={() => navigateSemestral(1)}
             />}

@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useId, type ReactNode } from "react"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { PersonNameInput } from "@/components/ui/employee-inputs"
@@ -102,7 +103,7 @@ export function EmployeeEditFields({ form, onChange, numberField, required = fal
         <Select value={form.departamento} onValueChange={departamento => set({ departamento, area: "", puesto: "", jefe_directo: jefeDeDepartamento(departamento) })}>
           <SelectTrigger id={`${fieldId}-departamento`}><SelectValue placeholder="Selecciona" /></SelectTrigger>
           <SelectContent className="max-h-60">
-            {Object.keys(CATALOGO_ORGANIZACIONAL).map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+            {Object.keys(CATALOGO_ORGANIZACIONAL).map(d => <SelectItem key={d} value={d}>{nombrePropio(d)}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
@@ -111,7 +112,7 @@ export function EmployeeEditFields({ form, onChange, numberField, required = fal
         <Select value={form.area} onValueChange={area => set({ area })} disabled={areas.length === 0}>
           <SelectTrigger id={`${fieldId}-area`}><SelectValue placeholder="Selecciona" /></SelectTrigger>
           <SelectContent className="max-h-60">
-            {areas.map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}
+            {areas.map(a => <SelectItem key={a} value={a}>{nombrePropio(a)}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
@@ -121,7 +122,7 @@ export function EmployeeEditFields({ form, onChange, numberField, required = fal
         <Select value={form.puesto} onValueChange={puesto => set({ puesto })} disabled={puestos.length === 0}>
           <SelectTrigger id={`${fieldId}-puesto`}><SelectValue placeholder="Selecciona" /></SelectTrigger>
           <SelectContent className="max-h-60">
-            {puestos.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+            {puestos.map(p => <SelectItem key={p} value={p}>{nombrePropio(p)}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>

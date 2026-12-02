@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import { registrosEmpleadoHref } from "@/components/content/plantilla-paths"
@@ -393,7 +394,7 @@ export default function IngresosSemanalesContent() {
                                 </p>
                               )}
                               <p className="font-bold text-body-md leading-snug">
-                                {r.nombre}
+                                {nombrePropio(r.nombre)}
                               </p>
                             </div>
 
@@ -403,7 +404,7 @@ export default function IngresosSemanalesContent() {
                                 size="icon"
                                 asChild
                                 className="h-11 w-11 shrink-0 text-muted-foreground hover:text-foreground"
-                                aria-label={`Ver incidencias de ${r.nombre}`}
+                                aria-label={`Ver incidencias de ${nombrePropio(r.nombre)}`}
                               >
                                 <Link href={registrosEmpleadoHref(r.numero, "incidencias", "ingresos-semanales")}>
                                   <CalendarDays className="h-4 w-4" />
@@ -413,14 +414,14 @@ export default function IngresosSemanalesContent() {
                           </div>
 
                           <div className="flex flex-wrap gap-1.5">
-                            {r.departamento && (
+                            {nombrePropio(r.departamento) && (
                               <Badge variant="secondary" size="sm">
-                                {r.departamento}
+                                {nombrePropio(r.departamento)}
                               </Badge>
                             )}
-                            {r.area && (
+                            {nombrePropio(r.area) && (
                               <Badge variant="outline" size="sm">
-                                {r.area}
+                                {nombrePropio(r.area)}
                               </Badge>
                             )}
                             {r.turno && (
@@ -465,18 +466,18 @@ export default function IngresosSemanalesContent() {
                               </TableCell>
 
                               <TableCell>
-                                <span className="font-medium text-body-md">{r.nombre}</span>
+                                <span className="font-medium text-body-md">{nombrePropio(r.nombre)}</span>
                               </TableCell>
 
                               <TableCell>
                                 <span className="text-body-md text-muted-foreground">
-                                  {r.departamento ?? "—"}
+                                  {nombrePropio(r.departamento) ?? "—"}
                                 </span>
                               </TableCell>
 
                               <TableCell className="hidden md:table-cell">
                                 <span className="text-body-md text-muted-foreground">
-                                  {r.area ?? "—"}
+                                  {nombrePropio(r.area) ?? "—"}
                                 </span>
                               </TableCell>
 
@@ -497,7 +498,7 @@ export default function IngresosSemanalesContent() {
                                     size="icon"
                                     asChild
                                     className="h-11 w-11 text-muted-foreground hover:text-foreground"
-                                    aria-label={`Ver incidencias de ${r.nombre}`}
+                                    aria-label={`Ver incidencias de ${nombrePropio(r.nombre)}`}
                                     title="Ver incidencias"
                                   >
                                     <Link href={registrosEmpleadoHref(r.numero, "incidencias", "ingresos-semanales")}>

@@ -1,6 +1,6 @@
 import * as React from "react"
+import { Spinner } from "@/components/ui/spinner"
 import { Slot } from "@radix-ui/react-slot"
-import { Loader2 } from "lucide-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
@@ -67,7 +67,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={props.disabled || loading}
         aria-busy={loading || props["aria-busy"] || undefined}
       >
-        {loading && <Loader2 data-spinner className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+        {loading && <Spinner />}
         {children}
       </button>
     )

@@ -299,6 +299,7 @@ export function SafetyHome() {
             alt={expandedImage.alt}
             ratio={16 / 9}
             evidences={expandedImage.evidences}
+            thumbs={expandedImage.evidenceThumbs}
             onClose={() => setExpandedImage(null)}
           />
         )}

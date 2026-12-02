@@ -1,37 +1,27 @@
 "use client"
 
-import { useState, useEffect, useCallback, useId } from "react"
-import { Plus, Trash2 } from "lucide-react"
+import { TablePagination } from "@/components/ui/table-pagination"
+import { useState, useEffect } from "react"
+import { Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { DateTextInput } from "@/components/ui/date-text-input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import {
-  Select, SelectContent, SelectItem,
-  SelectTrigger, SelectValue,
-} from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
-import { CompactPager } from "@/components/ui/compact-pager"
-import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import {
   useActasSeguimiento,
-  ACTA_ESTATUSES,
   type ActaSeguimiento, type ActaEstatus,
 } from "@/lib/hooks/useActasSeguimiento"
 import { useRole } from "@/lib/hooks"
 import { formatDate } from "@/lib/hooks/useNuevoIngreso"
 import { notify } from "@/lib/notify"
 import { cn } from "@/lib/utils"
+import { EstatusSelect, sentenceCase } from "@/components/content/acta-form"
 
 const PAGE_SIZE = 9
 const HEAD = "whitespace-nowrap text-eyebrow uppercase"
-
-function sentenceCase(value: string): string {
-  return value.charAt(0) + value.slice(1).toLocaleLowerCase("es-MX")
-}
 
 function today(): string {
   const date = new Date()
@@ -72,26 +62,6 @@ function EstatusBadge({ estatus }: { estatus: ActaEstatus }) {
   return <Badge variant={estatus === "CERRADO" ? "secondary" : "outline"} size="sm">{sentenceCase(estatus)}</Badge>
 }
 
-interface FormState {
-  fecha: string
-  descripcion: string
-  fecha_seguimiento: string
-  estatus: ActaEstatus
-}
-
-function blankForm(): FormState {
-  return { fecha: today(), descripcion: "", fecha_seguimiento: "", estatus: "ACTIVO" }
-}
-
-function EstatusSelect({ id, value, onChange, label }: { id?: string; value: ActaEstatus; onChange: (value: ActaEstatus) => void; label?: string }) {
-  return <Select value={value} onValueChange={v => onChange(v as ActaEstatus)}>
-    <SelectTrigger id={id} aria-label={label}><SelectValue /></SelectTrigger>
-    <SelectContent>
-      {ACTA_ESTATUSES.map(s => <SelectItem key={s} value={s}>{sentenceCase(s)}</SelectItem>)}
-    </SelectContent>
-  </Select>
-}
-
 function ActaDetalle({ acta, canEdit, canDelete, onClose, onChangeEstatus, onDelete }: {
   acta: ActaSeguimiento
   canEdit: boolean
@@ -123,7 +93,7 @@ function ActaDetalle({ acta, canEdit, canDelete, onClose, onChangeEstatus, onDel
         </div>}
       </dl>
       {canEdit && <div className="flex items-end gap-2 border-t pt-4">
-        <div className="min-w-0 flex-1 space-y-1.5 sm:max-w-56">
+        <div className="min-w-0 flex-1 space-y-2 sm:max-w-56">
           <Label htmlFor={`acta-estatus-${acta.id}`}>Estatus</Label>
           <EstatusSelect id={`acta-estatus-${acta.id}`} value={acta.estatus} onChange={estatus => onChangeEstatus(acta.id, estatus)} />
         </div>
@@ -142,19 +112,11 @@ export interface ActasSeguimientoPageProps {
 
 export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPageProps) {
   const { canCapturePlantilla, canEdit } = useRole()
-  const { loading, saving, fetchByEmpleado, create, update, remove } = useActasSeguimiento()
+  const { loading, fetchByEmpleado, update, remove } = useActasSeguimiento()
 
   const [records, setRecords] = useState<ActaSeguimiento[]>([])
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState<FormState>(blankForm)
-  const formId = useId()
-
-  const load = useCallback(async () => {
-    const data = await fetchByEmpleado(numeroEmpleado)
-    setRecords(data)
-  }, [fetchByEmpleado, numeroEmpleado])
 
   // Con otro empleado, la lista se vacía durante el render; el efecto solo pide sus actas.
   const [registrosDe, setRegistrosDe] = useState(numeroEmpleado)
@@ -169,30 +131,6 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
     void fetchByEmpleado(numeroEmpleado).then(data => { if (active) setRecords(data) })
     return () => { active = false }
   }, [fetchByEmpleado, numeroEmpleado])
-
-  const closeForm = () => { setShowForm(false) }
-
-  const handleSave = async () => {
-    if (!form.fecha) { notify.error("Falta la fecha"); return }
-    const result = await create({
-      numero_empleado: numeroEmpleado,
-      tipo: "ACTA ADMINISTRATIVA",
-      fecha: form.fecha,
-      descripcion: form.descripcion || null,
-      fecha_seguimiento: form.fecha_seguimiento || null,
-      estatus: form.estatus,
-      created_by: null,
-    })
-    if (result.success) {
-      setShowForm(false)
-      setForm(blankForm())
-      setPage(1)
-      void load()
-      notify.success("Acta guardada")
-    } else {
-      notify.error(result.error ?? "No se pudo guardar")
-    }
-  }
 
   const handleChangeEstatus = async (id: string, estatus: ActaEstatus) => {
     const result = await update(id, { estatus })
@@ -232,12 +170,6 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-end gap-2">
             {vencidos > 0 && <Badge variant="destructive" size="sm" className="tabular-nums">{vencidos} {vencidos === 1 ? "revisión vencida" : "revisiones vencidas"}</Badge>}
-            {canCapturePlantilla && (
-              <Button type="button" size="sm" className="touch-target" onClick={() => { setForm(blankForm()); setShowForm(true) }}>
-                <Plus aria-hidden="true" /> Nuevo registro
-              </Button>
-            )}
-            <CompactPager label="Paginación de actas" page={currentPage} totalPages={totalPages} onPageChange={setPage} />
         </div>
 
         {loading ? (
@@ -281,6 +213,7 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
                 ))}
               </TableBody>
             </Table>
+            <TablePagination page={currentPage} pageSize={PAGE_SIZE} total={records.length} onPageChange={setPage} label="Paginación de actas" />
           </Card>
         )}
       </div>
@@ -289,37 +222,6 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
         <ActaDetalle acta={selected} canEdit={canCapturePlantilla} canDelete={canEdit}
           onClose={() => setSelectedId(null)} onChangeEstatus={handleChangeEstatus} onDelete={handleDelete} />
       )}
-
-      <ResponsiveShell open={showForm} onClose={closeForm} title="Nueva acta administrativa" description={`#${numeroEmpleado}`} size="sm">
-        <ModalHeader title="Nueva acta administrativa" onClose={closeForm} />
-        <ModalBody>
-          <form id={formId} onSubmit={event => { event.preventDefault(); void handleSave() }} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor={`${formId}-fecha`}>Fecha <span aria-hidden="true">*</span><span className="sr-only"> (obligatoria)</span></Label>
-                <DateTextInput id={`${formId}-fecha`} required value={form.fecha}
-                  onValueChange={fecha => setForm(f => ({ ...f, fecha }))} />
-              </div>
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor={`${formId}-fecha-seguimiento`}>Fecha de revisión</Label>
-                <DateTextInput id={`${formId}-fecha-seguimiento`} value={form.fecha_seguimiento}
-                  onValueChange={fecha_seguimiento => setForm(f => ({ ...f, fecha_seguimiento }))} />
-              </div>
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor={`${formId}-estatus`}>Estatus</Label>
-                <EstatusSelect id={`${formId}-estatus`} value={form.estatus} onChange={estatus => setForm(f => ({ ...f, estatus }))} />
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor={`${formId}-descripcion`}>Descripción o motivo</Label>
-              <Textarea id={`${formId}-descripcion`} value={form.descripcion}
-                onChange={e => setForm(f => ({ ...f, descripcion: e.target.value }))}
-                placeholder="Describe brevemente el motivo o los compromisos acordados…" className="min-h-24" />
-            </div>
-          </form>
-        </ModalBody>
-        <ModalFooter onCancel={closeForm} onConfirm={() => void handleSave()} saving={saving} />
-      </ResponsiveShell>
     </>
   )
 }

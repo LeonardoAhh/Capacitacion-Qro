@@ -1,3 +1,4 @@
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { SearchInput } from "@/components/ui/search-input"
@@ -17,8 +18,8 @@ const NOTE = "rounded-md border border-dashed px-3 py-4 text-center text-body-md
 function EmployeeLine({ nombre, numero, detalle }: { nombre: string; numero: string; detalle?: string | null }) {
   return (
     <span className="min-w-0">
-      <span className="block truncate text-label-sm text-foreground">{nombre}</span>
-      <span className="block truncate text-body-sm text-muted-foreground">#{numero}{detalle ? ` · ${detalle}` : ""}</span>
+      <span className="block truncate text-label-sm text-foreground">{nombrePropio(nombre)}</span>
+      <span className="block truncate text-body-sm text-muted-foreground">#{numero}{detalle ? ` · ${nombrePropio(detalle)}` : ""}</span>
     </span>
   )
 }

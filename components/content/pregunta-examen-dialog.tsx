@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -81,16 +82,16 @@ export function PreguntaExamenDialog({ initial, departamentos, readOnly, onClose
       <div className="grid gap-5">
 
         {step === 1 && <div className="grid gap-4">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="pregunta-departamento">Departamento</Label>
             <Select value={form.departamento} onValueChange={value => update("departamento", value)}>
               <SelectTrigger id="pregunta-departamento"><SelectValue placeholder="Falta el departamento" /></SelectTrigger>
               <SelectContent>
-                {departamentos.map(dep => <SelectItem key={dep} value={dep}>{dep}</SelectItem>)}
+                {departamentos.map(dep => <SelectItem key={dep} value={dep}>{nombrePropio(dep)}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="pregunta-texto">Pregunta</Label>
             <Textarea id="pregunta-texto" rows={3} placeholder="Escribe la pregunta…" value={form.pregunta}
               onChange={event => update("pregunta", event.target.value)} />
@@ -99,7 +100,7 @@ export function PreguntaExamenDialog({ initial, departamentos, readOnly, onClose
 
         {step === 2 && <div className="grid gap-4">
           {OPCIONES.map(({ field, label }) => (
-            <div key={field} className="space-y-1.5">
+            <div key={field} className="space-y-2">
               <Label htmlFor={`pregunta-${field}`}>{label}</Label>
               <Textarea id={`pregunta-${field}`} rows={2} placeholder={`Texto de la ${label.toLowerCase()}`} value={form[field]}
                 onChange={event => update(field, event.target.value)} />

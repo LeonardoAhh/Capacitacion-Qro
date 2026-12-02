@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Users } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -76,7 +77,7 @@ export default function DesempenoSemestralPendientes({ periodo, loading, deptGro
 
   return (
     <DepartmentPage pageKey={activeGroup.departamento} direction={direction}>
-      <PendingTable caption={`Evaluaciones semestrales de ${activeGroup.departamento}`} columns={COLUMNS}>
+      <PendingTable caption={`Evaluaciones semestrales de ${nombrePropio(activeGroup.departamento)}`} columns={COLUMNS}>
         {activeGroup.items.map((item) => {
           const estado = estadoDe(item)
           const ingreso = ingresoDe(item, cierre)
@@ -88,7 +89,7 @@ export default function DesempenoSemestralPendientes({ periodo, loading, deptGro
                   { text: ingreso && `Ingreso ${ingreso}`, from: "lg" },
                 ]} />
               </TableCell>
-              <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell" title={item.puesto ?? undefined}>{item.puesto}</TableCell>
+              <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell" title={nombrePropio(item.puesto) ?? undefined}>{nombrePropio(item.puesto)}</TableCell>
               <TableCell className="hidden truncate text-body-sm tabular-nums text-muted-foreground lg:table-cell">{ingreso}</TableCell>
               <TableCell><Badge variant={estado.variant} size="sm">{estado.label}</Badge></TableCell>
               <TableCell className="hidden text-right text-label-sm tabular-nums text-foreground sm:table-cell">

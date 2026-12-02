@@ -1,5 +1,6 @@
 "use client";
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useId, type ReactNode } from "react";
 import { DESEMPENO, SEARCH_OPTIONS } from "@/lib/desempeno/presentation";
 import { CalendarDays, X } from "lucide-react";
@@ -88,8 +89,8 @@ export function SearchPanel({
                 doBuscar(s.numero);
               }} onMouseEnter={() => setActiveIdx(idx)} className={`flex min-h-(--control-height) w-full items-center gap-2 px-3 py-2 text-left transition-colors focus-inset ${idx === activeIdx ? "bg-accent" : "hover:bg-accent"}`}>
                   <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{s.numero}</span>
-                  <span className="min-w-0 truncate text-label-sm text-foreground">{s.nombre || "Sin nombre"}</span>
-                  {s.puesto && <span className="ml-auto max-w-[40%] truncate text-body-sm text-muted-foreground">{s.puesto}</span>}
+                  <span className="min-w-0 truncate text-label-sm text-foreground">{nombrePropio(s.nombre) || "Sin nombre"}</span>
+                  {nombrePropio(s.puesto) && <span className="ml-auto max-w-[40%] truncate text-body-sm text-muted-foreground">{nombrePropio(s.puesto)}</span>}
                 </button>)}
             </div>}
           </div>

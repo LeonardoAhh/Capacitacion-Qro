@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useId, useMemo, useState } from "react"
 import { ChevronDown } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -12,6 +13,7 @@ import {
   parseIncidenciasJSON,
   useIncidencias,
   type IncidenciaInsert,
+  type IncidenciasArchivo,
 } from "@/lib/hooks/useIncidencias"
 import { cn } from "@/lib/utils"
 
@@ -100,7 +102,7 @@ function EmployeePreviewRow({ group }: { group: PreviewGroup }) {
             isBaja ? "text-destructive" : "text-foreground",
           )}
         >
-          {isBaja ? "Baja (excluido)" : group.nombre}
+          {isBaja ? "Baja (excluido)" : nombrePropio(group.nombre)}
         </span>
         {isBaja ? (
           <Badge variant="destructive" size="sm" className="shrink-0">
@@ -157,10 +159,7 @@ export function IncidenciasBulkImport({
 }: IncidenciasBulkImportProps) {
   const { saving, importBulk } = useIncidencias()
   const [jsonText, setJsonText] = useState("")
-  const [parseResult, setParseResult] = useState<{
-    records: IncidenciaInsert[]
-    errors: string[]
-  } | null>(null)
+  const [parseResult, setParseResult] = useState<IncidenciasArchivo | null>(null)
 
   const previewGroups = useMemo(() => {
     if (!parseResult || parseResult.records.length === 0) return []
@@ -178,13 +177,15 @@ export function IncidenciasBulkImport({
     return { employees, matched, bajas, importableRecords, totalMonths }
   }, [previewGroups])
 
-  const importableRecords = useMemo(() => {
-    if (!parseResult) return []
-    const matchedNumbers = new Set(
-      previewGroups.filter((group) => group.nombre !== null).map((group) => group.numero),
-    )
-    return parseResult.records.filter((record) => matchedNumbers.has(record.numero_empleado))
-  }, [parseResult, previewGroups])
+  // Solo personas de la plantilla activa; las bajas se excluyen también de los ceros.
+  const importableRecords = useMemo(
+    () => (parseResult?.records ?? []).filter((record) => employeeNames[record.numero_empleado] !== undefined),
+    [parseResult, employeeNames],
+  )
+  const importableZeros = useMemo(
+    () => (parseResult?.zeros ?? []).filter((cero) => employeeNames[cero.numero_empleado] !== undefined),
+    [parseResult, employeeNames],
+  )
 
   const volverAlEditor = () => {
     setParseResult(null)
@@ -202,23 +203,23 @@ export function IncidenciasBulkImport({
       const parsed = JSON.parse(jsonText)
       const arr = Array.isArray(parsed) ? parsed : [parsed]
       if (arr.length === 0) {
-        setParseResult({ records: [], errors: ["JSON vacío."] })
+        setParseResult({ records: [], zeros: [], repetidas: 0, errors: ["JSON vacío."] })
         return
       }
       const result = parseIncidenciasJSON(arr)
-      if (result.errors.length === 0 && result.records.length === 0) {
-        setParseResult({ records: [], errors: ["No se encontraron categorías válidas en los datos."] })
+      if (result.errors.length === 0 && result.records.length === 0 && result.zeros.length === 0) {
+        setParseResult({ records: [], zeros: [], repetidas: 0, errors: ["No se encontraron categorías válidas en los datos."] })
         return
       }
       setParseResult(result)
     } catch {
-      setParseResult({ records: [], errors: ["JSON inválido. Verifica el formato."] })
+      setParseResult({ records: [], zeros: [], repetidas: 0, errors: ["JSON inválido. Verifica el formato."] })
     }
   }
 
   const handleImport = async () => {
-    if (importableRecords.length === 0) return
-    const result = await importBulk(importableRecords)
+    if (importableRecords.length === 0 && importableZeros.length === 0) return
+    const result = await importBulk(importableRecords, importableZeros)
     if (result.success) reiniciar()
   }
 
@@ -237,6 +238,7 @@ export function IncidenciasBulkImport({
             { label: "Meses", value: stats.totalMonths },
             { label: "Registros", value: stats.importableRecords },
             ...(stats.bajas > 0 ? [{ label: "Bajas (excluidas)", value: stats.bajas }] : []),
+            ...(parseResult && parseResult.repetidas > 0 ? [{ label: "Repetidas (se usa la última)", value: parseResult.repetidas }] : []),
           ]}
         />
 
@@ -256,7 +258,7 @@ export function IncidenciasBulkImport({
             type="button"
             size="sm"
             loading={saving}
-            disabled={saving || importableRecords.length === 0}
+            disabled={saving || (importableRecords.length === 0 && importableZeros.length === 0)}
             onClick={() => void handleImport()}
           >
             {`Cargar ${stats.importableRecords} ${stats.importableRecords === 1 ? "registro" : "registros"}`}

@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import type { ReactNode } from "react"
 import { SeriesLineChart, type LineHeaderConfig } from "@/components/ui/line-chart"
 import { panelChartClass } from "@/components/dashboard-panel"
@@ -12,7 +13,10 @@ export interface DeptPct {
 
 /** Ancho mínimo por departamento: con muchos, la gráfica hace scroll horizontal en vez de encimar nombres. */
 const MIN_WIDTH_PER_DEPT = 72
-const abrevDept = (nombre: string) => (nombre.length <= 12 ? nombre : `${nombre.substring(0, 11)}…`)
+const abrevDept = (departamento: string) => {
+  const nombre = nombrePropio(departamento)
+  return nombre.length <= 12 ? nombre : `${nombre.substring(0, 11)}…`
+}
 
 /** Porcentaje por departamento en línea curva con área suave, meta de referencia y puntos por estado. */
 export function DeptPctLineChart<T extends DeptPct>({

@@ -1,10 +1,11 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { Spinner } from "@/components/ui/spinner"
 import { useState, useCallback, useRef } from "react"
 import {
   CircleAlert,
   Search,
-  Loader2,
   FileText,
   Printer,
   RefreshCw,
@@ -106,9 +107,9 @@ export default function GeneradorExamenContent() {
         {/* Controles (se ocultan al imprimir) */}
         <div className="no-print pb-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
           <div>
-            <p className="font-bold">{examen.empleado.nombre}</p>
+            <p className="font-bold">{nombrePropio(examen.empleado.nombre)}</p>
             <p className="text-body-md text-muted-foreground">
-              {examen.empleado.departamento} · Categoría {examen.transicion.etiqueta} ·{" "}
+              {nombrePropio(examen.empleado.departamento)} · Categoría {examen.transicion.etiqueta} ·{" "}
               {examen.preguntas.length} preguntas
             </p>
           </div>
@@ -134,7 +135,7 @@ export default function GeneradorExamenContent() {
               title="Regenerar"
             >
               {generando ? (
-                <Loader2 size={14} className="animate-spin" />
+                <Spinner className="size-3.5" />
               ) : (
                 <RefreshCw size={14} />
               )}
@@ -196,10 +197,10 @@ export default function GeneradorExamenContent() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-body-md leading-tight truncate">
-                      {emp.nombre}
+                      {nombrePropio(emp.nombre)}
                     </p>
                     <p className="text-body-sm text-muted-foreground truncate">
-                      {emp.departamento ?? "—"} · {emp.puesto ?? "—"}
+                      {nombrePropio(emp.departamento) ?? "—"} · {nombrePropio(emp.puesto) ?? "—"}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -231,10 +232,10 @@ export default function GeneradorExamenContent() {
                 <User size={18} className="text-primary-text" />
               </div>
               <div className="flex-1">
-                <p className="font-bold">{empleadoSeleccionado.nombre}</p>
+                <p className="font-bold">{nombrePropio(empleadoSeleccionado.nombre)}</p>
                 <p className="text-body-md text-muted-foreground">
-                  {empleadoSeleccionado.departamento ?? "—"} ·{" "}
-                  {empleadoSeleccionado.puesto ?? "—"}
+                  {nombrePropio(empleadoSeleccionado.departamento) ?? "—"} ·{" "}
+                  {nombrePropio(empleadoSeleccionado.puesto) ?? "—"}
                   {empleadoSeleccionado.numero && (
                     <> · <strong>#{empleadoSeleccionado.numero}</strong></>
                   )}
@@ -309,7 +310,7 @@ export default function GeneradorExamenContent() {
                 title="Generar Examen"
               >
                 {generando ? (
-                  <Loader2 size={16} className="animate-spin" />
+                  <Spinner />
                 ) : (
                   <FileText size={16} />
                 )}

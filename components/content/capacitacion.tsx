@@ -5,6 +5,8 @@ import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { Briefcase, BookOpen, BookUp, ClipboardList, FileUp, MessageSquareShare } from "lucide-react"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { useCapacitacion, useNuevoIngreso, useRole } from "@/lib/hooks"
+import { EMPLEADO_CREADO_EVENT } from "@/lib/hooks/useNuevoIngreso"
+import { PUESTO_CURSOS_EVENT } from "@/lib/hooks/useCapacitacion"
 import type { Department, Position, Course, PositionCourse, Employee, EmployeeCourse, NuevoIngreso } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
 import { supabase } from "@/lib/supabase/client"
@@ -75,7 +77,7 @@ export default function CapacitacionContent() {
     fetchEmployees,
     deleteEmployee, updateEmployee,
 
-    createPosition, createCourse, updateCourse,
+    createPosition, updatePosition, deletePosition, createCourse, updateCourse,
   } = useCapacitacion()
   const { saving: ingresoSaving, fetchAll: fetchIngresos, createRecord, updateRecord } = useNuevoIngreso()
 
@@ -104,6 +106,8 @@ export default function CapacitacionContent() {
 
   const [newPosOpen, setNewPosOpen] = useState(false)
   const [newPosSaving, setNewPosSaving] = useState(false)
+  // Puesto en edición; con valor, el modal de puesto edita en lugar de crear.
+  const [editPos, setEditPos] = useState<Position | null>(null)
   const [newCourseOpen, setNewCourseOpen] = useState(false)
   const [newCourseSaving, setNewCourseSaving] = useState(false)
   const [editCourseOpen, setEditCourseOpen] = useState(false)
@@ -351,9 +355,43 @@ export default function CapacitacionContent() {
     setNewPosSaving(true)
     const result = await createPosition(name, departmentId)
     setNewPosSaving(false)
-    if (result.success) { setNewPosOpen(false); loadPositionData(true); notify.success('Puesto creado') }
-    else notify.error(result.error ?? 'No se pudo crear el puesto')
+    if (!result.success) { notify.error(result.error ?? 'No se pudo crear el puesto'); return }
+    setNewPosOpen(false)
+    loadPositionData(true)
+    notify.success('Puesto creado')
   }, [createPosition, loadPositionData])
+
+  /**
+   * Autoguardado de la edición de un puesto. Parte siempre del último guardado (no del que se
+   * abrió): si se renombra dos veces, la segunda mueve a los empleados desde el nombre de la primera.
+   */
+  const editPosRef = useRef<Position | null>(null)
+  const handleAutosavePos = useCallback(async (name: string, departmentId: string) => {
+    const actual = editPosRef.current
+    if (!actual) return false
+    const result = await updatePosition(actual, name, departmentId)
+    if (!result.success) { notify.error(result.error ?? 'No se pudo guardar el puesto'); return false }
+    const guardado = { ...actual, name: name.trim().toLocaleUpperCase('es-MX'), department_id: departmentId }
+    editPosRef.current = guardado
+    setEditPos(guardado)
+    loadPositionData(true)
+    // Al renombrar, los empleados cambiaron de puesto: Plantilla y sus cursos se vuelven a leer.
+    if (guardado.name !== actual.name) { invalidateCoursesTabData(); void loadEmployees(true) }
+    return true
+  }, [invalidateCoursesTabData, loadEmployees, loadPositionData, updatePosition])
+
+  const nombresDePuestos = useMemo(() => new Set(positions.map(position => position.name.toLocaleUpperCase("es-MX"))), [positions])
+
+  /** Desde el modal de edición, tras su confirmación; `true` si se eliminó. */
+  const handleDeletePos = useCallback(async (position: Position) => {
+    const result = await deletePosition(position)
+    if (!result.success) { notify.error(result.error ?? 'No se pudo eliminar el puesto'); return false }
+    setNewPosOpen(false)
+    loadPositionData(true)
+    invalidateCoursesTabData()
+    notify.success('Puesto eliminado')
+    return true
+  }, [deletePosition, invalidateCoursesTabData, loadPositionData])
 
   const handleSaveNewCourse = useCallback(async (name: string, tipo: string, durationHours: number | null) => {
     setNewCourseSaving(true)
@@ -423,10 +461,21 @@ export default function CapacitacionContent() {
 
   /** Alta única: Plantilla y seguimiento de ingreso (lib/hooks/useNuevoIngreso). */
   const handleCreateIngreso = useCallback(async (data: Omit<NuevoIngreso, "id" | "created_at" | "updated_at">) => {
-    const result = await createRecord(data)
-    if (result.success) { invalidateCoursesTabData(); void loadEmployees(true) }
-    return result.success
-  }, [createRecord, invalidateCoursesTabData, loadEmployees])
+    return (await createRecord(data)).success
+  }, [createRecord])
+
+  // La tabla se recarga con cualquier alta, también la de las acciones rápidas del header.
+  useEffect(() => {
+    const recargar = () => { invalidateCoursesTabData(); void loadEmployees(true) }
+    window.addEventListener(EMPLEADO_CREADO_EVENT, recargar)
+    return () => window.removeEventListener(EMPLEADO_CREADO_EVENT, recargar)
+  }, [invalidateCoursesTabData, loadEmployees])
+
+  // Cursos asignados a un puesto desde las acciones rápidas: la matriz y los avances se vuelven a leer.
+  useEffect(() => {
+    window.addEventListener(PUESTO_CURSOS_EVENT, invalidateCoursesTabData)
+    return () => window.removeEventListener(PUESTO_CURSOS_EVENT, invalidateCoursesTabData)
+  }, [invalidateCoursesTabData])
 
   const secciones = canEdit ? SECCIONES : SECCIONES.filter(seccion => !SOLO_EDICION.includes(seccion.id))
   const currentTab: PlantillaTab = employeesOnly || !secciones.some(seccion => seccion.id === activeTab) ? "historial" : activeTab
@@ -455,7 +504,8 @@ export default function CapacitacionContent() {
             positions={positions}
             loadingPositions={loadingPositions}
             isReadOnly={isReadOnly}
-            onNewPosition={() => setNewPosOpen(true)}
+            onNewPosition={() => { editPosRef.current = null; setEditPos(null); setNewPosOpen(true) }}
+            onEditPosition={position => { editPosRef.current = position; setEditPos(position); setNewPosOpen(true) }}
           />
         ) : currentTab === "cursos" ? (
           <CapCoursesTab
@@ -532,8 +582,13 @@ export default function CapacitacionContent() {
         open={newPosOpen}
         saving={newPosSaving}
         departments={departments}
+        position={editPos}
+        empleadosConPuesto={editPos ? employees.filter(employee => employee.puesto === editPos.name).length : 0}
         onClose={() => setNewPosOpen(false)}
         onSave={handleSaveNewPos}
+        nombresOcupados={nombresDePuestos}
+        onAutosave={editPos ? handleAutosavePos : undefined}
+        onDelete={editPos ? () => handleDeletePos(editPos) : undefined}
       />
 
       <CapNewCourseDialog

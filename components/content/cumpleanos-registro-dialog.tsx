@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useId, useState } from "react"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Input } from "@/components/ui/input"
@@ -71,7 +72,7 @@ export function CumpleanosRegistroDialog({ open, onOpenChange, onSaved }: Cumple
       }
       const result = payload.resultados?.[0] as { nombre: string; ok: boolean; error?: string } | undefined
       if (!result?.ok) throw new Error(result?.error ?? "No se pudo guardar")
-      notify.success(`Cumpleaños de ${result.nombre.split(" ")[0]} guardado`)
+      notify.success(`Cumpleaños de ${nombrePropio(result.nombre).split(" ")[0]} guardado`)
       onSaved()
       close()
     } catch (saveError) {

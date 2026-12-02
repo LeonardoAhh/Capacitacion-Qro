@@ -16,7 +16,7 @@ export interface PendingColumn {
 }
 
 /** Tabla de pendientes: mismo marco, encabezado y densidad en Evaluar, Nuevo ingreso y Semestrales. */
-export function PendingTable({ caption, columns, children }: { caption: string; columns: PendingColumn[]; children: ReactNode }) {
+export function PendingTable({ caption, columns, children, footer }: { caption: string; columns: PendingColumn[]; children: ReactNode; footer?: ReactNode }) {
   return <Card className="overflow-hidden">
     <Table className="table-fixed">
       <caption className="sr-only">{caption}</caption>
@@ -29,6 +29,7 @@ export function PendingTable({ caption, columns, children }: { caption: string; 
       </TableHeader>
       <TableBody>{children}</TableBody>
     </Table>
+    {footer}
   </Card>;
 }
 

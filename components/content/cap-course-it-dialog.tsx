@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { Check, ChevronsUpDown, Download, Search, Users } from "lucide-react"
@@ -242,10 +243,6 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
       <ModalHeader title="Exportar formato IT" onClose={handleClose} />
 
       <ModalBody className="space-y-4">
-        <p className="text-body-sm text-muted-foreground">
-          Hoja: hoja1 · Columnas: NoEmpleado, CodCurso, FechaAplicacion, Calificacion y Observaciones.
-        </p>
-
         <div className="space-y-2">
           <Label htmlFor="it-course-picker">Curso</Label>
           <Popover
@@ -307,7 +304,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
                         type="button"
                         role="option"
                         aria-selected={isSelected}
-                        title={course.name}
+                        title={nombrePropio(course.name)}
                         onClick={() => pickCourse(course.id)}
                         className="flex min-h-(--menu-item-height) w-full min-w-0 cursor-pointer items-center gap-2 rounded-sm px-2.5 text-left text-body-md transition-colors hover:bg-accent focus-visible:bg-accent"
                       >
@@ -315,7 +312,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
                           className={cn("size-4 shrink-0 text-primary-text", isSelected ? "opacity-100" : "opacity-0")}
                           aria-hidden="true"
                         />
-                        <span className="min-w-0 flex-1 truncate">{course.name}</span>
+                        <span className="min-w-0 flex-1 truncate">{nombrePropio(course.name)}</span>
                       </button>
                     )
                   })
@@ -371,7 +368,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-4 py-3">
             <span className="flex min-w-0 items-center gap-2 text-label-sm text-foreground">
               <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="truncate">{selectedCourse.name}</span>
+              <span className="truncate">{nombrePropio(selectedCourse.name)}</span>
             </span>
             <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">
               {exportRows.length === 0

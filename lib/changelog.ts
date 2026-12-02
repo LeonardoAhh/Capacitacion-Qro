@@ -33,6 +33,20 @@ export interface Novedad {
 
 export const CHANGELOG: readonly Novedad[] = [
   {
+    id: "2026-12-02-2",
+    fecha: "2026-12-02",
+    titulo: "Nuevo botón de acciones rápidas",
+    cambios: [
+      { seccion: "Menú", texto: "Arriba a la derecha hay un botón + con acciones rápidas: Nuevo empleado, Incidencias, Asignar cursos y los reportes. Funciona desde cualquier página, en computadora." },
+      { seccion: "Plantilla", texto: "Actas, retardos, omisiones e incumplimientos ahora se registran con Incidencias del botón +: escribe el número de la persona, elige qué pasó y guarda." },
+      { seccion: "Plantilla", texto: "Con Asignar cursos le das varios cursos a un puesto de una sola vez." },
+      { seccion: "Plantilla", texto: "Al dar de alta un empleado, la ventana sigue abierta para registrar al siguiente." },
+      { seccion: "Plantilla", texto: "Puestos y Cursos tienen su menú de acciones en cada fila para editar; los cambios de un puesto se guardan solos." },
+      { seccion: "Plantilla", texto: "Pendientes ahora se comparte solo por correo." },
+      { seccion: "General", texto: "Nombres, puestos, departamentos y cursos se ven con mayúscula inicial, más fáciles de leer." },
+    ],
+  },
+  {
     id: "2026-12-02",
     fecha: "2026-12-02",
     titulo: "Todo desde el menú de Plantilla",

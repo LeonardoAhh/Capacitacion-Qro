@@ -1,5 +1,7 @@
 "use client"
 
+import { TablePagination } from "@/components/ui/table-pagination"
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -10,7 +12,6 @@ import { folioExamen, formatFechaExamen, useHistorialExamenes } from "@/lib/hook
 import { HeaderSearch } from "@/components/ui/header-search"
 import { TabsToolbar } from "@/components/ui/tabs-toolbar"
 import { Button } from "@/components/ui/button"
-import { CompactPager } from "@/components/ui/compact-pager"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { RemovedTableRow } from "@/components/ui/removed-item"
@@ -51,7 +52,6 @@ export default function HistorialExamenesContent() {
           onSearch={value => { setPage(1); buscar(value) }}
           loading={loading}
         />
-        <CompactPager label="Paginación de exámenes" page={currentPage} totalPages={totalPages} onPageChange={setPage} />
       </TabsToolbar>
 
       {loading ? (
@@ -125,7 +125,7 @@ export default function HistorialExamenesContent() {
                       </Link>
                       <span className="block truncate text-body-sm text-muted-foreground md:hidden">{folio}</span>
                       <span className="hidden truncate text-body-sm text-muted-foreground md:block">
-                        #{ex.empleado?.numero ?? "—"} · {ex.departamento}
+                        #{ex.empleado?.numero ?? "—"} · {nombrePropio(ex.departamento)}
                       </span>
                     </TableCell>
                     <TableCell className="hidden truncate text-body-sm tabular-nums text-foreground md:table-cell">{folio}</TableCell>
@@ -153,6 +153,7 @@ export default function HistorialExamenesContent() {
               })}
             </TableBody>
           </Table>
+          <TablePagination page={currentPage} pageSize={PAGE_SIZE} total={examenes.length} onPageChange={setPage} label="Paginación de exámenes" />
         </Card>
       )}
     </div>

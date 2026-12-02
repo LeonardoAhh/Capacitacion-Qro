@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { Check, CircleAlert } from "lucide-react"
@@ -180,9 +181,9 @@ export function ExamenHojaRespuestasPage({ id }: { id: string }) {
     <div className="grid gap-6 dense:gap-4">
       <header className="grid min-w-0 gap-1">
         <p className="text-body-sm tabular-nums text-muted-foreground">Folio {folioExamen(examen)}</p>
-        <h2 className="break-words text-heading-md text-foreground">{examen.empleado?.nombre ?? "Empleado desconocido"}</h2>
+        <h2 className="break-words text-heading-md text-foreground">{nombrePropio(examen.empleado?.nombre) ?? "Empleado desconocido"}</h2>
         <p className="text-body-md text-muted-foreground">
-          {examen.empleado?.numero ? `#${examen.empleado.numero} · ` : ""}{examen.departamento}
+          {examen.empleado?.numero ? `#${examen.empleado.numero} · ` : ""}{nombrePropio(examen.departamento)}
         </p>
       </header>
 

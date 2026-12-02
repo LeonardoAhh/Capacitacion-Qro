@@ -954,6 +954,75 @@ input[type="color"]::-webkit-color-swatch {
 .page-enter [data-slot="card"]:nth-child(4) { animation-delay: 210ms; }
 .page-enter [data-slot="card"]:nth-child(n + 5) { animation-delay: 250ms; }
 
+/*
+ * Spinner (components/ui/spinner.tsx): cada celda se llena en su turno de dither y se vacía en el
+ * mismo orden media vuelta después. Con movimiento reducido, quieto y a medio llenar.
+ */
+@keyframes spinner-dither {
+    0%, 100% { opacity: 0.18; }
+    8%, 50% { opacity: 1; }
+    58% { opacity: 0.18; }
+}
+
+.spinner-dither rect {
+    opacity: 0.18;
+    animation: spinner-dither 1.4s linear infinite;
+    animation-delay: calc(var(--spinner-turno, 0) * 70ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner-dither rect {
+        animation: none;
+    }
+
+    .spinner-dither rect[data-lleno] {
+        opacity: 1;
+    }
+}
+
+/*
+ * Acciones rápidas (components/ui/tap-menu.tsx): el desenfoque aparece, las filas entran una tras
+ * otra (35 ms entre cada una) y al cerrar se van juntas en 150 ms.
+ */
+@keyframes tap-menu-fade {
+    from { opacity: 0; }
+}
+
+@keyframes tap-menu-item-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-0.5rem) scale(0.97);
+    }
+}
+
+@keyframes tap-menu-leave {
+    to {
+        opacity: 0;
+        transform: translateY(-0.25rem);
+    }
+}
+
+.tap-menu-backdrop {
+    animation: tap-menu-fade 180ms var(--motion-ease-out);
+}
+
+.tap-menu-content[data-state="open"] .tap-menu-item {
+    animation: tap-menu-item-enter 260ms var(--motion-ease-spring) backwards;
+    animation-delay: calc(var(--tap-menu-index, 0) * 35ms);
+}
+
+.tap-menu-content[data-state="closed"] {
+    animation: tap-menu-leave 150ms var(--motion-ease-out) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tap-menu-backdrop,
+    .tap-menu-content[data-state="open"] .tap-menu-item,
+    .tap-menu-content[data-state="closed"] {
+        animation: none;
+    }
+}
+
 /* Pestañas: el subrayado se desliza a la activa y su contenido entra con un fundido corto. */
 .tabs-indicator-animate {
     transition: transform var(--motion-layout-duration) var(--motion-ease-out),

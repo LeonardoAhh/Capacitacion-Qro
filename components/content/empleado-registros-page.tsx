@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { AlarmClock, CalendarClock, FilePenLine, Fingerprint, HeartPulse, ShieldAlert } from "lucide-react"
@@ -91,7 +92,7 @@ export function EmpleadoRegistrosPage({ numeroEmpleado, seccionInicial, headerTi
     router.replace(`${pathname}?${query}`, { scroll: false })
   }
 
-  const headerTitle = identidad ? `${numeroEmpleado} · ${identidad.nombre}` : `#${numeroEmpleado}`
+  const headerTitle = identidad ? `${numeroEmpleado} · ${nombrePropio(identidad.nombre)}` : `#${numeroEmpleado}`
 
   return (
     <Dashboard

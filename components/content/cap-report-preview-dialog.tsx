@@ -57,10 +57,6 @@ export function CapReportPreviewDialog({
       />
 
       <ModalBody className="space-y-3">
-        <p className="text-body-md text-muted-foreground">
-          Una fila por empleado y curso, solo el último intento.
-        </p>
-
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 px-4 py-3">
           <span className="flex items-center gap-2 text-label-sm text-foreground">
             <FileSpreadsheet className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

@@ -1,8 +1,9 @@
 "use client"
 
+import { Spinner } from "@/components/ui/spinner"
 import * as React from "react"
 import { AnimatePresence, motion, type Transition } from "framer-motion"
-import { Check, Loader2, Plus, X } from "lucide-react"
+import { Check, Plus, X } from "lucide-react"
 import { createPortal } from "react-dom"
 import { useAppReducedMotion } from "@/components/app-transition"
 import { cn } from "@/lib/utils"
@@ -321,7 +322,7 @@ function OptionList({
     >
       {loading && (
         <li className="flex items-center gap-2 px-2 py-3 text-body-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          <Spinner className="size-4" />
           Cargando opciones…
         </li>
       )}

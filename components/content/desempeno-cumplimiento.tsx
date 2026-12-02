@@ -1,9 +1,11 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
 import { CheckCircle2, CircleAlert, Clock3, FileText } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
+import { EmployeeCell } from "@/components/ui/employee-cell"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
@@ -77,7 +79,7 @@ function EmployeeAction({ employee, saving, onManual, onPhysical }: {
         onClick={() => { onManual(employee.numero, pendingManual, employee.fechaIngreso); setPendingManual(null) }}
         onBlur={() => setPendingManual(null)}
         onKeyDown={(event) => { if (event.key === "Escape") setPendingManual(null) }}
-        aria-label={`Confirmar ${pendingManual ? "entrega manual" : "retiro de entrega manual"} de ${employee.nombre}`}>
+        aria-label={`Confirmar ${pendingManual ? "entrega manual" : "retiro de entrega manual"} de ${nombrePropio(employee.nombre)}`}>
         Confirmar
       </Button>
     )
@@ -134,7 +136,8 @@ export default function DesempenoCumplimientoContent() {
     <div className="min-w-0 space-y-6 dense:space-y-4">
 
       <div className="grid items-start gap-6 dense:gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="flex min-w-0 flex-col gap-3 md:sticky md:top-0 md:max-h-[calc(100dvh-var(--workspace-header-height)-2*var(--workspace-inset))]">
+        <Card asChild className="flex min-w-0 flex-col gap-3 p-3 md:sticky md:top-0 md:max-h-[calc(100dvh-var(--workspace-header-height)-2*var(--workspace-inset))]">
+        <aside>
           <Tabs value={mode} onValueChange={(value) => setMode(value as PeriodoModo)}>
             <TabsList aria-label="Modalidad de evaluación" className="grid w-full grid-cols-2">
               {MODES.map((value) => (
@@ -174,7 +177,7 @@ export default function DesempenoCumplimientoContent() {
                       <button type="button" aria-current={current || undefined} onClick={() => setDepartamento(group.departamento)}
                         className={cn("flex min-h-(--control-height-sm) w-full items-center gap-2 rounded-md px-2 text-left text-body-md transition-colors",
                           current ? "bg-muted text-label-sm text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground")}>
-                        <span className="min-w-0 flex-1 truncate">{group.departamento}</span>
+                        <span className="min-w-0 flex-1 truncate">{nombrePropio(group.departamento)}</span>
                         <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{group.porcentajeEntregadas}%</span>
                       </button>
                     </li>
@@ -184,6 +187,7 @@ export default function DesempenoCumplimientoContent() {
             )}
           </nav>
         </aside>
+        </Card>
 
         <div className="min-w-0 space-y-4 dense:space-y-3">
           <div className="min-w-0">
@@ -223,10 +227,12 @@ export default function DesempenoCumplimientoContent() {
                 </span>
               </div>
               <Table className="table-fixed">
-                <caption className="sr-only">Cumplimiento de {active.departamento}</caption>
+                <caption className="sr-only">Cumplimiento de {nombrePropio(active.departamento)}</caption>
                 <TableHeader className="bg-muted/50">
                   <TableRow className="hover:bg-transparent">
                     <TableHead scope="col" className={HEAD}>Empleado</TableHead>
+                    <TableHead scope="col" className={cn(HEAD, "hidden w-56 md:table-cell")}>Puesto</TableHead>
+                    <TableHead scope="col" className={cn(HEAD, "hidden w-36 lg:table-cell")}>Ingreso</TableHead>
                     <TableHead scope="col" className={cn(HEAD, "hidden w-52 sm:table-cell")}>Estado</TableHead>
                     {!isReadOnly && <TableHead scope="col" className={cn(HEAD, "w-32 text-right")}><span className="sr-only">Registro</span></TableHead>}
                   </TableRow>
@@ -237,15 +243,20 @@ export default function DesempenoCumplimientoContent() {
                     return (
                       <TableRow key={`${periodo}:${employee.id}`}>
                         <TableCell>
-                          <span className="block truncate text-label-sm text-foreground">{employee.nombre}</span>
-                          <span className="block truncate text-body-sm text-muted-foreground">
-                            {[`#${employee.numero}`, employee.puesto, employee.origen === "nuevo_ingreso" && "Nuevo ingreso"].filter(Boolean).join(" · ")}
-                          </span>
+                          <EmployeeCell numero={employee.numero} nombre={employee.nombre} hidden={[{ text: employee.puesto, from: "md" }]} />
                           <span className="mt-1 block sm:hidden"><EmployeeStatus employee={employee} /></span>
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">
+                          <span className="block truncate text-body-sm text-muted-foreground">{nombrePropio(employee.puesto) || "—"}</span>
+                        </TableCell>
+                        <TableCell className="hidden lg:table-cell">
+                          {employee.origen === "nuevo_ingreso"
+                            ? <Badge variant="info" size="sm">Nuevo ingreso</Badge>
+                            : <span className="text-body-sm text-muted-foreground">Indeterminado</span>}
                         </TableCell>
                         <TableCell className="hidden sm:table-cell">
                           <EmployeeStatus employee={employee} />
-                          <span className="mt-0.5 block truncate text-body-sm text-muted-foreground">{detail || " "}</span>
+                          {detail && <span className="mt-0.5 block truncate text-body-sm text-muted-foreground">{detail}</span>}
                         </TableCell>
                         {!isReadOnly && (
                           <TableCell className="text-right">

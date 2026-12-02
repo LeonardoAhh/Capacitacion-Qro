@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useId, useMemo, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -87,7 +88,7 @@ export function IngresosEmployeeSelectionDialog({
                     <Checkbox id={id} checked={draftIds.has(employee.dbId)} onCheckedChange={() => toggle(employee.dbId)} />
                     <span className="grid min-w-0 flex-1">
                       <span className="truncate text-label-sm text-foreground">
-                        {employee.nombre}
+                        {nombrePropio(employee.nombre)}
                         {employee.numero && <span className="font-normal text-muted-foreground"> #{employee.numero}</span>}
                       </span>
                       {meta && <span className="truncate text-body-sm text-muted-foreground">{meta}</span>}

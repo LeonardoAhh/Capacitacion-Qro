@@ -30,7 +30,7 @@ export function IngresoAcciones({ saving, onCreate }: IngresoAccionesProps) {
         open={abierto}
         saving={saving}
         onClose={() => setAbierto(false)}
-        onCreate={async (data) => { if (await onCreate(data)) setAbierto(false) }}
+        onCreate={onCreate}
       />
     </>
   )

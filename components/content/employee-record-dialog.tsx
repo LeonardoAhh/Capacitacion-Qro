@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { CalendarCheck, Printer } from "lucide-react"
@@ -248,7 +249,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
         remove={canEdit ? {
           title: "¿Eliminar empleado?",
           // El número es lo que identifica al empleado en la ficha (y es corto); el nombre solo si no tiene número.
-          description: <p>Se eliminará {employee.numero ? `al empleado ${employee.numero}` : `a ${employee.nombre}`}{ingreso ? " con su seguimiento de ingreso" : ""}. No se puede deshacer.</p>,
+          description: <p>Se eliminará {employee.numero ? `al empleado ${employee.numero}` : `a ${nombrePropio(employee.nombre)}`}{ingreso ? " con su seguimiento de ingreso" : ""}. No se puede deshacer.</p>,
           confirmText: "ELIMINAR",
           onConfirm: () => {
             // Lo que faltaba guardar ya no aplica: el empleado se va.

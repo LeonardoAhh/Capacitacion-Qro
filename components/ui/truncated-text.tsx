@@ -18,8 +18,9 @@ interface TruncatedTextProps {
 const LINE_CLAMP = { 2: "line-clamp-2", 3: "line-clamp-3" } as const
 
 /**
- * Texto recortado a `lines` líneas. Si no cabe, se vuelve un botón que abre
- * el contenido completo; si cabe, se queda como texto plano.
+ * Texto recortado a `lines` líneas. Si no cabe, encima del texto aparece un botón del mismo tamaño
+ * que abre el contenido completo; si cabe, se queda como texto plano. El texto medido es siempre el
+ * mismo elemento: cambiarlo por un botón obligaría a medir de nuevo y, en el límite, a alternar sin fin.
  */
 export function TruncatedText({ children, onExpand, expandLabel, lines = 3, className }: TruncatedTextProps) {
   const [node, setNode] = useState<HTMLElement | null>(null)
@@ -35,26 +36,23 @@ export function TruncatedText({ children, onExpand, expandLabel, lines = 3, clas
     return () => observer.disconnect()
   }, [node, children])
 
-  // `relative` contiene el texto sr-only (absoluto) dentro del recorte; sin él desborda el contenedor con scroll.
-  const base = cn("relative break-words text-left", LINE_CLAMP[lines], className)
-
-  if (!truncated) return <p ref={ref} className={base}>{children}</p>
-
   return (
-    <button
-      ref={ref}
-      type="button"
-      aria-haspopup="dialog"
-      title={expandLabel}
-      onClick={onExpand}
-      className={cn(
-        base,
-        "w-full cursor-pointer rounded-sm decoration-muted-foreground/60 underline-offset-4 hover:underline",
-        "",
+    // `relative` contiene el botón y el texto sr-only dentro del recorte.
+    <div className="group/truncated relative">
+      <p ref={ref} className={cn(
+        "break-words text-left decoration-muted-foreground/60 underline-offset-4",
+        LINE_CLAMP[lines],
+        truncated && "group-hover/truncated:underline",
+        className,
+      )}>
+        {children}
+      </p>
+      {truncated && (
+        <button type="button" aria-haspopup="dialog" title={expandLabel} onClick={onExpand}
+          className="absolute inset-0 cursor-pointer rounded-sm">
+          <span className="sr-only">{expandLabel}</span>
+        </button>
       )}
-    >
-      {children}
-      <span className="sr-only">. {expandLabel}</span>
-    </button>
+    </div>
   )
 }

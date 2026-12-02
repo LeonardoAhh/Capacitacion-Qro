@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { BookOpen, CircleAlert, ClipboardList, FileText, RotateCw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -130,7 +131,7 @@ export function CapMatrizModal({ employee, navigation, onClose }: {
   const porcentaje = ready && ready.progress.totalRequired > 0
     ? Math.round((ready.progress.aprobados / ready.progress.totalRequired) * 100)
     : null
-  const heading = employee.numero ? `Empleado ${employee.numero}` : employee.nombre
+  const heading = employee.numero ? `Empleado ${employee.numero}` : nombrePropio(employee.nombre)
 
   const handleDownloadPdf = async () => {
     if (!ready || descargandoPdf) return
@@ -148,7 +149,7 @@ export function CapMatrizModal({ employee, navigation, onClose }: {
 
   return (
     <FloatingDetailPanel
-      title={`Matriz de capacitación de ${employee.nombre}`}
+      title={`Matriz de capacitación de ${nombrePropio(employee.nombre)}`}
       description="Cursos requeridos por puesto e historial de capacitación del empleado."
       size="md"
       navigation={navigation ? { ...navigation, showCount: false } : undefined}

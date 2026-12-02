@@ -1,14 +1,11 @@
 "use client"
 
-import { Check, Copy, Download, MessageSquareShare, Users } from "lucide-react"
+import { Check, Copy, Download, Users } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { WA_CHAR_LIMIT, type ShareFormat } from "@/lib/ingresos/share-messages"
 import { cn } from "@/lib/utils"
-
-const NUMERO = new Intl.NumberFormat("es-MX")
 
 // El HTML del correo no trae estilos: aquí se le da la jerarquía del sistema.
 const EMAIL_PREVIEW = cn(
@@ -20,23 +17,18 @@ const EMAIL_PREVIEW = cn(
 
 interface IngresosSharePreviewProps {
   loading: boolean
-  format: ShareFormat
-  text: string
   html: string
   employeeCount: number
   vencidasCount: number
   copied: boolean
   onCopy: () => void
-  onSend: () => void
   onDownload: () => void
 }
 
 /** Resultado: el mensaje tal como se enviará, con sus datos clave y las acciones. */
 export function IngresosSharePreview({
-  loading, format, text, html, employeeCount, vencidasCount, copied, onCopy, onSend, onDownload,
+  loading, html, employeeCount, vencidasCount, copied, onCopy, onDownload,
 }: IngresosSharePreviewProps) {
-  const isWhatsApp = format === "whatsapp"
-  const overLimit = isWhatsApp && text.length > WA_CHAR_LIMIT
   const disabled = loading || employeeCount === 0
   const CopyIcon = copied ? Check : Copy
 
@@ -68,8 +60,6 @@ export function IngresosSharePreview({
             <Skeleton className="h-4 w-5/6" />
             <Skeleton className="h-4 w-2/3" />
           </div>
-        ) : isWhatsApp ? (
-          <p className="whitespace-pre-wrap break-words text-body-md text-foreground">{text}</p>
         ) : (
           // HTML generado con todos los textos escapados (share-messages).
           <div className={EMAIL_PREVIEW} dangerouslySetInnerHTML={{ __html: html }} />
@@ -77,21 +67,10 @@ export function IngresosSharePreview({
       </div>
 
       <footer className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
-        {isWhatsApp && (
-          <span className={cn("text-body-sm tabular-nums", overLimit ? "font-medium text-destructive" : "text-muted-foreground")}>
-            {NUMERO.format(text.length)} / {NUMERO.format(WA_CHAR_LIMIT)}
-            <span className="sr-only"> caracteres{overLimit ? ", excede el límite de WhatsApp" : ""}</span>
-          </span>
-        )}
         <div className="ml-auto flex items-center gap-2">
-          {isWhatsApp && (
-            <Button type="button" variant="outline" size="sm" onClick={onCopy} disabled={disabled}>
-              <CopyIcon aria-hidden="true" />{copied ? "Copiado" : "Copiar"}
-            </Button>
-          )}
-          <Button type="button" size="sm" onClick={isWhatsApp ? onSend : onCopy} disabled={disabled || overLimit}>
-            {isWhatsApp ? <MessageSquareShare aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
-            {isWhatsApp ? "Enviar por WhatsApp" : copied ? "Copiado" : "Copiar para correo"}
+          <Button type="button" size="sm" onClick={onCopy} disabled={disabled}>
+            <CopyIcon aria-hidden="true" />
+            {copied ? "Copiado" : "Copiar para correo"}
           </Button>
         </div>
       </footer>

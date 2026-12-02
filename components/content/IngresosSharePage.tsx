@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SegmentControl, ShareFilters } from "@/components/content/IngresosShareControls"
@@ -9,9 +10,9 @@ import { IngresosSharePreview } from "@/components/content/IngresosSharePreview"
 import { IngresosEmployeeSelectionDialog } from "@/components/content/IngresosEmployeeSelectionDialog"
 import { usePendingEvals, type EmployeePending } from "@/lib/hooks/usePendingEvals"
 import {
-  aplicaAlTema, buildEmailMessage, buildWhatsAppMessage, COPY_RESET_DELAY_MS, countVencidas, downloadAsTxt,
-  FORMAT_OPTIONS, htmlATexto, nombreArchivo, TEMPLATE_OPTIONS, TODOS, TOPIC_OPTIONS,
-  WA_CHAR_LIMIT, type ShareFormat, type ShareTopic, type TemplateType,
+  aplicaAlTema, buildEmailMessage, COPY_RESET_DELAY_MS, countVencidas, downloadAsTxt,
+  htmlATexto, nombreArchivo, TEMPLATE_OPTIONS, TODOS, TOPIC_OPTIONS,
+  type ShareTopic, type TemplateType,
 } from "@/lib/ingresos/share-messages"
 import { notify } from "@/lib/notify"
 
@@ -19,12 +20,11 @@ const SECTION_TITLE = "text-eyebrow uppercase text-muted-foreground"
 
 /**
  * Compartir pendientes de nuevo ingreso: a la izquierda se arma el mensaje
- * (qué, por dónde y para quién); a la derecha se revisa y se envía.
+ * (qué y para quién); a la derecha se revisa y se copia para enviarlo por correo.
  */
 export function IngresosSharePage() {
   const { loading, deptGroups } = usePendingEvals()
   const [topic, setTopic] = useState<ShareTopic>("evals")
-  const [format, setFormat] = useState<ShareFormat>("whatsapp")
   const [template, setTemplate] = useState<TemplateType>("formal")
   const [filterDept, setFilterDept] = useState(TODOS)
   const [filterTurno, setFilterTurno] = useState(TODOS)
@@ -62,7 +62,6 @@ export function IngresosSharePage() {
     () => ({ employees, filterDept, filterTurno, template, topic, priorizar: urgencySort, incluirTodas }),
     [employees, filterDept, filterTurno, template, topic, urgencySort, incluirTodas],
   )
-  const text = useMemo(() => buildWhatsAppMessage(messageOptions), [messageOptions])
   const html = useMemo(() => buildEmailMessage(messageOptions), [messageOptions])
   const vencidas = useMemo(() => countVencidas(employees, topic), [employees, topic])
 
@@ -73,14 +72,10 @@ export function IngresosSharePage() {
 
   async function copy() {
     try {
-      if (format === "email") {
-        await navigator.clipboard.write([new ClipboardItem({
-          "text/html": new Blob([html], { type: "text/html" }),
-          "text/plain": new Blob([htmlATexto(html)], { type: "text/plain" }),
-        })])
-      } else {
-        await navigator.clipboard.writeText(text)
-      }
+      await navigator.clipboard.write([new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([htmlATexto(html)], { type: "text/plain" }),
+      })])
       setCopied(true)
       notify.success("Mensaje copiado")
     } catch {
@@ -88,28 +83,17 @@ export function IngresosSharePage() {
     }
   }
 
-  function send() {
-    if (text.length > WA_CHAR_LIMIT) {
-      notify.error("El mensaje es muy largo para WhatsApp", { description: "Quita personas de la lista" })
-      return
-    }
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer")
-  }
-
   function download() {
-    downloadAsTxt(format === "email" ? htmlATexto(html) : text, nombreArchivo(topic))
+    downloadAsTxt(htmlATexto(html), nombreArchivo(topic))
     notify.success("Archivo descargado")
   }
 
   return (
     <div className="grid min-w-0 gap-6 dense:gap-4 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-      <div className="grid min-w-0 gap-6 dense:gap-4">
+      <Card className="grid min-w-0 content-start gap-6 p-(--card-padding) dense:gap-4">
         <section aria-labelledby="share-mensaje" className="grid gap-4">
           <h2 id="share-mensaje" className={SECTION_TITLE}>Mensaje</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            <SegmentControl label="Documento" value={topic} onValueChange={changeTopic} options={TOPIC_OPTIONS} />
-            <SegmentControl label="Canal" value={format} onValueChange={setFormat} options={FORMAT_OPTIONS} />
-          </div>
+          <SegmentControl label="Documento" value={topic} onValueChange={changeTopic} options={TOPIC_OPTIONS} />
           <div className="grid gap-2">
             <Label htmlFor={templateId}>Plantilla</Label>
             <Select value={template} onValueChange={value => setTemplate(value as TemplateType)}>
@@ -146,14 +130,14 @@ export function IngresosSharePage() {
             </div>
           </div>
         </section>
-      </div>
+      </Card>
 
       {/* En escritorio la vista previa mide lo mismo que el formulario: el mensaje se desplaza dentro. */}
       <div className="relative min-w-0">
         <IngresosSharePreview
-          loading={loading} format={format} text={text} html={html}
+          loading={loading} html={html}
           employeeCount={employees.length} vencidasCount={vencidas}
-          copied={copied} onCopy={() => void copy()} onSend={send} onDownload={download} />
+          copied={copied} onCopy={() => void copy()} onDownload={download} />
       </div>
 
       {selecting && (

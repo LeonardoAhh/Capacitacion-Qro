@@ -1,10 +1,11 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Check, ChevronsUpDown, Plus, Search, Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { CompactPager } from "@/components/ui/compact-pager"
+import { TablePagination } from "@/components/ui/table-pagination"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { EmployeeNumberInput } from "@/components/ui/employee-inputs"
 import { Input } from "@/components/ui/input"
@@ -157,7 +158,7 @@ function CursoPicker({
           )}
         >
           <span className={cn("min-w-0 truncate text-left", !selected && "text-muted-foreground")}>
-            {selected?.name ?? "Selecciona un curso"}
+            {nombrePropio(selected?.name) ?? "Selecciona un curso"}
           </span>
           <ChevronsUpDown className="ml-2 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </Button>
@@ -202,14 +203,14 @@ function CursoPicker({
                   type="button"
                   role="option"
                   aria-selected={active}
-                  title={course.name}
+                  title={nombrePropio(course.name)}
                   onClick={() => pick(course.id)}
                   className={cn(
                     "flex min-h-(--control-height-sm) w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-body-sm transition-colors hover:bg-accent",
                     active && "bg-accent/60 font-medium text-foreground",
                   )}
                 >
-                  <span className="min-w-0 truncate">{course.name}</span>
+                  <span className="min-w-0 truncate">{nombrePropio(course.name)}</span>
                   {active && <Check className="size-4 shrink-0 text-primary-text" aria-hidden="true" />}
                 </button>
               )
@@ -278,7 +279,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
 
     setNumero("")
     if (filas.some(fila => fila.numero === valor && fila.cursoId === cursoSeleccionado.id)) {
-      notify.warning("Ya está en la lista", { description: `${empleado.nombre} · ${cursoSeleccionado.name}` })
+      notify.warning("Ya está en la lista", { description: `${nombrePropio(empleado.nombre)} · ${nombrePropio(cursoSeleccionado.name)}` })
       numeroRef.current?.focus()
       return
     }
@@ -500,19 +501,6 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
           </p>
         ) : (
           <Card className="@container overflow-hidden">
-            {totalPaginas > 1 && (
-              <header className="flex min-h-12 items-center justify-between gap-3 border-b py-1 pl-(--card-padding) pr-2">
-                <span className="text-body-sm tabular-nums text-muted-foreground">
-                  Página {paginaActual} de {totalPaginas}
-                </span>
-                <CompactPager
-                  label="Páginas de cursos capturados"
-                  page={paginaActual}
-                  totalPages={totalPaginas}
-                  onPageChange={setPagina}
-                />
-              </header>
-            )}
             <Table className="table-fixed">
               <TableHeader className="bg-muted/50">
                 <TableRow className="hover:bg-transparent">
@@ -531,7 +519,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                     <TableRow key={fila.id}>
                       <TableCell className="text-body-sm tabular-nums text-foreground">{fila.numero}</TableCell>
                       <TableCell className="min-w-0">
-                        <span className="block truncate text-label-sm text-foreground" title={fila.nombre}>{fila.nombre}</span>
+                        <span className="block truncate text-label-sm text-foreground" title={nombrePropio(fila.nombre)}>{nombrePropio(fila.nombre)}</span>
                         <span className="block truncate text-body-sm text-muted-foreground @2xl:hidden" title={fila.cursoNombre}>
                           {fila.cursoNombre} · {isoATexto(fila.fecha)}
                         </span>
@@ -547,7 +535,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                           inputMode="decimal"
                           autoComplete="off"
                           disabled={saving}
-                          aria-label={`Calificación de ${fila.nombre}`}
+                          aria-label={`Calificación de ${nombrePropio(fila.nombre)}`}
                           aria-invalid={invalida || undefined}
                           placeholder="-"
                           value={fila.calificacion}
@@ -562,7 +550,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                           size="sm"
                           disabled={saving}
                           className="w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive"
-                          aria-label={`Quitar a ${fila.nombre}`}
+                          aria-label={`Quitar a ${nombrePropio(fila.nombre)}`}
                           onClick={() => quitarFila(fila.id)}
                         >
                           <X aria-hidden="true" />
@@ -573,6 +561,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                 })}
               </TableBody>
             </Table>
+            <TablePagination page={paginaActual} pageSize={FILAS_POR_PAGINA} total={filas.length} onPageChange={setPagina} label="Páginas de cursos capturados" />
           </Card>
         )}
       </section>

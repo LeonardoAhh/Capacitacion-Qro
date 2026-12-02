@@ -16,6 +16,7 @@ import { LOGIN_PATH, MAIN_CONTENT_ID, WORKSPACE_OPTIONS, type WorkspaceId } from
 import { useSignOut } from "@/components/signout-overlay"
 import { useWorkspaceSwitch } from "@/components/workspace-switch-overlay"
 import { HeaderSearchSlot } from "@/components/ui/header-search"
+import { QuickActions } from "@/components/quick-actions"
 import { notify } from "@/lib/notify"
 import { confirmUnsavedChanges } from "@/lib/unsaved-changes"
 import { cn } from "@/lib/utils"
@@ -138,6 +139,8 @@ export default function Dashboard({ content, headerTitle, headerTitleHref, heade
             onToggleSidebar={toggleSidebar}
             mobileOnly={isEvaluador}
             searchSlotRef={setSearchSlot}
+            quickActions={<QuickActions workspace={workspace} />}
+            fullWidth={fullWidth}
           />
 
           {/* Panel del contenido: en escritorio, hundido (fondo del tema, borde y radio); en móvil ocupa

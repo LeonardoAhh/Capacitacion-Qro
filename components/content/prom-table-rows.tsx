@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import type { ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -8,6 +9,7 @@ import {
   useDataTable,
   useDataTableVisibility,
   type DataTableColumnDef,
+  type DataTablePagination,
   type DataTableInstance,
 } from "@/components/ui/data-table"
 import { EmployeeCell } from "@/components/ui/employee-cell"
@@ -75,13 +77,13 @@ function columnas(conCategoria: boolean, handlers: Handlers): DataTableColumnDef
       id: "puesto",
       header: COPY.position,
       meta: { label: COPY.position, width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
-      cell: ({ row }) => row.original.puesto || "-",
+      cell: ({ row }) => nombrePropio(row.original.puesto) || "-",
     }),
     column.display({
       id: "departamento",
       header: COPY.department,
       meta: { label: COPY.department, width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
-      cell: ({ row }) => row.original.departamento || "-",
+      cell: ({ row }) => nombrePropio(row.original.departamento) || "-",
     }),
     column.display({
       id: "temporalidad",
@@ -178,14 +180,15 @@ export function PromotionTableSkeleton({ table, rows }: { table: Tabla; rows: nu
  * Seguimiento de promociones: quienes no tienen categoría para promover van en una segunda
  * tabla con su propio rótulo.
  */
-export function PromotionTable({ tables }: { tables: { con: Tabla; sin: Tabla } }) {
+export function PromotionTable({ tables, pagination }: { tables: { con: Tabla; sin: Tabla }; pagination?: DataTablePagination }) {
   const hayCon = tables.con.getRowModel().rows.length > 0
   const haySin = tables.sin.getRowModel().rows.length > 0
+  // La página abarca las dos tablas: su pie va en la última que se ve.
   return <div className="space-y-4">
-    {hayCon && <DataTable table={tables.con} caption={COPY.accessibleName} />}
+    {hayCon && <DataTable table={tables.con} caption={COPY.accessibleName} pagination={haySin ? undefined : pagination} />}
     {haySin && <section aria-label={COPY.unavailableGroup} className="space-y-2">
       <p className="text-eyebrow uppercase text-muted-foreground">{COPY.unavailableGroup}</p>
-      <DataTable table={tables.sin} caption={COPY.unavailableGroup} />
+      <DataTable table={tables.sin} caption={COPY.unavailableGroup} pagination={pagination} />
     </section>}
   </div>
 }

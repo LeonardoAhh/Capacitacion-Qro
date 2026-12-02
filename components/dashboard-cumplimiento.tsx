@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react"
 import { Building2, GraduationCap } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -20,7 +21,7 @@ const formatInt = (value: number) => value.toLocaleString("es-MX")
 function BarTooltip({ datum: d }: { datum: DeptCumplimiento }) {
   return (
     <div className={CHART_TOOLTIP_CLASS}>
-      <p className="mb-1.5 truncate text-label-sm text-foreground">{d.departamento}</p>
+      <p className="mb-1.5 truncate text-label-sm text-foreground">{nombrePropio(d.departamento)}</p>
       <div className="space-y-1 text-muted-foreground">
         {[
           { label: "Aprobados", value: d.aprobados, color: COLORS.aprobado, cls: "text-chart-1-deep" },
@@ -87,7 +88,7 @@ export default function DashboardCumplimiento() {
       operators: [],
       options: [
         { value: ALL_DEPARTMENTS, label: "Todos" },
-        ...departments.map(dept => ({ value: dept.name, label: dept.name })),
+        ...departments.map(dept => ({ value: dept.name, label: nombrePropio(dept.name) })),
       ],
     },
   ]

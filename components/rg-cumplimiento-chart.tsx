@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { CalendarDays, CalendarRange, ShieldCheck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
@@ -18,7 +19,7 @@ function CustomTooltip({ datum: d }: { datum: DeptData }) {
   const cumple = d.pct >= META
   return (
     <div className={CHART_TOOLTIP_CLASS}>
-      <p className="mb-1.5 truncate text-label-sm text-foreground">{d.departamento}</p>
+      <p className="mb-1.5 truncate text-label-sm text-foreground">{nombrePropio(d.departamento)}</p>
       <div className="space-y-1 text-muted-foreground">
         <div className="flex items-center justify-between gap-4">
           <span>Entregados</span>
@@ -124,7 +125,7 @@ export default function RgCumplimientoChart() {
               colorOf={colorPct}
               metaLabel
               header={{
-                title: active => active ? active.departamento : `Formatos entregados · ${quarterLabel} ${año}`,
+                title: active => active ? nombrePropio(active.departamento) : `Formatos entregados · ${quarterLabel} ${año}`,
                 value: active => {
                   const pct = active ? active.pct : pctGeneral
                   return (

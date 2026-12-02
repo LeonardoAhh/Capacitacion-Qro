@@ -30,3 +30,31 @@ export async function comprimirImagen(
     bitmap.close()
   }
 }
+
+/** Miniatura para cuadrículas y tiras de fotos: unos 30–50 KB en lugar de la foto completa. */
+export const MINIATURA_LADO_MAXIMO = 480
+export const MINIATURA_CALIDAD_JPEG = 0.7
+
+/**
+ * Ruta de la miniatura junto a su foto: `.../<id>.jpg` → `.../<id>.min.jpg`. Las fotos subidas
+ * antes de las miniaturas no la tienen; quien la muestra cae a la foto completa.
+ */
+export function rutaMiniatura(ruta: string): string {
+  return ruta.replace(/\.[^./]+$/, "") + ".min.jpg"
+}
+
+/**
+ * Foto lista para subir: comprimida y con su miniatura. Si el navegador no puede leerla (p. ej.
+ * HEIC en algunos equipos), devuelve null y se sube el archivo original sin miniatura.
+ */
+export async function prepararFoto(archivo: Blob): Promise<{ foto: Blob; miniatura: Blob } | null> {
+  try {
+    const [foto, miniatura] = await Promise.all([
+      comprimirImagen(archivo),
+      comprimirImagen(archivo, MINIATURA_LADO_MAXIMO, MINIATURA_CALIDAD_JPEG),
+    ])
+    return { foto, miniatura }
+  } catch {
+    return null
+  }
+}

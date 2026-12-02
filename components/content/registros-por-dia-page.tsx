@@ -1,22 +1,19 @@
 "use client"
 
+import { TablePagination } from "@/components/ui/table-pagination"
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
-import { CircleAlert, Plus } from "lucide-react"
+import { CircleAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { CompactPager } from "@/components/ui/compact-pager"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
-import { useRole } from "@/lib/hooks"
-import { notify } from "@/lib/notify"
 import { useRegistrosPorDia } from "@/lib/hooks/useRegistrosPorDia"
 import {
-  capitalize, formatCount, formatMinutes, formatMonth, isValidDate, MAX_CANTIDAD, recordDate, sortRecords, textosRegistro, tipoLabels, today,
+  capitalize, formatCount, formatMinutes, formatMonth, recordDate, tipoLabels,
   type RegistroPorDia, type RegistroPorDiaConfig, type ValoresDia,
 } from "@/lib/plantilla/registros-por-dia"
-import { RegistroPorDiaFormDialog } from "@/components/content/registros-por-dia-form-dialog"
 
 const PAGE_SIZE = 9
 const HEAD = "whitespace-nowrap text-eyebrow uppercase"
@@ -26,17 +23,10 @@ interface RegistrosPorDiaPageProps {
   numeroEmpleado: string
 }
 
-/** Ficha de un empleado con sus registros por mes y día; captura individual para quien captura la plantilla. */
+/** Registros por mes y día de un empleado; la captura se hace con el asistente de las acciones rápidas. */
 export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaPageProps) {
-  const { canCapturePlantilla } = useRole()
-  const { loading, saving, error, fetchByEmpleado, reloadByEmpleado, saveForEmpleadoDia } = useRegistrosPorDia(config)
+  const { loading, error, fetchByEmpleado, reloadByEmpleado } = useRegistrosPorDia(config)
   const [records, setRecords] = useState<RegistroPorDia[]>([])
-  const [showForm, setShowForm] = useState(false)
-  const [formDate, setFormDate] = useState(today)
-  const [formCount, setFormCount] = useState("1")
-  const [formMinutes, setFormMinutes] = useState("0")
-  const [formTipos, setFormTipos] = useState<string[]>([])
-  const [formError, setFormError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
 
   const load = useCallback(async () => {
@@ -67,104 +57,14 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
   const pageRows = records.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
   const columns = 2 + (config.conMinutos ? 1 : 0) + (config.tipos ? 1 : 0)
 
-  const findByDate = (date: string) => records.find(record => recordDate(record) === date)
   const describe = ({ cantidad, minutos, tipos }: ValoresDia) => {
     const detalle = config.conMinutos ? formatMinutes(minutos) : tipoLabels(config, tipos).join(", ")
     return detalle ? `${formatCount(cantidad, config)} (${detalle})` : formatCount(cantidad, config)
-  }
-  /** Tipos en el orden del catálogo, para comparar y guardar siempre igual. */
-  const sortTipos = (tipos: readonly string[]) => (config.tipos ?? []).map(tipo => tipo.value).filter(value => tipos.includes(value))
-  const existingDateRecord = findByDate(formDate)
-
-  const selectDate = (date: string) => {
-    setFormDate(date)
-    const existing = findByDate(date)
-    setFormCount(String(existing?.cantidad ?? 1))
-    setFormMinutes(String(existing?.minutos ?? 0))
-    setFormTipos(existing?.tipos ?? [])
-    setFormError(null)
-  }
-
-  const openForm = () => {
-    selectDate(today())
-    setShowForm(true)
-  }
-
-  const handleSave = async () => {
-    if (!isValidDate(formDate)) {
-      setFormError("Selecciona una fecha válida.")
-      return
-    }
-
-    const tipos = sortTipos(formTipos)
-    if (config.tipos && tipos.length === 0) {
-      setFormError("Marca al menos un tipo.")
-      return
-    }
-
-    const cantidad = config.tipos ? tipos.length : Number(formCount)
-    if (!Number.isSafeInteger(cantidad) || cantidad < 1 || cantidad > MAX_CANTIDAD) {
-      setFormError("La cantidad debe ser un entero mayor que cero.")
-      return
-    }
-
-    const minutos = config.conMinutos ? Number(formMinutes) : 0
-    if (config.conMinutos && (!Number.isSafeInteger(minutos) || minutos < 0 || minutos > MAX_CANTIDAD)) {
-      setFormError("Los minutos deben ser un entero mayor o igual a cero.")
-      return
-    }
-
-    const existing = findByDate(formDate)
-    const anterior: ValoresDia | null = existing
-      ? { cantidad: existing.cantidad, minutos: existing.minutos ?? 0, tipos: existing.tipos ?? [] }
-      : null
-    const mismosTipos = sortTipos(anterior?.tipos ?? []).join() === tipos.join()
-    if (anterior && anterior.cantidad === cantidad && anterior.minutos === minutos && mismosTipos) {
-      setFormError(`Ya hay ${describe(anterior)} para esta fecha. ${config.tipos ? "Marca todos los tipos del día." : "Si hubo reincidencia, captura el nuevo total."}`)
-      return
-    }
-
-    if (anterior) {
-      const confirmed = await notify.confirm({
-        title: "Actualizar registro del día",
-        description: `Ya hay ${describe(anterior)} el ${formDate}. Confirma que el nuevo total sea ${describe({ cantidad, minutos, tipos })}.`,
-        confirmLabel: "Actualizar",
-        tone: "warning",
-      })
-      if (!confirmed) return
-    }
-
-    setFormError(null)
-    const result = await saveForEmpleadoDia(numeroEmpleado, formDate, { cantidad, minutos, tipos }, anterior)
-    if (!result.success) {
-      setFormError(result.error)
-      void load()
-      return
-    }
-
-    const [year, month, day] = formDate.split("-")
-    setRecords(current => sortRecords([
-      ...current.filter(record => recordDate(record) !== formDate),
-      {
-        numero_empleado: numeroEmpleado, mes: `${year}-${month}`, dia: Number(day), cantidad,
-        ...(config.conMinutos ? { minutos } : {}),
-        ...(config.tipos ? { tipos } : {}),
-      },
-    ]))
-    setShowForm(false)
-    notify.success(anterior ? "Registro actualizado" : textosRegistro(config).capturado)
   }
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-end gap-2">
-          {canCapturePlantilla && (
-            <Button type="button" size="sm" className="touch-target" onClick={openForm}>
-              <Plus aria-hidden="true" />
-              {textosRegistro(config).nuevo}
-            </Button>
-          )}
-          <CompactPager label={`Paginación de ${config.plural}`} page={currentPage} totalPages={totalPages} onPageChange={setPage} />
       </div>
 
       {loading ? (
@@ -228,32 +128,8 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
               })}
             </TableBody>
           </Table>
+          <TablePagination page={currentPage} pageSize={PAGE_SIZE} total={records.length} onPageChange={setPage} label={`Paginación de ${config.plural}`} />
         </Card>
-      )}
-
-      {canCapturePlantilla && (
-        <RegistroPorDiaFormDialog
-          config={config}
-          open={showForm}
-          onOpenChange={open => {
-            setShowForm(open)
-            if (!open) setFormError(null)
-          }}
-          saving={saving}
-          date={formDate}
-          count={formCount}
-          minutes={formMinutes}
-          tipos={formTipos}
-          existing={existingDateRecord
-            ? { cantidad: existingDateRecord.cantidad, minutos: existingDateRecord.minutos ?? 0, tipos: existingDateRecord.tipos ?? [] }
-            : null}
-          error={formError}
-          onDateChange={selectDate}
-          onCountChange={setFormCount}
-          onMinutesChange={setFormMinutes}
-          onTiposChange={setFormTipos}
-          onSave={handleSave}
-        />
       )}
     </div>
   )

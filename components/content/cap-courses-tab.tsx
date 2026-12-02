@@ -1,17 +1,15 @@
 "use client"
+import { TablePagination } from "@/components/ui/table-pagination"
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useMemo } from "react"
-import { Download, FileSpreadsheet, FileUp, Plus } from "lucide-react"
+import { EllipsisVertical, Pencil, Plus } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { HeaderSearch } from "@/components/ui/header-search"
-import { CompactPager } from "@/components/ui/compact-pager"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
-import { downloadExcelReport } from "@/lib/capacitacion/excel"
-import { CapReportPreviewDialog } from "@/components/content/cap-report-preview-dialog"
-import { CapCourseAuditDialog } from "@/components/content/cap-course-audit-dialog"
-import { CapCourseItDialog } from "@/components/content/cap-course-it-dialog"
 import { CapCourseDetailView } from "@/components/content/cap-course-detail-view"
 import type { Course, Position, PositionCourse, Employee, EmployeeCourse } from "@/lib/hooks"
 
@@ -75,14 +73,7 @@ export function CapCoursesTab({
   const safePage = Math.min(coursePage, totalPages)
   const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
-  const [previewOpen, setPreviewOpen] = useState(false)
-  const [auditOpen, setAuditOpen] = useState(false)
-  const [itExportOpen, setItExportOpen] = useState(false)
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null)
-
-  const handleDownload = async () => {
-    await downloadExcelReport({ courses, positions, positionCourses, employees, empCourses })
-  }
 
   const selectedCourse = useMemo(() => {
     return courses.find(c => c.id === selectedCourseId) || null
@@ -90,7 +81,7 @@ export function CapCoursesTab({
 
   return (
     <div className="space-y-4">
-      {/* Auditoría y Reporte a la izquierda; Nuevo curso y paginación a la derecha. */}
+      {/* Nuevo curso y paginación a la derecha (Auditoría, Reporte y Formato IT están en las acciones rápidas). */}
       {!selectedCourse && (
         <>
           <HeaderSearch
@@ -100,27 +91,12 @@ export function CapCoursesTab({
             onValueChange={(value) => { setCourseSearch(value); setCoursePage(1) }}
           />
           <div className="@container flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" className="touch-target" disabled={loadingCourses || loadingDetails} onClick={() => setAuditOpen(true)}>
-              <FileSpreadsheet aria-hidden="true" />
-              <span>Auditoría</span>
-            </Button>
-            <Button variant="outline" size="sm" className="touch-target" disabled={loadingCourses || loadingDetails} onClick={() => setPreviewOpen(true)}>
-              <Download aria-hidden="true" />
-              <span>Reporte</span>
-            </Button>
-            <Button variant="outline" size="sm" className="touch-target" disabled={loadingCourses || loadingDetails} onClick={() => setItExportOpen(true)}>
-              <FileUp aria-hidden="true" />
-              <span>Formato IT</span>
-            </Button>
             <div className="ml-auto flex items-center gap-2">
               {!isReadOnly && (
                 <Button size="sm" className="touch-target" onClick={onNewCourse} aria-label="Nuevo curso">
                   <Plus aria-hidden="true" />
                   <span className="hidden @3xl:inline">Nuevo curso</span>
                 </Button>
-              )}
-              {!loadingCourses && (
-                <CompactPager label="Paginación de cursos" page={safePage} totalPages={totalPages} onPageChange={setCoursePage} />
               )}
             </div>
           </div>
@@ -140,8 +116,6 @@ export function CapCoursesTab({
               empCourses={empCourses}
               loadingDetails={loadingDetails}
               onBack={() => setSelectedCourseId(null)}
-              onEdit={onEditCourse}
-              isReadOnly={isReadOnly}
             />
           ) : filtered.length === 0 ? (
             <p className="rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
@@ -158,6 +132,7 @@ export function CapCoursesTab({
                     <TableHead scope="col" className={HEAD}>Curso</TableHead>
                     <TableHead scope="col" className={cn(HEAD, "hidden w-40 sm:table-cell")}>Tipo</TableHead>
                     <TableHead scope="col" className={cn(HEAD, "hidden w-24 text-right md:table-cell")}>Duración</TableHead>
+                    {!isReadOnly && <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -166,7 +141,7 @@ export function CapCoursesTab({
                       <TableCell>
                         <button type="button" onClick={event => { event.stopPropagation(); setSelectedCourseId(course.id) }}
                           className="block w-full truncate rounded-sm text-left text-label-sm text-foreground">
-                          {course.name}
+                          {nombrePropio(course.name)}
                         </button>
                         {course.tipo && <span className="block truncate text-body-sm text-muted-foreground sm:hidden">{course.tipo}</span>}
                       </TableCell>
@@ -174,38 +149,33 @@ export function CapCoursesTab({
                       <TableCell className="hidden text-right text-body-sm tabular-nums text-muted-foreground md:table-cell">
                         {course.duration_hours != null ? `${course.duration_hours} h` : "-"}
                       </TableCell>
+                      {!isReadOnly && (
+                        // Sin padding vertical: el botón de 44px no debe hacer la fila más alta que el nombre.
+                        <TableCell className="px-1 py-0 text-center" onClick={event => event.stopPropagation()}>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={`Más opciones para ${nombrePropio(course.name)}`}>
+                                <EllipsisVertical aria-hidden="true" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onSelect={() => onEditCourse(course)}>
+                                <Pencil aria-hidden="true" />Editar
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
+              <TablePagination page={safePage} pageSize={PAGE_SIZE} total={filtered.length} onPageChange={setCoursePage} label="Paginación de cursos" />
             </Card>
           )}
         </div>
       )}
 
-      <CapReportPreviewDialog
-        open={previewOpen}
-        onClose={() => setPreviewOpen(false)}
-        onDownload={handleDownload}
-        employeeCount={employees.length}
-        courseCount={courses.length}
-      />
-
-      <CapCourseAuditDialog
-        open={auditOpen}
-        onOpenChange={setAuditOpen}
-        courses={courses}
-        employees={employees}
-        empCourses={empCourses}
-      />
-
-      <CapCourseItDialog
-        open={itExportOpen}
-        onOpenChange={setItExportOpen}
-        courses={courses}
-        employees={employees}
-        empCourses={empCourses}
-      />
     </div>
   )
 }

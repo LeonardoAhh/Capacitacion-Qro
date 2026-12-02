@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react"
 import { Building2, CalendarDays, CalendarRange, Timer, Users } from "lucide-react"
 import { AutoHeight } from "@/components/ui/auto-height"
@@ -124,8 +125,8 @@ function TablaPersonal({ empleados, plural, conMinutos }: { empleados: Registros
           {empleados.map(empleado => (
             <TableRow key={empleado.numero}>
               <TableCell className="tabular-nums text-muted-foreground">{empleado.posicion}</TableCell>
-              <TableCell><span className="tabular-nums">{empleado.numero}</span> · {empleado.nombre}</TableCell>
-              <TableCell className="text-muted-foreground">{empleado.departamento}</TableCell>
+              <TableCell><span className="tabular-nums">{empleado.numero}</span> · {nombrePropio(empleado.nombre)}</TableCell>
+              <TableCell className="text-muted-foreground">{nombrePropio(empleado.departamento)}</TableCell>
               <TableCell className="text-right tabular-nums">{empleado.cantidad}</TableCell>
               {conMinutos && <TableCell className="text-right tabular-nums">{empleado.minutos}</TableCell>}
             </TableRow>
@@ -232,7 +233,7 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
               <PuntoTooltip punto={punto} departamentos={data.departamentos} plural={config.plural} tipo={tipo} />
             )}
           />
-          <PanelLegend items={data.departamentos.map((nombre, index) => ({ label: nombre, color: lineColor(index), outline: isSecondary(index) }))} />
+          <PanelLegend items={data.departamentos.map((nombre, index) => ({ label: nombrePropio(nombre), color: lineColor(index), outline: isSecondary(index) }))} />
         </>
       )}
     </>

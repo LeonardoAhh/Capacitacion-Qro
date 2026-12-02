@@ -73,7 +73,7 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
             {fotos.map((foto, index) => (
               <li key={foto.id}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada temporal de Storage */}
-                <img src={foto.url} alt={`Evidencia ${index + 1}`} className="aspect-square w-full rounded-md border border-border bg-muted object-cover" />
+                <img src={foto.miniatura} alt={`Evidencia ${index + 1}`} className="aspect-square w-full rounded-md border border-border bg-muted object-cover" />
               </li>
             ))}
           </ul>

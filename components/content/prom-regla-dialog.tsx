@@ -1,5 +1,6 @@
 "use client"
 
+import { nombrePropio } from "@/lib/texto/nombre-propio"
 import React, { useMemo, useState } from "react"
 import { CircleAlert, Save } from "lucide-react"
 import { Label } from "@/components/ui/label"
@@ -106,17 +107,17 @@ export function PromReglaDialog({
       onClose={onClose}
       size="sm"
       title={isEdit ? "Editar regla" : "Nueva regla"}
-      description={regla?.puesto ?? "Regla de promoción"}
+      description={nombrePropio(regla?.puesto) ?? "Regla de promoción"}
     >
       <ModalHeader
         title={isEdit ? "Editar regla" : "Nueva regla"}
-        subtitle={isEdit ? regla?.puesto : "Regla de promoción"}
+        subtitle={isEdit ? nombrePropio(regla?.puesto) : "Regla de promoción"}
         onClose={onClose}
       />
 
       <ModalBody className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label className="text-body-sm text-muted-foreground">Puesto actual</Label>
             <Input
               type="text"
@@ -130,7 +131,7 @@ export function PromReglaDialog({
               <p className="text-body-sm text-destructive">Ya existe una regla para ese puesto</p>
             )}
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label className="text-body-sm text-muted-foreground">Promoción a (opcional)</Label>
             <Input
               type="text"
@@ -143,7 +144,7 @@ export function PromReglaDialog({
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label className="text-body-sm text-muted-foreground">Temporalidad (meses)</Label>
             <Input
               type="number"
@@ -154,7 +155,7 @@ export function PromReglaDialog({
               className="bg-muted"
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label className="text-body-sm text-muted-foreground">Cal. examen mín.</Label>
             <Input
               type="number"
@@ -166,7 +167,7 @@ export function PromReglaDialog({
               className="bg-muted"
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label className="text-body-sm text-muted-foreground">Cal. evaluación mín.</Label>
             <Input
               type="number"
@@ -178,7 +179,7 @@ export function PromReglaDialog({
               className="bg-muted"
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label className="text-body-sm text-muted-foreground">% cursos mín.</Label>
             <Input
               type="number"
@@ -192,7 +193,7 @@ export function PromReglaDialog({
           </div>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label className="text-body-sm text-muted-foreground">Descripción (opcional)</Label>
           <Input
             type="text"

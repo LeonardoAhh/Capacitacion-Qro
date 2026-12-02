@@ -1,7 +1,8 @@
 "use client"
 
+import { Spinner } from "@/components/ui/spinner"
 import { useLinkStatus } from "next/link"
-import { Loader2, type LucideIcon } from "lucide-react"
+import { type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 /**
@@ -16,7 +17,7 @@ export function LinkPendingIcon({ icon: Icon, className }: { icon: LucideIcon; c
     <span className="grid shrink-0 place-items-center *:col-start-1 *:row-start-1">
       <Icon className={cn(className, "link-pending-out")} aria-hidden="true" />
       <span className="link-pending-in">
-        <Loader2 className={cn(className, "animate-spin motion-reduce:animate-none")} aria-hidden="true" />
+        <Spinner className={className} />
       </span>
     </span>
   )

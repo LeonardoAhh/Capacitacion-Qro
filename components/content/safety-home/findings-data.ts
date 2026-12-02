@@ -1,4 +1,6 @@
 import { supabase } from "@/lib/supabase/client"
+import { prepararFoto, rutaMiniatura } from "@/lib/imagen/comprimir"
+import { firmarRutas } from "@/lib/storage/firmas"
 import { isoATexto, textoAISO } from "@/lib/fechas"
 import type { FindingPreview } from "./finding-constraints"
 import {
@@ -13,6 +15,29 @@ import {
 import { isCompletionEvidenceFile, isFindingImageFile } from "./finding-file-types"
 
 const BUCKET = "safety-findings"
+/** Los nombres son únicos (uuid) y nunca cambian: el navegador puede guardarlos una semana. */
+const CACHE_ARCHIVO = "604800"
+
+/**
+ * Sube una evidencia en `base` (ruta sin extensión). Una foto se sube comprimida (JPEG, como Walk
+ * Capture) con su miniatura al lado; un PDF, o una foto que el navegador no puede leer, tal cual.
+ * Devuelve la ruta principal; todo lo subido queda en `subidos` para borrarlo si algo falla.
+ */
+async function subirEvidencia(base: string, file: File, subidos: string[]): Promise<string> {
+  const lista = file.type.startsWith("image/") ? await prepararFoto(file) : null
+  const archivos: { ruta: string; cuerpo: Blob; tipo: string }[] = lista
+    ? [
+        { ruta: `${base}.jpg`, cuerpo: lista.foto, tipo: "image/jpeg" },
+        { ruta: rutaMiniatura(`${base}.jpg`), cuerpo: lista.miniatura, tipo: "image/jpeg" },
+      ]
+    : [{ ruta: `${base}.${file.name.split(".").pop()?.toLowerCase()}`, cuerpo: file, tipo: file.type }]
+  for (const { ruta, cuerpo, tipo } of archivos) {
+    const { error } = await supabase.storage.from(BUCKET).upload(ruta, cuerpo, { contentType: tipo, cacheControl: CACHE_ARCHIVO })
+    if (error) throw error
+    subidos.push(ruta)
+  }
+  return archivos[0].ruta
+}
 
 type FindingRow = {
   id: string
@@ -46,31 +71,6 @@ export async function loadFindingSummaries(): Promise<FindingSummary[]> {
   }))
 }
 
-/** Lote máximo por petición de firmado (la API acepta listas; se parte para no mandar cuerpos enormes). */
-const LOTE_FIRMAS = 200
-
-/**
- * Firma muchas rutas con pocas peticiones. Una ruta que no se pudo firmar queda fuera del mapa
- * (la foto se omite, como antes con la firma individual).
- */
-async function firmarRutas(rutas: string[]): Promise<Map<string, string>> {
-  const unicas = [...new Set(rutas)]
-  const firmadas = new Map<string, string>()
-  for (let inicio = 0; inicio < unicas.length; inicio += LOTE_FIRMAS) {
-    const lote = unicas.slice(inicio, inicio + LOTE_FIRMAS)
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(lote, 3600)
-    if (error) {
-      console.warn("No se pudieron firmar evidencias de Safe Walk:", error)
-      continue
-    }
-    for (const item of data ?? []) {
-      if (item.path && item.signedUrl && !item.error) firmadas.set(item.path, item.signedUrl)
-      else if (item.error) console.warn("No se pudo firmar evidencia de Safe Walk:", item.path, item.error)
-    }
-  }
-  return firmadas
-}
-
 /** Hallazgos con sus fotos firmadas; con `rango` (AAAA-MM-DD), solo los de esas fechas (reporte semanal). */
 export async function loadFindings(rango?: { desde: string; hasta: string }): Promise<FindingPreview[]> {
   let query = supabase.from("safety_findings")
@@ -82,14 +82,18 @@ export async function loadFindings(rango?: { desde: string; hasta: string }): Pr
   if (error) throw error
 
   const rows = (data ?? []) as FindingRow[]
-  // Una sola petición firma todas las fotos (antes era una por foto).
-  const firmadas = await firmarRutas(rows.flatMap(row => [...row.evidence_paths, ...row.completion_evidence_paths]))
+  // Pocas peticiones firman todas las fotos y sus miniaturas, y se reutilizan las firmas vigentes.
+  const rutas = rows.flatMap(row => [...row.evidence_paths, ...row.completion_evidence_paths])
+  const firmadas = await firmarRutas(BUCKET, [...rutas, ...rutas.map(rutaMiniatura)])
   const signPath = (path: string) => firmadas.get(path) ?? ""
+  // Sin miniatura (fotos anteriores o PDF), la foto completa.
+  const signThumb = (path: string) => firmadas.get(rutaMiniatura(path)) ?? signPath(path)
 
   return rows.map((row) => {
     const rawUrls = row.evidence_paths.map(signPath)
     const completionUrls = row.completion_evidence_paths.map(signPath)
     const urls = rawUrls.filter(Boolean)
+    const thumbs = row.evidence_paths.filter(path => signPath(path)).map(signThumb)
     const [year] = row.finding_date.split("-")
     return {
       id: row.id,
@@ -104,10 +108,12 @@ export async function loadFindings(rango?: { desde: string; hasta: string }): Pr
       deadline: row.deadline,
       src: urls[0] ?? "",
       evidences: urls,
+      evidenceThumbs: thumbs,
       alt: row.title,
       evidencePaths: row.evidence_paths,
       completionEvidencePaths: row.completion_evidence_paths,
       completionEvidences: completionUrls,
+      completionThumbs: row.completion_evidence_paths.map(signThumb),
     }
   })
 }
@@ -148,6 +154,7 @@ export async function addCompletionEvidence(finding: FindingPreview, files: File
   const { data: userData, error: userError } = await supabase.auth.getUser()
   if (userError || !userData.user) throw userError ?? new Error("Inicia sesión para agregar evidencia.")
   const paths: string[] = []
+  const subidos: string[] = []
   try {
     const { data: current, error: readError } = await supabase.from("safety_findings")
       .select("completion_evidence_paths,status").eq("id", finding.id).single()
@@ -157,17 +164,14 @@ export async function addCompletionEvidence(finding: FindingPreview, files: File
     const status: FindingStatus = current.status === "Abierto" ? "En seguimiento" : current.status
     if (existingPaths.length + files.length > MAX_FINDING_IMAGES) throw new Error("Demasiadas evidencias de cumplimiento")
     for (const file of files) {
-      const path = `${userData.user.id}/${finding.id}/completion/${crypto.randomUUID()}.${file.name.split(".").pop()?.toLowerCase()}`
-      const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type })
-      if (error) throw error
-      paths.push(path)
+      paths.push(await subirEvidencia(`${userData.user.id}/${finding.id}/completion/${crypto.randomUUID()}`, file, subidos))
     }
     const { data, error } = await supabase.from("safety_findings")
       .update({ completion_evidence_paths: [...existingPaths, ...paths], status })
       .eq("id", finding.id).select("id").single()
     if (error || !data) throw error ?? new Error("No se pudo actualizar el hallazgo")
   } catch (error) {
-    if (paths.length) await supabase.storage.from(BUCKET).remove(paths)
+    if (subidos.length) await supabase.storage.from(BUCKET).remove(subidos)
     throw error
   }
 }
@@ -178,7 +182,8 @@ export async function deleteFinding(finding: FindingPreview): Promise<void> {
   if (error || !data) throw error ?? new Error("No se pudo borrar el hallazgo")
   const allPaths = [...finding.evidencePaths, ...finding.completionEvidencePaths]
   if (allPaths.length) {
-    const { error: storageError } = await supabase.storage.from(BUCKET).remove(allPaths)
+    // Con sus miniaturas; las fotos anteriores no tienen y se ignoran.
+    const { error: storageError } = await supabase.storage.from(BUCKET).remove([...allPaths, ...allPaths.map(rutaMiniatura)])
     if (storageError) console.error("No se pudieron borrar las evidencias del hallazgo.", storageError)
   }
 }
@@ -203,12 +208,10 @@ export async function createFinding(
   if (userError || !userData.user) throw userError ?? new Error("Inicia sesión para crear hallazgos.")
   const findingId = crypto.randomUUID()
   const paths: string[] = []
+  const subidos: string[] = []
   try {
     for (const file of files) {
-      const path = `${userData.user.id}/${findingId}/${crypto.randomUUID()}.${file.name.split(".").pop()?.toLowerCase()}`
-      const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type })
-      if (error) throw error
-      paths.push(path)
+      paths.push(await subirEvidencia(`${userData.user.id}/${findingId}/${crypto.randomUUID()}`, file, subidos))
     }
     const { error } = await supabase.from("safety_findings").insert({
       id: findingId,
@@ -225,7 +228,7 @@ export async function createFinding(
     if (error) throw error
     return findingId
   } catch (error) {
-    if (paths.length) await supabase.storage.from(BUCKET).remove(paths)
+    if (subidos.length) await supabase.storage.from(BUCKET).remove(subidos)
     throw error
   }
 }

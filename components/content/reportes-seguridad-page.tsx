@@ -1,8 +1,9 @@
 "use client"
 
+import { Spinner } from "@/components/ui/spinner"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type jsPDF from "jspdf"
-import { Download, HeartPulse, LayoutDashboard, Loader2 } from "lucide-react"
+import { Download, HeartPulse, LayoutDashboard } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { Progress } from "@/components/ui/progress"
@@ -170,7 +171,7 @@ function EstadoGeneracion({ etapa }: { etapa: Etapa }) {
       <div role="status" aria-live="polite"
         className="col-start-1 row-start-1 z-10 grid w-full max-w-xs gap-3 rounded-md border border-border bg-card p-4">
         <div className="flex items-start gap-3">
-          <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none" aria-hidden="true" />
+          <Spinner className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0">
             <p className="text-label-sm text-foreground">{texto}</p>
             {detalle && <p className="text-body-sm tabular-nums text-muted-foreground">{detalle}</p>}

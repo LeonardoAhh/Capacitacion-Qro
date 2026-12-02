@@ -1,5 +1,5 @@
 import React from "react"
-import { Loader2 } from "lucide-react"
+import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
@@ -46,7 +46,7 @@ export function RedesignModalFooter({
       disabled={saving || confirmDisabled}
       aria-busy={saving || undefined}
     >
-      {saving ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : confirmIcon}
+      {saving ? <Spinner /> : confirmIcon}
       {confirmLabel}
     </Button>
   )

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -107,6 +108,35 @@ const TableCaption = React.forwardRef<
 ))
 TableCaption.displayName = "TableCaption"
 
+export type TableSortDirection = "asc" | "desc" | null
+
+/** `aria-sort` del encabezado según la dirección de su orden. */
+function tableAriaSort(direction: TableSortDirection): React.AriaAttributes["aria-sort"] {
+  return direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none"
+}
+
+/**
+ * Encabezado que ordena la columna al hacer clic: va dentro de TableHead (que lleva
+ * `aria-sort={tableAriaSort(direction)}`). La flecha muestra el orden actual; sin orden, la doble
+ * flecha (↑↓) indica que se puede ordenar. `title` dice qué hará el siguiente clic.
+ */
+function TableSortButton({ direction, onClick, title, children, className }: {
+  direction: TableSortDirection
+  onClick: () => void
+  title?: string
+  children: React.ReactNode
+  className?: string
+}) {
+  const Icon = direction === "asc" ? ArrowUp : direction === "desc" ? ArrowDown : ArrowUpDown
+  return (
+    <button type="button" onClick={onClick} title={title}
+      className={cn("-mx-1 inline-flex items-center gap-1 rounded-sm px-1 uppercase transition-colors hover:text-foreground", direction && "text-foreground", className)}>
+      {children}
+      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+    </button>
+  )
+}
+
 export {
   Table,
   TableHeader,
@@ -116,4 +146,6 @@ export {
   TableRow,
   TableCell,
   TableCaption,
+  TableSortButton,
+  tableAriaSort,
 }

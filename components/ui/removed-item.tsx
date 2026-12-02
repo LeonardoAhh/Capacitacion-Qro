@@ -101,7 +101,8 @@ function RemovedItem({ label, avisoClassName, onDone }: { label: string; avisoCl
     <motion.div
       role="status"
       // Al caer, las mitades salen por encima de lo que sigue; al cerrarse el hueco, se recorta.
-      className={fase === "cierra" ? "relative overflow-hidden" : "relative z-10"}
+      // A los lados nunca salen: si no, la tabla o la página muestran una barra de scroll mientras caen.
+      className={fase === "cierra" ? "relative overflow-hidden" : "relative z-10 overflow-x-clip"}
       initial={false}
       animate={fase === "cierra" ? { height: 0 } : { height: "auto" }}
       transition={{ duration: CIERRE_MS / 1000, ease: APP_TRANSITION_EASE }}
