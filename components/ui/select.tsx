@@ -13,11 +13,11 @@ const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
 
 /**
- * default: selector con hairline del sistema, alineado con Button outline y tarjetas.
+ * default: selector con el borde de campo (--input, 3:1 como pide WCAG 1.4.11), igual que Input.
  * ghost: sin fondo ni borde hasta interacción, para controles ligeros en filas o encabezados.
  */
 const TRIGGER_VARIANTS = {
-  default: "w-full border border-border bg-card px-3 hover:bg-accent/60 data-[state=open]:bg-accent/70",
+  default: "w-full border border-input bg-card px-3 hover:bg-accent/60 data-[state=open]:bg-accent/70",
   ghost: "w-auto border border-transparent bg-transparent px-2 hover:bg-accent/60 data-[state=open]:bg-accent/70",
 } as const
 

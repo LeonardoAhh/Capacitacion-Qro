@@ -12,7 +12,7 @@ App autenticada (workspace): panel elevado con sidebar, header sticky, data grid
 
 Marketing conserva la estética ink-on-white: casi todo es neutro, un solo gradiente decorativo, tipografía apretada y bordes de 1px. El workspace ofrece las paletas clara y oscura definidas abajo; conserva sus colores semánticos para acciones y estados.
 
-Override aplicado en ViñoPlastic: la aplicación tiene paletas de tema claro y oscuro. El --primary es azul: #0070f3 en claro y #3d9bff en oscuro; acciones y estados seleccionados usan el token del tema. Los botones de marketing tipo pill conservan el color de tinta neutra del tema.
+Override aplicado en ViñoPlastic: la aplicación tiene paletas de tema claro y oscuro. Paleta Grafito (grises sin tinte visible, nunca blanco ni negro puro). El --primary es azul: #1463d8 en claro y #7cb1ff en oscuro; acciones y estados seleccionados usan el token del tema. Los botones de marketing tipo pill conservan el color de tinta neutra del tema.
 La preferencia de tema admite claro, oscuro y sistema. Sistema sigue la preferencia de color del dispositivo y se aplica antes de hidratar; si cambia mientras está seleccionado, la interfaz se actualiza sin reemplazar esa preferencia.
 
 2. Stack esperado
@@ -38,21 +38,21 @@ Si el proyecto difiere de esto, pregunta antes de añadir dependencias nuevas.
 3.1 Color
 css
 /* Tema claro (grises neutros) */
---background:        #f1f1f1;
---foreground:        #1c1c1c;
---card:              #fafafa;
---popover:           #fafafa;
---primary:           #0070f3;
+--background:        #f3f3f2;
+--foreground:        #1d1d1f;
+--card:              #fbfbfa;
+--popover:           #fbfbfa;
+--primary:           #1463d8;
 --primary-foreground:#ffffff;
---primary-text:      #0761d1;   /* azul como texto o ícono: usa text-primary-text, nunca text-primary */
---secondary:         #e2e2e2;
---muted:             #e9e9e9;
---muted-foreground:  #595959;
+--primary-text:      #1152b4;   /* azul como texto o ícono: usa text-primary-text, nunca text-primary */
+--secondary:         #e1e1de;
+--muted:             #ebebe9;
+--muted-foreground:  #56565b;
 --accent:            var(--secondary);
 --accent-foreground: var(--foreground);
---destructive:       #b91c1c;
---border:            #cccccc;
---input:             #808080;
+--destructive:       #a82116;
+--border:            #cdcdc9;   /* hairline de tarjetas y divisores (decorativo) */
+--input:             #929289;   /* borde de campos: 3:1 (WCAG 1.4.11) */
 --ring:              var(--muted-foreground);
 --sidebar:           var(--card);
 --chart-1:           #16a34a;
@@ -60,27 +60,27 @@ css
 --chart-3:           #f5a524;
 --chart-4:           #7c51c8;
 --chart-5:           #d4356a;
---success:           var(--chart-1-deep);   /* #137638 */
+--success:           var(--chart-1-deep);   /* #116338 */
 --warning:           #f5a623;
---warning-deep:      #92400e;
---info:              #0369a1;
+--warning-deep:      #8f3e0e;
+--info:              #0a5b8d;
 
 /* Tema oscuro (grises neutros) */
---background:        #131313;
---foreground:        #ededed;
---card:              #1b1b1b;
---popover:           #1b1b1b;
---primary:           #3d9bff;
---primary-foreground:#131313;
---primary-text:      var(--primary);
---secondary:         #2a2a2a;
---muted:             #222222;
---muted-foreground:  #adadad;
+--background:        #141415;
+--foreground:        #e7e7ea;
+--card:              #1c1c1e;
+--popover:           #1c1c1e;
+--primary:           #7cb1ff;
+--primary-foreground:#141415;
+--primary-text:      #84b6ff;
+--secondary:         #2e2e31;
+--muted:             #252528;
+--muted-foreground:  #b9b9bf;
 --accent:            var(--secondary);
 --accent-foreground: var(--foreground);
---destructive:       #ef4444;
---border:            #383838;
---input:             #6b6b6b;
+--destructive:       #f79d95;
+--border:            #3a3a40;
+--input:             #666671;
 --ring:              var(--muted-foreground);
 --sidebar:           var(--card);
 --chart-1:           #22c55e;
@@ -88,9 +88,9 @@ css
 --chart-3:           #f6ae31;
 --chart-4:           #ac86ea;
 --chart-5:           #eb7099;
---success:           var(--chart-1-deep);   /* #22c55e */
---warning-deep:      #f59e0b;
---info:              #0ea5e9;
+--success:           var(--chart-1-deep);   /* #47ca8b */
+--warning-deep:      #f0a43e;
+--info:              #6bbdeb;
 
 /* Estados: solo destructive / warning / success (verde = aprobado/cerrado) / info; nunca primary.
    Texto de estado saturado, nunca pastel; badges opacos (sin tintes con transparencia). */
@@ -203,7 +203,7 @@ ButtonIcon	Fondo canvas-elevated, texto ink, hairline, radius: 6px	Controles de 
 Regla dura: marketing = pill neutro de tinta. Nav/app = cuadrado 6px grafito (--primary). No mezcles las dos formas en el mismo contexto.
 
 Inputs
-TextInput: fondo bg-card (canvas-elevated), texto foreground, 1px solid border-border (nunca border-input oscuro), radius 6px, padding 8px 12px, body-md. Input, Textarea, SelectTrigger, MultiSelect y WeekStripCalendar comparten este mismo borde hairline. En barras de herramientas o captura horizontal en escritorio, usa md:h-(--control-height-sm) (36px) conservando 44px en movil.
+TextInput: fondo bg-card (canvas-elevated), texto foreground, 1px solid border-input (3:1, WCAG 1.4.11; hover a muted-foreground), radius 6px, padding 8px 12px, body-md. Input, Textarea, SelectTrigger, MultiSelect y WeekStripCalendar comparten este mismo borde de campo (border-input); tarjetas, badges y botones conservan el hairline. En barras de herramientas o captura horizontal en escritorio, usa md:h-(--control-height-sm) (36px) conservando 44px en movil.
 
 Focus: outline: 1.5px solid var(--ring) (muted-foreground); outline-offset: 1px; — nunca box-shadow de glow. Es una sola regla en app/globals.css; los componentes no declaran su foco, solo usan .focus-inset cuando su contenedor recorta el contorno.
 

@@ -117,34 +117,34 @@
         --floating-shadow: 0 2px 2px hsl(0 0% 0% / 0.04), 0 8px 16px -4px hsl(0 0% 0% / 0.06);
         --overlay-scrim: hsl(0 0% 0% / 0.4);
 
-        --background: 0 0% 94.5%;
-        --foreground: 0 0% 11%;
+        --background: 60 4% 95.1%;
+        --foreground: 240 3.3% 11.8%;
 
-        --card: 0 0% 98.2%;
-        --card-foreground: 0 0% 11%;
+        --card: 60 11.1% 98.2%;
+        --card-foreground: 240 3.3% 11.8%;
 
-        --popover: 0 0% 98.2%;
-        --popover-foreground: 0 0% 11%;
+        --popover: 60 11.1% 98.2%;
+        --popover-foreground: 240 3.3% 11.8%;
 
-        --primary: 212 100% 47.6%;
+        --primary: 215.8 83.1% 46.3%;
         --primary-foreground: 0 0% 100%;
         /* Azul como texto sobre tarjeta, fondo o muted: #0761d1 pasa AA (el primario se queda en 4.0:1). */
-        --primary-text: 213 93.5% 42.4%;
+        --primary-text: 216.1 82.7% 38.6%;
 
-        --secondary: 0 0% 88.5%;
-        --secondary-foreground: 0 0% 16%;
+        --secondary: 60 4.8% 87.6%;
+        --secondary-foreground: 240 3.3% 11.8%;
 
-        --muted: 0 0% 91.5%;
-        --muted-foreground: 0 0% 35%;
+        --muted: 60 4.8% 91.8%;
+        --muted-foreground: 240 2.8% 34.7%;
 
         --accent: var(--secondary);
         --accent-foreground: var(--foreground);
 
-        --destructive: 0 73.7% 41.8%;
+        --destructive: 4.5 76.8% 37.3%;
         --destructive-foreground: 0 0% 100%;
 
-        --border: 0 0% 80%;
-        --input: 0 0% 50%;
+        --border: 60 3.8% 79.6%;
+        --input: 60 4% 55.5%;
         /* Foco neutro: muted-foreground cumple 3:1 sobre fondo y tarjeta; el primario queda para acciones. */
         --ring: var(--muted-foreground);
 
@@ -164,7 +164,7 @@
         --sidebar-primary-foreground: var(--primary-foreground);
         --sidebar-accent: var(--secondary);
         --sidebar-accent-foreground: var(--foreground);
-        --sidebar-border: 0 0% 80%;
+        --sidebar-border: 60 3.8% 79.6%;
         --sidebar-ring: var(--ring);
         /* Elemento seleccionado "elevado": en claro, tarjeta con sombra suave. */
         --sidebar-active: var(--card);
@@ -176,11 +176,11 @@
         --warning: 37.43 91.78% 54.9%;
         --warning-foreground: 0 0% 11%;
         /* Texto de estado sobre tarjeta o fondo: tonos saturados (nunca pastel) con contraste AA. */
-        --warning-deep: 23 82.5% 31.4%;
-        --chart-1-deep: 142 72% 27%;
+        --warning-deep: 22.3 82.2% 30.8%;
+        --chart-1-deep: 148.5 70.7% 22.7%;
         /* Fondo tenue y opaco de --chart-1 (p. ej. la racha del calendario): no deja ver lo que hay detrás. */
         --chart-1-soft: 138 76.5% 96.7%;
-        --info: 201 96.3% 32.2%;
+        --info: 202.9 86.8% 29.6%;
         --info-foreground: 0 0% 98%;
 
         /* Radios canónicos de design.md. */
@@ -237,33 +237,33 @@
     .dark {
         color-scheme: dark;
 
-        --background: 0 0% 7.5%;
-        --foreground: 0 0% 93%;
+        --background: 240 2.4% 8%;
+        --foreground: 240 6.7% 91.2%;
 
-        --card: 0 0% 10.5%;
-        --card-foreground: 0 0% 93%;
+        --card: 240 3.4% 11.4%;
+        --card-foreground: 240 6.7% 91.2%;
 
-        --popover: 0 0% 10.5%;
-        --popover-foreground: 0 0% 93%;
+        --popover: 240 3.4% 11.4%;
+        --popover-foreground: 240 6.7% 91.2%;
 
-        --primary: 212 100% 62%;
-        --primary-foreground: 0 0% 7.5%;
-        --primary-text: var(--primary);
+        --primary: 215.7 100% 74.3%;
+        --primary-foreground: 240 2.4% 8%;
+        --primary-text: 215.6 100% 75.9%;
 
-        --secondary: 0 0% 16.5%;
-        --secondary-foreground: 0 0% 91%;
+        --secondary: 240 3.2% 18.6%;
+        --secondary-foreground: 240 6.7% 91.2%;
 
-        --muted: 0 0% 13.5%;
-        --muted-foreground: 0 0% 68%;
+        --muted: 240 3.9% 15.1%;
+        --muted-foreground: 240 4.5% 73.7%;
 
         --accent: var(--secondary);
         --accent-foreground: var(--foreground);
 
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 0 0% 7.5%;
+        --destructive: 4.9 86% 77.6%;
+        --destructive-foreground: 240 2.4% 8%;
 
-        --border: 0 0% 22%;
-        --input: 0 0% 42%;
+        --border: 240 4.9% 23.9%;
+        --input: 240 5.1% 42.2%;
         --ring: var(--muted-foreground);
 
         --chart-1: 142 70.6% 45.3%;
@@ -278,7 +278,7 @@
         --sidebar-primary-foreground: var(--primary-foreground);
         --sidebar-accent: var(--secondary);
         --sidebar-accent-foreground: var(--foreground);
-        --sidebar-border: 0 0% 22%;
+        --sidebar-border: 240 4.9% 23.9%;
         --sidebar-ring: var(--ring);
         /* En oscuro la sombra no se ve: superficie un tono más clara y un brillo fino arriba. */
         --sidebar-active: var(--secondary);
@@ -286,10 +286,10 @@
 
         --success: var(--chart-1-deep);
         --success-foreground: 0 0% 7.5%;
-        --warning-deep: 38 92.1% 50.2%;
-        --chart-1-deep: 142 70.6% 45.3%;
+        --warning-deep: 34.4 85.6% 59.2%;
+        --chart-1-deep: 151.1 55.3% 53.5%;
         --chart-1-soft: 143 34.4% 12%;
-        --info: 199 88.7% 48.4%;
+        --info: 201.6 76.2% 67.1%;
         --info-foreground: 0 0% 7.5%;
     }
 
