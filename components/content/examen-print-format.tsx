@@ -2,9 +2,7 @@
 
 import { forwardRef } from "react"
 import type { ExamenGenerado } from "@/lib/hooks/useGeneradorExamen"
-import type { PreguntaExamen } from "@/lib/hooks/useExamenes"
 import { COMPANY_NAME, COMPANY_SUBTITLE } from "@/lib/constants/company"
-import { generarFolioExamen } from "@/lib/utils"
 
 interface ExamenPrintFormatProps {
   examen: ExamenGenerado
@@ -26,12 +24,10 @@ function CabeceraExamen({
   empleado,
   fecha,
   transicion,
-  id,
 }: {
   empleado: ExamenGenerado["empleado"]
   fecha: string
   transicion: ExamenGenerado["transicion"]
-  id?: string
 }) {
   return (
     <header className="mb-3">
@@ -98,7 +94,6 @@ const ExamenPrintFormat = forwardRef<HTMLDivElement, ExamenPrintFormatProps>(
           empleado={empleado}
           fecha={fecha}
           transicion={examen.transicion}
-          id={examen.id}
         />
 
         {/* Lista continua de preguntas. CSS break-inside-avoid se encarga de la paginación natural */}

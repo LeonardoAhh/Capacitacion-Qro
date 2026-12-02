@@ -147,7 +147,7 @@ function Popover({ scopeRef, anchorKey, ariaLabel, onClose, children }: PopoverP
   }, [anchorKey, scopeRef])
 
   const keyRef = React.useRef(anchorKey)
-  keyRef.current = anchorKey
+  React.useLayoutEffect(() => { keyRef.current = anchorKey })
   React.useEffect(
     () => () => {
       const scope = scopeRef.current ?? document
@@ -400,7 +400,8 @@ interface SegmentProps {
   role: "field" | "operator" | "value"
   children: React.ReactNode
   onOpen: () => void
-  registerRef: (el: HTMLButtonElement | null) => void
+  /** Posición en el orden de foco con flechas (`data-fb-item`). */
+  itemIndex: number
   tabIndex: number
   ariaLabel: string
   anchorKey: string
@@ -414,7 +415,7 @@ function Segment({
   role,
   children,
   onOpen,
-  registerRef,
+  itemIndex,
   tabIndex,
   ariaLabel,
   anchorKey,
@@ -426,7 +427,7 @@ function Segment({
   return (
     <button
       type="button"
-      ref={registerRef}
+      data-fb-item={itemIndex}
       tabIndex={tabIndex}
       aria-label={ariaLabel}
       aria-haspopup="listbox"
@@ -473,7 +474,6 @@ export function FilterBar({
   const [flashId, setFlashId] = React.useState<string | null>(null)
 
   const barRef = React.useRef<HTMLDivElement>(null)
-  const itemRefs = React.useRef<(HTMLButtonElement | null)[]>([])
   const [focusIdx, setFocusIdx] = React.useState(0)
 
   const [asyncState, setAsyncState] = React.useState<
@@ -508,7 +508,7 @@ export function FilterBar({
   const focusItem = (idx: number) => {
     const clamped = Math.max(0, Math.min(idx, itemMeta.length - 1))
     setFocusIdx(clamped)
-    itemRefs.current[clamped]?.focus()
+    barRef.current?.querySelector<HTMLButtonElement>(`[data-fb-item="${clamped}"]`)?.focus()
   }
 
   // Al cerrar un popover sin confirmar valor, descarta el borrador o token vacío.
@@ -679,9 +679,6 @@ export function FilterBar({
     const idx = itemIndex++
     return {
       idx,
-      register: (el: HTMLButtonElement | null) => {
-        itemRefs.current[idx] = el
-      },
       tabIndex: idx === focusIdx ? 0 : -1,
       onFocus: () => setFocusIdx(idx),
     }
@@ -838,7 +835,7 @@ export function FilterBar({
               {canChangeField && fieldItem ? (
                 <Segment
                   role="field"
-                  registerRef={fieldItem.register}
+                  itemIndex={fieldItem.idx}
                   tabIndex={fieldItem.tabIndex}
                   onFocus={fieldItem.onFocus}
                   anchorKey={`${filter.id}:field`}
@@ -870,7 +867,7 @@ export function FilterBar({
                   {canChangeOp && opItem ? (
                     <Segment
                       role="operator"
-                      registerRef={opItem.register}
+                      itemIndex={opItem.idx}
                       tabIndex={opItem.tabIndex}
                       onFocus={opItem.onFocus}
                       anchorKey={`${filter.id}:operator`}
@@ -894,7 +891,7 @@ export function FilterBar({
               {valueItem ? (
                 <Segment
                   role="value"
-                  registerRef={valueItem.register}
+                  itemIndex={valueItem.idx}
                   tabIndex={valueItem.tabIndex}
                   onFocus={valueItem.onFocus}
                   anchorKey={`${filter.id}:value`}
@@ -917,7 +914,7 @@ export function FilterBar({
                   <span aria-hidden="true" className="w-px self-stretch bg-border" />
                   <button
                     type="button"
-                    ref={removeItem.register}
+                    data-fb-item={removeItem.idx}
                     tabIndex={removeItem.tabIndex}
                     onFocus={removeItem.onFocus}
                     onClick={() => removeFilter(filter.id, removeItem.idx)}
@@ -939,7 +936,7 @@ export function FilterBar({
         return (
           <button
             type="button"
-            ref={addItem.register}
+            data-fb-item={addItem.idx}
             tabIndex={addItem.tabIndex}
             onFocus={addItem.onFocus}
             data-fb-anchor="add"

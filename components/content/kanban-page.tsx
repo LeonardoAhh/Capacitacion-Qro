@@ -142,7 +142,7 @@ export default function KanbanPage() {
   const detalle = detalleId ? tarjetas.find(tarjeta => tarjeta.id === detalleId) ?? null : null
 
   // Estables para el efecto de KanbanEnlaces.
-  const abrirDesdeEnlace = useCallback((id: string) => setDetalleId(id), [])
+  const abrirDesdeEnlace = useCallback((id: string) => setDetalleId(id), [setDetalleId])
   const nuevaDesdeEnlace = useCallback((datos: TarjetaDesde) => setDialog({
     tarjeta: null,
     estado: "por_hacer",
@@ -150,7 +150,7 @@ export default function KanbanPage() {
       tipo: "actividad", estado: "por_hacer", prioridad: "media", responsable_id: null, repeticion: "ninguna", colaboradores: [],
       ...datos,
     },
-  }), [])
+  }), [setDialog])
 
   const verAnterioresBoton = antiguas > 0 && (
     <Button type="button" variant="ghost" size="sm" className="self-start px-2 text-muted-foreground"

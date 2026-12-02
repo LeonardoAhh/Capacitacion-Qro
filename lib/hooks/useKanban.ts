@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import {
@@ -43,7 +43,8 @@ export function useKanban() {
   const tarjetasRef = useRef(tarjetas)
   // Tarjetas borradas aquí que siguen en pantalla mientras su animación termina (ver `quitar`).
   const borrandoRef = useRef(new Set<string>())
-  tarjetasRef.current = tarjetas
+  // Se actualiza al confirmar el render, antes de los efectos que lo leen.
+  useLayoutEffect(() => { tarjetasRef.current = tarjetas })
   const requestIdRef = useRef(0)
   const mountedRef = useRef(true)
 

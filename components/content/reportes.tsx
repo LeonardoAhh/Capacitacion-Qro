@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { FileText } from "lucide-react"
 import jsPDF from "jspdf"
-import autoTable from "jspdf-autotable"
+import autoTable, { type CellHookData } from "jspdf-autotable"
 
 import { useCapacitacion } from "@/lib/hooks"
 import type { Employee } from "@/lib/hooks"
@@ -33,11 +33,6 @@ export default function ReportesContent() {
   const [generating, setGenerating] = useState(false)
   const [page, setPage] = useState(1)
 
-  useEffect(() => {
-    loadEmployees()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   const loadEmployees = async () => {
     setLoading(true)
     try {
@@ -50,6 +45,12 @@ export default function ReportesContent() {
       setLoading(false)
     }
   }
+
+  // Una sola carga al abrir: las funciones de useCapacitacion cambian en cada render.
+  useEffect(() => {
+    loadEmployees()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const filtered = useMemo(() => {
     if (!search) return employees
@@ -171,7 +172,7 @@ export default function ReportesContent() {
               2: { cellWidth: 28, halign: "center" },
               3: { cellWidth: 34, halign: "center" }
             },
-            willDrawCell: function(data: any) {
+            willDrawCell: function(data: CellHookData) {
               if (data.section === 'body' && data.column.index === 1) {
                 if (data.cell.raw === 'Aprobado') {
                   data.cell.styles.textColor = [22, 163, 74] // green
@@ -185,7 +186,7 @@ export default function ReportesContent() {
             }
           })
           
-          startY = (doc as any).lastAutoTable.finalY + 12
+          startY = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 12
         })
       }
       

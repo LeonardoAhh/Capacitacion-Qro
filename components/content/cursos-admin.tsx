@@ -331,8 +331,6 @@ interface CursoRowProps {
 }
 
 function CursoRow({ curso, canEdit, onEdit, onToggle, onDelete }: CursoRowProps) {
-  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=${encodeURIComponent(curso.url)}&margin=4`
-
   return (
     <Card className={`transition-opacity ${curso.activo ? "" : "opacity-60"}`}>
       <CardContent className="p-6">

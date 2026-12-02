@@ -64,7 +64,21 @@ function setEntry(userId: string, patch: Partial<ProfileEntry>) {
   listeners.forEach(listener => listener())
 }
 
-type ProfileRow = Record<string, any>
+/** Columnas de `profiles` que usa la app (la consulta trae `*`). */
+interface ProfileRow {
+  id: string
+  first_name: string
+  last_name: string
+  display_name: string
+  email: string
+  avatar_url: string | null
+  puesto: string | null
+  language: string | null
+  date_format: string | null
+  theme_preferences: ThemePreferences | null
+  desempeno_practica_vista: boolean | null
+  acceso_anterior: string | null
+}
 
 function toProfile(row: ProfileRow, skills: string[] = []): UserProfile {
   return {
@@ -117,7 +131,7 @@ async function createDefaultProfile(userId: string): Promise<UserProfile | null>
       // 23505 = unique_violation: the profile already exists.
       // This is a benign race condition (StrictMode double-invoke, concurrent
       // renders, etc.). Silently fetch and return the existing row.
-      if ((error as any).code === '23505') {
+      if (error.code === '23505') {
         const { data: existing } = await selectProfile(userId)
         return existing ? toProfile(existing) : null
       }
@@ -186,7 +200,7 @@ export function useProfile(userId?: string) {
     try {
       setEntry(userId, { error: null })
 
-      const dbUpdates: Record<string, any> = { updated_at: new Date().toISOString() }
+      const dbUpdates: Record<string, unknown> = { updated_at: new Date().toISOString() }
       if (updates.firstName !== undefined) dbUpdates.first_name = updates.firstName
       if (updates.lastName !== undefined) dbUpdates.last_name = updates.lastName
       if (updates.displayName !== undefined) dbUpdates.display_name = updates.displayName

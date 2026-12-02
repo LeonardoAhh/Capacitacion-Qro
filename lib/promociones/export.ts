@@ -305,7 +305,7 @@ export async function exportPromocionesPDF(empleados: EmpleadoPromocion[], meta?
 // ════════════════════════════════════════════════════════════════════════════
 export async function exportPromocionesExcel(empleados: EmpleadoPromocion[], meta?: ExportMeta) {
     const ExcelJS = await import("exceljs")
-    // @ts-ignore - file-saver no trae tipos en este proyecto
+    // @ts-expect-error - file-saver no trae tipos en este proyecto
     const { saveAs } = await import("file-saver")
 
     const rows = buildRows(empleados)
