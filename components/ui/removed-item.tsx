@@ -8,17 +8,33 @@ import { APP_TRANSITION_EASE, useAppReducedMotion } from "@/components/app-trans
 import { TableCell, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
-/** Cuánto se lee el aviso antes de romperse, cuánto tarda en caer y en cerrarse el hueco. */
+/** Cuánto se lee el aviso, cuánto dura la grieta, cuánto tarda en caer y en cerrarse el hueco. */
 const AVISO_MS = 900
-const CAIDA_MS = 450
+const GRIETA_MS = 140
+const CAIDA_MS = 520
 const CIERRE_MS = 280
+/** La mitad derecha cede un poco después que la izquierda. */
+const RETRASO_DERECHA_MS = 70
 
-type Fase = "aviso" | "cae" | "cierra"
+type Fase = "aviso" | "grieta" | "cae" | "cierra"
 
 /**
- * Registro recién borrado: muestra el aviso ("Empleado eliminado") en su lugar, se parte en dos
- * mitades que caen y el hueco se cierra; al terminar llama a `onDone` para quitarlo de la lista.
- * Con movimiento reducido solo se ve el aviso. `aviso` da la forma: fila de tabla o tarjeta.
+ * Grieta irregular por el centro, en px para que se vea igual en una fila de teléfono y en una de
+ * escritorio. Cada mitad usa los mismos puntos, así que juntas se leen como una sola pieza.
+ */
+const GRIETA = ["calc(50% + 6px) 0", "calc(50% - 5px) 28%", "calc(50% + 4px) 52%", "calc(50% - 6px) 76%", "calc(50% + 2px) 100%"]
+const CLIP = {
+  izquierda: `polygon(0 0, ${GRIETA.join(", ")}, 0 100%)`,
+  derecha: `polygon(${GRIETA.join(", ")}, 100% 100%, 100% 0)`,
+}
+
+/** Fondo del aviso: la superficie de la tarjeta con un tinte rojo, opaco para tapar lo que pasa debajo al caer. */
+const SUPERFICIE = "linear-gradient(hsl(var(--destructive) / 0.06), hsl(var(--destructive) / 0.06)), hsl(var(--card))"
+
+/**
+ * Registro recién borrado: el registro se vuelve el aviso ("Empleado eliminado"), se agrieta por el
+ * centro y sus dos mitades caen con el texto; luego el hueco se cierra y `onDone` lo quita de la lista.
+ * Con movimiento reducido solo se ve el aviso. `avisoClassName` da la forma: fila de tabla o tarjeta.
  */
 function RemovedItem({ label, avisoClassName, onDone }: { label: string; avisoClassName: string; onDone: () => void }) {
   const reducedMotion = useAppReducedMotion()
@@ -34,32 +50,52 @@ function RemovedItem({ label, avisoClassName, onDone }: { label: string; avisoCl
       const fin = window.setTimeout(done, AVISO_MS)
       return () => window.clearTimeout(fin)
     }
-    const cae = window.setTimeout(() => setFase("cae"), AVISO_MS)
-    const cierra = window.setTimeout(() => setFase("cierra"), AVISO_MS + CAIDA_MS)
-    const fin = window.setTimeout(done, AVISO_MS + CAIDA_MS + CIERRE_MS)
-    return () => { window.clearTimeout(cae); window.clearTimeout(cierra); window.clearTimeout(fin) }
+    const pasos = [
+      window.setTimeout(() => setFase("grieta"), AVISO_MS),
+      window.setTimeout(() => setFase("cae"), AVISO_MS + GRIETA_MS),
+      window.setTimeout(() => setFase("cierra"), AVISO_MS + GRIETA_MS + CAIDA_MS + RETRASO_DERECHA_MS),
+      window.setTimeout(done, AVISO_MS + GRIETA_MS + CAIDA_MS + RETRASO_DERECHA_MS + CIERRE_MS),
+    ]
+    return () => pasos.forEach((id) => window.clearTimeout(id))
   }, [reducedMotion])
 
   const aviso = (
-    <span className={cn("flex items-center gap-2 text-label-sm text-destructive", avisoClassName)}>
+    <span className={cn("flex items-center gap-2 text-label-sm text-destructive", avisoClassName)}
+      style={{ background: SUPERFICIE }}>
       <Trash2 className="size-4 shrink-0" aria-hidden="true" />
       {label}
     </span>
   )
-  const caida = { duration: CAIDA_MS / 1000, ease: [0.55, 0, 1, 0.45] as const }
-  // Cada mitad cae girando hacia su lado: el registro "se rompe" por la mitad.
-  const mitad = (lado: "izquierda" | "derecha"): ReactNode => (
-    <motion.span
-      aria-hidden="true"
-      className="absolute inset-0"
-      style={{ clipPath: lado === "izquierda" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)", transformOrigin: lado === "izquierda" ? "25% 50%" : "75% 50%" }}
-      initial={false}
-      animate={fase === "aviso" ? { y: 0, rotate: 0, opacity: 1 } : { y: 32, rotate: lado === "izquierda" ? -6 : 6, opacity: 0 }}
-      transition={caida}
-    >
-      {aviso}
-    </motion.span>
-  )
+  // Cada mitad cuelga de su esquina superior exterior: la grieta se abre, el borde roto baja y cae.
+  const mitad = (lado: "izquierda" | "derecha"): ReactNode => {
+    const signo = lado === "izquierda" ? -1 : 1
+    const giro = -signo
+    const animate =
+      fase === "aviso" ? { x: 0, y: 0, rotate: 0, opacity: 1 }
+      : fase === "grieta" ? { x: signo * 3, y: 2, rotate: giro * 2, opacity: 1 }
+      : { x: signo * 14, y: 72, rotate: giro * 10, opacity: 0 }
+    const transition =
+      fase === "grieta" ? { duration: GRIETA_MS / 1000, ease: "easeOut" as const }
+      : {
+          duration: CAIDA_MS / 1000,
+          delay: lado === "derecha" ? RETRASO_DERECHA_MS / 1000 : 0,
+          // Acelera como algo que cae; la opacidad se va solo en el último tramo.
+          y: { duration: CAIDA_MS / 1000, ease: [0.5, 0, 0.9, 0.5] as const, delay: lado === "derecha" ? RETRASO_DERECHA_MS / 1000 : 0 },
+          opacity: { duration: CAIDA_MS / 2000, delay: (CAIDA_MS / 2 + (lado === "derecha" ? RETRASO_DERECHA_MS : 0)) / 1000 },
+        }
+    return (
+      <motion.span
+        aria-hidden="true"
+        className="absolute inset-0 will-change-transform"
+        style={{ clipPath: CLIP[lado], transformOrigin: lado === "izquierda" ? "0% 0%" : "100% 0%" }}
+        initial={false}
+        animate={animate}
+        transition={transition}
+      >
+        {aviso}
+      </motion.span>
+    )
+  }
 
   return (
     <motion.div
