@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react"
+import { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore } from "react"
 import { Briefcase, BookOpen, BookUp, ClipboardList, FileUp, MessageSquareShare } from "lucide-react"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { useCapacitacion, useNuevoIngreso, useRole } from "@/lib/hooks"
@@ -41,6 +41,21 @@ function isPlantillaTab(value: string | null): value is PlantillaTab {
   return SECCIONES.some(seccion => seccion.id === value)
 }
 
+/** Apartado de la URL (enlaces directos); si no hay, el último que se abrió. */
+function leerApartadoGuardado(): PlantillaTab | null {
+  try {
+    const pedido = new URLSearchParams(window.location.search).get("seccion")
+    const saved = isPlantillaTab(pedido) ? pedido : sessionStorage.getItem(TAB_STORAGE_KEY)
+    return isPlantillaTab(saved) ? saved : null
+  } catch {
+    // sessionStorage puede no estar disponible en contextos restringidos.
+    return null
+  }
+}
+
+/** El apartado guardado no avisa de cambios: se lee al hidratar y lo que se elija después va en estado. */
+const sinSuscripcion = () => () => {}
+
 /** La URL dice el apartado (`?seccion=`); Empleados es la dirección sin parámetro. */
 function hrefDeApartado(tab: PlantillaTab) {
   return tab === "historial" ? PLANTILLA_PATH : `${PLANTILLA_PATH}?seccion=${tab}`
@@ -48,7 +63,10 @@ function hrefDeApartado(tab: PlantillaTab) {
 
 export default function CapacitacionContent() {
   const { canEdit, isReadOnly, employeesOnly } = useRole()
-  const [activeTab, setActiveTab] = useState<PlantillaTab>("historial")
+  // Lo que se elige en la página manda; si no se ha elegido, el apartado guardado (solo existe en el navegador).
+  const [chosenTab, setChosenTab] = useState<PlantillaTab | null>(null)
+  const storedTab = useSyncExternalStore(sinSuscripcion, leerApartadoGuardado, () => null)
+  const activeTab = chosenTab ?? storedTab ?? "historial"
   const {
     fetchDepartments, fetchPositions, fetchCourses,
     fetchAllPositionCourses, fetchAllEmployeeCourses,
@@ -227,21 +245,11 @@ export default function CapacitacionContent() {
   useEffect(() => {
     loadPositionData()
     loadEmployees()
-    try {
-      // Primero el apartado de la URL (enlaces directos); si no hay, el último que se abrió.
-      const pedido = new URLSearchParams(window.location.search).get("seccion")
-      const saved = isPlantillaTab(pedido) ? pedido : sessionStorage.getItem(TAB_STORAGE_KEY)
-      if (isPlantillaTab(saved)) {
-        setActiveTab(saved)
-        if (saved === "cursos") void loadCoursesTabData()
-      }
-    } catch {
-      // sessionStorage puede no estar disponible en contextos restringidos.
-    }
+    if (leerApartadoGuardado() === "cursos") void loadCoursesTabData()
   }, [loadCoursesTabData, loadEmployees, loadPositionData])
 
   const handleTabChange = useCallback(async (next: PlantillaTab) => {
-    setActiveTab(next)
+    setChosenTab(next)
     window.history.replaceState(null, "", hrefDeApartado(next))
     try { sessionStorage.setItem(TAB_STORAGE_KEY, next) } catch { /* ignore */ }
     if (next === "cursos") {

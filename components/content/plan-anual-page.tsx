@@ -62,8 +62,10 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
   const [yearResolved, setYearResolved] = useState(initialYear !== null)
   const [courses, setCourses] = useState<CursoPlan[]>([])
   const [loadedYear, setLoadedYear] = useState<number | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  // El error es de un año: al cambiar de año deja de mostrarse y vuelve el esqueleto.
+  const [failure, setFailure] = useState<{ year: number; message: string } | null>(null)
+  const error = failure?.year === year ? failure.message : null
+  const loading = loadedYear !== year && !error
   const [startOpen, setStartOpen] = useState(false)
   const [fijos, setFijos] = useState<CursoFijo[]>([])
   const [addOpen, setAddOpen] = useState(false)
@@ -102,23 +104,20 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
   useEffect(() => {
     if (!yearResolved) return
     let active = true
-    setLoading(true)
-    setError(null)
     cargarPlan(year).then(data => {
       if (!active) return
       setMonths(data.meses)
       setCourses(data.cursos)
       setSelectedMonth(current => data.meses.includes(current) ? current : data.meses[0] ?? 1)
       setLoadedYear(year)
+      setFailure(null)
     }).catch(cause => {
-      if (active) setError(describeSupabaseError(cause, "No se pudo cargar el plan anual"))
-    }).finally(() => {
-      if (active) setLoading(false)
+      if (active) setFailure({ year, message: describeSupabaseError(cause, "No se pudo cargar el plan anual") })
     })
     return () => { active = false }
   }, [year, yearResolved])
 
-  const ready = loadedYear === year && !loading && !error
+  const ready = loadedYear === year
   // El filtro solo lista años con plan; el año nuevo se elige en Iniciar mes.
   const yearOptions = aniosConDatos(year, planYears)
   const monthOptions = months.length ? months : [selectedMonth]
