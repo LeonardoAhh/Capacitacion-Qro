@@ -5,26 +5,60 @@ import { createContext, startTransition, useCallback, useContext, useEffect, use
 import {
   DENSITY_CLASSES,
   FONT_SIZE_MAP,
-  APP_THEME_COLORS,
+  isAccentTone,
+  isContrastMode,
+  isDarkPreset,
   isDensity,
+  isFontFamily,
+  isLightPreset,
   isThemeMode,
+  resolveMetaThemeColor,
   THEME_STORAGE_KEYS,
+  type AccentTone,
+  type ContrastMode,
+  type DarkPreset,
   type Density,
+  type FontFamily,
   type FontSize,
+  type LightPreset,
+  type ResolvedThemeMode,
   type ThemeMode,
 } from "@/lib/theme/constants"
 
-export type { Density, FontSize, ThemeMode }
+export type {
+  AccentTone,
+  ContrastMode,
+  DarkPreset,
+  Density,
+  FontFamily,
+  FontSize,
+  LightPreset,
+  ResolvedThemeMode,
+  ThemeMode,
+}
 
 type ThemeContextType = {
   themeMode: ThemeMode
+  resolvedTheme: ResolvedThemeMode
+  contrast: ContrastMode
+  fontFamily: FontFamily
   fontSize: FontSize
   density: Density
   reducedMotion: boolean
+  lightPreset: LightPreset
+  darkPreset: DarkPreset
+  lightAccent: AccentTone
+  darkAccent: AccentTone
   setThemeMode: (mode: ThemeMode) => void
+  setContrast: (contrast: ContrastMode) => void
+  setFontFamily: (font: FontFamily) => void
   setFontSize: (size: FontSize) => void
   setDensity: (density: Density) => void
   setReducedMotion: (reduced: boolean) => void
+  setLightPreset: (preset: LightPreset) => void
+  setDarkPreset: (preset: DarkPreset) => void
+  setLightAccent: (accent: AccentTone) => void
+  setDarkAccent: (accent: AccentTone) => void
   resetTheme: () => void
 }
 
@@ -34,14 +68,30 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [initialized, setInitialized] = useState(false)
   const [themeMode, setThemeModeState] = useState<ThemeMode>("system")
   const [systemPrefersDark, setSystemPrefersDark] = useState(false)
+  const [contrast, setContrastState] = useState<ContrastMode>("default")
+  const [fontFamily, setFontFamilyState] = useState<FontFamily>("ibm-plex")
   const [fontSize, setFontSizeState] = useState<FontSize>("medium")
   const [density, setDensityState] = useState<Density>("auto")
   const [reducedMotion, setReducedMotionState] = useState(false)
+  const [lightPreset, setLightPresetState] = useState<LightPreset>("graphite")
+  const [darkPreset, setDarkPresetState] = useState<DarkPreset>("graphite")
+  const [lightAccent, setLightAccentState] = useState<AccentTone>("blue")
+  const [darkAccent, setDarkAccentState] = useState<AccentTone>("blue")
 
   const setThemeMode = useCallback((mode: ThemeMode) => setThemeModeState(mode), [])
+  const setContrast = useCallback((value: ContrastMode) => setContrastState(value), [])
+  const setFontFamily = useCallback((value: FontFamily) => setFontFamilyState(value), [])
   const setFontSize = useCallback((size: FontSize) => setFontSizeState(size), [])
   const setDensity = useCallback((value: Density) => setDensityState(value), [])
   const setReducedMotion = useCallback((value: boolean) => setReducedMotionState(value), [])
+  const setLightPreset = useCallback((value: LightPreset) => setLightPresetState(value), [])
+  const setDarkPreset = useCallback((value: DarkPreset) => setDarkPresetState(value), [])
+  const setLightAccent = useCallback((value: AccentTone) => setLightAccentState(value), [])
+  const setDarkAccent = useCallback((value: AccentTone) => setDarkAccentState(value), [])
+
+  const resolvedTheme: ResolvedThemeMode = themeMode === "system"
+    ? (systemPrefersDark ? "dark" : "light")
+    : themeMode
 
   useEffect(() => {
     const colorScheme = window.matchMedia("(prefers-color-scheme: dark)")
@@ -50,9 +100,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem(THEME_STORAGE_KEYS.legacyAccentColor)
     document.documentElement.style.removeProperty("--ring")
 
+    const storedContrast = localStorage.getItem(THEME_STORAGE_KEYS.contrast)
+    const storedFontFamily = localStorage.getItem(THEME_STORAGE_KEYS.fontFamily)
     const storedFontSize = localStorage.getItem(THEME_STORAGE_KEYS.fontSize)
     const storedDensity = localStorage.getItem(THEME_STORAGE_KEYS.density)
     const storedReducedMotion = localStorage.getItem(THEME_STORAGE_KEYS.reducedMotion)
+    const storedLightPreset = localStorage.getItem(THEME_STORAGE_KEYS.lightPreset)
+    const storedDarkPreset = localStorage.getItem(THEME_STORAGE_KEYS.darkPreset)
+    const storedLightAccent = localStorage.getItem(THEME_STORAGE_KEYS.lightAccent)
+    const storedDarkAccent = localStorage.getItem(THEME_STORAGE_KEYS.darkAccent)
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
     syncSystemTheme()
@@ -60,6 +116,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     startTransition(() => {
       setThemeMode(isThemeMode(storedThemeMode) ? storedThemeMode : "system")
+      if (isContrastMode(storedContrast)) setContrast(storedContrast)
+      if (isFontFamily(storedFontFamily)) setFontFamily(storedFontFamily)
       if (storedFontSize === "small" || storedFontSize === "medium" || storedFontSize === "large") {
         setFontSize(storedFontSize)
       }
@@ -67,22 +125,50 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setReducedMotion(
         storedReducedMotion !== null ? storedReducedMotion === "true" : prefersReducedMotion,
       )
+      if (isLightPreset(storedLightPreset)) setLightPreset(storedLightPreset)
+      if (isDarkPreset(storedDarkPreset)) setDarkPreset(storedDarkPreset)
+      if (isAccentTone(storedLightAccent)) setLightAccent(storedLightAccent)
+      if (isAccentTone(storedDarkAccent)) setDarkAccent(storedDarkAccent)
       setInitialized(true)
     })
 
     return () => colorScheme.removeEventListener("change", syncSystemTheme)
-  }, [setDensity, setFontSize, setReducedMotion, setThemeMode])
+  }, [
+    setContrast,
+    setDarkAccent,
+    setDarkPreset,
+    setDensity,
+    setFontFamily,
+    setFontSize,
+    setLightAccent,
+    setLightPreset,
+    setReducedMotion,
+    setThemeMode,
+  ])
 
   useEffect(() => {
     if (!initialized) return
-    const resolvedThemeMode = themeMode === "system"
-      ? systemPrefersDark ? "dark" : "light"
-      : themeMode
-    document.documentElement.classList.toggle("dark", resolvedThemeMode === "dark")
+    document.documentElement.classList.toggle("dark", resolvedTheme === "dark")
     localStorage.setItem(THEME_STORAGE_KEYS.colorMode, themeMode)
     const themeColor = document.querySelector('meta[name="theme-color"]')
-    themeColor?.setAttribute("content", APP_THEME_COLORS[resolvedThemeMode])
-  }, [initialized, systemPrefersDark, themeMode])
+    themeColor?.setAttribute("content", resolveMetaThemeColor(resolvedTheme, lightPreset, darkPreset))
+  }, [darkPreset, initialized, lightPreset, resolvedTheme, themeMode])
+
+  useEffect(() => {
+    if (!initialized) return
+    document.documentElement.classList.toggle("contrast-strong", contrast === "strong")
+    localStorage.setItem(THEME_STORAGE_KEYS.contrast, contrast)
+  }, [contrast, initialized])
+
+  useEffect(() => {
+    if (!initialized) return
+    if (fontFamily === "ibm-plex") {
+      document.documentElement.removeAttribute("data-font")
+    } else {
+      document.documentElement.setAttribute("data-font", fontFamily)
+    }
+    localStorage.setItem(THEME_STORAGE_KEYS.fontFamily, fontFamily)
+  }, [fontFamily, initialized])
 
   useEffect(() => {
     if (!initialized) return
@@ -104,25 +190,95 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(THEME_STORAGE_KEYS.reducedMotion, String(reducedMotion))
   }, [initialized, reducedMotion])
 
+  useEffect(() => {
+    if (!initialized) return
+    if (lightPreset === "graphite") {
+      document.documentElement.removeAttribute("data-light-preset")
+    } else {
+      document.documentElement.setAttribute("data-light-preset", lightPreset)
+    }
+    localStorage.setItem(THEME_STORAGE_KEYS.lightPreset, lightPreset)
+  }, [initialized, lightPreset])
+
+  useEffect(() => {
+    if (!initialized) return
+    if (darkPreset === "graphite") {
+      document.documentElement.removeAttribute("data-dark-preset")
+    } else {
+      document.documentElement.setAttribute("data-dark-preset", darkPreset)
+    }
+    localStorage.setItem(THEME_STORAGE_KEYS.darkPreset, darkPreset)
+  }, [darkPreset, initialized])
+
+  useEffect(() => {
+    if (!initialized) return
+    if (lightAccent === "blue") {
+      document.documentElement.removeAttribute("data-light-accent")
+    } else {
+      document.documentElement.setAttribute("data-light-accent", lightAccent)
+    }
+    localStorage.setItem(THEME_STORAGE_KEYS.lightAccent, lightAccent)
+  }, [initialized, lightAccent])
+
+  useEffect(() => {
+    if (!initialized) return
+    if (darkAccent === "blue") {
+      document.documentElement.removeAttribute("data-dark-accent")
+    } else {
+      document.documentElement.setAttribute("data-dark-accent", darkAccent)
+    }
+    localStorage.setItem(THEME_STORAGE_KEYS.darkAccent, darkAccent)
+  }, [darkAccent, initialized])
+
   const resetTheme = useCallback(() => {
     setThemeMode("system")
+    setContrast("default")
+    setFontFamily("ibm-plex")
     setFontSize("medium")
     setDensity("auto")
     setReducedMotion(false)
+    setLightPreset("graphite")
+    setDarkPreset("graphite")
+    setLightAccent("blue")
+    setDarkAccent("blue")
     Object.values(THEME_STORAGE_KEYS).forEach((key) => localStorage.removeItem(key))
-  }, [setDensity, setFontSize, setReducedMotion, setThemeMode])
+  }, [
+    setContrast,
+    setDarkAccent,
+    setDarkPreset,
+    setDensity,
+    setFontFamily,
+    setFontSize,
+    setLightAccent,
+    setLightPreset,
+    setReducedMotion,
+    setThemeMode,
+  ])
 
   return (
     <ThemeContext.Provider
       value={{
         themeMode,
+        resolvedTheme,
+        contrast,
+        fontFamily,
         fontSize,
         density,
         reducedMotion,
+        lightPreset,
+        darkPreset,
+        lightAccent,
+        darkAccent,
         setThemeMode,
+        setContrast,
+        setFontFamily,
         setFontSize,
         setDensity,
         setReducedMotion,
+        setLightPreset,
+        setDarkPreset,
+        setLightAccent,
+        setDarkAccent,
         resetTheme,
       }}
     >

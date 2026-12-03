@@ -28,7 +28,7 @@ const config: Config = {
         xs: "480px",
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
+        sans: ["var(--font-ui, var(--font-sans))"],
       },
       colors: {
         // ── Tokens base — sin <alpha-value> porque se usan como valores
