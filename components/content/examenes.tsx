@@ -26,6 +26,7 @@ import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional
 import { cn } from "@/lib/utils"
 import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 function examenFilterFields(departamentos: string[]): FilterFieldDef[] {
   return [
@@ -76,9 +77,10 @@ export default function ExamenesContent({
   // El banco se consulta con texto, con departamento o con ambos.
   const depFiltro = departamento === FILTER_ALL ? undefined : departamento
   const consultando = searchTerm.trim() !== "" || depFiltro !== undefined
-  const totalPages = Math.max(1, Math.ceil(preguntas.length / PAGE_SIZE))
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const totalPages = Math.max(1, Math.ceil(preguntas.length / pageSize))
   const currentPage = Math.min(page, totalPages)
-  const paginadas = preguntas.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const paginadas = preguntas.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
   const consultar = useCallback((term: string, dep: string | undefined) => {
     setPage(1)
@@ -184,7 +186,7 @@ export default function ExamenesContent({
           No se encontraron preguntas.
         </p>
       ) : (
-        <Card className="overflow-hidden">
+        <Card ref={tablaRef} className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Banco de preguntas</caption>
             <TableHeader className="bg-muted/50">
@@ -221,7 +223,7 @@ export default function ExamenesContent({
               ))}
             </TableBody>
           </Table>
-          <TablePagination page={currentPage} pageSize={PAGE_SIZE} total={preguntas.length} onPageChange={setPage} label="Paginación de preguntas" />
+          <TablePagination page={currentPage} pageSize={pageSize} total={preguntas.length} onPageChange={setPage} label="Paginación de preguntas" />
         </Card>
       )}
 

@@ -14,6 +14,7 @@ import {
   capitalize, formatCount, formatMinutes, formatMonth, recordDate, tipoLabels,
   type RegistroPorDia, type RegistroPorDiaConfig, type ValoresDia,
 } from "@/lib/plantilla/registros-por-dia"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 9
 const HEAD = "whitespace-nowrap text-eyebrow uppercase"
@@ -52,9 +53,10 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
     }
     return totals
   }, [records])
-  const totalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE))
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const totalPages = Math.max(1, Math.ceil(records.length / pageSize))
   const currentPage = Math.min(page, totalPages)
-  const pageRows = records.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const pageRows = records.slice((currentPage - 1) * pageSize, currentPage * pageSize)
   const columns = 2 + (config.conMinutos ? 1 : 0) + (config.tipos ? 1 : 0)
 
   const describe = ({ cantidad, minutos, tipos }: ValoresDia) => {
@@ -84,7 +86,7 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
           No hay días con {config.plural} para este empleado.
         </p>
       ) : (
-        <Card className="overflow-hidden">
+        <Card ref={tablaRef} className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">{capitalize(config.plural)} de #{numeroEmpleado} por día</caption>
             <TableHeader className="bg-muted/50">
@@ -128,7 +130,7 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
               })}
             </TableBody>
           </Table>
-          <TablePagination page={currentPage} pageSize={PAGE_SIZE} total={records.length} onPageChange={setPage} label={`Paginación de ${config.plural}`} />
+          <TablePagination page={currentPage} pageSize={pageSize} total={records.length} onPageChange={setPage} label={`Paginación de ${config.plural}`} />
         </Card>
       )}
     </div>

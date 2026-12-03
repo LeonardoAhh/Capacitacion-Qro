@@ -4,6 +4,9 @@ import { RemovedTableRow } from "@/components/ui/removed-item"
 import { Card } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
+import { TablePagination } from "@/components/ui/table-pagination"
+import { usePaginacion } from "@/lib/hooks/usePaginacion"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import {
   KanbanApoyo, KanbanBloqueo, KanbanFechas, KanbanPersonas, KanbanPrioridadFlag, KanbanTarjetaMenu, KanbanTipoLabel,
   useKanbanAcciones,
@@ -16,9 +19,14 @@ interface KanbanListProps {
   miembros: Map<string, KanbanMiembro>
 }
 
+/** Filas por página en el teléfono; en escritorio las da useFilasQueCaben. */
+const PAGE_SIZE = 10
+
 /** Vista de lista: una fila por tarjeta, con las mismas piezas que la vista de tablero. */
 export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
   const { ver, removingId, quitar } = useKanbanAcciones()
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const { rows, page, total, setPage } = usePaginacion(tarjetas, pageSize)
   if (tarjetas.length === 0) {
     return (
       <Card className="border-dashed px-4 py-10 text-center shadow-none">
@@ -28,7 +36,7 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
   }
 
   return (
-    <Card className="overflow-hidden">
+    <Card ref={tablaRef} className="overflow-hidden">
       <Table aria-label="Tarjetas" className="min-w-[48rem] [&_td]:px-3 [&_td]:py-2 [&_th]:h-(--table-head-height) [&_th]:px-3 [&_th]:text-body-sm">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -42,7 +50,7 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {tarjetas.map(tarjeta => {
+          {rows.map(tarjeta => {
             if (tarjeta.id === removingId) {
               return <RemovedTableRow key={tarjeta.id} colSpan={7} label="Tarjeta eliminada" onDone={() => quitar(tarjeta.id)} />
             }
@@ -88,6 +96,7 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
           })}
         </TableBody>
       </Table>
+      <TablePagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} label="Paginación de tarjetas" />
     </Card>
   )
 }

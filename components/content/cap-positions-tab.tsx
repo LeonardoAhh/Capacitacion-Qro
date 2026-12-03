@@ -22,6 +22,7 @@ import type { Department, Position } from "@/lib/hooks"
 import { puestoCursosHref } from "@/components/content/plantilla-paths"
 import { useRegresoPlantilla } from "@/components/content/plantilla-return-state"
 import { cn } from "@/lib/utils"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 12
 const PUESTOS_RETURN_STATE_KEY = "plantilla:puestos-return-state"
@@ -78,9 +79,10 @@ export function CapPositionsTab({
     return p.name.toLowerCase().includes(query) || (getDeptName(p) ?? "").toLowerCase().includes(query)
   })
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
   const safePage   = Math.min(posPage, totalPages)
-  const paginated  = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const paginated  = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const abrirPuesto = () => guardarRegreso({ search: posSearch, filters, page: safePage })
 
@@ -120,7 +122,7 @@ export function CapPositionsTab({
             : "No se encontraron puestos con ese filtro."}
         </p>
       ) : (
-        <Card className="overflow-hidden">
+        <Card ref={tablaRef} className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Puestos; abre uno para ver sus cursos</caption>
             <TableHeader className="bg-muted/50">
@@ -164,7 +166,7 @@ export function CapPositionsTab({
               })}
             </TableBody>
           </Table>
-          <TablePagination page={safePage} pageSize={PAGE_SIZE} total={filtered.length} onPageChange={setPosPage} label="Paginación de puestos" />
+          <TablePagination page={safePage} pageSize={pageSize} total={filtered.length} onPageChange={setPosPage} label="Paginación de puestos" />
         </Card>
       )}
     </div>

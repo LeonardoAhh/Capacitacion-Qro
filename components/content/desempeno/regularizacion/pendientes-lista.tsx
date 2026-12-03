@@ -12,6 +12,7 @@ import { HITOS_NUEVO_INGRESO } from "@/lib/desempeno/hitos-nuevo-ingreso"
 import { formatDate } from "@/lib/hooks/useNuevoIngreso"
 import { cn } from "@/lib/utils"
 import { EstadoVacioRegularizacion } from "./estado-vacio"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 9
 const HEAD = "whitespace-nowrap text-eyebrow uppercase"
@@ -34,16 +35,17 @@ export function PendientesLista({ items, onSelect }: {
     ) : []
   }, [items, query])
   const buscando = query.trim().length > 0
-  const totalPages = Math.max(1, Math.ceil(visibles.length / PAGE_SIZE))
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const totalPages = Math.max(1, Math.ceil(visibles.length / pageSize))
   const currentPage = Math.min(page, totalPages)
-  const pageRows = visibles.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const pageRows = visibles.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
   return <div className="space-y-4">
     {/* La búsqueda va en el header (lupa). */}
     <HeaderSearch value={query} onValueChange={value => { setQuery(value); setPage(1) }}
       label="Buscar por número, nombre o periodo" placeholder="Buscar por número, nombre o periodo…" />
 
-    {buscando && visibles.length ? <Card className="overflow-hidden">
+    {buscando && visibles.length ? <Card ref={tablaRef} className="overflow-hidden">
       <Table className="table-fixed">
         <caption className="sr-only">Evaluaciones vencidas</caption>
         <TableHeader className="bg-muted/50">
@@ -76,7 +78,7 @@ export function PendientesLista({ items, onSelect }: {
           })}
         </TableBody>
       </Table>
-      <TablePagination page={currentPage} pageSize={PAGE_SIZE} total={visibles.length} onPageChange={setPage} label="Paginación de evaluaciones vencidas" />
+      <TablePagination page={currentPage} pageSize={pageSize} total={visibles.length} onPageChange={setPage} label="Paginación de evaluaciones vencidas" />
     </Card> : <EstadoVacioRegularizacion estado={items.length === 0 ? "sin-pendientes" : buscando ? "sin-coincidencias" : "inicio"} />}
   </div>
 }

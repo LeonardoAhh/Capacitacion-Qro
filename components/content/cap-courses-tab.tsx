@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/lib/utils"
 import { CapCourseDetailView } from "@/components/content/cap-course-detail-view"
 import type { Course, Position, PositionCourse, Employee, EmployeeCourse } from "@/lib/hooks"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 12
 const HEAD = "whitespace-nowrap text-eyebrow uppercase"
@@ -69,9 +70,10 @@ export function CapCoursesTab({
   const [coursePage, setCoursePage] = useState(1)
 
   const filtered = courses.filter(c => c.name.toLowerCase().includes(courseSearch.toLowerCase()))
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
   const safePage = Math.min(coursePage, totalPages)
-  const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const paginated = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null)
 
@@ -104,7 +106,7 @@ export function CapCoursesTab({
       )}
 
       {loadingCourses ? (
-        <CoursesTableSkeleton rows={PAGE_SIZE} />
+        <CoursesTableSkeleton rows={pageSize} />
       ) : (
         <div key={selectedCourse ? "detail" : "list"} className="step-enter">
           {selectedCourse ? (
@@ -124,7 +126,7 @@ export function CapCoursesTab({
                 : "No se encontraron cursos."}
             </p>
           ) : (
-            <Card className="overflow-hidden">
+            <Card ref={tablaRef} className="overflow-hidden">
               <Table className="table-fixed">
                 <caption className="sr-only">Cursos; abre uno para ver su detalle</caption>
                 <TableHeader className="bg-muted/50">
@@ -170,7 +172,7 @@ export function CapCoursesTab({
                   ))}
                 </TableBody>
               </Table>
-              <TablePagination page={safePage} pageSize={PAGE_SIZE} total={filtered.length} onPageChange={setCoursePage} label="Paginación de cursos" />
+              <TablePagination page={safePage} pageSize={pageSize} total={filtered.length} onPageChange={setCoursePage} label="Paginación de cursos" />
             </Card>
           )}
         </div>

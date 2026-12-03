@@ -14,6 +14,7 @@ import { empleadosAsignadosAlCurso } from "@/lib/capacitacion/course-metrics"
 import { formatDate } from "@/lib/hooks/useNuevoIngreso"
 import { cn } from "@/lib/utils"
 import type { Course, Position, PositionCourse, Employee, EmployeeCourse } from "@/lib/hooks"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 10
 const HEAD = "whitespace-nowrap text-eyebrow uppercase"
@@ -59,9 +60,10 @@ export function CapCourseDetailView({
   const ordenados = ordenEstado
     ? [...filtered].sort((a, b) => (PRIORIDAD_PENDIENTE[a.estado] - PRIORIDAD_PENDIENTE[b.estado]) * (ordenEstado === "asc" ? 1 : -1))
     : filtered
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
   const safePage = Math.min(page, totalPages)
-  const paginated = ordenados.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const paginated = ordenados.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   // Cada clic: pendientes primero → aprobados primero → sin orden. Vuelve a la primera página.
   const cambiarOrdenEstado = () => {
@@ -128,7 +130,7 @@ export function CapCourseDetailView({
           {total === 0 ? "Ningún empleado tiene este curso asignado." : "No se encontraron empleados con esa búsqueda."}
         </p>
       ) : (
-        <Card className="overflow-hidden">
+        <Card ref={tablaRef} className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Empleados asignados a {nombrePropio(course.name)}</caption>
             <TableHeader className="bg-muted/50">
@@ -167,7 +169,7 @@ export function CapCourseDetailView({
               })}
             </TableBody>
           </Table>
-          <TablePagination page={safePage} pageSize={PAGE_SIZE} total={filtered.length} onPageChange={setPage} label="Paginación de empleados del curso" />
+          <TablePagination page={safePage} pageSize={pageSize} total={filtered.length} onPageChange={setPage} label="Paginación de empleados del curso" />
         </Card>
       )}
     </div>

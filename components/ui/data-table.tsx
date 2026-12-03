@@ -1,5 +1,7 @@
 "use client"
 
+import type * as React from "react"
+
 import { useState, type CSSProperties, type ReactNode } from "react"
 import { SlidersHorizontal } from "lucide-react"
 import {
@@ -133,13 +135,15 @@ export type DataTablePagination = TablePaginationProps
  * filas de carga con las mismas columnas, en lugar de sus datos. Con `pagination`, la tabla termina
  * con un pie que muestra el rango ("1–12 de 379") y las flechas de página.
  */
-export function DataTable<T extends RowData>({ table, caption, rowOverride, loadingRows, pagination, className }: {
+export function DataTable<T extends RowData>({ table, caption, rowOverride, loadingRows, pagination, className, tablaRef }: {
   table: DataTableInstance<T>
   caption: string
   rowOverride?: (row: DataTableRow<T>, colSpan: number) => ReactNode
   loadingRows?: number
   pagination?: DataTablePagination
   className?: string
+  /** Ref de la tarjeta (useFilasQueCaben: filas por página según el alto de la pantalla). */
+  tablaRef?: React.Ref<HTMLDivElement>
 }) {
   const visibles = table.getVisibleLeafColumns()
   const colSpan = visibles.length
@@ -149,7 +153,7 @@ export function DataTable<T extends RowData>({ table, caption, rowOverride, load
     column.getCanHide() && !column.columnDef.meta?.mobile ? "hidden md:table-cell" : undefined
 
   return (
-    <Card className={cn("overflow-hidden", className)}>
+    <Card ref={tablaRef} className={cn("overflow-hidden", className)}>
       <Table className="table-fixed md:min-w-(--data-table-min)"
         style={minRem ? { "--data-table-min": `${minRem}rem` } as CSSProperties : undefined}>
         <caption className="sr-only">{caption}</caption>

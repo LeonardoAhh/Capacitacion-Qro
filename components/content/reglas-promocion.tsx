@@ -13,6 +13,9 @@ import { HeaderSearch } from "@/components/ui/header-search"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { TablePagination } from "@/components/ui/table-pagination"
+import { usePaginacion } from "@/lib/hooks/usePaginacion"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { confirm } from "@/components/ui/confirm-dialog"
 import { useRole } from "@/lib/hooks"
 import { useReglasPromocionCRUD, type ReglaPromocionRow } from "@/lib/hooks/useReglasPromocionCRUD"
@@ -77,6 +80,9 @@ function ReglasSkeleton() {
  * Reglas de promoción: de qué puesto a cuál se promueve y con qué mínimos.
  * Tabla en tablet y escritorio; lista compacta en celular.
  */
+/** Filas por página en el teléfono; en escritorio las da useFilasQueCaben. */
+const PAGE_SIZE = 12
+
 export default function ReglasPromocionContent() {
   const { isReadOnly } = useRole()
   const { reglas, loading, error, guardar, eliminar, toggleActivo } = useReglasPromocionCRUD()
@@ -89,7 +95,11 @@ export default function ReglasPromocionContent() {
     return reglas.filter(regla => regla.puesto.toLocaleLowerCase("es-MX").includes(query)
       || (regla.promocion_a?.toLocaleLowerCase("es-MX").includes(query) ?? false))
   }, [filter, reglas])
-  const inactivas = reglas.filter(regla => !regla.activo).length
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const { rows, page, total, setPage } = usePaginacion(filtered, pageSize)
+  // Buscar regresa a la primera página.
+  const buscar = (value: string) => { setFilter(value); setPage(1) }
+  const paginacion = <TablePagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} label="Paginación de reglas" />
 
   async function handleDelete(regla: ReglaPromocionRow) {
     const ok = await confirm({
@@ -119,7 +129,7 @@ export default function ReglasPromocionContent() {
     <div className="grid gap-4">
 
       {/* La búsqueda va en el header (lupa); la barra solo lleva crear, a la izquierda. */}
-      <HeaderSearch label="Buscar regla por puesto" placeholder="Buscar puesto" value={filter} onValueChange={setFilter} />
+      <HeaderSearch label="Buscar regla por puesto" placeholder="Buscar puesto" value={filter} onValueChange={buscar} />
       <div className="flex items-center gap-2">
         <Button type="button" size="sm" disabled={isReadOnly} onClick={() => setDialog({ regla: null })}>
           <Plus aria-hidden="true" />Nueva regla
@@ -137,7 +147,7 @@ export default function ReglasPromocionContent() {
       ) : (
         <>
           {/* Tablet y escritorio */}
-          <Card className="hidden overflow-x-auto md:block">
+          <Card ref={tablaRef} className="hidden overflow-x-auto md:block">
             <Table className="[&_td]:px-3 [&_td]:py-2 [&_th]:h-(--table-head-height) [&_th]:px-3 [&_th]:text-body-sm">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -149,7 +159,7 @@ export default function ReglasPromocionContent() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.map(regla => (
+                {rows.map(regla => (
                   <TableRow key={regla.id} className={cn(!regla.activo && "text-muted-foreground")}>
                     <TableCell className="text-label-sm">{nombrePropio(regla.puesto)}</TableCell>
                     <TableCell className="text-body-md text-muted-foreground"><Destino regla={regla} /></TableCell>
@@ -162,11 +172,13 @@ export default function ReglasPromocionContent() {
                 ))}
               </TableBody>
             </Table>
+            {paginacion}
           </Card>
 
           {/* Celular: una fila por regla, mínimos en una línea */}
-          <Card asChild className="divide-y divide-border md:hidden"><ul>
-            {filtered.map(regla => (
+          <div className="space-y-2 md:hidden">
+          <Card asChild className="divide-y divide-border"><ul>
+            {rows.map(regla => (
               <li key={regla.id} className={cn("flex items-start gap-2 py-3 pl-4 pr-1", !regla.activo && "text-muted-foreground")}>
                 <div className="grid min-w-0 flex-1 gap-0.5">
                   <p className="break-words text-label-sm">{nombrePropio(regla.puesto)}</p>
@@ -182,11 +194,8 @@ export default function ReglasPromocionContent() {
               </li>
             ))}
           </ul></Card>
-
-          <p className="text-body-sm text-muted-foreground">
-            {filtered.length} {filtered.length === 1 ? "regla" : "reglas"}
-            {inactivas > 0 && ` · ${inactivas} ${inactivas === 1 ? "inactiva" : "inactivas"}`}
-          </p>
+          {paginacion}
+          </div>
         </>
       )}
 

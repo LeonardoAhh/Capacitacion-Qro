@@ -18,6 +18,7 @@ import { RemovedTableRow } from "@/components/ui/removed-item"
 import { examenHojaHref } from "@/components/content/examenes-tabs"
 import { cn } from "@/lib/utils"
 import { notify } from "@/lib/notify"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 // 9 filas de dos líneas caben con la barra superior en una pantalla de escritorio sin scroll.
 const PAGE_SIZE = 9
@@ -36,9 +37,10 @@ export default function HistorialExamenesContent() {
     buscar("")
   }, [buscar])
 
-  const totalPages = Math.max(1, Math.ceil(examenes.length / PAGE_SIZE))
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const totalPages = Math.max(1, Math.ceil(examenes.length / pageSize))
   const currentPage = Math.min(page, totalPages)
-  const pageRows = examenes.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const pageRows = examenes.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
   return (
     <div className="space-y-4">
@@ -68,7 +70,7 @@ export default function HistorialExamenesContent() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {Array.from({ length: PAGE_SIZE }, (_, index) => (
+              {Array.from({ length: pageSize }, (_, index) => (
                 <TableRow key={index} aria-hidden="true" className="hover:bg-transparent">
                   <TableCell>
                     <Skeleton className="h-4 w-48 max-w-full" />
@@ -93,7 +95,7 @@ export default function HistorialExamenesContent() {
           <p className="text-body-sm text-muted-foreground">Los exámenes generados aparecerán aquí para consultar sus hojas de respuestas.</p>
         </div>
       ) : (
-        <Card className="overflow-hidden">
+        <Card ref={tablaRef} className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Exámenes generados</caption>
             <TableHeader className="bg-muted/50">
@@ -153,7 +155,7 @@ export default function HistorialExamenesContent() {
               })}
             </TableBody>
           </Table>
-          <TablePagination page={currentPage} pageSize={PAGE_SIZE} total={examenes.length} onPageChange={setPage} label="Paginación de exámenes" />
+          <TablePagination page={currentPage} pageSize={pageSize} total={examenes.length} onPageChange={setPage} label="Paginación de exámenes" />
         </Card>
       )}
     </div>

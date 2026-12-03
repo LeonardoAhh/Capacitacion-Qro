@@ -19,6 +19,7 @@ import { formatDate } from "@/lib/hooks/useNuevoIngreso"
 import { notify } from "@/lib/notify"
 import { cn } from "@/lib/utils"
 import { EstatusSelect, sentenceCase } from "@/components/content/acta-form"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 9
 const HEAD = "whitespace-nowrap text-eyebrow uppercase"
@@ -160,9 +161,10 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
   }
 
   const vencidos = records.filter(r => isVencido(r.fecha_seguimiento) && r.estatus !== "CERRADO").length
-  const totalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE))
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const totalPages = Math.max(1, Math.ceil(records.length / pageSize))
   const currentPage = Math.min(page, totalPages)
-  const visibleRecords = records.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const visibleRecords = records.slice((currentPage - 1) * pageSize, currentPage * pageSize)
   const selected = records.find(r => r.id === selectedId) ?? null
 
   return (
@@ -181,7 +183,7 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
             No hay actas administrativas para este empleado.
           </p>
         ) : (
-          <Card className="overflow-hidden">
+          <Card ref={tablaRef} className="overflow-hidden">
             <Table className="table-fixed">
               <caption className="sr-only">Actas administrativas de #{numeroEmpleado}</caption>
               <TableHeader className="bg-muted/50">
@@ -213,7 +215,7 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
                 ))}
               </TableBody>
             </Table>
-            <TablePagination page={currentPage} pageSize={PAGE_SIZE} total={records.length} onPageChange={setPage} label="Paginación de actas" />
+            <TablePagination page={currentPage} pageSize={pageSize} total={records.length} onPageChange={setPage} label="Paginación de actas" />
           </Card>
         )}
       </div>

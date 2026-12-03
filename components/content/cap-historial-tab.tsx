@@ -35,6 +35,7 @@ import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional
 import { formatFechaCorta, hoyISO, isoATexto } from "@/lib/fechas"
 import { evalStatus, requiereAtencion, type Employee, type EvalStatus, type NuevoIngreso } from "@/lib/hooks"
 import { useRole } from "@/lib/hooks/useRole"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 12
 const EMPLEADOS_RETURN_STATE_KEY = "plantilla:empleados-return-state"
@@ -198,9 +199,10 @@ export function CapHistorialTab({
       .sort((a, b) => parseInt(b.numero ?? "0", 10) - parseInt(a.numero ?? "0", 10))
   }, [employees, empSearch, filters, ingresos, compromisosNumeros])
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
   const safePage = Math.min(empPage, totalPages)
-  const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const paginated = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const hoy = hoyISO()
   const column = dataTableColumns<Employee>()
@@ -368,10 +370,10 @@ export function CapHistorialTab({
             : "No se encontraron empleados con esa búsqueda."}
         </p>
       ) : (
-        <DataTable
+        <DataTable tablaRef={tablaRef}
           table={table}
           caption="Empleados"
-          pagination={{ page: safePage, pageSize: PAGE_SIZE, total: filtered.length, onPageChange: setEmpPage, label: "Paginación de empleados" }}
+          pagination={{ page: safePage, pageSize: pageSize, total: filtered.length, onPageChange: setEmpPage, label: "Paginación de empleados" }}
           rowOverride={(row, colSpan) => row.original.id === removingId
             ? <RemovedTableRow key={row.id} colSpan={colSpan} label="Empleado eliminado" onDone={() => onRemoved?.(row.original.id)} />
             : null}
