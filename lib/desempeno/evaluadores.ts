@@ -20,8 +20,9 @@ function sinPersona(grupos: GrupoEvaluadores[], nombre?: string | null): GrupoEv
 /**
  * Evaluadores disponibles para un puesto: primero los grupos de su
  * departamento y después los generales (Dirección, Gerencia). Nunca incluye
- * a la persona evaluada. Devuelve el catálogo completo si el puesto no tiene
- * departamento, si el departamento no tiene evaluadores o si `actual`
+ * a la persona evaluada. Si su departamento no tiene grupo (o la única
+ * evaluadora es ella misma), solo los generales. Devuelve el catálogo completo
+ * si el puesto no tiene departamento, si no queda ningún grupo o si `actual`
  * quedaría fuera de la lista filtrada.
  */
 export function getGruposEvaluadores({ catalogo, puesto, evaluado, actual }: {
@@ -42,9 +43,10 @@ export function getGruposEvaluadores({ catalogo, puesto, evaluado, actual }: {
     const destino = destinoDe(grupo)
     return destino != null && normalizeDepartamento(destino) === objetivo
   })
-  if (!propios.length) return todos
-
-  const filtrados = [...propios, ...todos.filter(({ grupo }) => destinoDe(grupo) === null)]
+  const generales = todos.filter(({ grupo }) => destinoDe(grupo) === null)
+  // Sin grupo propio (o si la persona es la única evaluadora de su departamento): solo los generales.
+  const filtrados = [...propios, ...generales]
+  if (!filtrados.length) return todos
   if (actual && !filtrados.some(({ evaluadores }) => evaluadores.includes(actual))) return todos
   return filtrados
 }
