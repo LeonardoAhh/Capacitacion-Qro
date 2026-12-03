@@ -14,7 +14,13 @@ export interface YearStats {
 }
 
 const APROBADO_MIN = 7
-const YEARS_NUM = [2024, 2025, 2026] as const
+/**
+ * Tres grupos por año de ingreso, terminando en el actual: el primero junta ese año y los anteriores
+ * ("≤ 2024"). En enero el año nuevo entra solo.
+ */
+const ANIO_ACTUAL = new Date().getFullYear()
+const YEARS_NUM: readonly number[] = [ANIO_ACTUAL - 2, ANIO_ACTUAL - 1, ANIO_ACTUAL]
+const PRIMER_ANIO = YEARS_NUM[0]
 
 export const COLORS_YEARLY = {
   aprobado: "hsl(var(--chart-1))",
@@ -55,7 +61,7 @@ export function useYearlyCompliance() {
     for (const emp of employees) {
       if (!emp.fecha_ingreso || !emp.puesto || !emp.departamento) continue
       const hireYear = new Date(emp.fecha_ingreso + "T00:00:00").getFullYear()
-      const effectiveYear = hireYear <= 2024 ? 2024 : hireYear
+      const effectiveYear = hireYear <= PRIMER_ANIO ? PRIMER_ANIO : hireYear
       const bucket = accum.get(effectiveYear)
       if (!bucket) continue
 
@@ -81,7 +87,7 @@ export function useYearlyCompliance() {
     return YEARS_NUM.map(y => {
       const b = accum.get(y)!
       return {
-        year: y === 2024 ? "≤ 2024" : String(y),
+        year: y === PRIMER_ANIO ? `≤ ${PRIMER_ANIO}` : String(y),
         ...b,
         pct: b.asignados > 0 ? Math.round((b.aprobados / b.asignados) * 100) : 0,
       }

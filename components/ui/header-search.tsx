@@ -5,6 +5,7 @@ import { createPortal } from "react-dom"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Kbd, useTeclaMod } from "@/components/ui/kbd"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { SearchInput } from "@/components/ui/search-input"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
@@ -38,9 +39,9 @@ function writeHint(next: HintState) {
 export const HeaderSearchSlot = createContext<HTMLElement | null>(null)
 
 /**
- * Búsqueda de la página en el header: una lupa que abre la barra de búsqueda de siempre
- * (SearchInput). En tablet y escritorio se abre ahí mismo y se cierra sola al salir vacía o
- * con Esc; con texto se queda abierta para que se vea qué se está filtrando. En celular no hay
+ * Búsqueda de la página en el header. En escritorio, un campo a la vista ("Buscar… Ctrl K") que se
+ * vuelve el campo real (SearchInput, mismo ancho) al hacer clic o con Ctrl K; en celular, una lupa.
+ * En tablet y escritorio vuelve a ser el campo a la vista al salir vacía o con Esc; con texto se queda abierta para que se vea qué se está filtrando. En celular no hay
  * espacio junto al título: se abre un panel flotante arriba con el fondo desenfocado y, al
  * cerrarlo (Esc, Enter o tocar fuera), la lista ya queda filtrada y la lupa lo indica con un punto.
  */
@@ -52,6 +53,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
   const wasExpanded = useRef(false)
   const [hint, setHint] = useState(false)
   const [hover, setHover] = useState(false)
+  const teclaMod = useTeclaMod()
   // Solo en tablet y escritorio la barra se queda abierta en el header.
   const expanded = desktop && (open || value !== "")
 
@@ -59,8 +61,27 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
   useEffect(() => {
     const state = readHint()
     if (!state || state.usada || state.entendido) return
-    const show = window.setTimeout(() => setHint(true), HINT_DELAY_MS)
+    // En escritorio el campo ya se ve: el aviso solo hace falta con la lupa sola (celular).
+    const show = window.setTimeout(() => { if (!window.matchMedia(DESKTOP_QUERY).matches) setHint(true) }, HINT_DELAY_MS)
     return () => window.clearTimeout(show)
+  }, [])
+
+  // Ctrl+K / ⌘K abre la búsqueda desde cualquier lugar; si ya está abierta, lleva el foco al campo.
+  const atajo = useRef<() => void>(() => {})
+  useEffect(() => {
+    atajo.current = () => {
+      if (expanded) slot?.querySelector("input")?.focus()
+      else openSearch()
+    }
+  })
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return
+      event.preventDefault()
+      atajo.current()
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
   }, [])
 
   function entendido() {
@@ -92,7 +113,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
           <TooltipTrigger asChild>
             <PopoverAnchor asChild>
               <Button ref={toggleRef} type="button" variant="ghost" size="icon" className="relative shrink-0 text-muted-foreground"
-                aria-label={active ? `${label}. Filtrando por: ${value}` : label} aria-expanded={open} onClick={openSearch}>
+                aria-label={active ? `${label}. Filtrando por: ${value}` : label} aria-keyshortcuts="Control+K Meta+K" aria-expanded={open} onClick={openSearch}>
                 <Search aria-hidden="true" />
                 {active && <span aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-sm bg-primary ring-2 ring-card" />}
                 {/* Pulso del contorno mientras el aviso está abierto; sin animación con movimiento reducido. */}
@@ -100,7 +121,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
               </Button>
             </PopoverAnchor>
           </TooltipTrigger>
-          <TooltipContent side="bottom" align="end">Buscar</TooltipContent>
+          <TooltipContent side="bottom" align="end" className="flex items-center gap-2">Buscar<Kbd>{teclaMod} K</Kbd></TooltipContent>
         </Tooltip>
       </TooltipProvider>
       {/* No roba el foco: quien está trabajando sigue donde estaba. */}
@@ -147,16 +168,25 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
     )
   }
 
+  // Escritorio sin búsqueda activa: un campo a la vista ("Buscar… Ctrl K") que al hacer clic se
+  // vuelve el campo real, del mismo ancho, en su lugar.
+  const campo = (
+    <button ref={toggleRef} type="button" onClick={openSearch} aria-label={label} aria-keyshortcuts="Control+K Meta+K" aria-expanded={open}
+      className="header-search flex h-(--control-height-sm) items-center gap-2 rounded-md border border-input bg-card px-3 text-left text-body-md text-muted-foreground transition-colors hover:border-muted-foreground md:text-body-sm">
+      <Search className="size-4 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 flex-1 truncate">{props.placeholder ?? "Buscar…"}</span>
+      <Kbd>{teclaMod} K</Kbd>
+    </button>
+  )
+
   return createPortal(
     expanded ? (
       <div className="header-search"
         onBlur={event => {
           if (!value && !event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false)
         }}>
-        {/* Alto compacto (control-height-sm): el header mide 48px (design.md) y así el campo
-            respira arriba y abajo en lugar de tocar los bordes. */}
-        <SearchInput {...props} label={label} value={value} onValueChange={onValueChange} autoFocus={open}
-          className="[&_input]:h-(--control-height-sm)"
+        {/* Compacto: mismo alto y texto que el campo a la vista, para que al cambiar no se mueva nada. */}
+        <SearchInput {...props} size="sm" label={label} value={value} onValueChange={onValueChange} autoFocus={open}
           onKeyDown={event => {
             if (event.key !== "Escape") return
             event.preventDefault()
@@ -165,7 +195,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
             setOpen(false)
           }} />
       </div>
-    ) : toggle,
+    ) : campo,
     slot,
   )
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import { useId } from "react"
-import { CircleCheck, LockKeyhole, Wrench } from "lucide-react"
+import { BadgeCheck, LockKeyhole, Wrench } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
@@ -56,7 +56,7 @@ export function MaintenanceLocalIndicator() {
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
               <dt className="text-muted-foreground">{COPY.local}</dt>
               <dd className="flex items-center gap-2 font-medium text-foreground">
-                <CircleCheck className="size-3.5 text-primary-text" strokeWidth={1.75} aria-hidden="true" />
+                <BadgeCheck className="size-3.5 text-primary-text" strokeWidth={1.75} aria-hidden="true" />
                 {COPY.localStatus}
               </dd>
             </div>

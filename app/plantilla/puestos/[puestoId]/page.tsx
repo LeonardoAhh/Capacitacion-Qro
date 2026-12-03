@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Dashboard from "@/components/Dashboard"
 import { CapPuestoCursosPage } from "@/components/content/cap-puesto-cursos-page"
-import { PLANTILLA_PUESTOS_PATH } from "@/components/content/plantilla-paths"
+import { PLANTILLA_PATH, PLANTILLA_PUESTOS_PATH } from "@/components/content/plantilla-paths"
 
 export const metadata: Metadata = {
   title: "Cursos del puesto",
@@ -19,9 +19,11 @@ export default async function PuestoCursosRoute({
 
   return (
     <Dashboard
-      headerTitleHref={PLANTILLA_PUESTOS_PATH}
-      headerTitleHrefLabel="Volver a puestos"
-      headerTitleBack={origen === "plantilla"}
+      headerTitle="Cursos del puesto"
+      headerParents={[
+        { label: "Plantilla", href: PLANTILLA_PATH },
+        { label: "Puestos", href: PLANTILLA_PUESTOS_PATH, back: origen === "plantilla" },
+      ]}
       content={<CapPuestoCursosPage key={puestoId} puestoId={puestoId} />}
     />
   )

@@ -12,7 +12,7 @@ export default async function ImportarDncRoute({ params }: { params: Promise<{ a
   const anio = anioPlan((await params).anio)
   if (anio === null) notFound()
   return (
-    <Dashboard headerTitleHref={rutaPlan(anio)} headerTitleHrefLabel="Volver a Plan Anual"
+    <Dashboard headerTitle="Importar DNC" headerParents={[{ label: "Plan Anual", href: rutaPlan(anio) }]}
       content={<PlanAnualImportarDncPage key={anio} anio={anio} />} />
   )
 }

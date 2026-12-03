@@ -24,7 +24,7 @@ export default function GlobalError({
           display: "grid",
           placeItems: "center",
           fontFamily: "var(--font-sans)",
-          background: "#f3f3f2",
+          background: "#f6f6f6",
           color: "#1d1d1f",
           colorScheme: "light",
           padding: "24px",
@@ -57,7 +57,7 @@ export default function GlobalError({
           <h1
             style={{
               fontSize: 24,
-              fontWeight: 700,
+              fontWeight: 600,
               lineHeight: "32px",
               letterSpacing: "-0.24px",
               margin: "8px 0",

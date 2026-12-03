@@ -12,7 +12,7 @@ export function ScoreCard({
   } = context;
   return <Card className="text-center">
     <CardContent className="p-(--card-padding)">
-      <div className="text-display-xl tabular-nums text-foreground" aria-live="polite" aria-atomic="true">
+      <div className="text-heading-xl tabular-nums text-foreground" aria-live="polite" aria-atomic="true">
         {ponderacion.calificacionFinal}%
       </div>
       <p className="mt-2 text-label-sm text-muted-foreground">Calificación del periodo</p>

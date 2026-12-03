@@ -76,7 +76,7 @@ export function Toaster({ effect = "materialize" }: { effect?: ToastEffect }) {
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}
-      className="pointer-events-none fixed inset-x-(--notice-edge) top-[calc(env(safe-area-inset-top,0px)+var(--notice-edge))] z-[100]"
+      className="pointer-events-none fixed inset-x-(--notice-edge) top-[calc(env(safe-area-inset-top,0px)+var(--notice-edge))] z-(--z-capa)"
     >
       {front.map((toast, index) => (
         <ToastCard

@@ -5,7 +5,7 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { CircleAlert, History, Trash2 } from "lucide-react"
+import { BadgeAlert, History, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { folioExamen, formatFechaExamen, useHistorialExamenes } from "@/lib/hooks/useHistorialExamenes"
@@ -85,7 +85,7 @@ export default function HistorialExamenesContent() {
           </Table>
         </Card>
       ) : error ? (
-        <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>
+        <Alert variant="destructive"><BadgeAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>
       ) : examenes.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-12 text-center">
           <History className="size-6 text-muted-foreground" aria-hidden="true" />

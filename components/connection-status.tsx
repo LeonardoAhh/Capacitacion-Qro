@@ -75,7 +75,7 @@ export function ConnectionStatus() {
           animate={{ opacity: 1, y: 0 }}
           exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
           transition={{ duration: reducedMotion ? 0 : 0.18 }}
-          className="pointer-events-none fixed left-1/2 top-[max(env(safe-area-inset-top),0.75rem)] z-[60] -translate-x-1/2"
+          className="pointer-events-none fixed left-1/2 top-[max(env(safe-area-inset-top),0.75rem)] z-(--z-aviso) -translate-x-1/2"
         >
           <div className="pointer-events-auto flex items-center gap-2 rounded-md border border-border bg-card px-3 py-1.5 text-body-sm font-medium text-foreground shadow-(--floating-shadow)">
             <WifiOff className="size-3.5 text-warning-deep" aria-hidden="true" />

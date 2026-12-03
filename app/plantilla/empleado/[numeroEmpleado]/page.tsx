@@ -24,9 +24,9 @@ export default async function EmpleadoRegistrosRoute({
       key={numeroEmpleado}
       numeroEmpleado={numeroEmpleado}
       seccionInicial={isRegistrosSeccion(seccion) ? seccion : REGISTROS_SECCIONES[0]}
-      headerTitleHref={desdeIngresos ? "/ingresos-semanales" : PLANTILLA_PATH}
-      headerTitleHrefLabel={desdeIngresos ? "Volver a ingresos semanales" : "Volver a plantilla"}
-      headerTitleBack={origen === "plantilla"}
+      headerParents={desdeIngresos
+        ? [{ label: "Ingresos semanales", href: "/ingresos-semanales" }]
+        : [{ label: "Plantilla", href: PLANTILLA_PATH, back: origen === "plantilla" }]}
     />
   )
 }

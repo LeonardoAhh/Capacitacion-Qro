@@ -56,7 +56,7 @@ const SERIES: readonly LineSeries<MonthlyPoint>[] = YEARS.map((year): LineSeries
   id: year,
   label: year,
   color: COLORS[year],
-  getValue: point => point[year],
+  getValue: point => Number(point[year]),
   area: year === LATEST_YEAR,
   areaOpacity: 0.14,
   tip: year === LATEST_YEAR,
@@ -70,7 +70,7 @@ export default function CapacitacionChart() {
   } = useCapacitacionChart()
 
   const isEmpty = chartData.every(
-    p => p["2024"] === 0 && p["2025"] === 0 && p["2026"] === 0
+    p => YEARS.every(year => p[year] === 0)
   )
 
   const latestTotal = yearTotals.find(item => item.year === LATEST_YEAR)?.total ?? 0

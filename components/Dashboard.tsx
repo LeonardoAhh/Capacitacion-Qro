@@ -1,11 +1,11 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode, useCallback, useMemo } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Sidebar, { useSidebar } from "@/components/sidebar"
 import { InstallPrompt } from "@/components/install-prompt"
 import { Changelog } from "@/components/changelog"
-import Header from "@/components/header"
+import Header, { type HeaderCrumb } from "@/components/header"
 import { useRole, useUser } from "@/lib/hooks"
 import { homeFor } from "@/lib/constants/roles"
 import { WorkspaceContainer } from "@/components/ui/workspace-container"
@@ -16,6 +16,7 @@ import { LOGIN_PATH, MAIN_CONTENT_ID, WORKSPACE_OPTIONS, type WorkspaceId } from
 import { useSignOut } from "@/components/signout-overlay"
 import { useWorkspaceSwitch } from "@/components/workspace-switch-overlay"
 import { HeaderSearchSlot } from "@/components/ui/header-search"
+import { HeaderTrailContext, type HeaderTrailSetter, type TrailLevel } from "@/components/ui/header-trail"
 import { QuickActions } from "@/components/quick-actions"
 import { notify } from "@/lib/notify"
 import { confirmUnsavedChanges } from "@/lib/unsaved-changes"
@@ -24,15 +25,36 @@ import { cn } from "@/lib/utils"
 interface DashboardProps {
   content?: ReactNode
   headerTitle?: string
-  headerTitleHref?: string
-  headerTitleHrefLabel?: string
-  headerTitleBack?: boolean
+  /** Niveles anteriores de la ruta del header (p. ej. Plantilla › Puestos). */
+  headerParents?: readonly HeaderCrumb[]
   fullWidth?: boolean
   /** Desde lg, el contenido ocupa exactamente el alto del panel (vistas de una sola pantalla, p. ej. calendarios). */
   fillHeight?: boolean
 }
 
-export default function Dashboard({ content, headerTitle, headerTitleHref, headerTitleHrefLabel, headerTitleBack, fullWidth = false, fillHeight = false }: DashboardProps) {
+export default function Dashboard({ content, headerTitle, headerParents, fullWidth = false, fillHeight = false }: DashboardProps) {
+  const pathname = usePathname()
+  const router = useRouter()
+  // En escritorio el scroll ocurre en <main>; en móvil, en la ventana (las líneas lo siguen por defecto).
+  const mainRef = useRef<HTMLElement>(null)
+  // Lugar del header para la búsqueda de la página (HeaderSearch).
+  const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null)
+  // Niveles que la página suma a la ruta del header (apartado activo, detalle abierto).
+  const [trail, setTrail] = useState<Record<number, TrailLevel>>({})
+  const setTrailLevel = useCallback<HeaderTrailSetter>((nivel, valor) => {
+    setTrail(actual => {
+      if (!valor && !(nivel in actual)) return actual
+      const siguiente = { ...actual }
+      if (valor) siguiente[nivel] = valor
+      else delete siguiente[nivel]
+      return siguiente
+    })
+  }, [])
+  const trailOrdenado = useMemo(() => Object.entries(trail).sort(([a], [b]) => Number(a) - Number(b)).map(([, nivel]) => nivel), [trail])
+  const desktop = useMediaQuery(DESKTOP_QUERY)
+  const { user, loading: userLoading } = useUser()
+  const { signingOut } = useSignOut()
+  const { role, workspaces, canAccess, isEvaluador, loading: roleLoading } = useRole()
   const {
     showMobileSidebar,
     setShowMobileSidebar,
@@ -40,22 +62,11 @@ export default function Dashboard({ content, headerTitle, headerTitleHref, heade
     isSidebarCollapsed,
     toggleSidebar,
     isSidebarReady,
-  } = useSidebar()
-
-  const pathname = usePathname()
-  const router = useRouter()
-  // En escritorio el scroll ocurre en <main>; en móvil, en la ventana (las líneas lo siguen por defecto).
-  const mainRef = useRef<HTMLElement>(null)
-  // Lugar del header para la búsqueda de la página (HeaderSearch).
-  const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null)
-  const desktop = useMediaQuery(DESKTOP_QUERY)
-  const { user, loading: userLoading } = useUser()
-  const { signingOut } = useSignOut()
-  const { role, workspaces, canAccess, isEvaluador, loading: roleLoading } = useRole()
+  } = useSidebar({ allowToggle: !isEvaluador })
   const [storedWorkspace, setWorkspace] = useActiveWorkspace()
-  // Un espacio guardado que el rol ya no tiene se cambia por el primero permitido.
+  // Un espacio guardado que el rol ya no tiene cae en su primero permitido (o Capacitación si no elige espacio).
   const workspace = storedWorkspace && !workspaces.includes(storedWorkspace)
-    ? workspaces[0] ?? storedWorkspace
+    ? workspaces[0] ?? "training"
     : storedWorkspace
   const allowed = canAccess(pathname ?? "")
   const showWorkspaceSwitch = useWorkspaceSwitch()
@@ -97,12 +108,12 @@ export default function Dashboard({ content, headerTitle, headerTitleHref, heade
 
   return (
     // La barra de estado la reserva el header en móvil y el contenedor en escritorio (globals.css).
-    // Barra lateral y header sobre el lienzo (tarjeta); el contenido va en un panel hundido aparte.
-    <div className="workspace-shell bg-card" data-layout="app" data-desktop-header={isEvaluador ? "none" : undefined}>
+    // Un solo panel enmarcado (.workspace-panel) envuelve barra lateral, header y main.
+    <div className="workspace-shell bg-background" data-layout="app" data-desktop-header={isEvaluador ? "none" : undefined}>
       {/* Skip link accesible */}
       <a
         href={`#${MAIN_CONTENT_ID}`}
-        className="sr-only transition-colors focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100]
+        className="sr-only transition-colors focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-(--z-capa)
                    focus:rounded-md focus:border focus:border-border focus:bg-card focus:px-4 focus:py-3
                    focus:text-body-md focus:font-medium"
       >
@@ -130,9 +141,8 @@ export default function Dashboard({ content, headerTitle, headerTitleHref, heade
         <div className="workspace-frame">
           <Header
             title={headerTitle}
-            titleHref={headerTitleHref}
-            titleHrefLabel={headerTitleHrefLabel}
-            titleBack={headerTitleBack}
+            parents={headerParents}
+            trail={trailOrdenado}
             showMobileSidebar={showMobileSidebar}
             onOpenSidebar={openMobileSidebar}
             sidebarCollapsed={isSidebarCollapsed}
@@ -142,9 +152,8 @@ export default function Dashboard({ content, headerTitle, headerTitleHref, heade
             quickActions={<QuickActions workspace={workspace} />}
             fullWidth={fullWidth}
           />
-
-          {/* Panel del contenido: en escritorio, hundido (fondo del tema, borde y radio); en móvil ocupa
-              toda la pantalla. La cuadrícula de puntos va en el propio main y se desplaza con el contenido. */}
+          {/* Área de contenido con scroll propio en escritorio; la cuadrícula de puntos va en main y se desplaza con el contenido. */}
+          {/* Área de contenido con scroll propio en escritorio (dot-grid se conserva en globals.css para uso futuro). */}
           <div className="workspace-stage relative isolate">
             <main
               ref={mainRef}
@@ -162,7 +171,9 @@ export default function Dashboard({ content, headerTitle, headerTitleHref, heade
               >
                 {/* Cada página entra con un desvanecido corto; header y barra lateral no se mueven. */}
                 <div className={cn("page-enter min-w-0 space-y-6 dense:space-y-4", fillHeight && "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col")}>
-                  <HeaderSearchSlot.Provider value={searchSlot}>{content}</HeaderSearchSlot.Provider>
+                  <HeaderTrailContext.Provider value={setTrailLevel}>
+                    <HeaderSearchSlot.Provider value={searchSlot}>{content}</HeaderSearchSlot.Provider>
+                  </HeaderTrailContext.Provider>
                 </div>
               </WorkspaceContainer>
             </main>

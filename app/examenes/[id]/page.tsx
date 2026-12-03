@@ -16,8 +16,8 @@ export default async function ExamenHojaRespuestasRoute({
 
   return (
     <Dashboard
-      headerTitleHref={EXAMENES_HISTORIAL_HREF}
-      headerTitleHrefLabel="Volver al historial de exámenes"
+      headerTitle="Hoja de respuestas"
+      headerParents={[{ label: "Exámenes", href: "/examenes" }, { label: "Historial", href: EXAMENES_HISTORIAL_HREF }]}
       content={<ExamenHojaRespuestasPage key={id} id={id} />}
     />
   )

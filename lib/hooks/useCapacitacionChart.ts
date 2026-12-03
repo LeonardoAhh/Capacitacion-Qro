@@ -6,25 +6,21 @@ import { describeSupabaseError } from "@/lib/supabase/errors"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
 import { ALL_DEPARTMENTS } from "@/lib/constants/filters"
 
-export interface MonthlyPoint {
-  month: string
-  "2024": number; "2024_trend": number
-  "2025": number; "2025_trend": number
-  "2026": number; "2026_trend": number
-}
+/** Un mes con los cursos de cada año (clave "2026") y su tendencia ("2026_trend"). */
+export type MonthlyPoint = { month: string } & Record<string, number | string>
 
 interface Department { id: string; name: string }
 
 const MONTHS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
-export const YEARS = ["2024", "2025", "2026"] as const
+/** Los tres últimos años, terminando en el actual: en enero entra el año nuevo solo. */
+const ANIO_ACTUAL = new Date().getFullYear()
+export const YEARS: readonly string[] = [ANIO_ACTUAL - 2, ANIO_ACTUAL - 1, ANIO_ACTUAL].map(String)
 const CHART_START_DATE = `${YEARS[0]}-01-01`
 const CHART_END_DATE = `${Number(YEARS[YEARS.length - 1]) + 1}-01-01`
 
-export const COLORS_CHART: Record<string, string> = {
-  "2024": "hsl(var(--chart-3))",
-  "2025": "hsl(var(--chart-5))",
-  "2026": "hsl(var(--chart-1))",
-}
+/** Del más antiguo al actual; el actual lleva el color principal. */
+const COLORES_POR_ANTIGUEDAD = ["hsl(var(--chart-3))", "hsl(var(--chart-5))", "hsl(var(--chart-1))"]
+export const COLORS_CHART: Record<string, string> = Object.fromEntries(YEARS.map((year, index) => [year, COLORES_POR_ANTIGUEDAD[index]]))
 
 function linearTrend(values: number[]): number[] {
   const n = values.length
@@ -67,11 +63,9 @@ function buildChart(rows: CourseRow[]): { points: MonthlyPoint[]; totals: { year
   for (const y of YEARS) trends[y] = linearTrend(rawValues[y])
 
   return {
-    points: MONTHS.map((label, i) => ({
+    points: MONTHS.map((label, i): MonthlyPoint => ({
       month: label,
-      "2024": rawValues["2024"][i], "2024_trend": trends["2024"][i],
-      "2025": rawValues["2025"][i], "2025_trend": trends["2025"][i],
-      "2026": rawValues["2026"][i], "2026_trend": trends["2026"][i],
+      ...Object.fromEntries(YEARS.flatMap(y => [[y, rawValues[y][i]], [`${y}_trend`, trends[y][i]]])),
     })),
     totals: YEARS.map(y => ({ year: y, total: rawValues[y].reduce((s, v) => s + v, 0) })),
   }

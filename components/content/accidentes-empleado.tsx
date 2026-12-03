@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CircleAlert } from "lucide-react"
+import { BadgeAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -41,7 +41,7 @@ export function AccidentesEmpleado({ numeroEmpleado }: { numeroEmpleado: string 
     <div className="space-y-4">
       {error ? (
         <Alert variant="destructive">
-          <CircleAlert className="size-4" />
+          <BadgeAlert className="size-4" />
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : !accidentes ? (

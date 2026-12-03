@@ -5,7 +5,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import Link from "next/link"
-import { ChevronLeft, ChevronRight, CircleAlert, Pencil, Printer, RotateCw, Trash2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, BadgeAlert, Pencil, Printer, RotateCw, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -370,7 +370,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
                 </div>
               ) : estado.status === "error" ? (
                 <Alert variant="destructive" className="mt-4 flex flex-wrap items-center justify-between gap-3 [&>svg]:top-1/2 [&>svg]:-translate-y-1/2">
-                  <CircleAlert className="size-4" aria-hidden="true" />
+                  <BadgeAlert className="size-4" aria-hidden="true" />
                   <AlertDescription className="min-w-0 flex-1">{estado.message}</AlertDescription>
                   <Button
                     type="button"

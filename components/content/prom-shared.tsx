@@ -1,6 +1,6 @@
 "use client"
 
-import { CircleCheck, CircleX } from "lucide-react"
+import { BadgeCheck, BadgeAlert } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import type { BadgeProps } from "@/components/ui/badge"
 import type { AptitudStatus } from "@/lib/promociones/types"
@@ -39,9 +39,9 @@ export function CriterioRow({
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
       <div className="flex min-w-0 items-center gap-2 text-body-md text-foreground">
         {cumple ? (
-          <CircleCheck aria-hidden="true" className={`${PROMOTION_ICON.control} shrink-0 text-success`} />
+          <BadgeCheck aria-hidden="true" className={`${PROMOTION_ICON.control} shrink-0 text-success`} />
         ) : (
-          <CircleX aria-hidden="true" className={`${PROMOTION_ICON.control} shrink-0 text-destructive`} />
+          <BadgeAlert aria-hidden="true" className={`${PROMOTION_ICON.control} shrink-0 text-destructive`} />
         )}
         <span className="min-w-0 break-words">
           <span className="sr-only">{cumple ? "Cumple: " : "No cumple: "}</span>

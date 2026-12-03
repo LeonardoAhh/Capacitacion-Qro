@@ -1,4 +1,4 @@
-import { Check, CircleAlert, LoaderCircle } from "lucide-react"
+import { BadgeCheck, BadgeAlert, LoaderCircle } from "lucide-react"
 import type { AutosaveStatus } from "@/lib/hooks/useAutosave"
 import { cn } from "@/lib/utils"
 
@@ -15,9 +15,9 @@ export function SaveStatus({ status, error = "No se guardó", className }: {
   const content = status === "pending" || status === "saving"
     ? { Icon: LoaderCircle, label: "Guardando…", tone: "text-muted-foreground", spin: true }
     : status === "saved"
-      ? { Icon: Check, label: "Guardado", tone: "text-success", spin: false }
+      ? { Icon: BadgeCheck, label: "Guardado", tone: "text-success", spin: false }
       : status === "error"
-        ? { Icon: CircleAlert, label: error, tone: "text-destructive", spin: false }
+        ? { Icon: BadgeAlert, label: error, tone: "text-destructive", spin: false }
         : null
 
   return (

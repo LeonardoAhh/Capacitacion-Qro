@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
-import { AlertTriangle, BookOpen, Clock, TrendingDown, TrendingUp, Users } from "lucide-react"
+import { BadgeAlert, BookOpen, Clock, TrendingDown, TrendingUp, Users } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { SeriesLineChart } from "@/components/ui/line-chart"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -136,7 +136,7 @@ export default function TrainingHoursKPI() {
             ) : hasNoDuration || monthlySeries.length === 0 ? (
               <PanelEmpty
                 icon={hasNoDuration
-                  ? <AlertTriangle className="size-6 text-warning-deep" aria-hidden="true" />
+                  ? <BadgeAlert className="size-6 text-warning-deep" aria-hidden="true" />
                   : <Clock className="size-6 text-muted-foreground" aria-hidden="true" />}
                 title={hasNoDuration ? "Falta capturar la duración de los cursos." : "Sin historial reciente."}
               />

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowUpRight, TriangleAlert } from "lucide-react"
+import { ArrowUpRight, BadgeAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Label } from "@/components/ui/label"
@@ -91,7 +91,7 @@ function PromPromoverDialogContent({
           />
         </div>
         {!apto && <Alert variant="destructive">
-          <TriangleAlert aria-hidden="true" className={PROMOTION_ICON.control} />
+          <BadgeAlert aria-hidden="true" className={PROMOTION_ICON.control} />
           <AlertDescription>{PROMOTION_DIALOG_COPY.notEligible}</AlertDescription>
         </Alert>}
       </ModalBody>

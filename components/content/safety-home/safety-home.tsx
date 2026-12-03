@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
-import { AlertCircle, CalendarDays, Camera, ClipboardCheck, Hourglass, Plus, RotateCw } from "lucide-react"
+import { BadgeAlert, CalendarDays, Camera, ClipboardCheck, Hourglass, Plus, RotateCw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FilterBar, SINGLE_FILTER_OPERATORS, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
@@ -237,7 +237,7 @@ export function SafetyHome() {
 
         {error && (
           <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3 [&>svg]:top-1/2 [&>svg]:-translate-y-1/2">
-            <AlertCircle className="size-4" aria-hidden="true" />
+            <BadgeAlert className="size-4" aria-hidden="true" />
             <AlertDescription className="min-w-0 flex-1">{error}</AlertDescription>
             <Button
               type="button"

@@ -11,7 +11,7 @@ import {
   Eye,
   EyeOff,
   QrCode,
-  AlertCircle,
+  BadgeAlert,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -350,7 +350,7 @@ function CursoRow({ curso, canEdit, onEdit, onToggle, onDelete }: CursoRowProps)
           {/* Info */}
           <div className="flex-1 min-w-0 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-bold text-body-md truncate">{nombrePropio(curso.nombre)}</span>
+              <span className="font-semibold text-body-md truncate">{nombrePropio(curso.nombre)}</span>
               <Badge variant={curso.activo ? "default" : "secondary"} size="sm" className="shrink-0">
                 {curso.activo ? "Activo" : "Oculto"}
               </Badge>
@@ -473,7 +473,7 @@ export default function CursosAdminContent() {
     <div className="space-y-5">
         {/* Header bar */}
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-heading-md font-bold">Cursos</h2>
+          <h2 className="text-heading-md">Cursos</h2>
           <div className="flex items-center gap-2 shrink-0">
             {canEdit && (
               <Button size="icon" onClick={openCreate} aria-label="Nuevo curso" title="Nuevo curso">
@@ -553,7 +553,7 @@ export default function CursosAdminContent() {
         />
         <div className="px-4 py-5 space-y-3">
           <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
+            <BadgeAlert className="h-4 w-4" />
             <AlertDescription>
               Se eliminará permanentemente <strong>{nombrePropio(deleteTarget?.nombre)}</strong>. No se puede deshacer.
             </AlertDescription>

@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronRight, CircleAlert, Clock3 } from "lucide-react"
+import { ChevronRight, BadgeAlert, Clock3 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 
@@ -16,7 +16,7 @@ export function EvaluationNoticeRows({ vencidas, proximas, onOpen }: {
   onOpen: (href: string) => void
 }) {
   if (!vencidas && !proximas) return null
-  const Icon = vencidas ? CircleAlert : Clock3
+  const Icon = vencidas ? BadgeAlert : Clock3
   const partes = [
     vencidas > 0 && `${vencidas} ${vencidas === 1 ? "vencida" : "vencidas"}`,
     proximas > 0 && `${proximas} ${proximas === 1 ? "próxima" : "próximas"}`,

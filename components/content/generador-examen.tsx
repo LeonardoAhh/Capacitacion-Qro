@@ -4,7 +4,7 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Spinner } from "@/components/ui/spinner"
 import { useState, useCallback, useRef } from "react"
 import {
-  CircleAlert,
+  BadgeAlert,
   Search,
   FileText,
   Printer,
@@ -107,7 +107,7 @@ export default function GeneradorExamenContent() {
         {/* Controles (se ocultan al imprimir) */}
         <div className="no-print pb-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
           <div>
-            <p className="font-bold">{nombrePropio(examen.empleado.nombre)}</p>
+            <p className="font-semibold">{nombrePropio(examen.empleado.nombre)}</p>
             <p className="text-body-md text-muted-foreground">
               {nombrePropio(examen.empleado.departamento)} · Categoría {examen.transicion.etiqueta} ·{" "}
               {examen.preguntas.length} preguntas
@@ -232,7 +232,7 @@ export default function GeneradorExamenContent() {
                 <User size={18} className="text-primary-text" />
               </div>
               <div className="flex-1">
-                <p className="font-bold">{nombrePropio(empleadoSeleccionado.nombre)}</p>
+                <p className="font-semibold">{nombrePropio(empleadoSeleccionado.nombre)}</p>
                 <p className="text-body-md text-muted-foreground">
                   {nombrePropio(empleadoSeleccionado.departamento) ?? "—"} ·{" "}
                   {nombrePropio(empleadoSeleccionado.puesto) ?? "—"}
@@ -280,7 +280,7 @@ export default function GeneradorExamenContent() {
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <span className="font-bold text-heading-md">
+                        <span className="text-heading-md">
                           {t.etiqueta}
                         </span>
                         {isAuto && (
@@ -335,14 +335,14 @@ export default function GeneradorExamenContent() {
       {resultados.length === 0 && !buscando && !empleadoSeleccionado && hasSearched && (
         <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
           <Search size={40} className="mb-3 opacity-30" />
-          <p className="text-body-lg font-medium">Sin resultados</p>
+          <p className="text-label-sm">Sin resultados</p>
           <p className="text-body-md mt-1 text-center max-w-xs">
             No encontramos empleados para &quot;{searchTerm}&quot;. Revisa el nombre o número e intenta de nuevo.
           </p>
         </div>
       )}
 
-      {error && <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
+      {error && <Alert variant="destructive"><BadgeAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
     </div>
   )
 }

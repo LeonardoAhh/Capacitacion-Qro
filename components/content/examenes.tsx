@@ -3,7 +3,7 @@
 import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useCallback, useMemo } from "react"
-import { Building2, CircleAlert, Pencil, Plus, Trash2 } from "lucide-react"
+import { Building2, BadgeAlert, Pencil, Plus, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -160,7 +160,7 @@ export default function ExamenesContent({
       </TabsToolbar>
 
       {error && (
-        <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>
+        <Alert variant="destructive"><BadgeAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>
       )}
 
       {!consultando ? (

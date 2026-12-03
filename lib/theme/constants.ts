@@ -53,12 +53,12 @@ export const THEME_STORAGE_KEYS = {
   reducedMotion: "reducedMotion",
 } as const
 
-// Color de la barra de estado / navegador: igual a --card, el fondo del header,
+// Color de la barra de estado / navegador: igual a --background, el fondo del header,
 // para que la barra y el header se vean como una sola superficie.
-// La meta theme-color no acepta variables CSS; actualizar junto con --card en globals.css.
+// La meta theme-color no acepta variables CSS; actualizar junto con --background en globals.css.
 export const APP_THEME_COLORS: Record<ResolvedThemeMode, string> = {
-  light: "#fbfbfa",
-  dark: "#1c1c1e",
+  light: "#f6f6f6",
+  dark: "#141415",
 }
 
 /**

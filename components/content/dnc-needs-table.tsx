@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CircleCheck, CircleDashed, CircleX, EllipsisVertical, Pencil } from "lucide-react"
+import { BadgeCheck, CircleDashed, BadgeAlert, EllipsisVertical, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -98,7 +98,7 @@ function DncAutorizacionEstado({ necesidad, onShowMotivo }: { necesidad: DncNece
   if (necesidad.autorizacion === "no_autorizado") {
     return (
       <DropdownMenuItem onSelect={onShowMotivo} aria-haspopup="dialog" className="items-start py-2">
-        <CircleX aria-hidden="true" className="mt-0.5 text-destructive" />
+        <BadgeAlert aria-hidden="true" className="mt-0.5 text-destructive" />
         <span className="grid">
           No autorizada
           <span className="text-body-sm text-muted-foreground">Ver motivo</span>
@@ -107,7 +107,7 @@ function DncAutorizacionEstado({ necesidad, onShowMotivo }: { necesidad: DncNece
     )
   }
   const autorizada = necesidad.autorizacion === "autorizado"
-  const Icon = autorizada ? CircleCheck : CircleDashed
+  const Icon = autorizada ? BadgeCheck : CircleDashed
   return (
     <DropdownMenuLabel className="flex min-h-(--menu-item-height) items-center gap-2 py-0 text-body-md">
       <Icon aria-hidden="true" className={cn("size-4 shrink-0", autorizada ? "text-success" : "text-muted-foreground")} />

@@ -13,7 +13,6 @@ import { useLogout } from "@/components/use-logout"
 import { useActiveWorkspace } from "@/lib/hooks/useActiveWorkspace"
 import { DESKTOP_QUERY } from "@/lib/hooks/useMediaQuery"
 import { useRole } from "@/lib/hooks/useRole"
-import { loginStyles } from "@/lib/login/presentation"
 import { WORKSPACE_OPTIONS, type WorkspaceId } from "@/lib/navigation"
 import { homeFor } from "@/lib/constants/roles"
 import { WORKSPACE_SELECTION, workspaceStyles } from "@/lib/workspace/presentation"
@@ -57,11 +56,9 @@ export function WorkspaceSelection() {
   if (loading || sinEspacios) return <AppTransition message={WORKSPACE_SELECTION.loading} />
 
   return (
-    <main className={`${loginStyles.page} workspace-shell`}>
-      <div className={loginStyles.frame}>
-        <div className={loginStyles.container}>
-          <WorkspaceBackdrop>
-            <div className={workspaceStyles.backdropInner}>
+    <main data-layout="full" className="workspace-shell overflow-x-hidden bg-card text-foreground md:overflow-hidden">
+      <WorkspaceBackdrop className="md:h-full md:min-h-0 md:overflow-hidden">
+        <div className={workspaceStyles.backdropInner}>
               <div className={workspaceStyles.topBar}>
                 <Button
                   type="button"
@@ -79,7 +76,7 @@ export function WorkspaceSelection() {
                 aria-busy={leaving}
                 className={workspaceStyles.region}
               >
-                <div className={cn(workspaceStyles.content, leaving && "-translate-y-2 opacity-0")}>
+                <div className={cn(workspaceStyles.content, leaving && "animate-none -translate-y-2 opacity-0")}>
                   <h1 id="workspace-intro-title" className={workspaceStyles.heading}>
                     <PluckedText text={WORKSPACE_SELECTION.heading} />
                   </h1>
@@ -138,10 +135,8 @@ export function WorkspaceSelection() {
                   </div>
                 </div>
               </section>
-            </div>
-          </WorkspaceBackdrop>
         </div>
-      </div>
+      </WorkspaceBackdrop>
     </main>
   )
 }

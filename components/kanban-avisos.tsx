@@ -3,11 +3,12 @@
 import { Spinner } from "@/components/ui/spinner"
 import { useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
-import { AlertCircle, Bell, BellOff, CalendarDays, RotateCw, X } from "lucide-react"
+import { BadgeAlert, Bell, BellOff, CalendarDays, RotateCw, X } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useRole, useUser } from "@/lib/hooks"
 import { useKanbanAvisos } from "@/lib/hooks/useKanbanAvisos"
@@ -23,6 +24,7 @@ import { formatHace, hoyISO, PARAM_TARJETA, textoAviso } from "@/lib/kanban"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { SIDEBAR_ICON, SIDEBAR_ICON_BOX, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_BASE, SIDEBAR_ROW_IDLE } from "@/components/sidebar-density"
 
 const SECCION = "px-3 pb-1 pt-3 text-eyebrow text-muted-foreground"
 const ITEM = "flex min-h-(--menu-item-height) w-full min-w-0 items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-accent focus-inset"
@@ -34,10 +36,10 @@ const DESCRIPCION = "Evaluaciones, tarjetas por vencer y avisos del Kanban"
  * Evaluaciones: evaluadores ven las suyas (RLS); quienes supervisan, las de toda la empresa.
  * Cada sección solo aparece si el rol puede abrir su pantalla; sin ninguna, no hay campana.
  */
-export function KanbanAvisos() {
+export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } = {}) {
   const router = useRouter()
   const { user } = useUser()
-  const { canAccess, isEvaluador, loading } = useRole()
+  const { canAccess, loading } = useRole()
   const lateral = useMediaQuery(DESKTOP_QUERY)
   const conSesion = Boolean(user) && !loading
   // Cada sección aparece solo si el rol puede abrir su pantalla (lib/constants/roles).
@@ -122,25 +124,62 @@ export function KanbanAvisos() {
     void Promise.allSettled(tareas).finally(() => setRetrying(false))
   }
 
-  const campana = (props?: { onClick?: () => void; expanded?: boolean }) => (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      className="relative shrink-0 text-muted-foreground"
-      onClick={props?.onClick}
-      aria-haspopup={props?.expanded !== undefined ? "dialog" : undefined}
-      aria-expanded={props?.expanded}
-      aria-label={pendientes ? `Avisos, ${pendientes} pendientes` : "Avisos"}
-    >
-      <Bell aria-hidden="true" />
-      {pendientes > 0 && (
-        <span aria-hidden="true"
-          className="absolute right-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-sm bg-destructive px-1 text-eyebrow tabular-nums text-destructive-foreground">
-          {pendientes > 9 ? "9+" : pendientes}
-        </span>
-      )}
-    </Button>
+  const campana = (props?: { onClick?: () => void; expanded?: boolean }) => {
+    if (variant === "row") {
+      return (
+        <button
+          type="button"
+          onClick={props?.onClick}
+          aria-haspopup={props?.expanded !== undefined ? "dialog" : undefined}
+          aria-expanded={props?.expanded}
+          aria-label={pendientes ? `Notificaciones, ${pendientes} pendientes` : "Notificaciones"}
+          className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, open ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE)}
+        >
+          <span className={cn("grid shrink-0 place-items-center", SIDEBAR_ICON_BOX)} aria-hidden="true">
+            <Bell className={SIDEBAR_ICON} />
+          </span>
+          <span className="min-w-0 flex-1 truncate text-left">Notificaciones</span>
+          {pendientes > 0 && (
+            <span
+              aria-hidden="true"
+              className="flex min-w-5 shrink-0 items-center justify-center rounded-sm bg-destructive px-1 text-eyebrow tabular-nums text-destructive-foreground"
+            >
+              {pendientes > 9 ? "9+" : pendientes}
+            </span>
+          )}
+        </button>
+      )
+    }
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="relative shrink-0 text-muted-foreground"
+        onClick={props?.onClick}
+        aria-haspopup={props?.expanded !== undefined ? "dialog" : undefined}
+        aria-expanded={props?.expanded}
+        aria-label={pendientes ? `Avisos, ${pendientes} pendientes` : "Avisos"}
+      >
+        <Bell aria-hidden="true" />
+        {pendientes > 0 && (
+          <span aria-hidden="true"
+            className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-sm bg-destructive px-1 text-eyebrow tabular-nums text-destructive-foreground ring-2 ring-background">
+            {pendientes > 9 ? "9+" : pendientes}
+          </span>
+        )}
+      </Button>
+    )
+  }
+
+  // El ícono del header dice qué es al pasar el cursor; la fila de la barra lateral ya trae su texto.
+  const conTooltip = (disparador: ReactNode) => variant === "row" ? disparador : (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>{disparador}</TooltipTrigger>
+        <TooltipContent side="bottom" align="end">Avisos</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   )
 
   const acciones = (
@@ -171,7 +210,7 @@ export function KanbanAvisos() {
       {errorMensaje && (
         <div className="p-3">
           <Alert variant="destructive" className="grid gap-2 p-3 [&>svg]:left-3 [&>svg]:top-3">
-            <AlertCircle className="size-4" aria-hidden="true" />
+            <BadgeAlert className="size-4" aria-hidden="true" />
             <AlertDescription className="text-body-sm">{errorMensaje}</AlertDescription>
             <div>
               <Button type="button" variant="outline" size="xs" loading={retrying} onClick={reintentar}>
@@ -275,14 +314,16 @@ export function KanbanAvisos() {
   if (lateral) {
     return (
       <>
-        {campana({ onClick: () => cambiarAbierto(!open), expanded: open })}
+        {conTooltip(campana({ onClick: () => cambiarAbierto(!open), expanded: open }))}
         <Drawer direction="right" shouldScaleBackground={false} open={open} onOpenChange={cambiarAbierto}>
-          <DrawerContent raw fullViewport showHandle={false} onOpenAutoFocus={enfocarPanel}
-            // Mismo marco que el panel del contenido: debajo del header (sin header en escritorio, como el
-            // evaluador, arranca con el margen exterior), margen a la derecha y abajo, borde y radio de 12px.
-            className={cn("bottom-[var(--workspace-inset)] left-auto right-[var(--workspace-inset)] mt-0 w-96 max-w-[calc(100vw-2*var(--workspace-inset))] overflow-hidden rounded-xl border",
-              isEvaluador ? "top-[max(var(--workspace-inset),env(safe-area-inset-top,0px))]" : "top-[calc(env(safe-area-inset-top,0px)+var(--workspace-header-height))]")}>
-            <div ref={panelRef} tabIndex={-1} className="flex h-full min-h-0 flex-col outline-none">
+          <DrawerContent
+            raw
+            fullViewport
+            showHandle={false}
+            onOpenAutoFocus={enfocarPanel}
+            className="inset-y-0 left-auto right-0 mt-0 w-96 max-w-[calc(100vw-3rem)] overflow-hidden rounded-none border-y-0 border-r-0 border-l border-border shadow-(--floating-shadow)"
+          >
+            <div ref={panelRef} tabIndex={-1} className="safe-top safe-right flex h-full min-h-0 flex-col outline-none">
               {/* Misma altura que el encabezado de la app. */}
               <div className="flex h-[var(--workspace-header-height)] shrink-0 items-center gap-2 border-b border-border pl-3 pr-1">
                 <DrawerTitle className="text-label-sm text-foreground">Avisos</DrawerTitle>
@@ -301,7 +342,7 @@ export function KanbanAvisos() {
 
   return (
     <Popover open={open} onOpenChange={cambiarAbierto}>
-      <PopoverTrigger asChild>{campana()}</PopoverTrigger>
+      {conTooltip(<PopoverTrigger asChild>{campana()}</PopoverTrigger>)}
       <PopoverContent align="end" className="w-[min(22rem,calc(100vw-2rem))] overflow-hidden p-0 outline-none" aria-label="Avisos"
         onOpenAutoFocus={enfocarPanel}>
         <div className="flex min-h-(--control-height) items-center gap-2 border-b border-border pl-3 pr-1">

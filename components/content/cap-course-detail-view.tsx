@@ -3,10 +3,9 @@
 import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
-import { ArrowLeft } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge, type BadgeProps } from "@/components/ui/badge"
+import { useHeaderTrail } from "@/components/ui/header-trail"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SummaryStrip } from "@/components/ui/summary-strip"
@@ -81,6 +80,9 @@ export function CapCourseDetailView({
   ]
 
 
+  // En la ruta del header: "Cursos" (el apartado) se vuelve clic para regresar a la lista.
+  useHeaderTrail(2, [{ label: nombrePropio(course.name) }], onBack)
+
   return (
     <div className="space-y-4">
       {/* La búsqueda vive en la lupa del header, como en el resto de /plantilla (design.md). */}
@@ -91,15 +93,8 @@ export function CapCourseDetailView({
         onValueChange={(value) => { setSearch(value); setPage(1) }}
       />
 
-      {/* Una fila: volver, nombre del curso y a la derecha la paginación. */}
-      <header className="@container flex flex-wrap items-center gap-x-2 gap-y-2">
-        <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0 text-muted-foreground" aria-label="Volver a cursos">
-          <ArrowLeft aria-hidden="true" />
-        </Button>
-        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
-          <h2 className="min-w-0 max-w-full truncate text-heading-md text-foreground" title={nombrePropio(course.name)}>{nombrePropio(course.name)}</h2>
-        </div>
-      </header>
+      {/* El nombre del curso y el regreso a la lista van en la ruta del header (Plantilla / Cursos / curso). */}
+      <h2 className="sr-only">{nombrePropio(course.name)}</h2>
 
       <SummaryStrip items={summary} />
 

@@ -1,19 +1,22 @@
 "use client"
 
-import { GraduationCap, HardHat } from "lucide-react"
+import { ChevronDown, GraduationCap, HardHat } from "lucide-react"
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { cn } from "@/lib/utils"
-import { APP_NAME } from "@/lib/constants/company"
-import { WORKSPACE_OPTIONS, type WorkspaceId } from "@/lib/navigation"
-import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { AppMark } from "@/components/app-transition"
+import { cn } from "@/lib/utils"
+import { APP_NAME, COMPANY_NAME } from "@/lib/constants/company"
+import { WORKSPACE_OPTIONS, type WorkspaceId } from "@/lib/navigation"
 import { useRole } from "@/lib/hooks/useRole"
 import { SIDEBAR_MENU_ITEM, SIDEBAR_MENU_ROW } from "@/components/sidebar-density"
 
@@ -26,23 +29,88 @@ function workspaceLabel(workspace: WorkspaceId) {
 interface WorkspaceBrandProps {
   workspace: WorkspaceId
   mobile?: boolean
+  onWorkspaceChange?: (workspace: WorkspaceId) => void
+  /** Tras cambiar de espacio (p. ej. cerrar el drawer móvil). */
+  onChanged?: () => void
 }
 
 /**
- * Encabezado de la barra lateral, igual en todos los roles y tamaños: el ícono del sistema
- * y el espacio de trabajo actual. Los nombres largos ("Seguridad e Higiene", "Evaluación de
- * Desempeño") van en dos renglones en lugar de recortarse. Se cambia desde el menú de cuenta.
+ * Encabezado de la barra lateral: logo, nombre del espacio actual y subtítulo de empresa.
+ * Si el rol tiene más de un espacio, abre el selector debajo.
  */
-export function WorkspaceBrand({ workspace, mobile = false }: WorkspaceBrandProps) {
-  // Sin espacio de trabajo (evaluador): su área es Desempeño, nombre corto que cabe en un renglón.
-  const { workspaces } = useRole()
-  const label = workspaces.length === 0 ? DESEMPENO.shortTitle : workspaceLabel(workspace)
+export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, onChanged }: WorkspaceBrandProps) {
+  const { workspaces, isEvaluador } = useRole()
+  const title = isEvaluador ? "ViñoPlastic" : workspaceLabel(workspace)
+  const subtitle = isEvaluador ? APP_NAME : COMPANY_NAME
+  const canSwitch = Boolean(onWorkspaceChange) && workspaces.length > 1
+
+  const identity = (
+    <>
+      <AppMark className="size-6 shrink-0" />
+      <span className="flex min-w-0 flex-1 flex-col text-left">
+        <span className="truncate text-label-sm leading-tight text-foreground">{title}</span>
+        <span className="truncate text-body-sm leading-tight text-muted-foreground">{subtitle}</span>
+      </span>
+    </>
+  )
+
+  if (!canSwitch || !onWorkspaceChange) {
+    return (
+      <div className={cn("flex min-h-(--control-height-sm) min-w-0 flex-1 items-center gap-2.5 px-2 py-1", mobile && "mr-11")}>
+        {identity}
+      </div>
+    )
+  }
 
   return (
-    <div className={cn("flex min-h-(--control-height) min-w-0 flex-1 items-center gap-2 px-2", mobile && "mr-11")}>
-      <AppMark className="size-6 shrink-0" />
-      <span className="line-clamp-2 min-w-0 text-balance text-label-sm text-foreground">{label}</span>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={`Espacio de trabajo: ${title}. Cambiar espacio`}
+          className={cn(
+            "group flex min-h-(--control-height-sm) min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1 text-left transition-colors duration-150 hover:bg-muted/60 data-[state=open]:bg-muted/60 motion-reduce:transition-none focus-inset",
+            mobile && "mr-11",
+          )}
+        >
+          {identity}
+          <ChevronDown
+            className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+            aria-hidden="true"
+          />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        side="bottom"
+        sideOffset={6}
+        className="w-[calc(var(--workspace-sidebar-width)-1.5rem)] space-y-0.5 p-1.5"
+      >
+        {WORKSPACE_OPTIONS.map((option) => {
+          const active = option.id === workspace
+          return (
+            <DropdownMenuItem
+              key={option.id}
+              disabled={!workspaces.includes(option.id)}
+              aria-current={active || undefined}
+              onSelect={() => {
+                if (active) return
+                onWorkspaceChange(option.id)
+                onChanged?.()
+              }}
+              className={cn(
+                "min-h-11 rounded-md px-2.5 text-body-md md:min-h-9",
+                active
+                  ? "bg-muted font-medium text-foreground focus:bg-muted"
+                  : "font-normal text-muted-foreground hover:text-foreground focus:text-foreground",
+              )}
+            >
+              {option.label}
+            </DropdownMenuItem>
+          )
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 

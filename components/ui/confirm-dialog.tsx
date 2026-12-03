@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { BadgeCheck, CircleHelp, Info, OctagonAlert, Trash2 } from "lucide-react"
+import { BadgeCheck, CircleHelp, Info, BadgeAlert, Trash2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ModalFooter, ResponsiveShell, type ModalSize } from "@/components/ui/responsive-shell"
@@ -42,7 +42,7 @@ export function confirm(options: ConfirmOptions): Promise<boolean> {
 const TONE_STYLES: Record<ConfirmTone, { container: string; icon: React.ReactNode }> = {
   default: { container: "text-primary-text", icon: <CircleHelp aria-hidden="true" /> },
   destructive: { container: "text-destructive", icon: <Trash2 aria-hidden="true" /> },
-  warning: { container: "text-warning-deep", icon: <OctagonAlert aria-hidden="true" /> },
+  warning: { container: "text-warning-deep", icon: <BadgeAlert aria-hidden="true" /> },
   info: { container: "text-info", icon: <Info aria-hidden="true" /> },
   success: { container: "text-success", icon: <BadgeCheck aria-hidden="true" /> },
 }

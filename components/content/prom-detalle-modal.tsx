@@ -6,9 +6,9 @@ import {
   BookOpen,
   ChartNoAxesColumnIncreasing,
   Circle,
-  CircleCheck,
+  BadgeCheck,
   ListChecks,
-  TriangleAlert,
+  BadgeAlert,
 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { AutoHeight } from "@/components/ui/auto-height"
@@ -33,7 +33,7 @@ function CriteriosSection({ empleado }: { empleado: EmpleadoPromocion }) {
   if (!regla) {
     return (
       <Alert variant="warning" role="status">
-        <TriangleAlert aria-hidden="true" className="size-4" />
+        <BadgeAlert aria-hidden="true" className="size-4" />
         <AlertDescription>El puesto no tiene una regla de promoción configurada.</AlertDescription>
       </Alert>
     )
@@ -77,7 +77,7 @@ function CriteriosSection({ empleado }: { empleado: EmpleadoPromocion }) {
 
       {fechaDesbloqueo && (
         <Alert variant="destructive">
-          <TriangleAlert className="size-4" aria-hidden="true" />
+          <BadgeAlert className="size-4" aria-hidden="true" />
           <AlertDescription>
             Límite de intentos agotado. Próximo intento disponible el {formatPromotionDate(fechaDesbloqueo)}.
           </AlertDescription>
@@ -142,7 +142,7 @@ function CursosSection({ empleado }: { empleado: EmpleadoPromocion }) {
   if (!pendientes.length) {
     return (
       <p className="flex items-center justify-center gap-2 py-8 text-body-sm text-muted-foreground">
-        <CircleCheck className="size-4 shrink-0 text-success" aria-hidden="true" />
+        <BadgeCheck className="size-4 shrink-0 text-success" aria-hidden="true" />
         Completó todos los cursos requeridos.
       </p>
     )

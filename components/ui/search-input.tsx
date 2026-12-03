@@ -8,7 +8,7 @@ import { Spinner } from "@/components/ui/spinner"
 
 const SEARCH_DELAY_MS = 300
 
-interface SearchInputProps extends Omit<ComponentProps<"input">, "type" | "value" | "onChange" | "aria-label"> {
+interface SearchInputProps extends Omit<ComponentProps<"input">, "type" | "value" | "onChange" | "aria-label" | "size"> {
   value: string
   onValueChange: (value: string) => void
   /**
@@ -21,6 +21,8 @@ interface SearchInputProps extends Omit<ComponentProps<"input">, "type" | "value
   loading?: boolean
   /** Nombre accesible del campo. */
   label: string
+  /** "sm": alto compacto y texto de 13px, para barras densas como el header. */
+  size?: "default" | "sm"
 }
 
 /**
@@ -28,7 +30,7 @@ interface SearchInputProps extends Omit<ComponentProps<"input">, "type" | "value
  * limpiar a la derecha. Sin botón "Buscar" aparte: no se repite el ícono.
  */
 export function SearchInput({
-  value, onValueChange, onSearch, onClear, loading = false, label, className, onKeyDown, ...props
+  value, onValueChange, onSearch, onClear, loading = false, label, size = "default", className, onKeyDown, ...props
 }: SearchInputProps) {
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
@@ -48,7 +50,8 @@ export function SearchInput({
         type="search"
         aria-label={label}
         value={value}
-        className={cn("pl-9 [&::-webkit-search-cancel-button]:appearance-none", value && "pr-9")}
+        className={cn("pl-9 [&::-webkit-search-cancel-button]:appearance-none", value && "pr-9",
+          size === "sm" && "h-(--control-height-sm) md:text-body-sm")}
         onChange={(event) => {
           const next = event.target.value
           onValueChange(next)
@@ -64,7 +67,7 @@ export function SearchInput({
       />
       {value && (
         <button type="button" aria-label="Limpiar búsqueda"
-          className="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className={cn("absolute right-1 top-1/2 grid -translate-y-1/2", size === "sm" ? "size-7" : "size-8", "place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground")}
           onClick={() => {
             onValueChange("")
             searchNow("")

@@ -2,7 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
-import { CircleAlert, EllipsisVertical, PencilLine, Plus, Trash2 } from "lucide-react"
+import { BadgeAlert, EllipsisVertical, PencilLine, Plus, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -126,7 +126,7 @@ export default function ReglasPromocionContent() {
         </Button>
       </div>
 
-      {error && <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
+      {error && <Alert variant="destructive"><BadgeAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
 
       {loading ? (
         <ReglasSkeleton />

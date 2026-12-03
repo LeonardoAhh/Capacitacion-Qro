@@ -24,7 +24,7 @@ Tailwind CSS con tokens mapeados en tailwind.config.ts / globals.css vía CSS va
 
 IBM Plex Sans (SIL Open Font License) — reemplazó a Ubuntu con el mismo ancho y altura de x, así que la escala no cambió. Se carga con next/font/google en lib/fonts.ts, que la descarga al compilar y la sirve desde la app
 
-Pesos: texto normal 400, labels 500 y encabezados 700 (no se carga 600).
+Pesos en pantalla: texto normal 400, labels 500 y títulos 600 (énfasis dentro de texto: font-semibold; nunca font-bold). El 700 se carga solo para las negritas de los formatos impresos.
 
 Inter autohospedada (SIL Open Font License) se reserva para formatos imprimibles y PDF; la interfaz usa IBM Plex Sans.
 
@@ -116,17 +116,15 @@ css
 --gradient-ship-end:       #f9cb28;
 3.2 Tipografía
 Token	Size	Weight	Line Height	Letter Spacing	Uso
-display-2xl	56px	700	56px	-1.4px	Titular del login en pantallas grandes
-display-xl	48px	700	48px	-0.96px	Hero H1
-heading-xl	32px	700	40px	-0.48px	Secciones mayores
-heading-lg	24px	700	32px	-0.24px	Titular del login en móvil, títulos grandes
-heading-md	20px	700	28px	0	Subsecciones / card headings
+heading-xl	32px	600	40px	-0.48px	Titular del login y de selección de espacio en pantalla grande, números de indicador
+heading-lg	24px	600	32px	-0.24px	Titular del login en móvil, títulos grandes, números de resumen
+heading-md	20px	600	28px	0	Títulos de página y de tarjeta
 label-sm	15px	500	22px	0	Labels fuertes, nav emphasis
 eyebrow	13px	500	18px	0	Eyebrows uppercase
-body-lg	17px	400	26px	0	Párrafos lead
+body-lg	16px	400	24px	0	Solo campos de formulario en celular (iOS hace zoom bajo 16px); desde md pasan a body-md
 body-md	15px	400	22px	0	Body default, nav, tablas
 body-sm	13px	400	18px	0	Captions, metadata
-button-lg	17px	500	22px	0	Pills de marketing
+button-lg	15px	500	22px	0	Pills de marketing
 button-md	15px	500	22px	0	Botones nav/app
 code	15px	400	22px	0	Código en IBM Plex Sans
 Reglas tipográficas no negociables:
@@ -174,7 +172,7 @@ Resumen de evaluación pendiente: max-width: 960px, centrado dentro del workspac
 
 Gutters del workspace: 16px móvil → 24px tablet → 32px laptop+.
 
-Frame del workspace: en login, panel canvas-elevated con hairline de 1px y radio 12px. En el workspace autenticado, sidebar y header van directo sobre el lienzo (canvas-elevated), sin divisor entre ellos; el main es un panel hundido a su derecha y bajo el header, con el fondo del tema (canvas), hairline de 1px, radio de 8px (--radius-stage, un poco menos que las Cards de 12px) y sombra --floating-shadow, y es el que hace scroll. Margen exterior de 16px en tablet y 24px en laptop/desktop. En móvil el panel entra como hoja a todo el ancho bajo el header, con esquinas superiores de 8px.
+Frame del workspace: en login y en el workspace autenticado, un solo panel enmarcado (.workspace-panel) con hairline de 1px, radio de 8px (--radius-stage en app; 12px en login) y sombra --floating-shadow envuelve sidebar, header y main con margen exterior en los cuatro lados (16px en tablet y 24px en laptop/desktop sobre el fondo del tema). Dentro del panel, sidebar y header van sobre bg-card separados de main con hairline de 1px; main lleva el fondo del tema (dot-grid) y es el único que hace scroll. En móvil el header queda fijo arriba con borde inferior y main ocupa todo el ancho debajo.
 
 Movimiento del workspace (se apaga con "reducir movimiento"): el contenido de cada página sube y aparece (page-enter, 320ms) y sus Cards entran en cascada (card-enter). Las Cards clicables (Card interactive u onClick) y las filas con onClick se elevan al pasar el mouse (--floating-shadow-hover). La barra lateral abre y cierra con un resorte suave (--motion-ease-spring, 380ms).
 
@@ -227,6 +225,8 @@ Tablas (components/ui/table.tsx): el wrapper usa overflow-x-auto overflow-y-hidd
 DataTable (components/ui/data-table.tsx, TanStack Table v9): useDataTableVisibility + useDataTable + DataTable + DataTableColumnsMenu. Menú "Columnas" en la barra para ocultar columnas, recordado por tabla; dos tablas con las mismas columnas comparten una visibilidad. loadingRows para el estado de carga. La vista sigue filtrando y paginando. Encabezado igual al resto (eyebrow sobre bg-muted/50); celda de acciones con py-0. En uso en Plantilla y Categorías.
 TapMenu (components/ui/tap-menu.tsx, sobre DropdownMenu de Radix): acciones rápidas, solo escritorio. Botón transparente como la lupa del header, con un + que gira a × y abre de 3 a 6 filas-tarjeta (ícono, nombre, description y shortcut opcionales) debajo, alineadas a la derecha, con la pantalla desenfocada salvo un hueco sobre el botón. Filas entran cada 35 ms y salen juntas en 150 ms; sin movimiento con reduced motion. Montado en el header por QuickActions (components/quick-actions.tsx): cada workspace define sus acciones y cada una abre su modal en la página actual; la primera vez lo explica un TourPopover. Actas, incumplimientos, retardos y omisiones se capturan solo desde su asistente (Incidencias): sus páginas de Registros ya no tienen botón de crear. Para listas largas, casillas o submenús, DropdownMenu.
 Spinner (components/ui/spinner.tsx): único indicador de carga. Cuadrícula 3×3 que se llena y vacía en orden de dither, en currentColor; es un SVG y toma el tamaño de ícono (size-4 por defecto, el de los íconos dentro de Button). Sin label es decorativo; con label se anuncia. Button loading ya lo usa. No usar Loader2/LoaderCircle con animate-spin. Excepciones: recargar (RefreshCw), SaveStatus y NoticeIcon.
+Capas y tiempos con variables (globals.css), nunca valores sueltos: z-index z-50 para menús/popovers/tooltips y z-(--z-aviso) 60, z-(--z-capa) 100, z-(--z-transicion) 200, z-(--z-mantenimiento) 300; apertura de menús duration-(--motion-menu-duration). Medidas con la escala de Tailwind (rem), no `-[Npx]`. Colores que no aceptan variables (meta theme-color, manifest, global-error) se actualizan a mano junto con --background.
+Ícono de éxito o correcto: siempre BadgeCheck (lucide-react), en insignias success (Badge ya lo trae), estados cumplidos, confirmaciones (Guardado, Copiado) y acciones de cerrar o aprobar. No usar CircleCheck ni CheckCircle2. El ✓ simple (Check) queda solo para marcar selección (casillas, opción elegida, menús). Error, advertencia o no cumplido: siempre BadgeAlert (el color distingue error de advertencia); no usar CircleAlert, AlertCircle, CircleX, OctagonX, OctagonAlert ni TriangleAlert.
 Fotos en Storage (egress de Supabase): toda foto se sube comprimida con prepararFoto/comprimirImagen (lib/imagen/comprimir.ts, 1600px JPEG 0.8) y con su miniatura en rutaMiniatura(ruta) (480px); cuadrículas y tiras muestran la miniatura (con la foto completa de respaldo para fotos anteriores) y solo la vista ampliada baja la completa. Los enlaces se firman con firmarRutas (lib/storage/firmas.ts), que reutiliza firmas vigentes (6 h) para que el navegador use su caché; nunca createSignedUrls directo. Subir con cacheControl largo: los nombres son uuid y no cambian.
 nombrePropio (lib/texto/nombre-propio.ts): nombres, puestos, departamentos, áreas y cursos se guardan en MAYÚSCULAS y en pantalla se muestran con mayúscula por palabra ("Auxiliar del SGI B"): uniones en minúscula, siglas (SGI, EHS, RPS…), niveles (A, B, C) y códigos con dígitos (GP12, RG-REC-048) tal cual. Solo al mostrar: filtros, comparaciones, value de selects y lo que se guarda usan el valor original. EmployeeCell ya lo aplica. PDF, Excel, impresiones y mensajes (WhatsApp, correo) se quedan en MAYÚSCULAS por los formatos oficiales. No aplica a textos que escribe la gente (Kanban, ideas) ni a Plan anual y DNC, que se quedan en MAYÚSCULAS como sus formatos.
 TourPopover + useFirstRunTour (components/ui/tour-popover.tsx): recorrido de primera vez anclado al control real de una función nueva. Globo con "Paso N de M", título, explicación, Omitir / Atrás / Siguiente y un último botón (p. ej. Probar); el control pulsa mientras está abierto; no roba el foco ni se cierra con clic fuera. Visto por navegador en localStorage; usar la función también lo da por visto. En uso: acciones rápidas.

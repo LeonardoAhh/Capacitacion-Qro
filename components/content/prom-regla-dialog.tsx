@@ -2,7 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import React, { useMemo, useState } from "react"
-import { CircleAlert, Save } from "lucide-react"
+import { BadgeAlert, Save } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
@@ -214,7 +214,7 @@ export function PromReglaDialog({
           <Switch checked={activo} onCheckedChange={setActivo} />
         </div>
 
-        {error && <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
+        {error && <Alert variant="destructive"><BadgeAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
       </ModalBody>
       <ModalFooter
         onCancel={onClose}

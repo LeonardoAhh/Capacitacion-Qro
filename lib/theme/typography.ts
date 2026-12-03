@@ -6,8 +6,6 @@
  * Al agregar un token, actualiza ambos lugares.
  */
 export const TYPOGRAPHY_TOKENS = [
-  "display-2xl",
-  "display-xl",
   "heading-xl",
   "heading-lg",
   "heading-md",

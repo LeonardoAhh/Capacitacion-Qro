@@ -2,7 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useRef } from "react"
-import { CheckCircle2, ChevronRight, Printer, UserRoundPlus } from "lucide-react"
+import { BadgeCheck, ChevronRight, Printer, UserRoundPlus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { UMBRAL_CALIFICACION_APROBATORIA } from "@/lib/types/desempeno"
@@ -32,7 +32,7 @@ export function DesempenoSaveSuccess({ visible, nombre, calificacion, onPrint, o
   return <Card ref={cardRef} tabIndex={-1} role="status" aria-live="polite" className="print:hidden">
     <CardContent className="flex flex-col gap-4 p-(--card-padding) sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
-        <CheckCircle2 className="mt-1 size-5 shrink-0 text-foreground" aria-hidden="true" />
+        <BadgeCheck className="mt-1 size-5 shrink-0 text-foreground" aria-hidden="true" />
         <div className="min-w-0">
           <h2 className="text-heading-md text-foreground">Evaluación guardada</h2>
           <p className="break-words text-body-md text-muted-foreground">{nombre ? `${nombrePropio(nombre)} · ` : ""}{calificacion !== undefined ? `${calificacion}% · ${approved ? "Resultado aprobatorio" : "Requiere seguimiento"}` : "Lista para imprimir"}</p>

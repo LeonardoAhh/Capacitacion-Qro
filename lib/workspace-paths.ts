@@ -11,5 +11,3 @@ export const SAFETY_WALK_CAPTURE_PATH = "/recorrido"
 export const SAFETY_INBOX_PATH = `${SAFETY_HOME_PATH}?seccion=fotos`
 /** Reportes semanales en PDF de Seguridad e Higiene. */
 export const SAFETY_REPORTS_PATH = "/ehs/reportes"
-/** Lista de ideas de mejora: solo la revisa quien tiene canReviewIdeas (lib/constants/roles). */
-export const IDEAS_PATH = "/ideas"

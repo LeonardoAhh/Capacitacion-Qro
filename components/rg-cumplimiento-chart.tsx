@@ -23,7 +23,7 @@ function CustomTooltip({ datum: d }: { datum: DeptData }) {
       <div className="space-y-1 text-muted-foreground">
         <div className="flex items-center justify-between gap-4">
           <span>Entregados</span>
-          <span className="font-bold text-chart-1-deep">{formatInt(d.entregados)}</span>
+          <span className="font-semibold text-chart-1-deep">{formatInt(d.entregados)}</span>
         </div>
         <div className="flex items-center justify-between gap-4">
           <span>Total</span>
@@ -31,7 +31,7 @@ function CustomTooltip({ datum: d }: { datum: DeptData }) {
         </div>
         <div className="mt-1 flex items-center justify-between gap-4 border-t pt-1">
           <span>Cumplimiento</span>
-          <span className={cn("font-bold", cumple ? "text-chart-1-deep" : "text-destructive")}>{d.pct}%</span>
+          <span className={cn("font-semibold", cumple ? "text-chart-1-deep" : "text-destructive")}>{d.pct}%</span>
         </div>
         <p className={cn("pt-0.5", cumple ? "text-chart-1-deep" : "text-destructive")}>
           {cumple ? `Cumple meta (≥ ${META}%)` : `Bajo meta (< ${META}%)`}

@@ -3,7 +3,7 @@
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Spinner } from "@/components/ui/spinner"
 import { useMemo, useState, type ReactNode } from "react"
-import { AlertCircle, Cake, Plus, RefreshCw, Search, Send } from "lucide-react"
+import { BadgeAlert, Cake, Plus, RefreshCw, Search, Send } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -330,7 +330,7 @@ export default function CumpleanosContent() {
     return (
       <Card role="alert">
         <CardContent className="flex flex-col items-start gap-4 p-(--card-padding) sm:flex-row sm:items-center">
-          <AlertCircle className="size-5 shrink-0 text-destructive" aria-hidden="true" />
+          <BadgeAlert className="size-5 shrink-0 text-destructive" aria-hidden="true" />
           <p className="flex-1 text-body-md">No se pudo cargar la información de cumpleaños.</p>
           <Button variant="outline" size="sm" onClick={() => void recargar()}>
             <RefreshCw aria-hidden="true" />

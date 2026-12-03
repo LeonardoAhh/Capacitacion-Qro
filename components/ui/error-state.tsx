@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import type { LucideIcon } from "lucide-react"
-import { AlertCircle, FileQuestion, Lock, WifiOff } from "lucide-react"
+import { BadgeAlert, FileQuestion, Lock, WifiOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
@@ -61,7 +61,7 @@ function ActionButton({ action, variant }: { action: Action; variant: "default" 
  * Comparte lienzo, tipografía y tokens con Login y Mantenimiento.
  */
 export function ErrorState({
-  icon: Icon = AlertCircle,
+  icon: Icon = BadgeAlert,
   code,
   title,
   description,
@@ -115,4 +115,4 @@ export function ErrorState({
   )
 }
 
-export { AlertCircle, FileQuestion, Lock, WifiOff }
+export { BadgeAlert, FileQuestion, Lock, WifiOff }

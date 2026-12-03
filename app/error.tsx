@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import { AlertCircle, ArrowLeft, RotateCcw } from "lucide-react"
+import { BadgeAlert, ArrowLeft, RotateCcw } from "lucide-react"
 import { ErrorState } from "@/components/ui/error-state"
 
 /**
@@ -23,7 +23,7 @@ export default function RouteError({
 
   return (
     <ErrorState
-      icon={AlertCircle}
+      icon={BadgeAlert}
       tone="destructive"
       code="Error inesperado"
       title="Algo salió mal"

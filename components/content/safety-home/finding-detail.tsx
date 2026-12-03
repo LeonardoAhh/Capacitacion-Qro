@@ -1,7 +1,7 @@
 "use client"
 
 import type { CSSProperties } from "react"
-import { CircleCheck, ImageOff, Maximize2, Paperclip, RotateCcw, UsersRound } from "lucide-react"
+import { BadgeCheck, ImageOff, Maximize2, Paperclip, RotateCcw, UsersRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FloatingDetailPanel, type FloatingDetailNavigation } from "@/components/ui/floating-detail-panel"
 import { DETAIL_SIDE_QUERY, SideDetailPanel } from "@/components/ui/side-detail-panel"
@@ -166,7 +166,7 @@ function FindingDetail({
                 <Paperclip aria-hidden="true" />Ver evidencia
               </Button>}
               {canToggle && onToggleClosed && <Button type="button" variant={closed ? "outline" : "default"} size="sm" onClick={() => onToggleClosed(finding)}>
-                {closed ? <><RotateCcw aria-hidden="true" />Reabrir</> : <><CircleCheck aria-hidden="true" />Cerrar hallazgo</>}
+                {closed ? <><RotateCcw aria-hidden="true" />Reabrir</> : <><BadgeCheck aria-hidden="true" />Cerrar hallazgo</>}
               </Button>}
             </div>
           )}

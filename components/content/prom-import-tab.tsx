@@ -135,7 +135,7 @@ export function PromDatosPreview({
                   <TableCell>{r["Fecha Inicio Puesto"] || <span className="text-muted-foreground italic">—</span>}</TableCell>
                   <TableCell className="text-center">
                     <span className={r["Desempeño Actual (%)"] && parseFloat(r["Desempeño Actual (%)"]) > 0
-                      ? "font-bold text-success"
+                      ? "font-semibold text-success"
                       : "text-muted-foreground"}>
                       {r["Desempeño Actual (%)"] || "—"}
                     </span>
@@ -143,7 +143,7 @@ export function PromDatosPreview({
                   <TableCell>{r["Periodo de Evaluación"] || <span className="text-muted-foreground italic">—</span>}</TableCell>
                   <TableCell className="text-center">
                     {r["Última Calificación Examen (%)"]
-                      ? <span className="font-bold">{r["Última Calificación Examen (%)"]}</span>
+                      ? <span className="font-semibold">{r["Última Calificación Examen (%)"]}</span>
                       : <span className="text-muted-foreground">—</span>}
                   </TableCell>
                   <TableCell className="text-center">{r["Intentos de Examen"]}</TableCell>

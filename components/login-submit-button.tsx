@@ -1,7 +1,7 @@
 "use client"
 
 import type { ButtonHTMLAttributes, ReactNode } from "react"
-import { Check } from "lucide-react"
+import { BadgeCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { LOGIN, loginStyles } from "@/lib/login/presentation"
@@ -27,7 +27,7 @@ export function LoginSubmitButton({ status, children, className, ...props }: Log
       {...props}
     >
       {isLoading && <Spinner />}
-      {isSuccess && <Check className="size-4" aria-hidden="true" />}
+      {isSuccess && <BadgeCheck className="size-4" aria-hidden="true" />}
       <span>{isLoading ? LOGIN.submitting : isSuccess ? LOGIN.success : status === "error" ? LOGIN.retry : children}</span>
     </Button>
   )

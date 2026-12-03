@@ -2,7 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react"
-import { AlertCircle, Check, CircleCheck, Maximize2, Plus, RotateCw, Trash2 } from "lucide-react"
+import { BadgeAlert, Check, BadgeCheck, Maximize2, Plus, RotateCw, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -145,7 +145,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
   </div>
 
   if (error) return <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3 [&>svg]:top-1/2 [&>svg]:-translate-y-1/2">
-    <AlertCircle className="size-4" aria-hidden="true" />
+    <BadgeAlert className="size-4" aria-hidden="true" />
     <AlertDescription className="min-w-0 flex-1">{error}</AlertDescription>
     <Button type="button" variant="outline" size="sm" onClick={() => void onReload()}><RotateCw aria-hidden="true" />Reintentar</Button>
   </Alert>
@@ -183,7 +183,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
         </Button>
         <Button type="button" variant="outline" size="sm" disabled={!elegidas.length || excede}
           onClick={() => setCerrando({ fotos: [...elegidas].sort((a, b) => a.tomadaEn.localeCompare(b.tomadaEn)), area: areaDominante(elegidas) })}>
-          <CircleCheck aria-hidden="true" />Cerrar hallazgo
+          <BadgeCheck aria-hidden="true" />Cerrar hallazgo
         </Button>
         <Button type="button" size="sm" className="order-first col-span-2 sm:order-none" disabled={!elegidas.length || excede} onClick={() => crear(elegidas)}>
           <Plus aria-hidden="true" />Crear hallazgo

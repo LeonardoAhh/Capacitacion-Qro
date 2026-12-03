@@ -1,5 +1,5 @@
 import type { WorkspaceId } from "@/lib/navigation"
-import { IDEAS_PATH, OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 
 /**
@@ -35,8 +35,6 @@ export interface RolePolicy {
   supervisesEvaluations: boolean
   /** En /plantilla solo ve la pestaña de empleados. */
   employeesOnly: boolean
-  /** Abre la lista de ideas de mejora y cambia su estado. Enviar ideas lo puede hacer cualquiera. */
-  canReviewIdeas: boolean
   /** Ve, sin editar, los accidentes de cada empleado en sus Registros (datos médicos). */
   canViewEmployeeAccidents: boolean
 }
@@ -45,41 +43,41 @@ const TRAINING = ["training"] as const
 const SAFETY = ["safety"] as const
 
 export const ROLE_POLICIES: Record<AppRole, RolePolicy> = {
-  // Todo, más la revisión de ideas de mejora.
+  // Acceso completo a ambos espacios.
   dev: {
     label: "Desarrollador", workspaces: ["training", "safety"],
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
-    canManageSafety: true, supervisesEvaluations: true, employeesOnly: false, canReviewIdeas: true, canViewEmployeeAccidents: true,
+    canManageSafety: true, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
-  // Igual que dev en Capacitación; las herramientas de desarrollador siguen
-  // ligadas a la cuenta privada (lib/auth/private-developer).
+  // Igual que dev en Capacitación, sin las herramientas de desarrollador (Configuración avanzada y
+  // asignaciones de evaluadores), que son solo del rol dev.
   analista: {
     label: "Analista", workspaces: TRAINING,
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
-    canManageSafety: false, supervisesEvaluations: true, employeesOnly: false, canReviewIdeas: false, canViewEmployeeAccidents: true,
+    canManageSafety: false, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
-  // Los mismos poderes que dev (ambos espacios y edición completa), sin la revisión de ideas.
+  // Los mismos poderes que dev (ambos espacios y edición completa).
   admin: {
     label: "Administrador", workspaces: ["training", "safety"],
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
-    canManageSafety: true, supervisesEvaluations: true, employeesOnly: false, canReviewIdeas: false, canViewEmployeeAccidents: true,
+    canManageSafety: true, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
   auxiliar: {
     label: "Auxiliar", workspaces: TRAINING, home: "/plantilla",
     routes: ["/plantilla", "/plantilla/empleado/*"],
     canEdit: false, readOnly: true, canEvaluate: false, canCapturePlantilla: true,
-    canManageSafety: false, supervisesEvaluations: false, employeesOnly: true, canReviewIdeas: false, canViewEmployeeAccidents: false,
+    canManageSafety: false, supervisesEvaluations: false, employeesOnly: true, canViewEmployeeAccidents: false,
   },
   ehs: {
     label: "EHS", workspaces: SAFETY,
     canEdit: false, readOnly: false, canEvaluate: false, canCapturePlantilla: false,
-    canManageSafety: true, supervisesEvaluations: false, employeesOnly: false, canReviewIdeas: false, canViewEmployeeAccidents: false,
+    canManageSafety: true, supervisesEvaluations: false, employeesOnly: false, canViewEmployeeAccidents: false,
   },
   evaluador: {
     label: "Evaluador", workspaces: [], home: "/desempeno",
     routes: [DESEMPENO.routes.home, `${DESEMPENO.routes.pending}/*`, "/cursos/*"],
     canEdit: false, readOnly: true, canEvaluate: true, canCapturePlantilla: false,
-    canManageSafety: false, supervisesEvaluations: false, employeesOnly: false, canReviewIdeas: false, canViewEmployeeAccidents: false,
+    canManageSafety: false, supervisesEvaluations: false, employeesOnly: false, canViewEmployeeAccidents: false,
   },
 }
 
@@ -112,7 +110,6 @@ export function workspaceForRoute(path: string): WorkspaceId {
 
 export function canAccessRoute(role: AppRole, path: string): boolean {
   const policy = ROLE_POLICIES[role]
-  if (matchesRoute(path, `${IDEAS_PATH}/*`)) return policy.canReviewIdeas
   if (policy.routes) return policy.routes.some(rule => matchesRoute(path, rule))
   return policy.workspaces.includes(workspaceForRoute(path))
 }

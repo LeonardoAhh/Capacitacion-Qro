@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { CheckCircle2, Printer, Save, Search, UserRoundPlus, type LucideIcon } from "lucide-react"
+import { BadgeCheck, Printer, Save, Search, UserRoundPlus, type LucideIcon } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { GUIDE_COPY, type GuideStep } from "@/components/content/desempeno/guide-steps"
 import { DESEMPENO, EVALUATION_STEPS } from "@/lib/desempeno/presentation"
@@ -29,7 +29,7 @@ export function stepPreview(id: GuideStep["id"]): { label: string; body: ReactNo
         body: <>
           <PeriodMock value={`${DESEMPENO.modes.semestrales} · periodo vigente`} />
           <div className="flex items-center gap-3 rounded-md border border-border bg-card p-3">
-            <CheckCircle2 className="size-5 shrink-0" aria-hidden="true" />
+            <BadgeCheck className="size-5 shrink-0" aria-hidden="true" />
             <div className="grid min-w-0 flex-1 gap-1">
               <p className="text-label-sm">Evaluación ya guardada</p>
               <p className="text-body-sm text-muted-foreground">Este periodo ya está completo. Busca otra persona para continuar.</p>
@@ -69,7 +69,7 @@ export function stepPreview(id: GuideStep["id"]): { label: string; body: ReactNo
         label: "Evaluación guardada",
         body: <>
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+            <BadgeCheck className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <div className="grid gap-1">
               <p className="text-heading-md">Evaluación guardada</p>
               <p className="text-body-sm text-muted-foreground">Nombre del empleado · calificación · resultado</p>

@@ -1,0 +1,127 @@
+# Plan: catálogos de la organización a la base de datos
+
+Plan para mover a Supabase los catálogos que hoy están escritos en `lib/catalogos/`. Está pensado
+para que otra sesión de IA lo ejecute por fases. Antes de empezar, lee `CLAUDE.md`, `AGENTS.md` y
+`design.md` del proyecto (ViñoPlastic: Next.js 16, React 19, Tailwind v4, Supabase).
+
+## Reglas de trabajo con el dueño del proyecto
+
+- **Consultar antes de decidir.** Si algo no está definido aquí, pregunta; no inventes.
+- **Él valida los cambios:** sin pruebas extensas, sin archivos de prueba y sin abrir localhost.
+- Valida con `npx tsc --noEmit -p .` y `npx eslint <archivos>`.
+- Reutiliza las primitivas de `components/ui/*`, sin duplicados. Los ajustes visuales van en la
+  primitiva, nunca como parche por vista.
+- Comentarios y textos de interfaz en español, en palabras sencillas.
+- Cada fase en su propio cambio. No hagas commit sin que lo pida.
+- Nunca borres datos de producción por tu cuenta: los scripts empiezan en simulación y él los aplica.
+
+## Decisión pendiente (pregúntala antes de la fase 1)
+
+**¿Jefes y evaluadores se ligan por número de empleado o se quedan como nombre escrito?**
+Recomendación: por **número de empleado**. Así, si alguien cambia de puesto o se corrige su nombre,
+no se rompe nada. Hoy son nombres en MAYÚSCULAS dentro del código.
+
+## Estado actual
+
+`departments` y `positions` ya existen (`supabase/migrations/003_capacitacion.sql`):
+
+```sql
+departments (id uuid pk, name text unique, created_at)
+positions   (id uuid pk, name text, department_id uuid fk → departments on delete cascade, created_at, unique(name, department_id))
+position_courses (position_id fk → positions on delete cascade, course_id, order_index)
+-- La DNC referencia positions con ON DELETE RESTRICT (202611182000_dnc_anual.sql).
+```
+
+Se administran en Plantilla › Puestos (`components/content/cap-positions-tab.tsx`,
+`cap-new-position-dialog.tsx`; editar con autoguardado y eliminar dentro del modal). Las funciones
+están en `lib/hooks/useCapacitacion.ts`: `createPosition`, `updatePosition` (el renombre actualiza
+en cascada `employees.puesto`, `nuevo_ingreso.puesto` y `reglas_promocion.puesto`) y
+`deletePosition` (bloqueado si hay empleados con el puesto).
+
+**Importante:** los empleados guardan `departamento`, `area` y `puesto` como **texto**, no como
+referencia. Cualquier renombre necesita cascada, igual que `updatePosition`.
+
+### Catálogos en código y quién los usa
+
+| Export (`lib/catalogos/…`, reexportado en `lib/catalogo.ts`) | Contenido | Se usa en |
+|---|---|---|
+| `CATALOGO_ORGANIZACIONAL` (`organizacion.ts`) | Departamento → `{ areas[], puestos[] }` | `components/content/employee-edit-fields.tsx`, `cap-historial-tab.tsx` (filtro), `examenes.tsx`, `reglas-examen.tsx`, `desempeno/use-evaluator-assignments.ts`, `desempeno/use-objectives-catalog.ts` |
+| `DEPARTAMENTO_SIN_ASIGNAR`, `getDepartamentoByPuesto`, `normalizeDepartamento` | Ayudantes sobre el catálogo | `lib/desempeno/evaluadores.ts` |
+| `JEFES_DE_AREA_POR_DEPARTAMENTO` (`personal.ts`) | Departamento → nombres de jefes | `employee-edit-fields.tsx`, `safety-home/finding-constraints.ts` (responsables de hallazgos), `lib/dnc.ts`, `lib/hooks/useRecontratacion.ts` |
+| `DEPARTAMENTOS_EVALUADORES` (`personal.ts`) | Grupo → nombres de evaluadores | `lib/desempeno/evaluadores.ts` |
+| `DEPARTAMENTO_POR_GRUPO_EVALUADOR` (`personal.ts`) | Grupo → departamento (o null = general) | `lib/desempeno/evaluadores.ts` |
+| `EVALUADORES_PUESTO` (`personal.ts`) | Evaluador → su puesto (se guarda en la evaluación) | `desempeno/use-evaluation-form.ts`, `desempeno/use-evaluation-search.ts` |
+| `EVALUADORES_DESEMPENO` (`personal.ts`) | Lista de evaluadores | Sin uso: se puede borrar |
+| `TIPO_DESEMPENO_POR_PUESTO`, `getTipoDesempenoByPuesto` (`desempeno.ts`) | Palabras clave que deciden si un puesto es operativo o jefe | `desempeno/use-objectives-catalog.ts`, `lib/desempeno/crear-borrador.ts`, `lib/hooks/useDesempeno.ts` |
+| `DEPARTAMENTOS` | Lista de departamentos | `examenes.tsx`, `reglas-examen.tsx` |
+| `TURNOS`, `ESCOLARIDAD` (`personal.ts`) | Listas fijas | `employee-edit-fields.tsx`, `cap-historial-tab.tsx`. **Se quedan en el código.** |
+| `TIPOS_CURSOS`, `CURSOS_POR_TIPO`, `getTipoCursoByName` (`cursos.ts`) | Tipo de curso por nombre | `lib/capacitacion/matriz-pdf.ts`. **Fuera de este plan.** |
+
+## Fase 1: Tablas (migración nueva en `supabase/migrations/`)
+
+- **`departments`**: agregar `activo boolean not null default true`.
+- **`areas`** (nueva): `id uuid pk`, `department_id uuid fk → departments on delete cascade`, `name text`, `activo bool default true`, `unique(department_id, name)`.
+- **`positions`**: agregar `tipo_desempeno text` con los valores de `TIPO_DESEMPENO_POR_PUESTO` (llaves del objeto en `lib/catalogos/desempeno.ts`), y `activo bool default true`.
+- **`department_heads`** (nueva): `department_id fk`, más `numero_empleado` (o `nombre`, según la decisión pendiente), `unique(department_id, …)`.
+- **`evaluator_groups`** (nueva): `id`, `name unique`, `department_id fk null` (null = grupo general, como Dirección o Gerencia), `orden int`.
+- **`evaluators`** (nueva): `id`, `group_id fk → evaluator_groups on delete cascade`, `numero_empleado` (o `nombre`), `puesto text` (lo que hoy da `EVALUADORES_PUESTO`), `activo bool`.
+- **RLS:** lectura para usuarios autenticados; escritura solo para roles que editan en Capacitación (dev, admin, analista). Copia el patrón de RLS de las migraciones existentes.
+
+## Fase 2: Pasar los datos actuales
+
+- Script en `scripts/` (mismo estilo que `scripts/comprimir-fotos-safety.mjs`: `dotenv` +
+  `SUPABASE_SERVICE_ROLE_KEY`, simulación por defecto y `--aplicar` para escribir).
+- Lee los catálogos de `lib/catalogos/` y muestra las diferencias con la base: departamentos o
+  puestos que faltan o que tienen otro nombre, y jefes o evaluadores que no coinciden con un
+  empleado (si se liga por número).
+- Con `--aplicar`, inserta lo que falta. Es idempotente: no duplica y no borra nada.
+- El dueño revisa la simulación antes de aplicar.
+
+## Fase 3: Una sola forma de leer los catálogos
+
+- Hook `useCatalogoOrganizacional()` en `lib/hooks/`: descarga todo una vez, guarda en caché por
+  sesión unos minutos (como `usePromociones`) y entrega las **mismas formas que hoy**
+  (`CatalogoJerarquia`, jefes por departamento, grupos de evaluadores, puesto de cada evaluador), para
+  que los cambios en cada pantalla sean mínimos.
+- `getDepartamentoByPuesto` y `getTipoDesempenoByPuesto` reciben el catálogo descargado como
+  parámetro. El tipo de desempeño sale de `positions.tipo_desempeno`; las palabras clave quedan solo
+  como respaldo si un puesto no lo tiene.
+- Lo que corre fuera de una pantalla (`lib/dnc.ts`, `lib/desempeno/crear-borrador.ts`) lee directo
+  de Supabase.
+- Al crear, editar o borrar en las pantallas de administración, se invalida la caché (patrón de
+  eventos en `window`, como `PUESTO_CURSOS_EVENT` en `useCapacitacion.ts`).
+
+## Fase 4: Migrar las pantallas
+
+- Cambia cada archivo de la tabla de arriba para usar el hook de la fase 3.
+- Mientras carga, los selects muestran su estado de carga (primitivas existentes).
+- En pantalla, los nombres se muestran con `nombrePropio()` (`lib/texto/nombre-propio.ts`); los
+  valores y comparaciones usan el texto guardado.
+
+## Fase 5: Pantallas para mantenerlos
+
+Usa el diseño de Puestos (tabla, menú ⋮ con Editar, modal con autoguardado y Eliminar dentro del
+modal, como en Plantilla):
+
+- **Plantilla › Puestos:** agregar el campo "Tipo de evaluación" del puesto.
+- **Plantilla › Departamentos** (apartado nuevo en `SECCIONES` de `components/content/capacitacion.tsx`): departamentos, sus áreas y sus jefes.
+- **Desempeño › Evaluadores:** grupos y evaluadores con su puesto.
+- Renombrar un departamento o área actualiza en cascada `employees` y `nuevo_ingreso`, igual que
+  `updatePosition`. No se puede borrar lo que algún empleado usa.
+
+## Fase 6: Limpieza
+
+- Borra de `lib/catalogos/` lo que ya vive en la base; conserva `TURNOS`, `ESCOLARIDAD` y lo de
+  cursos.
+- Actualiza `design.md` y `AGENTS.md` con las pantallas nuevas y la regla "los catálogos de la
+  organización viven en la base".
+- Agrega una entrada a Novedades (`lib/changelog.ts`) en lenguaje sencillo.
+
+## Riesgos
+
+- Los empleados guardan texto: todo renombre necesita cascada.
+- Las evaluaciones ya hechas guardan el nombre y el puesto del evaluador como texto; no se modifican.
+- Hoy las pantallas leen los catálogos al instante. Con la base habrá una pequeña carga la primera
+  vez.
+- Tablas ligadas a puestos con `ON DELETE RESTRICT` (DNC): respeta los bloqueos y explica el motivo
+  al usuario.

@@ -2,7 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, type ReactNode } from "react"
-import { AlertCircle, ChevronLeft, ChevronRight, Maximize2, Minimize2, RotateCw } from "lucide-react"
+import { BadgeAlert, ChevronLeft, ChevronRight, Maximize2, Minimize2, RotateCw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader } from "@/components/ui/card"
@@ -144,7 +144,7 @@ export function DepartmentPager<T extends { id: string; name: string }>({ depart
 export function PanelError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <Alert variant="destructive" className="grid gap-3 p-4 [&>svg]:left-4 [&>svg]:top-4">
-      <AlertCircle className="size-4" aria-hidden="true" />
+      <BadgeAlert className="size-4" aria-hidden="true" />
       <AlertDescription className="text-body-md">{message}</AlertDescription>
       <div>
         <Button type="button" variant="outline" size="sm" onClick={onRetry}>

@@ -71,7 +71,7 @@ function PercentageControl({ id, label, value, noAplica, helpId, showError, onCh
         onChange(digits && Number(digits) > 100 ? "100" : digits, false);
       }}
       disabled={noAplica} aria-describedby={helpId}
-      aria-invalid={showError && pending} className="w-24 shrink-0 text-body-lg font-medium tabular-nums" />
+      aria-invalid={showError && pending} className="w-24 shrink-0 text-body-lg font-medium tabular-nums md:text-body-md" />
     {/* Botón del mismo alto que el campo: más fácil de atinar que una casilla. */}
     <Button type="button" variant={noAplica ? "default" : "outline"} aria-pressed={noAplica === true}
       onClick={() => onChange("", !noAplica)} className="shrink-0">

@@ -12,7 +12,7 @@ export default async function CursosFijosRoute({ params }: { params: Promise<{ a
   const anio = anioPlan((await params).anio)
   if (anio === null) notFound()
   return (
-    <Dashboard headerTitleHref={rutaPlan(anio)} headerTitleHrefLabel="Volver a Plan Anual"
+    <Dashboard headerTitle="Cursos fijos" headerParents={[{ label: "Plan Anual", href: rutaPlan(anio) }]}
       content={<PlanAnualCursosFijosPage anio={anio} />} />
   )
 }

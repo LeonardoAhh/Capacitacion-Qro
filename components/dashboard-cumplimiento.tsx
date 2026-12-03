@@ -33,12 +33,12 @@ function BarTooltip({ datum: d }: { datum: DeptCumplimiento }) {
               <span className="size-2 shrink-0 rounded-sm" style={{ background: r.color }} aria-hidden="true" />
               {r.label}
             </span>
-            <span className={cn("font-bold", r.cls)}>{formatInt(r.value)}</span>
+            <span className={cn("font-semibold", r.cls)}>{formatInt(r.value)}</span>
           </div>
         ))}
         <div className="mt-1 flex justify-between gap-4 border-t pt-1">
           <span>Cumplimiento</span>
-          <span className={cn("font-bold", textColorPct(d.pct))}>{d.pct}%</span>
+          <span className={cn("font-semibold", textColorPct(d.pct))}>{d.pct}%</span>
         </div>
       </div>
     </div>

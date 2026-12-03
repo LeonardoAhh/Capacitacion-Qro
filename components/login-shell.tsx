@@ -27,33 +27,29 @@ export default function LoginShell() {
   }
 
   return (
-    <main className={`${loginStyles.page} workspace-shell`}>
-      <div className={loginStyles.frame}>
-        <div className={loginStyles.container}>
-          <WorkspaceBackdrop>
-            <div className={loginStyles.split}>
-              {/* En móvil una vista a la vez (wait); divididas, las dos conviven. */}
-              <AnimatePresence mode={split ? "sync" : "wait"}>
-                {(split || !showForm) && (
-                  <motion.div key="intro" {...motionProps}>
-                    <LoginPromoPanel onContinue={() => setShowForm(true)} />
-                  </motion.div>
-                )}
-                {(split || showForm) && (
-                  <motion.div key="form" {...motionProps}>
-                    <section aria-label={LOGIN.pageTitle} className={loginStyles.formRegion}>
-                      <Card className="my-auto w-full max-w-sm p-(--card-padding) transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none has-[form[data-status=success]]:-translate-y-2 has-[form[data-status=success]]:opacity-0">
-                        {/* Divididas, el h1 es la marca; el título del formulario baja a h2. */}
-                        <LoginForm titleAs={split ? "h2" : "h1"} />
-                      </Card>
-                    </section>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </WorkspaceBackdrop>
+    <main data-layout="full" className="workspace-shell overflow-x-hidden bg-card text-foreground md:overflow-hidden">
+      <WorkspaceBackdrop className="md:h-full md:min-h-0 md:overflow-hidden">
+        <div className={loginStyles.split}>
+          {/* En móvil una vista a la vez (wait); divididas, las dos conviven. */}
+          <AnimatePresence mode={split ? "sync" : "wait"}>
+            {(split || !showForm) && (
+              <motion.div key="intro" {...motionProps}>
+                <LoginPromoPanel onContinue={() => setShowForm(true)} />
+              </motion.div>
+            )}
+            {(split || showForm) && (
+              <motion.div key="form" {...motionProps}>
+                <section aria-label={LOGIN.pageTitle} className={loginStyles.formRegion}>
+                  <Card className="my-auto w-full max-w-sm p-(--card-padding) transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none has-[form[data-status=success]]:-translate-y-2 has-[form[data-status=success]]:opacity-0">
+                    {/* Divididas, el h1 es la marca; el título del formulario baja a h2. */}
+                    <LoginForm titleAs={split ? "h2" : "h1"} />
+                  </Card>
+                </section>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      </div>
+      </WorkspaceBackdrop>
     </main>
   )
 }

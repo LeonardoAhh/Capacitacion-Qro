@@ -20,7 +20,6 @@ export type RoleContextType = {
   canManageSafety: boolean
   supervisesEvaluations: boolean
   employeesOnly: boolean
-  canReviewIdeas: boolean
   canViewEmployeeAccidents: boolean
   workspaces: readonly WorkspaceId[]
   /** ¿El rol puede abrir esta ruta? (lib/constants/roles) */
@@ -42,7 +41,6 @@ function permissions(role: AppRole, signedIn: boolean) {
     canManageSafety: signedIn && policy.canManageSafety,
     supervisesEvaluations: signedIn && policy.supervisesEvaluations,
     employeesOnly: policy.employeesOnly,
-    canReviewIdeas: signedIn && policy.canReviewIdeas,
     canViewEmployeeAccidents: signedIn && policy.canViewEmployeeAccidents,
     workspaces: policy.workspaces,
   }

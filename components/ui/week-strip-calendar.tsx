@@ -43,7 +43,7 @@ export const WeekStripCalendar = forwardRef<HTMLDivElement, WeekStripCalendarPro
 
     return <div ref={ref} data-slot="week-strip-calendar" className={cn("w-full rounded-md border border-input bg-card p-3 text-foreground", className)} {...props}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-body-md font-bold first-letter:uppercase">{monthYear.format(days[3])}</p>
+        <p className="text-body-md font-semibold first-letter:uppercase">{monthYear.format(days[3])}</p>
         <div className="flex items-center gap-1">
           <button type="button" aria-label="Semana anterior" onClick={() => setWeekStart(previous => addDays(previous, -7))} className="relative touch-target flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><ChevronLeft className="size-4" aria-hidden="true" /></button>
           <button type="button" aria-label="Semana siguiente" onClick={() => setWeekStart(previous => addDays(previous, 7))} className="relative touch-target flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><ChevronRight className="size-4" aria-hidden="true" /></button>
@@ -64,7 +64,7 @@ export const WeekStripCalendar = forwardRef<HTMLDivElement, WeekStripCalendarPro
             className="group flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md"
           >
             <span aria-hidden="true" className={cn("text-body-sm font-medium text-muted-foreground", selected && "text-foreground")}>{WEEKDAYS[index]}</span>
-            <span aria-hidden="true" className={cn("flex size-9 items-center justify-center rounded-md text-body-md font-medium tabular-nums transition-colors", selected ? "bg-primary font-bold text-primary-foreground" : current ? "border border-border text-foreground group-hover:bg-muted" : "group-hover:bg-muted")}>{date.getDate()}</span>
+            <span aria-hidden="true" className={cn("flex size-9 items-center justify-center rounded-md text-body-md font-medium tabular-nums transition-colors", selected ? "bg-primary font-semibold text-primary-foreground" : current ? "border border-border text-foreground group-hover:bg-muted" : "group-hover:bg-muted")}>{date.getDate()}</span>
           </button>;
         })}
       </div>

@@ -2,7 +2,7 @@
 
 import { TablePagination } from "@/components/ui/table-pagination"
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
-import { CircleAlert } from "lucide-react"
+import { BadgeAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -73,7 +73,7 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
         </div>
       ) : error ? (
         <Alert variant="destructive" className="grid gap-3">
-          <CircleAlert className="size-4" aria-hidden="true" />
+          <BadgeAlert className="size-4" aria-hidden="true" />
           <AlertDescription>{error}</AlertDescription>
           <div>
             <Button type="button" variant="outline" size="sm" className="touch-target" onClick={() => void load()}>Reintentar</Button>

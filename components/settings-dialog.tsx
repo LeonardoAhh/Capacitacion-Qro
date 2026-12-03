@@ -5,9 +5,8 @@ import { Palette, SlidersHorizontal, UserRound, X, type LucideIcon } from "lucid
 import { Button } from "@/components/ui/button"
 import { ModalBody, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useUser } from "@/lib/hooks/useUser"
+import { useRole } from "@/lib/hooks/useRole"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
-import { hasPrivateDeveloperAccess } from "@/lib/auth/private-developer"
 import { cn } from "@/lib/utils"
 import { SECTION_NAV_ACTIVE, SECTION_NAV_ICON, SECTION_NAV_IDLE, SECTION_NAV_ITEM } from "@/components/ui/section-nav-layout"
 import { AppearanceSettings } from "@/components/content/settings/AppearanceSettings"
@@ -24,10 +23,11 @@ const SECCIONES: { id: Seccion; label: string; icon: LucideIcon }[] = [
 
 /** Configuración en un modal: navegación lateral en tablet y escritorio; pestañas en móvil. */
 export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { user } = useUser()
+  const { role } = useRole()
   const lateral = useMediaQuery(DESKTOP_QUERY)
   const [seccion, setSeccion] = useState<Seccion>("perfil")
-  const advanced = hasPrivateDeveloperAccess(user?.email)
+  // Configuración avanzada: solo el rol Desarrollador.
+  const advanced = role === "dev"
   const secciones = SECCIONES.filter(item => item.id !== "avanzado" || advanced)
   const activa = secciones.find(item => item.id === seccion) ?? secciones[0]
   const close = () => onOpenChange(false)

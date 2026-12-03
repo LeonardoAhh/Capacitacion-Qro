@@ -1,7 +1,7 @@
 "use client";
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import { CheckCircle2, Clock3 } from "lucide-react";
+import { BadgeCheck, Clock3 } from "lucide-react";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TableCell, TableRow } from "@/components/ui/table";
@@ -111,7 +111,7 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
   </div>;
 
   if (totalEmployees === 0) return <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-12 text-center">
-    <CheckCircle2 className="size-6 text-success" aria-hidden="true" />
+    <BadgeCheck className="size-6 text-success" aria-hidden="true" />
     <p className="text-body-md text-muted-foreground">Todo al día: sin evaluaciones pendientes.</p>
   </div>;
 

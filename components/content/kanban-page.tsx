@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { AlertCircle, LayoutTemplate, List, Plus, RotateCw, SquareKanban } from "lucide-react"
+import { BadgeAlert, LayoutTemplate, List, Plus, RotateCw, SquareKanban } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -381,7 +381,7 @@ export default function KanbanPage() {
 
         {error ? (
           <Alert variant="destructive" className="grid gap-3 p-4 [&>svg]:left-4 [&>svg]:top-4">
-            <AlertCircle className="size-4" aria-hidden="true" />
+            <BadgeAlert className="size-4" aria-hidden="true" />
             <AlertDescription className="text-body-md">{error}</AlertDescription>
             <div>
               <Button type="button" variant="outline" size="sm" onClick={() => void recargar()}>

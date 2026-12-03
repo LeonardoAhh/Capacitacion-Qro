@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, type ReactNode } from "react"
-import { AlertCircle, ArrowLeft, RotateCcw } from "lucide-react"
+import { BadgeAlert, ArrowLeft, RotateCcw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -17,7 +17,7 @@ interface JsonImportErrorProps {
 export function JsonImportError({ title, children }: JsonImportErrorProps) {
   return (
     <Alert variant="destructive">
-      <AlertCircle className="size-4" aria-hidden="true" />
+      <BadgeAlert className="size-4" aria-hidden="true" />
       <AlertDescription className="space-y-1">
         <p className="text-label-sm">{title}</p>
         {children}

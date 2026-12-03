@@ -1,7 +1,7 @@
 "use client"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import { BadgeCheck, BookOpen, Clock3, OctagonX, TriangleAlert, type LucideIcon } from "lucide-react"
+import { BadgeCheck, BookOpen, Clock3, BadgeAlert, type LucideIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -14,7 +14,7 @@ type Estado = "aprobado" | "reprobado" | "pendiente" | "registrado"
 
 const ESTADO: Record<Estado, { icon: LucideIcon; color: string; label: string }> = {
   aprobado: { icon: BadgeCheck, color: "text-success", label: "Aprobado" },
-  reprobado: { icon: OctagonX, color: "text-destructive", label: "Reprobado" },
+  reprobado: { icon: BadgeAlert, color: "text-destructive", label: "Reprobado" },
   pendiente: { icon: Clock3, color: "text-muted-foreground", label: "Pendiente" },
   registrado: { icon: BookOpen, color: "text-muted-foreground", label: "Sin calificación" },
 }
@@ -63,7 +63,7 @@ export function CursosRequeridos({ progress, flat = false }: { progress: Employe
   if (!progress.positionFound) {
     return (
       <Alert variant="warning" role="status">
-        <TriangleAlert aria-hidden="true" className="size-4" />
+        <BadgeAlert aria-hidden="true" className="size-4" />
         <AlertDescription>El puesto no está en el catálogo. Agrégalo en el apartado Puestos de Plantilla.</AlertDescription>
       </Alert>
     )

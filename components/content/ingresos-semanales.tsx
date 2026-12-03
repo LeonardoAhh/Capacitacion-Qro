@@ -206,7 +206,7 @@ export default function IngresosSemanalesContent() {
               {/* Título y badge de totales */}
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h2 className="text-body-lg font-bold leading-tight tracking-tight">
+                  <h2 className="text-heading-md">
                     Ingresos Semanales
                   </h2>
                   <p className="text-body-sm text-muted-foreground mt-0.5">
@@ -393,7 +393,7 @@ export default function IngresosSemanalesContent() {
                                   #{r.numero}
                                 </p>
                               )}
-                              <p className="font-bold text-body-md leading-snug">
+                              <p className="font-semibold text-body-md leading-snug">
                                 {nombrePropio(r.nombre)}
                               </p>
                             </div>
@@ -443,14 +443,14 @@ export default function IngresosSemanalesContent() {
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead className="w-[90px]">Número</TableHead>
-                            <TableHead className="min-w-[180px]">Nombre</TableHead>
+                            <TableHead className="w-24">Número</TableHead>
+                            <TableHead className="min-w-44">Nombre</TableHead>
                             <TableHead>Departamento</TableHead>
                             <TableHead className="hidden md:table-cell">Área</TableHead>
-                            <TableHead className="hidden md:table-cell w-[80px]">
+                            <TableHead className="hidden md:table-cell w-20">
                               Turno
                             </TableHead>
-                            <TableHead className="w-[60px] text-right">
+                            <TableHead className="w-15 text-right">
                               <span className="sr-only">Acciones</span>
                             </TableHead>
                           </TableRow>

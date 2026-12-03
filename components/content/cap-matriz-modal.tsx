@@ -2,7 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { BookOpen, CircleAlert, ClipboardList, FileText, RotateCw } from "lucide-react"
+import { BookOpen, BadgeAlert, ClipboardList, FileText, RotateCw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { AutoHeight } from "@/components/ui/auto-height"
 import { Button } from "@/components/ui/button"
@@ -200,7 +200,7 @@ export function CapMatrizModal({ employee, navigation, onClose }: {
                 <CourseListSkeleton />
               ) : estado.status === "error" ? (
                 <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3 [&>svg]:top-1/2 [&>svg]:-translate-y-1/2">
-                  <CircleAlert className="size-4" aria-hidden="true" />
+                  <BadgeAlert className="size-4" aria-hidden="true" />
                   <AlertDescription className="min-w-0 flex-1">{estado.message}</AlertDescription>
                   <Button
                     type="button"

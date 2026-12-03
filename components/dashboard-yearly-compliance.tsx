@@ -29,12 +29,12 @@ function CustomTooltip({ datum: row }: { datum: YearStats }) {
               <span className="size-2 shrink-0 rounded-sm" style={{ background: r.color }} aria-hidden="true" />
               {r.label}
             </span>
-            <span className={cn("font-bold", r.cls)}>{formatInt(r.value)}</span>
+            <span className={cn("font-semibold", r.cls)}>{formatInt(r.value)}</span>
           </div>
         ))}
         <div className="mt-1 flex justify-between gap-4 border-t pt-1">
           <span>Cumplimiento</span>
-          <span className="font-bold text-chart-1-deep">{row.pct}%</span>
+          <span className="font-semibold text-chart-1-deep">{row.pct}%</span>
         </div>
         <div className="flex justify-between gap-4">
           <span>Empleados</span>

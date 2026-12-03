@@ -79,6 +79,7 @@ const config: Config = {
           "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
           active:     "hsl(var(--sidebar-active) / <alpha-value>)",
           border:     "hsl(var(--sidebar-border))",
+          "active-border": "hsl(var(--sidebar-active-border))",
           ring:       "hsl(var(--sidebar-ring))",
         },
 

@@ -13,7 +13,7 @@ export function BrandIntro({ titleId, tagline }: BrandIntroProps) {
   return (
     <>
       {/* Desde tablet ocupa media pantalla: un paso menos hasta lg. */}
-      <h1 id={titleId} className="text-heading-lg text-foreground sm:text-display-xl lg:text-display-2xl">
+      <h1 id={titleId} className="text-heading-lg text-foreground sm:text-heading-xl">
         <PluckedText text={LOGIN.brandLineOne} />
         <PluckedText text={LOGIN.brandLineTwo} />
       </h1>

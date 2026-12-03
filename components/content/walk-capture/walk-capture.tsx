@@ -3,7 +3,7 @@
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Spinner } from "@/components/ui/spinner"
 import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react"
-import { AlertCircle, Camera, CircleCheck, Clock, ImagePlus, RotateCw, StickyNote } from "lucide-react"
+import { BadgeAlert, Camera, BadgeCheck, Clock, ImagePlus, RotateCw, StickyNote } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { BlobImage } from "@/components/ui/blob-image"
 import { Button } from "@/components/ui/button"
@@ -70,7 +70,7 @@ export function WalkCapture() {
   if (!canManageSafety) {
     return (
       <Alert className="mx-auto max-w-xl">
-        <AlertCircle className="size-4" aria-hidden="true" />
+        <BadgeAlert className="size-4" aria-hidden="true" />
         <AlertDescription>La captura del recorrido es para el equipo de Seguridad e Higiene.</AlertDescription>
       </Alert>
     )
@@ -145,7 +145,7 @@ export function WalkCapture() {
             {sinSubir > 0 ? (
               <>
                 <span className="flex items-center gap-1.5 text-destructive">
-                  <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+                  <BadgeAlert className="size-4 shrink-0" aria-hidden="true" />
                   {fotos(sinSubir)} sin subir
                 </span>
                 <Button type="button" variant="outline" size="sm" onClick={() => void reintentar()}>
@@ -164,7 +164,7 @@ export function WalkCapture() {
               </span>
             ) : (
               <span className="flex items-center gap-1.5 text-success">
-                <CircleCheck className="size-4 shrink-0" aria-hidden="true" />
+                <BadgeCheck className="size-4 shrink-0" aria-hidden="true" />
                 Todas en la bandeja de Safe Walk
               </span>
             )}
@@ -177,7 +177,7 @@ export function WalkCapture() {
 
         {error ? (
           <Alert variant="destructive">
-            <AlertCircle className="size-4" aria-hidden="true" />
+            <BadgeAlert className="size-4" aria-hidden="true" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : cargando ? (
@@ -222,7 +222,7 @@ export function WalkCapture() {
                             aria-hidden="true"
                             className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-md bg-destructive text-destructive-foreground"
                           >
-                            <AlertCircle className="size-3.5" />
+                            <BadgeAlert className="size-3.5" />
                           </span>
                         ) : estado === "subiendo" ? (
                           <span

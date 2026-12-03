@@ -1,30 +1,38 @@
 "use client"
 
+import { esCampoEditable } from "@/components/ui/kbd"
 import { useCallback, useEffect, useState } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { usePathname } from "next/navigation"
-import { X } from "lucide-react"
+import { LogOut, Monitor, Moon, Settings, Sun, X, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
+import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
-import { DESKTOP_NAV_ID, MAIN_CONTENT_ID, MOBILE_NAV_ID, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, type WorkspaceId } from "@/lib/navigation"
+import { DESKTOP_NAV_ID, MAIN_CONTENT_ID, MOBILE_NAV_ID, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
 import { WorkspaceBrand } from "@/components/workspace-switcher"
-import { AccountMenu } from "@/components/account-menu"
-import { IdeaCapture } from "@/components/idea-capture"
 import { ChangelogButton } from "@/components/changelog"
-import { SidebarAcciones } from "@/components/sidebar-acciones"
+import { SettingsDialog } from "@/components/settings-dialog"
 import { SidebarNav } from "@/components/sidebar-nav"
 import { KanbanAvisos } from "@/components/kanban-avisos"
-import { SIDEBAR_ICON, SIDEBAR_ICON_BOX, SIDEBAR_ROW, SIDEBAR_ROW_BASE, SIDEBAR_ROW_IDLE } from "@/components/sidebar-density"
+import { useLogout } from "@/components/use-logout"
+import { useTheme } from "@/components/theme-context"
+import { useRole } from "@/lib/hooks/useRole"
+import { THEME_MODE_LABELS, type ThemeMode } from "@/lib/theme/constants"
+import { SIDEBAR_ICON, SIDEBAR_ICON_BOX, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_BASE, SIDEBAR_ROW_IDLE } from "@/components/sidebar-density"
 // Mismo límite que `md`; la visibilidad del panel sigue en CSS.
-import { DESKTOP_QUERY } from "@/lib/hooks/useMediaQuery"
+import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 
-function leerColapsada(): boolean {
+type StoredPreference = "true" | "false" | "none"
+
+function leerPreferencia(): StoredPreference {
   try {
-    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true"
+    const value = window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY)
+    if (value === "true" || value === "false") return value
+    return "none"
   } catch {
-    // Sin almacenamiento (se lee en cada render): se queda expandida, sin repetir el error.
-    return false
+    // Sin almacenamiento (se lee en cada render): se trata como sin preferencia manual.
+    return "none"
   }
 }
 
@@ -68,32 +76,53 @@ function freezeMainDuringToggle() {
   const timer = window.setTimeout(release, FREEZE_FALLBACK_MS)
 }
 
-export function useSidebar(): SidebarApi & {
+export function useSidebar({ allowToggle = true }: { allowToggle?: boolean } = {}): SidebarApi & {
   setShowMobileSidebar: (v: boolean) => void
 } {
   const [showMobileSidebar, setShowMobileSidebar] = useState(false)
-  // La preferencia guardada se lee al hidratar (null en el servidor); lo que se elija después manda.
-  const guardada = useLecturaNavegador(leerColapsada, null)
-  const [elegida, setIsSidebarCollapsed] = useState<boolean | null>(null)
-  const isSidebarCollapsed = elegida ?? guardada ?? false
+  // La preferencia guardada se lee al hidratar (null en el servidor); lo que elija la persona manda.
+  const guardada = useLecturaNavegador(leerPreferencia, null)
+  const compact = useMediaQuery(SIDEBAR_COMPACT_MEDIA)
+  const [elegida, setElegida] = useState<boolean | null>(null)
+  const isSidebarCollapsed = elegida !== null
+    ? elegida
+    : guardada === "true"
+      ? true
+      : guardada === "false"
+        ? false
+        : compact
   const preferenceLoaded = guardada !== null
 
   const openMobileSidebar = useCallback(() => setShowMobileSidebar(true), [])
   const toggleSidebar = useCallback(() => {
     freezeMainDuringToggle()
-    setIsSidebarCollapsed((collapsed) => !(collapsed ?? leerColapsada()))
-  }, [])
+    setElegida(!isSidebarCollapsed)
+  }, [isSidebarCollapsed])
 
   useEffect(() => {
     if (!preferenceLoaded) return
-
     document.documentElement.toggleAttribute(SIDEBAR_COLLAPSED_ATTR, isSidebarCollapsed)
+    if (elegida === null) return
     try {
-      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(isSidebarCollapsed))
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(elegida))
     } catch (error) {
       console.error("No se pudo guardar la preferencia de la barra lateral.", error)
     }
-  }, [isSidebarCollapsed, preferenceLoaded])
+  }, [elegida, isSidebarCollapsed, preferenceLoaded])
+
+  // Atajo Ctrl+B / Cmd+B en escritorio para alternar la barra sin soltar el teclado.
+  useEffect(() => {
+    if (!allowToggle) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey)) return
+      if (event.key.toLowerCase() !== "b" || esCampoEditable(event.target)) return
+      if (!window.matchMedia(DESKTOP_QUERY).matches) return
+      event.preventDefault()
+      toggleSidebar()
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [allowToggle, toggleSidebar])
 
   useEffect(() => {
     const desktop = window.matchMedia(DESKTOP_QUERY)
@@ -118,13 +147,22 @@ export function useSidebar(): SidebarApi & {
 function SidebarBrand({
   onClose,
   workspace,
+  onWorkspaceChange,
+  showDivider = false,
 }: {
   onClose?: () => void
   workspace: WorkspaceId
+  onWorkspaceChange?: (workspace: WorkspaceId) => void
+  showDivider?: boolean
 }) {
   return (
-    <div className="relative mx-3 mb-2 flex h-[var(--workspace-header-height)] shrink-0 items-center border-b border-sidebar-border">
-      <WorkspaceBrand workspace={workspace} mobile />
+    <div
+      className={cn(
+        "relative mx-3 mb-2 flex min-h-[var(--workspace-header-height)] shrink-0 items-center py-2",
+        showDivider && "border-b border-sidebar-border",
+      )}
+    >
+      <WorkspaceBrand workspace={workspace} mobile onWorkspaceChange={onWorkspaceChange} onChanged={onClose} />
       {onClose && (
         <Button
           type="button"
@@ -141,6 +179,90 @@ function SidebarBrand({
   )
 }
 
+const THEME_ORDER: readonly ThemeMode[] = ["system", "light", "dark"]
+const THEME_ICON: Record<ThemeMode, LucideIcon> = { system: Monitor, light: Sun, dark: Moon }
+
+function SidebarEvaluadorFooter({
+  showStatus,
+  signingOut,
+  onLogout,
+}: {
+  showStatus: boolean
+  signingOut: boolean
+  onLogout: () => void
+}) {
+  const { themeMode, setThemeMode } = useTheme()
+  const nextTheme = THEME_ORDER[(THEME_ORDER.indexOf(themeMode) + 1) % THEME_ORDER.length]
+  const ThemeIcon = THEME_ICON[themeMode]
+
+  return (
+    <div className="space-y-0.5">
+      {showStatus && <KanbanAvisos variant="row" />}
+      <button
+        type="button"
+        onClick={() => setThemeMode(nextTheme)}
+        aria-label={`Tema: ${THEME_MODE_LABELS[themeMode]}. Cambiar a ${THEME_MODE_LABELS[nextTheme]}`}
+        className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)}
+      >
+        <span className={cn("grid shrink-0 place-items-center", SIDEBAR_ICON_BOX)} aria-hidden="true">
+          <ThemeIcon className={SIDEBAR_ICON} />
+        </span>
+        <span className="min-w-0 flex-1 truncate text-left">Tema</span>
+        <span className="shrink-0 text-body-sm text-muted-foreground">{THEME_MODE_LABELS[themeMode]}</span>
+      </button>
+      <button
+        type="button"
+        disabled={signingOut}
+        onClick={onLogout}
+        className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE, "disabled:pointer-events-none disabled:opacity-50")}
+      >
+        <span className={cn("grid shrink-0 place-items-center", SIDEBAR_ICON_BOX)} aria-hidden="true">
+          {signingOut ? <Spinner className={SIDEBAR_ICON} /> : <LogOut className={SIDEBAR_ICON} />}
+        </span>
+        <span className="truncate">Cerrar sesión</span>
+      </button>
+    </div>
+  )
+}
+
+function SidebarFooterActions({
+  onOpenSettings,
+  settingsOpen,
+  signingOut,
+  onLogout,
+}: {
+  onOpenSettings: () => void
+  settingsOpen: boolean
+  signingOut: boolean
+  onLogout: () => void
+}) {
+  return (
+    <div className="space-y-0.5">
+      <button
+        type="button"
+        onClick={onOpenSettings}
+        className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, settingsOpen ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE)}
+      >
+        <span className={cn("grid shrink-0 place-items-center", SIDEBAR_ICON_BOX)} aria-hidden="true">
+          <Settings className={SIDEBAR_ICON} />
+        </span>
+        <span className="truncate">Ajustes</span>
+      </button>
+      <button
+        type="button"
+        disabled={signingOut}
+        onClick={onLogout}
+        className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE, "disabled:pointer-events-none disabled:opacity-50")}
+      >
+        <span className={cn("grid shrink-0 place-items-center", SIDEBAR_ICON_BOX)} aria-hidden="true">
+          {signingOut ? <Spinner className={SIDEBAR_ICON} /> : <LogOut className={SIDEBAR_ICON} />}
+        </span>
+        <span className="truncate">Cerrar sesión</span>
+      </button>
+    </div>
+  )
+}
+
 /** Fecha, hora y avisos sobre la cuenta (vista sin encabezado). */
 interface SidebarProps {
   showMobileSidebar: boolean
@@ -151,9 +273,9 @@ interface SidebarProps {
   isReady: boolean
   workspace: WorkspaceId
   onWorkspaceChange: (workspace: WorkspaceId) => void
-  /** Campana de avisos junto a Ideas de mejora, para la vista sin encabezado (evaluador). */
+  /** Campana de avisos en la barra lateral, para la vista sin encabezado (evaluador). */
   showStatus?: boolean
-  /** Novedades del sistema (botón y alternancia con Ideas); el evaluador no las ve. */
+  /** Botón de Novedades del sistema; el evaluador no las ve. */
   showNovedades?: boolean
 }
 
@@ -168,6 +290,9 @@ export default function Sidebar({
   showNovedades = true,
 }: SidebarProps) {
   const pathname = usePathname()
+  const { isEvaluador } = useRole()
+  const { signingOut, logout } = useLogout()
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const closeMobile = useCallback(() => setShowMobileSidebar(false), [setShowMobileSidebar])
 
   return (
@@ -187,18 +312,34 @@ export default function Sidebar({
               Navegación entre las secciones de la aplicación
             </DrawerDescription>
 
-            <SidebarBrand onClose={closeMobile} workspace={workspace} />
+            <SidebarBrand
+              onClose={closeMobile}
+              workspace={workspace}
+              onWorkspaceChange={isEvaluador ? undefined : onWorkspaceChange}
+              showDivider={isEvaluador}
+            />
             <SidebarNav pathname={pathname} onNavigate={closeMobile} workspace={workspace} />
-            <div className="shrink-0 px-3 pb-2">
-              <IdeaCapture workspace={workspace} aside={showStatus ? <KanbanAvisos /> : undefined}
-                triggerClassName={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)} iconBoxClassName={SIDEBAR_ICON_BOX} iconClassName={SIDEBAR_ICON} />
-              {showNovedades && (
+            {showNovedades && (
+              <div className="flex shrink-0 items-center gap-1 px-3 pb-2">
                 <ChangelogButton onOpen={closeMobile}
                   triggerClassName={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)} iconBoxClassName={SIDEBAR_ICON_BOX} iconClassName={SIDEBAR_ICON} />
-              )}
-            </div>
+              </div>
+            )}
             <div className="safe-bottom-content mx-3 shrink-0 border-t border-sidebar-border pt-2">
-              <AccountMenu onNavigate={closeMobile} workspace={workspace} onWorkspaceChange={onWorkspaceChange} />
+              {isEvaluador ? (
+                <SidebarEvaluadorFooter
+                  showStatus={showStatus}
+                  signingOut={signingOut}
+                  onLogout={() => { closeMobile(); void logout() }}
+                />
+              ) : (
+                <SidebarFooterActions
+                  settingsOpen={settingsOpen}
+                  onOpenSettings={() => { closeMobile(); setSettingsOpen(true) }}
+                  signingOut={signingOut}
+                  onLogout={() => { closeMobile(); void logout() }}
+                />
+              )}
             </div>
           </div>
         </DrawerContent>
@@ -214,24 +355,44 @@ export default function Sidebar({
         className="workspace-sidebar hidden flex-col bg-sidebar text-sidebar-foreground md:flex"
       >
         {/* Ancho fijo por dentro: mientras se anima, el contenido se recorta sin reacomodarse. */}
-        <div className="workspace-sidebar-inner">
-        {/* Encabezado sin contenedor, misma altura que el header y separado de la navegación con una línea
-            del ancho de la lista. El texto se alinea con los iconos de navegación. */}
-        <div className="workspace-sidebar-brand mx-3 mb-2 flex h-[var(--workspace-header-height)] shrink-0 items-center border-b border-sidebar-border">
-          <WorkspaceBrand workspace={workspace} />
+        <div className="workspace-sidebar-inner border-r border-sidebar-border">
+        {/* Encabezado alineado al inicio de la barra; solo evaluador conserva divisor inferior. */}
+        <div
+          className={cn(
+            "workspace-sidebar-brand mb-2 flex shrink-0 items-center",
+            // Mismo alto que el header, sin línea propia.
+            isEvaluador ? "mx-3 min-h-[var(--workspace-header-height)] border-b border-sidebar-border py-2" : "h-(--workspace-header-height) px-3",
+          )}
+        >
+          <WorkspaceBrand workspace={workspace} onWorkspaceChange={isEvaluador ? undefined : onWorkspaceChange} />
         </div>
         <SidebarNav pathname={pathname} workspace={workspace} />
-        {/* Ideas de mejora (alterna con Novedades) y, sin encabezado, la campana en su misma fila. */}
-        <div className="shrink-0 px-3 pb-2">
-          <SidebarAcciones workspace={workspace} showNovedades={showNovedades} aside={showStatus ? <KanbanAvisos /> : undefined}
-            triggerClassName={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)} iconBoxClassName={SIDEBAR_ICON_BOX} iconClassName={SIDEBAR_ICON} />
-        </div>
-        {/* Cuenta separada de la navegación con la misma línea que la marca; termina a la altura del panel. */}
-        <div className="mx-3 shrink-0 border-t border-sidebar-border pt-2">
-          <AccountMenu workspace={workspace} onWorkspaceChange={onWorkspaceChange} />
+        {showNovedades && (
+          <div className="flex shrink-0 items-center gap-1 px-3 pb-2">
+            <ChangelogButton
+              triggerClassName={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)} iconBoxClassName={SIDEBAR_ICON_BOX} iconClassName={SIDEBAR_ICON} />
+          </div>
+        )}
+        <div className="mx-3 shrink-0 border-t border-sidebar-border py-2">
+          {isEvaluador ? (
+            <SidebarEvaluadorFooter
+              showStatus={showStatus}
+              signingOut={signingOut}
+              onLogout={() => { void logout() }}
+            />
+          ) : (
+            <SidebarFooterActions
+              settingsOpen={settingsOpen}
+              onOpenSettings={() => setSettingsOpen(true)}
+              signingOut={signingOut}
+              onLogout={() => { void logout() }}
+            />
+          )}
         </div>
         </div>
       </aside>
+
+      {!isEvaluador && <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />}
     </>
   )
 }

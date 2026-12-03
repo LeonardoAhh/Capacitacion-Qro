@@ -86,7 +86,7 @@ export default function WhatsAppDashboard() {
           <div className="flex items-center gap-2 text-body-md text-muted-foreground">
             <MessageSquare size={16} />
             <span>
-              <span className="font-bold text-foreground">{consultas.length}</span> empleados consultaron
+              <span className="font-semibold text-foreground">{consultas.length}</span> empleados consultaron
             </span>
           </div>
           <Badge variant="secondary" size="sm">
@@ -133,7 +133,7 @@ export default function WhatsAppDashboard() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[120px]">N° Empleado</TableHead>
+              <TableHead className="w-30">N° Empleado</TableHead>
               <TableHead>WhatsApp</TableHead>
               <TableHead>Fecha consulta</TableHead>
               <TableHead className="text-right">Acciones</TableHead>

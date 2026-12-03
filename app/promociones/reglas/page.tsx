@@ -9,8 +9,7 @@ export const metadata: Metadata = {
 export default function ReglasPromocionPage() {
   return (
     <Dashboard
-      headerTitleHref="/promociones"
-      headerTitleHrefLabel="Volver a Categorías"
+      headerParents={[{ label: "Categorías", href: "/promociones" }]}
       content={<ReglasPromocionContent />}
     />
   )

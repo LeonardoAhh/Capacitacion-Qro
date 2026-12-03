@@ -2,7 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
-import { CheckCircle2, CircleAlert, Clock3, FileText } from "lucide-react"
+import { BadgeCheck, BadgeAlert, Clock3, FileText } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { EmployeeCell } from "@/components/ui/employee-cell"
@@ -36,7 +36,7 @@ const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
 const MODES: PeriodoModo[] = ["semestrales", "mensuales"]
 
 const STATUSES = {
-  auto: { icon: CheckCircle2, label: "Evaluación guardada", variant: "success" },
+  auto: { icon: BadgeCheck, label: "Evaluación guardada", variant: "success" },
   manual: { icon: FileText, label: "Entrega manual", variant: "info" },
   pendiente: { icon: Clock3, label: "Pendiente", variant: "warning" },
   no_aplica: { icon: Clock3, label: "No aplica", variant: "secondary" },
@@ -204,7 +204,7 @@ export default function DesempenoCumplimientoContent() {
             { label: "Físicos recibidos", value: resumen.fisicos, detail: `${resumen.porcentaje}% del total` },
           ]} />
 
-          {error && <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
+          {error && <Alert variant="destructive"><BadgeAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
 
           {loading ? (
             <div className="space-y-2" aria-label="Cargando personas">

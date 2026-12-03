@@ -1,6 +1,6 @@
 "use client"
 
-import { Check, Copy, Download, Users } from "lucide-react"
+import { BadgeCheck, Copy, Download, Users } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -30,7 +30,7 @@ export function IngresosSharePreview({
   loading, html, employeeCount, vencidasCount, copied, onCopy, onDownload,
 }: IngresosSharePreviewProps) {
   const disabled = loading || employeeCount === 0
-  const CopyIcon = copied ? Check : Copy
+  const CopyIcon = copied ? BadgeCheck : Copy
 
   return (
     <Card asChild className="flex min-w-0 flex-col overflow-hidden lg:absolute lg:inset-0"><section aria-labelledby="share-preview-title">

@@ -2,8 +2,7 @@
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useRole, useUser } from "@/lib/hooks"
-import { hasPrivateDeveloperAccess } from "@/lib/auth/private-developer"
+import { useRole } from "@/lib/hooks"
 import { EvaluatorAreas } from "./evaluator-areas"
 import { EvaluatorPeople } from "./evaluator-people"
 import { useEvaluatorAssignments } from "./use-evaluator-assignments"
@@ -15,10 +14,9 @@ const NOTE = "text-body-md text-muted-foreground"
  * las áreas completas y las personas sueltas que puede evaluar.
  */
 export default function EvaluatorAssignments() {
-  const { canEdit, loading: roleLoading } = useRole()
-  const { user, loading: userLoading } = useUser()
-  const checking = roleLoading || userLoading
-  const canManage = !checking && canEdit && hasPrivateDeveloperAccess(user?.email)
+  const { role, loading: checking } = useRole()
+  // Gestionar asignaciones: solo el rol Desarrollador.
+  const canManage = !checking && role === "dev"
   const state = useEvaluatorAssignments(canManage)
   const { accounts, selectedAccount, selectedUserId, selectAccount, loadingAccounts, busy } = state
 

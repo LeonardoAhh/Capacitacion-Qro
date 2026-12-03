@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { AlertCircle, Plus, RotateCw } from "lucide-react"
+import { BadgeAlert, Plus, RotateCw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { formatDiaCompleto, MonthCalendar, type CalendarEvent } from "@/components/ui/month-calendar"
@@ -168,7 +168,7 @@ export function SaludOcupacionalPage() {
         {loadError
           ? (
             <Alert variant="destructive" className="grid gap-3">
-              <AlertCircle className="size-4" aria-hidden="true" />
+              <BadgeAlert className="size-4" aria-hidden="true" />
               <AlertDescription>{loadError}</AlertDescription>
               <div>
                 <Button type="button" variant="outline" size="sm" onClick={() => void recargar()}>

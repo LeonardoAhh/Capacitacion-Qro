@@ -30,33 +30,24 @@
    Genera las utilidades text-<token>. Los nombres se registran en
    lib/theme/typography.ts para que cn() los reconozca como tamaños. */
 @theme {
-    /* Escala tipográfica (de mayor a menor): display-2xl 56 · display-xl 48 · heading-xl 32 · heading-lg 24 ·
-       heading-md 20 · body-lg 16 · label-sm / body-md 14 · eyebrow / body-sm 12 (px con base de 16).
+    /* Escala tipográfica (de mayor a menor), 6 tamaños y 3 pesos (400 texto, 500 etiquetas, 600 títulos):
+       heading-xl 32 · heading-lg 24 · heading-md 20 · label-sm / body-md 15 · eyebrow / body-sm 13 (piso de
+       13px). body-lg 16 existe solo para campos de formulario en celular: iOS hace zoom en campos de menos de 16px.
        Tracking pensado para IBM Plex Sans: negativo leve solo en titulares; texto y etiquetas en 0. */
-    --text-display-2xl: 3.5rem;
-    --text-display-2xl--line-height: 3.5rem;
-    --text-display-2xl--letter-spacing: -0.025em;
-    --text-display-2xl--font-weight: 700;
-
-    --text-display-xl: 3rem;
-    --text-display-xl--line-height: 3rem;
-    --text-display-xl--letter-spacing: -0.02em;
-    --text-display-xl--font-weight: 700;
-
     --text-heading-xl: 2rem;
     --text-heading-xl--line-height: 2.5rem;
     --text-heading-xl--letter-spacing: -0.015em;
-    --text-heading-xl--font-weight: 700;
+    --text-heading-xl--font-weight: 600;
 
     --text-heading-lg: 1.5rem;
     --text-heading-lg--line-height: 2rem;
     --text-heading-lg--letter-spacing: -0.01em;
-    --text-heading-lg--font-weight: 700;
+    --text-heading-lg--font-weight: 600;
 
     --text-heading-md: 1.25rem;
     --text-heading-md--line-height: 1.75rem;
     --text-heading-md--letter-spacing: 0;
-    --text-heading-md--font-weight: 700;
+    --text-heading-md--font-weight: 600;
 
     --text-label-sm: 0.9375rem;
     --text-label-sm--line-height: 1.375rem;
@@ -68,8 +59,9 @@
     --text-eyebrow--line-height: 1.125rem;
     --text-eyebrow--font-weight: 500;
 
-    --text-body-lg: 1.0625rem;
-    --text-body-lg--line-height: 1.625rem;
+    /* Solo campos de formulario en celular (sin zoom de iOS); en pantalla grande pasan a body-md. */
+    --text-body-lg: 1rem;
+    --text-body-lg--line-height: 1.5rem;
     --text-body-lg--font-weight: 400;
 
     --text-body-md: 0.9375rem;
@@ -94,6 +86,17 @@
         /* Resorte suave: pasa ~3% de su destino y regresa (barra lateral al abrir y cerrar). */
         --motion-ease-spring: cubic-bezier(0.34, 1.16, 0.64, 1);
         --motion-spring-duration: 380ms;
+        /* Apertura y cierre de menús, selects, popovers y tooltips. */
+        --motion-menu-duration: 130ms;
+        /*
+         * Capas por encima del contenido, de menor a mayor. Menús, popovers y tooltips usan z-50.
+         * aviso: estado de conexión · capa: avisos (toasts), imagen ampliada y enlace "Saltar al contenido" ·
+         * transicion: pantalla de carga entre login y workspace · mantenimiento: vista de mantenimiento.
+         */
+        --z-aviso: 60;
+        --z-capa: 100;
+        --z-transicion: 200;
+        --z-mantenimiento: 300;
         /* design.md: header de 48px y workspace de 1536px. */
         --workspace-header-height: 3rem;
         --workspace-max-width: 96rem;
@@ -115,7 +118,8 @@
         /* Filas de dos líneas (nombre + detalle) compactas: el texto ya da la altura. */
         --table-cell-padding-y: 0.625rem;
         --card-padding: 1.5rem;
-        --workspace-content-padding-y: 1.25rem;
+        /* Aire entre el header y el contenido: igual al margen lateral del contenedor (16 / 24 / 32px). */
+        --workspace-content-padding-y: 1rem;
         /* Elevación nivel 2 — Floating (design.md) y velo de modales. */
         --floating-shadow: 0 2px 2px hsl(0 0% 0% / 0.04), 0 8px 16px -4px hsl(0 0% 0% / 0.06);
         /* Cards y filas que se pueden pulsar, al pasar el mouse: se elevan un poco más. */
@@ -162,8 +166,8 @@
         --chart-4: 262 52% 55%;
         --chart-5: 340 65% 52%;
 
-        /* La barra lateral comparte superficie con el contenido dentro del panel. */
-        --sidebar: var(--card);
+        /* Mismo fondo que header y main: una sola superficie; la línea del borde separa la barra. */
+        --sidebar: var(--background);
         --sidebar-foreground: var(--foreground);
         --sidebar-primary: var(--primary);
         --sidebar-primary-foreground: var(--primary-foreground);
@@ -173,6 +177,8 @@
         --sidebar-ring: var(--ring);
         /* Elemento seleccionado "elevado": en claro, tarjeta con sombra suave. */
         --sidebar-active: var(--card);
+        /* Claro: pastilla blanca con borde gris, como una tarjeta sobre el fondo. */
+        --sidebar-active-border: var(--sidebar-border);
         --sidebar-active-shadow: 0 1px 2px hsl(0 0% 0% / 0.07), 0 1px 1px hsl(0 0% 0% / 0.04);
 
         /* Aprobado / cerrado / cumple: el verde de --chart-1-deep. El azul queda para acciones. */
@@ -237,7 +243,15 @@
             --table-cell-padding-x: 0.75rem;
             --table-cell-padding-y: 0.5rem;
             --card-padding: 1rem;
-            --workspace-content-padding-y: 1rem;
+        }
+    }
+
+    /* Compacto en computadora: 24px arriba en lugar de 32px; mayor que los 16px entre secciones. */
+    @media (min-width: 1024px) {
+        :root {
+            @variant dense {
+                --workspace-content-padding-y: 1.5rem;
+            }
         }
     }
 
@@ -247,8 +261,16 @@
         --background: 240 2.4% 8%;
         --foreground: 240 6.7% 91.2%;
 
-        --card: 240 3.4% 11.4%;
+        /* En oscuro, "más arriba" se lee como "más claro": la tarjeta sube un paso sobre el fondo (8%). */
+        --card: 240 3.4% 13%;
         --card-foreground: 240 6.7% 91.2%;
+
+        /*
+         * Elevación en oscuro: la sombra del tema claro (negro al 4–6%) no se ve sobre un fondo casi
+         * negro. Aquí la sombra es más fuerte y lleva un brillo de 1px arriba, como luz sobre el borde.
+         */
+        --floating-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.05), 0 2px 4px hsl(0 0% 0% / 0.4), 0 10px 24px -6px hsl(0 0% 0% / 0.55);
+        --floating-shadow-hover: inset 0 1px 0 hsl(0 0% 100% / 0.07), 0 4px 8px hsl(0 0% 0% / 0.45), 0 16px 36px -8px hsl(0 0% 0% / 0.65);
 
         --popover: 240 3.4% 11.4%;
         --popover-foreground: 240 6.7% 91.2%;
@@ -279,7 +301,8 @@
         --chart-4: 263 70% 72%;
         --chart-5: 340 75% 68%;
 
-        --sidebar: var(--card);
+        /* Mismo fondo que header y main: una sola superficie; la línea del borde separa la barra. */
+        --sidebar: var(--background);
         --sidebar-foreground: var(--foreground);
         --sidebar-primary: var(--primary);
         --sidebar-primary-foreground: var(--primary-foreground);
@@ -289,7 +312,9 @@
         --sidebar-ring: var(--ring);
         /* En oscuro la sombra no se ve: superficie un tono más clara y un brillo fino arriba. */
         --sidebar-active: var(--secondary);
-        --sidebar-active-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.06), 0 1px 2px hsl(0 0% 0% / 0.4);
+        /* Oscuro: un solo gris (borde igual al relleno y sin brillo); dos tonos se leían como dos capas. */
+        --sidebar-active-border: var(--sidebar-active);
+        --sidebar-active-shadow: 0 1px 2px hsl(0 0% 0% / 0.4);
 
         --success: var(--chart-1-deep);
         --success-foreground: 0 0% 7.5%;
@@ -415,23 +440,6 @@ body {
 }
 
 /*
- * Móvil: como en escritorio, header y lienzo van sobre el color de tarjeta y el contenido entra
- * como una hoja (fondo del tema, hairline y esquinas superiores de 12px). Ocupa todo el ancho
- * para no quitarle espacio a tablas y fotos; el documento sigue haciendo el scroll.
- */
-@media (max-width: 767.98px) {
-    body:has(.workspace-shell[data-layout="app"]) {
-        background-color: hsl(var(--card));
-    }
-
-    .workspace-shell[data-layout="app"] .workspace-stage {
-        border: 1px solid hsl(var(--border));
-        border-bottom: 0;
-        border-radius: var(--radius-stage) var(--radius-stage) 0 0;
-    }
-}
-
-/*
  * Móvil: el documento hace scroll y el header queda fijo arriba. El header
  * reserva la barra de estado con su propio fondo; así en iOS (barra
  * translúcida) el contenido nunca pasa por debajo, y en Android, donde
@@ -447,7 +455,7 @@ body {
 .workspace-content-fill {
     min-height: calc(
         100dvh - var(--workspace-header-height) - env(safe-area-inset-top, 0px)
-        - 1px /* borde superior de la hoja en móvil */
+        - 1px /* borde inferior del header en móvil */
         - var(--workspace-content-padding-y)
         - max(var(--workspace-content-padding-y), env(safe-area-inset-bottom, 0px))
     );
@@ -468,27 +476,39 @@ body {
         padding-top: max(var(--workspace-inset), env(safe-area-inset-top, 0px));
     }
 
-    /* Workspace autenticado: barra lateral y header pegados al lienzo (arriba e izquierda);
-       solo el panel del contenido guarda el margen exterior a la derecha y abajo.
-       Login, carga y selección de espacio conservan el marco con margen en los cuatro lados. */
-    .workspace-shell[data-layout="app"] {
-        padding: env(safe-area-inset-top, 0px) var(--workspace-inset) var(--workspace-inset) 0;
+    /* App autenticada a pantalla completa por defecto; añade data-framed="true" para reactivar el marco flotante. */
+    .workspace-shell[data-layout="app"]:not([data-framed="true"]) {
+        padding: env(safe-area-inset-top, 0px) 0 0 0;
     }
 
-    /* El mismo margen separa el panel de la barra lateral, o del borde cuando la barra está oculta. */
-    .workspace-shell[data-layout="app"] .workspace-frame {
-        padding-left: var(--workspace-inset);
+    /*
+     * Unión curva entre barra lateral y header: en lugar de dos líneas que se cruzan en ángulo recto,
+     * una sola línea en "L" invertida. Corre bajo el header y dobla con 12px hacia abajo por el borde
+     * del contenido. Sin márgenes ni panel. El evaluador (sin header) conserva la línea de la barra.
+     */
+    .workspace-shell[data-layout="app"]:not([data-framed="true"]):not([data-desktop-header="none"]) .workspace-sidebar-inner {
+        border-right-width: 0;
     }
 
-    /* Sin header en escritorio (evaluador): el panel también guarda el margen arriba y la marca
-       de la barra lateral baja para empezar a la misma altura que el panel. */
-    .workspace-shell[data-desktop-header="none"] .workspace-frame,
-    .workspace-shell[data-desktop-header="none"] .workspace-sidebar {
-        padding-top: max(var(--workspace-inset), env(safe-area-inset-top, 0px));
+    .workspace-shell[data-layout="app"]:not([data-framed="true"]):not([data-desktop-header="none"]) .workspace-header {
+        border-bottom-width: 0;
+    }
+
+    .workspace-shell[data-layout="app"]:not([data-framed="true"]):not([data-desktop-header="none"]) .workspace-stage {
+        border-top: 1px solid hsl(var(--border));
+        border-left: 1px solid hsl(var(--border));
+        border-top-left-radius: 0.75rem;
+    }
+
+    /* Pantallas de transición y selección de espacio a pantalla completa sin marco ni margen exterior. */
+    .workspace-shell[data-layout="full"] {
+        padding: 0;
     }
 
     .workspace-shell[data-desktop-header="none"] .workspace-sidebar-brand {
         height: auto;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
     }
 
     /* Escritorio: la barra de estado la reserva el contenedor; el header mide 48px (design.md). */
@@ -504,21 +524,24 @@ body {
         overflow: hidden;
     }
 
+    /* Marco flotante del workspace (conservado para uso futuro con data-framed="true"). */
+    .workspace-shell[data-layout="app"][data-framed="true"] .workspace-panel {
+        border: 1px solid hsl(var(--border));
+        border-radius: var(--radius-stage);
+        background-color: hsl(var(--card));
+        box-shadow: var(--floating-shadow);
+    }
+
     .workspace-frame {
         height: 100%;
         min-height: 0;
         overflow: hidden;
     }
 
-    /* Escritorio: el contenido vive en un panel hundido (fondo del tema, hairline y radio 12px)
-       a la derecha de la barra lateral y debajo del header, que quedan sobre el lienzo. */
     .workspace-stage {
         min-height: 0;
         overflow: hidden;
-        border: 1px solid hsl(var(--border));
-        border-radius: var(--radius-stage);
         background-color: hsl(var(--background));
-        box-shadow: var(--floating-shadow);
     }
 
     /* Durante la animación de la barra el contenido ya tiene su ancho final (sidebar.tsx). */
@@ -981,24 +1004,29 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 /*
- * Acciones rápidas (components/ui/tap-menu.tsx): el desenfoque aparece, las filas entran una tras
- * otra (35 ms entre cada una) y al cerrar se van juntas en 150 ms.
+ * Acciones rápidas (components/ui/tap-menu.tsx): el fondo se atenúa, las filas y sus rótulos entran
+ * una tras otra (35 ms entre cada una) creciendo desde la esquina del botón (arriba a la derecha),
+ * y al cerrar se van juntas en 150 ms, con el fondo al mismo ritmo.
  */
 @keyframes tap-menu-fade {
     from { opacity: 0; }
 }
 
+@keyframes tap-menu-fade-out {
+    to { opacity: 0; }
+}
+
 @keyframes tap-menu-item-enter {
     from {
         opacity: 0;
-        transform: translateY(-0.5rem) scale(0.97);
+        transform: translate(0.5rem, -0.5rem) scale(0.92);
     }
 }
 
 @keyframes tap-menu-leave {
     to {
         opacity: 0;
-        transform: translateY(-0.25rem);
+        transform: translate(0.25rem, -0.25rem) scale(0.97);
     }
 }
 
@@ -1006,7 +1034,19 @@ input[type="color"]::-webkit-color-swatch {
     animation: tap-menu-fade 180ms var(--motion-ease-out);
 }
 
-.tap-menu-content[data-state="open"] .tap-menu-item {
+.tap-menu-backdrop[data-state="closed"] {
+    animation: tap-menu-fade-out 150ms var(--motion-ease-out) forwards;
+}
+
+.tap-menu-content {
+    transform-origin: right top;
+}
+
+.tap-menu-anim {
+    transform-origin: right top;
+}
+
+.tap-menu-content[data-state="open"] .tap-menu-anim {
     animation: tap-menu-item-enter 260ms var(--motion-ease-spring) backwards;
     animation-delay: calc(var(--tap-menu-index, 0) * 35ms);
 }
@@ -1017,7 +1057,8 @@ input[type="color"]::-webkit-color-swatch {
 
 @media (prefers-reduced-motion: reduce) {
     .tap-menu-backdrop,
-    .tap-menu-content[data-state="open"] .tap-menu-item,
+    .tap-menu-backdrop[data-state="closed"],
+    .tap-menu-content[data-state="open"] .tap-menu-anim,
     .tap-menu-content[data-state="closed"] {
         animation: none;
     }
@@ -1088,27 +1129,14 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 /* Búsqueda del header: se abre desde la lupa hacia la izquierda. */
-@keyframes header-search-open {
-    from {
-        width: 2.75rem;
-        opacity: 0;
-    }
-}
-
+/* Búsqueda del header: el campo a la vista y el real miden lo mismo, así cambiar no mueve nada. */
 .header-search {
     width: 11rem;
-    animation: header-search-open var(--motion-layout-duration) var(--motion-ease-out);
 }
 
 @media (min-width: 40rem) {
     .header-search {
         width: 16rem;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .header-search {
-        animation: none;
     }
 }
 
@@ -1410,7 +1438,7 @@ input[type="color"]::-webkit-color-swatch {
 
 .wn-slide__badge {
     font-size: var(--text-eyebrow);
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: hsl(var(--primary));
@@ -1424,7 +1452,7 @@ input[type="color"]::-webkit-color-swatch {
 
 .wn-slide__title {
     font-size: 1.2rem;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.28;
     color: hsl(var(--foreground));
     margin-top: 0.25rem;
@@ -1592,7 +1620,7 @@ input[type="color"]::-webkit-color-swatch {
 
 .wn-feature-card__label {
     font-size: var(--text-body-sm);
-    font-weight: 700;
+    font-weight: 600;
     color: hsl(var(--foreground));
 }
 
@@ -1674,7 +1702,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 .wn-row__name {
     flex: 1;
-    font-weight: 700;
+    font-weight: 600;
     color: hsl(var(--foreground));
     font-size: 0.6875rem;
 }
@@ -1760,7 +1788,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 .wn-modal-peek__title {
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 600;
     color: hsl(var(--foreground));
 }
 .wn-modal-peek__sub {
@@ -1800,7 +1828,7 @@ input[type="color"]::-webkit-color-swatch {
 
 .wn-badge {
     font-size: 0.5rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.03em;
     border-radius: var(--radius-control);
     padding: 0.175rem 0.55rem;
@@ -1824,7 +1852,7 @@ input[type="color"]::-webkit-color-swatch {
 
 .wn-btn-primary {
     font-size: 0.5625rem;
-    font-weight: 700;
+    font-weight: 600;
     padding: 0.225rem 0.625rem;
     border-radius: var(--radius-control);
     background: hsl(var(--primary));
@@ -1859,7 +1887,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 .wn-stat__val {
     font-size: 1.0625rem;
-    font-weight: 700;
+    font-weight: 600;
     color: hsl(var(--foreground));
     line-height: 1;
     letter-spacing: -0.02em;
@@ -1898,7 +1926,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 .wn-eval-card__name {
     font-size: 0.6875rem;
-    font-weight: 700;
+    font-weight: 600;
     color: hsl(var(--foreground));
     letter-spacing: -0.01em;
 }

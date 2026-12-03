@@ -12,12 +12,33 @@ import { confirmUnsavedChanges, hasUnsavedChanges } from "@/lib/unsaved-changes"
 import { WorkspaceContainer } from "@/components/ui/workspace-container"
 import { KanbanAvisos } from "@/components/kanban-avisos"
 import { SidebarToggleIcon } from "@/components/ui/sidebar-toggle-icon"
+import { Kbd, useTeclaMod } from "@/components/ui/kbd"
+import type { TrailLevel } from "@/components/ui/header-trail"
+
+/** Nivel anterior de la ruta del header (p. ej. Plantilla › Puestos). */
+export interface HeaderCrumb {
+  label: string
+  href: string
+  /** Regresa con el historial (conserva búsqueda, filtros y scroll de donde se vino). */
+  back?: boolean
+}
+
+interface Segmento {
+  label: string
+  href?: string
+  back?: boolean
+  onSelect?: () => void
+  esPagina?: boolean
+}
+
+const CRUMB_LINK = "inline-flex min-h-(--control-height-sm) min-w-0 items-center gap-2 rounded-md text-muted-foreground transition-colors hover:text-foreground [&_*]:hover:text-foreground"
 
 interface HeaderProps {
   title?: string
-  titleHref?: string
-  titleHrefLabel?: string
-  titleBack?: boolean
+  /** Niveles anteriores, del más general al más cercano; la página actual va después. */
+  parents?: readonly HeaderCrumb[]
+  /** Niveles dentro de la página (useHeaderTrail), en orden; van después de la página. */
+  trail?: readonly TrailLevel[]
   showMobileSidebar: boolean
   onOpenSidebar: () => void
   /** Escritorio: la barra lateral está oculta por completo. */
@@ -35,9 +56,8 @@ interface HeaderProps {
 
 export default function Header({
   title,
-  titleHref,
-  titleHrefLabel,
-  titleBack = false,
+  parents = [],
+  trail = [],
   showMobileSidebar,
   onOpenSidebar,
   sidebarCollapsed,
@@ -52,13 +72,43 @@ export default function Header({
   const router = useRouter()
   const pageLabel = title ?? getRouteLabel(pathname)
 
+  // Ruta completa: páginas anteriores, la página y los niveles que la página sumó (apartado, detalle).
+  // Un nivel con `volver` vuelve clic el segmento anterior a él.
+  const segmentos: Segmento[] = [
+    ...parents.map(crumb => ({ label: crumb.label, href: crumb.href, back: crumb.back })),
+    ...(pageLabel ? [{ label: pageLabel, esPagina: true }] : []),
+  ]
+  for (const nivel of trail) {
+    if (nivel.volver && segmentos.length) segmentos[segmentos.length - 1] = { ...segmentos[segmentos.length - 1], onSelect: nivel.volver }
+    segmentos.push(...nivel.crumbs.map(crumb => ({ label: crumb.label })))
+  }
+
+  // Con una captura sin guardar se confirma antes de salir; `back` regresa con el historial.
+  const navegar = (event: { preventDefault: () => void }, segmento: Segmento) => {
+    if (!segmento.href) return
+    const href = segmento.href
+    if (hasUnsavedChanges()) {
+      event.preventDefault()
+      void confirmUnsavedChanges().then(confirmed => {
+        if (!confirmed) return
+        if (segmento.back) router.back()
+        else router.push(href)
+      })
+      return
+    }
+    if (segmento.back) {
+      event.preventDefault()
+      router.back()
+    }
+  }
+  const teclaMod = useTeclaMod()
+
   return (
     // Altura y barra de estado: .workspace-header en globals.css.
-    // En escritorio el header queda sobre el lienzo (sin fondo ni línea propia);
-    // en móvil va sobre el color de tarjeta y el contenido entra debajo como una hoja (globals.css).
-    <header className={cn("workspace-header sticky top-0 z-20 shrink-0 bg-card md:bg-transparent", mobileOnly && "md:hidden")}>
+    // Mismo fondo que main (bg-background); la línea hairline marca dónde termina el header.
+    <header className={cn("workspace-header sticky top-0 z-20 shrink-0 border-b border-border bg-background", mobileOnly && "md:hidden")}>
       {/* Mismo contenedor que el contenido (96rem): título y botones alineados con la página de abajo. */}
-      <WorkspaceContainer fullWidth={fullWidth} className="flex h-full items-center gap-2">
+      <WorkspaceContainer fullWidth={fullWidth} className="flex h-full items-center gap-1">
         <Button
           type="button"
           variant="ghost"
@@ -78,7 +128,7 @@ export default function Header({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 onClick={onToggleSidebar}
                 aria-label={sidebarLabel}
                 aria-controls={DESKTOP_NAV_ID}
@@ -88,40 +138,55 @@ export default function Header({
                 <SidebarToggleIcon collapsed={sidebarCollapsed} />
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom">{sidebarLabel}</TooltipContent>
+            <TooltipContent side="bottom" className="flex items-center gap-2">
+              {sidebarLabel}<Kbd>{teclaMod} B</Kbd>
+            </TooltipContent>
           </Tooltip>
         </TooltipProvider>
 
-        {/* Page title */}
-        <div className="flex min-w-0 flex-1 items-center">
-          {pageLabel && (
-            <h1 className="min-w-0 text-heading-md text-foreground">
-              {titleHref ? <Link href={titleHref}
-                // Con una captura sin guardar se confirma antes de volver.
-                onNavigate={event => {
-                  if (hasUnsavedChanges()) {
-                    event.preventDefault()
-                    void confirmUnsavedChanges().then(confirmed => {
-                      if (!confirmed) return
-                      if (titleBack) router.back()
-                      else router.push(titleHref)
-                    })
-                    return
-                  }
-                  if (titleBack) {
-                    event.preventDefault()
-                    router.back()
-                  }
-                }}
-                aria-label={titleHrefLabel ? `${pageLabel}. ${titleHrefLabel}` : pageLabel} className="inline-flex min-h-(--control-height) max-w-full items-center gap-2 rounded-md pr-2 transition-colors hover:text-primary-text">
-                <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{pageLabel}</span>
-              </Link> : <span className="block truncate">{pageLabel}</span>}
-            </h1>
-          )}
-        </div>
+        {/* Ruta: niveles anteriores como enlaces, la página y lo que la página abrió dentro de ella
+            (apartado, detalle). El último es el actual. En celular solo cabe la flecha y el actual. */}
+        <nav aria-label="Ruta" className="flex min-w-0 flex-1 items-center">
+          <ol className="flex min-w-0 items-center gap-1.5">
+            {segmentos.map((segmento, index) => {
+              const actual = index === segmentos.length - 1
+              const previo = index === segmentos.length - 2
+              // Mismo tamaño y peso en todos los niveles: solo el color distingue el actual de los anteriores.
+              const estilo = cn("truncate text-label-sm", actual ? "text-foreground" : "text-muted-foreground")
+              const texto = segmento.esPagina
+                ? <h1 className={estilo}>{segmento.label}</h1>
+                : <span className={estilo}>{segmento.label}</span>
+              const enlace = !actual && (segmento.href || segmento.onSelect)
+              return (
+                <li key={`${index}-${segmento.label}`} aria-current={actual ? "page" : undefined}
+                  className={cn("min-w-0 items-center gap-1", actual || previo ? "flex" : "hidden md:flex")}>
+                  {enlace ? (
+                    segmento.href ? (
+                      <Link href={segmento.href} onNavigate={event => navegar(event, segmento)}
+                        aria-label={`Volver a ${segmento.label}`} className={CRUMB_LINK}>
+                        <ArrowLeft className="size-4 shrink-0 md:hidden" aria-hidden="true" />
+                        <span className="hidden min-w-0 md:inline-flex">{texto}</span>
+                      </Link>
+                    ) : (
+                      <button type="button" onClick={segmento.onSelect} aria-label={`Volver a ${segmento.label}`} className={CRUMB_LINK}>
+                        <ArrowLeft className="size-4 shrink-0 md:hidden" aria-hidden="true" />
+                        <span className="hidden min-w-0 md:inline-flex">{texto}</span>
+                      </button>
+                    )
+                  ) : (
+                    <span className={cn("min-w-0", !actual && "hidden md:inline-flex")}>{texto}</span>
+                  )}
+                  {!actual && <span aria-hidden="true" className="hidden text-body-md text-muted-foreground/50 md:inline">/</span>}
+                </li>
+              )
+            })}
+          </ol>
+        </nav>
 
-        <div ref={searchSlotRef} className="flex min-w-0 shrink items-center" />
+        {/* Herramientas de la página (búsqueda) | herramientas de todo el sistema (acciones y avisos).
+            La línea solo aparece cuando la página puso su búsqueda. */}
+        <div ref={searchSlotRef} className="peer flex min-w-0 shrink items-center" />
+        {!mobileOnly && <span aria-hidden="true" className="mx-1 hidden h-4 w-px shrink-0 bg-border peer-empty:hidden md:block" />}
 
         {!mobileOnly && quickActions}
         {!mobileOnly && <KanbanAvisos />}

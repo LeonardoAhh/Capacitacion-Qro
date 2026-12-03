@@ -3,7 +3,7 @@
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { Check, CircleAlert } from "lucide-react"
+import { Check, BadgeAlert } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -153,7 +153,7 @@ export function ExamenHojaRespuestasPage({ id }: { id: string }) {
   if (estado.status === "missing") {
     return (
       <Alert variant="destructive" className="grid gap-3">
-        <CircleAlert className="size-4" aria-hidden="true" />
+        <BadgeAlert className="size-4" aria-hidden="true" />
         <AlertDescription>{estado.message}</AlertDescription>
         <div className="flex flex-wrap items-center gap-2">
           {estado.retryable && (

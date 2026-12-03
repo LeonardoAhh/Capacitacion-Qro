@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AlertCircle, RotateCw } from "lucide-react";
+import { BadgeAlert, RotateCw } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ export function PendingSummary({ context, rows, page, totalPages, footer }: {
 
   if (pendingError) return (
     <Alert variant="destructive" className="grid gap-3 p-4 [&>svg]:left-4 [&>svg]:top-4">
-      <AlertCircle className="size-4" aria-hidden="true" />
+      <BadgeAlert className="size-4" aria-hidden="true" />
       <AlertDescription className="text-body-md">{pendingError}</AlertDescription>
       <div>
         <Button type="button" variant="outline" size="sm" onClick={() => void recargarPendientes()}>

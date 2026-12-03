@@ -1,4 +1,4 @@
-import { CircleCheck } from "lucide-react"
+import { BadgeCheck } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import type { pendientesSeguimiento } from "@/lib/salud-ocupacional"
 import { cn } from "@/lib/utils"
@@ -24,7 +24,7 @@ export function SeguimientoPendiente({ pendientes, className }: {
           </dl>
         ) : (
           <p className="flex items-center gap-2 text-body-sm text-muted-foreground">
-            <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success" />Sin pendientes
+            <BadgeCheck aria-hidden="true" className="size-4 shrink-0 text-success" />Sin pendientes
           </p>
         )}
       </section>

@@ -13,6 +13,7 @@ import type { EmpleadoIdentidad, RegistrosSeccion } from "@/components/content/p
 import { useRole } from "@/lib/hooks/useRole"
 import { supabase } from "@/lib/supabase/client"
 import Dashboard from "@/components/Dashboard"
+import type { HeaderCrumb } from "@/components/header"
 import {
   INCUMPLIMIENTOS_CONFIG, OMISIONES_MARCAJE_CONFIG, RETARDOS_CONFIG,
 } from "@/lib/plantilla/registros-por-dia"
@@ -47,13 +48,11 @@ function Seccion({ seccion, numeroEmpleado }: {
  * apartado con su propia captura. El apartado vive en la URL (?seccion=) para que
  * recargar, compartir o volver atrás mantengan el mismo.
  */
-export function EmpleadoRegistrosPage({ numeroEmpleado, seccionInicial, headerTitleHref, headerTitleHrefLabel, headerTitleBack }: {
+export function EmpleadoRegistrosPage({ numeroEmpleado, seccionInicial, headerParents }: {
   numeroEmpleado: string
   seccionInicial: RegistrosSeccion
-  headerTitleHref: string
-  headerTitleHrefLabel: string
-  /** Llegada desde Plantilla: el título regresa con historial, como en la Matriz de capacitación. */
-  headerTitleBack: boolean
+  /** Ruta del header hasta esta página (Plantilla o Ingresos semanales). */
+  headerParents: readonly HeaderCrumb[]
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -97,9 +96,7 @@ export function EmpleadoRegistrosPage({ numeroEmpleado, seccionInicial, headerTi
   return (
     <Dashboard
       headerTitle={headerTitle}
-      headerTitleHref={headerTitleHref}
-      headerTitleHrefLabel={headerTitleHrefLabel}
-      headerTitleBack={headerTitleBack}
+      headerParents={headerParents}
       content={
         <SectionNavLayout label="Registros del empleado" items={secciones} value={seccion} onValueChange={cambiar}>
           <Seccion key={`${numeroEmpleado}-${seccion}`} seccion={seccion} numeroEmpleado={numeroEmpleado} />

@@ -30,10 +30,12 @@ const buttonVariants = cva(
         default: "h-(--control-height) px-4 text-body-md",
         xs: "relative touch-target h-7 rounded-md px-2 text-body-sm",
         sm: "relative touch-target h-(--control-height-sm) rounded-md px-3 text-body-md",
-        lg: "h-(--control-height) rounded-md px-8 text-body-lg",
+        lg: "h-(--control-height) rounded-md px-8 text-body-md",
         icon: "relative touch-target size-(--control-height)",
-        marketing: "h-11 px-[14px] text-body-lg",
-        nav: "relative touch-target h-9 px-[6px] text-body-md",
+        /** Ícono compacto (36px, 32 en compacto) con área táctil de 44px: barras densas como el header. */
+        "icon-sm": "relative touch-target size-(--control-height-sm)",
+        marketing: "h-11 px-3.5 text-body-md",
+        nav: "relative touch-target h-9 px-1.5 text-body-md",
       },
     },
     defaultVariants: {

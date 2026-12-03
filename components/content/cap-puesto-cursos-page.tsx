@@ -4,7 +4,7 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Spinner } from "@/components/ui/spinner"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { CircleAlert, X } from "lucide-react"
+import { BadgeAlert, X } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -80,7 +80,7 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
   if (estado.status !== "ready") {
     return (
       <Alert variant="destructive" className="grid gap-3">
-        <CircleAlert className="size-4" aria-hidden="true" />
+        <BadgeAlert className="size-4" aria-hidden="true" />
         <AlertDescription>
           {estado.status === "not-found" ? "No se encontró el puesto." : estado.message}
         </AlertDescription>

@@ -16,7 +16,7 @@ import {
 } from "@/components/sidebar-density"
 import { cn } from "@/lib/utils"
 import { findActiveLeaf, getWorkspaceNavSections, type NavLeaf, type WorkspaceId } from "@/lib/navigation"
-import { useClosedNavGroups } from "@/lib/hooks/useClosedNavGroups"
+import { useOpenNavGroup } from "@/lib/hooks/useOpenNavGroup"
 import { useRole } from "@/lib/hooks/useRole"
 import { confirmUnsavedChanges, hasUnsavedChanges } from "@/lib/unsaved-changes"
 
@@ -134,8 +134,8 @@ export function SidebarNav({
     }
   }, [workspace, canAccess, pathname])
 
-  const [closed, setClosed] = useClosedNavGroups(activeGroup)
-  const groupLabels = groups.map((group) => group.label)
+  // Acordeón: un grupo abierto a la vez; el de la página actual se abre al llegar a ella.
+  const [openGroup, setOpenGroup] = useOpenNavGroup(activeGroup)
 
   return (
     <nav
@@ -147,13 +147,10 @@ export function SidebarNav({
       )}
       {groups.length > 0 && (
         <Accordion
-          type="multiple"
-          value={groupLabels.filter((label) => !closed.includes(label))}
-          // Conserva los cerrados del otro espacio de trabajo.
-          onValueChange={(open) => setClosed((current) => [
-            ...current.filter((label) => !groupLabels.includes(label)),
-            ...groupLabels.filter((label) => !open.includes(label)),
-          ])}
+          type="single"
+          collapsible
+          value={openGroup}
+          onValueChange={setOpenGroup}
           className="flex flex-col gap-1"
         >
           {groups.map((group) => (

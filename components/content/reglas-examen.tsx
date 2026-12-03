@@ -2,7 +2,7 @@
 
 import { Spinner } from "@/components/ui/spinner"
 import { useMemo, useState } from "react"
-import { CircleAlert, Save, Search } from "lucide-react"
+import { BadgeAlert, Save, Search } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -90,7 +90,7 @@ export default function ReglasExamenContent() {
   return (
     <div className="space-y-4">
 
-      {error && <Alert variant="destructive"><CircleAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
+      {error && <Alert variant="destructive"><BadgeAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
 
       {/* Filtro en la línea de las pestañas; filtra en vivo, sin consultar. */}
       <TabsToolbar>
@@ -105,7 +105,7 @@ export default function ReglasExamenContent() {
       {filteredDeps.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
           <Search size={40} className="mb-3 opacity-30" />
-          <p className="text-body-lg font-medium">Sin coincidencias</p>
+          <p className="text-label-sm">Sin coincidencias</p>
           <p className="text-body-md mt-1">Ningún departamento coincide con &quot;{filter}&quot;.</p>
         </div>
       ) : (
@@ -113,7 +113,7 @@ export default function ReglasExamenContent() {
         {filteredDeps.map((dep) => (
           <Card key={dep}>
             <CardHeader className="pb-2 pt-4 px-4">
-              <CardTitle className="text-body-md font-bold">{dep}</CardTitle>
+              <CardTitle className="text-body-md font-semibold">{dep}</CardTitle>
             </CardHeader>
             <CardContent className="px-4 pb-4 space-y-2">
               {TRANSICION_ORDEN.map((t) => {
@@ -135,7 +135,7 @@ export default function ReglasExamenContent() {
                         disabled={isReadOnly || !regla}
                         className="shrink-0"
                       />
-                      <span className="font-bold text-body-md flex-1">{TRANSICION_LABEL[t]}</span>
+                      <span className="font-semibold text-body-md flex-1">{TRANSICION_LABEL[t]}</span>
                       {dirty ? (
                         <Button
                           size="icon"

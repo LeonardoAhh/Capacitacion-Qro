@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Printer, Save, Search } from "lucide-react";
+import { BadgeCheck, ChevronLeft, ChevronRight, Printer, Save, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -186,7 +186,7 @@ export function EvaluationTutorial({ onFinish, onStepChange }: {
         </div>
         {matchesDemo && <button type="button" data-tutorial-result onClick={() => { setSelected(true); resetSimulation(); }} aria-pressed={selected} className="flex min-h-(--control-height) w-full items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2 text-left text-body-md transition-colors hover:bg-muted">
           <span className="min-w-0"><span className="block font-medium">{DEMO.name}</span><span className="block text-body-sm text-muted-foreground">#{DEMO.number} · {DEMO.position}</span></span>
-          {selected && <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />}
+          {selected && <BadgeCheck className="size-4 shrink-0" aria-hidden="true" />}
         </button>}
         {query && !matchesDemo && <p className="text-body-sm text-muted-foreground">Para este ejercicio, busca el número {DEMO.number}.</p>}
       </div>}
@@ -248,7 +248,7 @@ export function EvaluationTutorial({ onFinish, onStepChange }: {
             </div>
           </div>
         </div>
-        {saved && <p role="status" className="flex items-center gap-2 text-body-md font-medium"><CheckCircle2 className="size-4" aria-hidden="true" /> Evaluación de práctica guardada</p>}
+        {saved && <p role="status" className="flex items-center gap-2 text-body-md font-medium"><BadgeCheck className="size-4" aria-hidden="true" /> Evaluación de práctica guardada</p>}
       </CardContent></Card>}
 
       {step === 6 && <div className="space-y-4">
@@ -257,7 +257,7 @@ export function EvaluationTutorial({ onFinish, onStepChange }: {
           <p className="text-body-md text-muted-foreground">En el sistema real, Imprimir abre el formato oficial. Aquí solo se simula el paso.</p>
           <Button id="tutorial-print" type="button" onClick={() => setPrinted(true)} disabled={printed}><Printer aria-hidden="true" /> {printed ? "Impresión simulada" : "Simular impresión"}</Button>
         </CardContent></Card>
-        {printed && <p role="status" className="flex items-start gap-2 text-body-md text-muted-foreground"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" /> Después se recaban las firmas y se entrega el documento físico a Capacitación.</p>}
+        {printed && <p role="status" className="flex items-start gap-2 text-body-md text-muted-foreground"><BadgeCheck className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" /> Después se recaban las firmas y se entrega el documento físico a Capacitación.</p>}
       </div>}
     </div>
 

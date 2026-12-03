@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { Check, CircleAlert } from "lucide-react"
+import { Check, BadgeAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ModalViews } from "@/components/ui/modal-views"
@@ -159,7 +159,7 @@ export function AsignarCursosDialog({ open, onClose }: { open: boolean; onClose:
       <ModalViews view={paso} direction={paso === "cursos" ? 1 : -1} focusOnEnter={paso === "cursos"}>
         {error ? (
           <Alert variant="destructive">
-            <CircleAlert className="size-4" aria-hidden="true" />
+            <BadgeAlert className="size-4" aria-hidden="true" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : paso === "puesto" ? (

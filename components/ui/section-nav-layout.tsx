@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
+import { useHeaderTrail } from "@/components/ui/header-trail"
 
 /**
  * Fila de apartado; también la usan las pestañas verticales de Configuración, Novedades e Ideas.
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils"
  */
 export const SECTION_NAV_ITEM = "flex min-h-11 w-full items-center gap-2 rounded-md border border-transparent px-2 text-left text-body-md transition-[background-color,border-color,box-shadow,color] duration-150 motion-reduce:transition-none focus-inset md:min-h-8"
 /** Superficie del apartado activo: en la lista lateral la dibuja un indicador que se desliza. */
-export const SECTION_NAV_ACTIVE_SURFACE = "border-sidebar-border bg-sidebar-active shadow-(--sidebar-active-shadow)"
+export const SECTION_NAV_ACTIVE_SURFACE = "border-sidebar-active-border bg-sidebar-active shadow-(--sidebar-active-shadow)"
 export const SECTION_NAV_ACTIVE_TEXT = "font-medium text-foreground"
 export const SECTION_NAV_ACTIVE = `${SECTION_NAV_ACTIVE_SURFACE} ${SECTION_NAV_ACTIVE_TEXT}`
 export const SECTION_NAV_IDLE = "text-muted-foreground hover:bg-card hover:text-foreground"
@@ -80,6 +81,8 @@ export function SectionNavLayout<T extends string>({
 }) {
   const headingId = useId()
   const active = items.find((item) => item.id === value) ?? items[0]
+  // El apartado activo se suma a la ruta del header: "Plantilla / Puestos".
+  useHeaderTrail(1, showNav && active ? [{ label: active.label }] : [])
   const [list, setList] = useState<HTMLUListElement | null>(null)
   const box = useActiveRow(list, value)
 

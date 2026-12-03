@@ -2,7 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useRef, useState } from "react"
-import { ClipboardCheck, Trash2, TriangleAlert } from "lucide-react"
+import { ClipboardCheck, Trash2, BadgeAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Input } from "@/components/ui/input"
@@ -198,7 +198,7 @@ export function PromExamDialog({
 
         {fechaDesbloqueo && (
           <Alert variant="destructive">
-            <TriangleAlert aria-hidden="true" className={PROMOTION_ICON.control} />
+            <BadgeAlert aria-hidden="true" className={PROMOTION_ICON.control} />
             <AlertDescription>
               Límite de intentos agotado. Podrás registrar otro examen el {formatPromotionDate(fechaDesbloqueo)}.
             </AlertDescription>

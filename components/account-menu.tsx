@@ -2,7 +2,6 @@
 
 import { Spinner } from "@/components/ui/spinner"
 import { useState } from "react"
-import Link from "next/link"
 import { ChevronRight, ChevronsUpDown, LogOut } from "lucide-react"
 import {
   DropdownMenu,
@@ -25,7 +24,6 @@ import { SettingsDialog } from "@/components/settings-dialog"
 import { WorkspaceMenuSub } from "@/components/workspace-switcher"
 import { ROLE_LABELS } from "@/lib/constants/roles"
 import { cn } from "@/lib/utils"
-import { IDEAS_PATH } from "@/lib/workspace-paths"
 import { useLogout } from "@/components/use-logout"
 import { useTheme } from "@/components/theme-context"
 import { SIDEBAR_MENU_ROW } from "@/components/sidebar-density"
@@ -47,7 +45,7 @@ type AccountMenuProps = {
 export function AccountMenu({ onNavigate, workspace, onWorkspaceChange }: AccountMenuProps) {
   const { user } = useUser()
   const { profile } = useProfile(user?.id)
-  const { role, isEvaluador, canReviewIdeas, loading: roleLoading } = useRole()
+  const { role, isEvaluador, loading: roleLoading } = useRole()
   const { signingOut, logout } = useLogout()
   const { themeMode, setThemeMode } = useTheme()
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -91,7 +89,6 @@ export function AccountMenu({ onNavigate, workspace, onWorkspaceChange }: Accoun
           workspace={workspace}
           onWorkspaceChange={next => { onWorkspaceChange(next); setSheetOpen(false); onNavigate?.() }}
           showSettings={showSettings} showTheme={showTheme} onSettings={() => { setSheetOpen(false); setSettingsOpen(true) }}
-          onNavigate={() => { setSheetOpen(false); onNavigate?.() }}
           signingOut={signingOut} onLogout={() => { setSheetOpen(false); onNavigate?.(); void logout() }} />
         <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       </>
@@ -122,19 +119,6 @@ export function AccountMenu({ onNavigate, workspace, onWorkspaceChange }: Accoun
               <DropdownMenuItem className={ITEM} onSelect={() => setSettingsOpen(true)}>
                 <span className="flex-1">Configuración</span>
                 <ChevronRight className="text-muted-foreground" aria-hidden="true" />
-              </DropdownMenuItem>
-              <DropdownMenuSeparator className={SEPARADOR} />
-            </>
-          )}
-
-          {/* La lista de ideas solo la revisa quien tiene canReviewIdeas (dev). */}
-          {canReviewIdeas && (
-            <>
-              <DropdownMenuItem asChild className={ITEM}>
-                <Link href={IDEAS_PATH}>
-                  <span className="flex-1">Ideas de mejora</span>
-                  <ChevronRight className="text-muted-foreground" aria-hidden="true" />
-                </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator className={SEPARADOR} />
             </>

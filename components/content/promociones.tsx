@@ -231,7 +231,7 @@ export default function PromocionesContent({
           <div className="mb-4 rounded-md border border-border bg-card p-4">
             <ChartNoAxesColumnIncreasing aria-hidden="true" className={`${PROMOTION_ICON.emptyState} text-primary-text`} />
           </div>
-          <h3 className="text-heading-md font-bold text-foreground mb-1">Sin datos de empleados</h3>
+          <h3 className="text-heading-md text-foreground mb-1">Sin datos de empleados</h3>
           <p className="text-body-md text-muted-foreground max-w-sm">
             Carga los datos de empleados con sus evaluaciones de desempeño y el sistema calculará automáticamente la aptitud para promoción.
           </p>

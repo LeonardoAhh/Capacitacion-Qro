@@ -5,7 +5,7 @@
  * (page titles). Add new routes here once — every consumer updates itself.
  */
 import type { LucideIcon } from "lucide-react"
-import { IDEAS_PATH, OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH, WORKSPACE_SELECTION_PATH } from "@/lib/workspace-paths"
+import { OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH, WORKSPACE_SELECTION_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { FORMATO_TE_PATH } from "@/lib/formato-te"
 import {
@@ -64,8 +64,10 @@ export const MAIN_CONTENT_ID = "main-content"
 export const SIDEBAR_COLLAPSED_KEY = "workspace-sidebar-collapsed"
 /** Atributo de <html> con la barra oculta: el CSS lo usa mientras React no ha leído la preferencia. */
 export const SIDEBAR_COLLAPSED_ATTR = "data-sidebar-collapsed"
+/** En pantallas hasta 1024px la barra inicia oculta si el usuario no guardó preferencia manual. */
+export const SIDEBAR_COMPACT_MEDIA = "(max-width: 1024px)"
 /** Se ejecuta antes de hidratar para que la barra no aparezca abierta y luego se cierre. */
-export const SIDEBAR_BOOTSTRAP_SCRIPT = `try{if(localStorage.getItem(${JSON.stringify(SIDEBAR_COLLAPSED_KEY)})==="true")document.documentElement.setAttribute(${JSON.stringify(SIDEBAR_COLLAPSED_ATTR)},"true")}catch(e){}`
+export const SIDEBAR_BOOTSTRAP_SCRIPT = `try{var v=localStorage.getItem(${JSON.stringify(SIDEBAR_COLLAPSED_KEY)});if(v==="true"||(v===null&&window.matchMedia(${JSON.stringify(SIDEBAR_COMPACT_MEDIA)}).matches))document.documentElement.setAttribute(${JSON.stringify(SIDEBAR_COLLAPSED_ATTR)},"true")}catch(e){}`
 
 // El menú respeta el orden de las secciones; dentro de cada grupo colapsable las
 // rutas se ordenan alfabéticamente al mostrarse. Cada rol ve las rutas que puede
@@ -144,7 +146,6 @@ const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   [SAFETY_WALK_CAPTURE_PATH]: "Walk Capture",
   "/dnc": "Reporte de identificación y detección de necesidades de formación",
   "/plan-anual": "Plan Anual",
-  [IDEAS_PATH]: "Ideas de mejora",
   "/promociones": "Categorías",
   "/promociones/reglas": "Reglas de promoción",
   "/asignaciones": "Asignaciones de evaluación",

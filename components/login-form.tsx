@@ -3,7 +3,7 @@
 import type React from "react"
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { AlertCircle, Eye, EyeOff } from "lucide-react"
+import { BadgeAlert, Eye, EyeOff } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -260,7 +260,7 @@ export default function LoginForm({ titleAs = "h1" }: { titleAs?: "h1" | "h2" })
 
         {submitStatus === "error" && (
           <Alert variant="destructive" id="login-error">
-            <AlertCircle className="size-4" aria-hidden="true" />
+            <BadgeAlert className="size-4" aria-hidden="true" />
             <AlertDescription>{errorMessage}</AlertDescription>
           </Alert>
         )}

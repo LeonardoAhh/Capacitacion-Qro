@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { CircleAlert, CircleCheck, Clock3, Info, type LucideIcon } from "lucide-react"
+import { BadgeAlert, BadgeCheck, Clock3, Info, type LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -37,9 +37,9 @@ const badgeVariants = cva(
 
 /** Todo badge de estado lleva ícono: el estado no depende solo del color. */
 const STATE_ICON: Partial<Record<NonNullable<BadgeProps["variant"]>, LucideIcon>> = {
-  destructive: CircleAlert,
+  destructive: BadgeAlert,
   warning: Clock3,
-  success: CircleCheck,
+  success: BadgeCheck,
   info: Info,
 }
 

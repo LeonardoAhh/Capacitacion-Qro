@@ -1,6 +1,6 @@
 "use client"
 
-import { AlertCircle } from "lucide-react"
+import { BadgeAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { usePromociones } from "@/lib/hooks/usePromociones"
@@ -20,7 +20,7 @@ export default function PromocionesClient() {
     return (
       <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+          <BadgeAlert className="size-4 shrink-0" aria-hidden="true" />
           <AlertDescription>Error al cargar datos: {error}</AlertDescription>
         </div>
         <Button type="button" variant="outline" size="sm" className="touch-target shrink-0" onClick={() => { void recargar() }}>

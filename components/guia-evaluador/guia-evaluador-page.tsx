@@ -45,8 +45,8 @@ export function GuiaEvaluadorPage() {
         <WorkspaceContainer className="grid w-full items-center gap-10 py-16 sm:py-24 lg:grid-cols-2 lg:gap-16">
           <div className="grid justify-items-start gap-4">
             <p className={EYEBROW}>Viñoplastic · Capacitación Planta Querétaro</p>
-            <h1 className="text-heading-lg sm:text-display-xl">Guía del evaluador</h1>
-            <p className="max-w-2xl text-body-lg text-muted-foreground">
+            <h1 className="text-heading-lg sm:text-heading-xl">Guía del evaluador</h1>
+            <p className="max-w-2xl text-body-md text-muted-foreground">
               Una guía paso a paso para evaluar a nuestros colaboradores.
             </p>
             <div className="flex flex-wrap gap-3 pt-4">

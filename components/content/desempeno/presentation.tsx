@@ -24,5 +24,5 @@ export function FieldValue({
   label: string;
   children: ReactNode;
 }) {
-  return <dl className="min-w-0 space-y-1"><dt className={evaluationStyles.fieldLabel}>{label}</dt><dd className="break-words text-body-lg text-foreground">{children}</dd></dl>;
+  return <dl className="min-w-0 space-y-1"><dt className={evaluationStyles.fieldLabel}>{label}</dt><dd className="break-words text-body-md text-foreground">{children}</dd></dl>;
 }

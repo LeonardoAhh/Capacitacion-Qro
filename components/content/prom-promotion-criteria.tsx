@@ -1,4 +1,4 @@
-import { CircleCheck, CircleX } from "lucide-react"
+import { BadgeCheck, BadgeAlert } from "lucide-react"
 import { calcularAptitud, formatMeses, mesesEnPuesto, porcentajeCursos, ultimaEvaluacion } from "@/lib/promociones/utils"
 import type { EmpleadoPromocion } from "@/lib/promociones/types"
 import { PROMOTION_DIALOG_COPY, PROMOTION_DIALOG_TYPE } from "@/lib/promociones/dialog-config"
@@ -14,7 +14,7 @@ interface PromotionCriterionProps {
 }
 
 function PromotionCriterion({ label, meets, value, minimum, unit = "" }: PromotionCriterionProps) {
-  const Icon = meets ? CircleCheck : CircleX
+  const Icon = meets ? BadgeCheck : BadgeAlert
   const status = meets ? PROMOTION_DIALOG_COPY.meetsCriterion : PROMOTION_DIALOG_COPY.missesCriterion
 
   return (

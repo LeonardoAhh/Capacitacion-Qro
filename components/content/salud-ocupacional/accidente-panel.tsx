@@ -1,4 +1,4 @@
-import { ChevronRight, CircleCheck, CircleDashed } from "lucide-react"
+import { ChevronRight, BadgeCheck, CircleDashed } from "lucide-react"
 import type { ReactNode } from "react"
 import { FloatingDetailPanel, type FloatingDetailNavigation } from "@/components/ui/floating-detail-panel"
 import { formatDiaCompleto } from "@/components/ui/month-calendar"
@@ -60,7 +60,7 @@ function AtencionItem({ atencion, accidente }: { atencion: (typeof ATENCIONES)[n
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {pasos.map((paso, index) => {
               const hecho = accidente[paso.key]
-              const Icono = hecho ? CircleCheck : CircleDashed
+              const Icono = hecho ? BadgeCheck : CircleDashed
               return (
                 <li key={paso.key} className={cn("flex items-center gap-1.5 text-body-sm", hecho ? "text-foreground" : "text-muted-foreground")}>
                   {index > 0 && <ChevronRight aria-hidden="true" className="mr-0.5 size-3.5 shrink-0 text-muted-foreground" />}

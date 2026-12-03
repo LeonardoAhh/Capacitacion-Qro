@@ -96,7 +96,7 @@ export function ImageExpansion({ src, alt, ratio, evidences, thumbs, label = "Im
   return createPortal(
     <motion.div
       ref={dialogRef}
-      className="fixed inset-0 z-[100] grid place-items-center bg-background/80 p-4 backdrop-blur-md sm:p-8"
+      className="fixed inset-0 z-(--z-capa) grid place-items-center bg-background/80 p-4 backdrop-blur-md sm:p-8"
       aria-label={label}
       role="dialog"
       aria-modal="true"

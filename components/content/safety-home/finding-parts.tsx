@@ -3,7 +3,16 @@
 import { useState } from "react"
 import Image from "next/image"
 import {
-  CircleAlert, CircleCheck, Clock3, EllipsisVertical, Hourglass, ImageOff, Paperclip, Pencil, RotateCcw, type LucideIcon,
+  BadgeAlert,
+  BadgeCheck,
+  Clock3,
+  EllipsisVertical,
+  Hourglass,
+  ImageOff,
+  Paperclip,
+  Pencil,
+  RotateCcw,
+  type LucideIcon,
 } from "lucide-react"
 import { Badge, type BadgeProps } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -17,9 +26,9 @@ import { findingDueDate, isFindingOverdue, type FindingDeadline, type FindingSta
 type BadgeVariant = NonNullable<BadgeProps["variant"]>
 
 const STATUS_META: Record<FindingStatus, { icon: LucideIcon; variant: BadgeVariant }> = {
-  Abierto: { icon: CircleAlert, variant: "destructive" },
+  Abierto: { icon: BadgeAlert, variant: "destructive" },
   "En seguimiento": { icon: Clock3, variant: "warning" },
-  Cerrado: { icon: CircleCheck, variant: "success" },
+  Cerrado: { icon: BadgeCheck, variant: "success" },
 }
 
 /** Plazo holgado (15 días) va neutro: solo lo urgente lleva color. */
@@ -160,7 +169,7 @@ export function FindingActionsMenu({ finding, onView, onManageCompletion, onTogg
               <RotateCcw aria-hidden="true" />Reabrir
             </DropdownMenuItem>
           : <DropdownMenuItem disabled={!hasCompletion} onSelect={() => onToggleClosed(finding)}>
-              <CircleCheck aria-hidden="true" />Cerrar hallazgo
+              <BadgeCheck aria-hidden="true" />Cerrar hallazgo
               {!hasCompletion && <span className="ml-auto text-body-sm text-muted-foreground">Falta evidencia</span>}
             </DropdownMenuItem>)}
       </DropdownMenuContent>
