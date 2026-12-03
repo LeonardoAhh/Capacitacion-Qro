@@ -58,10 +58,17 @@ async function descargar(): Promise<CatalogoOrganizacional> {
 
   // Jefes y evaluadores ligados por número muestran el nombre que tiene hoy en Plantilla;
   // los de otra planta traen su nombre guardado.
-  const numeros = [...new Set([...jefes, ...evaluadores].flatMap(fila => fila.numero_empleado ? [fila.numero_empleado] : []))]
+  // Por función y no leyendo employees: una cuenta de evaluador solo ve en Plantilla a quienes
+  // tiene asignados y, sin el nombre, sus evaluadores desaparecían de la lista.
+  const ligados = [...jefes, ...evaluadores].some(fila => fila.numero_empleado)
   const nombrePorNumero = new Map<string, string>()
-  if (numeros.length > 0) {
-    const { data, error } = await supabase.from("employees").select("numero, nombre").in("numero", numeros)
+  if (ligados) {
+    const porFuncion = await supabase.rpc("catalogo_nombres_personas")
+    // Sin la función (migración 202612031700 aún sin correr), lo que la cuenta alcance a ver.
+    const { data, error } = porFuncion.error
+      ? await supabase.from("employees").select("numero, nombre")
+        .in("numero", [...new Set([...jefes, ...evaluadores].flatMap(fila => fila.numero_empleado ? [fila.numero_empleado] : []))])
+      : porFuncion
     if (error) throw new Error(error.message)
     for (const empleado of (data ?? []) as { numero: string; nombre: string }[]) {
       nombrePorNumero.set(empleado.numero, empleado.nombre)
