@@ -85,7 +85,7 @@ export function HeroPreview() {
         <div aria-hidden="true" className="grid bg-muted/30">
           {PREVIEWS.map((step, stepIndex) => (
             <div key={step.id}
-              className={cn(PREVIEW_BODY, "[grid-area:1/1] transition-[opacity,translate] duration-300 motion-reduce:transition-none",
+              className={cn(PREVIEW_BODY, "[grid-area:1/1] transition-[opacity,translate] duration-(--motion-layout-duration) motion-reduce:transition-none",
                 stepIndex === index ? "translate-y-0 opacity-100" : "invisible translate-y-1 opacity-0")}>
               {step.preview.body}
             </div>

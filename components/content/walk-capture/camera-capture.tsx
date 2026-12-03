@@ -97,7 +97,7 @@ export function CameraCapture({ area, onAreaChange, total, ultima, onShot, onNot
       {vistaPermiso ? <CameraPermission vista={vistaPermiso} onClose={onClose} onFallback={onFallback}
         onPrimary={() => vistaPermiso === "explicar" ? setSolicitada(true) : setIntento(n => n + 1)} /> : <>
       {/* Destello breve al disparar; con movimiento reducido no se muestra. */}
-      <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 bg-foreground transition-opacity duration-150 motion-reduce:hidden",
+      <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 bg-foreground transition-opacity duration-(--motion-fast-duration) motion-reduce:hidden",
         destello ? "opacity-70" : "opacity-0")} />
 
       <div className="relative z-10 flex items-center justify-between gap-3 px-4 safe-top-content">

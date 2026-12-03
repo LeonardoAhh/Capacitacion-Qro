@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation"
 import { LogOut, Monitor, Moon, Settings, Sun, X, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
+import { SidebarUpdateCard } from "@/components/sidebar-update-card"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import { DESKTOP_NAV_ID, MAIN_CONTENT_ID, MOBILE_NAV_ID, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
@@ -49,28 +50,34 @@ export interface SidebarApi {
 const FREEZE_FALLBACK_MS = 600
 
 /**
- * Mientras la barra cambia de ancho, el contenido del main toma de una vez su ancho final
- * y el panel solo se recorta: se reacomoda una vez y no en cada cuadro de la animación.
+ * Mientras la barra cambia de ancho, el contenido del header y del main toma de una vez su ancho
+ * final y solo se recorta: los dos se reacomodan una vez (no en cada cuadro) y se deslizan juntos
+ * con el borde de la barra.
  */
 function freezeMainDuringToggle() {
-  const main = document.getElementById(MAIN_CONTENT_ID)
   const sidebar = document.getElementById(DESKTOP_NAV_ID)
   const inner = sidebar?.firstElementChild
   const root = document.documentElement
-  if (!main || !sidebar || !(inner instanceof HTMLElement) || !sidebar.offsetParent) return
+  if (!sidebar || !(inner instanceof HTMLElement) || !sidebar.offsetParent) return
   if (root.classList.contains("reduce-motion") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
   const opening = sidebar.dataset.collapsed === "true"
-  const finalWidth = main.clientWidth + (opening ? -inner.offsetWidth : inner.offsetWidth)
-  main.style.setProperty("--main-frozen-width", `${finalWidth}px`)
-  main.dataset.frozen = "true"
+  const delta = opening ? -inner.offsetWidth : inner.offsetWidth
+  const panels = [document.getElementById(MAIN_CONTENT_ID), sidebar.parentElement?.querySelector<HTMLElement>(".workspace-header")]
+    .filter((panel): panel is HTMLElement => panel instanceof HTMLElement && panel.offsetParent !== null)
+  for (const panel of panels) {
+    panel.style.setProperty("--frozen-width", `${panel.clientWidth + delta}px`)
+    panel.dataset.frozen = "true"
+  }
 
   const release = (event?: TransitionEvent) => {
     if (event && (event.target !== sidebar || event.propertyName !== "width")) return
     sidebar.removeEventListener("transitionend", release)
     window.clearTimeout(timer)
-    delete main.dataset.frozen
-    main.style.removeProperty("--main-frozen-width")
+    for (const panel of panels) {
+      delete panel.dataset.frozen
+      panel.style.removeProperty("--frozen-width")
+    }
   }
   sidebar.addEventListener("transitionend", release)
   const timer = window.setTimeout(release, FREEZE_FALLBACK_MS)
@@ -319,6 +326,7 @@ export default function Sidebar({
               showDivider={isEvaluador}
             />
             <SidebarNav pathname={pathname} onNavigate={closeMobile} workspace={workspace} />
+            <SidebarUpdateCard />
             {showNovedades && (
               <div className="flex shrink-0 items-center gap-1 px-3 pb-2">
                 <ChangelogButton onOpen={closeMobile}
@@ -367,6 +375,7 @@ export default function Sidebar({
           <WorkspaceBrand workspace={workspace} onWorkspaceChange={isEvaluador ? undefined : onWorkspaceChange} />
         </div>
         <SidebarNav pathname={pathname} workspace={workspace} />
+        <SidebarUpdateCard />
         {showNovedades && (
           <div className="flex shrink-0 items-center gap-1 px-3 pb-2">
             <ChangelogButton

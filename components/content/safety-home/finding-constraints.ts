@@ -1,5 +1,4 @@
 import { formatFechaCorta, hoyISO, sumarDias, textoAISO } from "@/lib/fechas"
-import { JEFES_DE_AREA_POR_DEPARTAMENTO } from "@/lib/catalogos/personal"
 
 export const MAX_FINDING_TITLE_LENGTH = 40
 // Debe coincidir con safety_findings_description_length (supabase/migrations).
@@ -11,19 +10,44 @@ export const MAX_FINDING_IMAGES = 6
 export const FINDING_STATUSES = ["Abierto", "En seguimiento", "Cerrado"] as const
 export type FindingStatus = (typeof FINDING_STATUSES)[number]
 
+/** Departamento → nombres de sus jefes (CatalogoOrganizacional.jefesPorDepartamento). */
+type JefesPorDepartamento = Readonly<Record<string, readonly string[]>>
+
+/**
+ * Áreas del recorrido en el teléfono, en orden alfabético. Se quedan en el código a propósito: la
+ * captura funciona sin conexión y ahí no llega el catálogo de la base. Escritas igual que en la base
+ * para que la foto pase al hallazgo con su departamento. Al agregar o renombrar en Catálogos un
+ * departamento con jefe, cámbialo también aquí.
+ */
+export const FINDING_DEPARTMENTS: readonly string[] = [
+  "ALMACÉN",
+  "CALIDAD",
+  "LOGÍSTICA",
+  "MANTENIMIENTO",
+  "METROLOGÍA",
+  "PRODUCCIÓN",
+  "PROYECTOS",
+  "RECURSOS HUMANOS",
+  "SEGURIDAD E HIGIENE",
+  "SGI",
+  "SISTEMAS",
+  "TALLER DE MOLDES",
+]
+
 /** Departamentos de un hallazgo (los que tienen jefe de área), en orden alfabético. */
-export const FINDING_DEPARTMENTS: readonly string[] = Object.keys(JEFES_DE_AREA_POR_DEPARTAMENTO)
-  .sort((a, b) => a.localeCompare(b, "es"))
+export function findingDepartments(jefes: JefesPorDepartamento): string[] {
+  return Object.keys(jefes).sort((a, b) => a.localeCompare(b, "es"))
+}
 
 /** Responsables posibles: los jefes de área de los departamentos elegidos, sin repetir. */
-export function responsibleOptionsFor(departments: readonly string[]): string[] {
-  return [...new Set(departments.flatMap(department => JEFES_DE_AREA_POR_DEPARTAMENTO[department] ?? []))]
+export function responsibleOptionsFor(jefes: JefesPorDepartamento, departments: readonly string[]): string[] {
+  return [...new Set(departments.flatMap(department => jefes[department] ?? []))]
     .sort((a, b) => a.localeCompare(b, "es"))
 }
 
 /** Conserva solo los responsables que siguen siendo jefes de los departamentos elegidos; si queda uno posible, lo elige. */
-export function reconcileResponsibles(departments: readonly string[], current: readonly string[]): string[] {
-  const options = responsibleOptionsFor(departments)
+export function reconcileResponsibles(jefes: JefesPorDepartamento, departments: readonly string[], current: readonly string[]): string[] {
+  const options = responsibleOptionsFor(jefes, departments)
   const kept = current.filter(name => options.includes(name))
   return kept.length === 0 && options.length === 1 ? options : kept
 }

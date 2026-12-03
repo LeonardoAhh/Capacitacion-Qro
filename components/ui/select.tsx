@@ -5,6 +5,7 @@ import * as SelectPrimitive from "@radix-ui/react-select"
 import { Check, ChevronDown } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Spinner } from "@/components/ui/spinner"
 
 const Select = SelectPrimitive.Root
 
@@ -47,20 +48,26 @@ const SelectTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
     variant?: SelectTriggerVariant
     size?: SelectTriggerSize
+    /** Mientras llegan las opciones: no se abre y muestra el Spinner en lugar de la flecha. */
+    loading?: boolean
   }
->(({ className, children, variant = "default", size = "default", ...props }, ref) => (
+>(({ className, children, variant = "default", size = "default", loading = false, disabled, ...props }, ref) => (
   <SelectPrimitive.Trigger
     ref={ref}
-    className={cn(selectTriggerClasses(variant, size), "[&>span]:line-clamp-1 [&>span]:text-left", className)}
+    className={cn(selectTriggerClasses(variant, size), "[&>span]:line-clamp-1 [&>span]:text-left", loading && "disabled:cursor-progress disabled:opacity-100", className)}
     {...props}
+    disabled={disabled || loading}
+    aria-busy={loading || props["aria-busy"] || undefined}
   >
     {children}
-    <SelectPrimitive.Icon asChild>
-      <ChevronDown
-        className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none group-data-[state=open]:rotate-180"
-        aria-hidden="true"
-      />
-    </SelectPrimitive.Icon>
+    {loading
+      ? <Spinner label="Cargando opciones" className="text-muted-foreground" />
+      : <SelectPrimitive.Icon asChild>
+          <ChevronDown
+            className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-fast-duration) motion-reduce:transition-none group-data-[state=open]:rotate-180"
+            aria-hidden="true"
+          />
+        </SelectPrimitive.Icon>}
   </SelectPrimitive.Trigger>
 ))
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName

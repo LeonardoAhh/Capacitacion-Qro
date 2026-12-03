@@ -30,7 +30,8 @@ import {
 } from "@/components/ui/filter-token-bar"
 import { REGISTROS_SECCIONES, registrosEmpleadoHref } from "@/components/content/plantilla-paths"
 import { useRegresoPlantilla } from "@/components/content/plantilla-return-state"
-import { CATALOGO_ORGANIZACIONAL, TURNOS } from "@/lib/catalogo"
+import { TURNOS } from "@/lib/catalogo"
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { formatFechaCorta, hoyISO, isoATexto } from "@/lib/fechas"
 import { evalStatus, requiereAtencion, type Employee, type EvalStatus, type NuevoIngreso } from "@/lib/hooks"
 import { useRole } from "@/lib/hooks/useRole"
@@ -45,14 +46,14 @@ const INGRESO_OPTIONS = [
 
 const COMPROMISOS_OPTION = { value: "compromisos", label: "Con compromisos" } as const
 
-function buildEmployeeFilterFields(includeCommitments: boolean): FilterFieldDef[] {
+function buildEmployeeFilterFields(departamentos: string[], includeCommitments: boolean): FilterFieldDef[] {
   return [
     {
       id: "departamento",
       label: "Departamento",
       icon: <Building2 aria-hidden="true" />,
       operators: DEFAULT_FILTER_OPERATORS,
-      options: Object.keys(CATALOGO_ORGANIZACIONAL).map((d) => ({ value: d, label: nombrePropio(d) })),
+      options: departamentos.map((d) => ({ value: d, label: nombrePropio(d) })),
     },
     {
       id: "turno",
@@ -133,7 +134,11 @@ export function CapHistorialTab({
 }: CapHistorialTabProps) {
   const { canAccess } = useRole()
   const includeCommitments = compromisosNumeros !== undefined
-  const filterFields = useMemo(() => buildEmployeeFilterFields(includeCommitments), [includeCommitments])
+  const { catalogo } = useCatalogoOrganizacional()
+  const filterFields = useMemo(
+    () => buildEmployeeFilterFields(Object.keys(catalogo.jerarquia), includeCommitments),
+    [catalogo, includeCommitments],
+  )
   const [empSearch, setEmpSearch] = useState("")
   // Llegada desde enlace con filtro (?filtro=...): abre con ese filtro aplicado.
   const [filters, setFilters] = useState<Filter[]>(() => {

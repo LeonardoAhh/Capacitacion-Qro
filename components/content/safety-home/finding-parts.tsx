@@ -103,7 +103,7 @@ function FindingImageLoader({ src, alt, sizes }: FindingImageProps) {
       <Image src={src} alt={alt} fill unoptimized sizes={sizes}
         onLoad={() => setLoaded(true)} onError={() => { setLoaded(true); setFailed(true) }}
         className={cn(
-          "object-cover transition-[opacity,transform] duration-200 ease-out group-hover:scale-[1.02] group-focus-visible:scale-[1.02] motion-reduce:transform-none",
+          "object-cover transition-[opacity,transform] duration-(--motion-base-duration) ease-out group-hover:scale-[1.02] group-focus-visible:scale-[1.02] motion-reduce:transform-none",
           loaded ? "opacity-100" : "opacity-0",
         )} />
     </>

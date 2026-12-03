@@ -15,11 +15,58 @@ para que otra sesión de IA lo ejecute por fases. Antes de empezar, lee `CLAUDE.
 - Cada fase en su propio cambio. No hagas commit sin que lo pida.
 - Nunca borres datos de producción por tu cuenta: los scripts empiezan en simulación y él los aplica.
 
-## Decisión pendiente (pregúntala antes de la fase 1)
+## Decisión tomada (2026-12-03)
 
-**¿Jefes y evaluadores se ligan por número de empleado o se quedan como nombre escrito?**
-Recomendación: por **número de empleado**. Así, si alguien cambia de puesto o se corrige su nombre,
-no se rompe nada. Hoy son nombres en MAYÚSCULAS dentro del código.
+**Jefes y evaluadores se ligan por número de empleado** (`numero_empleado`, texto, contra
+`employees.numero`). El nombre se lee del empleado. Hoy en el código son nombres en MAYÚSCULAS, y
+algunos están en otro orden (nombre antes que apellidos), así que la fase 2 debe reportar los que no
+crucen con un empleado.
+
+Fase 1 hecha en `supabase/migrations/202612031000_catalogos_organizacion.sql`.
+Excepción: quien no está en Plantilla (personal de otra planta) se guarda por `nombre`; cada fila
+lleva número o nombre, nunca ambos (`202612031100_catalogos_nombre_respaldo.sql`). Las fases 3 y 4
+deben leer el nombre del empleado cuando hay número y, si no, este nombre.
+
+Fase 2 hecha en `scripts/catalogos-a-base.mjs` y aplicada.
+
+Fase 3 hecha:
+- `lib/catalogos/organizacion-base.ts`: `cargarCatalogoOrganizacional()` (copia compartida 5 min),
+  `invalidarCatalogoOrganizacional()` (descarta la copia y avisa con `CATALOGO_ORGANIZACIONAL_EVENT`)
+  y el tipo `CatalogoOrganizacional`.
+- `lib/hooks/useCatalogoOrganizacional.ts`: `{ catalogo, loading, error, recargar }`.
+- `getDepartamentoByPuesto`, `getTipoDesempenoByPuesto`, `responsablesDnc` y
+  `crearBorradorEvaluacion` aceptan el catálogo como último parámetro opcional; sin él usan las
+  constantes de hoy. La fase 4 se lo pasa en cada llamada y la fase 6 lo vuelve obligatorio.
+- Crear, editar y borrar puestos (`useCapacitacion.ts`) ya invalidan la copia.
+
+Fase 4 hecha. "SEGURIDAD E HIGIENE" se crea en la base con su jefa por nombre
+(`202612031200_departamento_seguridad_higiene.sql`). El recorrido en el teléfono
+(`walk-capture/area-filter.tsx`, `capture-sheet.tsx`) se queda con `FINDING_DEPARTMENTS` en el
+código (decisión 2026-12-03): la captura funciona sin conexión. En la fase 6, al borrar
+`JEFES_DE_AREA_POR_DEPARTAMENTO`, `FINDING_DEPARTMENTS` pasa a ser su propia lista fija de áreas.
+- `MultiSelect` también tiene `loading`.
+- `SelectTrigger` tiene `loading` (Spinner en lugar de la flecha, no abre).
+- Los departamentos se buscan sin acentos (`departamentoEn`) y los objetivos por puesto también
+  (`objetivosDePuesto`).
+
+**Fase 5 (decisión 2026-12-03):** las pantallas de mantenimiento no van en Plantilla ni en Desempeño.
+Van en una página nueva, solo para dev, con acceso desde Ajustes › Avanzado
+(`components/content/settings/DeveloperSettings.tsx`, junto a "Asignar evaluadores").
+
+Fase 5 hecha:
+- Plantilla › Puestos: campo "Tipo de evaluación" en el modal (alta y autoguardado). Lo editan los
+  mismos roles que hoy editan puestos (decisión 2026-12-03).
+- Página `/catalogos` (`components/content/catalogos/`), solo rol dev, enlazada desde Ajustes ›
+  Avanzado › Organización: apartados Departamentos (nombre, áreas y jefes) y Evaluadores (grupos,
+  a quién evalúan y evaluadores con su puesto). Datos en `lib/catalogos/administrar.ts`.
+- Se elimina lo que no se usa (sin interruptor de activo, decisión 2026-12-03).
+- Renombrar departamento o área: funciones `renombrar_departamento` y `renombrar_area`
+  (`202612031300_catalogos_renombrar.sql`), en una sola transacción.
+
+Fase 6 hecha: en `lib/catalogos/` ya no hay departamentos, áreas, puestos, jefes ni evaluadores;
+quedan `TURNOS`, `ESCOLARIDAD`, lo de cursos y las palabras clave del tipo de evaluación (respaldo).
+`FINDING_DEPARTMENTS` es una lista fija. Se borró `scripts/catalogos-a-base.mjs` (ya aplicado).
+`design.md`, `AGENTS.md` y Novedades actualizados. Plan terminado.
 
 ## Estado actual
 

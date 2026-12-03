@@ -75,7 +75,7 @@ export const ROLE_POLICIES: Record<AppRole, RolePolicy> = {
   },
   evaluador: {
     label: "Evaluador", workspaces: [], home: "/desempeno",
-    routes: [DESEMPENO.routes.home, `${DESEMPENO.routes.pending}/*`, "/cursos/*"],
+    routes: [DESEMPENO.routes.home, `${DESEMPENO.routes.pending}/*`],
     canEdit: false, readOnly: true, canEvaluate: true, canCapturePlantilla: false,
     canManageSafety: false, supervisesEvaluations: false, employeesOnly: false, canViewEmployeeAccidents: false,
   },

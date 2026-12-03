@@ -40,7 +40,7 @@ export default function LoginShell() {
             {(split || showForm) && (
               <motion.div key="form" {...motionProps}>
                 <section aria-label={LOGIN.pageTitle} className={loginStyles.formRegion}>
-                  <Card className="my-auto w-full max-w-sm p-(--card-padding) transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none has-[form[data-status=success]]:-translate-y-2 has-[form[data-status=success]]:opacity-0">
+                  <Card className="my-auto w-full max-w-sm p-(--card-padding) transition-[opacity,transform] duration-(--motion-base-duration) ease-out motion-reduce:transition-none has-[form[data-status=success]]:-translate-y-2 has-[form[data-status=success]]:opacity-0">
                     {/* Divididas, el h1 es la marca; el título del formulario baja a h2. */}
                     <LoginForm titleAs={split ? "h2" : "h1"} />
                   </Card>

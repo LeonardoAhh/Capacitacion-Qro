@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PUBLIC_ROUTES = ['/login', '/guia-evaluador', '/manifest.webmanifest', '/sw.js', '/api/whatsapp/webhook']
+const PUBLIC_ROUTES = ['/login', '/guia-evaluador', '/manifest.webmanifest', '/sw.js']
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl

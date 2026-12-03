@@ -10,7 +10,7 @@ import {
   UMBRAL_CALIFICACION_APROBATORIA,
   type DesempenoData,
 } from "@/lib/types/desempeno";
-import { EVALUADORES_PUESTO } from "@/lib/catalogo";
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional";
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
@@ -50,6 +50,7 @@ export interface EvaluationFormProps {
 export function useEvaluationForm({ data, onUpdate, onGuardar, guardarDisabled, guardarTooltip }: EvaluationFormProps) {
   const reducedMotion = useEvaluationReducedMotion();
   const [activeView, setActiveView] = useState(1);
+  const { catalogo } = useCatalogoOrganizacional();
   const [stepError, setStepError] = useState("");
   const headingId = useId();
   const identity = `${data.numero_empleado}:${data.periodo}`;
@@ -117,7 +118,7 @@ export function useEvaluationForm({ data, onUpdate, onGuardar, guardarDisabled, 
   const handleEvaluadorChange = (nombre: string) => onUpdate?.({
     ...data,
     evaluador_nombre: nombre,
-    evaluador_puesto: EVALUADORES_PUESTO[nombre] ?? "",
+    evaluador_puesto: catalogo.puestoPorEvaluador[nombre] ?? "",
   });
 
   const updateObjetivo = (index: number, porcentaje: string, noAplica = false) => {

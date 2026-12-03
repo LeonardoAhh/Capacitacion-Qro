@@ -1,5 +1,6 @@
 import { getTipoDesempenoByPuesto, mesesDePeriodo } from "@/lib/catalogo"
-import { OBJETIVOS_POR_PUESTO } from "@/lib/desempeno/objetivos-catalogo"
+import type { CatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
+import { objetivosDePuesto } from "@/lib/desempeno/objetivos-catalogo"
 import {
   DEFAULT_COMPETENCIAS_POR_TIPO,
   DEFAULT_CUMPLIMIENTO,
@@ -61,9 +62,11 @@ export function crearBorradorEvaluacion(
   empleado: EmpleadoParaEvaluacion,
   periodo: string,
   incidencias: IncidenciaParaEvaluacion[],
-  hitoNuevoIngreso?: 1 | 2 | 3 | null,
+  hitoNuevoIngreso: 1 | 2 | 3 | null | undefined,
+  /** Catálogo leído de la base (cargarCatalogoOrganizacional): da el tipo de evaluación del puesto. */
+  catalogo: CatalogoOrganizacional,
 ): DesempenoData {
-  const tipo = getTipoDesempenoByPuesto(empleado.puesto)
+  const tipo = getTipoDesempenoByPuesto(empleado.puesto, catalogo)
   const cumplimiento: CumplimientoItem[] = (DEFAULT_CUMPLIMIENTO_POR_TIPO[tipo] ?? DEFAULT_CUMPLIMIENTO).map((item) => ({ ...item }))
   if (tipo !== "jefe") {
     const asistencia = cumplimiento[CumplimientoOperativoIndex.Asistencia]
@@ -85,7 +88,7 @@ export function crearBorradorEvaluacion(
     tipo,
     periodo,
     hito_nuevo_ingreso: hitoNuevoIngreso ?? null,
-    objetivos: (OBJETIVOS_POR_PUESTO[empleado.puesto] ?? DEFAULT_OBJETIVOS_POR_TIPO[tipo]).map((item) => ({ ...item })),
+    objetivos: (objetivosDePuesto(empleado.puesto) ?? DEFAULT_OBJETIVOS_POR_TIPO[tipo]).map((item) => ({ ...item })),
     cumplimiento_responsabilidades: cumplimiento,
     competencias,
     compromisos: "",

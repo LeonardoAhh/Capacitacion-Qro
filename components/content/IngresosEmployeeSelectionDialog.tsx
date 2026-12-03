@@ -76,7 +76,7 @@ export function IngresosEmployeeSelectionDialog({
         </label>
       </div>
 
-      <ModalBody className="py-2">
+      <ModalBody bodyClassName="py-2">
         {visibles.length ? (
           <ul aria-label="Empleados" className="grid">
             {visibles.map(employee => {

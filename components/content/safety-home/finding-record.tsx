@@ -15,7 +15,7 @@ import {
   deadlineOptionLabel,
   FINDING_DATE_LABEL,
   FINDING_DEADLINES,
-  FINDING_DEPARTMENTS,
+  findingDepartments,
   FINDING_STATUSES,
   isFindingDateValid,
   isoWeek,
@@ -27,6 +27,7 @@ import {
   type FindingPreview,
   type FindingStatus,
 } from "./finding-constraints"
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 
 interface FindingForm {
   title: string
@@ -84,6 +85,8 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete }: {
   /** Borra el hallazgo y sus evidencias; devuelve false si falló (y ya avisó el error). */
   onDelete: (finding: FindingPreview) => Promise<boolean>
 }) {
+  const { catalogo, loading: catalogoLoading } = useCatalogoOrganizacional()
+  const jefes = catalogo.jefesPorDepartamento
   const [form, setForm] = useState<FindingForm | null>(() => finding && formDe(finding))
   const [falta, setFalta] = useState<string | null>(null)
   const autosave = useAutosave<FindingPreview>(onSave)
@@ -145,13 +148,13 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete }: {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="finding-record-department">Departamentos</Label>
-              <MultiSelect id="finding-record-department" options={FINDING_DEPARTMENTS} value={form.areas}
+              <MultiSelect id="finding-record-department" options={findingDepartments(jefes)} value={form.areas} loading={catalogoLoading}
                 aria-invalid={!form.areas.length || undefined}
-                onValueChange={(next) => change({ ...form, areas: next, responsibles: reconcileResponsibles(next, form.responsibles) })} />
+                onValueChange={(next) => change({ ...form, areas: next, responsibles: reconcileResponsibles(jefes, next, form.responsibles) })} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="finding-record-responsible">Responsables</Label>
-              <MultiSelect id="finding-record-responsible" options={responsibleOptionsFor(form.areas)} value={form.responsibles}
+              <MultiSelect id="finding-record-responsible" options={responsibleOptionsFor(jefes, form.areas)} value={form.responsibles} loading={catalogoLoading}
                 disabled={!form.areas.length} aria-invalid={!form.responsibles.length || undefined}
                 onValueChange={(next) => set("responsibles", next)} />
             </div>

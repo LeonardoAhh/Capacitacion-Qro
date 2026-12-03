@@ -13,6 +13,7 @@ import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { useAutosave } from "@/lib/hooks/useAutosave"
 import { notify } from "@/lib/notify"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { getTipoDesempenoByPuesto, TIPO_LABEL, type TipoDesempeno } from "@/lib/catalogos/desempeno"
 
 export interface CapNewPositionDialogProps {
   open: boolean
@@ -26,14 +27,15 @@ export interface CapNewPositionDialogProps {
   empleadosConPuesto?: number
   onClose: () => void
   /** Alta: Guardar puesto en el pie. */
-  onSave: (name: string, departmentId: string) => void
+  onSave: (name: string, departmentId: string, tipo: TipoDesempeno) => void
   /** Edición: cada cambio se guarda solo; `true` si se guardó. */
-  onAutosave?: (name: string, departmentId: string) => Promise<boolean>
+  onAutosave?: (name: string, departmentId: string, tipo: TipoDesempeno) => Promise<boolean>
   /** Edición: Eliminar en el pie y su confirmación dentro del mismo modal (como la ficha de Plantilla). */
   onDelete?: () => Promise<boolean>
 }
 
 const clave = (nombre: string) => nombre.trim().toLocaleUpperCase("es-MX")
+const TIPOS = Object.keys(TIPO_LABEL) as TipoDesempeno[]
 
 /**
  * Alta y edición de un puesto del catálogo. El alta guarda con Guardar puesto; la edición se guarda
@@ -46,14 +48,18 @@ export function CapNewPositionDialog({
 }: CapNewPositionDialogProps) {
   const nameId = useId()
   const departmentId = useId()
+  const tipoId = useId()
   const [vista, setVista] = useState<"form" | "eliminar">("form")
   const [eliminando, setEliminando] = useState(false)
   const [name, setName] = useState("")
   const [deptId, setDeptId] = useState("")
+  // Vacío = aún sin elegir: se muestra y se guarda el que se deduce del nombre.
+  const [tipoElegido, setTipoElegido] = useState<TipoDesempeno | "">("")
   const [error, setError] = useState<string | null>(null)
   const editando = Boolean(position && onAutosave)
-  const autosave = useAutosave<{ name: string; deptId: string }>(
-    value => onAutosave ? onAutosave(value.name, value.deptId) : Promise.resolve(false),
+  const tipo: TipoDesempeno = tipoElegido || getTipoDesempenoByPuesto(name)
+  const autosave = useAutosave<{ name: string; deptId: string; tipo: TipoDesempeno }>(
+    value => onAutosave ? onAutosave(value.name, value.deptId, value.tipo) : Promise.resolve(false),
     0,
   )
 
@@ -61,6 +67,7 @@ export function CapNewPositionDialog({
     if (!abierto) return
     setName(position?.name ?? "")
     setDeptId(position?.department_id ?? "")
+    setTipoElegido(position?.tipo_desempeno ?? "")
     setError(null)
     setVista("form")
     autosave.reset()
@@ -74,7 +81,7 @@ export function CapNewPositionDialog({
   }
 
   // Edición: guarda lo que hay si el nombre es válido.
-  const guardarCambios = (siguiente: { name: string; deptId: string }) => {
+  const guardarCambios = (siguiente: { name: string; deptId: string; tipo: TipoDesempeno }) => {
     const problema = problemaNombre(siguiente.name)
     setError(problema)
     if (problema) { autosave.reset(); return }
@@ -83,14 +90,14 @@ export function CapNewPositionDialog({
 
   const guardarNombre = () => {
     if (clave(name) === clave(position?.name ?? "") && !error) return
-    guardarCambios({ name, deptId })
+    guardarCambios({ name, deptId, tipo })
   }
 
   const handleConfirm = () => {
     const problema = problemaNombre(name) ?? (deptId ? null : "Falta el departamento")
     if (problema) { setError(problema); notify.error(problema); return }
     setError(null)
-    onSave(name, deptId)
+    onSave(name, deptId, tipo)
   }
 
   const close = () => {
@@ -142,13 +149,26 @@ export function CapNewPositionDialog({
               <Label id={departmentId}>Departamento</Label>
               <Select value={deptId} onValueChange={value => {
                 setDeptId(value)
-                if (editando) guardarCambios({ name, deptId: value })
+                if (editando) guardarCambios({ name, deptId: value, tipo })
               }}>
                 <SelectTrigger aria-labelledby={departmentId} aria-invalid={error === "Falta el departamento" || undefined}>
                   <SelectValue placeholder="Selecciona departamento" />
                 </SelectTrigger>
                 <SelectContent matchTriggerWidth>
                   {departments.map(d => <SelectItem key={d.id} value={d.id}>{nombrePropio(d.name)}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="min-w-0 space-y-2">
+              <Label id={tipoId}>Tipo de evaluación</Label>
+              <Select value={tipo} onValueChange={value => {
+                const siguiente = value as TipoDesempeno
+                setTipoElegido(siguiente)
+                if (editando) guardarCambios({ name, deptId, tipo: siguiente })
+              }}>
+                <SelectTrigger aria-labelledby={tipoId}><SelectValue /></SelectTrigger>
+                <SelectContent matchTriggerWidth>
+                  {TIPOS.map(valor => <SelectItem key={valor} value={valor}>{TIPO_LABEL[valor]}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

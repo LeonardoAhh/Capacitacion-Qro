@@ -15,6 +15,7 @@ import type { Course, Employee, EmployeeCourse } from "@/lib/hooks"
 import { normalizeCourseName } from "@/lib/hooks/useCapacitacion"
 import { notify } from "@/lib/notify"
 import { cn } from "@/lib/utils"
+import { selectTriggerClasses } from "@/components/ui/select"
 
 const CODIGOS_STORAGE_KEY = "cap:it-codigos-curso"
 
@@ -262,7 +263,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
                 aria-expanded={pickerOpen}
                 aria-controls={listId}
                 disabled={isExporting}
-                className="h-(--control-height) w-full min-w-0 justify-between bg-card px-3 text-body-md font-normal shadow-none hover:bg-accent/60"
+                className={selectTriggerClasses()}
               >
                 <span className={cn("min-w-0 truncate text-left", !selectedCourse && "text-muted-foreground")}>
                   {selectedCourse?.name || "Selecciona un curso…"}

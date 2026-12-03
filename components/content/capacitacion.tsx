@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
-import { Briefcase, BookOpen, BookUp, ClipboardList, FileUp, MessageSquareShare } from "lucide-react"
+import { Briefcase, Building2, BookOpen, BookUp, ClipboardList, FileUp, MessageSquareShare } from "lucide-react"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { useCapacitacion, useNuevoIngreso, useRole } from "@/lib/hooks"
 import { EMPLEADO_CREADO_EVENT } from "@/lib/hooks/useNuevoIngreso"
@@ -17,10 +17,12 @@ import { EmployeeEvaluationsModal } from "@/components/content/plantilla/employe
 import type { EditEmployeeForm } from "@/components/content/employee-edit-fields"
 import type { SeguimientoValue } from "@/components/content/plantilla/seguimiento-ingreso-fields"
 import { CapNewPositionDialog } from "@/components/content/cap-new-position-dialog"
+import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
 import { CapNewCourseDialog } from "@/components/content/cap-new-course-dialog"
 import { CapEditCourseDialog } from "@/components/content/cap-edit-course-dialog"
 
 import { CapPositionsTab } from "@/components/content/cap-positions-tab"
+import { CapDepartamentosTab } from "@/components/content/cap-departamentos-tab"
 import { CapCoursesTab } from "@/components/content/cap-courses-tab"
 import { CapHistorialTab } from "@/components/content/cap-historial-tab"
 import { IngresoAcciones } from "@/components/content/plantilla/ingreso-acciones"
@@ -30,11 +32,12 @@ import { IncidenciasBulkImport } from "@/components/content/incidencias-bulk-imp
 import { PLANTILLA_PATH } from "@/components/content/plantilla-paths"
 
 const TAB_STORAGE_KEY = "plantilla:tab"
-type PlantillaTab = "historial" | "cursos" | "puestos" | "cargar-cursos" | "incidencias" | "compartir-pendientes"
+type PlantillaTab = "historial" | "cursos" | "departamentos" | "puestos" | "cargar-cursos" | "incidencias" | "compartir-pendientes"
 
 const SECCIONES: readonly SectionNavItem<PlantillaTab>[] = [
   { id: "historial", label: "Empleados", icon: ClipboardList },
   { id: "cursos", label: "Cursos", icon: BookOpen },
+  { id: "departamentos", label: "Departamentos", icon: Building2 },
   { id: "puestos", label: "Puestos", icon: Briefcase },
   { id: "cargar-cursos", label: "Cargar cursos", icon: BookUp },
   { id: "incidencias", label: "Incidencias", icon: FileUp },
@@ -351,9 +354,9 @@ export default function CapacitacionContent() {
     }
   }, [loadCoursesTabData])
 
-  const handleSaveNewPos = useCallback(async (name: string, departmentId: string) => {
+  const handleSaveNewPos = useCallback(async (name: string, departmentId: string, tipo: TipoDesempeno) => {
     setNewPosSaving(true)
-    const result = await createPosition(name, departmentId)
+    const result = await createPosition(name, departmentId, tipo)
     setNewPosSaving(false)
     if (!result.success) { notify.error(result.error ?? 'No se pudo crear el puesto'); return }
     setNewPosOpen(false)
@@ -366,12 +369,12 @@ export default function CapacitacionContent() {
    * abrió): si se renombra dos veces, la segunda mueve a los empleados desde el nombre de la primera.
    */
   const editPosRef = useRef<Position | null>(null)
-  const handleAutosavePos = useCallback(async (name: string, departmentId: string) => {
+  const handleAutosavePos = useCallback(async (name: string, departmentId: string, tipo: TipoDesempeno) => {
     const actual = editPosRef.current
     if (!actual) return false
-    const result = await updatePosition(actual, name, departmentId)
+    const result = await updatePosition(actual, name, departmentId, tipo)
     if (!result.success) { notify.error(result.error ?? 'No se pudo guardar el puesto'); return false }
-    const guardado = { ...actual, name: name.trim().toLocaleUpperCase('es-MX'), department_id: departmentId }
+    const guardado = { ...actual, name: name.trim().toLocaleUpperCase('es-MX'), department_id: departmentId, tipo_desempeno: tipo }
     editPosRef.current = guardado
     setEditPos(guardado)
     loadPositionData(true)
@@ -498,6 +501,9 @@ export default function CapacitacionContent() {
             employeeNames={employeeNames}
             loadingEmployees={loadingEmployees}
           />
+        ) : currentTab === "departamentos" ? (
+          <CapDepartamentosTab departments={departments} positions={positions} employees={employees}
+            loading={loadingPositions || loadingEmployees} />
         ) : currentTab === "puestos" ? (
           <CapPositionsTab
             departments={departments}

@@ -1,9 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { Printer } from "lucide-react"
+import { Briefcase, HardHat, Printer, UserCog } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
+import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import DesempenoPrint from "./desempeno-print"
 import {
   DEFAULT_OBJETIVOS_POR_TIPO,
@@ -14,10 +15,10 @@ import {
   type DesempenoTipo,
 } from "@/lib/types/desempeno"
 
-const FORMATOS: { tipo: DesempenoTipo; label: string }[] = [
-  { tipo: "operativo", label: "Personal Operativo" },
-  { tipo: "administrativo", label: "Personal Administrativo" },
-  { tipo: "jefe", label: "Jefes" },
+const FORMATOS: readonly SectionNavItem<DesempenoTipo>[] = [
+  { id: "operativo", label: "Personal Operativo", icon: HardHat },
+  { id: "administrativo", label: "Personal Administrativo", icon: Briefcase },
+  { id: "jefe", label: "Jefes", icon: UserCog },
 ]
 
 function buildBlankData(tipo: DesempenoTipo): DesempenoData {
@@ -56,46 +57,31 @@ function buildBlankData(tipo: DesempenoTipo): DesempenoData {
 
 export default function FormatosBlanco() {
   const [selected, setSelected] = useState<DesempenoTipo>("operativo")
-
+  const activeFormat = FORMATOS.find((formato) => formato.id === selected) ?? FORMATOS[0]
   const data = buildBlankData(selected)
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-heading-md">Seleccionar formato</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-3">
-          {FORMATOS.map(({ tipo, label }) => (
-            <Button
-              key={tipo}
-              variant={selected === tipo ? "default" : "outline"}
-              size="sm"
-              onClick={() => setSelected(tipo)}
-            >
-              {label}
-            </Button>
-          ))}
-          <Button
-            size="sm"
-            variant="outline"
-            className="ml-auto gap-1.5"
-            onClick={() => window.print()}
-          >
-            <Printer className="h-4 w-4" />
+    <SectionNavLayout
+      label="Formatos de evaluación en blanco"
+      items={FORMATOS}
+      value={selected}
+      onValueChange={setSelected}
+    >
+      <Card className="overflow-hidden print:overflow-visible">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-(--card-padding) py-3 print:hidden">
+          <div className="min-w-0">
+            <h3 className="truncate text-heading-md text-foreground">{activeFormat.label}</h3>
+            <p className="text-body-sm text-muted-foreground">Formato de evaluación en blanco</p>
+          </div>
+          <Button type="button" size="sm" onClick={() => window.print()}>
+            <Printer aria-hidden="true" />
             Imprimir
           </Button>
-        </CardContent>
+        </div>
+        <div className="overflow-x-auto p-(--card-padding) print:overflow-visible print:p-0">
+          <DesempenoPrint data={data} blankMode />
+        </div>
       </Card>
-
-      {/* Preview visible on screen, printable */}
-      <Card className="overflow-auto">
-        <CardContent className="p-6">
-          <div className="print-area">
-            <DesempenoPrint data={data} blankMode />
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    </SectionNavLayout>
   )
 }

@@ -1,9 +1,37 @@
+import { readFileSync } from "node:fs"
+
+/**
+ * Marca de esta publicación: el TIMESTAMP que `npm run build` escribe en public/sw.js
+ * (scripts/update-sw-version.js) justo antes de compilar. Cada sesión la reporta (Ajustes › Usuarios)
+ * y se compara con la de sw.js publicado para saber quién no ha actualizado.
+ */
+function versionPublicada() {
+  try {
+    return readFileSync(new URL("./public/sw.js", import.meta.url), "utf8").match(/^\/\/ TIMESTAMP: (.+)$/m)?.[1]?.trim() ?? ""
+  } catch {
+    return ""
+  }
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    NEXT_PUBLIC_VERSION_APP: versionPublicada(),
+  },
   images: {
     unoptimized: true,
   },
   turbopack: {},
+  experimental: {
+    turbopackFileSystemCacheForBuild: true,
+    optimizePackageImports: [
+      "lucide-react",
+      "lucide",
+      "framer-motion",
+      "date-fns",
+      "@tanstack/react-table",
+    ],
+  },
   async headers() {
     // Defensive defaults. CSP is intentionally not set here because the app
     // bootstraps theme/color-scheme via an inline <script dangerouslySetInnerHTML>

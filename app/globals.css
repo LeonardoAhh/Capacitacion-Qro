@@ -88,11 +88,17 @@
         --motion-spring-duration: 380ms;
         /* Apertura y cierre de menús, selects, popovers y tooltips. */
         --motion-menu-duration: 130ms;
+        /* Cambios de estado breves (hover, color, borde) y desvanecidos cortos. */
+        --motion-fast-duration: 150ms;
+        /* Aperturas y cierres de superficies (diálogos, acordeón, avisos). */
+        --motion-base-duration: 200ms;
         /*
          * Capas por encima del contenido, de menor a mayor. Menús, popovers y tooltips usan z-50.
          * aviso: estado de conexión · capa: avisos (toasts), imagen ampliada y enlace "Saltar al contenido" ·
          * transicion: pantalla de carga entre login y workspace · mantenimiento: vista de mantenimiento.
          */
+        /* flotante: elementos fijos bajo los menús (velo de acciones rápidas, indicador de mantenimiento). */
+        --z-flotante: 40;
         --z-aviso: 60;
         --z-capa: 100;
         --z-transicion: 200;
@@ -544,13 +550,16 @@ body {
         background-color: hsl(var(--background));
     }
 
-    /* Durante la animación de la barra el contenido ya tiene su ancho final (sidebar.tsx). */
-    .workspace-main[data-frozen] {
+    /* Durante la animación de la barra, header y main ya tienen su ancho final (sidebar.tsx):
+       se recortan y se deslizan con el borde de la barra, sin reacomodarse en cada cuadro. */
+    .workspace-main[data-frozen],
+    .workspace-header[data-frozen] {
         overflow-x: hidden;
     }
 
-    .workspace-main[data-frozen] > * {
-        width: var(--main-frozen-width);
+    .workspace-main[data-frozen] > *,
+    .workspace-header[data-frozen] > * {
+        width: var(--frozen-width);
         flex: none;
     }
 
@@ -568,8 +577,9 @@ body {
         min-height: 0;
         flex: none;
         overflow: hidden;
-        /* Abrir: el ancho se desliza y el contenido aparece cuando ya hay espacio para él. */
-        transition: width var(--motion-spring-duration) var(--motion-ease-spring),
+        /* Abrir: el ancho se desliza sin rebote (un rebote haría temblar header y main) y el
+           contenido aparece cuando ya hay espacio para él. */
+        transition: width var(--motion-layout-duration) var(--motion-ease-out),
             opacity 180ms var(--motion-ease-out) 100ms;
     }
 
@@ -577,7 +587,7 @@ body {
     .workspace-sidebar[data-collapsed="true"] {
         width: 0;
         opacity: 0;
-        transition: width var(--motion-spring-duration) var(--motion-ease-spring),
+        transition: width var(--motion-layout-duration) var(--motion-ease-out),
             opacity 120ms var(--motion-ease-out);
     }
 
@@ -908,7 +918,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .toast-text-enter {
-    animation: toast-text-enter 200ms var(--motion-ease-out) 120ms backwards;
+    animation: toast-text-enter var(--motion-base-duration) var(--motion-ease-out) 120ms backwards;
 }
 
 /* Marca de un toast que carga: sus celdas se encienden por turnos mientras espera. */
@@ -968,7 +978,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .page-enter [data-slot="card"] {
-    animation: card-enter 280ms var(--motion-ease-out) backwards;
+    animation: card-enter var(--motion-layout-duration) var(--motion-ease-out) backwards;
     animation-delay: 60ms;
 }
 
@@ -1035,7 +1045,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .tap-menu-backdrop[data-state="closed"] {
-    animation: tap-menu-fade-out 150ms var(--motion-ease-out) forwards;
+    animation: tap-menu-fade-out var(--motion-fast-duration) var(--motion-ease-out) forwards;
 }
 
 .tap-menu-content {
@@ -1052,7 +1062,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .tap-menu-content[data-state="closed"] {
-    animation: tap-menu-leave 150ms var(--motion-ease-out) forwards;
+    animation: tap-menu-leave var(--motion-fast-duration) var(--motion-ease-out) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1084,7 +1094,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .tabs-content-enter[data-state="active"] {
-    animation: tabs-content-enter 200ms var(--motion-ease-out) backwards;
+    animation: tabs-content-enter var(--motion-base-duration) var(--motion-ease-out) backwards;
 }
 
 .step-enter {
@@ -1103,11 +1113,11 @@ input[type="color"]::-webkit-color-swatch {
 
 .link-pending-in {
     opacity: 0;
-    animation: link-pending-show 1ms 150ms forwards;
+    animation: link-pending-show 1ms var(--motion-fast-duration) forwards;
 }
 
 .link-pending-out {
-    animation: link-pending-hide 1ms 150ms forwards;
+    animation: link-pending-hide 1ms var(--motion-fast-duration) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1149,6 +1159,62 @@ input[type="color"]::-webkit-color-swatch {
     .auto-height {
         transition: none;
     }
+}
+
+/*
+ * Cambio de página (ViewTransition en Dashboard): fundido cruzado. La página anterior se desvanece
+ * en 150ms sobre la nueva, que entra con page-enter. El resto de la pantalla no se anima: la nueva
+ * se muestra de inmediato y el header queda fijo y encima (el contenido saliente no lo tapa).
+ * Los clics pasan a la página nueva aunque la transición no haya terminado.
+ */
+::view-transition {
+    pointer-events: none;
+}
+
+::view-transition-old(root) {
+    display: none;
+}
+
+::view-transition-new(root) {
+    animation: none;
+}
+
+::view-transition-group(workspace-header) {
+    animation: none;
+    z-index: 100;
+}
+
+::view-transition-old(workspace-header) {
+    display: none;
+}
+
+::view-transition-new(workspace-header) {
+    animation: none;
+}
+
+::view-transition-old(.pagina-sale) {
+    animation: pagina-sale var(--motion-fast-duration) var(--motion-ease-out) both;
+}
+
+@keyframes pagina-sale {
+    to {
+        opacity: 0;
+    }
+}
+
+/* Con movimiento reducido (sistema o Ajustes) la página cambia al instante. */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+:root.reduce-motion::view-transition-group(*),
+:root.reduce-motion::view-transition-old(*),
+:root.reduce-motion::view-transition-new(*) {
+    animation: none !important;
 }
 
 /* Reduced Motion — app setting (toggle via .reduce-motion on <html>) */
@@ -1206,6 +1272,36 @@ input[type="color"]::-webkit-color-swatch {
     /* Ocultar todo usando visibility para no romper el árbol del DOM */
     body * {
         visibility: hidden !important;
+    }
+
+    /* Sacar chrome del workspace del flujo para que .print-area ancle arriba-izquierda real de la hoja */
+    html,
+    body {
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .workspace-header,
+    .workspace-sidebar {
+        display: none !important;
+    }
+
+    .workspace-shell,
+    .workspace-panel,
+    .workspace-frame,
+    .workspace-stage,
+    .workspace-main {
+        position: static !important;
+        isolation: auto !important;
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
     }
 
     /* Mostrar el área de impresión y todos sus descendientes */
@@ -2079,7 +2175,7 @@ input[type="color"]::-webkit-color-swatch {
 
 .login-marker-stroke {
     stroke-dashoffset: 100;
-    animation: login-marker-draw 650ms var(--motion-ease-out) 150ms both;
+    animation: login-marker-draw 650ms var(--motion-ease-out) var(--motion-fast-duration) both;
     animation-play-state: paused;
 }
 

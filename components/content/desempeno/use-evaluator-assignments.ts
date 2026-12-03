@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
-import { CATALOGO_ORGANIZACIONAL } from "@/lib/catalogos/organizacion"
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import {
   addAssignment, byName, loadAssignments, loadEvaluatorAccounts, removeAssignment, saveAccountDepartments, searchEmployees,
   type AssignableEmployee, type EvaluatorAccount,
@@ -31,9 +31,10 @@ export function useEvaluatorAssignments(enabled: boolean) {
   const [pendingNumber, setPendingNumber] = useState<string | null>(null)
 
   const selectedAccount = accounts.find(account => account.user_id === selectedUserId)
+  const { catalogo } = useCatalogoOrganizacional()
   const departmentOptions = useMemo(
-    () => [...new Set([...Object.keys(CATALOGO_ORGANIZACIONAL), ...(selectedAccount?.departamentos ?? [])])].sort((a, b) => a.localeCompare(b, "es")),
-    [selectedAccount],
+    () => [...new Set([...Object.keys(catalogo.jerarquia), ...(selectedAccount?.departamentos ?? [])])].sort((a, b) => a.localeCompare(b, "es")),
+    [catalogo, selectedAccount],
   )
   const assignedSet = useMemo(() => new Set(assignedNumbers), [assignedNumbers])
   const hasDepartmentChanges = !sameSet(departments, selectedAccount?.departamentos ?? [])

@@ -105,8 +105,9 @@ export function FloatingDetailPanel({ title, description, onClose, navigation, s
             {controles}
           </div>
         ) : controles}
+        {/* Reserva el carril de la barra de scroll, como main y ModalBody: el contenido no se recorre al aparecer. */}
         <div className={cn(
-          "min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom,0px)] sm:pb-0",
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom,0px)] [scrollbar-gutter:stable] sm:pb-0",
           ownScroll && "md:flex md:flex-col md:overflow-hidden",
         )}>
           {children}

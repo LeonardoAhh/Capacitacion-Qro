@@ -215,7 +215,7 @@ export function WalkCapture() {
                         <BlobImage
                           blob={captura.foto}
                           alt=""
-                          className="size-full object-cover transition-transform duration-150 group-hover:scale-[1.02] motion-reduce:transform-none"
+                          className="size-full object-cover transition-transform duration-(--motion-fast-duration) group-hover:scale-[1.02] motion-reduce:transform-none"
                         />
                         {conError ? (
                           <span

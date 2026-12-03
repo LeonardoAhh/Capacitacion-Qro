@@ -22,21 +22,22 @@ import { RemovedTableRow } from "@/components/ui/removed-item"
 import { useRole } from "@/lib/hooks"
 import { PreguntaExamenDialog } from "@/components/content/pregunta-examen-dialog"
 import type { PreguntaExamen, PreguntaInsert } from "@/lib/hooks/useExamenes"
-import { CATALOGO_ORGANIZACIONAL } from "@/lib/catalogo"
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { cn } from "@/lib/utils"
 import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
-const DEPARTAMENTOS = Object.keys(CATALOGO_ORGANIZACIONAL)
-const EXAMEN_FILTER_FIELDS: FilterFieldDef[] = [
-  {
-    id: "departamento",
-    label: "Departamento",
-    icon: <Building2 aria-hidden="true" />,
-    operators: SINGLE_FILTER_OPERATORS,
-    options: DEPARTAMENTOS.map((d) => ({ value: d, label: nombrePropio(d) })),
-  },
-]
+function examenFilterFields(departamentos: string[]): FilterFieldDef[] {
+  return [
+    {
+      id: "departamento",
+      label: "Departamento",
+      icon: <Building2 aria-hidden="true" />,
+      operators: SINGLE_FILTER_OPERATORS,
+      options: departamentos.map((d) => ({ value: d, label: nombrePropio(d) })),
+    },
+  ]
+}
 const RESPUESTA_LABELS: Record<string, string> = { a: "A", b: "B", c: "C" }
 const PAGE_SIZE = 9
 const HEAD = "whitespace-nowrap text-eyebrow uppercase"
@@ -62,6 +63,9 @@ export default function ExamenesContent({
   preguntas, loading, error, totalBanco = null, onBuscar, onCrear, onActualizar, onEliminar, onQuitar,
 }: ExamenesContentProps) {
   const { isReadOnly } = useRole()
+  const { catalogo } = useCatalogoOrganizacional()
+  const departamentos = useMemo(() => Object.keys(catalogo.jerarquia), [catalogo])
+  const filterFields = useMemo(() => examenFilterFields(departamentos), [departamentos])
   const [searchTerm, setSearchTerm] = useState("")
   const [departamento, setDepartamento] = useState(FILTER_ALL)
   const [editor, setEditor] = useState<Editor | null>(null)
@@ -92,7 +96,7 @@ export default function ExamenesContent({
     setEditor({
       id: p.id,
       initial: {
-        departamento: DEPARTAMENTOS.find(d => d === depUpper) ?? p.departamento,
+        departamento: departamentos.find(d => d === depUpper) ?? p.departamento,
         pregunta: p.pregunta,
         opcion_a: p.opcion_a,
         opcion_b: p.opcion_b,
@@ -147,7 +151,7 @@ export default function ExamenesContent({
         {/* mr-auto: el filtro se va a la esquina izquierda; la acción y la paginación quedan a la derecha. */}
         <div className="mr-auto">
           <FilterBar
-            fields={EXAMEN_FILTER_FIELDS}
+            fields={filterFields}
             value={deptFilters}
             onChange={(next) => changeDepartamento(next[0]?.values[0] ?? FILTER_ALL)}
             aria-label="Filtros de preguntas"
@@ -222,7 +226,7 @@ export default function ExamenesContent({
       )}
 
       {editor && (
-        <PreguntaExamenDialog initial={editor.initial} departamentos={DEPARTAMENTOS} readOnly={isReadOnly}
+        <PreguntaExamenDialog initial={editor.initial} departamentos={departamentos} readOnly={isReadOnly}
           onClose={() => setEditor(null)} onSave={handleSave} />
       )}
 

@@ -14,10 +14,8 @@ import { Badge } from "@/components/ui/badge"
 import { useReglasCRUD, TRANSICION_LABEL, TRANSICION_ORDEN } from "@/lib/hooks/useGeneradorExamen"
 import { useRole } from "@/lib/hooks"
 import type { TransicionKey } from "@/lib/hooks/useGeneradorExamen"
-import { CATALOGO_ORGANIZACIONAL } from "@/lib/catalogo"
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-
-const DEPARTAMENTOS = Object.keys(CATALOGO_ORGANIZACIONAL)
 
 // Tarjeta opaca; el tono va en el borde: D→C aviso, C→B info, B→A final.
 const TRANSICION_COLOR: Record<TransicionKey, string> = {
@@ -28,16 +26,19 @@ const TRANSICION_COLOR: Record<TransicionKey, string> = {
 
 export default function ReglasExamenContent() {
   const { isReadOnly } = useRole()
-  const { reglas, loading, error, guardar, toggleActivo } = useReglasCRUD()
+  const { reglas, loading: reglasLoading, error, guardar, toggleActivo } = useReglasCRUD()
+  const { catalogo, loading: catalogoLoading } = useCatalogoOrganizacional()
+  const loading = reglasLoading || catalogoLoading
   const [saving, setSaving] = useState<string | null>(null) // "DEP_TRANSICION"
   const [editValues, setEditValues] = useState<Record<string, number>>({})
   const [filter, setFilter] = useState("")
 
   const filteredDeps = useMemo(() => {
+    const departamentos = Object.keys(catalogo.jerarquia)
     const q = filter.trim().toLowerCase()
-    if (!q) return DEPARTAMENTOS
-    return DEPARTAMENTOS.filter((d) => d.toLowerCase().includes(q))
-  }, [filter])
+    if (!q) return departamentos
+    return departamentos.filter((d) => d.toLowerCase().includes(q))
+  }, [catalogo, filter])
 
   const getKey = (dep: string, t: TransicionKey) => `${dep}__${t}`
 
@@ -104,7 +105,7 @@ export default function ReglasExamenContent() {
 
       {filteredDeps.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-          <Search size={40} className="mb-3 opacity-30" />
+          <Search aria-hidden="true" className="mb-3 size-10" />
           <p className="text-label-sm">Sin coincidencias</p>
           <p className="text-body-md mt-1">Ningún departamento coincide con &quot;{filter}&quot;.</p>
         </div>
@@ -113,7 +114,7 @@ export default function ReglasExamenContent() {
         {filteredDeps.map((dep) => (
           <Card key={dep}>
             <CardHeader className="pb-2 pt-4 px-4">
-              <CardTitle className="text-body-md font-semibold">{dep}</CardTitle>
+              <CardTitle className="text-label-sm">{dep}</CardTitle>
             </CardHeader>
             <CardContent className="px-4 pb-4 space-y-2">
               {TRANSICION_ORDEN.map((t) => {
@@ -135,11 +136,10 @@ export default function ReglasExamenContent() {
                         disabled={isReadOnly || !regla}
                         className="shrink-0"
                       />
-                      <span className="font-semibold text-body-md flex-1">{TRANSICION_LABEL[t]}</span>
+                      <span className="flex-1 text-label-sm">{TRANSICION_LABEL[t]}</span>
                       {dirty ? (
                         <Button
-                          size="icon"
-                          className="h-9 w-9"
+                          size="icon-sm"
                           onClick={() => handleSave(dep, t)}
                           disabled={isReadOnly || isSaving}
                           aria-label="Guardar"
@@ -148,7 +148,7 @@ export default function ReglasExamenContent() {
                           {isSaving ? (
                             <Spinner className="size-3" />
                           ) : (
-                            <Save size={12} />
+                            <Save aria-hidden="true" className="size-3" />
                           )}
                         </Button>
                       ) : (
@@ -167,7 +167,7 @@ export default function ReglasExamenContent() {
                         value={getValue(dep, t)}
                         onChange={(e) => handleChange(dep, t, e.target.value)}
                         aria-label={`Preguntas para ${dep} ${TRANSICION_LABEL[t]}`}
-                        className="w-24 h-9 text-body-md text-center"
+                        className="h-(--control-height-sm) w-24 text-center text-body-md"
                         disabled={regla && !regla.activo}
                       />
                       <span className="text-body-sm text-muted-foreground">preguntas aleatorias</span>

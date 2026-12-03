@@ -26,6 +26,7 @@ import {
 import ExamenPrintFormat from "./examen-print-format"
 import type { EmpleadoBusqueda } from "@/lib/hooks/useGeneradorExamen"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { cn } from "@/lib/utils"
 
 export default function GeneradorExamenContent() {
   const {
@@ -107,7 +108,7 @@ export default function GeneradorExamenContent() {
         {/* Controles (se ocultan al imprimir) */}
         <div className="no-print pb-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
           <div>
-            <p className="font-semibold">{nombrePropio(examen.empleado.nombre)}</p>
+            <p className="text-label-sm text-foreground">{nombrePropio(examen.empleado.nombre)}</p>
             <p className="text-body-md text-muted-foreground">
               {nombrePropio(examen.empleado.departamento)} · Categoría {examen.transicion.etiqueta} ·{" "}
               {examen.preguntas.length} preguntas
@@ -115,7 +116,7 @@ export default function GeneradorExamenContent() {
           </div>
           <div className="flex gap-2 sm:ml-auto">
             <Button variant="outline" className="gap-2" onClick={handleNuevoExamen} aria-label="Nuevo examen" title="Nuevo examen">
-              <RefreshCw size={14} />
+              <RefreshCw aria-hidden="true" className="size-3.5" />
               <span>Nuevo examen</span>
             </Button>
             <Button
@@ -137,12 +138,12 @@ export default function GeneradorExamenContent() {
               {generando ? (
                 <Spinner className="size-3.5" />
               ) : (
-                <RefreshCw size={14} />
+                <RefreshCw aria-hidden="true" className="size-3.5" />
               )}
               <span>Regenerar</span>
             </Button>
             <Button className="gap-2" onClick={handleImprimir} aria-label="Imprimir" title="Imprimir">
-              <Printer size={14} />
+              <Printer aria-hidden="true" className="size-3.5" />
               <span>Imprimir</span>
             </Button>
           </div>
@@ -192,11 +193,11 @@ export default function GeneradorExamenContent() {
                   onClick={() => handleSeleccionarEmpleado(emp)}
                   className="w-full text-left px-4 py-3 hover:bg-muted/50 transition-colors flex items-center gap-3 focus-visible:bg-muted/70"
                 >
-                  <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted shrink-0">
-                    <User size={14} className="text-muted-foreground" />
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
+                    <User aria-hidden="true" className="size-3.5 text-muted-foreground" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-body-md leading-tight truncate">
+                    <p className="truncate text-label-sm text-foreground">
                       {nombrePropio(emp.nombre)}
                     </p>
                     <p className="text-body-sm text-muted-foreground truncate">
@@ -214,7 +215,7 @@ export default function GeneradorExamenContent() {
                         #{emp.numero}
                       </span>
                     )}
-                    <ChevronRight size={14} className="text-muted-foreground" />
+                    <ChevronRight aria-hidden="true" className="size-3.5 text-muted-foreground" />
                   </div>
                 </button>
               )
@@ -228,11 +229,11 @@ export default function GeneradorExamenContent() {
         <>
           <Card className="border-primary">
             <CardContent className="flex items-center gap-3 p-6">
-              <div className="flex items-center justify-center w-10 h-10 rounded-md border border-border bg-card shrink-0">
-                <User size={18} className="text-primary-text" />
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card">
+                <User aria-hidden="true" className="size-4.5 text-primary-text" />
               </div>
               <div className="flex-1">
-                <p className="font-semibold">{nombrePropio(empleadoSeleccionado.nombre)}</p>
+                <p className="text-label-sm text-foreground">{nombrePropio(empleadoSeleccionado.nombre)}</p>
                 <p className="text-body-md text-muted-foreground">
                   {nombrePropio(empleadoSeleccionado.departamento) ?? "—"} ·{" "}
                   {nombrePropio(empleadoSeleccionado.puesto) ?? "—"}
@@ -241,19 +242,16 @@ export default function GeneradorExamenContent() {
                   )}
                 </p>
               </div>
-              <button
-                onClick={() => setEmpleadoSeleccionado(null)}
-                aria-label="Quitar empleado seleccionado"
-                className="h-9 w-9 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"
-              >
-                <X size={16} />
-              </button>
+              <Button type="button" variant="ghost" size="icon-sm" className="shrink-0 text-muted-foreground hover:text-foreground"
+                onClick={() => setEmpleadoSeleccionado(null)} aria-label="Quitar empleado seleccionado">
+                <X aria-hidden="true" />
+              </Button>
             </CardContent>
           </Card>
 
           {/* Paso 2: seleccionar transición */}
           <div className="space-y-2">
-            <p className="text-body-md font-medium text-muted-foreground uppercase tracking-wide">
+            <p className="text-eyebrow uppercase text-muted-foreground">
               Tipo de examen (categoría)
             </p>
             {transiciones.length === 0 ? (
@@ -269,15 +267,12 @@ export default function GeneradorExamenContent() {
                     t.categoriaActual
                   const selected = transicionSeleccionada === key
                   return (
+                    <Card key={key} asChild interactive>
                     <button
-                      key={key}
+                      type="button"
                       onClick={() => setTransicionSeleccionada(key)}
                       aria-pressed={selected}
-                      className={`rounded-xl border-2 p-4 text-left transition-all ${
-                        selected
-                          ? "border-primary bg-card"
-                          : "border-border hover:border-primary/40"
-                      }`}
+                      className={cn("p-4 text-left", selected && "border-primary")}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-heading-md">
@@ -293,6 +288,7 @@ export default function GeneradorExamenContent() {
                         {t.numPreguntas} preguntas aleatorias
                       </p>
                     </button>
+                    </Card>
                   )
                 })}
               </div>
@@ -312,7 +308,7 @@ export default function GeneradorExamenContent() {
                 {generando ? (
                   <Spinner />
                 ) : (
-                  <FileText size={16} />
+                  <FileText aria-hidden="true" />
                 )}
                 <span>Generar Examen</span>
               </Button>
@@ -324,8 +320,8 @@ export default function GeneradorExamenContent() {
       {/* Estado vacío: antes de buscar vs sin resultados */}
       {resultados.length === 0 && !buscando && !empleadoSeleccionado && !hasSearched && (
         <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-          <FileText size={48} className="mb-4 opacity-30" />
-          <p className="text-heading-md font-medium">Generador de Exámenes</p>
+          <FileText aria-hidden="true" className="mb-4 size-12" />
+          <p className="text-label-sm text-foreground">Generador de Exámenes</p>
           <p className="text-body-md mt-1 text-center max-w-xs">
             Busca un empleado por nombre o número para generar su examen de
             promoción con preguntas aleatorias de su departamento.
@@ -334,7 +330,7 @@ export default function GeneradorExamenContent() {
       )}
       {resultados.length === 0 && !buscando && !empleadoSeleccionado && hasSearched && (
         <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-          <Search size={40} className="mb-3 opacity-30" />
+          <Search aria-hidden="true" className="mb-3 size-10" />
           <p className="text-label-sm">Sin resultados</p>
           <p className="text-body-md mt-1 text-center max-w-xs">
             No encontramos empleados para &quot;{searchTerm}&quot;. Revisa el nombre o número e intenta de nuevo.

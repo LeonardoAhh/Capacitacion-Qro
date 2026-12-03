@@ -18,7 +18,7 @@ export function KanbanPlantillasDialog({ plantillas, onDelete, onClose }: Kanban
   return (
     <ResponsiveShell open onClose={onClose} size="xs" title="Plantillas">
       <ModalHeader title="Plantillas" onClose={onClose} />
-      <ModalBody className="py-2">
+      <ModalBody bodyClassName="py-2">
         {ordenadas.length ? (
           <ul className="divide-y divide-border">
             {ordenadas.map(plantilla => (

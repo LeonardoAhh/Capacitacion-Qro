@@ -116,7 +116,7 @@ function EmployeePreviewRow({ group }: { group: PreviewGroup }) {
         <ChevronDown
           aria-hidden="true"
           className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none",
+            "size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-fast-duration) motion-reduce:transition-none",
             expanded && "rotate-180",
           )}
         />

@@ -2,6 +2,7 @@
 
 import React from "react"
 import { cn } from "@/lib/utils"
+import { AutoHeight } from "@/components/ui/auto-height"
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -27,12 +28,21 @@ export interface ModalHeaderProps {
 
 /**
  * Cuerpo de un modal entre ModalHeader y ModalFooter: ocupa el alto libre, hace scroll por dentro
- * y usa el margen de tarjeta. La separación entre campos va en `className` (p. ej. "space-y-4").
+ * y usa el margen de tarjeta. Su alto sigue al contenido con transición (AutoHeight): al cambiar
+ * de vista, agregar filas o mostrar resultados, el modal crece o se encoge en lugar de saltar.
+ * Reserva el carril de la barra de scroll (scrollbar-gutter: stable, igual que main): el contenido
+ * no se recorre cuando aparece la barra.
+ * `className` acomoda el contenido (p. ej. "space-y-4"); `bodyClassName` cambia el contenedor con
+ * scroll (p. ej. otro relleno).
  */
-export function ModalBody({ className, children }: { className?: string; children: React.ReactNode }) {
+export function ModalBody({ className, bodyClassName, children }: {
+  className?: string
+  bodyClassName?: string
+  children: React.ReactNode
+}) {
   return (
-    <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-(--card-padding)", className)}>
-      {children}
+    <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-(--card-padding) [scrollbar-gutter:stable]", bodyClassName)}>
+      <AutoHeight className={className}>{children}</AutoHeight>
     </div>
   )
 }

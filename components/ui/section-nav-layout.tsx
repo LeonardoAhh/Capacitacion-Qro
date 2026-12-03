@@ -10,7 +10,7 @@ import { useHeaderTrail } from "@/components/ui/header-trail"
  * Fila de apartado; también la usan las pestañas verticales de Configuración, Novedades e Ideas.
  * Misma densidad que la barra lateral (components/sidebar-density.ts): 44px en celular, 32px desde md.
  */
-export const SECTION_NAV_ITEM = "flex min-h-11 w-full items-center gap-2 rounded-md border border-transparent px-2 text-left text-body-md transition-[background-color,border-color,box-shadow,color] duration-150 motion-reduce:transition-none focus-inset md:min-h-8"
+export const SECTION_NAV_ITEM = "flex min-h-11 w-full items-center gap-2 rounded-md border border-transparent px-2 text-left text-body-md transition-[background-color,border-color,box-shadow,color] duration-(--motion-fast-duration) motion-reduce:transition-none focus-inset md:min-h-8"
 /** Superficie del apartado activo: en la lista lateral la dibuja un indicador que se desliza. */
 export const SECTION_NAV_ACTIVE_SURFACE = "border-sidebar-active-border bg-sidebar-active shadow-(--sidebar-active-shadow)"
 export const SECTION_NAV_ACTIVE_TEXT = "font-medium text-foreground"
@@ -58,7 +58,7 @@ function useActiveRow(list: HTMLUListElement | null, value: string) {
  */
 export function SectionNavLayout<T extends string>({
   label,
-  items,
+  items: itemsSinOrden,
   value,
   onValueChange,
   showNav = true,
@@ -80,6 +80,8 @@ export function SectionNavLayout<T extends string>({
   children: ReactNode
 }) {
   const headingId = useId()
+  // Apartados siempre en orden alfabético (A-Z), sin importar el orden en que se declaren.
+  const items = [...itemsSinOrden].sort((a, b) => a.label.localeCompare(b.label, "es"))
   const active = items.find((item) => item.id === value) ?? items[0]
   // El apartado activo se suma a la ruta del header: "Plantilla / Puestos".
   useHeaderTrail(1, showNav && active ? [{ label: active.label }] : [])

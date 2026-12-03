@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch"
 import { MaintenancePreview } from "@/components/maintenance-preview"
 import { useMaintenanceMode } from "@/lib/hooks/useMaintenanceMode"
 import { notify } from "@/lib/notify"
-import { ASSIGNMENTS_PATH } from "@/lib/navigation"
+import { ASSIGNMENTS_PATH, CATALOGOS_PATH } from "@/lib/navigation"
 import { SettingsGroup, SettingsRow } from "./SettingsPrimitives"
 
 const UNITS = [
@@ -19,7 +19,7 @@ const UNITS = [
   { value: "86400", label: "Días" },
 ]
 
-/** Opciones avanzadas: pausar la app por mantenimiento y asignar evaluadores. */
+/** Opciones avanzadas: pausar la app por mantenimiento, asignar evaluadores y catálogos de la organización. */
 export function DeveloperSettings({ onNavigate }: { onNavigate?: () => void }) {
   const { isMaintenance, endsAt, toggleMaintenance, loading, saving } = useMaintenanceMode()
   const [duration, setDuration] = useState("30")
@@ -74,6 +74,14 @@ export function DeveloperSettings({ onNavigate }: { onNavigate?: () => void }) {
         <SettingsRow label="Asignar evaluadores" description="Qué áreas y personas evalúa cada cuenta.">
           <Button asChild variant="outline" size="sm">
             <Link href={ASSIGNMENTS_PATH} onClick={onNavigate}>Abrir<ArrowRight aria-hidden="true" /></Link>
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+
+      <SettingsGroup title="Organización">
+        <SettingsRow label="Catálogos" description="Departamentos, áreas, jefes y grupos de evaluadores.">
+          <Button asChild variant="outline" size="sm">
+            <Link href={CATALOGOS_PATH} onClick={onNavigate}>Abrir<ArrowRight aria-hidden="true" /></Link>
           </Button>
         </SettingsRow>
       </SettingsGroup>

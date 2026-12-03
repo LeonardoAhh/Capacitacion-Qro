@@ -20,14 +20,14 @@ export function MaintenanceLocalIndicator() {
   const descriptionId = useId()
 
   return (
-    <div className="fixed bottom-24 right-4 z-30 mb-[env(safe-area-inset-bottom)] md:bottom-4 print:hidden">
+    <div className="fixed bottom-24 right-4 z-(--z-flotante) mb-[env(safe-area-inset-bottom)] md:bottom-4 print:hidden">
       <Popover>
         <PopoverTrigger asChild>
           <Button
             type="button"
             variant="outline"
             size="icon"
-            className="relative size-11 rounded-md bg-card text-muted-foreground hover:text-foreground"
+            className="relative size-(--control-height) rounded-md bg-card text-muted-foreground hover:text-foreground"
             aria-label={COPY.label}
             title={COPY.title}
           >

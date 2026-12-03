@@ -19,10 +19,10 @@ export function PaginationBar({ currentPage, totalPages, onPageChange }: Paginat
       <div className="flex items-center gap-1">
         <Button
           variant="outline"
-          size="sm"
+          size="icon-sm"
           disabled={safePage <= 1}
           onClick={() => onPageChange(safePage - 1)}
-          className="h-10 w-10 rounded-md border-border p-0 shadow-none sm:h-8 sm:w-8"
+          className="border-border shadow-none"
           aria-label="Página anterior"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -41,9 +41,9 @@ export function PaginationBar({ currentPage, totalPages, onPageChange }: Paginat
                 <Button
                   key={item}
                   variant={item === safePage ? 'default' : 'outline'}
-                  size="sm"
+                  size="icon-sm"
                   onClick={() => onPageChange(item)}
-                  className="h-10 w-10 rounded-md border-border p-0 text-body-sm shadow-none sm:h-8 sm:w-8"
+                  className="border-border text-body-sm shadow-none"
                   aria-label={`Ir a la página ${item}`}
                   aria-current={item === safePage ? 'page' : undefined}
                 >
@@ -53,10 +53,10 @@ export function PaginationBar({ currentPage, totalPages, onPageChange }: Paginat
           )}
         <Button
           variant="outline"
-          size="sm"
+          size="icon-sm"
           disabled={safePage >= totalPages}
           onClick={() => onPageChange(safePage + 1)}
-          className="h-10 w-10 rounded-md border-border p-0 shadow-none sm:h-8 sm:w-8"
+          className="border-border shadow-none"
           aria-label="Página siguiente"
         >
           <ChevronRight className="h-4 w-4" />

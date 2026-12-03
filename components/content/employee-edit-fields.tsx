@@ -7,12 +7,15 @@ import { PersonNameInput } from "@/components/ui/employee-inputs"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { CATALOGO_ORGANIZACIONAL, JEFES_DE_AREA_POR_DEPARTAMENTO, TURNOS } from "@/lib/catalogo"
+import { departamentoEn, TURNOS } from "@/lib/catalogo"
+import type { CatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import type { Employee } from "@/lib/hooks"
 
-/** Jefe de área del departamento según el catálogo (uno por departamento); vacío si no tiene. */
-function jefeDeDepartamento(departamento: string): string {
-  return JEFES_DE_AREA_POR_DEPARTAMENTO[departamento]?.[0] ?? ""
+/** Jefe de área del departamento según el catálogo (el primero); vacío si no tiene. */
+function jefeDeDepartamento(catalogo: CatalogoOrganizacional, departamento: string): string {
+  const llave = departamentoEn(catalogo.jefesPorDepartamento, departamento)
+  return llave ? catalogo.jefesPorDepartamento[llave]?.[0] ?? "" : ""
 }
 
 export interface EditEmployeeForm {
@@ -29,7 +32,7 @@ export interface EditEmployeeForm {
  * El jefe directo no se captura: sale del departamento. Si el departamento no tiene jefe en el
  * catálogo, se conserva el que ya traía el empleado.
  */
-export function employeeToForm(employee: Employee): EditEmployeeForm {
+export function employeeToForm(employee: Employee, catalogo: CatalogoOrganizacional): EditEmployeeForm {
   const departamento = employee.departamento ?? ""
   return {
     nombre: employee.nombre,
@@ -38,7 +41,7 @@ export function employeeToForm(employee: Employee): EditEmployeeForm {
     puesto: employee.puesto ?? "",
     turno: employee.turno ?? "",
     fecha_ingreso: employee.fecha_ingreso ?? "",
-    jefe_directo: jefeDeDepartamento(departamento) || (employee.jefe_directo ?? ""),
+    jefe_directo: jefeDeDepartamento(catalogo, departamento) || (employee.jefe_directo ?? ""),
   }
 }
 
@@ -80,8 +83,14 @@ export function EmployeeEditFields({ form, onChange, numberField, required = fal
 }) {
   const fieldId = useId()
   const set = (patch: Partial<EditEmployeeForm>) => onChange({ ...form, ...patch })
-  const areas = form.departamento ? (CATALOGO_ORGANIZACIONAL[form.departamento]?.areas ?? []) : []
-  const puestos = form.departamento ? (CATALOGO_ORGANIZACIONAL[form.departamento]?.puestos ?? []) : []
+  const { catalogo, loading } = useCatalogoOrganizacional()
+  const departamentos = Object.keys(catalogo.jerarquia)
+  // El empleado puede traer el departamento con otra acentuación que la base.
+  const llave = departamentoEn(catalogo.jerarquia, form.departamento)
+  const areas = llave ? catalogo.jerarquia[llave].areas : []
+  const puestos = llave ? catalogo.jerarquia[llave].puestos : []
+  // Lo guardado se muestra aunque ya no esté en el catálogo, para no dejar el campo en blanco.
+  const conActual = (opciones: string[], actual: string) => actual && !opciones.includes(actual) ? [actual, ...opciones] : opciones
   const fecha = (
     <div className="min-w-0 space-y-2">
       <FieldLabel htmlFor={`${fieldId}-fecha`} required={required}>Fecha de ingreso</FieldLabel>
@@ -100,29 +109,29 @@ export function EmployeeEditFields({ form, onChange, numberField, required = fal
 
       <div className="min-w-0 space-y-2">
         <FieldLabel htmlFor={`${fieldId}-departamento`} required={required}>Departamento</FieldLabel>
-        <Select value={form.departamento} onValueChange={departamento => set({ departamento, area: "", puesto: "", jefe_directo: jefeDeDepartamento(departamento) })}>
-          <SelectTrigger id={`${fieldId}-departamento`}><SelectValue placeholder="Selecciona" /></SelectTrigger>
+        <Select value={form.departamento} onValueChange={departamento => set({ departamento, area: "", puesto: "", jefe_directo: jefeDeDepartamento(catalogo, departamento) })}>
+          <SelectTrigger id={`${fieldId}-departamento`} loading={loading}><SelectValue placeholder="Selecciona" /></SelectTrigger>
           <SelectContent className="max-h-60">
-            {Object.keys(CATALOGO_ORGANIZACIONAL).map(d => <SelectItem key={d} value={d}>{nombrePropio(d)}</SelectItem>)}
+            {conActual(departamentos, form.departamento).map(d => <SelectItem key={d} value={d}>{nombrePropio(d)}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
       <div className="min-w-0 space-y-2">
         <FieldLabel htmlFor={`${fieldId}-area`} required={required}>Área</FieldLabel>
-        <Select value={form.area} onValueChange={area => set({ area })} disabled={areas.length === 0}>
-          <SelectTrigger id={`${fieldId}-area`}><SelectValue placeholder="Selecciona" /></SelectTrigger>
+        <Select value={form.area} onValueChange={area => set({ area })} disabled={!loading && areas.length === 0}>
+          <SelectTrigger id={`${fieldId}-area`} loading={loading}><SelectValue placeholder="Selecciona" /></SelectTrigger>
           <SelectContent className="max-h-60">
-            {areas.map(a => <SelectItem key={a} value={a}>{nombrePropio(a)}</SelectItem>)}
+            {conActual(areas, form.area).map(a => <SelectItem key={a} value={a}>{nombrePropio(a)}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
 
       <div className="min-w-0 space-y-2">
         <FieldLabel htmlFor={`${fieldId}-puesto`} required={required}>Puesto</FieldLabel>
-        <Select value={form.puesto} onValueChange={puesto => set({ puesto })} disabled={puestos.length === 0}>
-          <SelectTrigger id={`${fieldId}-puesto`}><SelectValue placeholder="Selecciona" /></SelectTrigger>
+        <Select value={form.puesto} onValueChange={puesto => set({ puesto })} disabled={!loading && puestos.length === 0}>
+          <SelectTrigger id={`${fieldId}-puesto`} loading={loading}><SelectValue placeholder="Selecciona" /></SelectTrigger>
           <SelectContent className="max-h-60">
-            {puestos.map(p => <SelectItem key={p} value={p}>{nombrePropio(p)}</SelectItem>)}
+            {conActual(puestos, form.puesto).map(p => <SelectItem key={p} value={p}>{nombrePropio(p)}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>

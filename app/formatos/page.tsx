@@ -3,7 +3,7 @@ import Dashboard from "@/components/Dashboard"
 import FormatosBlanco from "@/components/content/desempeno-formatos-blanco"
 
 export const metadata: Metadata = {
-  title: "Formatos de Evaluación en Blanco",
+  title: "Formatos",
 }
 
 export default function FormatosPage() {

@@ -43,7 +43,7 @@ export const WeekStripCalendar = forwardRef<HTMLDivElement, WeekStripCalendarPro
 
     return <div ref={ref} data-slot="week-strip-calendar" className={cn("w-full rounded-md border border-input bg-card p-3 text-foreground", className)} {...props}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-body-md font-semibold first-letter:uppercase">{monthYear.format(days[3])}</p>
+        <p className="text-label-sm first-letter:uppercase">{monthYear.format(days[3])}</p>
         <div className="flex items-center gap-1">
           <button type="button" aria-label="Semana anterior" onClick={() => setWeekStart(previous => addDays(previous, -7))} className="relative touch-target flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><ChevronLeft className="size-4" aria-hidden="true" /></button>
           <button type="button" aria-label="Semana siguiente" onClick={() => setWeekStart(previous => addDays(previous, 7))} className="relative touch-target flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><ChevronRight className="size-4" aria-hidden="true" /></button>

@@ -4,6 +4,8 @@ import { isPassingCourseGrade } from '@/lib/capacitacion/utils'
 import { fetchAllRows } from '@/lib/supabase/fetchAll'
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { fechasDeIngreso } from "@/lib/hooks/useNuevoIngreso"
+import { invalidarCatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
+import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
 
 interface PositionCourseSummary {
   courseId: string
@@ -128,6 +130,8 @@ export interface Position {
   name: string
   department_id: string
   department?: { name: string }
+  /** Tipo de evaluación de desempeño; null = se deduce del nombre (getTipoDesempenoByPuesto). */
+  tipo_desempeno?: TipoDesempeno | null
   created_at: string
 }
 
@@ -923,13 +927,15 @@ export function useCapacitacion() {
 
   const createPosition = async (
     name: string,
-    departmentId: string
+    departmentId: string,
+    tipo: TipoDesempeno,
   ): Promise<{ success: boolean; error?: string }> => {
     try {
       const { error } = await supabase
         .from('positions')
-        .insert([{ name: name.trim(), department_id: departmentId }])
+        .insert([{ name: name.trim(), department_id: departmentId, tipo_desempeno: tipo }])
       if (error) throw new Error(error.message)
+      invalidarCatalogoOrganizacional()
       return { success: true }
     } catch (err) {
       const msg = describeSupabaseError(err, 'No se pudo crear el puesto')
@@ -946,10 +952,12 @@ export function useCapacitacion() {
     position: Pick<Position, 'id' | 'name'>,
     name: string,
     departmentId: string,
+    tipo: TipoDesempeno,
   ): Promise<{ success: boolean; error?: string }> => {
     try {
       const nuevo = name.trim().toLocaleUpperCase('es-MX')
-      const { error } = await supabase.from('positions').update({ name: nuevo, department_id: departmentId }).eq('id', position.id)
+      const { error } = await supabase.from('positions')
+        .update({ name: nuevo, department_id: departmentId, tipo_desempeno: tipo }).eq('id', position.id)
       if (error) throw new Error(error.message)
       if (nuevo !== position.name) {
         for (const tabla of ['employees', 'nuevo_ingreso', 'reglas_promocion'] as const) {
@@ -957,6 +965,7 @@ export function useCapacitacion() {
           if (renameError) throw new Error(renameError.message)
         }
       }
+      invalidarCatalogoOrganizacional()
       return { success: true }
     } catch (err) {
       return { success: false, error: describeSupabaseError(err, 'No se pudo editar el puesto') }
@@ -983,6 +992,7 @@ export function useCapacitacion() {
         if (error.code === '23503') return { success: false, error: 'La DNC usa este puesto; quítalo de sus necesidades antes de borrarlo.' }
         throw new Error(error.message)
       }
+      invalidarCatalogoOrganizacional()
       return { success: true }
     } catch (err) {
       return { success: false, error: describeSupabaseError(err, 'No se pudo borrar el puesto') }

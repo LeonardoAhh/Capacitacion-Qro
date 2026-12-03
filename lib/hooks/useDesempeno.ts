@@ -18,6 +18,8 @@ import {
   type Competencia,
 } from "@/lib/types/desempeno"
 import { getTipoDesempenoByPuesto, normalizarPeriodoDesempeno, type PeriodoModo } from "@/lib/catalogo"
+import { cargarCatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { periodoVigenteParaEmpleado, type OrigenEmpleado } from "@/lib/desempeno/periodo-empleado"
 import { getVentanaEntrega } from "@/lib/desempeno/ventana-entrega"
 import { periodoMensualDeFecha } from "@/lib/desempeno/evaluaciones-guardadas"
@@ -144,6 +146,7 @@ export interface EvaluacionHistorial {
 
 export function useDesempeno() {
   const { isEvaluador } = useRole()
+  const { catalogo } = useCatalogoOrganizacional()
   const [data, setData] = useState<DesempenoData | null>(null)
   const [existingEvaluation, setExistingEvaluation] = useState<{
     periodo: string
@@ -358,6 +361,7 @@ export function useDesempeno() {
         periodoEvaluacion,
         incidenciaData ?? [],
         hitoPendiente?.numero,
+        await cargarCatalogoOrganizacional(),
       )
       try {
         result = await aplicarActasDelPeriodo(result)
@@ -745,7 +749,7 @@ export function useDesempeno() {
     const incidencias = currentData.incidencias ?? []
     const asistenciaPorcentaje = calcularAsistenciaPorcentaje(incidencias, nuevoPeriodo)
 
-    const tipoPuesto = getTipoDesempenoByPuesto(currentData.puesto)
+    const tipoPuesto = getTipoDesempenoByPuesto(currentData.puesto, catalogo)
     const cumplimiento = [...(currentData.cumplimiento_responsabilidades ?? [])]
 
     // Los datos de incidencias dependen del periodo seleccionado.
@@ -761,7 +765,7 @@ export function useDesempeno() {
     }
 
     setData({ ...currentData, periodo: nuevoPeriodo, cumplimiento_responsabilidades: cumplimiento })
-  }, [])
+  }, [catalogo])
 
   return {
     data, setData, existingEvaluation, clearEvaluation, origen, requiereSemestral, semestreObjetivo, fechaIngreso, loading, saving, saveSuccess, resetSaveSuccess, error,

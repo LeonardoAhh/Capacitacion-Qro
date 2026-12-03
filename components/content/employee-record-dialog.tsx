@@ -14,6 +14,7 @@ import { buildRecontratacionData } from "@/lib/hooks/useRecontratacion"
 import { notify } from "@/lib/notify"
 import { OPCIONES_IMPRESION_INICIALES, RESPUESTAS_FORMATO, textoFormato, type OpcionesImpresion } from "@/lib/recontratacion-impresion"
 import { EmployeeEditFields, employeeToForm, type EditEmployeeForm } from "./employee-edit-fields"
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { SeguimientoIngresoFields, type SeguimientoValue } from "./plantilla/seguimiento-ingreso-fields"
 import RecontratacionPrint, { type RecontratacionPrintData } from "./recontratacion-print"
 
@@ -55,7 +56,8 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
   /** Elimina al empleado; devuelve false si falló (y ya avisó el error). */
   onDelete: (employee: Employee) => Promise<boolean>
 }) {
-  const [form, setForm] = useState<EditEmployeeForm | null>(() => employee && employeeToForm(employee))
+  const { catalogo } = useCatalogoOrganizacional()
+  const [form, setForm] = useState<EditEmployeeForm | null>(() => employee && employeeToForm(employee, catalogo))
   const [seguimiento, setSeguimiento] = useState<SeguimientoValue | null>(() => seguimientoDe(ingreso))
   const [missingName, setMissingName] = useState(false)
   const [printOptions, setPrintOptions] = useState<OpcionesImpresion>(OPCIONES_IMPRESION_INICIALES)
@@ -76,7 +78,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
   if (currentKey !== openedFor) {
     setOpenedFor(currentKey)
     if (open && employee) {
-      setForm(employeeToForm(employee))
+      setForm(employeeToForm(employee, catalogo))
       setSeguimiento(seguimientoDe(ingreso))
       setMissingName(false)
       setPrintOptions(OPCIONES_IMPRESION_INICIALES)

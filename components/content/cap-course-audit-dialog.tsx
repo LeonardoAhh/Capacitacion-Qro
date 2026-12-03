@@ -13,6 +13,7 @@ import type { Course, Employee, EmployeeCourse } from "@/lib/hooks"
 import { getLatestEmployeeCourseAttempts, normalizeCourseName } from "@/lib/hooks/useCapacitacion"
 import { notify } from "@/lib/notify"
 import { cn } from "@/lib/utils"
+import { selectTriggerClasses } from "@/components/ui/select"
 
 interface CapCourseAuditDialogProps {
   open: boolean
@@ -191,7 +192,7 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
                 aria-expanded={coursePickerOpen}
                 aria-controls="audit-course-listbox"
                 disabled={isExporting}
-                className="h-(--control-height) w-full min-w-0 justify-between bg-transparent px-3 text-body-md font-normal shadow-none"
+                className={selectTriggerClasses()}
               >
                 <span className={cn("min-w-0 truncate text-left", !selectedCourseName && "text-muted-foreground")}>
                   {selectedCourseName || "Selecciona un curso…"}

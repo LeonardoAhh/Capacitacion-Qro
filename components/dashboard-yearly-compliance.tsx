@@ -152,7 +152,7 @@ export default function DashboardYearlyCompliance() {
                   className="h-2 overflow-hidden rounded-sm bg-muted"
                 >
                   <div
-                    className="h-full rounded-sm transition-[width] duration-300 motion-reduce:transition-none"
+                    className="h-full rounded-sm transition-[width] duration-(--motion-layout-duration) motion-reduce:transition-none"
                     style={{ width: `${s.pct}%`, background: COLORS.aprobado }}
                   />
                 </div>

@@ -71,7 +71,7 @@ const TapMenuTrigger = React.forwardRef<HTMLButtonElement, React.ComponentPropsW
           className={cn("group/tap-menu shrink-0 text-muted-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground", className)}
           {...props}
         >
-          {children ?? <Plus aria-hidden="true" className="transition-transform duration-200 ease-(--motion-ease-spring) group-data-[state=open]/tap-menu:rotate-45 motion-reduce:transition-none" />}
+          {children ?? <Plus aria-hidden="true" className="transition-transform duration-(--motion-base-duration) ease-(--motion-ease-spring) group-data-[state=open]/tap-menu:rotate-45 motion-reduce:transition-none" />}
         </Button>
       </DropdownMenuPrimitive.Trigger>
     )
@@ -104,7 +104,7 @@ function TapMenuBackdrop() {
       aria-hidden="true"
       data-state={open ? "open" : "closed"}
       // Desenfoque ligero (2px) y atenuado: se ve casi igual que uno fuerte y abre fluido en equipos modestos.
-      className="tap-menu-backdrop fixed inset-0 z-40 bg-background/50 backdrop-blur-[2px]"
+      className="tap-menu-backdrop fixed inset-0 z-(--z-flotante) bg-background/50 backdrop-blur-xs"
       style={{ maskImage: mascara, WebkitMaskImage: mascara }}
     />
   )
@@ -193,8 +193,8 @@ const TapMenuItem = React.forwardRef<
     data-tap-shortcut={shortcut?.toLowerCase()}
     aria-keyshortcuts={shortcut?.toUpperCase()}
     className={cn(
-      "tap-menu-item tap-menu-anim group/tap-item flex min-h-10 cursor-pointer select-none items-center gap-2.5 rounded-lg border bg-card px-3 py-1.5 text-left text-card-foreground shadow-(--floating-shadow) outline-none",
-      "transition-[box-shadow,transform,border-color] duration-150 focus:-translate-y-px focus:border-foreground/20 focus:shadow-(--floating-shadow-hover) motion-reduce:transition-none motion-reduce:focus:translate-y-0",
+      "tap-menu-item tap-menu-anim group/tap-item flex min-h-10 cursor-pointer select-none items-center gap-2.5 rounded-md border bg-card px-3 py-1.5 text-left text-card-foreground shadow-(--floating-shadow) outline-none",
+      "transition-[box-shadow,transform,border-color] duration-(--motion-fast-duration) focus:-translate-y-px focus:border-foreground/20 focus:shadow-(--floating-shadow-hover) motion-reduce:transition-none motion-reduce:focus:translate-y-0",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}

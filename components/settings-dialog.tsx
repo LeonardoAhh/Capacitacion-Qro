@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Palette, SlidersHorizontal, UserRound, X, type LucideIcon } from "lucide-react"
+import { Palette, SlidersHorizontal, UserRound, Users, X, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ModalBody, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -12,12 +12,14 @@ import { SECTION_NAV_ACTIVE, SECTION_NAV_ICON, SECTION_NAV_IDLE, SECTION_NAV_ITE
 import { AppearanceSettings } from "@/components/content/settings/AppearanceSettings"
 import { DeveloperSettings } from "@/components/content/settings/DeveloperSettings"
 import { ProfileSettings } from "@/components/content/settings/ProfileSettings"
+import { UsersSettings } from "@/components/content/settings/UsersSettings"
 
-type Seccion = "perfil" | "apariencia" | "avanzado"
+type Seccion = "perfil" | "apariencia" | "usuarios" | "avanzado"
 
 const SECCIONES: { id: Seccion; label: string; icon: LucideIcon }[] = [
   { id: "perfil", label: "Perfil", icon: UserRound },
   { id: "apariencia", label: "Apariencia", icon: Palette },
+  { id: "usuarios", label: "Usuarios", icon: Users },
   { id: "avanzado", label: "Avanzado", icon: SlidersHorizontal },
 ]
 
@@ -26,16 +28,18 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   const { role } = useRole()
   const lateral = useMediaQuery(DESKTOP_QUERY)
   const [seccion, setSeccion] = useState<Seccion>("perfil")
-  // Configuración avanzada: solo el rol Desarrollador.
+  // Usuarios y Configuración avanzada: solo el rol Desarrollador.
   const advanced = role === "dev"
-  const secciones = SECCIONES.filter(item => item.id !== "avanzado" || advanced)
+  // Orden alfabético (A-Z), como las demás barras internas.
+  const secciones = SECCIONES.filter(item => (item.id !== "avanzado" && item.id !== "usuarios") || advanced)
+    .sort((a, b) => a.label.localeCompare(b.label, "es"))
   const activa = secciones.find(item => item.id === seccion) ?? secciones[0]
   const close = () => onOpenChange(false)
 
   return (
     <ResponsiveShell open={open} onClose={close} title="Configuración" description="Tu perfil y cómo se ve la app." size="lg">
       <Tabs value={activa.id} onValueChange={value => setSeccion(value as Seccion)} orientation={lateral ? "vertical" : "horizontal"}
-        className="flex min-h-0 flex-col md:grid md:h-[min(32rem,85svh)] md:grid-cols-[11rem_minmax(0,1fr)]">
+        className="flex min-h-0 flex-col md:grid md:h-[min(35rem,85svh)] md:grid-cols-[11rem_minmax(0,1fr)]">
         {/* Móvil: una sola línea base compartida por las pestañas. Tablet y escritorio: barra lateral. */}
         <div className="flex shrink-0 items-end gap-2 border-b pl-(--card-padding) pr-2 pt-2 md:flex-col md:items-stretch md:gap-0 md:border-b-0 md:border-r md:bg-muted/30 md:p-2">
           <TabsList aria-label="Secciones de configuración" className="flex-1 justify-start border-b-0 md:flex-none md:flex-col md:items-stretch md:gap-0.5">
@@ -63,9 +67,10 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
               <X aria-hidden="true" />
             </Button>
           </header>
-          <ModalBody className="safe-bottom-content">
+          <ModalBody bodyClassName="safe-bottom-content">
             <TabsContent value="perfil" className="mt-0"><ProfileSettings /></TabsContent>
             <TabsContent value="apariencia" className="mt-0"><AppearanceSettings /></TabsContent>
+            {advanced && <TabsContent value="usuarios" className="mt-0"><UsersSettings /></TabsContent>}
             {advanced && <TabsContent value="avanzado" className="mt-0"><DeveloperSettings onNavigate={close} /></TabsContent>}
           </ModalBody>
         </div>

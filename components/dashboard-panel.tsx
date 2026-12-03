@@ -239,7 +239,7 @@ export function ExpandablePanel({ label, testId, variant = "card", headerActions
         "bg-muted",
         isExpanded
           ? "flex min-h-0 flex-1 flex-col p-2 sm:p-3"
-          : "rounded-2xl border border-border p-1.5",
+          : "rounded-xl border border-border p-1.5",
       )}
     >
       <div className="flex items-center justify-between gap-3 py-1.5 pl-3.5 pr-1">

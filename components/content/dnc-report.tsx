@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { notify } from "@/lib/notify"
 import { DncNeedsTable } from "@/components/content/dnc-needs-table"
 import { DncPrint } from "@/components/content/dnc-print"
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { nombreDepartamento, responsablesDnc, type CambiosEncabezadoDnc, type DncNecesidad, type DncPosition, type DncReporte } from "@/lib/dnc"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
@@ -49,10 +50,11 @@ export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, onS
   const [nombre, setNombre] = useState(reporte.responsable_nombre ?? "")
   const [fecha, setFecha] = useState(reporte.fecha_elaboracion ?? "")
   // Jefes del departamento; un responsable guardado que ya no esté en el catálogo se conserva como opción.
-  const catalogo = responsablesDnc(nombreDepartamento(reporte))
-  const responsables = reporte.responsable_nombre && !catalogo.includes(reporte.responsable_nombre)
-    ? [reporte.responsable_nombre, ...catalogo]
-    : catalogo
+  const { catalogo, loading: catalogoLoading } = useCatalogoOrganizacional()
+  const jefes = responsablesDnc(nombreDepartamento(reporte), catalogo)
+  const responsables = reporte.responsable_nombre && !jefes.includes(reporte.responsable_nombre)
+    ? [reporte.responsable_nombre, ...jefes]
+    : jefes
   const [savingField, setSavingField] = useState<CampoEncabezado | null>(null)
   const setters: Record<CampoEncabezado, (value: string) => void> = { responsable_nombre: setNombre, fecha_elaboracion: setFecha }
 
@@ -115,7 +117,7 @@ export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, onS
                     setNombre(value)
                     void saveField("responsable_nombre", value)
                   }}>
-                  <SelectTrigger ref={firstFieldRef} id="dnc-responsable" size="sm" aria-busy={savingField === "responsable_nombre" || undefined}>
+                  <SelectTrigger ref={firstFieldRef} id="dnc-responsable" size="sm" loading={catalogoLoading} aria-busy={savingField === "responsable_nombre" || undefined}>
                     <SelectValue placeholder="Selecciona al responsable" />
                   </SelectTrigger>
                   <SelectContent matchTriggerWidth>

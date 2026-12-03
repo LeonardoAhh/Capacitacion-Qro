@@ -12,9 +12,9 @@ export function PositionSelector({
   context: ObjectivesCatalogContext;
   className?: string;
 }) {
-  const { departamentos, puesto, setPuesto } = context;
+  const { departamentos, loading, puesto, setPuesto } = context;
   return <Select value={puesto} onValueChange={setPuesto}>
-    <SelectTrigger aria-label="Puesto" className={className}>
+    <SelectTrigger loading={loading} aria-label="Puesto" className={className}>
       <SelectValue placeholder="Selecciona un puesto…" />
     </SelectTrigger>
     <SelectContent className="max-h-80">

@@ -6,8 +6,9 @@
  * El único color es el de alerta (p. ej. hallazgos vencidos). Los colores van aquí
  * como constantes porque jsPDF no lee los tokens CSS de la interfaz.
  */
-import jsPDF from "jspdf"
-import autoTable, { type RowInput } from "jspdf-autotable"
+import type jsPDF from "jspdf"
+import type autoTableType from "jspdf-autotable"
+import type { RowInput } from "jspdf-autotable"
 import { COMPANY_NAME } from "@/lib/constants/company"
 import { deISO, sumarDias } from "@/lib/fechas"
 import { PRINT_FONT_FAMILY, registerPrintFont } from "@/lib/print-font"
@@ -150,6 +151,7 @@ async function logoRecortado(): Promise<{ data: string; proporcion: number } | n
 
 export interface ReportePdf {
   doc: jsPDF
+  autoTable: typeof autoTableType
   /** Posición vertical actual (mm). */
   y: number
   /** Dibuja el encabezado (logo, módulo y semana) en la página actual. */
@@ -168,7 +170,11 @@ interface Encabezado {
 
 /** Crea el documento carta con la fuente de impresión y el encabezado en cada página nueva. */
 export async function crearReporte(encabezado: Encabezado): Promise<ReportePdf> {
-  const doc = new jsPDF({ unit: "mm", format: "letter" })
+  const [{ default: JsPDF }, { default: autoTable }] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ])
+  const doc = new JsPDF({ unit: "mm", format: "letter" })
   // Título del archivo: lo muestran el visor del navegador y los lectores de PDF en lugar del identificador interno.
   doc.setProperties({ title: `${encabezado.modulo} · S${encabezado.semana} ${encabezado.anio}`, author: COMPANY_NAME, creator: COMPANY_NAME })
   doc.viewerPreferences({ DisplayDocTitle: true })
@@ -200,7 +206,7 @@ export async function crearReporte(encabezado: Encabezado): Promise<ReportePdf> 
     return doc
   }
 
-  return { doc, y: TOP, encabezado: dibujarEncabezado, finalizar }
+  return { doc, autoTable, y: TOP, encabezado: dibujarEncabezado, finalizar }
 }
 
 function nuevaPagina(reporte: ReportePdf) {
@@ -263,7 +269,7 @@ export function cifras(reporte: ReportePdf, items: { label: string; value: numbe
 /** Tabla sobria: solo líneas horizontales, encabezado en gris, números alineados a la derecha. */
 export function tabla(reporte: ReportePdf, columnas: { titulo: string; numerica?: boolean }[], filas: RowInput[]) {
   const columnStyles = Object.fromEntries(columnas.map((columna, index) => [index, columna.numerica ? { halign: "right" as const, cellWidth: 26 } : {}]))
-  autoTable(reporte.doc, {
+  reporte.autoTable(reporte.doc, {
     startY: reporte.y,
     head: [columnas.map(columna => columna.titulo)],
     body: filas,

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode, useCallback, useMemo } from "react"
+import { useEffect, useRef, useState, type ReactNode, useCallback, useMemo, ViewTransition } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Sidebar, { useSidebar } from "@/components/sidebar"
 import { InstallPrompt } from "@/components/install-prompt"
@@ -169,12 +169,15 @@ export default function Dashboard({ content, headerTitle, headerParents, fullWid
                   fillHeight && "lg:flex lg:h-full lg:flex-col",
                 )}
               >
-                {/* Cada página entra con un desvanecido corto; header y barra lateral no se mueven. */}
-                <div className={cn("page-enter min-w-0 space-y-6 dense:space-y-4", fillHeight && "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col")}>
-                  <HeaderTrailContext.Provider value={setTrailLevel}>
-                    <HeaderSearchSlot.Provider value={searchSlot}>{content}</HeaderSearchSlot.Provider>
-                  </HeaderTrailContext.Provider>
-                </div>
+                {/* Al cambiar de página, la anterior se desvanece rápido (pagina-sale, globals.css) mientras
+                    la nueva sube y aparece (page-enter): un fundido cruzado. Header y barra no se mueven. */}
+                <ViewTransition enter="none" exit="pagina-sale" default="none">
+                  <div className={cn("page-enter min-w-0 space-y-6 dense:space-y-4", fillHeight && "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col")}>
+                    <HeaderTrailContext.Provider value={setTrailLevel}>
+                      <HeaderSearchSlot.Provider value={searchSlot}>{content}</HeaderSearchSlot.Provider>
+                    </HeaderTrailContext.Provider>
+                  </div>
+                </ViewTransition>
               </WorkspaceContainer>
             </main>
           </div>

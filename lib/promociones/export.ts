@@ -1,5 +1,3 @@
-import jsPDF from "jspdf"
-import autoTable from "jspdf-autotable"
 import { addReportFooter } from "@/lib/pdf-footer"
 import { PRINT_FONT_FAMILY, registerPrintFont } from "@/lib/print-font"
 import type { EmpleadoPromocion, AptitudStatus } from "./types"
@@ -166,6 +164,10 @@ function filtrosTexto(meta?: ExportMeta): string {
 //  PDF
 // ════════════════════════════════════════════════════════════════════════════
 export async function exportPromocionesPDF(empleados: EmpleadoPromocion[], meta?: ExportMeta) {
+    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+        import("jspdf"),
+        import("jspdf-autotable"),
+    ])
     const rows = buildRows(empleados)
     const kpis = computeKpis(empleados)
     const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" })

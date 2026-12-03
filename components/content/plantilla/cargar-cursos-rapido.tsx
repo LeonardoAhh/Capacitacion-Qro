@@ -19,6 +19,7 @@ import { notify } from "@/lib/notify"
 import { guardarCursos, leerCalificacion, type FilaCurso } from "@/lib/plantilla/cursos-import"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { cn } from "@/lib/utils"
+import { selectTriggerClasses } from "@/components/ui/select"
 
 /** Los números de la plantilla son de 4 dígitos: al completarlos se agrega sin pulsar nada. */
 const DIGITOS_AUTO = 4
@@ -153,7 +154,7 @@ function CursoPicker({
           aria-controls={listId}
           disabled={disabled}
           className={cn(
-            "h-(--control-height) w-full min-w-0 justify-between bg-card px-3 text-body-md font-normal shadow-none hover:bg-accent/60",
+            selectTriggerClasses(),
             CONTROL,
           )}
         >
@@ -540,7 +541,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                           placeholder="-"
                           value={fila.calificacion}
                           onChange={event => actualizarCalificacionFila(fila.id, event.target.value)}
-                          className="ml-auto h-8 w-20 text-right text-body-sm tabular-nums"
+                          className="ml-auto h-(--control-height-sm) w-20 text-right text-body-sm tabular-nums"
                         />
                       </TableCell>
                       <TableCell className="px-1 py-0 text-center">

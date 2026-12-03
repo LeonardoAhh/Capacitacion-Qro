@@ -19,6 +19,7 @@ export type SeccionNovedad =
   | "Reports"
   | "Formato TE"
   | "Menú"
+  | "Diseño"
   | "General"
 
 export interface Novedad {
@@ -32,6 +33,21 @@ export interface Novedad {
 }
 
 export const CHANGELOG: readonly Novedad[] = [
+  {
+    id: "2026-12-03",
+    fecha: "2026-12-03",
+    titulo: "Estrenamos nuevo diseño",
+    cambios: [
+      { seccion: "Diseño", texto: "El sistema tiene un diseño nuevo: más ordenado, más claro y más fácil de usar." },
+      { seccion: "Diseño", texto: "Las pantallas cargan más rápido y responden mejor al trabajar." },
+      { seccion: "Diseño", texto: "Las ventanas cambian de tamaño suavemente al agregar o quitar información, sin saltos." },
+      { seccion: "Plantilla", texto: "Nuevo apartado Departamentos: abre uno para ver sus puestos y cuántas personas tiene cada puesto." },
+      { seccion: "Plantilla", texto: "Al crear o editar un puesto eliges su tipo de evaluación: operativo, administrativo o jefe. Las evaluaciones nuevas de ese puesto usan ese formato." },
+      { seccion: "General", texto: "Departamentos, áreas, jefes y evaluadores ahora se actualizan dentro del sistema, sin esperar una nueva versión. Al cambiar el nombre de un departamento, las personas y registros que lo tienen pasan al nombre nuevo." },
+      { seccion: "General", texto: "Al evaluar, los evaluadores aparecen con su nombre como está en Plantilla." },
+      { seccion: "General", texto: "Los puestos escritos con acento, como Jefe de Logística, ya reciben sus propios objetivos en la evaluación." },
+    ],
+  },
   {
     id: "2026-12-02-2",
     fecha: "2026-12-02",

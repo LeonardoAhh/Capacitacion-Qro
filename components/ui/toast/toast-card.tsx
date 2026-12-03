@@ -152,7 +152,7 @@ export function ToastCard({ toast, effect, placement, paused, reducedMotion, onH
       <div
         ref={contentRef}
         className={cn(
-          "flex gap-3 px-4 py-3 transition-opacity duration-150",
+          "flex gap-3 px-4 py-3 transition-opacity duration-(--motion-fast-duration)",
           inlineAction && "items-center pr-10",
           placement.covered && "opacity-0",
         )}

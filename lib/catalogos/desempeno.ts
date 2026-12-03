@@ -1,3 +1,6 @@
+import { clavePuesto } from "./organizacion"
+import type { CatalogoOrganizacional } from "./organizacion-base"
+
 export const TIPO_LABEL: Record<string, string> = {
   operativo: "Operativo",
   administrativo: "Administrativo",
@@ -61,11 +64,21 @@ export const TIPO_DESEMPENO_POR_PUESTO = {
 
 export type TipoDesempeno = keyof typeof TIPO_DESEMPENO_POR_PUESTO
 
-export function getTipoDesempenoByPuesto(puesto: string): TipoDesempeno {
-  const normalized = puesto.toUpperCase().trim()
+// Sin acentos para comparar: "SUPERVISOR DE LOGÍSTICA" cuenta igual que "SUPERVISOR DE LOGISTICA".
+const sinAcentos = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+
+/**
+ * Tipo de evaluación de un puesto. Usa el tipo guardado en el puesto (catálogo leído de la base);
+ * si no se pasa catálogo o el puesto no lo tiene, lo deduce de las palabras clave.
+ */
+export function getTipoDesempenoByPuesto(puesto: string, catalogo?: CatalogoOrganizacional): TipoDesempeno {
+  const guardado = catalogo?.tipoPorPuesto[clavePuesto(puesto)]
+  if (guardado) return guardado
+
+  const normalized = sinAcentos(puesto.toUpperCase().trim())
 
   const matchList = (tipo: TipoDesempeno) =>
-    TIPO_DESEMPENO_POR_PUESTO[tipo].some((keyword) => normalized.includes(keyword))
+    TIPO_DESEMPENO_POR_PUESTO[tipo].some((keyword) => normalized.includes(sinAcentos(keyword)))
 
   if (
     matchList("jefe") &&
@@ -74,7 +87,6 @@ export function getTipoDesempenoByPuesto(puesto: string): TipoDesempeno {
     !normalized.includes("LIDER DE COTIZACIONES") &&
     !normalized.includes("SUPERVISOR DE LOGISTICA") &&
     !normalized.includes("LIDER DE PROYECTOS") &&
-    !normalized.includes("LÍDER DE PROYECTOS") &&
     !normalized.includes("COORDINADOR DE RPS")
   ) {
     return "jefe"

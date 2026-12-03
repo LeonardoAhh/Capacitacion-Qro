@@ -20,7 +20,7 @@ import {
   deadlineOptionLabel,
   FINDING_DATE_LABEL,
   FINDING_DEADLINES,
-  FINDING_DEPARTMENTS,
+  findingDepartments,
   isFindingDateValid,
   reconcileResponsibles,
   responsibleOptionsFor,
@@ -31,6 +31,7 @@ import {
   type FindingDeadline,
   type FindingStatus,
 } from "./finding-constraints"
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { FindingFileField } from "./finding-file-field"
 import { createFinding } from "./findings-data"
 import { notify } from "@/lib/notify"
@@ -55,9 +56,13 @@ interface CreateFindingDialogProps {
 
 export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures }: CreateFindingDialogProps) {
   const isFromCaptures = Boolean(fromCaptures)
-  const initialDepartments = fromCaptures && FINDING_DEPARTMENTS.includes(fromCaptures.area) ? [fromCaptures.area] : []
+  const { catalogo, loading: catalogoLoading } = useCatalogoOrganizacional()
+  const jefes = catalogo.jefesPorDepartamento
+  const departmentOptions = findingDepartments(jefes)
+  // El área de las fotos ya es un departamento válido; si el catálogo aún carga, se conserva igual.
+  const initialDepartments = fromCaptures && (catalogoLoading || departmentOptions.includes(fromCaptures.area)) ? [fromCaptures.area] : []
   // Si el departamento tiene un único jefe de área, lo preselecciona para evitar un clic repetitivo.
-  const initialResponsibles = reconcileResponsibles(initialDepartments, [])
+  const initialResponsibles = reconcileResponsibles(jefes, initialDepartments, [])
   const initialDescription = fromCaptures?.note?.trim().slice(0, MAX_FINDING_DESCRIPTION_LENGTH) ?? ""
   const initialDate = () => fromCaptures?.dateIso ?? hoyISO()
   const capturePhotos = fromCaptures?.photos ?? []
@@ -81,7 +86,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
   }
   const [saving, setSaving] = useState(false)
 
-  const responsibleOptions = responsibleOptionsFor(departments)
+  const responsibleOptions = responsibleOptionsFor(jefes, departments)
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen && saving) return
@@ -102,7 +107,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
 
   const handleDepartmentsChange = (next: string[]) => {
     setDepartments(next)
-    setResponsibles(current => reconcileResponsibles(next, current))
+    setResponsibles(current => reconcileResponsibles(jefes, next, current))
   }
 
   const handleSubmit = async (event?: FormEvent<HTMLFormElement>) => {
@@ -223,7 +228,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div className="space-y-2">
         <Label htmlFor="finding-department">Departamentos</Label>
-        <MultiSelect id="finding-department" options={FINDING_DEPARTMENTS} value={departments}
+        <MultiSelect id="finding-department" options={departmentOptions} value={departments} loading={catalogoLoading}
           onValueChange={handleDepartmentsChange} disabled={saving} aria-invalid={submitted && !departments.length} />
       </div>
 

@@ -355,6 +355,12 @@
    OVERRIDES DE IMPRESIÓN
 =================================================== */
 @media print {
+    .printRoot,
+    .printRoot--compact {
+        max-width: none !important;
+        padding: 0 !important;
+    }
+
     .footerText {
         display: flex !important;
         -webkit-print-color-adjust: exact;

@@ -109,7 +109,7 @@ export function WorkspaceSelection() {
                                 ? "border-primary ring-1 ring-primary shadow-[var(--floating-shadow)]"
                                 : !permitido
                                   ? "opacity-50"
-                                  : "group-hover:border-foreground/30 group-hover:shadow-[var(--floating-shadow)]"
+                                  : "group-hover:border-input group-hover:shadow-(--floating-shadow)"
                             )}
                           />
                           <span

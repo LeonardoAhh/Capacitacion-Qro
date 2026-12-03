@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { selectTriggerClasses, type SelectTriggerSize, type SelectTriggerVariant } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
+import { Spinner } from "@/components/ui/spinner"
 
 export interface MultiSelectProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value" | "onChange"> {
@@ -16,6 +17,8 @@ export interface MultiSelectProps
   emptyLabel?: string
   variant?: SelectTriggerVariant
   size?: SelectTriggerSize
+  /** Mientras llegan las opciones: no se abre y muestra el Spinner en lugar de la flecha, como Select. */
+  loading?: boolean
 }
 
 /**
@@ -34,6 +37,7 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
       variant = "default",
       size = "default",
       disabled,
+      loading = false,
       className,
       title,
       ...props
@@ -52,11 +56,12 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
         <DropdownMenuTrigger
           ref={ref}
           type="button"
-          disabled={disabled}
           title={triggerTitle}
           data-placeholder={selected.length === 0 ? "" : undefined}
-          className={cn(selectTriggerClasses(variant, size), className)}
+          className={cn(selectTriggerClasses(variant, size), loading && "disabled:cursor-progress disabled:opacity-100", className)}
           {...props}
+          disabled={disabled || loading}
+          aria-busy={loading || props["aria-busy"] || undefined}
         >
           <span className="min-w-0 flex-1 truncate text-left">
             {selected.length ? selected[0] : placeholder}
@@ -72,10 +77,12 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
               <span className="sr-only">{`, ${selected.slice(1).join(", ")}`}</span>
             </>
           )}
-          <ChevronDown
-            className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none group-data-[state=open]:rotate-180"
-            aria-hidden="true"
-          />
+          {loading
+            ? <Spinner label="Cargando opciones" className="text-muted-foreground" />
+            : <ChevronDown
+                className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-fast-duration) motion-reduce:transition-none group-data-[state=open]:rotate-180"
+                aria-hidden="true"
+              />}
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"

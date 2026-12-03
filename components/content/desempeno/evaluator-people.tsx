@@ -15,7 +15,8 @@ const LIST = "divide-y rounded-md border"
 const ROW = "flex min-h-(--control-height) items-center justify-between gap-3 px-3 py-1.5"
 const NOTE = "rounded-md border border-dashed px-3 py-4 text-center text-body-md text-muted-foreground"
 
-function EmployeeLine({ nombre, numero, detalle }: { nombre: string; numero: string; detalle?: string | null }) {
+/** Nombre del empleado con su número y un detalle (puesto o departamento) debajo. */
+export function EmployeeLine({ nombre, numero, detalle }: { nombre: string; numero: string; detalle?: string | null }) {
   return (
     <span className="min-w-0">
       <span className="block truncate text-label-sm text-foreground">{nombrePropio(nombre)}</span>

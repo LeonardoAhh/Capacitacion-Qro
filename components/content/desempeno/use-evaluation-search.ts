@@ -5,7 +5,9 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useDesempeno } from "@/lib/hooks/useDesempeno";
-import { EVALUADORES_PUESTO, normalizarPeriodoDesempeno } from "@/lib/catalogo";
+import { normalizarPeriodoDesempeno } from "@/lib/catalogo";
+import type { CatalogoOrganizacional } from "@/lib/catalogos/organizacion-base";
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional";
 import { getGruposEvaluadores } from "@/lib/desempeno/evaluadores";
 import { clearDraft, readDraft, readLastEvaluator, writeDraft, writeLastEvaluator, type EvaluationDraft } from "@/lib/desempeno/captura-local";
 import { UMBRAL_CALIFICACION_APROBATORIA, calcularPonderacion, type DesempenoData } from "@/lib/types/desempeno";
@@ -17,11 +19,11 @@ import { registerUnsavedChangesGuard } from "@/lib/unsaved-changes";
 const DRAFT_SAVE_DELAY_MS = 600;
 
 /** Último evaluador usado por la cuenta, si también es válido para esta persona. */
-function rememberedEvaluator(userId: string | undefined, data: DesempenoData): string | null {
+function rememberedEvaluator(userId: string | undefined, data: DesempenoData, catalogo: CatalogoOrganizacional): string | null {
   if (!userId || data.evaluador_nombre) return null;
   const nombre = readLastEvaluator(userId);
   if (!nombre) return null;
-  const grupos = getGruposEvaluadores({ puesto: data.puesto, evaluado: data.nombre });
+  const grupos = getGruposEvaluadores({ catalogo, puesto: data.puesto, evaluado: data.nombre });
   return grupos.some(({ evaluadores }) => evaluadores.includes(nombre)) ? nombre : null;
 }
 
@@ -52,6 +54,7 @@ export function useEvaluationSearch() {
   } = useRole();
   const { user } = useUser();
   const userId = user?.id;
+  const { catalogo, loading: catalogoLoading } = useCatalogoOrganizacional();
   // Borrador local de esta persona y periodo, ofrecido al cargarla.
   const [pendingDraft, setPendingDraft] = useState<EvaluationDraft | null>(null);
   const {
@@ -173,12 +176,12 @@ export function useEvaluationSearch() {
       setBaselineKey(null);
       setBaselineSnapshot(null);
     }
-  } else if (!loading && baselineKey !== identityKey) {
+  } else if (!loading && !catalogoLoading && baselineKey !== identityKey) {
     // El evaluador de la última evaluación guardada se propone antes de fijar la línea base,
     // así no cuenta como cambio sin guardar (al tener evaluador, rememberedEvaluator da null).
-    const evaluador = rememberedEvaluator(userId, data);
+    const evaluador = rememberedEvaluator(userId, data, catalogo);
     if (evaluador) {
-      setData({ ...data, evaluador_nombre: evaluador, evaluador_puesto: EVALUADORES_PUESTO[evaluador] ?? "" });
+      setData({ ...data, evaluador_nombre: evaluador, evaluador_puesto: catalogo.puestoPorEvaluador[evaluador] ?? "" });
     } else {
       setBaselineKey(identityKey);
       const snapshot = JSON.stringify(data);

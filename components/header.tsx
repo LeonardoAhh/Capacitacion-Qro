@@ -106,7 +106,9 @@ export default function Header({
   return (
     // Altura y barra de estado: .workspace-header en globals.css.
     // Mismo fondo que main (bg-background); la línea hairline marca dónde termina el header.
-    <header className={cn("workspace-header sticky top-0 z-20 shrink-0 border-b border-border bg-background", mobileOnly && "md:hidden")}>
+    // viewTransitionName: el header queda fijo y encima al cambiar de página (globals.css).
+    <header className={cn("workspace-header sticky top-0 z-20 shrink-0 border-b border-border bg-background", mobileOnly && "md:hidden")}
+      style={{ viewTransitionName: "workspace-header" }}>
       {/* Mismo contenedor que el contenido (96rem): título y botones alineados con la página de abajo. */}
       <WorkspaceContainer fullWidth={fullWidth} className="flex h-full items-center gap-1">
         <Button

@@ -21,6 +21,7 @@ import {
   FileText,
   HeartPulse,
   LayoutDashboard,
+  Printer,
   SquareKanban,
   SquarePen,
   Tags,
@@ -57,6 +58,7 @@ export const HOME_PATH = "/inicio"
 export const POST_LOGIN_PATH = WORKSPACE_SELECTION_PATH
 export const LOGIN_PATH = "/login"
 export const ASSIGNMENTS_PATH = "/asignaciones"
+export const CATALOGOS_PATH = "/catalogos"
 export const MOBILE_NAV_ID = "workspace-mobile-navigation"
 export const DESKTOP_NAV_ID = "workspace-desktop-navigation"
 export const MAIN_CONTENT_ID = "main-content"
@@ -113,6 +115,7 @@ export const NAV_SECTIONS: NavSection[] = [
     collapsible: true,
     items: [
       { label: "Formato TE", href: FORMATO_TE_PATH, icon: FileClock },
+      { label: "Formatos", href: "/formatos", icon: Printer },
     ],
   },
 ]
@@ -149,18 +152,15 @@ const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   "/promociones": "Categorías",
   "/promociones/reglas": "Reglas de promoción",
   "/asignaciones": "Asignaciones de evaluación",
-  "/cursos": "Cursos",
+  "/catalogos": "Catálogos de la organización",
   "/desempeno": "Evaluación de Desempeño",
   "/cumplimiento": "Cumplimiento de Evaluaciones",
-  "/desempeno/formatos": "Formatos de Evaluación en Blanco",
   [DESEMPENO.routes.pending]: DESEMPENO.pages.pending.title,
   [DESEMPENO.routes.objectives]: DESEMPENO.pages.objectives.title,
   [DESEMPENO.routes.late]: "Captura tardía",
 }
 
 const EXTRA_ROUTE_LABELS: Record<string, string> = {
-  "/ingresos-semanales": "Ingresos Semanales",
-  "/whatsapp": "WhatsApp Bot",
   "/guia-evaluador": "Guía Evaluador",
 }
 

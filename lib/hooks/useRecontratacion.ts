@@ -9,10 +9,8 @@ import {
   mesesIncidencias,
   periodosMensuales,
 } from '@/lib/recontratacion'
-import {
-  JEFES_DE_AREA_POR_DEPARTAMENTO,
-  normalizeDepartamento,
-} from '@/lib/catalogo'
+import { departamentoEn } from '@/lib/catalogo'
+import { cargarCatalogoOrganizacional } from '@/lib/catalogos/organizacion-base'
 import { UMBRAL_CALIFICACION_APROBATORIA } from '@/lib/types/desempeno'
 import type {
   RecontratacionPrintData,
@@ -21,28 +19,19 @@ import type {
 } from '@/components/content/recontratacion-print'
 
 /**
- * Jefe de área por departamento, con la llave normalizada (sin acentos, minúsculas)
- * para tolerar variaciones de escritura del departamento del empleado.
- */
-const JEFE_POR_DEPTO_NORM: Record<string, string> = Object.fromEntries(
-  Object.entries(JEFES_DE_AREA_POR_DEPARTAMENTO)
-    .map(([dept, jefes]) => [normalizeDepartamento(dept), (jefes[0] ?? '').trim()])
-    .filter(([, jefe]) => !!jefe),
-)
-
-/**
- * Detecta el jefe directo de un empleado. Fuente de verdad: catalogo
- * (`JEFES_DE_AREA_POR_DEPARTAMENTO` por departamento), así actualizar el
- * catálogo refleja el cambio en todos los formatos sin tocar la base.
- * Si el departamento no está en catalogo, cae a `employees.jefe_directo`
- * (por número), luego a `jefe_area` del registro, y por último "#N/D".
+ * Detecta el jefe directo de un empleado. Fuente de verdad: los jefes de su departamento en el
+ * catálogo de la base (el primero), sin importar acentos en el departamento. Si el departamento no
+ * tiene jefe, cae a `employees.jefe_directo` (por número), luego a `jefe_area` del registro, y por
+ * último "#N/D".
  */
 export async function detectarJefeDirecto(
   numero: string | null,
   jefeAreaFallback: string | null,
   departamento: string | null,
 ): Promise<string> {
-  const fromCatalogo = JEFE_POR_DEPTO_NORM[normalizeDepartamento(departamento)]
+  const { jefesPorDepartamento } = await cargarCatalogoOrganizacional()
+  const llave = departamentoEn(jefesPorDepartamento, departamento)
+  const fromCatalogo = llave ? jefesPorDepartamento[llave]?.[0]?.trim() : undefined
   if (fromCatalogo) return fromCatalogo
 
   if (numero) {

@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase/client"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
-import { JEFES_DE_AREA_POR_DEPARTAMENTO, normalizeDepartamento } from "@/lib/catalogo"
+import { normalizeDepartamento } from "@/lib/catalogo"
+import type { CatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
 
 export interface DncDepartment { id: string; name: string }
 export interface DncCourse { id: string; name: string }
@@ -75,15 +76,16 @@ export function aMayusculasDnc(texto: string): string {
 export const CAMPOS_TEXTO_NECESIDAD = ["necesidad", "funcion_actividad", "motivo", "beneficio", "motivo_no_autorizado"] as const
 
 /**
- * Responsables posibles del DNC de un departamento: su jefe registrado en el catálogo.
- * Si el departamento no está en el catálogo, se ofrecen todos los jefes.
+ * Responsables posibles del DNC de un departamento: sus jefes en el catálogo leído de la base.
+ * Si el departamento no tiene jefe, se ofrecen todos los jefes.
  */
-export function responsablesDnc(departamento: string): string[] {
+export function responsablesDnc(departamento: string, catalogo: CatalogoOrganizacional): string[] {
+  const jefes = catalogo.jefesPorDepartamento
   const objetivo = normalizeDepartamento(departamento)
-  const propios = Object.entries(JEFES_DE_AREA_POR_DEPARTAMENTO)
+  const propios = Object.entries(jefes)
     .find(([nombre]) => normalizeDepartamento(nombre) === objetivo)?.[1]
   if (propios?.length) return propios
-  return [...new Set(Object.values(JEFES_DE_AREA_POR_DEPARTAMENTO).flat())]
+  return [...new Set(Object.values(jefes).flat())]
     .sort((left, right) => left.localeCompare(right, "es"))
 }
 

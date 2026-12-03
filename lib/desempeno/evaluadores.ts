@@ -1,18 +1,14 @@
 import {
-  DEPARTAMENTO_POR_GRUPO_EVALUADOR,
   DEPARTAMENTO_SIN_ASIGNAR,
-  DEPARTAMENTOS_EVALUADORES,
   getDepartamentoByPuesto,
   normalizeDepartamento,
 } from "@/lib/catalogo"
+import type { CatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
 
 export interface GrupoEvaluadores {
   grupo: string
   evaluadores: string[]
 }
-
-const TODOS: GrupoEvaluadores[] = Object.entries(DEPARTAMENTOS_EVALUADORES)
-  .map(([grupo, evaluadores]) => ({ grupo, evaluadores }))
 
 function sinPersona(grupos: GrupoEvaluadores[], nombre?: string | null): GrupoEvaluadores[] {
   if (!nombre) return grupos
@@ -28,17 +24,20 @@ function sinPersona(grupos: GrupoEvaluadores[], nombre?: string | null): GrupoEv
  * departamento, si el departamento no tiene evaluadores o si `actual`
  * quedaría fuera de la lista filtrada.
  */
-export function getGruposEvaluadores({ puesto, evaluado, actual }: {
+export function getGruposEvaluadores({ catalogo, puesto, evaluado, actual }: {
+  catalogo: CatalogoOrganizacional
   puesto?: string | null
   evaluado?: string | null
   actual?: string | null
 }): GrupoEvaluadores[] {
-  const todos = sinPersona(TODOS, evaluado)
-  const departamento = getDepartamentoByPuesto(puesto)
+  const grupos = Object.entries(catalogo.gruposEvaluadores)
+    .map(([grupo, evaluadores]) => ({ grupo, evaluadores }))
+  const todos = sinPersona(grupos, evaluado)
+  const departamento = getDepartamentoByPuesto(puesto, catalogo)
   if (departamento === DEPARTAMENTO_SIN_ASIGNAR) return todos
 
   const objetivo = normalizeDepartamento(departamento)
-  const destinoDe = (grupo: string) => DEPARTAMENTO_POR_GRUPO_EVALUADOR[grupo]
+  const destinoDe = (grupo: string) => catalogo.departamentoPorGrupo[grupo]
   const propios = todos.filter(({ grupo }) => {
     const destino = destinoDe(grupo)
     return destino != null && normalizeDepartamento(destino) === objetivo

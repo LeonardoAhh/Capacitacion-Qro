@@ -140,8 +140,8 @@ export function InstallPrompt({ waitForChangelog = true }: {
               <Button
                 type="button"
                 variant="ghost"
-                size="xs"
-                className="size-8 shrink-0 px-0 text-muted-foreground hover:text-foreground"
+                size="icon-sm"
+                className="shrink-0 text-muted-foreground hover:text-foreground"
                 aria-label="Cerrar invitación para instalar"
                 onClick={dismiss}
               >

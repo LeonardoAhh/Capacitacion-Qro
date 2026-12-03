@@ -4,6 +4,7 @@ import "@/app/globals.css"
 import fontSans from "@/lib/fonts"
 import { ThemeProvider } from "@/components/theme-context"
 import { PWARegister } from "@/components/pwa-register"
+import { ActivityReporter } from "@/components/activity-reporter"
 import { Toaster } from "@/components/ui/toast/toaster"
 import { ConfirmProvider } from "@/components/ui/confirm-dialog"
 import { ConnectionStatus } from "@/components/connection-status"
@@ -90,6 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <MaintenanceGuard>{children}</MaintenanceGuard>
                 {/* App-wide overlays share the display preferences provider. */}
                 <PWARegister />
+                <ActivityReporter />
                 <UpdateBanner />
                 <Toaster />
                 <ConfirmProvider />

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { AnimatePresence, motion } from "framer-motion"
 import { Megaphone as MegaphoneIcon } from "lucide"
-import { ChartColumn, ClipboardPenLine, FileClock, FileText, HardHat, HeartPulse, LayoutDashboard, Megaphone, Monitor, PanelLeft, Search, Tags, UserPlus, UsersRound, X, type LucideIcon } from "lucide-react"
+import { ChartColumn, ClipboardPenLine, FileClock, FileText, HardHat, HeartPulse, LayoutDashboard, Megaphone, Monitor, Palette, PanelLeft, Search, Tags, UserPlus, UsersRound, X, type LucideIcon } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
 import { Button } from "@/components/ui/button"
 import { CompactPager } from "@/components/ui/compact-pager"
@@ -34,6 +34,7 @@ const ICONO_SECCION: Record<SeccionNovedad, LucideIcon> = {
   Reports: FileText,
   "Formato TE": FileClock,
   Menú: PanelLeft,
+  Diseño: Palette,
   General: Monitor,
 }
 
@@ -41,7 +42,8 @@ const ICONO_SECCION: Record<SeccionNovedad, LucideIcon> = {
 function porSeccion(cambios: Novedad["cambios"]): [SeccionNovedad, string[]][] {
   const grupos = new Map<SeccionNovedad, string[]>()
   for (const { seccion, texto } of cambios) grupos.set(seccion, [...(grupos.get(seccion) ?? []), texto])
-  return [...grupos]
+  // Apartados en orden alfabético (A-Z), como las demás barras internas.
+  return [...grupos].sort(([a], [b]) => a.localeCompare(b, "es"))
 }
 
 const formatFecha = (fecha: string) =>
@@ -140,8 +142,8 @@ export function Changelog() {
               <Button
                 type="button"
                 variant="ghost"
-                size="xs"
-                className="size-8 shrink-0 px-0 text-muted-foreground hover:text-foreground"
+                size="icon-sm"
+                className="shrink-0 text-muted-foreground hover:text-foreground"
                 aria-label="Cerrar aviso de novedades"
                 onClick={() => setCerradoAviso(true)}
               >

@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { AutoHeight } from "@/components/ui/auto-height"
 
 const Dialog = DialogPrimitive.Root
 const DialogTrigger = DialogPrimitive.Trigger
@@ -59,7 +60,7 @@ const DialogContent = React.forwardRef<
           "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
           "data-[state=closed]:slide-out-to-bottom-4 data-[state=open]:slide-in-from-bottom-4",
           "sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95",
-          "duration-200 motion-reduce:animate-none",
+          "duration-(--motion-base-duration) motion-reduce:animate-none",
           DIALOG_WIDTHS[size],
           className,
         )}
@@ -70,12 +71,12 @@ const DialogContent = React.forwardRef<
           children
         ) : (
           <>
-            {/* Área scrollable */}
+            {/* Área scrollable; su alto sigue al contenido con transición, como ModalBody. */}
             <div
               className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 sm:px-6 sm:pt-4", footer ? "pb-4 sm:pb-6" : "safe-bottom-content")}
               style={{ scrollbarGutter: "stable" }}
             >
-              {children}
+              <AutoHeight>{children}</AutoHeight>
             </div>
 
             {footer}

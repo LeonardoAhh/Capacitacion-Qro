@@ -1,4 +1,5 @@
 import type { Objetivo } from "@/lib/types/desempeno"
+import { clavePuesto } from "@/lib/catalogos/organizacion"
 import { _OBJETIVOS_GERENTE_PLANTA, _OBJETIVOS_GERENTE_PRODUCCION, _OBJETIVOS_GERENTE_PROYECTOS } from "./objetivos/gerencias"
 import { _OBJETIVOS_JEFE_PROCESO, _OBJETIVOS_JEFE_PRODUCCION, _OBJETIVOS_ASISTENTE_PRODUCCION, _OBJETIVOS_OPERADOR_MAQUINA, _OBJETIVOS_AUXILIAR_BASCULA, _OBJETIVOS_AUXILIAR_SUPERVISOR, _OBJETIVOS_CAPTURISTA_RPS, _OBJETIVOS_CHECK_LIST, _OBJETIVOS_MATERIALISTA, _OBJETIVOS_PREPARADOR, _OBJETIVOS_AUXILIAR_SCRAP, _OBJETIVOS_SUPERVISOR_MONTAJE, _OBJETIVOS_MONTADOR_MOLDES, _OBJETIVOS_SUPERVISOR_PRODUCCION, _OBJETIVOS_INGENIERO_PROCESO, _OBJETIVOS_PLANEADOR_PRODUCCION } from "./objetivos/produccion"
 import { _OBJETIVOS_GERENTE_CALIDAD, _OBJETIVOS_INSPEC, _OBJETIVOS_RECIBO, _OBJETIVOS_INGENIERO_CALIDAD, _OBJETIVOS_AUXILIAR_CALIDAD, _OBJETIVOS_SUPERVISOR_ACABADOS, _OBJETIVOS_OPERADOR_ACABADOS, _OBJETIVOS_RESIDENTE_CALIDAD } from "./objetivos/calidad"
@@ -165,3 +166,12 @@ export const OBJETIVOS_POR_PUESTO: Record<string, Objetivo[]> = {
     "LIDER DE PROYECTOS D": _OBJETIVOS_LIDER_PROYECTOS,
     "LIDER DE COTIZACIONES": _OBJETIVOS_LIDER_COTIZACIONES,
 };
+
+// Mismo registro con llaves sin acentos: los puestos de la base pueden escribirse con acento
+// ("JEFE DE LOGÍSTICA") y aquí sin él.
+const OBJETIVOS_POR_CLAVE = new Map(Object.entries(OBJETIVOS_POR_PUESTO).map(([puesto, objetivos]) => [clavePuesto(puesto), objetivos]))
+
+/** Objetivos propios de un puesto, sin importar acentos ni mayúsculas; undefined si no tiene. */
+export function objetivosDePuesto(puesto: string): Objetivo[] | undefined {
+  return OBJETIVOS_POR_CLAVE.get(clavePuesto(puesto))
+}

@@ -34,7 +34,7 @@ const ITEM = cn(SIDEBAR_MENU_ROW, "gap-2 px-2 text-body-md focus:bg-transparent 
 const SEPARADOR = "mx-2 my-0"
 const OPCION = cn(SIDEBAR_MENU_ROW, "text-body-md")
 // Anillo de foco por dentro: la barra lateral recorta lo que sale de ella (overflow por la animación).
-const TRIGGER = "flex min-h-(--control-height) w-full min-w-0 items-center gap-2 rounded-md px-2.5 text-foreground transition-colors duration-150 hover:bg-muted/60 data-[state=open]:bg-muted/60 motion-reduce:transition-none focus-inset"
+const TRIGGER = "flex min-h-(--control-height) w-full min-w-0 items-center gap-2 rounded-md px-2.5 text-foreground transition-colors duration-(--motion-fast-duration) hover:bg-muted/60 data-[state=open]:bg-muted/60 motion-reduce:transition-none focus-inset"
 
 type AccountMenuProps = {
   onNavigate?: () => void

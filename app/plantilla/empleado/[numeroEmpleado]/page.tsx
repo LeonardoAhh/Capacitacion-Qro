@@ -6,8 +6,6 @@ export const metadata: Metadata = {
   title: "Registros del empleado",
 }
 
-const ORIGEN_INGRESOS = "ingresos-semanales"
-
 export default async function EmpleadoRegistrosRoute({
   params,
   searchParams,
@@ -17,16 +15,13 @@ export default async function EmpleadoRegistrosRoute({
 }) {
   const { numeroEmpleado } = await params
   const { seccion, origen } = await searchParams
-  const desdeIngresos = origen === ORIGEN_INGRESOS
 
   return (
     <EmpleadoRegistrosPage
       key={numeroEmpleado}
       numeroEmpleado={numeroEmpleado}
       seccionInicial={isRegistrosSeccion(seccion) ? seccion : REGISTROS_SECCIONES[0]}
-      headerParents={desdeIngresos
-        ? [{ label: "Ingresos semanales", href: "/ingresos-semanales" }]
-        : [{ label: "Plantilla", href: PLANTILLA_PATH, back: origen === "plantilla" }]}
+      headerParents={[{ label: "Plantilla", href: PLANTILLA_PATH, back: origen === "plantilla" }]}
     />
   )
 }

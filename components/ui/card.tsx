@@ -21,7 +21,7 @@ const Card = React.forwardRef<
         // Nivel 2 (flotante) de design.md: borde + sombra suave en capas, la misma de menús y modales.
         "rounded-xl border bg-card text-card-foreground shadow-(--floating-shadow)",
         (interactive ?? Boolean(props.onClick)) &&
-          "transition-[box-shadow,transform,border-color] duration-150 hover:-translate-y-px hover:shadow-(--floating-shadow-hover) motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+          "transition-[box-shadow,transform,border-color] duration-(--motion-fast-duration) hover:-translate-y-px hover:shadow-(--floating-shadow-hover) motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         className
       )}
       {...props}
