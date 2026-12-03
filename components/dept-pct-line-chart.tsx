@@ -11,14 +11,10 @@ export interface DeptPct {
   pct: number
 }
 
-/** Ancho mínimo por departamento: con muchos, la gráfica hace scroll horizontal en vez de encimar nombres. */
-const MIN_WIDTH_PER_DEPT = 72
-const abrevDept = (departamento: string) => {
-  const nombre = nombrePropio(departamento)
-  return nombre.length <= 12 ? nombre : `${nombre.substring(0, 11)}…`
-}
+/** Ancho mínimo por punto: con muchos, la gráfica hace scroll horizontal en vez de apretar valores. */
+const MIN_WIDTH_PER_DEPT = 56
 
-/** Porcentaje por departamento en línea curva con área suave, meta de referencia y puntos por estado. */
+/** Porcentaje por categoría en línea curva con área suave, meta de referencia y puntos por estado. */
 export function DeptPctLineChart<T extends DeptPct>({
   data, meta, ticks, colorOf, header, renderTooltip, ariaLabel, expanded, animate = true, metaLabel = false,
 }: {
@@ -37,7 +33,7 @@ export function DeptPctLineChart<T extends DeptPct>({
   return (
     <SeriesLineChart
       data={data}
-      getXLabel={item => abrevDept(item.departamento)}
+      getXLabel={item => nombrePropio(item.departamento)}
       ariaLabel={ariaLabel}
       header={header}
       yDomain={[0, 100]}
@@ -45,9 +41,9 @@ export function DeptPctLineChart<T extends DeptPct>({
       formatY={value => `${value}%`}
       referenceLine={{ value: meta, label: metaLabel ? `Meta ${meta}%` : undefined }}
       minPointWidth={MIN_WIDTH_PER_DEPT}
-      angledXLabels
+      hideXLabels
       animate={animate}
-      plotClassName={panelChartClass(expanded, "h-80")}
+      plotClassName={panelChartClass(expanded, "h-64")}
       className={cn(expanded && "flex-1")}
       series={[
         {

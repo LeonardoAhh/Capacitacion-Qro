@@ -10,6 +10,7 @@ import {
 } from "@/lib/desempeno/actas-evaluacion"
 import { crearBorradorEvaluacion } from "@/lib/desempeno/crear-borrador"
 import { cargarCatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
+import { cargarCatalogoObjetivos } from "@/lib/desempeno/objetivos-base"
 import { aplicarRetardosDelPeriodo } from "@/lib/desempeno/retardos-evaluacion"
 import { cargarEvaluacionesVencidas, guardarEvaluacionTardia, type EvaluacionVencida } from "@/lib/desempeno/regularizacion/servicio"
 import { validarEvaluacion, type DesempenoData } from "@/lib/types/desempeno"
@@ -83,16 +84,17 @@ export function useRegularizacion(enabled: boolean) {
     setMotivo("")
     setLoadingDraft(true)
     try {
-      const [{ data: incidencias, error: queryError }, catalogo] = await Promise.all([
+      const [{ data: incidencias, error: queryError }, catalogo, catalogoObjetivos] = await Promise.all([
         supabase
           .from("incidencias")
           .select("categoria, valor, notas, mes")
           .eq("numero_empleado", entry.numero),
         cargarCatalogoOrganizacional(),
+        cargarCatalogoObjetivos().catch(() => null),
       ])
       if (queryError) throw queryError
       if (id !== request.current) return
-      const baseDraft = crearBorradorEvaluacion(entry, entry.periodo, incidencias ?? [], entry.hito_nuevo_ingreso, catalogo)
+      const baseDraft = crearBorradorEvaluacion(entry, entry.periodo, incidencias ?? [], entry.hito_nuevo_ingreso, catalogo, catalogoObjetivos)
       const withActas = await aplicarActasDelPeriodo(baseDraft)
       const withReglamento = await aplicarIncumplimientosReglamentoDelPeriodo(withActas)
       const draft = await aplicarRetardosDelPeriodo(withReglamento)

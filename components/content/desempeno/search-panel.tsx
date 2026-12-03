@@ -60,12 +60,12 @@ export function SearchPanel({
               inputRef.current?.focus();
             }} onFocus={() => setShowSugg(true)} onBlur={() => setShowSugg(false)} onKeyDown={onInputKeyDown} disabled={loading} placeholder={DESEMPENO.search.placeholder} label={DESEMPENO.search.label} aria-describedby={`${searchId}-help`} aria-controls={expanded && !suggestionError ? listId : undefined} aria-activedescendant={expanded && !suggLoading && suggestions[activeIdx] ? `${listId}-${activeIdx}` : undefined} className="md:[&_input]:h-(--control-height-sm)" autoComplete="off" role="combobox" aria-expanded={expanded} aria-autocomplete="list" />
 
-            {showMinLengthHint && <div role="status" className="absolute z-20 mt-1 w-full ui-floating-surface bg-popover px-3 py-2 text-body-sm text-muted-foreground">
+            {showMinLengthHint && <div role="status" className="absolute z-50 mt-1 w-full ui-floating-surface bg-popover px-3 py-2 text-body-sm text-muted-foreground">
               {DESEMPENO.search.help}
             </div>}
 
             {expanded && suggLoading && (
-              <div id={listId} role="listbox" aria-label={DESEMPENO.search.label} aria-busy="true" className="absolute z-20 mt-1 w-full ui-floating-surface bg-popover p-2">
+              <div id={listId} role="listbox" aria-label={DESEMPENO.search.label} aria-busy="true" className="absolute z-50 mt-1 w-full ui-floating-surface bg-popover p-2">
                 <span role="status" className="sr-only">Buscando sugerencias de empleados</span>
                 <div aria-hidden="true" className="space-y-2">
                   {[0, 1, 2].map(row => (
@@ -79,11 +79,11 @@ export function SearchPanel({
               </div>
             )}
             {expanded && !suggLoading && suggestionError && (
-              <div role="alert" className="absolute z-20 mt-1 w-full ui-floating-surface bg-popover px-3 py-2 text-body-md text-muted-foreground">
+              <div role="alert" className="absolute z-50 mt-1 w-full ui-floating-surface bg-popover px-3 py-2 text-body-md text-muted-foreground">
                 No se pudieron cargar las sugerencias. Inténtalo de nuevo.
               </div>
             )}
-            {expanded && !suggLoading && !suggestionError && <div id={listId} role="listbox" aria-label={DESEMPENO.search.label} className="absolute z-20 mt-1 w-full overflow-hidden ui-floating-surface bg-popover text-popover-foreground">
+            {expanded && !suggLoading && !suggestionError && <div id={listId} role="listbox" aria-label={DESEMPENO.search.label} className="absolute z-50 mt-1 w-full overflow-hidden ui-floating-surface bg-popover text-popover-foreground">
               {suggestions.length === 0 ? <div className="px-3 py-2 text-body-md text-muted-foreground">Sin coincidencias</div> : suggestions.map((s, idx) => <button key={s.numero} type="button" id={`${listId}-${idx}`} role="option" tabIndex={-1} aria-selected={idx === activeIdx} onMouseDown={e => e.preventDefault()} onClick={() => {
                 setNumeroBuscado(s.numero);
                 doBuscar(s.numero);

@@ -123,8 +123,8 @@ export default function TrainingHoursKPI() {
 
   return (
     <div className="space-y-4">
-      <ExpandablePanel variant="band" label="Horas de capacitación" testId="training-hours-kpi-card">
-        {({ expanded }) => (
+      <ExpandablePanel variant="band" hideTitle label="Horas de capacitación" testId="training-hours-kpi-card">
+        {({ expanded, titleSlot }) => (
           <>
             {loading ? (
               <div role="status" aria-label="Cargando horas de capacitación" className="space-y-4">
@@ -149,6 +149,9 @@ export default function TrainingHoursKPI() {
                 header={{
                   title: active => active ? active.fullLabel : "Horas / mes",
                   value: active => `${formatNumber(active ? active.hours : grandTotal)} h`,
+                  // Una línea en la franja gris, en lugar del nombre del panel (al ampliar, el nombre vuelve).
+                  inline: true,
+                  container: titleSlot,
                 }}
                 formatY={v => formatNumber(v)}
                 allowDecimals={false}

@@ -55,12 +55,19 @@ css
 --input:             #929289;   /* borde de campos: 3:1 (WCAG 1.4.11) */
 --ring:              var(--muted-foreground);
 --sidebar:           var(--card);
---chart-1:           #16a34a;
---chart-2:           #0070f3;
---chart-3:           #f5a524;
---chart-4:           #7c51c8;
---chart-5:           #d4356a;
---success:           var(--chart-1-deep);   /* #116338 */
+--chart-1:           #0e7c71;   /* Turquesa (12 tonos exclusivos de gráficas, >= 4.5:1 AA) */
+--chart-2:           #603acb;   /* Violeta */
+--chart-3:           #836b0b;   /* Ocre */
+--chart-4:           #b8235f;   /* Frambuesa */
+--chart-5:           #53741b;   /* Oliva */
+--chart-6:           #3846bc;   /* Índigo */
+--chart-7:           #0f7185;   /* Petróleo */
+--chart-8:           #a531a1;   /* Orquídea */
+--chart-9:           #31722c;   /* Musgo */
+--chart-10:          #8636b5;   /* Amatista */
+--chart-11:          #b22483;   /* Fucsia */
+--chart-12:          #7d5731;   /* Bronce */
+--success:           #116338;
 --warning:           #f5a623;
 --warning-deep:      #8f3e0e;
 --info:              #0a5b8d;
@@ -83,12 +90,19 @@ css
 --input:             #666671;
 --ring:              var(--muted-foreground);
 --sidebar:           var(--card);
---chart-1:           #22c55e;
---chart-2:           #3d9bff;
---chart-3:           #f6ae31;
---chart-4:           #ac86ea;
---chart-5:           #eb7099;
---success:           var(--chart-1-deep);   /* #47ca8b */
+--chart-1:           #41d2c4;
+--chart-2:           #a488f2;
+--chart-3:           #e7c640;
+--chart-4:           #ee77a7;
+--chart-5:           #a0ce50;
+--chart-6:           #818cee;
+--chart-7:           #40c3dd;
+--chart-8:           #e580e2;
+--chart-9:           #67c760;
+--chart-10:          #c78aea;
+--chart-11:          #ea75c3;
+--chart-12:          #ca9968;
+--success:           #47ca8b;
 --warning-deep:      #f0a43e;
 --info:              #6bbdeb;
 
@@ -358,6 +372,7 @@ Checklist rápida — el agente debe verificarla:
 □ ¿Los controles interactivos tienen ≥44px de hit area?
 □ ¿El focus es visible y sale de la regla única de globals.css (--ring, sin clases propias)?
 □ ¿Los colores salen de var(--token), no de hex hardcodeado?
+□ ¿En las barras los filtros van a la izquierda y las acciones a la derecha, con la principal al final? (Excepción: franjas de paneles de /inicio.)
 □ ¿Los controles de toolbar usan size="sm" (--control-height-sm), los inputs usan border-border bg-card, los filtros usan FilterBar y los tabs usan Tabs de linea inferior?
 □ ¿Compila (npm run build) y pasa impeccable detect --json sin hallazgos?
 9. Cuándo preguntar en vez de asumir

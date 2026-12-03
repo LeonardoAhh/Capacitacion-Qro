@@ -57,7 +57,7 @@ export function HeroPreview() {
                     <span className="hidden truncate md:inline">{step.label}</span>
                     {/* Barra del paso activo: se llena mientras corre el tiempo del paso. */}
                     {active && (
-                      <span aria-hidden="true" className="absolute inset-x-2 bottom-0 h-0.5 overflow-hidden rounded-full bg-muted">
+                      <span aria-hidden="true" className="absolute inset-x-2 bottom-0 h-0.5 overflow-hidden rounded-sm bg-muted">
                         <span key={`${index}-${autoplay}`}
                           className={cn("block h-full origin-left bg-primary", autoplay && "guide-progress")}
                           style={autoplay ? { animationDuration: `${STEP_DURATION_MS}ms` } : undefined} />

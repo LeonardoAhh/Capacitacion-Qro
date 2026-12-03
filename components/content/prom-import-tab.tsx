@@ -132,7 +132,7 @@ export function PromDatosPreview({
               {datosPreview.map((r) => (
                 <TableRow key={r["N.N"]} className="text-body-md">
                   <TableCell className="font-sans font-medium">{r["N.N"]}</TableCell>
-                  <TableCell>{r["Fecha Inicio Puesto"] || <span className="text-muted-foreground italic">—</span>}</TableCell>
+                  <TableCell>{r["Fecha Inicio Puesto"] || <span className="text-muted-foreground">—</span>}</TableCell>
                   <TableCell className="text-center">
                     <span className={r["Desempeño Actual (%)"] && parseFloat(r["Desempeño Actual (%)"]) > 0
                       ? "font-semibold text-success"
@@ -140,7 +140,7 @@ export function PromDatosPreview({
                       {r["Desempeño Actual (%)"] || "—"}
                     </span>
                   </TableCell>
-                  <TableCell>{r["Periodo de Evaluación"] || <span className="text-muted-foreground italic">—</span>}</TableCell>
+                  <TableCell>{r["Periodo de Evaluación"] || <span className="text-muted-foreground">—</span>}</TableCell>
                   <TableCell className="text-center">
                     {r["Última Calificación Examen (%)"]
                       ? <span className="font-semibold">{r["Última Calificación Examen (%)"]}</span>

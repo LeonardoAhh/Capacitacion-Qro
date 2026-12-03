@@ -1,14 +1,14 @@
 "use client"
 
+import { createPortal } from "react-dom"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import { useState } from "react"
-import { Building2, CalendarDays, CalendarRange, Timer, Users } from "lucide-react"
+import { useState, type ReactNode } from "react"
+import { Building2, CalendarDays, CalendarRange, Eye, Timer, Users } from "lucide-react"
 import { AutoHeight } from "@/components/ui/auto-height"
 import { FilterBar, type Filter, type FilterFieldDef, type FilterOption } from "@/components/ui/filter-token-bar"
 import { SeriesLineChart } from "@/components/ui/line-chart"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError, PanelLegend,
   panelChartClass,
@@ -23,13 +23,18 @@ import { capitalize, formatMonth, type RegistroPorDiaConfig } from "@/lib/planti
 
 type Vista = "departamentos" | "personal"
 
+const VISTAS: readonly { value: Vista; label: string; glyph: ReactNode }[] = [
+  { value: "departamentos", label: "Departamentos", glyph: <Building2 aria-hidden="true" /> },
+  { value: "personal", label: "Personal", glyph: <Users aria-hidden="true" /> },
+]
+
 const PERIODOS: readonly { value: TipoPeriodo; label: string }[] = [
   { value: "semana", label: "Semana" },
   { value: "mes", label: "Mes" },
 ]
 
-/** La paleta tiene 5 tonos: del sexto departamento en adelante se repite el tono con línea punteada y punto hueco. */
-const CHART_HUES = 5
+/** La paleta tiene 12 tonos: del decimotercer departamento en adelante se repite el tono con línea punteada. */
+const CHART_HUES = 12
 const lineColor = (index: number) => `hsl(var(--chart-${(index % CHART_HUES) + 1}))`
 const isSecondary = (index: number) => index >= CHART_HUES
 
@@ -163,16 +168,18 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
     { id: "periodo", label: "Periodo", icon: <CalendarRange aria-hidden="true" />, operators: [], options: PERIODOS.map(item => ({ ...item })) },
     { id: "valor", label: unidad, icon: <CalendarDays aria-hidden="true" />, operators: [], options: opcionesPeriodo(tipo, actual[tipo], inicio, primerMes) },
   ]
-  const filtros: Filter[] = [
-    { id: "periodo", field: "periodo", operator: "is", values: [tipo], locked: true },
-    { id: "valor", field: "valor", operator: "is", values: [inicio], locked: true },
-  ]
-
   const totalRegistros = data ? data.empleados.reduce((sum, emp) => sum + emp.cantidad, 0) : 0
   const totalMinutos = data && config.conMinutos ? data.empleados.reduce((sum, emp) => sum + emp.minutos, 0) : 0
   const formatoConteo = (n: number) => `${n.toLocaleString("es-MX")} ${n === 1 ? config.singular : config.plural}`
   const sumaPunto = (punto: RegistrosPunto) => punto.valores.reduce((sum, v) => sum + (v ?? 0), 0)
   const hayDatos = !loading && !error && Boolean(data && data.empleados.length > 0)
+  // Vista: solo con registros (sin ellos no hay nada que ver de otra forma).
+  if (hayDatos) campos.push({ id: "vista", label: "Vista", icon: <Eye aria-hidden="true" />, operators: [], options: VISTAS.map(item => ({ ...item })) })
+  const filtros: Filter[] = [
+    { id: "periodo", field: "periodo", operator: "is", values: [tipo], locked: true },
+    { id: "valor", field: "valor", operator: "is", values: [inicio], locked: true },
+    ...(hayDatos ? [{ id: "vista", field: "vista", operator: "is", values: [vista], locked: true } satisfies Filter] : []),
+  ]
   const activoVisible = vista === "departamentos" && hayDatos ? puntoActivo : null
 
   const kpiTitulo = activoVisible ? capitalize(tituloPunto(tipo, activoVisible)) : `Total en ${periodo}`
@@ -205,8 +212,10 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
         <PanelError message={error} onRetry={refresh} />
       ) : !data || data.empleados.length === 0 ? (
         <PanelEmpty
-          icon={<Timer className="size-6 text-muted-foreground" aria-hidden="true" />}
+          size="sm"
+          icon={<Timer className="text-muted-foreground" aria-hidden="true" />}
           title={`Sin ${config.plural} en ${periodo}.`}
+          hint={`Cambia ${tipo === "semana" ? "la semana" : "el mes"} para ver ${tipo === "semana" ? "otras" : "otros"}.`}
         />
       ) : vista === "personal" ? (
         <TablaPersonal empleados={data.empleados} plural={config.plural} conMinutos={config.conMinutos} />
@@ -241,6 +250,7 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
 
   return (
     <ExpandablePanel
+      hideTitle
       variant="band"
       label={label}
       headerActions={
@@ -251,6 +261,8 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
           value={filtros}
           onChange={next => {
             setPuntoActivo(null)
+            const siguienteVista = next.find(filter => filter.field === "vista")?.values[0] as Vista | undefined
+            if (siguienteVista && siguienteVista !== vista) { setVista(siguienteVista); return }
             const siguienteTipo = next.find(filter => filter.field === "periodo")?.values[0] as TipoPeriodo | undefined
             if (siguienteTipo && siguienteTipo !== tipo) { setTipo(siguienteTipo); return }
             const siguiente = next.find(filter => filter.field === "valor")?.values[0]
@@ -259,27 +271,25 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
         />
       }
     >
-      {({ expanded }) => (
+      {({ expanded, titleSlot }) => (
         <div className={cn("space-y-4", expanded && "flex min-h-0 flex-1 flex-col")}>
-          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-            {hayDatos ? (
-              <div className="min-w-0">
-                <p className="text-body-sm text-muted-foreground">{kpiTitulo}</p>
-                <p className="text-heading-lg tabular-nums text-foreground">{kpiValor}</p>
-                {kpiDetalle && (
-                  <p className="mt-0.5 text-body-sm text-muted-foreground">{kpiDetalle}</p>
-                )}
-              </div>
-            ) : (
-              <div aria-hidden="true" />
-            )}
-            <Tabs value={vista} onValueChange={value => { setPuntoActivo(null); setVista(value as Vista) }} className="max-sm:w-full">
-              <TabsList aria-label="Vista" className="max-sm:grid max-sm:w-full max-sm:grid-cols-2">
-                <TabsTrigger value="departamentos"><Building2 aria-hidden="true" />Departamentos</TabsTrigger>
-                <TabsTrigger value="personal"><Users aria-hidden="true" />Personal</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
+          {/* Título y cifra en la franja gris (una línea), también en cero: el indicador no pierde su nombre. */}
+          {titleSlot && !loading && !error && createPortal(
+            <p className="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
+              <span className="truncate text-label-sm text-muted-foreground">{kpiTitulo}</span>
+              <span className="text-heading-md tabular-nums text-foreground">{kpiValor}</span>
+            </p>,
+            titleSlot,
+          )}
+          {hayDatos && (titleSlot ? (
+            <p className="min-w-0 text-body-sm text-muted-foreground">{kpiDetalle}</p>
+          ) : (
+            <div className="min-w-0">
+              <p className="text-body-sm text-muted-foreground">{kpiTitulo}</p>
+              <p className="text-heading-lg tabular-nums text-foreground">{kpiValor}</p>
+              {kpiDetalle && <p className="mt-0.5 text-body-sm text-muted-foreground">{kpiDetalle}</p>}
+            </div>
+          ))}
 
           {/* Al cambiar de vista, periodo o estado, el contenido entra con un fundido corto y la
               tarjeta crece o se encoge sin saltar (AutoHeight); ampliada ya ocupa todo el alto. */}

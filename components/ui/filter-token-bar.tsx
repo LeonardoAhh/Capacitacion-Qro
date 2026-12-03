@@ -435,7 +435,9 @@ function Segment({
       onFocus={onFocus}
       onClick={onOpen}
       className={cn(
+        // Solo el valor se encoge (y se recorta con …) cuando el token no cabe en su contenedor.
         "focus-inset relative flex items-center gap-1.5 whitespace-nowrap px-2.5 text-body-sm transition-colors",
+        role === "value" ? "min-w-0" : "shrink-0",
         muted ? "text-muted-foreground" : "text-foreground",
         active ? "bg-accent" : "hover:bg-accent/60",
         role === "field" && "rounded-l-md font-medium",
@@ -809,7 +811,7 @@ export function FilterBar({
                   ))}
                 </span>
               )}
-              <span className={cn("max-w-[16rem] truncate", summary.empty ? "font-normal text-muted-foreground" : "font-medium text-foreground")}>
+              <span className={cn("max-w-64 truncate", summary.empty ? "font-normal text-muted-foreground" : "font-medium text-foreground")}>
                 {summary.text}
               </span>
             </>
@@ -824,7 +826,7 @@ export function FilterBar({
               animate={{ opacity: 1, scale: 1 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
               transition={springy}
-              className="group flex h-(--control-height-sm) items-stretch overflow-hidden rounded-md border border-border bg-card"
+              className="group flex h-(--control-height-sm) min-w-0 max-w-full items-stretch overflow-hidden rounded-md border border-border bg-card"
             >
               {canChangeField && fieldItem ? (
                 <Segment
@@ -845,7 +847,7 @@ export function FilterBar({
                   <span>{field?.label ?? filter.field}</span>
                 </Segment>
               ) : (
-                <span className="flex items-center gap-1.5 whitespace-nowrap rounded-l-md px-2.5 text-body-sm font-medium text-muted-foreground">
+                <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-l-md px-2.5 text-body-sm font-medium text-muted-foreground">
                   {field?.icon && (
                     <span className="flex shrink-0 items-center text-muted-foreground [&_svg]:size-3.5" aria-hidden="true">
                       {field.icon}
@@ -857,7 +859,7 @@ export function FilterBar({
 
               {hasOperators && (
                 <>
-                  <span aria-hidden="true" className="w-px self-stretch bg-border" />
+                  <span aria-hidden="true" className="w-px shrink-0 self-stretch bg-border" />
                   {canChangeOp && opItem ? (
                     <Segment
                       role="operator"
@@ -873,14 +875,14 @@ export function FilterBar({
                       {op?.label ?? filter.operator}
                     </Segment>
                   ) : (
-                    <span className="flex items-center whitespace-nowrap px-2 text-body-sm text-muted-foreground">
+                    <span className="flex shrink-0 items-center whitespace-nowrap px-2 text-body-sm text-muted-foreground">
                       {op?.label ?? filter.operator}
                     </span>
                   )}
                 </>
               )}
 
-              <span aria-hidden="true" className="w-px self-stretch bg-border" />
+              <span aria-hidden="true" className="w-px shrink-0 self-stretch bg-border" />
 
               {valueItem ? (
                 <Segment
@@ -898,14 +900,14 @@ export function FilterBar({
                   {valueContent}
                 </Segment>
               ) : (
-                <span className="flex items-center gap-1.5 whitespace-nowrap px-2.5 text-body-sm text-foreground">
+                <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap px-2.5 text-body-sm text-foreground">
                   {valueContent}
                 </span>
               )}
 
               {removeItem && (
                 <>
-                  <span aria-hidden="true" className="w-px self-stretch bg-border" />
+                  <span aria-hidden="true" className="w-px shrink-0 self-stretch bg-border" />
                   <button
                     type="button"
                     data-fb-item={removeItem.idx}
@@ -913,7 +915,7 @@ export function FilterBar({
                     onFocus={removeItem.onFocus}
                     onClick={() => removeFilter(filter.id, removeItem.idx)}
                     aria-label={`Quitar filtro de ${field?.label ?? filter.field}`}
-                    className="focus-inset flex items-center px-2 text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+                    className="focus-inset flex shrink-0 items-center px-2 text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                   </button>

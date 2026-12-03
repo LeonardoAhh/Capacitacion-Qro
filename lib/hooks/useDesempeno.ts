@@ -19,6 +19,7 @@ import {
 } from "@/lib/types/desempeno"
 import { getTipoDesempenoByPuesto, normalizarPeriodoDesempeno, type PeriodoModo } from "@/lib/catalogo"
 import { cargarCatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
+import { cargarCatalogoObjetivos } from "@/lib/desempeno/objetivos-base"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { periodoVigenteParaEmpleado, type OrigenEmpleado } from "@/lib/desempeno/periodo-empleado"
 import { getVentanaEntrega } from "@/lib/desempeno/ventana-entrega"
@@ -356,12 +357,18 @@ export function useDesempeno() {
 
       if (incidenciaError) throw incidenciaError
 
+      const [catalogoOrg, catalogoObjetivos] = await Promise.all([
+        cargarCatalogoOrganizacional(),
+        cargarCatalogoObjetivos().catch(() => null),
+      ])
+
       let result = crearBorradorEvaluacion(
         empleadoData,
         periodoEvaluacion,
         incidenciaData ?? [],
         hitoPendiente?.numero,
-        await cargarCatalogoOrganizacional(),
+        catalogoOrg,
+        catalogoObjetivos,
       )
       try {
         result = await aplicarActasDelPeriodo(result)

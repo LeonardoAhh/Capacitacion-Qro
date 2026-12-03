@@ -19,7 +19,7 @@ interface EmployeeRow { id: string; nombre: string; puesto: string | null; depar
 interface EmployeeCourseRow { employee_id: string; course_id: string | null; calificacion: number | null }
 export interface DepartmentRow { id: string; name: string }
 
-interface ComplianceSourceData {
+export interface ComplianceSourceData {
   departments: DepartmentRow[]
   positions: PositionRow[]
   positionCourses: PositionCourseRow[]
@@ -27,25 +27,88 @@ interface ComplianceSourceData {
   employeeCourses: EmployeeCourseRow[]
 }
 
+/** Cumplimiento desglosado por puesto dentro de un departamento concreto (usa los datos ya cargados). */
+export function cumplimientoPorPuesto(sourceData: ComplianceSourceData | null, departamento: string): DeptCumplimiento[] {
+  if (!sourceData) return []
+  const target = departamento.toLowerCase().trim()
+  const { departments, positions, positionCourses, employees, employeeCourses } = sourceData
+
+  const deptId = departments.find(d => d.name.toLowerCase().trim() === target)?.id
+  if (!deptId) return []
+
+  const posByName = new Map<string, PositionRow>()
+  for (const p of positions) {
+    if (p.department_id === deptId) posByName.set(p.name.toLowerCase().trim(), p)
+  }
+
+  const posCourseMap = new Map<string, Set<string>>()
+  for (const pc of positionCourses) {
+    if (!posCourseMap.has(pc.position_id)) posCourseMap.set(pc.position_id, new Set())
+    posCourseMap.get(pc.position_id)!.add(pc.course_id)
+  }
+
+  const empCourseMap = new Map<string, Map<string, number | null>>()
+  for (const ec of employeeCourses) {
+    if (!ec.course_id) continue
+    if (!empCourseMap.has(ec.employee_id)) empCourseMap.set(ec.employee_id, new Map())
+    empCourseMap.get(ec.employee_id)!.set(ec.course_id, ec.calificacion)
+  }
+
+  const posAccum = new Map<string, { label: string; asignados: number; aprobados: number; reprobados: number; pendientes: number }>()
+  for (const emp of employees) {
+    if (!emp.puesto || !emp.departamento) continue
+    if (emp.departamento.toLowerCase().trim() !== target) continue
+    const pos = posByName.get(emp.puesto.toLowerCase().trim())
+    if (!pos) continue
+    const required = posCourseMap.get(pos.id)
+    if (!required || required.size === 0) continue
+
+    const taken = empCourseMap.get(emp.id) ?? new Map()
+    if (!posAccum.has(pos.id)) {
+      posAccum.set(pos.id, { label: pos.name.trim(), asignados: 0, aprobados: 0, reprobados: 0, pendientes: 0 })
+    }
+    const acc = posAccum.get(pos.id)!
+    for (const courseId of required) {
+      acc.asignados++
+      const cal = taken.get(courseId)
+      if (cal === undefined) acc.pendientes++
+      else if (cal !== null && cal >= APROBADO_MIN) acc.aprobados++
+      else acc.reprobados++
+    }
+  }
+
+  return Array.from(posAccum.values())
+    .map(v => ({
+      departamento: v.label,
+      asignados: v.asignados,
+      aprobados: v.aprobados,
+      reprobados: v.reprobados,
+      pendientes: v.pendientes,
+      pct: v.asignados > 0 ? Math.round((v.aprobados / v.asignados) * 100) : 0,
+    }))
+    .filter(d => d.asignados > 0)
+    .sort((a, b) => b.pct - a.pct)
+}
+
 export const META = 80
 const APROBADO_MIN = 7
 
 export function colorPct(pct: number): string {
-  if (pct >= META) return "hsl(var(--chart-1))"
-  if (pct >= 50) return "hsl(var(--chart-3))"
+  if (pct >= META) return "hsl(var(--success))"
+  if (pct >= 50) return "hsl(var(--warning))"
   return "hsl(var(--destructive))"
 }
 
 export function textColorPct(pct: number): string {
-  if (pct >= META) return "text-chart-1-deep"
+  if (pct >= META) return "text-success"
   if (pct >= 50) return "text-warning-deep"
   return "text-destructive"
 }
 
 export const COLORS_CUMPLIMIENTO = {
-  aprobado: "hsl(var(--chart-1))",
+  aprobado: "hsl(var(--success))",
   reprobado: "hsl(var(--destructive))",
-  pendiente: "hsl(var(--chart-3))",
+  pendiente: "hsl(var(--warning))",
 }
 
 export function useCumplimiento() {

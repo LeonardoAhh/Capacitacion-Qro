@@ -1,7 +1,7 @@
 "use client"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Building2, GraduationCap } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
@@ -11,7 +11,7 @@ import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError } from "@/
 import { ALL_DEPARTMENTS } from "@/lib/constants/filters"
 import { useCumplimientoShared } from "@/components/dashboard-cumplimiento-context"
 import {
-  colorPct, textColorPct, META,
+  colorPct, cumplimientoPorPuesto, textColorPct, META,
   COLORS_CUMPLIMIENTO as COLORS, type DeptCumplimiento,
 } from "@/lib/hooks/useCumplimiento"
 import { cn } from "@/lib/utils"
@@ -61,21 +61,24 @@ function SkeletonContent() {
 
 export default function DashboardCumplimiento() {
   const {
-    loading, error, departments, deptData,
+    loading, error, departments, deptData, sourceData,
     totalAsignados, totalAprobados, totalReprobados, totalPendientes,
     cargar,
   } = useCumplimientoShared()
 
   const [deptFilter, setDeptFilter] = useState<string>(ALL_DEPARTMENTS)
+  const byPosition = deptFilter !== ALL_DEPARTMENTS
 
-  const filteredDeptData = deptFilter === ALL_DEPARTMENTS
-    ? deptData
-    : deptData.filter(d => d.departamento.toLowerCase() === deptFilter.toLowerCase())
+  // Con departamento seleccionado, el eje X pasa de departamentos a puestos de esa área.
+  const chartData = useMemo(
+    () => (byPosition ? cumplimientoPorPuesto(sourceData, deptFilter) : deptData),
+    [byPosition, deptData, deptFilter, sourceData],
+  )
 
-  const fAsignados = deptFilter === ALL_DEPARTMENTS ? totalAsignados : filteredDeptData.reduce((s, d) => s + d.asignados, 0)
-  const fAprobados = deptFilter === ALL_DEPARTMENTS ? totalAprobados : filteredDeptData.reduce((s, d) => s + d.aprobados, 0)
-  const fReprobados = deptFilter === ALL_DEPARTMENTS ? totalReprobados : filteredDeptData.reduce((s, d) => s + d.reprobados, 0)
-  const fPendientes = deptFilter === ALL_DEPARTMENTS ? totalPendientes : filteredDeptData.reduce((s, d) => s + d.pendientes, 0)
+  const fAsignados = byPosition ? chartData.reduce((s, d) => s + d.asignados, 0) : totalAsignados
+  const fAprobados = byPosition ? chartData.reduce((s, d) => s + d.aprobados, 0) : totalAprobados
+  const fReprobados = byPosition ? chartData.reduce((s, d) => s + d.reprobados, 0) : totalReprobados
+  const fPendientes = byPosition ? chartData.reduce((s, d) => s + d.pendientes, 0) : totalPendientes
   const pctGeneral = fAsignados > 0 ? Math.round((fAprobados / fAsignados) * 100) : 0
 
   const isEmpty = fAsignados === 0
@@ -98,7 +101,7 @@ export default function DashboardCumplimiento() {
   ]
 
   return (
-    <ExpandablePanel
+    <ExpandablePanel hideTitle
       variant="band"
       label="Cumplimiento general"
       headerActions={
@@ -114,7 +117,7 @@ export default function DashboardCumplimiento() {
         />
       }
     >
-      {({ expanded }) => (
+      {({ expanded, titleSlot }) => (
         <div className={cn(expanded && "flex min-h-0 flex-1 flex-col")}>
           {loading ? (
             <SkeletonContent />
@@ -126,19 +129,22 @@ export default function DashboardCumplimiento() {
               title="Sin datos de capacitación."
               hint="Configura puestos y cursos requeridos en Capacitación."
             />
-          ) : filteredDeptData.length > 0 && (
+          ) : chartData.length > 0 && (
             <DeptPctLineChart
-              data={filteredDeptData}
+              data={chartData}
               meta={META}
               ticks={[0, 25, 50, 80, 100]}
               colorOf={colorPct}
               metaLabel
               header={{
+                // Título y cifra en la franja gris; el detalle se queda en la tarjeta.
+                inline: true,
+                container: titleSlot,
                 title: active => active
-                  ? active.departamento
-                  : deptFilter === ALL_DEPARTMENTS
-                    ? "Cumplimiento de cursos"
-                    : deptFilter,
+                  ? nombrePropio(active.departamento)
+                  : byPosition
+                    ? `${nombrePropio(deptFilter)} · por puesto`
+                    : "Cumplimiento de cursos",
                 value: active => {
                   const pct = active ? active.pct : pctGeneral
                   return (
@@ -177,7 +183,9 @@ export default function DashboardCumplimiento() {
                 },
               }}
               renderTooltip={datum => <BarTooltip datum={datum} />}
-              ariaLabel={`Cumplimiento por departamento: ${pctGeneral}% en ${filteredDeptData.length} departamentos`}
+              ariaLabel={byPosition
+                ? `Cumplimiento por puesto en ${nombrePropio(deptFilter)}: ${pctGeneral}% en ${chartData.length} puestos`
+                : `Cumplimiento por departamento: ${pctGeneral}% en ${chartData.length} departamentos`}
               expanded={expanded}
             />
           )}

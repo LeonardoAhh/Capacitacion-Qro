@@ -88,7 +88,7 @@ export default function RgCumplimientoChart() {
   ]
 
   return (
-    <ExpandablePanel
+    <ExpandablePanel hideTitle
       variant="band"
       label="RG-REC-048"
       headerActions={
@@ -106,7 +106,7 @@ export default function RgCumplimientoChart() {
         />
       }
     >
-      {({ expanded }) => (
+      {({ expanded, titleSlot }) => (
         <div className={cn(expanded && "flex min-h-0 flex-1 flex-col")}>
           {loading ? (
             <SkeletonContent />
@@ -125,6 +125,9 @@ export default function RgCumplimientoChart() {
               colorOf={colorPct}
               metaLabel
               header={{
+                // Título y cifra en la franja gris; el detalle se queda en la tarjeta.
+                inline: true,
+                container: titleSlot,
                 title: active => active ? nombrePropio(active.departamento) : `Formatos entregados · ${quarterLabel} ${año}`,
                 value: active => {
                   const pct = active ? active.pct : pctGeneral
@@ -147,7 +150,7 @@ export default function RgCumplimientoChart() {
                   const total = active ? active.total : totalGeneral
                   const pendientes = Math.max(0, total - entregados)
                   const rows = [
-                    { label: "Entregados", value: entregados, color: "hsl(var(--chart-1))" },
+                    { label: "Entregados", value: entregados, color: "hsl(var(--success))" },
                     { label: "Pendientes", value: pendientes, color: "hsl(var(--destructive))" },
                   ]
                   return (

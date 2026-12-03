@@ -197,7 +197,6 @@ export default function DncPage() {
   ]
 
   const filtros = (
-    <>
       <FilterBar
         hideAdd
         aria-label="Filtros de DNC"
@@ -214,24 +213,23 @@ export default function DncPage() {
           if (nextReport && nextReport !== selectedReportId) setSelectedReportId(nextReport)
         }}
       />
-      {canEdit && ready && departments.length > 0 && (
-        <Button type="button" variant="outline" size="sm" onClick={() => setCreateOpen(true)}>
-          <FilePlus2 aria-hidden="true" />
-          Crear DNC
-        </Button>
-      )}
-    </>
+  )
+  const crearDnc = canEdit && ready && departments.length > 0 && (
+    <Button type="button" variant="outline" size="sm" onClick={() => setCreateOpen(true)}>
+      <FilePlus2 aria-hidden="true" />
+      Crear DNC
+    </Button>
   )
 
   return (
     <div className="space-y-4">
-      {!(ready && selectedReport) && <div className="flex flex-wrap items-center gap-2">{filtros}</div>}
+      {!(ready && selectedReport) && <div className="flex flex-wrap items-center gap-2">{filtros}<div className="ml-auto">{crearDnc}</div></div>}
 
       {loadError && <p role="alert" className="text-body-md text-destructive">{loadError}</p>}
       {!ready && !loadError && <Skeleton className="h-32 w-full rounded-xl" aria-label="Cargando DNC" />}
       {ready && selectedReport && (
         <DncReport key={selectedReport.id} reporte={selectedReport} necesidades={reportNeeds}
-          puestos={reportPositions} canEdit={canEdit} filtros={filtros}
+          puestos={reportPositions} canEdit={canEdit} filtros={filtros} acciones={crearDnc}
           onSaveHeader={handleSaveHeader} onAdd={() => openNeedDialog("new")}
           onView={openFicha} removingId={removingId} onRemoved={quitarNecesidad} />
       )}

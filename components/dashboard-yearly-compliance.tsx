@@ -79,8 +79,8 @@ export default function DashboardYearlyCompliance() {
 
   return (
     <div className="space-y-4">
-      <ExpandablePanel variant="band" label="Por año de ingreso">
-        {({ expanded }) => (
+      <ExpandablePanel hideTitle variant="band" label="Por año de ingreso">
+        {({ expanded, titleSlot }) => (
           <div className={cn(expanded && "flex min-h-0 flex-1 flex-col")}>
             {loading ? (
               <SkeletonContent />
@@ -101,6 +101,9 @@ export default function DashboardYearlyCompliance() {
                 plotClassName={panelChartClass(expanded, "h-60")}
                 className={cn(expanded && "flex-1")}
                 header={{
+                // Título y cifra en la franja gris; el detalle se queda en la tarjeta.
+                inline: true,
+                container: titleSlot,
                   title: active => active ? `Ingreso ${active.year}` : "Cumplimiento global",
                   value: active => `${active ? active.pct : pctGlobal}%`,
                   caption: active => {

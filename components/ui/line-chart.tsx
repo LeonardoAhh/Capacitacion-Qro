@@ -1,5 +1,6 @@
 "use client"
 
+import { createPortal } from "react-dom"
 import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { useTheme } from "@/components/theme-context"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
@@ -50,6 +51,13 @@ export interface LineHeaderConfig<T> {
   caption?: (activeDatum: T | null, activeIndex: number | null) => ReactNode
   /** Acción, badge o desglose opcional a la derecha del encabezado. */
   trailing?: ReactNode | ((activeDatum: T | null, activeIndex: number | null) => ReactNode)
+  /**
+   * Título y cifra en una sola línea dentro de `container` (la franja gris de ExpandablePanel con
+   * `hideTitle`); subtítulo y `trailing` se quedan arriba de la gráfica. Sin `container` (p. ej. al
+   * ampliar), el encabezado se pinta normal.
+   */
+  inline?: boolean
+  container?: HTMLElement | null
 }
 
 export interface SeriesLineChartProps<T> {
@@ -77,6 +85,8 @@ export interface SeriesLineChartProps<T> {
   minPointWidth?: number
   /** Inclina las etiquetas del eje X para nombres largos (p. ej. departamentos). */
   angledXLabels?: boolean
+  /** Oculta las etiquetas visibles del eje X cuando el tooltip y el encabezado ya muestran el nombre. */
+  hideXLabels?: boolean
   /** Clase de altura/tamaño del área de trazado (p. ej. "h-64" o flex-1 en vista ampliada). */
   plotClassName?: string
   /** Permite forzar el apagado de animaciones desde el padre. */
@@ -226,6 +236,7 @@ export function SeriesLineChart<T>({
   renderTooltip,
   minPointWidth,
   angledXLabels = false,
+  hideXLabels = false,
   plotClassName = "h-64",
   animate = true,
   onActivePointChange,
@@ -313,7 +324,7 @@ export function SeriesLineChart<T>({
 
   const padTop = hasValueLabels ? 28 : 14
   const padRight = hasValueLabels ? 24 : hasTip ? 16 : 12
-  const padBottom = angledXLabels ? 72 : 28
+  const padBottom = hideXLabels ? 12 : angledXLabels ? 72 : 28
   const padLeft = Math.max(36, maxTickChars * 8 + 12)
 
   const plotW = Math.max(0, svgWidth - padLeft - padRight)
@@ -322,7 +333,7 @@ export function SeriesLineChart<T>({
   // Con etiquetas inclinadas (-35°), el primer nombre se extiende a la izquierda: se reserva margen para no recortarlo.
   const xInset = data.length <= 1 || flushEdges
     ? 0
-    : angledXLabels
+    : !hideXLabels && angledXLabels
       ? Math.max(44, Math.min(60, plotW * 0.06))
       : Math.min(20, plotW * 0.04)
 
@@ -443,13 +454,28 @@ export function SeriesLineChart<T>({
   const baselineY = padTop + plotH
   const headerTitle = header ? (typeof header.title === "function" ? header.title(activeDatum, safeActiveIndex) : header.title) : null
   const headerCaption = header?.caption ? header.caption(activeDatum, safeActiveIndex) : null
+  // Título y cifra en la franja gris del panel (ExpandablePanel hideTitle); sin ese lugar, encabezado normal.
+  const enFranja = Boolean(header?.inline && header.container)
   const headerTrailing = header?.trailing
     ? (typeof header.trailing === "function" ? header.trailing(activeDatum, safeActiveIndex) : header.trailing)
     : null
 
   return (
     <div data-testid={testId} className={cn("flex min-w-0 flex-col gap-4", className)}>
-      {header && (
+      {/* En la franja gris del panel: solo título y cifra, en una línea; el detalle se queda abajo. */}
+      {enFranja && header && createPortal(
+        <p className="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
+          <span className="truncate text-label-sm text-muted-foreground">{headerTitle}</span>
+          <span className="text-heading-md tabular-nums text-foreground">{header.value(activeDatum, safeActiveIndex)}</span>
+        </p>,
+        header.container!,
+      )}
+      {enFranja ? (headerCaption || headerTrailing) && (
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          {headerCaption && <p className="text-body-sm text-muted-foreground">{headerCaption}</p>}
+          {headerTrailing && <div className="ml-auto shrink-0">{headerTrailing}</div>}
+        </div>
+      ) : header && (
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
             <p className="text-body-sm text-muted-foreground">{headerTitle}</p>
@@ -555,7 +581,7 @@ export function SeriesLineChart<T>({
               )}
 
               {/* Etiquetas del eje X */}
-              {data.map((datum, index) => {
+              {!hideXLabels && data.map((datum, index) => {
                 if (!xTickIndices.has(index)) return null
                 const x = xOf(index)
                 const label = getXLabel(datum, index)

@@ -4,15 +4,16 @@ export interface BirthdayTemplateProps {
   nombre: string
 }
 
+/** Colores del correo: los del tema claro de design.md (los correos no leen variables CSS). */
 const EMAIL_THEME = {
-  background: "#eef0f3",
+  background: "#f6f6f6",
   surface: "#ffffff",
-  foreground: "#25282d",
-  muted: "#69707a",
-  border: "#dfe2e7",
-  primary: "#496cc7",
-  primaryDark: "#3959ad",
-  primarySoft: "#edf1fb",
+  foreground: "#1d1d1f",
+  muted: "#56565b",
+  border: "#cdcdc9",
+  primary: "#1463d8",
+  primaryDark: "#1050b0",
+  primarySoft: "#e8f0fc",
   celebrationPink: "#d98ca0",
   celebrationGold: "#d6a64f",
   celebrationMint: "#77aa9c",

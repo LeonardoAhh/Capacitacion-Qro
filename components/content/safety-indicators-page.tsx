@@ -29,12 +29,12 @@ const abrevDept = (departamento: string) => {
 }
 const formatInt = (value: number) => value.toLocaleString("es-MX")
 
-/** Una línea por estado; vencidos en el color de error, como su etiqueta en Safe Walk. */
+/** Una línea por estado; usa los tokens semánticos de estado de la interfaz. */
 const SERIES_HALLAZGOS = [
-  { key: "abiertos", label: "Abiertos", color: "hsl(var(--chart-2))" },
-  { key: "seguimiento", label: "En seguimiento", color: "hsl(var(--chart-3))" },
+  { key: "abiertos", label: "Abiertos", color: "hsl(var(--info))" },
+  { key: "seguimiento", label: "En seguimiento", color: "hsl(var(--warning))" },
   { key: "vencidos", label: "Vencidos", color: "hsl(var(--destructive))" },
-  { key: "cerrados", label: "Cerrados", color: "hsl(var(--chart-1))" },
+  { key: "cerrados", label: "Cerrados", color: "hsl(var(--success))" },
 ] as const
 
 type Seccion = "hallazgos" | "recorridos" | "accidentes"

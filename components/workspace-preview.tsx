@@ -4,14 +4,14 @@ import { cn } from "@/lib/utils"
 
 export const WORKSPACE_ACCENT: Record<WorkspaceId, { solid: string; soft: string; second: string }> = {
   training: {
-    solid: "bg-chart-2 text-primary-foreground",
+    solid: "bg-primary text-primary-foreground",
     soft: "border border-border bg-card text-primary-text",
-    second: "bg-chart-1",
+    second: "bg-success",
   },
   safety: {
-    solid: "bg-chart-3 text-warning-foreground",
+    solid: "bg-warning text-warning-foreground",
     soft: "border border-border bg-card text-warning-deep",
-    second: "bg-chart-5",
+    second: "bg-chart-4",
   },
 }
 

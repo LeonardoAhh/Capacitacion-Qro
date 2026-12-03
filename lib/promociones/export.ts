@@ -344,7 +344,7 @@ export async function exportPromocionesExcel(empleados: EmpleadoPromocion[], met
     ws.mergeCells(`A3:${lastCol}3`)
     const f = ws.getCell("A3")
     f.value = `Filtros: ${filtrosTexto(meta)}`
-    f.font = { name: "Calibri", size: 9, italic: true, color: { argb: HEX.sub } }
+    f.font = { name: "Calibri", size: 9, color: { argb: HEX.sub } }
     f.alignment = { vertical: "middle", horizontal: "left", indent: 1 }
 
     // ── KPIs (fila 5) ───────────────────────────────────────────────────────────

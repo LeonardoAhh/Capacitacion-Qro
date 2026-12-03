@@ -243,7 +243,7 @@ export function IncidenciasBulkImport({
         />
 
         <Card className="overflow-hidden">
-          <ul className="max-h-[28rem] divide-y divide-border overflow-y-auto scrollbar-thin">
+          <ul className="max-h-112 divide-y divide-border overflow-y-auto scrollbar-thin">
             {previewGroups.map((group) => (
               <EmployeePreviewRow key={group.numero} group={group} />
             ))}

@@ -152,7 +152,7 @@ export default function GeneradorExamenContent() {
         {/* Hoja de examen — visible en pantalla y se imprime */}
         <div>
           <Card
-      className="print-area p-6 sm:p-8 print:border-gray-200 print:bg-white print:shadow-none"
+      className="print-area p-6 sm:p-8 print:border-0 print:bg-white print:shadow-none"
       ref={printRef}>
             <ExamenPrintFormat examen={examen} />
           </Card>

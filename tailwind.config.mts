@@ -99,7 +99,7 @@ const config: Config = {
           foreground: "hsl(var(--info-foreground))",
         },
 
-        // ── Tokens de chart — con opacidad para áreas, barras semitransparentes
+        // ── Tokens de chart — 12 tonos exclusivos para gráficas (sin repetir interfaz)
         chart: {
           "1": "hsl(var(--chart-1) / <alpha-value>)",
           "1-deep": "hsl(var(--chart-1-deep) / <alpha-value>)",
@@ -108,6 +108,13 @@ const config: Config = {
           "3": "hsl(var(--chart-3) / <alpha-value>)",
           "4": "hsl(var(--chart-4) / <alpha-value>)",
           "5": "hsl(var(--chart-5) / <alpha-value>)",
+          "6": "hsl(var(--chart-6) / <alpha-value>)",
+          "7": "hsl(var(--chart-7) / <alpha-value>)",
+          "8": "hsl(var(--chart-8) / <alpha-value>)",
+          "9": "hsl(var(--chart-9) / <alpha-value>)",
+          "10": "hsl(var(--chart-10) / <alpha-value>)",
+          "11": "hsl(var(--chart-11) / <alpha-value>)",
+          "12": "hsl(var(--chart-12) / <alpha-value>)",
         },
       },
       borderRadius: {

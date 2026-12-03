@@ -23,9 +23,9 @@ const YEARS_NUM: readonly number[] = [ANIO_ACTUAL - 2, ANIO_ACTUAL - 1, ANIO_ACT
 const PRIMER_ANIO = YEARS_NUM[0]
 
 export const COLORS_YEARLY = {
-  aprobado: "hsl(var(--chart-1))",
+  aprobado: "hsl(var(--success))",
   reprobado: "hsl(var(--destructive))",
-  pendiente: "hsl(var(--chart-3))",
+  pendiente: "hsl(var(--warning))",
 }
 
 export function useYearlyCompliance() {

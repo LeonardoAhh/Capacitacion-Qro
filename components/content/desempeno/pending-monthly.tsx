@@ -1,10 +1,13 @@
 "use client";
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { useState } from "react";
 import { BadgeCheck, Clock3 } from "lucide-react";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TableCell, TableRow } from "@/components/ui/table";
+import { TableCell, TableRow, type TableSortDirection } from "@/components/ui/table";
+import { TablePagination } from "@/components/ui/table-pagination";
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben";
 import { pendingEvalStatus, usePendingEvals, type EmployeePending } from "@/lib/hooks/usePendingEvals";
 import { formatDate } from "@/lib/hooks/useNuevoIngreso";
 import { dias } from "@/lib/desempeno/pending-status";
@@ -60,10 +63,10 @@ function agrupar(items: EmployeePending[]): [string, EmployeePending[]][] {
  * en pantallas angostas pasa a la línea bajo el nombre, con el mismo corte (sm Límite,
  * md Próxima, lg Plan). Las filas de grupo repiten estas columnas (PendingGroupRow).
  */
-const COLUMNS: PendingColumn[] = [
+const columnas = (estado: PendingColumn["sort"]): PendingColumn[] => [
   { label: "Empleado" },
   { label: "Próxima", className: "hidden w-28 md:table-cell" },
-  { label: "Estado", className: "w-44" },
+  { label: "Estado", className: "w-44", sort: estado },
   { label: "Límite", className: "hidden w-28 sm:table-cell" },
   { label: "Plan RG-REC-048", className: "hidden w-40 lg:table-cell" },
   { label: "Pendientes", className: "w-28 text-right" },
@@ -79,6 +82,12 @@ function proximaDe(item: EmployeePending) {
     : status === "vencidas" ? "destructive" : status === "proximas" ? "warning" : "secondary";
   return { entry, label: disponible ? "Disponible" : dias(entry.diasDiff), variant };
 }
+
+const PAGE_SIZE = 10;
+
+/** Orden "asc" del estado: vencidas, por vencer, disponibles y el resto. */
+const PRIORIDAD: Partial<Record<NonNullable<BadgeProps["variant"]>, number>> = { destructive: 0, warning: 1, success: 2, secondary: 3 };
+const prioridadDe = (item: EmployeePending) => PRIORIDAD[proximaDe(item)?.variant ?? "secondary"] ?? 4;
 
 /** Plan RG-REC-048: entregado, o pendiente con su vencimiento (en rojo si ya venció). */
 function planDe(item: EmployeePending) {
@@ -96,7 +105,7 @@ const LEGEND = [
 export function PendingLegend() {
   return <ul aria-label="Leyenda" className="flex items-center gap-3 text-body-sm text-muted-foreground">
     {LEGEND.map(({ label, className }) => <li key={label} className="flex items-center gap-1.5">
-      <span className={cn("size-2 rounded-full", className)} aria-hidden="true" />{label}
+      <span className={cn("size-2 rounded-sm", className)} aria-hidden="true" />{label}
     </li>)}
   </ul>;
 }
@@ -105,6 +114,12 @@ export function PendingLegend() {
 export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, direction, selectedId, onSelectId }: MensualProps) {
   const activeGroup = deptGroups.find(g => g.departamento === activeTab) ?? null;
   const current = activeGroup?.items.find(i => i.dbId === selectedId);
+  const [orden, setOrden] = useState<TableSortDirection>(null);
+  const [page, setPage] = useState(1);
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE);
+  // Cada departamento empieza en su primera página.
+  const [deptoPrevio, setDeptoPrevio] = useState(activeTab);
+  if (deptoPrevio !== activeTab) { setDeptoPrevio(activeTab); setPage(1); }
 
   if (loading) return <div className="space-y-2" aria-label="Cargando evaluaciones pendientes">
     {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
@@ -117,10 +132,31 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
 
   if (!activeGroup) return null;
 
+  // El orden por estado se aplica dentro de cada área y turno; los grupos se quedan.
+  const grupos = agrupar(activeGroup.items).map(([grupo, items]): [string, EmployeePending[]] => [grupo, orden
+    ? [...items].sort((a, b) => (prioridadDe(a) - prioridadDe(b)) * (orden === "asc" ? 1 : -1))
+    : items]);
+  // Se pagina por persona; los rótulos de área y turno se repiten en cada página y ocupan
+  // unas filas, por eso caben dos personas menos de las que mide la tabla.
+  const porPagina = Math.max(3, pageSize - 2);
+  const ordenados = grupos.flatMap(([, items]) => items);
+  const totalPages = Math.max(1, Math.ceil(ordenados.length / porPagina));
+  const safePage = Math.min(page, totalPages);
+  const enPagina = new Set(ordenados.slice((safePage - 1) * porPagina, safePage * porPagina));
+  const filas = grupos
+    .map(([grupo, items]) => ({ grupo, cantidad: items.length, items: items.filter(item => enPagina.has(item)) }))
+    .filter(({ items }) => items.length > 0);
+  const COLUMNS = columnas({
+    direction: orden,
+    onClick: () => { setOrden(actual => actual === null ? "asc" : actual === "asc" ? "desc" : null); setPage(1); },
+    title: orden === null ? "Vencidas primero" : orden === "asc" ? "Disponibles primero" : "Quitar orden",
+  });
+
   return <DepartmentPage pageKey={activeGroup.departamento} direction={direction}>
-    <PendingTable caption={`Evaluaciones pendientes de ${nombrePropio(activeGroup.departamento)}`} columns={COLUMNS}>
-      {agrupar(activeGroup.items).map(([grupo, items]) => [
-        <PendingGroupRow key={grupo} columns={COLUMNS}>{grupo} <span className="tabular-nums">· {items.length}</span></PendingGroupRow>,
+    <PendingTable cardRef={tablaRef} caption={`Evaluaciones pendientes de ${nombrePropio(activeGroup.departamento)}`} columns={COLUMNS}
+      footer={<TablePagination page={safePage} pageSize={porPagina} total={ordenados.length} onPageChange={setPage} label="Paginación de evaluaciones pendientes" />}>
+      {filas.map(({ grupo, cantidad, items }) => [
+        <PendingGroupRow key={grupo} columns={COLUMNS}>{grupo} <span className="tabular-nums">· {cantidad}</span></PendingGroupRow>,
         ...items.map(item => {
           const selected = item.dbId === selectedId;
           const proxima = proximaDe(item);
@@ -150,7 +186,7 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
             </TableCell>
             <TableCell className="text-right">
               <span className={cn("inline-flex items-center gap-1.5 text-label-sm tabular-nums", item.hasVencida ? "text-destructive" : "text-foreground")}>
-                <span className={cn("size-2 rounded-full", item.hasVencida ? "bg-destructive" : "bg-success")} aria-hidden="true" />
+                <span className={cn("size-2 rounded-sm", item.hasVencida ? "bg-destructive" : "bg-success")} aria-hidden="true" />
                 {item.evals.length}
                 <span className="sr-only">{item.hasVencida ? ", con evaluación vencida" : ", a tiempo"}</span>
               </span>

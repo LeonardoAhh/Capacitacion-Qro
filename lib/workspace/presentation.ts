@@ -20,7 +20,7 @@ export const workspaceStyles = {
   topBar: "flex items-center justify-end gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top,0px))] md:px-6 md:pt-6",
   region:
     "flex flex-1 items-center justify-center overflow-y-auto px-4 pb-8 pt-4 safe-bottom-content text-center sm:px-6 md:pb-12",
-  content: "surface-enter w-full max-w-2xl transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+  content: "surface-enter w-full max-w-2xl transition-[opacity,transform] duration-(--motion-base-duration) ease-out motion-reduce:transition-none",
   heading: "text-heading-lg text-foreground sm:text-heading-xl",
   subtitle: "mt-2 text-body-md text-muted-foreground sm:mt-3",
   grid: "mx-auto mt-6 grid max-w-60 grid-cols-1 gap-4 sm:mt-8 sm:max-w-xl sm:grid-cols-2 sm:gap-6",

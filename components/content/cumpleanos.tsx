@@ -379,17 +379,17 @@ export default function CumpleanosContent() {
 
   return (
     <div className="space-y-4">
-      {/* La búsqueda va en el header (lupa). Barra: crear a la izquierda; envío, selección y
-          página a la derecha. "Nuevo cumpleaños" queda solo con ícono en anchos chicos. */}
+      {/* La búsqueda va en el header (lupa). Barra: selección a la izquierda; envío y crear a la
+          derecha. "Nuevo cumpleaños" queda solo con ícono en anchos chicos. */}
       <HeaderSearch value={searchQuery} onValueChange={handleSearchChange} label="Buscar por nombre, número o correo"
         placeholder="Buscar colaborador" />
       <div className="@container">
       <div className="flex flex-wrap items-center gap-2">
-        {canEdit && (
-          <Button size="sm" onClick={() => setRegistroOpen(true)} aria-label="Nuevo cumpleaños">
-            <Plus aria-hidden="true" />
-            <span className="hidden @xl:inline">Nuevo cumpleaños</span>
-          </Button>
+        {canEdit && selectable.length > 0 && (
+          <label className="flex min-h-(--control-height) shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md px-2 text-body-md text-foreground">
+            <Checkbox checked={allSelected} onCheckedChange={toggleAll} aria-label="Seleccionar todos los colaboradores disponibles" />
+            <span aria-live="polite">{selectedCount > 0 ? `${selectedCount} seleccionados` : "Seleccionar todos"}</span>
+          </label>
         )}
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {selectedCount > 0 && (
@@ -398,11 +398,11 @@ export default function CumpleanosContent() {
               Enviar {selectedCount} {selectedCount === 1 ? "correo" : "correos"}
             </Button>
           )}
-          {canEdit && selectable.length > 0 && (
-            <label className="flex min-h-(--control-height) shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md px-2 text-body-md text-foreground">
-              <Checkbox checked={allSelected} onCheckedChange={toggleAll} aria-label="Seleccionar todos los colaboradores disponibles" />
-              <span aria-live="polite">{selectedCount > 0 ? `${selectedCount} seleccionados` : "Seleccionar todos"}</span>
-            </label>
+          {canEdit && (
+            <Button size="sm" onClick={() => setRegistroOpen(true)} aria-label="Nuevo cumpleaños">
+              <Plus aria-hidden="true" />
+              <span className="hidden @xl:inline">Nuevo cumpleaños</span>
+            </Button>
           )}
         </div>
       </div>

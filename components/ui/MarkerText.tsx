@@ -35,7 +35,7 @@ export default function MarkerText({ children, className }: MarkerTextProps) {
     <mark ref={rootRef} className={cn("relative inline-block whitespace-nowrap bg-transparent text-inherit", className)}>
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-chart-3/45"
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-warning/45"
         preserveAspectRatio="none"
         viewBox="0 0 100 20"
       >

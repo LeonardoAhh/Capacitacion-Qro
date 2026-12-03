@@ -16,7 +16,7 @@ export function SeguimientoPendiente({ pendientes, className }: {
           <dl className="grid gap-1.5">
             {abiertos.map(pendiente => (
               <div key={pendiente.key} className="flex items-center gap-2 text-body-sm">
-                <span aria-hidden="true" className="size-2 shrink-0 rounded-sm bg-chart-3" />
+                <span aria-hidden="true" className="size-2 shrink-0 rounded-sm bg-warning" />
                 <dt className="min-w-0 flex-1 truncate text-muted-foreground">{pendiente.label}</dt>
                 <dd className="tabular-nums text-foreground">{pendiente.total}</dd>
               </div>

@@ -209,7 +209,7 @@ const TapMenuItem = React.forwardRef<
       <span className="block truncate text-body-sm font-medium text-foreground">{children}</span>
       {description && <span className="block truncate text-body-sm text-muted-foreground">{description}</span>}
     </span>
-    {recent && <span className="size-1.5 shrink-0 rounded-full bg-primary"><span className="sr-only">Usada la última vez</span></span>}
+    {recent && <span className="size-1.5 shrink-0 rounded-sm bg-primary"><span className="sr-only">Usada la última vez</span></span>}
     {shortcut && <Kbd className="shrink-0">{shortcut.toUpperCase()}</Kbd>}
   </DropdownMenuPrimitive.Item>
 ))

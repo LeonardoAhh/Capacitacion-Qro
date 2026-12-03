@@ -93,7 +93,7 @@ export default function CapacitacionChart() {
   ]
 
   return (
-    <ExpandablePanel
+    <ExpandablePanel hideTitle
       variant="band"
       label="Cursos impartidos"
       headerActions={
@@ -109,7 +109,7 @@ export default function CapacitacionChart() {
         />
       }
     >
-      {({ expanded }) => (
+      {({ expanded, titleSlot }) => (
         <div className={cn("space-y-4", expanded && "flex min-h-0 flex-1 flex-col")}>
           {loading ? (
             <SkeletonContent className={panelChartClass(expanded, "h-64")} />
@@ -130,6 +130,9 @@ export default function CapacitacionChart() {
               plotClassName={panelChartClass(expanded, "h-72 dense:h-56")}
               className={cn(expanded && "flex-1")}
               header={{
+                // Título y cifra en la franja gris; el detalle se queda en la tarjeta.
+                inline: true,
+                container: titleSlot,
                 title: active => active ? `Cursos únicos · ${active.month} ${LATEST_YEAR}` : `Cursos únicos · ${LATEST_YEAR}`,
                 value: active => {
                   const count = active ? active[LATEST_YEAR] : latestTotal

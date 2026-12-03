@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { ReactNode, Ref } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSortButton, tableAriaSort, type TableSortDirection } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -13,17 +13,22 @@ export interface PendingColumn {
   className?: string;
   /** Encabezado solo para lectores de pantalla (p. ej. la columna de acción). */
   srOnly?: boolean;
+  /** Encabezado que ordena la columna (↑↓); `title` dice qué hará el siguiente clic. */
+  sort?: { direction: TableSortDirection; onClick: () => void; title?: string };
 }
 
 /** Tabla de pendientes: mismo marco, encabezado y densidad en Evaluar, Nuevo ingreso y Semestrales. */
-export function PendingTable({ caption, columns, children, footer }: { caption: string; columns: PendingColumn[]; children: ReactNode; footer?: ReactNode }) {
-  return <Card className="overflow-hidden">
+export function PendingTable({ caption, columns, children, footer, cardRef }: { caption: string; columns: PendingColumn[]; children: ReactNode; footer?: ReactNode; cardRef?: Ref<HTMLDivElement> }) {
+  return <Card ref={cardRef} className="overflow-hidden">
     <Table className="table-fixed">
       <caption className="sr-only">{caption}</caption>
       <TableHeader className="bg-muted/50">
         <TableRow className="hover:bg-transparent">
-          {columns.map(({ label, className, srOnly }) => <TableHead key={label} scope="col" className={cn(HEAD, className)}>
-            {srOnly ? <span className="sr-only">{label}</span> : label}
+          {columns.map(({ label, className, srOnly, sort }) => <TableHead key={label} scope="col" className={cn(HEAD, className)}
+            aria-sort={sort ? tableAriaSort(sort.direction) : undefined}>
+            {srOnly ? <span className="sr-only">{label}</span>
+              : sort ? <TableSortButton direction={sort.direction} onClick={sort.onClick} title={sort.title}>{label}</TableSortButton>
+              : label}
           </TableHead>)}
         </TableRow>
       </TableHeader>

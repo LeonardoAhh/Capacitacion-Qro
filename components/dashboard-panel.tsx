@@ -155,7 +155,19 @@ export function PanelError({ message, onRetry }: { message: string; onRetry: () 
   )
 }
 
-export function PanelEmpty({ icon, title, hint }: { icon: ReactNode; title: string; hint?: string }) {
+/** `size="sm"`: una línea con borde punteado, para indicadores sin registros en el periodo (la franja ya dice el total). */
+export function PanelEmpty({ icon, title, hint, size = "md" }: { icon: ReactNode; title: string; hint?: string; size?: "md" | "sm" }) {
+  if (size === "sm") {
+    return (
+      <div className="flex items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-4 [&_svg]:size-4">
+        {icon}
+        <p className="min-w-0 text-body-md text-foreground">
+          {title}
+          {hint && <span className="text-muted-foreground"> {hint}</span>}
+        </p>
+      </div>
+    )
+  }
   return (
     <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-10 text-center">
       {icon}
@@ -202,13 +214,15 @@ export interface ExpandablePanelContext {
   expanded: boolean
   /** Botón de ampliar / reducir para las acciones del encabezado. */
   expandButton: ReactNode
+  /** Con `hideTitle`, el lugar del título en la franja gris: el contenido pone ahí su encabezado. */
+  titleSlot: HTMLElement | null
 }
 
 /**
  * Tarjeta de Inicio que se puede ampliar a pantalla completa. El contenido se pinta
  * igual en la tarjeta y en el diálogo; el estado del panel (filtros, pestañas) es el mismo.
  */
-export function ExpandablePanel({ label, testId, variant = "card", headerActions, children }: {
+export function ExpandablePanel({ label, testId, variant = "card", headerActions, hideTitle = false, children }: {
   /** Nombre del panel para el diálogo y el botón (p. ej. "Retardos"). */
   label: string
   testId?: string
@@ -216,9 +230,15 @@ export function ExpandablePanel({ label, testId, variant = "card", headerActions
   variant?: "card" | "band"
   /** Controles opcionales a la derecha del título en variante "band" (antes del botón ampliar). */
   headerActions?: ReactNode
+  /**
+   * Sin el nombre del panel en la franja gris: la ruta del header y la navegación interna ya lo
+   * dicen. El contenido pone ahí su propio encabezado (`titleSlot`); al ampliar, el nombre vuelve.
+   */
+  hideTitle?: boolean
   children: (context: ExpandablePanelContext) => ReactNode
 }) {
   const [expanded, setExpanded] = useState(false)
+  const [titleSlot, setTitleSlot] = useState<HTMLDivElement | null>(null)
   const button = (isExpanded: boolean) => (
     <Button
       type="button"
@@ -243,14 +263,16 @@ export function ExpandablePanel({ label, testId, variant = "card", headerActions
       )}
     >
       <div className="flex items-center justify-between gap-3 py-1.5 pl-3.5 pr-1">
-        <h2 className="min-w-0 truncate text-label-sm text-foreground">{label}</h2>
+        {hideTitle && !isExpanded
+          ? <div ref={setTitleSlot} className="min-w-0 flex-1" />
+          : <h2 className="min-w-0 truncate text-label-sm text-foreground">{label}</h2>}
         <div className="flex shrink-0 items-center gap-1.5">
           {headerActions}
           {button(isExpanded)}
         </div>
       </div>
       <Card className={cn("p-(--card-padding)", isExpanded && "flex min-h-0 flex-1 flex-col overflow-y-auto")}>
-        {children({ expanded: isExpanded, expandButton: null })}
+        {children({ expanded: isExpanded, expandButton: null, titleSlot: hideTitle && !isExpanded ? titleSlot : null })}
       </Card>
     </div>
   )
@@ -259,7 +281,7 @@ export function ExpandablePanel({ label, testId, variant = "card", headerActions
     <>
       {variant === "band"
         ? renderBand(false)
-        : <Card data-testid={testId}>{children({ expanded: false, expandButton: button(false) })}</Card>}
+        : <Card data-testid={testId}>{children({ expanded: false, expandButton: button(false), titleSlot: null })}</Card>}
       <Dialog open={expanded} onOpenChange={setExpanded}>
         <DialogContent
           raw
@@ -272,7 +294,7 @@ export function ExpandablePanel({ label, testId, variant = "card", headerActions
           <DialogDescription className="sr-only">Vista ampliada de {label}.</DialogDescription>
           {expanded && (variant === "band"
             ? renderBand(true)
-            : children({ expanded: true, expandButton: button(true) }))}
+            : children({ expanded: true, expandButton: button(true), titleSlot: null }))}
         </DialogContent>
       </Dialog>
     </>

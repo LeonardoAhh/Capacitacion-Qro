@@ -2,7 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
-import { BadgeCheck, BadgeAlert, Clock3, FileText } from "lucide-react"
+import { BadgeCheck, BadgeAlert, CircleDot, Clock3, FileText } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { EmployeeCell } from "@/components/ui/employee-cell"
@@ -14,7 +14,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton"
 import { SummaryStrip } from "@/components/ui/summary-strip"
 import { Switch } from "@/components/ui/switch"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { DEFAULT_FILTER_OPERATORS, FilterBar, matchesFilterTokens, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSortButton, tableAriaSort, type TableSortDirection } from "@/components/ui/table"
+import { TablePagination } from "@/components/ui/table-pagination"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useRole } from "@/lib/hooks"
 import { useCumplimientoDesempeno, type EmpleadoCumplimiento } from "@/lib/hooks/useCumplimientoDesempeno"
@@ -24,14 +27,26 @@ import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { getVentanaEntrega } from "@/lib/desempeno/ventana-entrega"
 import { cn } from "@/lib/utils"
 
-type StatusFilter = "all" | "pendiente" | "entregada" | "no_aplica"
+/** Estado para filtrar: guardada y manual cuentan como entregada. */
+type EstadoFiltro = "pendiente" | "entregada" | "no_aplica"
+const estadoFiltro = (employee: EmpleadoCumplimiento): EstadoFiltro =>
+  employee.estatus === "auto" || employee.estatus === "manual" ? "entregada" : employee.estatus
 
-const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
-  { value: "all", label: "Estados" },
-  { value: "entregada", label: "Entregadas" },
-  { value: "pendiente", label: "Pendientes" },
-  { value: "no_aplica", label: "No aplica" },
-]
+const FILTER_FIELDS: FilterFieldDef[] = [{
+  id: "estado",
+  label: "Estado",
+  icon: <CircleDot aria-hidden="true" />,
+  operators: DEFAULT_FILTER_OPERATORS,
+  options: [
+    { value: "entregada", label: "Entregadas" },
+    { value: "pendiente", label: "Pendientes" },
+    { value: "no_aplica", label: "No aplica" },
+  ],
+}]
+
+const PAGE_SIZE = 10
+/** Orden "asc" del estado: pendientes, entregas manuales, guardadas y al final las que no aplican. */
+const PRIORIDAD: Record<EmpleadoCumplimiento["estatus"], number> = { pendiente: 0, manual: 1, auto: 2, no_aplica: 3 }
 
 const MODES: PeriodoModo[] = ["semestrales", "mensuales"]
 
@@ -107,7 +122,7 @@ export default function DesempenoCumplimientoContent() {
   const periodo = periodoAEvaluar(mode)
   const { loading, saving, error, deptGroups, resumen, marcarEntrega, marcarFisico } = useCumplimientoDesempeno(periodo)
   const [search, setSearch] = useState("")
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
+  const [filters, setFilters] = useState<Filter[]>([])
   const [departamento, setDepartamento] = useState<string | null>(null)
   const delivery = mode === "semestrales" ? getVentanaEntrega(periodo) : null
 
@@ -118,17 +133,29 @@ export default function DesempenoCumplimientoContent() {
       empleados: group.empleados.filter((employee) => {
         const matchesQuery = !query || [employee.nombre, employee.numero, employee.puesto, employee.area]
           .some((value) => value?.toLocaleLowerCase("es-MX").includes(query))
-        const matchesStatus = statusFilter === "all"
-          || (statusFilter === "entregada" && (employee.estatus === "auto" || employee.estatus === "manual"))
-          || (statusFilter !== "entregada" && employee.estatus === statusFilter)
-        return matchesQuery && matchesStatus
+        return matchesQuery && matchesFilterTokens(filters, (field) => field === "estado" ? estadoFiltro(employee) : null)
       }),
     })).filter((group) => group.empleados.length > 0)
-  }, [deptGroups, search, statusFilter])
+  }, [deptGroups, search, filters])
 
   // Departamento elegido; si los filtros lo dejan vacío, el primero con resultados.
   const active = visibleGroups.find((group) => group.departamento === departamento) ?? visibleGroups[0] ?? null
-  const filtersActive = Boolean(search.trim() || statusFilter !== "all")
+  const filtersActive = Boolean(search.trim() || filters.length > 0)
+
+  // Orden por estado y paginación; cada departamento, modalidad o filtro vuelve a la primera página.
+  const [orden, setOrden] = useState<TableSortDirection>(null)
+  const [page, setPage] = useState(1)
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const claveVista = `${mode}|${active?.departamento ?? ""}|${search}|${JSON.stringify(filters)}`
+  const [vistaPrevia, setVistaPrevia] = useState(claveVista)
+  if (vistaPrevia !== claveVista) { setVistaPrevia(claveVista); setPage(1) }
+  const empleados = active
+    ? orden ? [...active.empleados].sort((a, b) => (PRIORIDAD[a.estatus] - PRIORIDAD[b.estatus]) * (orden === "asc" ? 1 : -1)) : active.empleados
+    : []
+  const totalPages = Math.max(1, Math.ceil(empleados.length / pageSize))
+  const safePage = Math.min(page, totalPages)
+  const filas = empleados.slice((safePage - 1) * pageSize, safePage * pageSize)
+  const cambiarOrden = () => { setOrden(actual => actual === null ? "asc" : actual === "asc" ? "desc" : null); setPage(1) }
   const onManual: OnManual = (numero, checked, fechaIngreso) => void marcarEntrega(numero, checked, { fechaIngreso })
   const onPhysical: OnPhysical = (numero, checked) => void marcarFisico(numero, checked)
 
@@ -149,12 +176,7 @@ export default function DesempenoCumplimientoContent() {
           </Tabs>
           {/* La búsqueda va en el header (lupa). */}
           <HeaderSearch value={search} onValueChange={setSearch} label="Buscar por nombre, número, puesto o área" placeholder="Buscar persona…" />
-          <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as StatusFilter)}>
-            <SelectTrigger size="sm" className="w-full" aria-label="Filtrar por estado"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {STATUS_FILTERS.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <FilterBar fields={FILTER_FIELDS} value={filters} onChange={setFilters} aria-label="Filtros de cumplimiento" />
           {active && (
             <Select value={active.departamento} onValueChange={setDepartamento}>
               <SelectTrigger aria-label="Departamento" className="w-full md:hidden"><SelectValue /></SelectTrigger>
@@ -215,7 +237,7 @@ export default function DesempenoCumplimientoContent() {
               {filtersActive ? "No hay personas que coincidan con los filtros." : "No hay personas para este periodo."}
             </p>
           ) : (
-            <Card className="overflow-hidden">
+            <Card ref={tablaRef} className="overflow-hidden">
               {/* Avance del departamento elegido. */}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-(--card-padding) py-3">
                 <p className="min-w-0 flex-1 text-body-sm text-muted-foreground">
@@ -233,17 +255,25 @@ export default function DesempenoCumplimientoContent() {
                     <TableHead scope="col" className={HEAD}>Empleado</TableHead>
                     <TableHead scope="col" className={cn(HEAD, "hidden w-56 md:table-cell")}>Puesto</TableHead>
                     <TableHead scope="col" className={cn(HEAD, "hidden w-36 lg:table-cell")}>Ingreso</TableHead>
-                    <TableHead scope="col" className={cn(HEAD, "hidden w-52 sm:table-cell")}>Estado</TableHead>
+                    <TableHead scope="col" className={cn(HEAD, "hidden w-52 sm:table-cell")} aria-sort={tableAriaSort(orden)}>
+                      <TableSortButton direction={orden} onClick={cambiarOrden}
+                        title={orden === null ? "Pendientes primero" : orden === "asc" ? "Entregadas primero" : "Quitar orden"}>
+                        Estado
+                      </TableSortButton>
+                    </TableHead>
                     {!isReadOnly && <TableHead scope="col" className={cn(HEAD, "w-32 text-right")}><span className="sr-only">Registro</span></TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {active.empleados.map((employee) => {
+                  {filas.map((employee) => {
                     const detail = statusDetail(employee, isReadOnly)
                     return (
                       <TableRow key={`${periodo}:${employee.id}`}>
                         <TableCell>
-                          <EmployeeCell numero={employee.numero} nombre={employee.nombre} hidden={[{ text: employee.puesto, from: "md" }]} />
+                          <EmployeeCell numero={employee.numero} nombre={employee.nombre} hidden={[
+                            { text: employee.puesto, from: "md" },
+                            { text: employee.origen === "nuevo_ingreso" ? "Nuevo ingreso" : "Indeterminado", from: "lg" },
+                          ]} />
                           <span className="mt-1 block sm:hidden"><EmployeeStatus employee={employee} /></span>
                         </TableCell>
                         <TableCell className="hidden md:table-cell">
@@ -268,6 +298,7 @@ export default function DesempenoCumplimientoContent() {
                   })}
                 </TableBody>
               </Table>
+              <TablePagination page={safePage} pageSize={pageSize} total={empleados.length} onPageChange={setPage} label="Paginación de personas" />
             </Card>
           )}
         </div>

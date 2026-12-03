@@ -20,8 +20,8 @@ export type Severidad = "alta" | "media" | "baja"
 /** Severidad del accidente, de mayor a menor. */
 export const SEVERIDADES: readonly { value: Severidad; label: string; dot: string }[] = [
   { value: "alta", label: "Alta", dot: "bg-destructive" },
-  { value: "media", label: "Media", dot: "bg-chart-3" },
-  { value: "baja", label: "Baja", dot: "bg-chart-1" },
+  { value: "media", label: "Media", dot: "bg-warning" },
+  { value: "baja", label: "Baja", dot: "bg-success" },
 ]
 
 /** Meta: como máximo un incidente por mes. */
@@ -32,9 +32,9 @@ export const META_INCIDENTES_MES = 1
  * (tokens --chart-*): el día del calendario toma el de la atención más alta.
  */
 export const ATENCIONES: readonly { value: AtencionAccidente; label: string; corto: string; icon: LucideIcon; text: string; dot: string }[] = [
-  { value: "servicio_medico", label: "Servicio médico de planta", corto: "Servicio médico", icon: BriefcaseMedical, text: "text-chart-2", dot: "bg-chart-2" },
-  { value: "clinica_particular", label: "Clínica particular", corto: "Clínica", icon: Hospital, text: "text-chart-4", dot: "bg-chart-4" },
-  { value: "imss", label: "IMSS", corto: "IMSS", icon: Ambulance, text: "text-chart-5", dot: "bg-chart-5" },
+  { value: "servicio_medico", label: "Servicio médico de planta", corto: "Servicio médico", icon: BriefcaseMedical, text: "text-chart-1", dot: "bg-chart-1" },
+  { value: "clinica_particular", label: "Clínica particular", corto: "Clínica", icon: Hospital, text: "text-chart-2", dot: "bg-chart-2" },
+  { value: "imss", label: "IMSS", corto: "IMSS", icon: Ambulance, text: "text-chart-4", dot: "bg-chart-4" },
 ]
 
 /**
@@ -53,8 +53,8 @@ export const SEGUIMIENTO: Partial<Record<AtencionAccidente, readonly { key: Paso
   ],
 }
 
-export const TONO_RIESGO = { dot: "bg-chart-3" } as const
-export const TONO_RACHA = { fondo: "bg-chart-1-soft", texto: "text-success", barra: "bg-chart-1" } as const
+export const TONO_RIESGO = { dot: "bg-warning" } as const
+export const TONO_RACHA = { fondo: "bg-chart-1-soft", texto: "text-success", barra: "bg-success" } as const
 const MARCADOR_SIN_ATENCION = { icon: HardHat, text: "text-warning-deep" } as const
 
 export interface Accidente {

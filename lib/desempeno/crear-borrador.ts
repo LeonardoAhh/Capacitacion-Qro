@@ -1,5 +1,6 @@
 import { getTipoDesempenoByPuesto, mesesDePeriodo } from "@/lib/catalogo"
 import type { CatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
+import { anioDePeriodo, resolverObjetivosPorNombre, type CatalogoObjetivos } from "@/lib/desempeno/objetivos-base"
 import { objetivosDePuesto } from "@/lib/desempeno/objetivos-catalogo"
 import {
   DEFAULT_COMPETENCIAS_POR_TIPO,
@@ -65,6 +66,8 @@ export function crearBorradorEvaluacion(
   hitoNuevoIngreso: 1 | 2 | 3 | null | undefined,
   /** Catálogo leído de la base (cargarCatalogoOrganizacional): da el tipo de evaluación del puesto. */
   catalogo: CatalogoOrganizacional,
+  /** Catálogo de objetivos leído de Supabase (cargarCatalogoObjetivos); sin él cae al respaldo estático. */
+  catalogoObjetivos?: CatalogoObjetivos | null,
 ): DesempenoData {
   const tipo = getTipoDesempenoByPuesto(empleado.puesto, catalogo)
   const cumplimiento: CumplimientoItem[] = (DEFAULT_CUMPLIMIENTO_POR_TIPO[tipo] ?? DEFAULT_CUMPLIMIENTO).map((item) => ({ ...item }))
@@ -79,6 +82,14 @@ export function crearBorradorEvaluacion(
   }
   const competencias: Competencia[] = (DEFAULT_COMPETENCIAS_POR_TIPO[tipo] ?? DEFAULT_COMPETENCIAS_POR_TIPO.operativo).map((item) => ({ ...item }))
 
+  const anio = anioDePeriodo(periodo)
+  const resueltos = catalogoObjetivos ? resolverObjetivosPorNombre(catalogoObjetivos, empleado.puesto, anio) : null
+  const objetivosBase = resueltos && resueltos.objetivos.length > 0
+    ? resueltos.objetivos
+    : catalogoObjetivos && catalogoObjetivos.anios.length > 0
+      ? DEFAULT_OBJETIVOS_POR_TIPO[tipo]
+      : (objetivosDePuesto(empleado.puesto) ?? DEFAULT_OBJETIVOS_POR_TIPO[tipo])
+
   return {
     numero_empleado: empleado.numero,
     nombre: empleado.nombre,
@@ -88,7 +99,7 @@ export function crearBorradorEvaluacion(
     tipo,
     periodo,
     hito_nuevo_ingreso: hitoNuevoIngreso ?? null,
-    objetivos: (objetivosDePuesto(empleado.puesto) ?? DEFAULT_OBJETIVOS_POR_TIPO[tipo]).map((item) => ({ ...item })),
+    objetivos: objetivosBase.map((item) => ({ ...item })),
     cumplimiento_responsabilidades: cumplimiento,
     competencias,
     compromisos: "",

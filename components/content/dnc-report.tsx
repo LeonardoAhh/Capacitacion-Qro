@@ -21,6 +21,8 @@ interface DncReportProps {
   canEdit: boolean
   /** Año, departamento y Crear DNC: comparten la fila de acciones del encabezado. */
   filtros: ReactNode
+  /** Acciones de la página (Crear DNC): a la derecha, antes de Imprimir. */
+  acciones?: ReactNode
   onSaveHeader: (cambios: CambiosEncabezadoDnc) => Promise<void>
   onAdd: () => void
   onView: (necesidad: DncNecesidad) => void
@@ -46,7 +48,7 @@ const MENSAJE_REQUERIDO: Record<CampoEncabezado, string> = {
   fecha_elaboracion: "Indica la fecha de elaboración.",
 }
 
-export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, onSaveHeader, onAdd, onView, removingId, onRemoved }: DncReportProps) {
+export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, acciones, onSaveHeader, onAdd, onView, removingId, onRemoved }: DncReportProps) {
   const [nombre, setNombre] = useState(reporte.responsable_nombre ?? "")
   const [fecha, setFecha] = useState(reporte.fecha_elaboracion ?? "")
   // Jefes del departamento; un responsable guardado que ya no esté en el catálogo se conserva como opción.
@@ -102,6 +104,19 @@ export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, onS
 
   return (
     <div className="space-y-4">
+      {/* Barra: filtros a la izquierda; Imprimir y la acción principal a la derecha. */}
+      <div className="flex flex-wrap items-center gap-2">
+        {filtros}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          {acciones}
+          <Button type="button" variant="outline" size="sm" onClick={() => window.print()} disabled={necesidades.length === 0}>
+            <Printer aria-hidden="true" />Imprimir
+          </Button>
+          {canEdit && (
+            <Button type="button" size="sm" onClick={onAdd}><Plus aria-hidden="true" />Agregar necesidad</Button>
+          )}
+        </div>
+      </div>
       <div className="grid gap-3">
         <div className="flex flex-wrap items-end gap-3">
           {editing ? (
@@ -162,15 +177,6 @@ export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, onS
               )}
             </dl>
           )}
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-            {filtros}
-            <Button type="button" variant="outline" size="sm" onClick={() => window.print()} disabled={necesidades.length === 0}>
-              <Printer aria-hidden="true" />Imprimir
-            </Button>
-            {canEdit && (
-              <Button type="button" size="sm" onClick={onAdd}><Plus aria-hidden="true" />Agregar necesidad</Button>
-            )}
-          </div>
         </div>
       </div>
 

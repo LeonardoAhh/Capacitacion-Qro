@@ -1,10 +1,13 @@
 "use client"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { useState } from "react"
 import { Users } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { TableCell, TableRow } from "@/components/ui/table"
+import { TableCell, TableRow, type TableSortDirection } from "@/components/ui/table"
+import { TablePagination } from "@/components/ui/table-pagination"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { type SemestralEmployee, type SemestralDeptGroup } from "@/lib/hooks/useSemestralPendientes"
 import { formatDate } from "@/lib/hooks/useNuevoIngreso"
 import { getCierrePeriodo, mesesDeAntiguedad } from "@/lib/desempeno/elegibilidad"
@@ -31,13 +34,17 @@ const ESTADOS = {
  * Anchos fijos: la estructura depende solo del ancho de pantalla. Lo que una columna oculta
  * en pantallas angostas pasa a la línea bajo el nombre, con el mismo corte (md Puesto, lg Ingreso).
  */
-const COLUMNS: PendingColumn[] = [
+const columnas = (estado: PendingColumn["sort"]): PendingColumn[] => [
   { label: "Empleado" },
   { label: "Puesto", className: "hidden w-56 md:table-cell" },
   { label: "Ingreso", className: "hidden w-44 lg:table-cell" },
-  { label: "Estado", className: "w-36" },
+  { label: "Estado", className: "w-36", sort: estado },
   { label: "Calificación", className: "hidden w-28 text-right sm:table-cell" },
 ]
+
+const PAGE_SIZE = 10
+/** Orden "asc": pendientes primero; "desc": completados primero. */
+const PRIORIDAD: Record<SemestralEmployee["estado"], number> = { pendiente: 0, no_elegible: 1, completado: 2 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -61,6 +68,13 @@ function estadoDe(item: SemestralEmployee) {
 export default function DesempenoSemestralPendientes({ periodo, loading, deptGroups, activeTab, direction }: Props) {
   const cierre = getCierrePeriodo(periodo)
   const activeGroup = deptGroups.find((g) => g.departamento === activeTab) ?? deptGroups[0] ?? null
+  const [orden, setOrden] = useState<TableSortDirection>(null)
+  const [page, setPage] = useState(1)
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  // Cada departamento o periodo empieza en su primera página.
+  const claveVista = `${periodo}-${activeGroup?.departamento ?? ""}`
+  const [vistaPrevia, setVistaPrevia] = useState(claveVista)
+  if (vistaPrevia !== claveVista) { setVistaPrevia(claveVista); setPage(1) }
 
   if (loading) return (
     <div className="space-y-2" aria-label="Cargando evaluaciones semestrales">
@@ -75,10 +89,24 @@ export default function DesempenoSemestralPendientes({ periodo, loading, deptGro
     </div>
   )
 
+  const items = orden
+    ? [...activeGroup.items].sort((a, b) => (PRIORIDAD[a.estado] - PRIORIDAD[b.estado]) * (orden === "asc" ? 1 : -1))
+    : activeGroup.items
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize))
+  const safePage = Math.min(page, totalPages)
+  const filas = items.slice((safePage - 1) * pageSize, safePage * pageSize)
+  // Cada clic: pendientes primero → completados primero → sin orden. Vuelve a la primera página.
+  const COLUMNS = columnas({
+    direction: orden,
+    onClick: () => { setOrden(actual => actual === null ? "asc" : actual === "asc" ? "desc" : null); setPage(1) },
+    title: orden === null ? "Pendientes primero" : orden === "asc" ? "Completados primero" : "Quitar orden",
+  })
+
   return (
     <DepartmentPage pageKey={activeGroup.departamento} direction={direction}>
-      <PendingTable caption={`Evaluaciones semestrales de ${nombrePropio(activeGroup.departamento)}`} columns={COLUMNS}>
-        {activeGroup.items.map((item) => {
+      <PendingTable cardRef={tablaRef} caption={`Evaluaciones semestrales de ${nombrePropio(activeGroup.departamento)}`} columns={COLUMNS}
+        footer={<TablePagination page={safePage} pageSize={pageSize} total={items.length} onPageChange={setPage} label="Paginación de evaluaciones semestrales" />}>
+        {filas.map((item) => {
           const estado = estadoDe(item)
           const ingreso = ingresoDe(item, cierre)
           return (

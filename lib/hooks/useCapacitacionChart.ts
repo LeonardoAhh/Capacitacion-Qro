@@ -18,8 +18,8 @@ export const YEARS: readonly string[] = [ANIO_ACTUAL - 2, ANIO_ACTUAL - 1, ANIO_
 const CHART_START_DATE = `${YEARS[0]}-01-01`
 const CHART_END_DATE = `${Number(YEARS[YEARS.length - 1]) + 1}-01-01`
 
-/** Del más antiguo al actual; el actual lleva el color principal. */
-const COLORES_POR_ANTIGUEDAD = ["hsl(var(--chart-3))", "hsl(var(--chart-5))", "hsl(var(--chart-1))"]
+/** Del más antiguo al actual; el actual lleva el tono principal de la paleta de gráficas. */
+const COLORES_POR_ANTIGUEDAD = ["hsl(var(--chart-3))", "hsl(var(--chart-2))", "hsl(var(--chart-1))"]
 export const COLORS_CHART: Record<string, string> = Object.fromEntries(YEARS.map((year, index) => [year, COLORES_POR_ANTIGUEDAD[index]]))
 
 function linearTrend(values: number[]): number[] {

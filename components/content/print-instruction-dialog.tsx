@@ -51,7 +51,7 @@ export function PrintInstructionDialog({ open, onOpenChange, onConfirm }: PrintI
         <ol className="mt-4 space-y-3" aria-label="Ajustes antes de imprimir">
           {PRINT_GUIDE.steps.map((step, index) => (
             <li key={step.title} className="flex items-start gap-3">
-              <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-medium tabular-nums text-muted-foreground">
+              <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-eyebrow tabular-nums text-muted-foreground">
                 {index + 1}
               </span>
               <div className="min-w-0 space-y-1">

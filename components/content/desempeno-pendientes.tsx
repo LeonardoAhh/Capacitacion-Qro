@@ -5,16 +5,15 @@ import { EvaluationWorkspace } from "./desempeno/workspace";
 import { EASE_OUT } from "./desempeno/pending-presentation";
 import { useEvaluationReducedMotion } from "./desempeno/use-evaluation-motion";
 import { PendingLegend, VistaMensual } from "./desempeno/pending-monthly";
-import { DepartmentPager } from "./desempeno/department-pager";
+import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { UserPlus, CalendarRange } from "lucide-react";
+import { Building2, UserPlus, CalendarRange } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePendingEvals } from "@/lib/hooks/usePendingEvals";
 import { useSemestralPendientes } from "@/lib/hooks/useSemestralPendientes";
 import { getPeriodosSemestralesRecientes } from "@/lib/catalogo";
 import { semestreAEvaluar } from "@/lib/desempeno/ventana-entrega";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import DesempenoSemestralPendientes from "./desempeno-semestral-pendientes";
 type Vista = "mensual" | "semestral";
 export default function DesempenoPendientes() {
@@ -36,36 +35,65 @@ export default function DesempenoPendientes() {
     ? activeTab
     : deptGroups[0]?.departamento ?? null;
   const monthlyIndex = deptGroups.findIndex(group => group.departamento === currentTab);
-  const monthlyGroup = deptGroups[monthlyIndex];
   const [monthlyDirection, setMonthlyDirection] = useState<-1 | 1>(1);
   const [semestralTab, setSemestralTab] = useState<string | null>(null);
   const currentSemestralTab = semestrales.deptGroups.some(group => group.departamento === semestralTab)
     ? semestralTab
     : semestrales.deptGroups[0]?.departamento ?? null;
   const semestralIndex = semestrales.deptGroups.findIndex(group => group.departamento === currentSemestralTab);
-  const semestralGroup = semestrales.deptGroups[semestralIndex];
   const [semestralDirection, setSemestralDirection] = useState<-1 | 1>(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const currentSelectedId = deptGroups.find(group => group.departamento === currentTab)?.items.some(item => item.dbId === selectedId)
     ? selectedId
     : null;
-  const navigateMonthly = (direction: -1 | 1) => {
-    const next = deptGroups[monthlyIndex + direction];
-    if (!next) return;
-    setMonthlyDirection(direction);
-    setActiveTab(next.departamento);
+  // El contenido entra desde el lado del departamento elegido, como antes con las flechas.
+  const elegirMensual = (departamento: string) => {
+    const index = deptGroups.findIndex(group => group.departamento === departamento);
+    if (index < 0 || index === monthlyIndex) return;
+    setMonthlyDirection(index > monthlyIndex ? 1 : -1);
+    setActiveTab(departamento);
     setSelectedId(null);
   };
-  const navigateSemestral = (direction: -1 | 1) => {
-    const next = semestrales.deptGroups[semestralIndex + direction];
-    if (!next) return;
-    setSemestralDirection(direction);
-    setSemestralTab(next.departamento);
+  const elegirSemestral = (departamento: string) => {
+    const index = semestrales.deptGroups.findIndex(group => group.departamento === departamento);
+    if (index < 0 || index === semestralIndex) return;
+    setSemestralDirection(index > semestralIndex ? 1 : -1);
+    setSemestralTab(departamento);
   };
-  // Sin contenedor envolvente: a la izquierda el tipo de evaluación; a la derecha, el departamento.
+  // Periodo (solo Semestrales) y departamento como filtros fijos: siempre hay uno elegido, igual que en Inicio.
+  // El departamento aparece con más de uno.
+  const barraFiltros = ({ grupos, actual, onElegir, periodo }: {
+    grupos: { departamento: string }[];
+    actual: string | null;
+    onElegir: (departamento: string) => void;
+    periodo?: boolean;
+  }) => {
+    const conDepartamento = grupos.length > 1 && actual !== null;
+    const campos: FilterFieldDef[] = [
+      ...(periodo ? [{
+        id: "periodo", label: "Periodo", icon: <CalendarRange aria-hidden="true" />, operators: [],
+        options: periodosSemestrales.map((valor, index) => ({ value: valor, label: index === 0 ? `${valor} · Actual` : valor })),
+      }] : []),
+      ...(conDepartamento ? [{
+        id: "departamento", label: "Departamento", icon: <Building2 aria-hidden="true" />, operators: [],
+        options: grupos.map(group => ({ value: group.departamento, label: nombrePropio(group.departamento) })),
+      }] : []),
+    ];
+    if (campos.length === 0) return null;
+    const valor: Filter[] = [
+      ...(periodo ? [{ id: "periodo", field: "periodo", operator: "is", values: [periodoSemestral], locked: true } satisfies Filter] : []),
+      ...(conDepartamento ? [{ id: "departamento", field: "departamento", operator: "is", values: [actual], locked: true } satisfies Filter] : []),
+    ];
+    return <FilterBar hideAdd aria-label="Filtros" fields={campos} value={valor} onChange={next => {
+      const siguientePeriodo = next.find(filter => filter.field === "periodo")?.values[0];
+      if (siguientePeriodo && siguientePeriodo !== periodoSemestral) { setPeriodoSemestral(siguientePeriodo); return; }
+      const elegido = next.find(filter => filter.field === "departamento")?.values[0];
+      if (elegido) onElegir(elegido);
+    }} />;
+  };
+  // Sin contenedor envolvente: a la izquierda el tipo de evaluación y sus filtros; a la derecha, la leyenda.
   return <EvaluationWorkspace>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 sm:w-auto">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Tabs value={vista} onValueChange={(value) => setVista(value as Vista)} className="w-full sm:w-auto">
           <TabsList aria-label="Tipo de evaluación" className="max-sm:grid max-sm:w-full max-sm:grid-cols-2">
             <TabsTrigger value="mensual">
@@ -78,34 +106,13 @@ export default function DesempenoPendientes() {
             </TabsTrigger>
           </TabsList>
         </Tabs>
-        {vista === "semestral" && <Select value={periodoSemestral} onValueChange={setPeriodoSemestral}>
-          <SelectTrigger variant="ghost" aria-label="Periodo semestral" className="text-label-sm"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {periodosSemestrales.map((periodo, index) => <SelectItem key={periodo} value={periodo}>{index === 0 ? `${periodo} · Actual` : periodo}</SelectItem>)}
-          </SelectContent>
-        </Select>}
-        </div>
-          <div className="flex min-w-0 items-center justify-between gap-4 max-sm:w-full">
-            {vista === "mensual" && !loading && totalEmployees > 0 && <PendingLegend />}
-            {vista === "mensual" && !loading && deptGroups.length > 1 && monthlyIndex >= 0 && <DepartmentPager
-              label={nombrePropio(monthlyGroup.departamento)}
-              index={monthlyIndex}
-              total={deptGroups.length}
-              previousLabel={nombrePropio(deptGroups[monthlyIndex - 1]?.departamento)}
-              nextLabel={nombrePropio(deptGroups[monthlyIndex + 1]?.departamento)}
-              onPrevious={() => navigateMonthly(-1)}
-              onNext={() => navigateMonthly(1)}
-            />}
-            {vista === "semestral" && !semestrales.loading && semestrales.deptGroups.length > 1 && semestralIndex >= 0 && <DepartmentPager
-              label={nombrePropio(semestralGroup.departamento)}
-              index={semestralIndex}
-              total={semestrales.deptGroups.length}
-              previousLabel={nombrePropio(semestrales.deptGroups[semestralIndex - 1]?.departamento)}
-              nextLabel={nombrePropio(semestrales.deptGroups[semestralIndex + 1]?.departamento)}
-              onPrevious={() => navigateSemestral(-1)}
-              onNext={() => navigateSemestral(1)}
-            />}
-          </div>
+        {vista === "mensual" && !loading && monthlyIndex >= 0 && barraFiltros({ grupos: deptGroups, actual: currentTab, onElegir: elegirMensual })}
+        {/* El periodo sigue a la vista mientras carga, para poder cambiarlo sin esperar. */}
+        {vista === "semestral" && barraFiltros({
+          grupos: semestrales.loading || semestralIndex < 0 ? [] : semestrales.deptGroups,
+          actual: currentSemestralTab, onElegir: elegirSemestral, periodo: true,
+        })}
+        {vista === "mensual" && !loading && totalEmployees > 0 && <div className="ml-auto"><PendingLegend /></div>}
       </div>
 
       {/* Contenido por vista: misma entrada y salida para las dos. */}
