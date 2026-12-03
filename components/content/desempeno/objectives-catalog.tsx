@@ -413,8 +413,9 @@ export function ObjectivesCatalog() {
   return (
     <>
       <HeaderSearch
+        label="Buscar puesto o departamento"
         value={search}
-        onChange={value => {
+        onValueChange={value => {
           setSearch(value)
           setPage(1)
         }}
