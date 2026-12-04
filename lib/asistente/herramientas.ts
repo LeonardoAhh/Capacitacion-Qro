@@ -23,6 +23,9 @@ import {
 } from "./consultas/base"
 import { cumplimientoEvaluaciones } from "./consultas/cumplimiento-evaluaciones"
 import { buscarCursos, cursosParecidos } from "./consultas/cursos"
+import { mapaDeTomados } from "./consultas/capacitacion-base"
+import { herramientasMetricasCapacitacion } from "./consultas/metricas-capacitacion"
+import { herramientasPlaneacionCapacitacion } from "./consultas/planeacion-capacitacion"
 import { explicarPersona } from "./consultas/explicar-persona"
 import { revisarDatos } from "./consultas/revisar-datos"
 
@@ -136,13 +139,8 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         reqByPos.set(pc.position_id, set)
       }
 
-      const takenByEmp = new Map<string, Map<string, number | null>>()
-      for (const ec of empCourses) {
-        if (!ec.course_id) continue
-        const map = takenByEmp.get(ec.employee_id) ?? new Map<string, number | null>()
-        map.set(ec.course_id, ec.calificacion)
-        takenByEmp.set(ec.employee_id, map)
-      }
+      // La mejor calificación de cada persona en cada curso, igual en todas las consultas.
+      const takenByEmp = mapaDeTomados(empCourses)
 
       const targetDept = depFiltro
         ? Array.from(deptIdByKey.values()).find(d => normalizar(d.name).includes(normalizar(depFiltro)))
@@ -280,13 +278,8 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         reqByPos.set(pc.position_id, set)
       }
 
-      const takenByEmp = new Map<string, Map<string, number | null>>()
-      for (const ec of empCourses) {
-        if (!ec.course_id) continue
-        const map = takenByEmp.get(ec.employee_id) ?? new Map<string, number | null>()
-        map.set(ec.course_id, ec.calificacion)
-        takenByEmp.set(ec.employee_id, map)
-      }
+      // La mejor calificación de cada persona en cada curso, igual en todas las consultas.
+      const takenByEmp = mapaDeTomados(empCourses)
 
       const targetDept = depFiltro
         ? depts.find(d => normalizar(d.name).includes(normalizar(depFiltro)))
@@ -2281,6 +2274,8 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
               "hallazgos_seguridad",
               "evaluaciones_pendientes",
               "cumplimiento_evaluaciones",
+              "grupos_curso",
+              "reporte_mensual_capacitacion",
               "directorio_plantilla",
             ],
             description: "Tipo de reporte a exportar.",
@@ -2298,6 +2293,9 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
           modalidad: { type: "STRING", enum: ["semestrales", "mensuales"], description: "Modalidad (para cumplimiento_evaluaciones; semestrales por defecto)." },
           evaluador: { type: "STRING", description: "Nombre parcial de un evaluador (para cumplimiento_evaluaciones)." },
           solo_pendientes: { type: "BOOLEAN", description: "Solo pendientes de entrega o de físico (para cumplimiento_evaluaciones)." },
+          tamano: { type: "NUMBER", description: "Máximo por grupo (para grupos_curso)." },
+          agrupar_por: { type: "STRING", enum: ["turno", "departamento", "turno_departamento"], description: "Criterio (para grupos_curso)." },
+          mes: { type: "STRING", description: "Mes YYYY-MM (para reporte_mensual_capacitacion)." },
         },
         required: ["reporte", "formato"],
       },
@@ -2314,10 +2312,12 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
             ? DESEMPENO.routes.pending
             : reporte === "cumplimiento_evaluaciones"
               ? "/cumplimiento"
-              : "/plantilla"
+              : reporte === "reporte_mensual_capacitacion"
+                ? "/plan-anual"
+                : "/plantilla"
 
       // El cumplimiento de evaluaciones es solo de quien abre Cumplimiento (igual que el servidor).
-      const permitido = reporte === "cumplimiento_evaluaciones"
+      const permitido = reporte === "cumplimiento_evaluaciones" || reporte === "reporte_mensual_capacitacion"
         ? canAccessRoute(ctx.role, rutaPermiso)
         : canAccessRoute(ctx.role, rutaPermiso) || canAccessRoute(ctx.role, "/plantilla")
       if (!permitido) {
@@ -2333,6 +2333,9 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
       if (args.modalidad === "mensuales") params.modalidad = "mensuales"
       if (typeof args.evaluador === "string" && args.evaluador.trim()) params.evaluador = args.evaluador.trim()
       if (args.solo_pendientes === true) params.solo_pendientes = true
+      if (typeof args.tamano === "number" && Number.isFinite(args.tamano)) params.tamano = Math.round(args.tamano)
+      if (typeof args.agrupar_por === "string") params.agrupar_por = args.agrupar_por
+      if (typeof args.mes === "string" && args.mes.trim()) params.mes = args.mes.trim()
 
       const nombres: Record<TipoExportacionAsistente, string> = {
         pendientes_curso: params.curso ? `Pendientes · ${params.curso}` : "Cursos pendientes",
@@ -2341,6 +2344,8 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         hallazgos_seguridad: params.solo_vencidos ? "Hallazgos vencidos" : "Hallazgos Safe Walk",
         evaluaciones_pendientes: "Evaluaciones pendientes",
         cumplimiento_evaluaciones: params.evaluador ? `Evaluaciones · ${params.evaluador}` : "Cumplimiento de evaluaciones",
+        grupos_curso: params.curso ? `Grupos · ${params.curso}` : "Grupos del curso",
+        reporte_mensual_capacitacion: params.mes ? `Reporte ${params.mes}` : "Reporte del mes",
         directorio_plantilla: "Plantilla activa",
       }
 
@@ -2451,13 +2456,8 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         set.add(pc.course_id)
         reqByPos.set(pc.position_id, set)
       }
-      const takenByEmp = new Map<string, Map<string, number | null>>()
-      for (const ec of empCourses) {
-        if (!ec.course_id) continue
-        const map = takenByEmp.get(ec.employee_id) ?? new Map<string, number | null>()
-        map.set(ec.course_id, ec.calificacion)
-        takenByEmp.set(ec.employee_id, map)
-      }
+      // La mejor calificación de cada persona en cada curso, igual en todas las consultas.
+      const takenByEmp = mapaDeTomados(empCourses)
 
       type Diag = {
         id: string
@@ -2630,9 +2630,16 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
       }
     },
   },
+  ...herramientasMetricasCapacitacion,
+  ...herramientasPlaneacionCapacitacion,
 ]
 
 const ACCIONES_AUTOMATICAS_POR_TOOL: Readonly<Record<string, { label: string; href: string }>> = {
+  horas_capacitacion: { label: "Ver tablero de Inicio", href: HOME_PATH },
+  avance_plan_anual: { label: "Abrir Plan Anual", href: "/plan-anual" },
+  sugerir_programacion: { label: "Abrir Plan Anual", href: "/plan-anual" },
+  armar_grupos_curso: { label: "Ver Cursos en Plantilla", href: "/plantilla?seccion=cursos" },
+  induccion_nuevos_ingresos: { label: "Abrir Plantilla", href: "/plantilla" },
   resumen_plantilla: { label: "Abrir Plantilla", href: "/plantilla" },
   seguimiento_contratos: { label: "Ver contratos en Plantilla", href: "/plantilla" },
   resumen_capacitacion: { label: "Ver tablero de Inicio", href: HOME_PATH },
@@ -2677,6 +2684,20 @@ export function etiquetaHerramienta(name: string, args: Record<string, unknown> 
       return texto("evaluador")
         ? `Revisando evaluaciones de ${texto("evaluador")}`
         : texto("departamento") ? `Revisando evaluaciones de ${texto("departamento")}` : "Revisando cumplimiento de evaluaciones"
+    case "horas_capacitacion":
+      return "Calculando horas de capacitación"
+    case "avance_plan_anual":
+      return "Comparando el Plan Anual con lo impartido"
+    case "reporte_mensual_capacitacion":
+      return "Armando el reporte del mes"
+    case "eficacia_cursos":
+      return "Revisando calificaciones de los cursos"
+    case "induccion_nuevos_ingresos":
+      return "Revisando la inducción de nuevos ingresos"
+    case "armar_grupos_curso":
+      return texto("curso") ? `Armando grupos para "${texto("curso")}"` : "Armando grupos"
+    case "sugerir_programacion":
+      return "Buscando qué conviene programar"
     case "revisar_datos":
       return "Revisando los datos de Plantilla"
     case "explicar_persona":
