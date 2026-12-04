@@ -87,7 +87,7 @@ export function PanelHeader({ description, stats, actions, children }: {
  * Navegación ‹ valor › para los encabezados de panel (semana, departamento).
  * Sin `onPrevious` / `onNext`, la flecha correspondiente queda deshabilitada.
  */
-export function PanelPager({ label, children, previousLabel, nextLabel, onPrevious, onNext, className }: {
+export function PanelPager({ label, children, previousLabel, nextLabel, onPrevious, onNext, className, inline = false }: {
   /** Nombre accesible de la navegación (p. ej. "Departamento"). */
   label: string
   children: ReactNode
@@ -96,9 +96,11 @@ export function PanelPager({ label, children, previousLabel, nextLabel, onPrevio
   onPrevious?: () => void
   onNext?: () => void
   className?: string
+  /** Mantiene las flechas y el valor agrupados junto a otros controles. */
+  inline?: boolean
 }) {
   return (
-    <nav aria-label={label} className="flex w-full items-center justify-between gap-1 sm:w-auto">
+    <nav aria-label={label} className={cn("flex items-center gap-1", inline ? "w-auto" : "w-full justify-between sm:w-auto")}>
       <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label={previousLabel} disabled={!onPrevious} onClick={onPrevious}>
         <ChevronLeft aria-hidden="true" />
       </Button>

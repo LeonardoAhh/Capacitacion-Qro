@@ -1,10 +1,12 @@
 "use client"
 
-import { ChevronDown, GraduationCap, HardHat } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { ArrowRightLeft, GraduationCap, HardHat } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -43,6 +45,43 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
   const title = isEvaluador ? "ViñoPlastic" : workspaceLabel(workspace)
   const subtitle = isEvaluador ? APP_NAME : COMPANY_NAME
   const canSwitch = Boolean(onWorkspaceChange) && workspaces.length > 1
+  const [isOpen, setIsOpen] = useState(false)
+  const openedByHoverRef = useRef(false)
+  const closingByHoverRef = useRef(false)
+  const hoverOpenTimeoutRef = useRef<number | null>(null)
+  const hoverCloseTimeoutRef = useRef<number | null>(null)
+
+  const clearHoverTimers = () => {
+    if (hoverOpenTimeoutRef.current !== null) {
+      window.clearTimeout(hoverOpenTimeoutRef.current)
+      hoverOpenTimeoutRef.current = null
+    }
+    if (hoverCloseTimeoutRef.current !== null) {
+      window.clearTimeout(hoverCloseTimeoutRef.current)
+      hoverCloseTimeoutRef.current = null
+    }
+  }
+
+  const scheduleHoverOpen = () => {
+    clearHoverTimers()
+    hoverOpenTimeoutRef.current = window.setTimeout(() => {
+      hoverOpenTimeoutRef.current = null
+      openedByHoverRef.current = true
+      setIsOpen(true)
+    }, 80)
+  }
+
+  const scheduleHoverClose = () => {
+    clearHoverTimers()
+    hoverCloseTimeoutRef.current = window.setTimeout(() => {
+      hoverCloseTimeoutRef.current = null
+      openedByHoverRef.current = false
+      closingByHoverRef.current = true
+      setIsOpen(false)
+    }, 180)
+  }
+
+  useEffect(() => () => clearHoverTimers(), [])
 
   const identity = (
     <>
@@ -63,19 +102,42 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      modal={false}
+      open={isOpen}
+      onOpenChange={(open) => {
+        clearHoverTimers()
+        if (!open) openedByHoverRef.current = false
+        setIsOpen(open)
+      }}
+    >
       <DropdownMenuTrigger asChild>
         <button
           type="button"
           aria-label={`Espacio de trabajo: ${title}. Cambiar espacio`}
+          onPointerEnter={(event) => {
+            if (event.pointerType !== "mouse") return
+            if (isOpen) clearHoverTimers()
+            else scheduleHoverOpen()
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") scheduleHoverClose()
+          }}
+          onPointerDown={(event) => {
+            // Si ya se abrió al pasar el mouse, hacer clic no lo cierra de golpe; lo deja fijado.
+            if (event.pointerType === "mouse" && isOpen && openedByHoverRef.current) {
+              event.preventDefault()
+              openedByHoverRef.current = false
+            }
+          }}
           className={cn(
             "group flex min-h-(--control-height-sm) min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1 text-left transition-colors duration-(--motion-fast-duration) hover:bg-muted/60 data-[state=open]:bg-muted/60 motion-reduce:transition-none focus-inset",
             mobile && "mr-11",
           )}
         >
           {identity}
-          <ChevronDown
-            className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-fast-duration) group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+          <ArrowRightLeft
+            className="size-4 shrink-0 text-muted-foreground transition-colors duration-(--motion-fast-duration) group-hover:text-foreground group-data-[state=open]:text-foreground"
             aria-hidden="true"
           />
         </button>
@@ -84,10 +146,23 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
         align="start"
         side="bottom"
         sideOffset={6}
-        className="w-[calc(var(--workspace-sidebar-width)-1.5rem)] space-y-0.5 p-1.5"
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") clearHoverTimers()
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "mouse") scheduleHoverClose()
+        }}
+        onCloseAutoFocus={(event) => {
+          if (!closingByHoverRef.current) return
+          closingByHoverRef.current = false
+          event.preventDefault()
+        }}
+        className="w-(--radix-dropdown-menu-trigger-width) space-y-0.5 p-1.5"
       >
+        <DropdownMenuLabel className="pt-1">Workspace</DropdownMenuLabel>
         {WORKSPACE_OPTIONS.map((option) => {
           const active = option.id === workspace
+          const Icon = WORKSPACE_ICON[option.id]
           return (
             <DropdownMenuItem
               key={option.id}
@@ -99,13 +174,16 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
                 onChanged?.()
               }}
               className={cn(
-                "min-h-11 rounded-md px-2.5 text-body-md md:min-h-9",
+                "min-h-11 gap-2 rounded-md px-2.5 text-body-sm md:min-h-8",
                 active
                   ? "bg-muted font-medium text-foreground focus:bg-muted"
                   : "font-normal text-muted-foreground hover:text-foreground focus:text-foreground",
               )}
             >
-              {option.label}
+              <span className="grid shrink-0 place-items-center" aria-hidden="true">
+                <Icon />
+              </span>
+              <span className="truncate">{option.label}</span>
             </DropdownMenuItem>
           )
         })}

@@ -5,7 +5,7 @@ import { clavePuesto } from "@/lib/catalogos/organizacion"
 import { getNextBirthday, getTodayInTimeZone } from "@/lib/cumpleanos"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
-import { TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { SAFETY_REPORTS_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import type { TipoExportacionAsistente } from "./conocimiento"
 import { recuperarGuiaRelevante } from "./guia-indexada"
 import {
@@ -40,6 +40,31 @@ const fechaLimiteHallazgo = (fecha: string | null, plazo: string | null): string
   if (!fecha || !plazo) return null
   const dias = PLAZO_DIAS[normalizar(plazo)]
   return dias === undefined ? null : sumarDiasIso(fecha, dias)
+}
+
+/** Calcula el lunes ISO (YYYY-MM-DD) para una semana y año ISO dados (o la semana actual si se omiten). */
+function lunesSemanaIso(semana?: number, anio?: number): { lunes: string; semana: number; anio: number } {
+  const hoyIso = fechaHoyIso()
+  const [yH, mH, dH] = hoyIso.split("-").map(Number)
+  const hoyDate = new Date(Date.UTC(yH, mH - 1, dH))
+  const dayNum = hoyDate.getUTCDay() || 7
+  const juevesActual = new Date(hoyDate.getTime())
+  juevesActual.setUTCDate(juevesActual.getUTCDate() + 4 - dayNum)
+  const anioActual = juevesActual.getUTCFullYear()
+  const inicioAnio = new Date(Date.UTC(anioActual, 0, 1))
+  const semanaActual = Math.ceil(((juevesActual.getTime() - inicioAnio.getTime()) / 86400000 + 1) / 7)
+
+  const targetAnio = anio ?? anioActual
+  const targetSemana = semana ?? semanaActual
+  const jan4 = new Date(Date.UTC(targetAnio, 0, 4))
+  const jan4Day = jan4.getUTCDay() || 7
+  const lunes1 = new Date(Date.UTC(targetAnio, 0, 4 - (jan4Day - 1)))
+  lunes1.setUTCDate(lunes1.getUTCDate() + (targetSemana - 1) * 7)
+  return {
+    lunes: lunes1.toISOString().slice(0, 10),
+    semana: targetSemana,
+    anio: targetAnio,
+  }
 }
 
 const TOOL_REGISTRY: readonly ToolDefinition[] = [
@@ -2610,6 +2635,537 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
   },
   {
     declaration: {
+      name: "resumen_semanal_seguridad",
+      description:
+        "Corte semanal ISO de Safe Walk (ej. semana 49 o la semana actual): hallazgos detectados, cerrados, abiertos, vencidos, comparativo contra la semana anterior y gráfica automática por departamento.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          semana: { type: "NUMBER", description: "Número de semana ISO (1 a 53, por defecto la actual)." },
+          anio: { type: "NUMBER", description: "Año ISO opcional (por defecto el actual)." },
+        },
+      },
+    },
+    allowed: role => canAccessRoute(role, SAFETY_HOME_PATH),
+    execute: async (args, ctx) => {
+      const semArg = typeof args.semana === "number" && args.semana >= 1 && args.semana <= 53 ? Math.round(args.semana) : undefined
+      const anioArg = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : undefined
+      const { lunes, semana, anio } = lunesSemanaIso(semArg, anioArg)
+      const domingo = sumarDiasIso(lunes, 6)
+      const lunesPrev = sumarDiasIso(lunes, -7)
+      const domingoPrev = sumarDiasIso(lunes, -1)
+      const hoyIso = fechaHoyIso()
+
+      const rows = await leerTodas<{
+        title: string | null
+        departments: string[] | null
+        status: string | null
+        deadline: string | null
+        finding_date: string | null
+      }>(
+        ctx.supabase,
+        "safety_findings",
+        "title, departments, status, deadline, finding_date",
+        t => t.select("title, departments, status, deadline, finding_date").gte("finding_date", lunesPrev).lte("finding_date", domingo),
+      )
+
+      const actuales = rows.filter(r => r.finding_date && r.finding_date >= lunes && r.finding_date <= domingo)
+      const previos = rows.filter(r => r.finding_date && r.finding_date >= lunesPrev && r.finding_date <= domingoPrev)
+
+      let cerrados = 0
+      let vencidos = 0
+      const porDepto = new Map<string, number>()
+      for (const h of actuales) {
+        const esCerrado = normalizar(h.status ?? "") === "cerrado"
+        if (esCerrado) cerrados += 1
+        const lim = fechaLimiteHallazgo(h.finding_date, h.deadline)
+        if (!esCerrado && lim && lim < hoyIso) vencidos += 1
+        for (const dep of h.departments ?? []) {
+          porDepto.set(dep, (porDepto.get(dep) ?? 0) + 1)
+        }
+      }
+
+      const ranking = Array.from(porDepto.entries())
+        .map(([departamento, hallazgos]) => ({ departamento, hallazgos }))
+        .sort((a, b) => b.hallazgos - a.hallazgos)
+
+      if (ranking.length >= 2) {
+        ctx.widgets.chart = {
+          title: `Hallazgos Semana ${semana} por área`,
+          unit: "hallazgos",
+          items: ranking.slice(0, 8).map(r => ({ label: r.departamento, value: r.hallazgos })),
+        }
+      }
+      agregarAccion(ctx, "Abrir Reports PDF", SAFETY_REPORTS_PATH)
+      agregarAccion(ctx, "Abrir Safe Walk", SAFETY_HOME_PATH)
+
+      return {
+        semana_iso: semana,
+        anio,
+        rango: `${lunes} a ${domingo}`,
+        detectados: actuales.length,
+        cerrados,
+        abiertos_o_seguimiento: actuales.length - cerrados,
+        vencidos,
+        semana_anterior_total: previos.length,
+        diferencia_vs_semana_anterior: actuales.length - previos.length,
+        por_departamento: ranking.slice(0, 10),
+      }
+    },
+  },
+  {
+    declaration: {
+      name: "estado_bandeja_recorrido",
+      description:
+        "Consulta las fotografías pendientes de clasificar en Walk Capture (Fotos del recorrido), agrupadas por área, capturista y antigüedad.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          departamento: { type: "STRING", description: "Área opcional para filtrar." },
+        },
+      },
+    },
+    allowed: role => canAccessRoute(role, SAFETY_HOME_PATH),
+    execute: async (args, { supabase }) => {
+      const depFiltro = typeof args.departamento === "string" ? normalizar(args.departamento) : ""
+      const rows = await leerTodas<{
+        department: string | null
+        taken_at: string | null
+        taken_by_name: string | null
+      }>(
+        supabase,
+        "safety_captures",
+        "department, taken_at, taken_by_name",
+        t => t.select("department, taken_at, taken_by_name").eq("status", "pendiente"),
+      )
+
+      const filtradas = rows.filter(r => !depFiltro || normalizar(r.department ?? "").includes(depFiltro))
+      const porArea = new Map<string, number>()
+      const porCapturista = new Map<string, number>()
+      let masAntigua: string | null = null
+
+      for (const c of filtradas) {
+        const area = c.department?.trim() || "Sin área"
+        porArea.set(area, (porArea.get(area) ?? 0) + 1)
+        const quien = c.taken_by_name?.trim() || "Sin nombre"
+        porCapturista.set(quien, (porCapturista.get(quien) ?? 0) + 1)
+        const fecha = c.taken_at?.slice(0, 10) ?? null
+        if (fecha && (!masAntigua || fecha < masAntigua)) masAntigua = fecha
+      }
+
+      return {
+        alcance: depFiltro ? args.departamento : "Todas las áreas",
+        total_fotos_pendientes: filtradas.length,
+        fecha_mas_antigua: masAntigua,
+        por_area: Array.from(porArea.entries())
+          .map(([area, fotos]) => ({ area, fotos }))
+          .sort((a, b) => b.fotos - a.fotos),
+        por_capturista: Array.from(porCapturista.entries())
+          .map(([capturista, fotos]) => ({ capturista, fotos }))
+          .sort((a, b) => b.fotos - a.fotos),
+      }
+    },
+  },
+  {
+    declaration: {
+      name: "hallazgos_sin_evidencia",
+      description:
+        "Lista hallazgos abiertos o en seguimiento que no tienen evidencia de cumplimiento (o sin fotografía inicial), agrupados por responsable.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          departamento: { type: "STRING", description: "Departamento opcional." },
+          solo_vencidos: { type: "BOOLEAN", description: "Si es true, solo los ya vencidos." },
+        },
+      },
+    },
+    allowed: role => canAccessRoute(role, SAFETY_HOME_PATH),
+    execute: async (args, { supabase }) => {
+      const depFiltro = typeof args.departamento === "string" ? normalizar(args.departamento) : ""
+      const soloVencidos = args.solo_vencidos === true
+      const hoyIso = fechaHoyIso()
+
+      const rows = await leerTodas<{
+        title: string | null
+        departments: string[] | null
+        responsibles: string[] | null
+        status: string | null
+        deadline: string | null
+        finding_date: string | null
+        evidence_paths: string[] | null
+        completion_evidence_paths: string[] | null
+      }>(
+        supabase,
+        "safety_findings",
+        "title, departments, responsibles, status, deadline, finding_date, evidence_paths, completion_evidence_paths",
+        t => t.select("title, departments, responsibles, status, deadline, finding_date, evidence_paths, completion_evidence_paths").neq("status", "Cerrado"),
+      )
+
+      const sinEvidencia = rows
+        .map(r => {
+          const limite = fechaLimiteHallazgo(r.finding_date, r.deadline)
+          const vencido = Boolean(limite && limite < hoyIso)
+          return {
+            titulo: r.title,
+            departamentos: r.departments ?? [],
+            responsables: r.responsibles ?? [],
+            fecha_limite: limite,
+            vencido,
+            sin_foto_inicial: (r.evidence_paths ?? []).length === 0,
+            sin_evidencia_cierre: (r.completion_evidence_paths ?? []).length === 0,
+          }
+        })
+        .filter(h => h.sin_evidencia_cierre || h.sin_foto_inicial)
+        .filter(h => !depFiltro || h.departamentos.some(d => normalizar(d).includes(depFiltro)))
+        .filter(h => !soloVencidos || h.vencido)
+        .sort((a, b) => Number(b.vencido) - Number(a.vencido) || (a.fecha_limite ?? "9999").localeCompare(b.fecha_limite ?? "9999"))
+
+      const porResponsable = new Map<string, number>()
+      for (const h of sinEvidencia) {
+        const lista = h.responsables.length ? h.responsables : ["Sin responsable"]
+        for (const resp of lista) {
+          porResponsable.set(resp, (porResponsable.get(resp) ?? 0) + 1)
+        }
+      }
+
+      return {
+        total_sin_evidencia: sinEvidencia.length,
+        sin_foto_inicial_total: sinEvidencia.filter(h => h.sin_foto_inicial).length,
+        por_responsable: Array.from(porResponsable.entries())
+          .map(([responsable, cantidad]) => ({ responsable, cantidad }))
+          .sort((a, b) => b.cantidad - a.cantidad)
+          .slice(0, 12),
+        hallazgos: sinEvidencia.slice(0, 15),
+      }
+    },
+  },
+  {
+    declaration: {
+      name: "auditar_datos_incompletos",
+      description:
+        "Detecta huecos de captura en la plataforma: empleados sin puesto, departamento o fecha de ingreso; puestos sin cursos requeridos o sin objetivos SMART propios del año; hallazgos sin fotografía.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          anio: { type: "NUMBER", description: "Año para validar objetivos SMART (por defecto el actual)." },
+        },
+      },
+    },
+    allowed: role => canAccessRoute(role, "/plantilla") || canAccessRoute(role, SAFETY_HOME_PATH),
+    execute: async (args, ctx) => {
+      const { supabase, role } = ctx
+      const anio = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : new Date().getFullYear()
+      const vePlantilla = canAccessRoute(role, "/plantilla")
+      const veObjetivos = canAccessRoute(role, DESEMPENO.routes.objectives)
+      const veSeguridad = canAccessRoute(role, SAFETY_HOME_PATH)
+
+      const [employees, positions, posCourses, objectives, findings] = await Promise.all([
+        vePlantilla
+          ? leerTodas<{ numero: string | null; nombre: string; departamento: string | null; puesto: string | null; fecha_ingreso: string | null }>(
+              supabase,
+              "employees",
+              "numero, nombre, departamento, puesto, fecha_ingreso",
+            )
+          : Promise.resolve([]),
+        vePlantilla || veObjetivos
+          ? leerTodas<{ id: string; name: string; activo: boolean }>(supabase, "positions", "id, name, activo")
+          : Promise.resolve([]),
+        vePlantilla
+          ? leerTodas<{ position_id: string }>(supabase, "position_courses", "position_id")
+          : Promise.resolve([]),
+        veObjetivos
+          ? leerTodas<{ position_id: string }>(
+              supabase,
+              "position_objectives",
+              "position_id",
+              t => t.select("position_id").eq("anio", anio),
+            )
+          : Promise.resolve([]),
+        veSeguridad
+          ? leerTodas<{ title: string | null; evidence_paths: string[] | null; status: string | null }>(
+              supabase,
+              "safety_findings",
+              "title, evidence_paths, status",
+            )
+          : Promise.resolve([]),
+      ])
+
+      const sinPuesto = employees.filter(e => !e.puesto?.trim())
+      const sinDepto = employees.filter(e => !e.departamento?.trim())
+      const sinIngreso = employees.filter(e => !e.fecha_ingreso)
+
+      const puestosActivos = positions.filter(p => p.activo !== false)
+      const conCursos = new Set(posCourses.map(pc => pc.position_id))
+      const conObjAnio = new Set(objectives.map(o => o.position_id))
+      const puestosSinCursos = vePlantilla ? puestosActivos.filter(p => !conCursos.has(p.id)) : []
+      const puestosSinObjetivos = veObjetivos ? puestosActivos.filter(p => !conObjAnio.has(p.id)) : []
+      const hallazgosSinFoto = veSeguridad ? findings.filter(f => (f.evidence_paths ?? []).length === 0) : []
+
+      const barras = [
+        { label: "Empleados sin puesto", value: sinPuesto.length },
+        { label: "Empleados sin fecha de ingreso", value: sinIngreso.length },
+        { label: "Puestos sin cursos", value: puestosSinCursos.length },
+        { label: `Puestos sin objetivos ${anio}`, value: puestosSinObjetivos.length },
+        { label: "Hallazgos sin foto", value: hallazgosSinFoto.length },
+      ].filter(b => b.value > 0)
+
+      if (barras.length >= 2) {
+        ctx.widgets.chart = {
+          title: "Datos incompletos detectados",
+          unit: "registros",
+          items: barras,
+        }
+      }
+
+      return {
+        anio_objetivos: anio,
+        empleados_sin_puesto: sinPuesto.length,
+        empleados_sin_departamento: sinDepto.length,
+        empleados_sin_fecha_ingreso: sinIngreso.length,
+        ejemplos_empleados_incompletos: [...sinPuesto, ...sinIngreso].slice(0, 8).map(e => ({ numero: e.numero, nombre: e.nombre })),
+        puestos_sin_cursos_requeridos: puestosSinCursos.length,
+        ejemplos_puestos_sin_cursos: puestosSinCursos.slice(0, 8).map(p => p.name),
+        puestos_sin_objetivos_propios_anio: puestosSinObjetivos.length,
+        hallazgos_sin_fotografia: hallazgosSinFoto.length,
+      }
+    },
+  },
+  {
+    declaration: {
+      name: "resumen_compromisos",
+      description:
+        "Consulta los compromisos registrados en evaluaciones de desempeño por departamento, periodo o año.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          departamento: { type: "STRING", description: "Departamento opcional." },
+          periodo: { type: "STRING", description: "Periodo opcional (ej. ENE-JUN 2026)." },
+          anio: { type: "NUMBER", description: "Año opcional si no se indica periodo (por defecto el actual)." },
+        },
+      },
+    },
+    allowed: role => canAccessRoute(role, DESEMPENO.routes.home),
+    execute: async (args, { supabase }) => {
+      const depFiltro = typeof args.departamento === "string" ? normalizar(args.departamento) : ""
+      const periodoFiltro = typeof args.periodo === "string" ? args.periodo.trim() : ""
+      const anio = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : new Date().getFullYear()
+
+      const [evals, employees] = await Promise.all([
+        leerTodas<{
+          numero_empleado: string | null
+          periodo: string | null
+          evaluador_nombre: string | null
+          compromisos: string | null
+        }>(
+          supabase,
+          "evaluaciones_desempeno",
+          "numero_empleado, periodo, evaluador_nombre, compromisos",
+          t => {
+            const q = t.select("numero_empleado, periodo, evaluador_nombre, compromisos").not("compromisos", "is", null)
+            return periodoFiltro ? q.ilike("periodo", `%${periodoFiltro}%`) : q.ilike("periodo", `%${anio}%`)
+          },
+        ),
+        leerTodas<{ numero: string | null; nombre: string; departamento: string | null; puesto: string | null }>(
+          supabase,
+          "employees",
+          "numero, nombre, departamento, puesto",
+        ),
+      ])
+
+      const empByNum = new Map(employees.flatMap(e => (e.numero ? [[e.numero, e] as const] : [])))
+      const conTexto = evals
+        .filter(ev => Boolean(ev.compromisos?.trim()))
+        .map(ev => {
+          const emp = ev.numero_empleado ? empByNum.get(ev.numero_empleado) : undefined
+          return {
+            numero: ev.numero_empleado,
+            nombre: emp?.nombre ?? `No. ${ev.numero_empleado ?? ""}`,
+            departamento: emp?.departamento ?? "Sin departamento",
+            periodo: ev.periodo,
+            evaluador: ev.evaluador_nombre,
+            compromisos: ev.compromisos!.trim().slice(0, 220),
+          }
+        })
+        .filter(item => !depFiltro || normalizar(item.departamento).includes(depFiltro))
+
+      const porDepto = new Map<string, number>()
+      for (const item of conTexto) {
+        porDepto.set(item.departamento, (porDepto.get(item.departamento) ?? 0) + 1)
+      }
+
+      return {
+        alcance: depFiltro ? args.departamento : "Todos los departamentos",
+        periodo: periodoFiltro || `Año ${anio}`,
+        total_con_compromisos: conTexto.length,
+        por_departamento: Array.from(porDepto.entries())
+          .map(([departamento, cantidad]) => ({ departamento, cantidad }))
+          .sort((a, b) => b.cantidad - a.cantidad),
+        compromisos: conTexto.slice(0, 15),
+      }
+    },
+  },
+  {
+    declaration: {
+      name: "redactar_aviso_jefe",
+      description:
+        "Reúne los pendientes reales de un departamento (jefe de área, hallazgos vencidos, evaluaciones de nuevo ingreso vencidas, contratos próximos y cursos pendientes) para redactar un mensaje breve listo para copiar y enviar por WhatsApp o correo.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          departamento: { type: "STRING", description: "Nombre del departamento destinatario (ej. Mantenimiento, Calidad)." },
+          enfoque: {
+            type: "STRING",
+            enum: ["todo", "seguridad", "evaluaciones", "capacitacion"],
+            description: "Tema opcional del aviso (por defecto todo).",
+          },
+        },
+        required: ["departamento"],
+      },
+    },
+    allowed: role => canAccessRoute(role, "/plantilla") || canAccessRoute(role, SAFETY_HOME_PATH),
+    execute: async (args, { supabase, role }) => {
+      const depRaw = typeof args.departamento === "string" ? args.departamento.trim() : ""
+      if (!depRaw) return { error: "Indica el departamento para preparar el aviso." }
+      const enfoque = typeof args.enfoque === "string" ? args.enfoque : "todo"
+      const depNorm = normalizar(depRaw)
+      const hoyIso = fechaHoyIso()
+      const en14Dias = sumarDiasIso(hoyIso, 14)
+
+      const vePlantilla = canAccessRoute(role, "/plantilla")
+      const veSeguridad = canAccessRoute(role, SAFETY_HOME_PATH)
+
+      const [depts, heads, employees, ingresos, hallazgos, positions, posCourses, empCourses] = await Promise.all([
+        leerTodas<{ id: string; name: string }>(supabase, "departments", "id, name"),
+        leerTodas<{ department_id: string; numero_empleado: string }>(supabase, "department_heads", "department_id, numero_empleado"),
+        leerTodas<{ id: string; numero: string | null; nombre: string; departamento: string | null; puesto: string | null }>(
+          supabase,
+          "employees",
+          "id, numero, nombre, departamento, puesto",
+        ),
+        vePlantilla && (enfoque === "todo" || enfoque === "evaluaciones")
+          ? leerTodas<{
+              numero: string | null
+              nombre: string
+              departamento: string | null
+              tipo_contrato: string | null
+              termino_contrato: string | null
+              eval_1_fecha: string | null
+              eval_1_calificacion: number | null
+              eval_2_fecha: string | null
+              eval_2_calificacion: number | null
+              eval_3_fecha: string | null
+              eval_3_calificacion: number | null
+            }>(
+              supabase,
+              "nuevo_ingreso",
+              "numero, nombre, departamento, tipo_contrato, termino_contrato, eval_1_fecha, eval_1_calificacion, eval_2_fecha, eval_2_calificacion, eval_3_fecha, eval_3_calificacion",
+            )
+          : Promise.resolve([]),
+        veSeguridad && (enfoque === "todo" || enfoque === "seguridad")
+          ? leerTodas<{ title: string | null; departments: string[] | null; status: string | null; deadline: string | null; finding_date: string | null }>(
+              supabase,
+              "safety_findings",
+              "title, departments, status, deadline, finding_date",
+              t => t.select("title, departments, status, deadline, finding_date").neq("status", "Cerrado"),
+            )
+          : Promise.resolve([]),
+        vePlantilla && (enfoque === "todo" || enfoque === "capacitacion")
+          ? leerTodas<{ id: string; name: string; department_id: string }>(supabase, "positions", "id, name, department_id")
+          : Promise.resolve([]),
+        vePlantilla && (enfoque === "todo" || enfoque === "capacitacion")
+          ? leerTodas<{ position_id: string; course_id: string }>(supabase, "position_courses", "position_id, course_id")
+          : Promise.resolve([]),
+        vePlantilla && (enfoque === "todo" || enfoque === "capacitacion")
+          ? leerTodas<{ employee_id: string; course_id: string | null; calificacion: number | null }>(supabase, "employee_courses", "employee_id, course_id, calificacion")
+          : Promise.resolve([]),
+      ])
+
+      const dept = depts.find(d => normalizar(d.name).includes(depNorm))
+      if (!dept) return { error: `No se encontró un departamento que coincida con "${depRaw}".` }
+
+      const nombrePorNum = new Map(employees.flatMap(e => (e.numero ? [[e.numero, e.nombre] as const] : [])))
+      const jefes = heads
+        .filter(h => h.department_id === dept.id)
+        .map(h => nombrePorNum.get(h.numero_empleado) ?? `No. ${h.numero_empleado}`)
+
+      const activosDepto = employees.filter(e => e.departamento && normalizar(e.departamento) === normalizar(dept.name))
+      const numsActivos = new Set(activosDepto.flatMap(e => (e.numero ? [e.numero] : [])))
+
+      const hallazgosVencidos = hallazgos
+        .filter(h => (h.departments ?? []).some(d => normalizar(d) === normalizar(dept.name)))
+        .map(h => ({ titulo: h.title, limite: fechaLimiteHallazgo(h.finding_date, h.deadline) }))
+        .filter(h => Boolean(h.limite && h.limite < hoyIso))
+
+      const evalsVencidas: string[] = []
+      const contratosProximos: string[] = []
+      for (const r of ingresos) {
+        if (r.tipo_contrato === "Indeterminado") continue
+        if (r.numero && !numsActivos.has(r.numero)) continue
+        if (!r.departamento || normalizar(r.departamento) !== normalizar(dept.name)) continue
+        if (r.termino_contrato && r.termino_contrato <= en14Dias) {
+          contratosProximos.push(`${r.nombre} (${r.termino_contrato})`)
+        }
+        if (
+          (r.eval_1_calificacion == null && r.eval_1_fecha && r.eval_1_fecha < hoyIso) ||
+          (r.eval_2_calificacion == null && r.eval_2_fecha && r.eval_2_fecha < hoyIso) ||
+          (r.eval_3_calificacion == null && r.eval_3_fecha && r.eval_3_fecha < hoyIso)
+        ) {
+          evalsVencidas.push(r.nombre)
+        }
+      }
+
+      let cursosPendientes = 0
+      let cumplimientoPct: number | null = null
+      if (positions.length > 0) {
+        const posByKey = new Map(positions.filter(p => p.department_id === dept.id).map(p => [normalizar(p.name), p.id]))
+        const reqByPos = new Map<string, Set<string>>()
+        for (const pc of posCourses) {
+          const s = reqByPos.get(pc.position_id) ?? new Set<string>()
+          s.add(pc.course_id)
+          reqByPos.set(pc.position_id, s)
+        }
+        const takenByEmp = new Map<string, Map<string, number | null>>()
+        for (const ec of empCourses) {
+          if (!ec.course_id) continue
+          const m = takenByEmp.get(ec.employee_id) ?? new Map<string, number | null>()
+          m.set(ec.course_id, ec.calificacion)
+          takenByEmp.set(ec.employee_id, m)
+        }
+        let asignados = 0
+        let aprobados = 0
+        for (const emp of activosDepto) {
+          const pid = emp.puesto ? posByKey.get(normalizar(emp.puesto)) : undefined
+          const req = pid ? reqByPos.get(pid) : undefined
+          if (!req?.size) continue
+          const taken = takenByEmp.get(emp.id)
+          for (const cid of req) {
+            asignados += 1
+            const cal = taken?.get(cid)
+            if (cal !== undefined && cal !== null && cal >= APROBADO_MIN) aprobados += 1
+            else cursosPendientes += 1
+          }
+        }
+        if (asignados > 0) cumplimientoPct = Math.round((aprobados / asignados) * 100)
+      }
+
+      return {
+        departamento: dept.name,
+        jefes,
+        fecha_hoy: hoyIso,
+        enfoque,
+        hallazgos_vencidos_total: hallazgosVencidos.length,
+        hallazgos_vencidos: hallazgosVencidos.slice(0, 6),
+        evaluaciones_nuevo_ingreso_vencidas: evalsVencidas.slice(0, 8),
+        contratos_proximos_14d: contratosProximos.slice(0, 8),
+        cumplimiento_capacitacion_pct: cumplimientoPct,
+        cursos_pendientes_total: cursosPendientes,
+        instruccion_formato:
+          "Redacta un mensaje breve, cordial y directo listo para copiar y pegar en WhatsApp o correo dirigido al jefe del área, incluyendo solo los puntos con pendientes reales.",
+      }
+    },
+  },
+  {
+    declaration: {
       name: "buscar_guia_sistema",
       description:
         "Busca en el índice completo de la guía operativa del sistema cómo funciona cualquier pantalla, filtro, atajo o regla.",
@@ -2662,12 +3218,28 @@ const ACCIONES_AUTOMATICAS_POR_TOOL: Readonly<Record<string, { label: string; hr
   resumen_examenes: { label: "Abrir Exámenes", href: "/examenes" },
   consultar_promociones: { label: "Abrir Categorías", href: "/promociones" },
   consultar_organizacion: { label: "Ver Departamentos", href: "/plantilla?seccion=departamentos" },
+  estado_bandeja_recorrido: { label: "Abrir Safe Walk", href: SAFETY_HOME_PATH },
+  hallazgos_sin_evidencia: { label: "Abrir Safe Walk", href: SAFETY_HOME_PATH },
+  auditar_datos_incompletos: { label: "Abrir Plantilla", href: "/plantilla" },
+  resumen_compromisos: { label: "Abrir Evaluar", href: DESEMPENO.routes.home },
 }
 
 /** Etiqueta breve en español de lo que está consultando una herramienta (para mostrar en vivo en el chat). */
 export function etiquetaHerramienta(name: string, args: Record<string, unknown> = {}): string {
   const texto = (key: string) => (typeof args[key] === "string" && args[key].trim() ? String(args[key]).trim() : "")
   switch (name) {
+    case "resumen_semanal_seguridad":
+      return typeof args.semana === "number" ? `Analizando semana ${Math.round(args.semana)} de Safe Walk` : "Analizando semana actual de Safe Walk"
+    case "estado_bandeja_recorrido":
+      return "Revisando fotos pendientes del recorrido"
+    case "hallazgos_sin_evidencia":
+      return "Buscando hallazgos sin evidencia"
+    case "auditar_datos_incompletos":
+      return "Auditando datos incompletos"
+    case "resumen_compromisos":
+      return "Consultando compromisos de desempeño"
+    case "redactar_aviso_jefe":
+      return texto("departamento") ? `Preparando aviso para ${texto("departamento")}` : "Preparando aviso para jefatura"
     case "resumen_plantilla":
       return texto("departamento") ? `Consultando plantilla de ${texto("departamento")}` : "Consultando plantilla activa"
     case "resumen_capacitacion":

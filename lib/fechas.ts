@@ -68,10 +68,21 @@ export function sumarMeses(iso: string, meses: number): string {
 }
 
 const FECHA_CORTA = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short" })
+const DIAS_CORTO = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"] as const
+const MESES_CORTO = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"] as const
 
-/** "2026-11-18" → "18 nov". */
+/** "2026-11-18" -> "18 nov". */
 export function formatFechaCorta(iso: string): string {
   return FECHA_CORTA.format(deISO(iso)).replace(".", "")
+}
+
+/** "2026-12-01" -> "Mar 1 Dic 26". */
+export function formatFechaTabla(iso: string): string {
+  const date = deISO(iso)
+  const diaSemana = DIAS_CORTO[date.getDay()]
+  const mes = MESES_CORTO[date.getMonth()]
+  const anio = String(date.getFullYear()).slice(-2)
+  return `${diaSemana} ${date.getDate()} ${mes} ${anio}`
 }
 
 /** Escritura de fecha en DD/MM/AAAA: solo dígitos y las diagonales se ponen solas. */

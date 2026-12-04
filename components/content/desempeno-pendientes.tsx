@@ -18,14 +18,11 @@ import { semestreAEvaluar } from "@/lib/desempeno/ventana-entrega";
 import DesempenoSemestralPendientes from "./desempeno-semestral-pendientes";
 type Vista = "mensual" | "semestral";
 
-function leerParametrosUrl(): { vista: Vista | null; departamento: string | null } {
+function leerSearchUrl(): string {
   try {
-    const sp = new URLSearchParams(window.location.search);
-    const v = sp.get("vista");
-    const d = sp.get("departamento")?.trim() || null;
-    return { vista: v === "semestral" || v === "mensual" ? v : null, departamento: d };
+    return window.location.search
   } catch {
-    return { vista: null, departamento: null };
+    return ""
   }
 }
 
@@ -38,9 +35,13 @@ export default function DesempenoPendientes() {
     deptGroups,
     totalEmployees,
   } = usePendingEvals();
-  const urlInit = useLecturaNavegador(leerParametrosUrl, { vista: null, departamento: null });
+  const urlSearch = useLecturaNavegador(leerSearchUrl, "");
+  const urlParams = new URLSearchParams(urlSearch);
+  const urlVistaRaw = urlParams.get("vista");
+  const urlVista: Vista | null = urlVistaRaw === "semestral" || urlVistaRaw === "mensual" ? urlVistaRaw : null;
+  const urlDepartamento = urlParams.get("departamento")?.trim() || null;
   const [vistaElegida, setVista] = useState<Vista | null>(null);
-  const vista: Vista = vistaElegida ?? urlInit.vista ?? "mensual";
+  const vista: Vista = vistaElegida ?? urlVista ?? "mensual";
   const reducedMotion = useEvaluationReducedMotion();
   // RLS limita los departamentos del evaluador.
   // Por defecto, el semestre que corresponde evaluar (en la recepción, el que acaba de cerrar).
@@ -49,8 +50,8 @@ export default function DesempenoPendientes() {
   const semestrales = useSemestralPendientes(periodoSemestral, null, vista === "semestral");
   // The first available department is the default page for each view.
   const [activeTab, setActiveTab] = useState<string | null>(null);
-  const urlMonthlyMatch = urlInit.departamento
-    ? deptGroups.find(g => normalizarDepto(g.departamento).includes(normalizarDepto(urlInit.departamento!)))?.departamento ?? null
+  const urlMonthlyMatch = urlDepartamento
+    ? deptGroups.find(g => normalizarDepto(g.departamento).includes(normalizarDepto(urlDepartamento)))?.departamento ?? null
     : null;
   const currentTab = deptGroups.some(group => group.departamento === activeTab)
     ? activeTab
@@ -58,8 +59,8 @@ export default function DesempenoPendientes() {
   const monthlyIndex = deptGroups.findIndex(group => group.departamento === currentTab);
   const [monthlyDirection, setMonthlyDirection] = useState<-1 | 1>(1);
   const [semestralTab, setSemestralTab] = useState<string | null>(null);
-  const urlSemestralMatch = urlInit.departamento
-    ? semestrales.deptGroups.find(g => normalizarDepto(g.departamento).includes(normalizarDepto(urlInit.departamento!)))?.departamento ?? null
+  const urlSemestralMatch = urlDepartamento
+    ? semestrales.deptGroups.find(g => normalizarDepto(g.departamento).includes(normalizarDepto(urlDepartamento)))?.departamento ?? null
     : null;
   const currentSemestralTab = semestrales.deptGroups.some(group => group.departamento === semestralTab)
     ? semestralTab

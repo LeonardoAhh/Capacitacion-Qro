@@ -169,7 +169,7 @@ function SidebarBrand({
         showDivider && "border-b border-sidebar-border",
       )}
     >
-      <WorkspaceBrand workspace={workspace} mobile onWorkspaceChange={onWorkspaceChange} onChanged={onClose} />
+      <WorkspaceBrand workspace={workspace} mobile={Boolean(onClose)} onWorkspaceChange={onWorkspaceChange} onChanged={onClose} />
       {onClose && (
         <Button
           type="button"

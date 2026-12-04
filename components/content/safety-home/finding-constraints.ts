@@ -1,6 +1,7 @@
 import { formatFechaCorta, hoyISO, sumarDias, textoAISO } from "@/lib/fechas"
 
-export const MAX_FINDING_TITLE_LENGTH = 40
+// Debe coincidir con safety_findings_title_length (supabase/migrations).
+export const MAX_FINDING_TITLE_LENGTH = 60
 // Debe coincidir con safety_findings_description_length (supabase/migrations).
 export const MAX_FINDING_DESCRIPTION_LENGTH = 1000
 /** Foto del detalle, baja y ancha: en el panel la prioridad es la descripción. */

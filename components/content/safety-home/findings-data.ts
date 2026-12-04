@@ -148,6 +148,74 @@ export async function setFindingStatus(finding: FindingPreview, status: FindingS
   if (error || !data) throw error ?? new Error("No se pudo cambiar el estado del hallazgo")
 }
 
+export async function addFindingEvidences(finding: FindingPreview, files: File[]): Promise<void> {
+  if (!files.length || files.length > MAX_FINDING_IMAGES) throw new Error("Cantidad de imágenes no válida")
+  if (!files.every(isFindingImageFile)) throw new Error("Solo se permiten imágenes JPG, PNG o WebP")
+  const { data: userData, error: userError } = await supabase.auth.getUser()
+  if (userError || !userData.user) throw userError ?? new Error("Inicia sesión para agregar fotografías.")
+  const paths: string[] = []
+  const subidos: string[] = []
+  try {
+    const { data: current, error: readError } = await supabase.from("safety_findings")
+      .select("evidence_paths").eq("id", finding.id).single()
+    if (readError) throw readError
+    const existingPaths = current.evidence_paths ?? []
+    if (existingPaths.length + files.length > MAX_FINDING_IMAGES) {
+      throw new Error(`Máximo ${MAX_FINDING_IMAGES} fotografías por hallazgo`)
+    }
+    for (const file of files) {
+      paths.push(await subirEvidencia(`${userData.user.id}/${finding.id}/${crypto.randomUUID()}`, file, subidos))
+    }
+    const { data, error } = await supabase.from("safety_findings")
+      .update({ evidence_paths: [...existingPaths, ...paths] })
+      .eq("id", finding.id).select("id").single()
+    if (error || !data) throw error ?? new Error("No se pudieron guardar las fotografías")
+  } catch (error) {
+    if (subidos.length) await supabase.storage.from(BUCKET).remove(subidos)
+    throw error
+  }
+}
+
+export async function replaceFindingEvidence(finding: FindingPreview, targetPath: string, file: File): Promise<void> {
+  if (!isFindingImageFile(file)) throw new Error("Solo se permiten imágenes JPG, PNG o WebP")
+  const { data: userData, error: userError } = await supabase.auth.getUser()
+  if (userError || !userData.user) throw userError ?? new Error("Inicia sesión para cambiar fotografías.")
+  const subidos: string[] = []
+  try {
+    const { data: current, error: readError } = await supabase.from("safety_findings")
+      .select("evidence_paths").eq("id", finding.id).single()
+    if (readError) throw readError
+    const existingPaths: string[] = current.evidence_paths ?? []
+    const index = existingPaths.indexOf(targetPath)
+    if (index < 0) throw new Error("La fotografía ya no existe en el hallazgo")
+    const newPath = await subirEvidencia(`${userData.user.id}/${finding.id}/${crypto.randomUUID()}`, file, subidos)
+    const nextPaths = existingPaths.map((p, i) => (i === index ? newPath : p))
+    const { data, error } = await supabase.from("safety_findings")
+      .update({ evidence_paths: nextPaths })
+      .eq("id", finding.id).select("id").single()
+    if (error || !data) throw error ?? new Error("No se pudo cambiar la fotografía")
+    const { error: storageError } = await supabase.storage.from(BUCKET).remove([targetPath, rutaMiniatura(targetPath)])
+    if (storageError) console.error("No se pudo borrar la fotografía anterior.", storageError)
+  } catch (error) {
+    if (subidos.length) await supabase.storage.from(BUCKET).remove(subidos)
+    throw error
+  }
+}
+
+export async function removeFindingEvidence(finding: FindingPreview, targetPath: string): Promise<void> {
+  const { data: current, error: readError } = await supabase.from("safety_findings")
+    .select("evidence_paths").eq("id", finding.id).single()
+  if (readError) throw readError
+  const existingPaths: string[] = current.evidence_paths ?? []
+  const nextPaths = existingPaths.filter((path) => path !== targetPath)
+  const { data, error } = await supabase.from("safety_findings")
+    .update({ evidence_paths: nextPaths })
+    .eq("id", finding.id).select("id").single()
+  if (error || !data) throw error ?? new Error("No se pudo borrar la fotografía")
+  const { error: storageError } = await supabase.storage.from(BUCKET).remove([targetPath, rutaMiniatura(targetPath)])
+  if (storageError) console.error("No se pudo borrar la fotografía del almacenamiento.", storageError)
+}
+
 export async function addCompletionEvidence(finding: FindingPreview, files: File[]): Promise<void> {
   if (!files.length || files.length > MAX_FINDING_IMAGES) throw new Error("Cantidad de imágenes no válida")
   if (!files.every(isCompletionEvidenceFile)) throw new Error("Solo se permiten imágenes o PDF")

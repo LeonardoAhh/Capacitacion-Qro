@@ -1,11 +1,13 @@
 "use client"
 
 import { useState } from "react"
+import { Trash2 } from "lucide-react"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { ModalViews } from "@/components/ui/modal-views"
 import { MultiSelect } from "@/components/ui/multi-select"
-import { RecordDialog } from "@/components/ui/record-dialog"
+import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SaveStatus } from "@/components/ui/save-status"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
@@ -28,6 +30,9 @@ import {
   type FindingStatus,
 } from "./finding-constraints"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
+import { FindingPhotosEditor } from "./finding-photos-editor"
+
+type EditView = 1 | 2 | 3 | "delete"
 
 interface FindingForm {
   title: string
@@ -72,11 +77,14 @@ const hallazgoDe = (finding: FindingPreview, form: FindingForm): FindingPreview 
   year: Number(form.dateIso.slice(0, 4)),
 })
 
+const depthOf = (view: EditView) => (view === "delete" ? 4 : view)
+
 /**
- * Ficha del hallazgo (RecordDialog, como la del empleado): los campos se guardan solos tras una
- * pausa y Eliminar va en el pie. La evidencia de cumplimiento y Cerrar/Reabrir siguen en el menú ⋮.
+ * Edición de hallazgo en asistente de 3 pasos sin scroll (mismo flujo que Crear):
+ * 1) Título y descripción, 2) Asignación, estado, fecha y plazo, 3) Fotografías.
+ * Los campos se guardan solos tras una pausa y Eliminar entra como vista de confirmación.
  */
-export function FindingRecord({ finding, open, onClose, onSave, onDelete }: {
+export function FindingRecord({ finding, open, onClose, onSave, onDelete, onPhotosChanged }: {
   finding: FindingPreview | null
   open: boolean
   onClose: () => void
@@ -84,14 +92,19 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete }: {
   onSave: (finding: FindingPreview) => Promise<boolean>
   /** Borra el hallazgo y sus evidencias; devuelve false si falló (y ya avisó el error). */
   onDelete: (finding: FindingPreview) => Promise<boolean>
+  /** Recarga las fotografías del hallazgo tras agregar, cambiar o borrar una. */
+  onPhotosChanged: () => Promise<void>
 }) {
   const { catalogo, loading: catalogoLoading } = useCatalogoOrganizacional()
   const jefes = catalogo.jefesPorDepartamento
   const [form, setForm] = useState<FindingForm | null>(() => finding && formDe(finding))
   const [falta, setFalta] = useState<string | null>(null)
+  const [view, setView] = useState<EditView>(1)
+  const [direction, setDirection] = useState(1)
+  const [deleting, setDeleting] = useState(false)
   const autosave = useAutosave<FindingPreview>(onSave)
 
-  // Cada apertura parte de los datos actuales del hallazgo.
+  // Cada apertura parte del paso 1 con los datos actuales del hallazgo.
   const [openedFor, setOpenedFor] = useState<string | null>(open ? finding?.id ?? null : null)
   const currentKey = open ? finding?.id ?? null : null
   if (currentKey !== openedFor) {
@@ -99,11 +112,19 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete }: {
     if (open && finding) {
       setForm(formDe(finding))
       setFalta(null)
+      setView(1)
+      setDirection(1)
+      setDeleting(false)
       autosave.reset()
     }
   }
 
   if (!finding || !form) return null
+
+  const go = (next: EditView) => {
+    setDirection(depthOf(next) >= depthOf(view) ? 1 : -1)
+    setView(next)
+  }
 
   const change = (next: FindingForm) => {
     setForm(next)
@@ -116,47 +137,94 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete }: {
   const set = <K extends keyof FindingForm>(key: K, value: FindingForm[K]) => change({ ...form, [key]: value })
 
   const close = () => {
-    // Lo pendiente se guarda al cerrar, sin esperar la pausa.
+    if (deleting) return
     void autosave.flush()
     onClose()
   }
 
+  const confirmDelete = async () => {
+    if (deleting) return
+    autosave.reset()
+    setDeleting(true)
+    const removed = await onDelete(finding).catch(() => false)
+    setDeleting(false)
+    if (removed) onClose()
+  }
+
+  const headerTitle = view === "delete" ? "¿Borrar hallazgo?" : (finding.title || "Hallazgo")
+  const stepInfo = typeof view === "number" ? { current: view, total: 3 } : undefined
+
   return (
-    <RecordDialog
+    <ResponsiveShell
       open={open}
       onClose={close}
-      title={finding.title || "Hallazgo"}
-      status={<SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />}
-      detail={(
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <Label htmlFor="finding-record-title">Título</Label>
-              <span className="text-body-sm tabular-nums text-muted-foreground">{form.title.length}/{MAX_FINDING_TITLE_LENGTH}</span>
+      size="md"
+      title={headerTitle}
+      description="Asistente en tres pasos para editar los datos y fotografías del hallazgo."
+    >
+      <ModalHeader
+        title={headerTitle}
+        step={stepInfo}
+        aside={view !== "delete" ? <SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} /> : undefined}
+        onClose={close}
+      />
+
+      <ModalViews view={`vista-${view}`} direction={direction} focusOnEnter={view !== 1}>
+        {view === 1 && (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="finding-record-title">Título</Label>
+                <span className="text-body-sm tabular-nums text-muted-foreground">{form.title.length}/{MAX_FINDING_TITLE_LENGTH}</span>
+              </div>
+              <Input
+                id="finding-record-title"
+                value={form.title}
+                maxLength={MAX_FINDING_TITLE_LENGTH}
+                aria-invalid={!form.title.trim() || undefined}
+                onChange={(event) => set("title", event.target.value)}
+              />
             </div>
-            <Input id="finding-record-title" value={form.title} maxLength={MAX_FINDING_TITLE_LENGTH}
-              aria-invalid={!form.title.trim() || undefined} onChange={(event) => set("title", event.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <Label htmlFor="finding-record-description">Descripción</Label>
-              <span className="text-body-sm tabular-nums text-muted-foreground">{form.description.length}/{MAX_FINDING_DESCRIPTION_LENGTH}</span>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="finding-record-description">Descripción</Label>
+                <span className="text-body-sm tabular-nums text-muted-foreground">{form.description.length}/{MAX_FINDING_DESCRIPTION_LENGTH}</span>
+              </div>
+              <Textarea
+                id="finding-record-description"
+                value={form.description}
+                maxLength={MAX_FINDING_DESCRIPTION_LENGTH}
+                aria-invalid={!form.description.trim() || undefined}
+                onChange={(event) => set("description", event.target.value)}
+              />
             </div>
-            <Textarea id="finding-record-description" value={form.description} maxLength={MAX_FINDING_DESCRIPTION_LENGTH}
-              aria-invalid={!form.description.trim() || undefined} onChange={(event) => set("description", event.target.value)} />
           </div>
+        )}
+
+        {view === 2 && (
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="finding-record-department">Departamentos</Label>
-              <MultiSelect id="finding-record-department" options={findingDepartments(jefes)} value={form.areas} loading={catalogoLoading}
+              <MultiSelect
+                id="finding-record-department"
+                options={findingDepartments(jefes)}
+                value={form.areas}
+                loading={catalogoLoading}
                 aria-invalid={!form.areas.length || undefined}
-                onValueChange={(next) => change({ ...form, areas: next, responsibles: reconcileResponsibles(jefes, next, form.responsibles) })} />
+                onValueChange={(next) => change({ ...form, areas: next, responsibles: reconcileResponsibles(jefes, next, form.responsibles) })}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="finding-record-responsible">Responsables</Label>
-              <MultiSelect id="finding-record-responsible" options={responsibleOptionsFor(jefes, form.areas)} value={form.responsibles} loading={catalogoLoading}
-                disabled={!form.areas.length} aria-invalid={!form.responsibles.length || undefined}
-                onValueChange={(next) => set("responsibles", next)} />
+              <MultiSelect
+                id="finding-record-responsible"
+                options={responsibleOptionsFor(jefes, form.areas)}
+                value={form.responsibles}
+                loading={catalogoLoading}
+                disabled={!form.areas.length}
+                aria-invalid={!form.responsibles.length || undefined}
+                onValueChange={(next) => set("responsibles", next)}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="finding-record-status">Estado</Label>
@@ -169,9 +237,12 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete }: {
             </div>
             <div className="space-y-2">
               <Label htmlFor="finding-record-date">{FINDING_DATE_LABEL}</Label>
-              <DateTextInput id="finding-record-date" value={form.dateIso}
+              <DateTextInput
+                id="finding-record-date"
+                value={form.dateIso}
                 aria-invalid={!isFindingDateValid(form.dateIso) || undefined}
-                onValueChange={(nextIso) => set("dateIso", nextIso)} />
+                onValueChange={(nextIso) => set("dateIso", nextIso)}
+              />
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="finding-record-deadline">Plazo</Label>
@@ -183,17 +254,59 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete }: {
               </Select>
             </div>
           </div>
-        </div>
+        )}
+
+        {view === 3 && (
+          <FindingPhotosEditor finding={finding} onChanged={onPhotosChanged} />
+        )}
+
+        {view === "delete" && (
+          <p className="text-body-md text-muted-foreground">
+            Se borrará «{finding.title}» y sus evidencias. No se puede deshacer.
+          </p>
+        )}
+      </ModalViews>
+
+      {view === 1 && (
+        <ModalFooter
+          secondaryAction={{
+            label: "Eliminar",
+            icon: <Trash2 aria-hidden="true" />,
+            onClick: () => go("delete"),
+            variant: "ghost",
+            destructive: true,
+          }}
+          onConfirm={() => go(2)}
+          confirmLabel="Continuar"
+        />
       )}
-      remove={{
-        title: "¿Borrar hallazgo?",
-        description: <p>Se borrará «{finding.title}» y sus evidencias. No se puede deshacer.</p>,
-        onConfirm: () => {
-          // Lo que faltaba guardar ya no aplica: el hallazgo se va.
-          autosave.reset()
-          return onDelete(finding)
-        },
-      }}
-    />
+      {view === 2 && (
+        <ModalFooter
+          onCancel={() => go(1)}
+          cancelLabel="Atrás"
+          onConfirm={() => go(3)}
+          confirmLabel="Continuar"
+        />
+      )}
+      {view === 3 && (
+        <ModalFooter
+          onCancel={() => go(2)}
+          cancelLabel="Atrás"
+          onConfirm={close}
+          confirmLabel="Listo"
+        />
+      )}
+      {view === "delete" && (
+        <ModalFooter
+          onCancel={() => go(1)}
+          cancelLabel="Atrás"
+          onConfirm={() => void confirmDelete()}
+          confirmLabel="Eliminar"
+          confirmVariant="destructive"
+          confirmDisabled={deleting}
+          saving={deleting}
+        />
+      )}
+    </ResponsiveShell>
   )
 }

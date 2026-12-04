@@ -330,6 +330,7 @@ export function SafetyHome() {
           onClose={() => setFichaOpen(false)}
           onSave={saveFromFicha}
           onDelete={deleteFromFicha}
+          onPhotosChanged={() => refreshFindings(undefined, "Las fotografías se actualizaron, pero no se pudo recargar la lista.")}
         />
 
         {managingCompletion && (

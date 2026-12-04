@@ -34,6 +34,27 @@ export interface Novedad {
 
 export const CHANGELOG: readonly Novedad[] = [
   {
+    id: "2026-12-04-2",
+    fecha: "2026-12-04",
+    titulo: "Conoce a 라흐, tu nuevo asistente",
+    cambios: [
+      { seccion: "General", texto: "Consulta datos al instante desde cualquier pantalla: personal, cursos, contratos, evaluaciones, hallazgos y Kanban." },
+      { seccion: "General", texto: "Pídele gráficas, descargas a Excel o PDF, avisos listos para copiar o ir directo a otro módulo." },
+      { seccion: "General", texto: "Muestra los pendientes del día al abrir, globos con avisos reales y conserva el chat al recargar." },
+      { seccion: "General", texto: "Ves paso a paso qué consulta y te avisa cuando vencen contratos o hallazgos." },
+    ],
+  },
+  {
+    id: "2026-12-04",
+    fecha: "2026-12-04",
+    titulo: "Mejoras en Safe Walk y reportes",
+    cambios: [
+      { seccion: "Safe Walk", texto: "Al editar un hallazgo avanzas en 3 pasos cortos y puedes agregar, cambiar o borrar sus fotos." },
+      { seccion: "Safe Walk", texto: "La lista es más limpia, muestra cuándo vence cada hallazgo y puedes ordenar cualquier columna." },
+      { seccion: "Reports", texto: "Elige la semana con el mismo filtro que Estado y cambia de estado más rápido." },
+    ],
+  },
+  {
     id: "2026-12-03",
     fecha: "2026-12-03",
     titulo: "Estrenamos nuevo diseño",

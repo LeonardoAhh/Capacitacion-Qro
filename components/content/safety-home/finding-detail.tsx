@@ -179,7 +179,7 @@ function FindingDetail({
 /** Detalle flotante y centrado sobre la lista completa, con ‹ › para recorrer los hallazgos. */
 export function FindingFloatingPanel({ navigation, ...props }: FindingDetailProps & { navigation: FloatingDetailNavigation }) {
   return (
-    <FloatingDetailPanel title={props.finding.title} description="Detalle del hallazgo" onClose={props.onClose} navigation={navigation} size="lg" ownScroll>
+    <FloatingDetailPanel title={props.finding.title} description="Detalle del hallazgo" onClose={props.onClose} navigation={navigation} size="2xl" ownScroll>
       <FindingDetail {...props} columnas hasNavigation={navigation.total > 1} />
     </FloatingDetailPanel>
   )
