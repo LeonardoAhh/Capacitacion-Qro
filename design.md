@@ -363,6 +363,13 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 **`code-block`** — code / terminal surface
 - Background `{colors.canvas-elevated}`, ink text `{colors.ink}`, 1px hairline `{colors.hairline}`, IBM Plex Sans code `{typography.code}`, rounded `{rounded.md}`, padding `{spacing.md}`. Syntax rendered in the ink-and-accent palette.
 
+### Assistant (라흐)
+
+- One conversation, three frames (`components/asistente/asistente-ventana.tsx`): on phones a full-screen sheet over the header that closes with the X; on desktop a floating window (`--assistant-panel-width` × `--assistant-panel-height`, Level-2 elevation) moved by its header; and, from the header's expand button, the expanded view.
+- Expanded view: it takes main's place (mounted in `.workspace-stage`, so header and sidebar stay in view) inside the 96rem `WorkspaceContainer`, as one `Card` that enters like a page (`page-enter`). Header actions span the card; the thread and the composer stay in a reading column of `--assistant-thread-width` (48rem, about 90 characters), because a 96rem line is not readable. The choice is remembered in the browser; going to another page minimizes it so the page shows.
+- Closed, it is the draggable frog with its welcome and per-page hint bubbles. Escape minimizes from any frame. On desktop the cursor lands in the composer when it opens, changes size or finishes a reply.
+- The conversation lives in the browser (`localStorage`, one per user, last 24 messages): it costs nothing in Supabase and survives reloads and module changes.
+
 ### Bands
 
 **`logo-strip`** — customer logo band

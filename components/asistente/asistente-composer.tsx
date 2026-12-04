@@ -1,6 +1,6 @@
 "use client"
 
-import { useLayoutEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ArrowUp, Square } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
@@ -18,16 +18,27 @@ export function AsistenteComposer({
   onSubmit,
   onStop,
   busy,
+  autoFocus = false,
 }: {
   value: string
   onChange: (next: string) => void
   onSubmit: () => void
   onStop: () => void
   busy: boolean
+  /** En escritorio el cursor queda listo para escribir al abrir o al cambiar de tamaño. */
+  autoFocus?: boolean
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const reduced = useAppReducedMotion()
   const canSend = value.trim().length > 0 && !busy
+
+  // Mientras responde el campo se deshabilita y el foco cae al body: al terminar vuelve al campo,
+  // salvo que la persona ya esté en otro control.
+  useEffect(() => {
+    if (busy || !autoFocus) return
+    const el = textareaRef.current
+    if (el && (document.activeElement === document.body || document.activeElement === null)) el.focus()
+  }, [busy, autoFocus])
 
   useLayoutEffect(() => {
     const el = textareaRef.current
@@ -42,6 +53,7 @@ export function AsistenteComposer({
         <textarea
           ref={textareaRef}
           rows={1}
+          autoFocus={autoFocus}
           value={value}
           maxLength={MAX_LENGTH}
           disabled={busy}
