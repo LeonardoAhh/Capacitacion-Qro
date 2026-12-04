@@ -112,7 +112,6 @@
         --dialog-tall-max-height: 88dvh;
         --assistant-panel-width: 30rem;
         --assistant-panel-height: min(41rem, calc(100dvh - 3rem));
-        --assistant-panel-height-mobile: min(38rem, 84dvh);
         --notice-width: 24rem;
         --notice-edge: 1rem;
         --notice-radius: 0.75rem;
