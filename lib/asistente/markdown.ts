@@ -1,19 +1,23 @@
 /**
  * Markdown corto de las respuestas del asistente, convertido a bloques sin HTML crudo: párrafos,
- * títulos, listas (con o sin numerar) y tablas. Un mismo bloque puede mezclar una frase y una
- * lista ("Los más atrasados:" seguido de viñetas); cada parte sale con su forma.
+ * títulos, listas (con o sin numerar), tablas y mensajes para copiar (```mensaje … ```). Un mismo
+ * bloque puede mezclar una frase y una lista ("Los más atrasados:" seguido de viñetas); cada parte
+ * sale con su forma.
  */
 export type BloqueMarkdown =
   | { tipo: "parrafo"; lineas: string[] }
   | { tipo: "titulo"; texto: string }
   | { tipo: "lista"; numerada: boolean; items: string[] }
   | { tipo: "tabla"; encabezados: string[]; filas: string[][]; numericas: boolean[] }
+  /** Texto listo para pegar en un correo o chat, tal cual (sin formato). */
+  | { tipo: "mensaje"; texto: string }
 
 const VINETA = /^\s*[-*•]\s+/
 const NUMERO = /^\s*\d+[.)]\s+/
 const TITULO = /^\s*#{1,4}\s+/
 const FILA_TABLA = /^\s*\|.*\|\s*$/
 const SEPARADOR_TABLA = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/
+const CERCA = /^\s*```/
 const CIFRA = /^[\s$+\-−]*[\d.,]+\s*%?\s*$/
 
 const celdas = (linea: string) =>
@@ -26,6 +30,18 @@ export function analizarMarkdown(texto: string): BloqueMarkdown[] {
   for (let i = 0; i < lineas.length;) {
     const linea = lineas[i]
     if (!linea.trim()) { i++; continue }
+
+    // Bloque entre ``` (con o sin etiqueta): se conserva tal cual. Si no se cierra (respuesta aún
+    // llegando), toma lo que hay hasta el final.
+    if (CERCA.test(linea)) {
+      const contenido: string[] = []
+      i++
+      while (i < lineas.length && !CERCA.test(lineas[i])) contenido.push(lineas[i++])
+      i++
+      const texto = contenido.join("\n").replace(/^\n+|\s+$/g, "")
+      if (texto) bloques.push({ tipo: "mensaje", texto })
+      continue
+    }
 
     if (TITULO.test(linea)) {
       bloques.push({ tipo: "titulo", texto: linea.replace(TITULO, "").trim() })
@@ -64,7 +80,7 @@ export function analizarMarkdown(texto: string): BloqueMarkdown[] {
 
     const parrafo: string[] = []
     while (
-      i < lineas.length && lineas[i].trim() &&
+      i < lineas.length && lineas[i].trim() && !CERCA.test(lineas[i]) &&
       !TITULO.test(lineas[i]) && !VINETA.test(lineas[i]) && !NUMERO.test(lineas[i]) && !FILA_TABLA.test(lineas[i])
     ) {
       parrafo.push(lineas[i].trimEnd())
@@ -79,3 +95,7 @@ export function analizarMarkdown(texto: string): BloqueMarkdown[] {
   }
   return bloques
 }
+
+/** Texto de toda la respuesta para el portapapeles: sin las marcas ``` de los mensajes. */
+export const textoParaCopiar = (texto: string) =>
+  texto.split("\n").filter(linea => !CERCA.test(linea)).join("\n").replace(/\n{3,}/g, "\n\n").trim()

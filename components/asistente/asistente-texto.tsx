@@ -4,6 +4,7 @@ import { Fragment, type ReactNode } from "react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { analizarMarkdown, type BloqueMarkdown } from "@/lib/asistente/markdown"
 import { cn } from "@/lib/utils"
+import { BotonCopiar } from "./asistente-acciones"
 
 /** **Negritas** y `código` en línea, sin HTML crudo. */
 function enLinea(texto: string): ReactNode[] {
@@ -56,6 +57,16 @@ function Bloque({ bloque }: { bloque: BloqueMarkdown }) {
           </Table>
         </div>
       )
+    case "mensaje":
+      // Lo que se pega en un correo o chat va aparte, tal cual, con su propio Copiar.
+      return (
+        <div className="rounded-md border bg-background">
+          <p className="whitespace-pre-wrap break-words px-3 pt-2.5 pb-1">{bloque.texto}</p>
+          <div className="flex justify-end px-1.5 pb-1">
+            <BotonCopiar texto={bloque.texto} nombre="mensaje" />
+          </div>
+        </div>
+      )
     case "parrafo":
       return (
         <p className="break-words">
@@ -70,7 +81,7 @@ function Bloque({ bloque }: { bloque: BloqueMarkdown }) {
   }
 }
 
-/** Respuesta del asistente con su formato: párrafos, títulos, listas y tablas. */
+/** Respuesta del asistente con su formato: párrafos, títulos, listas, tablas y mensajes para copiar. */
 export function AsistenteTexto({ texto }: { texto: string }) {
   return (
     <div className="space-y-2 text-body-sm leading-relaxed text-foreground">

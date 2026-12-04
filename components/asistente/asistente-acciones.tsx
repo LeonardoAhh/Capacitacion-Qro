@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { BadgeCheck, Copy, RefreshCw } from "lucide-react"
+import { textoParaCopiar } from "@/lib/asistente/markdown"
 import { cn } from "@/lib/utils"
 
 /** Acción pequeña y siempre visible bajo un mensaje: ícono con su nombre escrito. */
@@ -26,7 +27,8 @@ export function AccionMensaje({ onClick, children, className, ...aria }: {
   )
 }
 
-function Copiar({ texto }: { texto: string }) {
+/** Copia el texto y confirma con "Copiado" un momento. */
+export function BotonCopiar({ texto, nombre = "respuesta" }: { texto: string; nombre?: "respuesta" | "mensaje" }) {
   const [copiado, setCopiado] = useState(false)
   const timerRef = useRef<number | null>(null)
   useEffect(() => () => { if (timerRef.current !== null) window.clearTimeout(timerRef.current) }, [])
@@ -43,7 +45,7 @@ function Copiar({ texto }: { texto: string }) {
   }
 
   return (
-    <AccionMensaje onClick={() => void copiar()} aria-label={copiado ? "Respuesta copiada" : "Copiar respuesta"}>
+    <AccionMensaje onClick={() => void copiar()} aria-label={copiado ? `${nombre === "mensaje" ? "Mensaje copiado" : "Respuesta copiada"}` : `Copiar ${nombre}`}>
       {copiado
         ? <><BadgeCheck className="size-3.5 text-success" aria-hidden="true" /><span className="text-success">Copiado</span></>
         : <><Copy className="size-3.5" aria-hidden="true" /><span>Copiar</span></>}
@@ -55,7 +57,7 @@ function Copiar({ texto }: { texto: string }) {
 export function AccionesRespuesta({ texto, onRegenerar }: { texto?: string; onRegenerar?: () => void }) {
   return (
     <div className="mt-1.5 -ml-1.5 flex flex-wrap items-center gap-1">
-      {texto && <Copiar texto={texto} />}
+      {texto && <BotonCopiar texto={textoParaCopiar(texto)} />}
       {onRegenerar && (
         <AccionMensaje onClick={onRegenerar} aria-label="Generar otra respuesta">
           <RefreshCw className="size-3.5" aria-hidden="true" />
