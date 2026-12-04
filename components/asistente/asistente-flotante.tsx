@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useWorkspaceSwitchActive } from "@/components/workspace-switch-overlay"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { ABRIR_ASISTENTE_EVENT } from "@/lib/changelog"
 import { globoParaRuta, presentacionBienvenida, saludoPersonalizado, subtituloParaRuta } from "@/lib/asistente/conocimiento"
 import { usePaginaLista } from "@/lib/asistente/disponible"
 import { useEscenario } from "@/lib/asistente/escenario"
@@ -156,13 +157,38 @@ export function AsistenteFlotante() {
   }, [open, desktop])
 
   useEffect(() => {
-    if (!open) return
+    if (!visible) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false)
+      if (event.key === "Escape" && open) {
+        setOpen(false)
+        return
+      }
+      if (event.repeat || event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey)) return
+      if (event.key.toLowerCase() !== "j") return
+      event.preventDefault()
+      setGloboRuta(null)
+      setBienvenida(false)
+      setOpen(prev => !prev)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [open])
+  }, [open, visible])
+
+  // Abrir desde fuera (p. ej. "Probar ahora" en Novedades), con una pregunta opcional.
+  const enviarRef = useRef(enviar)
+  useEffect(() => { enviarRef.current = enviar })
+  useEffect(() => {
+    if (!visible) return
+    const onAbrir = (event: Event) => {
+      const consulta = (event as CustomEvent<{ consulta?: string }>).detail?.consulta
+      setGloboRuta(null)
+      setBienvenida(false)
+      setOpen(true)
+      if (consulta) enviarRef.current(consulta)
+    }
+    window.addEventListener(ABRIR_ASISTENTE_EVENT, onAbrir)
+    return () => window.removeEventListener(ABRIR_ASISTENTE_EVENT, onAbrir)
+  }, [visible])
 
   if (!visible) return null
 

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { cookies } from "next/headers"
 import { z } from "zod"
 import { canAccessRoute, toAppRole, type AppRole } from "@/lib/constants/roles"
+import { clavePuesto } from "@/lib/catalogos/organizacion"
 import { getTodayInTimeZone } from "@/lib/cumpleanos"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
@@ -52,8 +53,11 @@ const exportSchema = z.object({
     "contratos_prueba",
     "cumplimiento_capacitacion",
     "hallazgos_seguridad",
+    "hallazgos_sin_evidencia",
     "evaluaciones_pendientes",
     "cumplimiento_evaluaciones",
+    "compromisos_desempeno",
+    "elegibles_promocion",
     "grupos_curso",
     "reporte_mensual_capacitacion",
     "directorio_plantilla",
@@ -80,9 +84,14 @@ function permitido(role: AppRole, report: z.infer<typeof exportSchema>["report"]
     case "evaluaciones_pendientes":
       return canAccessRoute(role, "/plantilla") || canAccessRoute(role, DESEMPENO.routes.pending)
     case "hallazgos_seguridad":
+    case "hallazgos_sin_evidencia":
       return canAccessRoute(role, SAFETY_HOME_PATH)
     case "cumplimiento_evaluaciones":
       return canAccessRoute(role, "/cumplimiento")
+    case "compromisos_desempeno":
+      return canAccessRoute(role, DESEMPENO.routes.home)
+    case "elegibles_promocion":
+      return canAccessRoute(role, "/promociones")
     case "grupos_curso":
       return canAccessRoute(role, "/plantilla")
     case "reporte_mensual_capacitacion":
@@ -568,6 +577,232 @@ export async function POST(request: Request) {
           { key: "estado", header: "ESTADO", width: 18 },
         ],
         rows: rows.map(({ _diff: _d, ...rest }) => rest),
+      }
+      return Response.json(payload)
+    }
+
+    if (report === "hallazgos_sin_evidencia") {
+      const depFiltro = strParam("departamento")
+      const soloVencidos = params.solo_vencidos === true
+      const raw = await leerTodas<{
+        title: string | null
+        departments: string[] | null
+        responsibles: string[] | null
+        status: string | null
+        deadline: string | null
+        finding_date: string | null
+        evidence_paths: string[] | null
+        completion_evidence_paths: string[] | null
+      }>(supabase, "safety_findings", "title, departments, responsibles, status, deadline, finding_date, evidence_paths, completion_evidence_paths")
+
+      const rows = raw
+        .filter(r => normalizar(r.status ?? "") !== "cerrado")
+        .filter(r => (r.completion_evidence_paths ?? []).length === 0 || (r.evidence_paths ?? []).length === 0)
+        .map(r => {
+          const d = r.deadline ? PLAZO_DIAS[normalizar(r.deadline)] : undefined
+          const limite = r.finding_date && d !== undefined ? sumarDiasIso(r.finding_date, d) : ""
+          const vencido = Boolean(limite && limite < hoyIso)
+          return {
+            fecha: r.finding_date ?? "",
+            titulo: r.title ?? "",
+            departamentos: (r.departments ?? []).join(", "),
+            responsables: (r.responsibles ?? []).join(", "),
+            limite,
+            faltante: (r.evidence_paths ?? []).length === 0 ? "SIN FOTO INICIAL" : "SIN EVIDENCIA CIERRE",
+            estatus: vencido ? "VENCIDO" : (r.status ?? "").toUpperCase(),
+            _vencido: vencido,
+            _deps: r.departments ?? [],
+          }
+        })
+        .filter(r => !depFiltro || r._deps.some(d => normalizar(d).includes(normalizar(depFiltro))))
+        .filter(r => !soloVencidos || r._vencido)
+        .sort((a, b) => Number(b._vencido) - Number(a._vencido) || String(a.limite).localeCompare(String(b.limite)))
+        .map(({ _vencido: _v, _deps: _d, ...rest }) => rest)
+
+      const payload: DatosExportacionAsistente = {
+        filename: `hallazgos-sin-evidencia-${hoyIso}`,
+        title: "HALLAZGOS SIN EVIDENCIA DE CUMPLIMIENTO",
+        subtitle: `${depFiltro ? `ÁREA: ${depFiltro.toUpperCase()} · ` : ""}FECHA: ${hoyIso} · TOTAL: ${rows.length}`,
+        columns: [
+          { key: "fecha", header: "DETECTADO", width: 14 },
+          { key: "titulo", header: "HALLAZGO", width: 28 },
+          { key: "departamentos", header: "ÁREAS", width: 22 },
+          { key: "responsables", header: "RESPONSABLES", width: 24 },
+          { key: "limite", header: "VENCE", width: 14 },
+          { key: "faltante", header: "FALTANTE", width: 22 },
+          { key: "estatus", header: "ESTATUS", width: 14 },
+        ],
+        rows,
+      }
+      return Response.json(payload)
+    }
+
+    if (report === "compromisos_desempeno") {
+      const depFiltro = strParam("departamento")
+      const anio = numParam("anio", new Date().getFullYear())
+      const [evals, emps] = await Promise.all([
+        leerTodas<{ numero_empleado: string | null; periodo: string | null; evaluador_nombre: string | null; compromisos: string | null }>(
+          supabase,
+          "evaluaciones_desempeno",
+          "numero_empleado, periodo, evaluador_nombre, compromisos",
+        ),
+        leerTodas<{ numero: string | null; nombre: string; departamento: string | null }>(supabase, "employees", "numero, nombre, departamento"),
+      ])
+      const empByNum = new Map(emps.flatMap(e => (e.numero ? [[e.numero, e] as const] : [])))
+      const rows = evals
+        .filter(ev => Boolean(ev.compromisos?.trim()) && (ev.periodo ?? "").includes(String(anio)))
+        .map(ev => {
+          const emp = ev.numero_empleado ? empByNum.get(ev.numero_empleado) : undefined
+          return {
+            numero: ev.numero_empleado ?? "",
+            nombre: emp?.nombre ?? "",
+            departamento: emp?.departamento ?? "",
+            periodo: ev.periodo ?? "",
+            evaluador: ev.evaluador_nombre ?? "",
+            compromisos: ev.compromisos!.trim(),
+          }
+        })
+        .filter(r => !depFiltro || normalizar(r.departamento).includes(normalizar(depFiltro)))
+        .sort((a, b) => a.departamento.localeCompare(b.departamento, "es") || a.nombre.localeCompare(b.nombre, "es"))
+
+      const payload: DatosExportacionAsistente = {
+        filename: `compromisos-desempeno-${anio}`,
+        title: `COMPROMISOS DE EVALUACIONES ${anio}`,
+        subtitle: `${depFiltro ? `DEPARTAMENTO: ${depFiltro.toUpperCase()} · ` : ""}FECHA: ${hoyIso} · TOTAL: ${rows.length}`,
+        columns: [
+          { key: "numero", header: "NO.", width: 10 },
+          { key: "nombre", header: "NOMBRE", width: 28 },
+          { key: "departamento", header: "DEPARTAMENTO", width: 20 },
+          { key: "periodo", header: "PERIODO", width: 16 },
+          { key: "evaluador", header: "EVALUADOR", width: 24 },
+          { key: "compromisos", header: "COMPROMISOS", width: 42 },
+        ],
+        rows,
+      }
+      return Response.json(payload)
+    }
+
+    if (report === "elegibles_promocion") {
+      const depFiltro = strParam("departamento")
+      const [emps, reglas, datosProm, depts, positions, posCourses, empCourses, evals] = await Promise.all([
+        leerTodas<{ id: string; numero: string | null; nombre: string; departamento: string | null; puesto: string | null; fecha_ingreso: string | null }>(
+          supabase,
+          "employees",
+          "id, numero, nombre, departamento, puesto, fecha_ingreso",
+        ),
+        leerTodas<{
+          puesto: string
+          promocion_a: string | null
+          min_temporalidad_meses: number
+          min_calificacion_examen: number
+          min_calificacion_evaluacion: number
+          min_porcentaje_cursos: number
+          activo: boolean | null
+        }>(supabase, "reglas_promocion", "puesto, promocion_a, min_temporalidad_meses, min_calificacion_examen, min_calificacion_evaluacion, min_porcentaje_cursos, activo"),
+        leerTodas<{ numero: string; fecha_inicio_puesto: string | null; ultima_calificacion_examen: number | null }>(
+          supabase,
+          "datos_promocion",
+          "numero, fecha_inicio_puesto, ultima_calificacion_examen",
+        ),
+        leerTodas<{ id: string; name: string }>(supabase, "departments", "id, name"),
+        leerTodas<{ id: string; name: string; department_id: string }>(supabase, "positions", "id, name, department_id"),
+        leerTodas<{ position_id: string; course_id: string }>(supabase, "position_courses", "position_id, course_id"),
+        leerTodas<{ employee_id: string; course_id: string | null; calificacion: number | null }>(supabase, "employee_courses", "employee_id, course_id, calificacion"),
+        leerTodas<{ numero_empleado: string | null; calificacion_final: number | null; created_at: string | null }>(
+          supabase,
+          "evaluaciones_desempeno",
+          "numero_empleado, calificacion_final, created_at",
+        ),
+      ])
+
+      const reglaPorPuesto = new Map(reglas.filter(r => r.activo !== false).map(r => [clavePuesto(r.puesto), r]))
+      const datosPorNum = new Map(datosProm.map(d => [d.numero, d]))
+      const deptByKey = new Map(depts.map(d => [normalizar(d.name), d.id]))
+      const posByKey = new Map(positions.map(p => [`${normalizar(p.name)}|${p.department_id}`, p.id]))
+      const reqByPos = new Map<string, Set<string>>()
+      for (const pc of posCourses) {
+        const s = reqByPos.get(pc.position_id) ?? new Set<string>()
+        s.add(pc.course_id)
+        reqByPos.set(pc.position_id, s)
+      }
+      const takenByEmp = new Map<string, Map<string, number | null>>()
+      for (const ec of empCourses) {
+        if (!ec.course_id) continue
+        const m = takenByEmp.get(ec.employee_id) ?? new Map<string, number | null>()
+        m.set(ec.course_id, ec.calificacion)
+        takenByEmp.set(ec.employee_id, m)
+      }
+      const ultimaEvalPorNum = new Map<string, { cal: number; at: string }>()
+      for (const ev of evals) {
+        if (!ev.numero_empleado || typeof ev.calificacion_final !== "number") continue
+        const at = ev.created_at ?? ""
+        const prev = ultimaEvalPorNum.get(ev.numero_empleado)
+        if (!prev || at > prev.at) ultimaEvalPorNum.set(ev.numero_empleado, { cal: ev.calificacion_final, at })
+      }
+
+      const rows: Record<string, string | number>[] = []
+      for (const emp of emps) {
+        if (!emp.puesto) continue
+        const regla = reglaPorPuesto.get(clavePuesto(emp.puesto))
+        if (!regla) continue
+        if (depFiltro && !normalizar(emp.departamento ?? "").includes(normalizar(depFiltro))) continue
+        const dato = emp.numero ? datosPorNum.get(emp.numero) : undefined
+        const inicio = dato?.fecha_inicio_puesto ?? emp.fecha_ingreso
+        const meses = inicio ? Math.floor(diasEntre(inicio, hoyIso) / 30.4375) : 0
+        const dId = emp.departamento ? deptByKey.get(normalizar(emp.departamento)) : undefined
+        const pId = dId ? posByKey.get(`${normalizar(emp.puesto)}|${dId}`) : undefined
+        const req = pId ? reqByPos.get(pId) : undefined
+        const taken = takenByEmp.get(emp.id)
+        let aprobados = 0
+        if (req) {
+          for (const cid of req) {
+            const cal = taken?.get(cid)
+            if (cal !== undefined && cal !== null && cal >= APROBADO_MIN) aprobados += 1
+          }
+        }
+        const cursosPct = req?.size ? Math.round((aprobados / req.size) * 100) : 100
+        const ultimaEval = emp.numero ? (ultimaEvalPorNum.get(emp.numero)?.cal ?? null) : null
+        const examen = typeof dato?.ultima_calificacion_examen === "number" ? Number(dato.ultima_calificacion_examen) : null
+        const cumpleBase =
+          meses >= regla.min_temporalidad_meses &&
+          cursosPct >= Number(regla.min_porcentaje_cursos) &&
+          ultimaEval !== null &&
+          ultimaEval >= Number(regla.min_calificacion_evaluacion)
+        const cumpleExamen = examen !== null && examen >= Number(regla.min_calificacion_examen)
+        const estado = cumpleBase && cumpleExamen ? "APTO" : cumpleBase ? "PENDIENTE EXAMEN" : "EN PROCESO"
+        rows.push({
+          numero: emp.numero ?? "",
+          nombre: emp.nombre,
+          departamento: emp.departamento ?? "",
+          puesto: emp.puesto,
+          destino: regla.promocion_a ?? "",
+          meses,
+          cursos: `${cursosPct}%`,
+          evaluacion: ultimaEval ?? "-",
+          examen: examen ?? "-",
+          estado,
+        })
+      }
+      const ordenEstado: Record<string, number> = { APTO: 0, "PENDIENTE EXAMEN": 1, "EN PROCESO": 2 }
+      rows.sort((a, b) => (ordenEstado[String(a.estado)] ?? 9) - (ordenEstado[String(b.estado)] ?? 9) || String(a.nombre).localeCompare(String(b.nombre), "es"))
+
+      const payload: DatosExportacionAsistente = {
+        filename: `elegibles-promocion-${hoyIso}`,
+        title: "ELEGIBILIDAD PARA CAMBIO DE CATEGORÍA",
+        subtitle: `${depFiltro ? `DEPARTAMENTO: ${depFiltro.toUpperCase()} · ` : ""}FECHA: ${hoyIso} · TOTAL: ${rows.length}`,
+        columns: [
+          { key: "numero", header: "NO.", width: 10 },
+          { key: "nombre", header: "NOMBRE", width: 28 },
+          { key: "departamento", header: "DEPARTAMENTO", width: 18 },
+          { key: "puesto", header: "PUESTO ACTUAL", width: 22 },
+          { key: "destino", header: "PROMOCIÓN A", width: 22 },
+          { key: "meses", header: "MESES", width: 9 },
+          { key: "cursos", header: "CURSOS", width: 10 },
+          { key: "evaluacion", header: "EVAL.", width: 9 },
+          { key: "examen", header: "EXAMEN", width: 10 },
+          { key: "estado", header: "ESTADO", width: 18 },
+        ],
+        rows,
       }
       return Response.json(payload)
     }

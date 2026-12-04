@@ -13,7 +13,8 @@ import { NoticeIcon } from "@/components/ui/notice-icon"
 import { ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SECTION_NAV_ACTIVE, SECTION_NAV_ICON, SECTION_NAV_IDLE, SECTION_NAV_ITEM } from "@/components/ui/section-nav-layout"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { abrirChangelog, CHANGELOG, cerrarChangelog, type Novedad, type SeccionNovedad } from "@/lib/changelog"
+import { NovedadAsistente } from "@/components/asistente/novedad-asistente"
+import { abrirAsistente, abrirChangelog, CHANGELOG, cerrarChangelog, type Novedad, type SeccionNovedad } from "@/lib/changelog"
 import { useChangelog } from "@/lib/hooks/useChangelog"
 import { cn } from "@/lib/utils"
 
@@ -157,7 +158,7 @@ export function Changelog() {
       <ResponsiveShell
         open={abierto}
         onClose={cerrarChangelog}
-        size="md"
+        size="lg"
         title={novedad ? `Novedades: ${novedad.titulo}` : "Novedades"}
         description="Cambios recientes en el sistema."
       >
@@ -177,7 +178,16 @@ export function Changelog() {
               </DialogClose>
             </DialogHeader>
 
-            <div className="grid min-h-0 flex-1 grid-cols-1 bg-card sm:h-[19rem] sm:flex-none sm:grid-cols-[12.5rem_minmax(0,1fr)]">
+            {novedad.interactiva === "asistente" ? (
+              // Presentación interactiva: mismo alto que las demás para que el modal no salte al paginar.
+              <div className="min-h-0 flex-1 bg-card sm:h-[21rem] sm:flex-none">
+                <NovedadAsistente onProbar={consulta => {
+                  cerrarChangelog()
+                  abrirAsistente(consulta)
+                }} />
+              </div>
+            ) : (
+            <div className="grid min-h-0 flex-1 grid-cols-1 bg-card sm:h-[21rem] sm:flex-none sm:grid-cols-[12.5rem_minmax(0,1fr)]">
               <div className="border-b border-border px-4 py-3 sm:border-b-0 sm:border-r sm:px-3 sm:py-4">
                 <Select
                   value={seccionActiva?.[0] ?? ""}
@@ -236,6 +246,7 @@ export function Changelog() {
                 )}
               </div>
             </div>
+            )}
 
             <div className="mt-auto flex shrink-0 items-center justify-between gap-3 border-t border-border bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 sm:pb-3">
               <div>

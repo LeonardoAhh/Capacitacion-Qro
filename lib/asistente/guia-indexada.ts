@@ -142,11 +142,11 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
     id: "acciones-atajos",
     titulo: "Acciones rápidas y atajos de teclado",
     rutas: [],
-    claves: ["acciones", "rapidas", "boton", "mas", "tecla", "atajos", "ctrl", "buscar", "auditoria", "acta", "retardo", "omision", "incumplimiento"],
+    claves: ["acciones", "rapidas", "boton", "mas", "tecla", "atajos", "ctrl", "buscar", "auditoria", "acta", "retardo", "omision", "incumplimiento", "asistente", "voz", "dictado"],
     contenido: `- Acciones rápidas (botón + del encabezado o tecla N en escritorio): abren modales sin salir de la pantalla.
   - Capturar: Nuevo empleado (E), Incidencias para Actas, Incumplimientos, Retardos y Omisiones (I), Asignar cursos a puesto (C).
   - Reportes: Auditoría (A), Reporte Excel (R), Formato IT (F), Reporte de categorías (G).
-- Atajos globales: Ctrl+K (⌘+K) enfoca la búsqueda de la página; Ctrl+B (⌘+B) alterna la barra lateral; N abre acciones rápidas.`,
+- Atajos globales: Ctrl+K (⌘+K) enfoca la búsqueda de la página; Ctrl+B (⌘+B) alterna la barra lateral; Ctrl+J (⌘+J) abre o cierra el asistente (que además soporta dictado por voz en navegadores compatibles); N abre acciones rápidas.`,
   },
   {
     id: "tablas-filtros",

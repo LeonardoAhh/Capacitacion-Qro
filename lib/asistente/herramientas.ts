@@ -26,6 +26,7 @@ import { buscarCursos, cursosParecidos } from "./consultas/cursos"
 import { mapaDeTomados } from "./consultas/capacitacion-base"
 import { herramientasMetricasCapacitacion } from "./consultas/metricas-capacitacion"
 import { herramientasPlaneacionCapacitacion } from "./consultas/planeacion-capacitacion"
+import { herramientasAnalisisAvanzado } from "./consultas/analisis-avanzado"
 import { explicarPersona } from "./consultas/explicar-persona"
 import { revisarDatos } from "./consultas/revisar-datos"
 
@@ -2297,8 +2298,11 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
               "contratos_prueba",
               "cumplimiento_capacitacion",
               "hallazgos_seguridad",
+              "hallazgos_sin_evidencia",
               "evaluaciones_pendientes",
               "cumplimiento_evaluaciones",
+              "compromisos_desempeno",
+              "elegibles_promocion",
               "grupos_curso",
               "reporte_mensual_capacitacion",
               "directorio_plantilla",
@@ -2331,15 +2335,19 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
       const formato = args.formato === "pdf" ? "pdf" : "excel"
 
       const rutaPermiso =
-        reporte === "hallazgos_seguridad"
+        reporte === "hallazgos_seguridad" || reporte === "hallazgos_sin_evidencia"
           ? SAFETY_HOME_PATH
           : reporte === "evaluaciones_pendientes"
             ? DESEMPENO.routes.pending
             : reporte === "cumplimiento_evaluaciones"
               ? "/cumplimiento"
-              : reporte === "reporte_mensual_capacitacion"
-                ? "/plan-anual"
-                : "/plantilla"
+              : reporte === "compromisos_desempeno"
+                ? DESEMPENO.routes.home
+                : reporte === "elegibles_promocion"
+                  ? "/promociones"
+                  : reporte === "reporte_mensual_capacitacion"
+                    ? "/plan-anual"
+                    : "/plantilla"
 
       // El cumplimiento de evaluaciones es solo de quien abre Cumplimiento (igual que el servidor).
       const permitido = reporte === "cumplimiento_evaluaciones" || reporte === "reporte_mensual_capacitacion"
@@ -2367,8 +2375,11 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         contratos_prueba: "Contratos a prueba",
         cumplimiento_capacitacion: "Cumplimiento de capacitación",
         hallazgos_seguridad: params.solo_vencidos ? "Hallazgos vencidos" : "Hallazgos Safe Walk",
+        hallazgos_sin_evidencia: "Hallazgos sin evidencia",
         evaluaciones_pendientes: "Evaluaciones pendientes",
         cumplimiento_evaluaciones: params.evaluador ? `Evaluaciones · ${params.evaluador}` : "Cumplimiento de evaluaciones",
+        compromisos_desempeno: "Compromisos de desempeño",
+        elegibles_promocion: "Elegibles a promoción",
         grupos_curso: params.curso ? `Grupos · ${params.curso}` : "Grupos del curso",
         reporte_mensual_capacitacion: params.mes ? `Reporte ${params.mes}` : "Reporte del mes",
         directorio_plantilla: "Plantilla activa",
@@ -3188,6 +3199,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
   },
   ...herramientasMetricasCapacitacion,
   ...herramientasPlaneacionCapacitacion,
+  ...herramientasAnalisisAvanzado,
 ]
 
 const ACCIONES_AUTOMATICAS_POR_TOOL: Readonly<Record<string, { label: string; href: string }>> = {
@@ -3240,6 +3252,16 @@ export function etiquetaHerramienta(name: string, args: Record<string, unknown> 
       return "Consultando compromisos de desempeño"
     case "redactar_aviso_jefe":
       return texto("departamento") ? `Preparando aviso para ${texto("departamento")}` : "Preparando aviso para jefatura"
+    case "elegibles_promocion":
+      return texto("departamento") ? `Calculando elegibles en ${texto("departamento")}` : "Calculando elegibles a promoción"
+    case "tendencia_seguridad":
+      return "Analizando tendencia de Safe Walk"
+    case "brecha_dnc_plan":
+      return "Comparando DNC contra Plan Anual"
+    case "cobertura_banco_examenes":
+      return "Revisando cobertura del banco de preguntas"
+    case "comparar_departamentos":
+      return "Comparando departamentos"
     case "resumen_plantilla":
       return texto("departamento") ? `Consultando plantilla de ${texto("departamento")}` : "Consultando plantilla activa"
     case "resumen_capacitacion":

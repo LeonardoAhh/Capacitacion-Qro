@@ -5,6 +5,12 @@
  * Redacta para quien usa el sistema: qué puede hacer ahora y dónde, sin términos técnicos.
  */
 
+/** Pide abrir el asistente (con una pregunta opcional) desde fuera de él, p. ej. desde Novedades. */
+export const ABRIR_ASISTENTE_EVENT = "asistente:abrir"
+export function abrirAsistente(consulta?: string) {
+  window.dispatchEvent(new CustomEvent<{ consulta?: string }>(ABRIR_ASISTENTE_EVENT, { detail: { consulta } }))
+}
+
 /** Sección del sistema donde ocurre el cambio; la lista agrupa por sección con su ícono del menú. */
 export type SeccionNovedad =
   | "Inicio"
@@ -30,6 +36,8 @@ export interface Novedad {
   /** Título corto (máx. ~35 caracteres) para mantenerse en una línea en el modal. */
   titulo: string
   cambios: { seccion: SeccionNovedad; texto: string }[]
+  /** Presentación interactiva en lugar de la lista (los `cambios` quedan como texto de respaldo). */
+  interactiva?: "asistente"
 }
 
 export const CHANGELOG: readonly Novedad[] = [
@@ -37,6 +45,7 @@ export const CHANGELOG: readonly Novedad[] = [
     id: "2026-12-04-2",
     fecha: "2026-12-04",
     titulo: "Conoce a 라흐, tu nuevo asistente",
+    interactiva: "asistente",
     cambios: [
       { seccion: "General", texto: "Consulta datos al instante desde cualquier pantalla: personal, cursos, contratos, evaluaciones, hallazgos y Kanban." },
       { seccion: "General", texto: "Pídele gráficas, descargas a Excel o PDF, avisos listos para copiar o ir directo a otro módulo." },
