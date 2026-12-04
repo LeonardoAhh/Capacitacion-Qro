@@ -15,6 +15,9 @@ import { SECTION_NAV_ACTIVE, SECTION_NAV_ICON, SECTION_NAV_IDLE, SECTION_NAV_ITE
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { abrirChangelog, CHANGELOG, cerrarChangelog, type Novedad, type SeccionNovedad } from "@/lib/changelog"
 import { useChangelog } from "@/lib/hooks/useChangelog"
+import { useRole, useUser } from "@/lib/hooks"
+import { abrirAsistente } from "@/lib/asistente/abrir"
+import { NovedadAsistente } from "@/components/changelog-asistente"
 import { cn } from "@/lib/utils"
 
 /** No aparece en cuanto carga la página. */
@@ -95,6 +98,8 @@ export function Changelog() {
   const [page, setPage] = useState(1)
   const [selectedSection, setSelectedSection] = useState<SeccionNovedad | null>(null)
   const reduced = useAppReducedMotion()
+  const { user } = useUser()
+  const { isEvaluador } = useRole()
   const ultima = CHANGELOG[0]
 
   useEffect(() => {
@@ -113,6 +118,13 @@ export function Changelog() {
   const novedad = CHANGELOG[page - 1] ?? ultima
   const secciones = novedad ? porSeccion(novedad.cambios) : []
   const seccionActiva = secciones.find(([seccion]) => seccion === selectedSection) ?? secciones[0]
+
+  // El evaluador no tiene asistente: su novedad se lee, pero no ofrece probarlo.
+  const puedeProbar = Boolean(user) && !isEvaluador
+  const probarAsistente = (consulta?: string) => {
+    cerrarChangelog()
+    abrirAsistente(consulta)
+  }
 
   const handlePageChange = (nextPage: number) => {
     setPage(nextPage)
@@ -177,6 +189,14 @@ export function Changelog() {
               </DialogClose>
             </DialogHeader>
 
+            {novedad.presentacion === "asistente" ? (
+              <NovedadAsistente
+                key={novedad.id}
+                novedad={novedad}
+                puedeProbar={puedeProbar}
+                onProbar={probarAsistente}
+              />
+            ) : (
             <div className="grid min-h-0 flex-1 grid-cols-1 bg-card sm:h-[19rem] sm:flex-none sm:grid-cols-[12.5rem_minmax(0,1fr)]">
               <div className="border-b border-border px-4 py-3 sm:border-b-0 sm:border-r sm:px-3 sm:py-4">
                 <Select
@@ -236,6 +256,7 @@ export function Changelog() {
                 )}
               </div>
             </div>
+            )}
 
             <div className="mt-auto flex shrink-0 items-center justify-between gap-3 border-t border-border bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 sm:pb-3">
               <div>
@@ -246,9 +267,14 @@ export function Changelog() {
                   onPageChange={handlePageChange}
                 />
               </div>
-              <Button type="button" variant="outline" size="sm" onClick={cerrarChangelog}>
-                Cerrar
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button type="button" variant="outline" size="sm" onClick={cerrarChangelog}>
+                  Cerrar
+                </Button>
+                {novedad.presentacion === "asistente" && puedeProbar && (
+                  <Button type="button" size="sm" onClick={() => probarAsistente()}>Abrir 라흐</Button>
+                )}
+              </div>
             </div>
           </>
         )}

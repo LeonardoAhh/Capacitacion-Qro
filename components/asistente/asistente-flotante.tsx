@@ -1,10 +1,11 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useWorkspaceSwitchActive } from "@/components/workspace-switch-overlay"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { globoParaRuta, presentacionBienvenida, saludoPersonalizado, subtituloParaRuta } from "@/lib/asistente/conocimiento"
+import { escucharAbrirAsistente } from "@/lib/asistente/abrir"
 import { usePaginaLista } from "@/lib/asistente/disponible"
 import { useEscenario } from "@/lib/asistente/escenario"
 import { usePulsoAsistente } from "@/lib/asistente/use-pulso-asistente"
@@ -164,8 +165,6 @@ export function AsistenteFlotante() {
     return () => window.removeEventListener("keydown", onKey)
   }, [open])
 
-  if (!visible) return null
-
   const preguntar = (texto: string) => {
     setInput("")
     enviar(texto)
@@ -176,6 +175,17 @@ export function AsistenteFlotante() {
     setOpen(true)
     if (consulta) preguntar(consulta)
   }
+
+  // Otras partes de la app (Novedades) pueden abrirlo con una pregunta; se usa siempre la versión
+  // más reciente de `abrir` sin volver a suscribirse en cada render.
+  const abrirRef = useRef(abrir)
+  useLayoutEffect(() => { abrirRef.current = abrir })
+  useEffect(() => {
+    if (!visible) return
+    return escucharAbrirAsistente(consulta => abrirRef.current(consulta))
+  }, [visible])
+
+  if (!visible) return null
 
   if (!open) {
     const globoSide: "left" | "right" =

@@ -29,7 +29,16 @@ export interface Novedad {
   fecha: string
   /** Título corto (máx. ~35 caracteres) para mantenerse en una línea en el modal. */
   titulo: string
-  cambios: { seccion: SeccionNovedad; texto: string }[]
+  cambios: {
+    seccion: SeccionNovedad
+    texto: string
+    /** Nombre corto de la función (vista destacada). */
+    titulo?: string
+    /** Pregunta de ejemplo que se puede enviar al asistente desde la novedad. */
+    prueba?: string
+  }[]
+  /** Presentación especial en el modal: "asistente" muestra a la rana y deja probar cada función. */
+  presentacion?: "asistente"
 }
 
 export const CHANGELOG: readonly Novedad[] = [
@@ -37,11 +46,12 @@ export const CHANGELOG: readonly Novedad[] = [
     id: "2026-12-04-2",
     fecha: "2026-12-04",
     titulo: "Conoce a 라흐, tu nuevo asistente",
+    presentacion: "asistente",
     cambios: [
-      { seccion: "General", texto: "Consulta datos al instante desde cualquier pantalla: personal, cursos, contratos, evaluaciones, hallazgos y Kanban." },
-      { seccion: "General", texto: "Pídele gráficas, descargas a Excel o PDF, avisos listos para copiar o ir directo a otro módulo." },
-      { seccion: "General", texto: "Muestra los pendientes del día al abrir, globos con avisos reales y conserva el chat al recargar." },
-      { seccion: "General", texto: "Ves paso a paso qué consulta y te avisa cuando vencen contratos o hallazgos." },
+      { seccion: "General", titulo: "Pregúntale lo que necesites", texto: "Consulta datos al instante desde cualquier pantalla: personal, cursos, contratos, evaluaciones, hallazgos y Kanban.", prueba: "¿Qué tengo pendiente hoy?" },
+      { seccion: "General", titulo: "Gráficas, descargas y avisos", texto: "Pídele gráficas, descargas a Excel o PDF, avisos listos para copiar o ir directo a otro módulo.", prueba: "Hazme una gráfica de lo que más está pendiente" },
+      { seccion: "General", titulo: "Te recibe con tus pendientes", texto: "Muestra los pendientes del día al abrir, globos con avisos reales y conserva el chat al recargar.", prueba: "¿Qué vence esta semana?" },
+      { seccion: "General", titulo: "Ves qué está consultando", texto: "Ves paso a paso qué consulta y te avisa cuando vencen contratos o hallazgos.", prueba: "¿Qué puedes hacer por mí?" },
     ],
   },
   {
