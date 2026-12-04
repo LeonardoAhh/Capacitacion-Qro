@@ -8,6 +8,9 @@ import { cn } from "@/lib/utils"
 /** Pasos que fueron consultas reales (sin el paso final de redactar). */
 export const pasosConsultados = (steps: readonly string[]) => steps.filter(s => s !== "Preparando respuesta")
 
+/** A partir de aquí se avisa que la respuesta tarda más de lo normal. */
+const ESPERA_LARGA_S = 20
+
 /** Mientras responde: el paso actual con su spinner y los segundos que lleva. */
 export function AsistenteActividad({ steps }: { steps: readonly string[] }) {
   const [segundos, setSegundos] = useState(0)
@@ -19,12 +22,19 @@ export function AsistenteActividad({ steps }: { steps: readonly string[] }) {
   }, [])
 
   return (
-    <div className="flex w-full items-center gap-2 py-1" role="status">
-      <Spinner className="size-4 shrink-0 text-primary-text" />
-      <span className="min-w-0 flex-1 truncate text-body-sm font-medium text-foreground">
-        {steps[steps.length - 1] ?? "Analizando tu consulta"}
-      </span>
-      {segundos > 0 && <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{segundos}s</span>}
+    <div className="w-full py-1" role="status">
+      <div className="flex items-center gap-2">
+        <Spinner className="size-4 shrink-0 text-primary-text" />
+        <span className="min-w-0 flex-1 truncate text-body-sm font-medium text-foreground">
+          {steps[steps.length - 1] ?? "Analizando tu consulta"}
+        </span>
+        {segundos > 0 && <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{segundos}s</span>}
+      </div>
+      {segundos >= ESPERA_LARGA_S && (
+        <p className="mt-1 pl-6 text-body-sm text-muted-foreground">
+          Está tardando más de lo normal. Puedes detenerla con el botón cuadrado y volver a preguntar.
+        </p>
+      )}
     </div>
   )
 }

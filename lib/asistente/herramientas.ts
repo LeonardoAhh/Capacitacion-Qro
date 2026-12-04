@@ -241,8 +241,18 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
       const cursoFiltro = typeof args.curso === "string" ? args.curso.trim() : ""
       const depFiltro = typeof args.departamento === "string" ? args.departamento.trim() : ""
 
-      const [courses, depts, positions, posCourses, employees, empCourses] = await Promise.all([
-        leerTodas<{ id: string; name: string }>(supabase, "courses", "id, name"),
+      // Con un curso, primero se ubica en el catálogo y solo se leen sus registros: los de todos
+      // los cursos son la tabla más grande y no hacen falta.
+      const courses = await leerTodas<{ id: string; name: string }>(supabase, "courses", "id, name")
+      const buscados = cursoFiltro ? buscarCursos(courses, cursoFiltro) : []
+      if (cursoFiltro && buscados.length === 0) {
+        return {
+          error: `No se encontró un curso que coincida con "${cursoFiltro}".`,
+          cursos_parecidos: cursosParecidos(courses, cursoFiltro).map(c => c.name),
+        }
+      }
+      const idsBuscados = buscados.slice(0, 5).map(c => c.id)
+      const [depts, positions, posCourses, employees, empCourses] = await Promise.all([
         leerTodas<{ id: string; name: string }>(supabase, "departments", "id, name"),
         leerTodas<{ id: string; name: string; department_id: string }>(supabase, "positions", "id, name, department_id"),
         leerTodas<{ position_id: string; course_id: string }>(supabase, "position_courses", "position_id, course_id"),
@@ -255,6 +265,9 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
           supabase,
           "employee_courses",
           "employee_id, course_id, calificacion",
+          idsBuscados.length
+            ? t => t.select("employee_id, course_id, calificacion").in("course_id", idsBuscados)
+            : undefined,
         ),
       ])
 
@@ -331,13 +344,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         }
       }
 
-      const matches = buscarCursos(courses, cursoFiltro)
-      if (matches.length === 0) {
-        return {
-          error: `No se encontró un curso que coincida con "${cursoFiltro}".`,
-          cursos_parecidos: cursosParecidos(courses, cursoFiltro).map(c => c.name),
-        }
-      }
+      const matches = buscados.slice(0, 5)
 
       const analizarCurso = (course: { id: string; name: string }, incluirLista: boolean) => {
         let asignados = 0
@@ -398,8 +405,8 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         return analizarCurso(matches[0], true)
       }
       return {
-        coincidencias: matches.length,
-        resultados: matches.slice(0, 5).map(c => analizarCurso(c, false)),
+        coincidencias: buscados.length,
+        resultados: matches.map(c => analizarCurso(c, false)),
       }
     },
   },

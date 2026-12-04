@@ -17,6 +17,56 @@ const LIMITE_POR_MINUTO = 20
 const VENTANA_MS = 60_000
 const MAX_MENSAJES = 16
 const MAX_RONDAS_HERRAMIENTAS = 5
+/**
+ * Tiempo máximo para que un modelo empiece a responder. Si no llega nada, se pasa al siguiente
+ * candidato en lugar de dejar a la persona esperando. El modo profundo razona antes de escribir.
+ */
+const PRIMER_DATO_MS: Record<ModoAsistente, number> = { rapido: 20_000, equilibrado: 25_000, profundo: 60_000 }
+/** Modelos que rechazaron el ajuste de razonamiento; se les llama sin él. */
+const modelosSinAjusteDeRazonamiento = new Set<string>()
+
+/**
+ * Fuera del modo profundo, los modelos Flash responden sin razonar antes: elegir la consulta y
+ * redactar con datos reales no lo necesita, y ese razonamiento oculto era la espera más larga.
+ */
+function ajusteDeRazonamiento(modelo: string, modo: ModoAsistente) {
+  if (modo === "profundo" || modelosSinAjusteDeRazonamiento.has(modelo)) return undefined
+  return { thinkingBudget: 0 }
+}
+
+/**
+ * Espera el primer fragmento de la respuesta como máximo `ms`. Si llega, devuelve una respuesta
+ * equivalente que empieza con ese fragmento; si no, cancela la llamada y devuelve null.
+ */
+async function esperarPrimerDato(res: Response, cancelar: AbortController, ms: number): Promise<Response | null> {
+  const reader = res.body!.getReader()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const primero = await Promise.race([
+    reader.read(),
+    new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), ms) }),
+  ])
+  clearTimeout(timer)
+  if (primero === null) {
+    cancelar.abort()
+    reader.cancel().catch(() => {})
+    return null
+  }
+  const cuerpo = new ReadableStream<Uint8Array>({
+    start(controller) {
+      if (primero.done) controller.close()
+      else controller.enqueue(primero.value)
+    },
+    async pull(controller) {
+      const { done, value } = await reader.read()
+      if (done) controller.close()
+      else controller.enqueue(value)
+    },
+    cancel() {
+      reader.cancel().catch(() => {})
+    },
+  })
+  return new Response(cuerpo, { status: res.status, headers: res.headers })
+}
 
 type GeminiPart = {
   text?: string
@@ -134,7 +184,8 @@ async function autenticarUsuario(): Promise<{
   return { supabase, userId: user.id, role, displayName: profile?.display_name ?? null }
 }
 
-const esReintentable = (status: number) => status === 404 || status === 503 || status === 429
+// 504: el modelo no empezó a responder a tiempo (esperarPrimerDato).
+const esReintentable = (status: number) => status === 404 || status === 500 || status === 503 || status === 504 || status === 429
 
 export async function POST(request: Request) {
   const auth = await autenticarUsuario()
@@ -222,25 +273,48 @@ export async function POST(request: Request) {
       ? [modeloActivo, ...candidatos.filter(m => m !== modeloActivo)]
       : candidatos
 
-    const llamar = (modelName: string, payloadContents: GeminiContent[], conTools: boolean) => {
+    const llamar = async (modelName: string, payloadContents: GeminiContent[], conTools: boolean): Promise<Response> => {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:streamGenerateContent?alt=sse`
-      return fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemPrompt }] },
-          contents: payloadContents,
-          ...(conTools && toolDeclarations.length > 0 ? { tools: [{ function_declarations: toolDeclarations }] } : {}),
-          generationConfig: {
-            temperature: 0.35,
-            maxOutputTokens: parsed.data.mode === "profundo" ? 1536 : 1024,
+      const intentar = async (conAjuste: boolean) => {
+        const cancelar = new AbortController()
+        const razonamiento = conAjuste ? ajusteDeRazonamiento(modelName, parsed.data.mode) : undefined
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
           },
-        }),
-        signal: request.signal,
-      })
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemPrompt }] },
+            contents: payloadContents,
+            ...(conTools && toolDeclarations.length > 0 ? { tools: [{ function_declarations: toolDeclarations }] } : {}),
+            generationConfig: {
+              temperature: 0.35,
+              maxOutputTokens: parsed.data.mode === "profundo" ? 1536 : 1024,
+              ...(razonamiento ? { thinkingConfig: razonamiento } : {}),
+            },
+          }),
+          signal: AbortSignal.any([request.signal, cancelar.signal]),
+        })
+        return { res, cancelar, conAjuste: Boolean(razonamiento) }
+      }
+
+      let intento = await intentar(true)
+      // Un modelo que no admite el ajuste de razonamiento responde 400: se recuerda y se repite sin él.
+      if (intento.res.status === 400 && intento.conAjuste) {
+        const motivo = await intento.res.clone().text().catch(() => "")
+        if (/think/i.test(motivo)) {
+          modelosSinAjusteDeRazonamiento.add(modelName)
+          intento = await intentar(false)
+        }
+      }
+      if (!intento.res.ok || !intento.res.body) return intento.res
+      const inicio = Date.now()
+      const vigilada = await esperarPrimerDato(intento.res, intento.cancelar, PRIMER_DATO_MS[parsed.data.mode])
+      // Tiempos en los registros de Vercel para ubicar las esperas largas.
+      if (vigilada) console.info(`[asistente] ${modelName} empezó a responder en ${Date.now() - inicio} ms`)
+      if (!vigilada) console.warn(`[asistente] ${modelName} no empezó a responder en ${PRIMER_DATO_MS[parsed.data.mode]} ms; se intenta el siguiente.`)
+      return vigilada ?? new Response(null, { status: 504 })
     }
 
     const tieneToolHistory = historialHerramientas.length > 0
@@ -298,6 +372,8 @@ export async function POST(request: Request) {
     const status = firstUpstream.status === 429 ? 429 : 502
     const detail = firstUpstream.status === 429
       ? "Se alcanzó el límite de consultas de Gemini. Intenta de nuevo en un momento."
+      : firstUpstream.status === 504
+        ? "El servicio de IA está tardando demasiado en responder. Intenta de nuevo en un momento."
       : motivo
         ? `Gemini rechazó la solicitud (${firstUpstream.status}): ${motivo}`
         : `Gemini respondió con error (${firstUpstream.status}). Intenta de nuevo.`
@@ -310,6 +386,7 @@ export async function POST(request: Request) {
   const leerTurnoSSE = async (
     upstream: Response,
     onText: (chunk: string) => void,
+    onConsulta: (call: { name: string; args?: Record<string, unknown> }) => void,
   ): Promise<{ modelParts: GeminiPart[]; functionCalls: Array<{ id?: string; name: string; args?: Record<string, unknown> }> }> => {
     const reader = upstream.body!.getReader()
     const modelParts: GeminiPart[] = []
@@ -345,6 +422,7 @@ export async function POST(request: Request) {
               if (part.functionCall) {
                 modelParts.push(part)
                 functionCalls.push(part.functionCall)
+                onConsulta(part.functionCall)
               } else if (!part.thought && part.text) {
                 onText(part.text)
               }
@@ -368,31 +446,34 @@ export async function POST(request: Request) {
       try {
         let currentUpstream: Response = firstUpstream
         for (let ronda = 0; ronda <= MAX_RONDAS_HERRAMIENTAS; ronda++) {
-          const { modelParts, functionCalls } = await leerTurnoSSE(currentUpstream, text => {
-            controller.enqueue(encoder.encode(text))
-          })
+          // Cada consulta se anuncia en cuanto el modelo la pide, no al terminar su turno.
+          const pasosEmitidos = new Set<string>()
+          const { modelParts, functionCalls } = await leerTurnoSSE(
+            currentUpstream,
+            text => controller.enqueue(encoder.encode(text)),
+            call => {
+              if (ronda === MAX_RONDAS_HERRAMIENTAS) return
+              const label = etiquetaHerramienta(call.name, call.args ?? {})
+              if (pasosEmitidos.has(label)) return
+              pasosEmitidos.add(label)
+              controller.enqueue(encoder.encode(`\u001f${JSON.stringify({ label })}\u001f`))
+            },
+          )
 
           if (functionCalls.length === 0 || ronda === MAX_RONDAS_HERRAMIENTAS) break
 
-          const pasosEmitidos = new Set<string>()
-          for (const call of functionCalls) {
-            const label = etiquetaHerramienta(call.name, call.args ?? {})
-            if (pasosEmitidos.has(label)) continue
-            pasosEmitidos.add(label)
-            controller.enqueue(encoder.encode(`\u001f${JSON.stringify({ label })}\u001f`))
-          }
-
           const resultados = await Promise.all(
-            functionCalls.map(async call => ({
-              id: call.id,
-              name: call.name,
-              response: await ejecutarHerramienta(call.name, call.args ?? {}, {
+            functionCalls.map(async call => {
+              const inicio = Date.now()
+              const response = await ejecutarHerramienta(call.name, call.args ?? {}, {
                 supabase: auth.supabase,
                 userId: auth.userId,
                 role: auth.role,
                 widgets,
-              }),
-            })),
+              })
+              console.info(`[asistente] ${call.name} respondió en ${Date.now() - inicio} ms`)
+              return { id: call.id, name: call.name, response }
+            }),
           )
 
           for (const res of resultados) {
