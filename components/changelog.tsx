@@ -14,6 +14,7 @@ import { ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SECTION_NAV_ACTIVE, SECTION_NAV_ICON, SECTION_NAV_IDLE, SECTION_NAV_ITEM } from "@/components/ui/section-nav-layout"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { NovedadAsistente } from "@/components/asistente/novedad-asistente"
+import { NovedadAsistenteFunciones } from "@/components/asistente/novedad-asistente-funciones"
 import { abrirAsistente, abrirChangelog, CHANGELOG, cerrarChangelog, type Novedad, type SeccionNovedad } from "@/lib/changelog"
 import { useChangelog } from "@/lib/hooks/useChangelog"
 import { cn } from "@/lib/utils"
@@ -178,13 +179,21 @@ export function Changelog() {
               </DialogClose>
             </DialogHeader>
 
-            {novedad.interactiva === "asistente" ? (
+            {novedad.interactiva ? (
               // Presentación interactiva: mismo alto que las demás para que el modal no salte al paginar.
-              <div className="min-h-0 flex-1 bg-card sm:h-[21rem] sm:flex-none">
-                <NovedadAsistente onProbar={consulta => {
-                  cerrarChangelog()
-                  abrirAsistente(consulta)
-                }} />
+              // En el teléfono todo el cuerpo se desplaza (no cabe en un alto fijo); desde sm, alto fijo.
+              <div className="min-h-0 flex-1 overflow-y-auto bg-card sm:h-[21rem] sm:flex-none sm:overflow-visible">
+                {novedad.interactiva === "asistente-funciones" ? (
+                  <NovedadAsistenteFunciones onProbar={consulta => {
+                    cerrarChangelog()
+                    abrirAsistente(consulta)
+                  }} />
+                ) : (
+                  <NovedadAsistente onProbar={consulta => {
+                    cerrarChangelog()
+                    abrirAsistente(consulta)
+                  }} />
+                )}
               </div>
             ) : (
             <div className="grid min-h-0 flex-1 grid-cols-1 bg-card sm:h-[21rem] sm:flex-none sm:grid-cols-[12.5rem_minmax(0,1fr)]">

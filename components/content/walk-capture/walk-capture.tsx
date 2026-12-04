@@ -18,6 +18,7 @@ import { CaptureSheet } from "./capture-sheet"
 import { WalkCaptureDesktopNotice } from "./mobile-only-notice"
 import { ESTADO_SUBIDA, horaDeCaptura } from "./presentation"
 import { useWalkCaptures } from "./use-walk-captures"
+import { Pista } from "@/components/ui/tooltip"
 
 const fotos = (n: number) => `${n} ${n === 1 ? "foto" : "fotos"}`
 
@@ -280,17 +281,16 @@ export function WalkCapture() {
           onChange={alElegirDeGaleria}
         />
         <div className="flex items-center gap-2">
-          <Button
+          <Pista texto={"Subir desde galería"}><Button
             type="button"
             variant="outline"
             className="w-(--control-height) shrink-0 px-0"
             disabled={!area || guardando}
             aria-label="Subir fotos desde galería"
-            title="Subir desde galería"
             onClick={() => galeriaRef.current?.click()}
           >
             <ImagePlus aria-hidden="true" />
-          </Button>
+          </Button></Pista>
           <Button
             type="button"
             className="min-w-0 flex-1"

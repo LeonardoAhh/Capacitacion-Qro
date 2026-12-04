@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { Pista } from "@/components/ui/tooltip"
 
 // El HTML del correo no trae estilos: aquí se le da la jerarquía del sistema.
 const EMAIL_PREVIEW = cn(
@@ -44,10 +45,10 @@ export function IngresosSharePreview({
             <Badge variant="destructive" size="sm">{vencidasCount} {vencidasCount === 1 ? "vencida" : "vencidas"}</Badge>
           )}
         </div>
-        <Button type="button" variant="ghost" size="xs" className="ml-auto px-1 text-muted-foreground"
-          onClick={onDownload} disabled={disabled} aria-label="Descargar como .txt" title="Descargar como .txt">
+        <Pista texto={"Descargar como .txt"}><Button type="button" variant="ghost" size="xs" className="ml-auto px-1 text-muted-foreground"
+          onClick={onDownload} disabled={disabled} aria-label="Descargar como .txt">
           <Download aria-hidden="true" />
-        </Button>
+        </Button></Pista>
       </header>
 
       {/* El mensaje se desplaza aquí y las acciones quedan a la vista; en escritorio toma el alto del formulario. */}

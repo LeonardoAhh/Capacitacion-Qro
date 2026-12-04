@@ -11,6 +11,7 @@ import { MAX_FINDING_IMAGES, type FindingPreview } from "./finding-constraints"
 import { isFindingImageFile } from "./finding-file-types"
 import { FindingImage } from "./finding-parts"
 import { addFindingEvidences, removeFindingEvidence, replaceFindingEvidence } from "./findings-data"
+import { Pista } from "@/components/ui/tooltip"
 
 const ACCEPT_IMAGES = ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
 
@@ -176,10 +177,9 @@ export function FindingPhotosEditor({
                   </div>
                 ) : (
                   <div className="absolute right-1.5 top-1.5 flex items-center gap-1">
-                    <button
+                    <Pista texto={"Cambiar foto"}><button
                       type="button"
                       disabled={busy}
-                      title="Cambiar foto"
                       aria-label={`Cambiar fotografía ${index + 1}`}
                       onClick={() => {
                         replaceTargetRef.current = path
@@ -188,17 +188,16 @@ export function FindingPhotosEditor({
                       className="grid size-7 place-items-center rounded-md border border-border bg-card/95 text-foreground transition-colors duration-(--motion-fast-duration) hover:bg-accent disabled:opacity-50"
                     >
                       <RefreshCw className="size-3.5" aria-hidden="true" />
-                    </button>
-                    <button
+                    </button></Pista>
+                    <Pista texto={"Borrar foto"}><button
                       type="button"
                       disabled={busy}
-                      title="Borrar foto"
                       aria-label={`Borrar fotografía ${index + 1}`}
                       onClick={() => void handleRemove(path)}
                       className="grid size-7 place-items-center rounded-md border border-border bg-card/95 text-destructive transition-colors duration-(--motion-fast-duration) hover:bg-accent disabled:opacity-50"
                     >
                       <Trash2 className="size-3.5" aria-hidden="true" />
-                    </button>
+                    </button></Pista>
                   </div>
                 )}
               </li>

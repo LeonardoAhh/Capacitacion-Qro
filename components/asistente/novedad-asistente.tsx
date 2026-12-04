@@ -8,9 +8,10 @@ import { useAppReducedMotion } from "@/components/app-transition"
 import type { FrogMascotState } from "@/components/ui/ai-agent-mascot"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
 import { Button } from "@/components/ui/button"
+import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { cn } from "@/lib/utils"
 
-const NOMBRE_ASISTENTE = "라흐"
+const NOMBRE_ASISTENTE = "다리오"
 
 /**
  * Ejemplos de lo que se le puede pedir. La respuesta describe lo que hace (no inventa datos):
@@ -54,6 +55,8 @@ const LETRA_MS = 14
  */
 export function NovedadAsistente({ onProbar }: { onProbar: (consulta?: string) => void }) {
   const reduced = useAppReducedMotion()
+  // En el teléfono la rana va pequeña junto al texto para dejar lugar a las preguntas.
+  const amplio = useMediaQuery("(min-width: 40rem)")
   const [elegido, setElegido] = useState<number | null>(null)
   const [estado, setEstado] = useState<FrogMascotState>("idle")
   const [letras, setLetras] = useState(0)
@@ -96,23 +99,26 @@ export function NovedadAsistente({ onProbar }: { onProbar: (consulta?: string) =
   const escribiendo = ejemplo !== null && letras < ejemplo.respuesta.length
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-1 sm:grid-cols-[12.5rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 sm:h-full sm:min-h-0 sm:grid-cols-[12.5rem_minmax(0,1fr)]">
       {/* La rana sigue el cursor y cambia de cara según lo que hace. */}
-      <div className="flex flex-col items-center justify-center gap-2 border-b border-border px-4 py-4 text-center sm:border-b-0 sm:border-r">
+      <div className="flex items-center gap-3 border-b border-border px-4 py-3 text-left sm:flex-col sm:justify-center sm:gap-2 sm:py-4 sm:text-center sm:border-b-0 sm:border-r">
         <motion.div
+          className="shrink-0"
           initial={reduced ? false : { opacity: 0, y: 16, scale: 0.85 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 20, delay: 0.1 }}
         >
-          <FrogMascotLazy state={estado} size={112} name={NOMBRE_ASISTENTE} showTag={false} followPointer />
+          <FrogMascotLazy state={estado} tamano={amplio ? "grande" : "mediana"} name={NOMBRE_ASISTENTE} showTag={false} followPointer />
         </motion.div>
+        <div className="min-w-0 space-y-0.5 sm:space-y-2">
         <p className="text-label-sm text-foreground">Pregúntale lo que sea del sistema</p>
         <p className="text-body-sm text-muted-foreground">
           Cómo hacer algo, qué está pendiente o dónde encontrarlo.
         </p>
+        </div>
       </div>
 
-      <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 py-4 sm:px-6">
+      <div className="flex flex-col gap-3 px-4 py-4 sm:min-h-0 sm:overflow-y-auto sm:px-6">
         <p className="text-body-sm text-muted-foreground">Toca una pregunta para ver qué haría {NOMBRE_ASISTENTE}:</p>
         <ul className="flex flex-wrap gap-2" aria-label="Preguntas de ejemplo">
           {EJEMPLOS.map(({ icon: Icon, pregunta }, index) => (
@@ -170,7 +176,7 @@ export function NovedadAsistente({ onProbar }: { onProbar: (consulta?: string) =
           </AnimatePresence>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end [&>button]:max-sm:w-full">
           <Button type="button" size="sm" onClick={() => onProbar(ejemplo?.pregunta)}>
             {ejemplo ? "Preguntarle de verdad" : "Probar ahora"}
             <ArrowUpRight aria-hidden="true" />

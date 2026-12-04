@@ -11,9 +11,11 @@ export const runtime = "nodejs"
 export const maxDuration = 120
 
 const CANDIDATOS_POR_MODO: Record<ModoAsistente, readonly string[]> = {
-  rapido: ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.5-flash"],
-  equilibrado: ["gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"],
-  profundo: ["gemini-pro-latest", "gemini-2.5-pro", "gemini-flash-latest", "gemini-2.5-flash"],
+  // Solo alias "-latest": siguen al modelo vigente. Los 2.5 fijos ya no se ofrecen a cuentas nuevas
+  // (404) y gastaban un intento antes de llegar a uno que responde.
+  rapido: ["gemini-flash-lite-latest", "gemini-flash-latest"],
+  equilibrado: ["gemini-flash-latest", "gemini-flash-lite-latest"],
+  profundo: ["gemini-pro-latest", "gemini-flash-latest", "gemini-flash-lite-latest"],
 }
 const LIMITE_POR_MINUTO = 20
 const VENTANA_MS = 60_000
@@ -29,9 +31,9 @@ const AVISOS = {
   sesion: "Tu sesión terminó. Vuelve a iniciar sesión.",
   sinAcceso: "El asistente no está disponible para tu cuenta.",
   noDisponible: "El asistente no está disponible por ahora.",
-  muchasPreguntas: "Muchas preguntas seguidas. Espera un minuto.",
-  saturado: "El asistente está saturado. Espera un momento.",
-  lento: "Tardó demasiado en responder.",
+  muchasPreguntas: "Hiciste varias preguntas seguidas. En un minuto puedes continuar.",
+  saturado: "Hay muchas consultas en este momento. Inténtalo de nuevo en unos segundos.",
+  lento: "No alcancé a terminar la respuesta.",
   sinRespuesta: "No pude responder ahora.",
   preguntaIlegible: "No pude leer tu pregunta. Escríbela de nuevo.",
   incompleta: "No pude terminar la respuesta.",
@@ -549,7 +551,9 @@ export async function POST(request: Request) {
           Boolean(widgets.autoNavigate) ||
           Boolean(widgets.chart) ||
           Boolean(widgets.actions?.length) ||
-          Boolean(widgets.exports?.length)
+          Boolean(widgets.exports?.length) ||
+          Boolean(widgets.confirmaciones?.length) ||
+          Boolean(widgets.recordatorios?.length)
 
         if (tieneWidgets) {
           controller.enqueue(encoder.encode(`\u001e${JSON.stringify(widgets)}`))

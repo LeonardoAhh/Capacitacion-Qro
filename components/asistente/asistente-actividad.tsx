@@ -8,8 +8,15 @@ import { cn } from "@/lib/utils"
 /** Pasos que fueron consultas reales (sin el paso final de redactar). */
 export const pasosConsultados = (steps: readonly string[]) => steps.filter(s => s !== "Preparando respuesta")
 
-/** A partir de aquí se avisa que la respuesta tarda más de lo normal. */
-const ESPERA_LARGA_S = 20
+/**
+ * Si tarda, una línea tranquila que acompaña la espera (nunca sugiere una falla ni pide detener):
+ * cambia con los segundos y entra con un fundido.
+ */
+const ACOMPANAMIENTO: readonly { desde: number; texto: string }[] = [
+  { desde: 20, texto: "Sigo reuniendo la información para darte una respuesta completa." },
+  { desde: 8, texto: "Estoy revisando los datos con calma…" },
+]
+const acompanamiento = (segundos: number) => ACOMPANAMIENTO.find(item => segundos >= item.desde)?.texto
 
 /** Mientras responde: el paso actual con su spinner y los segundos que lleva. */
 export function AsistenteActividad({ steps }: { steps: readonly string[] }) {
@@ -30,9 +37,9 @@ export function AsistenteActividad({ steps }: { steps: readonly string[] }) {
         </span>
         {segundos > 0 && <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{segundos}s</span>}
       </div>
-      {segundos >= ESPERA_LARGA_S && (
-        <p className="mt-1 pl-6 text-body-sm text-muted-foreground">
-          Está tardando más de lo normal. Puedes detenerla con el botón cuadrado y volver a preguntar.
+      {acompanamiento(segundos) && (
+        <p key={acompanamiento(segundos)} className="step-enter mt-1 pl-6 text-body-sm text-muted-foreground">
+          {acompanamiento(segundos)}
         </p>
       )}
     </div>

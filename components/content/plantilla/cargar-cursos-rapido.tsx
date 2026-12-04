@@ -20,6 +20,7 @@ import { guardarCursos, leerCalificacion, type FilaCurso } from "@/lib/plantilla
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { cn } from "@/lib/utils"
 import { selectTriggerClasses } from "@/components/ui/select"
+import { Pista } from "@/components/ui/tooltip"
 
 /** Los números de la plantilla son de 4 dígitos: al completarlos se agrega sin pulsar nada. */
 const DIGITOS_AUTO = 4
@@ -199,12 +200,11 @@ function CursoPicker({
             visible.map(course => {
               const active = course.id === value
               return (
-                <button
-                  key={course.id}
+                <Pista texto={nombrePropio(course.name)} key={course.id}><button
+                 
                   type="button"
                   role="option"
                   aria-selected={active}
-                  title={nombrePropio(course.name)}
                   onClick={() => pick(course.id)}
                   className={cn(
                     "flex min-h-(--control-height-sm) w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-body-sm transition-colors hover:bg-accent",
@@ -213,7 +213,7 @@ function CursoPicker({
                 >
                   <span className="min-w-0 truncate">{nombrePropio(course.name)}</span>
                   {active && <Check className="size-4 shrink-0 text-primary-text" aria-hidden="true" />}
-                </button>
+                </button></Pista>
               )
             })
           )}
@@ -520,14 +520,14 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                     <TableRow key={fila.id}>
                       <TableCell className="text-body-sm tabular-nums text-foreground">{fila.numero}</TableCell>
                       <TableCell className="min-w-0">
-                        <span className="block truncate text-label-sm text-foreground" title={nombrePropio(fila.nombre)}>{nombrePropio(fila.nombre)}</span>
-                        <span className="block truncate text-body-sm text-muted-foreground @2xl:hidden" title={fila.cursoNombre}>
+                        <Pista texto={nombrePropio(fila.nombre)}><span className="block truncate text-label-sm text-foreground">{nombrePropio(fila.nombre)}</span></Pista>
+                        <Pista texto={fila.cursoNombre}><span className="block truncate text-body-sm text-muted-foreground @2xl:hidden">
                           {fila.cursoNombre} · {isoATexto(fila.fecha)}
-                        </span>
+                        </span></Pista>
                       </TableCell>
-                      <TableCell className="hidden truncate text-body-sm text-muted-foreground @2xl:table-cell" title={fila.cursoNombre}>
+                      <Pista texto={fila.cursoNombre}><TableCell className="hidden truncate text-body-sm text-muted-foreground @2xl:table-cell">
                         {fila.cursoNombre}
-                      </TableCell>
+                      </TableCell></Pista>
                       <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground @3xl:table-cell">
                         {isoATexto(fila.fecha)}
                       </TableCell>

@@ -27,6 +27,7 @@ import ExamenPrintFormat from "./examen-print-format"
 import type { EmpleadoBusqueda } from "@/lib/hooks/useGeneradorExamen"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { cn } from "@/lib/utils"
+import { Pista } from "@/components/ui/tooltip"
 
 export default function GeneradorExamenContent() {
   const {
@@ -115,11 +116,11 @@ export default function GeneradorExamenContent() {
             </p>
           </div>
           <div className="flex gap-2 sm:ml-auto">
-            <Button variant="outline" className="gap-2" onClick={handleNuevoExamen} aria-label="Nuevo examen" title="Nuevo examen">
+            <Pista texto={"Nuevo examen"}><Button variant="outline" className="gap-2" onClick={handleNuevoExamen} aria-label="Nuevo examen">
               <RefreshCw aria-hidden="true" className="size-3.5" />
               <span>Nuevo examen</span>
-            </Button>
-            <Button
+            </Button></Pista>
+            <Pista texto={"Regenerar"}><Button
               variant="outline"
               className="gap-2"
               onClick={() =>
@@ -133,7 +134,6 @@ export default function GeneradorExamenContent() {
               }
               disabled={generando}
               aria-label="Regenerar"
-              title="Regenerar"
             >
               {generando ? (
                 <Spinner className="size-3.5" />
@@ -141,11 +141,11 @@ export default function GeneradorExamenContent() {
                 <RefreshCw aria-hidden="true" className="size-3.5" />
               )}
               <span>Regenerar</span>
-            </Button>
-            <Button className="gap-2" onClick={handleImprimir} aria-label="Imprimir" title="Imprimir">
+            </Button></Pista>
+            <Pista texto={"Imprimir"}><Button className="gap-2" onClick={handleImprimir} aria-label="Imprimir">
               <Printer aria-hidden="true" className="size-3.5" />
               <span>Imprimir</span>
-            </Button>
+            </Button></Pista>
           </div>
         </div>
 
@@ -298,12 +298,11 @@ export default function GeneradorExamenContent() {
           {/* Paso 3: generar */}
           {transicionSeleccionada && (
             <div className="flex justify-end pt-4">
-              <Button
+              <Pista texto={"Generar Examen"}><Button
                 onClick={handleGenerar}
                 disabled={generando}
                 className="gap-2 px-8"
                 aria-label="Generar Examen"
-                title="Generar Examen"
               >
                 {generando ? (
                   <Spinner />
@@ -311,7 +310,7 @@ export default function GeneradorExamenContent() {
                   <FileText aria-hidden="true" />
                 )}
                 <span>Generar Examen</span>
-              </Button>
+              </Button></Pista>
             </div>
           )}
         </>

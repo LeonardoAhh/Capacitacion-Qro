@@ -16,6 +16,7 @@ import { CloseFindingDialog } from "./close-finding-dialog"
 import { CreateFindingDialog, type FindingFromCaptures } from "./create-finding-dialog"
 import { MAX_FINDING_DESCRIPTION_LENGTH, MAX_FINDING_IMAGES, type FindingPreview } from "./finding-constraints"
 import { ImageExpansion } from "./image-expansion"
+import { Pista } from "@/components/ui/tooltip"
 
 const HORA = new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit" })
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
@@ -242,15 +243,14 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
                   </span>
                 </button>
                 </Card>
-                <button
+                <Pista texto={"Ver en grande"}><button
                   type="button"
                   aria-label={`Ampliar ${etiqueta}`}
-                  title="Ver en grande"
                   onClick={() => setAmpliada({ src: captura.url, alt: etiqueta, evidences: urlsGrupo, thumbs: miniaturasGrupo })}
                   className="touch-target absolute left-1.5 top-1.5 grid size-7 cursor-pointer place-items-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent motion-reduce:transition-none"
                 >
                   <Maximize2 className="size-3.5" aria-hidden="true" />
-                </button>
+                </button></Pista>
               </li>
             })}
           </ul>

@@ -15,6 +15,7 @@ import { PUESTO_CURSOS_EVENT } from "@/lib/hooks/useCapacitacion"
 import { notify } from "@/lib/notify"
 import { PLANTILLA_PUESTOS_PATH } from "@/components/content/plantilla-paths"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { Pista } from "@/components/ui/tooltip"
 
 type Estado =
   | { status: "loading" }
@@ -128,7 +129,7 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
             {positionCourses.map(item => (
               <li key={item.id} className="flex min-h-(--control-height) min-w-0 items-center gap-3 px-4 py-2">
                 <span className="w-6 shrink-0 text-right text-body-sm tabular-nums text-muted-foreground">{item.order_index}</span>
-                <span className="min-w-0 flex-1 truncate text-label-sm text-foreground" title={nombrePropio(item.course.name)}>{nombrePropio(item.course.name)}</span>
+                <Pista texto={nombrePropio(item.course.name)}><span className="min-w-0 flex-1 truncate text-label-sm text-foreground">{nombrePropio(item.course.name)}</span></Pista>
                 {item.course.tipo && <span className="hidden shrink-0 text-body-sm text-muted-foreground sm:inline">{item.course.tipo}</span>}
                 {!isReadOnly && (
                   <Button type="button" variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:text-destructive"

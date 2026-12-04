@@ -7,6 +7,7 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 import { selectTriggerClasses, type SelectTriggerSize, type SelectTriggerVariant } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 import { Spinner } from "@/components/ui/spinner"
+import { Pista } from "@/components/ui/tooltip"
 
 export interface MultiSelectProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value" | "onChange"> {
@@ -53,10 +54,9 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
 
     return (
       <DropdownMenu modal={false}>
-        <DropdownMenuTrigger
+        <Pista texto={triggerTitle}><DropdownMenuTrigger
           ref={ref}
           type="button"
-          title={triggerTitle}
           data-placeholder={selected.length === 0 ? "" : undefined}
           className={cn(selectTriggerClasses(variant, size), loading && "disabled:cursor-progress disabled:opacity-100", className)}
           {...props}
@@ -83,7 +83,7 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
                 className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-fast-duration) motion-reduce:transition-none group-data-[state=open]:rotate-180"
                 aria-hidden="true"
               />}
-        </DropdownMenuTrigger>
+        </DropdownMenuTrigger></Pista>
         <DropdownMenuContent
           align="start"
           className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-[var(--radix-dropdown-menu-trigger-width)] min-w-[8rem]"

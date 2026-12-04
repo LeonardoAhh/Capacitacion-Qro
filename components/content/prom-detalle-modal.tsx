@@ -20,6 +20,7 @@ import { getPromotionRowView } from "@/lib/promociones/table-view"
 import type { EmpleadoPromocion } from "@/lib/promociones/types"
 import { calcularDesbloqueoExamen, formatMeses } from "@/lib/promociones/utils"
 import { CriterioRow } from "./prom-shared"
+import { Pista } from "@/components/ui/tooltip"
 
 type DetalleSection = "criterios" | "evaluaciones" | "cursos"
 
@@ -153,9 +154,9 @@ function CursosSection({ empleado }: { empleado: EmpleadoPromocion }) {
       {pendientes.map((curso, index) => (
         <li key={`${curso.nombre}-${index}`} className="flex items-center gap-2.5 py-2.5 first:pt-0 last:pb-0">
           <Circle className="size-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
-          <span title={nombrePropio(curso.nombre)} className="min-w-0 flex-1 truncate text-body-md text-foreground">
+          <Pista texto={nombrePropio(curso.nombre)}><span className="min-w-0 flex-1 truncate text-body-md text-foreground">
             {nombrePropio(curso.nombre)}
-          </span>
+          </span></Pista>
         </li>
       ))}
     </ul>

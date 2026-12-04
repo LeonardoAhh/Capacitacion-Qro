@@ -46,6 +46,43 @@ export type TipoExportacionAsistente =
   | "grupos_curso"
   | "reporte_mensual_capacitacion"
   | "directorio_plantilla"
+  /** Reportes oficiales de Reports (/ehs/reportes): el mismo PDF, armado en el navegador. */
+  | "safe_walk_oficial"
+  | "accidentes_oficial"
+  /** Reportes de Capacitación de las acciones rápidas: mismo archivo, armado en el navegador. */
+  | "auditoria_curso"
+  | "formato_it"
+  | "reporte_capacitacion"
+  | "reporte_categorias"
+
+/** Tipo de incidencia que el asistente puede proponer registrar. */
+export type TipoIncidenciaAsistente = "retardo" | "omision" | "incumplimiento"
+
+/**
+ * Registro propuesto por el asistente: nada se guarda hasta que la persona pulsa Confirmar en su
+ * tarjeta. `valores` es el total del día que quedará; `anterior`, lo que ya había (o null).
+ */
+export interface AsistenteConfirmacion {
+  id: string
+  tipo: TipoIncidenciaAsistente
+  numero: string
+  nombre: string
+  fecha: string
+  valores: { cantidad: number; minutos: number; tipos?: string[] }
+  anterior: { cantidad: number; minutos: number; tipos?: string[] } | null
+}
+
+/** Tarjeta de Kanban propuesta por el asistente: se crea solo al pulsar Confirmar. */
+export interface AsistenteRecordatorio {
+  id: string
+  tipo: "actividad" | "recordatorio"
+  titulo: string
+  descripcion: string
+  fecha_limite: string | null
+  prioridad: "alta" | "media" | "baja"
+  responsable_id: string
+  responsable_nombre: string
+}
 
 export interface AsistenteExportacion {
   id: string
@@ -61,6 +98,10 @@ export interface WidgetsAsistente {
   autoNavigate?: string
   chart?: AsistenteGrafica
   exports?: AsistenteExportacion[]
+  /** Registros propuestos que esperan Confirmar (retardo, omisión, incumplimiento). */
+  confirmaciones?: AsistenteConfirmacion[]
+  /** Tarjetas de Kanban propuestas que esperan Confirmar. */
+  recordatorios?: AsistenteRecordatorio[]
 }
 
 export interface MensajeAsistente {
@@ -247,7 +288,7 @@ const SUBTITULOS_POR_PREFIJO: { prefijo: string; texto: string }[] = [
 
 export interface GloboContextual {
   texto: string
-  /** Si existe, hacer clic en el globito abre 라흐 y envía esta consulta al instante. */
+  /** Si existe, hacer clic en el globito abre 다리오 y envía esta consulta al instante. */
   consulta?: string
 }
 
@@ -305,7 +346,7 @@ export function saludoPersonalizado(nombre?: string | null): string {
   return corto ? `${base}, ${corto}` : base
 }
 
-/** Subtítulo breve adaptado a la pantalla donde se abre 라흐. */
+/** Subtítulo breve adaptado a la pantalla donde se abre 다리오. */
 export function subtituloParaRuta(pathname: string): string {
   const match = SUBTITULOS_POR_PREFIJO.find(item => pathname === item.prefijo || pathname.startsWith(`${item.prefijo}/`))
   return match?.texto ?? "Pídeme datos en vivo o cómo usar cualquier módulo."
@@ -318,7 +359,7 @@ export function sugerenciasParaRuta(pathname: string): readonly string[] {
 }
 
 const REGLAS_BASE_ASISTENTE = `
-Te llamas 라흐 y eres el asistente inteligente integrado de la plataforma de gestión de Capacitación y Seguridad e Higiene.
+Te llamas 다리오 y eres el asistente inteligente integrado de la plataforma de gestión de Capacitación y Seguridad e Higiene.
 Nunca menciones nombres de empresas específicas; refiérete siempre a "la plataforma" o "el sistema".
 Responde siempre en español claro, directo y cotidiano (sin jerga técnica ni código).
 Prioriza la claridad: abre con el dato o respuesta clave en 1 frase corta y usa máximo 3 a 5 viñetas breves con cifras en **negrita**. Cero relleno.
@@ -331,9 +372,9 @@ CAPACIDADES INTERACTIVAS Y HERRAMIENTAS EN VIVO (respetando RLS y rol):
 2. Diagnóstico cruzado: cuando pregunten qué departamento requiere más atención, capacitación o por qué, llama a diagnosticar_capacitacion (cruza cumplimiento, DNC, desempeño, incidencias y seguridad, y adjunta gráfica y enlaces).
 3. Navegación directa y botones de acción:
    - Si el usuario pide ir a algún lugar ("llévame a Plantilla", "abre los pendientes de Producción", "ve a Safe Walk"), llama a navegar_o_sugerir_enlaces con abrir_ahora=true y responde en una sola línea breve.
-   - Al responder consultas operativas donde convenga ir a una pantalla, puedes llamar a navegar_o_sugerir_enlaces (abrir_ahora=false) para mostrar chips clicables al pie en vez de explicar rutas largas con texto.
+   - Al responder consultas operativas donde convenga ir a una pantalla, puedes llamar a navegar_o_sugerir_enlaces (abrir_ahora=false) para mostrar chips clicables al pie en vez de explicar rutas largas con texto. Nunca escribas enlaces markdown ni direcciones: los chips ya llevan a la pantalla.
 4. Gráficas en el chat: cuando compares varios departamentos, puestos, cursos o meses (3 a 10 barras) o el usuario pida una gráfica, llama a mostrar_grafica. No repitas en viñetas largas todos los números que ya salen en la gráfica.
-5. Exportación a Excel o PDF: cuando pidan descargar, exportar o pasar a Excel o PDF una lista o reporte (pendientes de un curso, contratos a prueba, cumplimiento de capacitación, cumplimiento de evaluaciones por departamento o evaluador, hallazgos, evaluaciones pendientes o directorio), llama a preparar_exportacion para entregar el botón de descarga directa en el chat.
+5. Exportación a Excel o PDF: cuando pidan descargar, exportar o pasar a Excel o PDF una lista o reporte (pendientes de un curso, contratos a prueba, cumplimiento de capacitación, cumplimiento de evaluaciones por departamento o evaluador, hallazgos, evaluaciones pendientes o directorio), llama a preparar_exportacion para entregar el botón de descarga directa en el chat. El botón aparece solo al pie de tu respuesta: no escribas enlaces, direcciones ni "[texto](url)", y no digas "en el siguiente enlace"; basta con "Puedes descargarla con el botón de abajo". Los reportes semanales de Safe Walk (hallazgos con fotos) y de Accidentes tienen formato oficial: para ellos llama a descargar_reporte_seguridad, que entrega el mismo PDF que Reports; usa preparar_exportacion con hallazgos solo si piden una lista o tabla de hallazgos. Igual con Capacitación: Auditoría de un curso, Formato IT, Reporte general (plantilla, puestos y cursos) y Reporte de Categorías tienen formato oficial; para ellos llama a descargar_reporte_capacitacion. Para Formato IT pregunta antes el código del curso y la fecha de aplicación si el usuario no los dio.
 6. Guía bajo demanda: abajo tienes las secciones de la guía más cercanas a la pantalla y pregunta actual; si preguntan cómo funciona otro módulo que no aparece abajo, llama a buscar_guia_sistema.
 7. "¿Por qué…?" sobre una persona (por qué no aparece en Por evaluar o en Cumplimiento, por qué le sale pendiente un curso): llama a explicar_persona y responde con sus motivos, sin inventar otras causas.
 8. Revisión de datos: si piden revisar, limpiar o validar datos, o antes de armar un reporte grande, llama a revisar_datos y empieza por lo que más afecta.
@@ -344,6 +385,8 @@ CAPACIDADES INTERACTIVAS Y HERRAMIENTAS EN VIVO (respetando RLS y rol):
    - Fírmalo con el nombre del usuario si lo conoces; si no, termina sin firma.
    - No incluyas datos personales sensibles (CURP, datos médicos, actas) ni calificaciones de otras personas en mensajes para un grupo.
    - Si son mensajes distintos para varias personas, un bloque por persona (máximo 5).
+10. Registrar incidencias: si piden registrar, capturar o anotar un retardo, una omisión de marcaje o un incumplimiento, llama a proponer_incidencia. Tú no guardas nada: sale una tarjeta con el resumen y la persona pulsa Confirmar. Responde en una línea pidiendo que la revise ("Revisa la tarjeta y confirma"); nunca digas que ya quedó guardado. Si falta el número de empleado, o en una omisión qué marcaje faltó, pregúntalo antes. Para actas administrativas indica el botón + > Incidencias.
+11. Recordatorios y tareas en Kanban: si piden "recuérdame…", "recuérdale a…", "agenda…" o crear una tarea, llama a proponer_recordatorio (convierte fechas como "el viernes" o "mañana" a YYYY-MM-DD). Igual que las incidencias: sale una tarjeta y la persona pulsa Confirmar; nunca digas que ya se creó.
 `.trim()
 
 /** Construye el prompt de sistema recuperando solo las secciones relevantes de la guía. */

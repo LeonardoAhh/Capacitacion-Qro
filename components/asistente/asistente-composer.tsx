@@ -6,6 +6,7 @@ import { ArrowUp, Mic, MicOff, Square } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { cn } from "@/lib/utils"
+import { Pista } from "@/components/ui/tooltip"
 
 const MAX_LENGTH = 2000
 
@@ -118,8 +119,9 @@ export function AsistenteComposer({
 
   return (
     <div className="safe-bottom-content shrink-0 pt-2">
-      {/* Mismo trato que los demás campos: borde de campo (3:1), fondo de tarjeta y un solo contorno de foco (focus-group). */}
-      <div className="focus-group flex items-end gap-1.5 rounded-2xl border border-input bg-card py-2 pl-3.5 pr-2 transition-colors duration-(--motion-fast-duration) hover:border-muted-foreground">
+      {/* Borde de campo (3:1), fondo de tarjeta y elevación propia (--composer-shadow) que no se sale
+          de la ventana; al escribir sube 1px y la sombra crece (focus-group, globals.css). */}
+      <div className="focus-group flex items-end gap-1.5 rounded-2xl border border-input bg-card py-2 pl-3.5 pr-2 shadow-(--composer-shadow) transition-[border-color,box-shadow,transform] duration-(--motion-base-duration) ease-(--motion-ease-spring) hover:border-muted-foreground motion-reduce:transition-none">
         <textarea
           ref={textareaRef}
           rows={1}
@@ -133,17 +135,16 @@ export function AsistenteComposer({
               if (canSend) enviarLimpio()
             }
           }}
-          placeholder={escuchando ? "Escuchando…" : "Pregúntale a 라흐…"}
-          aria-label="Pregunta para 라흐"
+          placeholder={escuchando ? "Escuchando…" : "Pregúntale a 다리오…"}
+          aria-label="Pregunta para 다리오"
           className="block max-h-28 min-h-8 w-full resize-none border-0 bg-transparent py-1 text-body-lg text-foreground placeholder:text-muted-foreground disabled:opacity-60 md:text-body-md"
         />
 
         {conVoz && (
-          <button
+          <Pista texto={escuchando ? "Detener dictado" : "Dictar por voz"}><button
             type="button"
             onClick={alternarDictado}
             aria-label={escuchando ? "Detener dictado" : "Dictar pregunta por voz"}
-            title={escuchando ? "Detener dictado" : "Dictar por voz"}
             aria-pressed={escuchando}
             className={cn(
               "relative touch-target grid size-8 shrink-0 place-items-center rounded-md transition-colors duration-(--motion-fast-duration)",
@@ -153,7 +154,7 @@ export function AsistenteComposer({
             )}
           >
             {escuchando ? <MicOff className="size-4" aria-hidden="true" /> : <Mic className="size-4" aria-hidden="true" />}
-          </button>
+          </button></Pista>
         )}
 
         <motion.button

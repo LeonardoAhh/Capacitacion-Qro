@@ -1,26 +1,26 @@
 "use client"
 
 import type { HTMLAttributes, ReactNode } from "react"
-import { Maximize2, Minimize2, RotateCcw, X } from "lucide-react"
+import { Maximize2, MessagesSquare, Minimize2, SquarePen, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { FrogMascotState } from "@/components/ui/ai-agent-mascot"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
 import { cn } from "@/lib/utils"
+import { Pista } from "@/components/ui/tooltip"
 
 function BotonEncabezado({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <Button
+    <Pista texto={label}><Button
       type="button"
       variant="ghost"
       size="sm"
       data-no-drag=""
       className="relative touch-target h-8 w-8 px-0 text-muted-foreground"
       aria-label={label}
-      title={label}
       onClick={onClick}
     >
       {children}
-    </Button>
+    </Button></Pista>
   )
 }
 
@@ -41,6 +41,9 @@ export function AsistenteEncabezado({
   onNueva,
   onExpandir,
   onCerrar,
+  hayConversaciones = false,
+  viendoConversaciones = false,
+  onConversaciones,
 }: {
   nombre: string
   mascotState: FrogMascotState
@@ -54,6 +57,10 @@ export function AsistenteEncabezado({
   onNueva: () => void
   onExpandir: () => void
   onCerrar: () => void
+  /** Con conversaciones guardadas aparece el botón para verlas. */
+  hayConversaciones?: boolean
+  viendoConversaciones?: boolean
+  onConversaciones?: () => void
 }) {
   return (
     <header
@@ -72,19 +79,24 @@ export function AsistenteEncabezado({
         </BotonEncabezado>
       )}
       {tieneMensajes && (
-        <FrogMascotLazy state={mascotState} size={28} name={nombre} showTag={false} className="pointer-events-none shrink-0" />
+        <FrogMascotLazy state={mascotState} tamano="chica" name={nombre} showTag={false} className="pointer-events-none shrink-0" />
       )}
       <h2 className="truncate text-label-sm text-foreground">{nombre}</h2>
       {enLimite && (
         <span className="flex items-center gap-1.5 text-body-sm text-muted-foreground" aria-live="polite">
           <span aria-hidden="true" className="size-1.5 rounded-sm bg-warning" />
-          <span>Límite</span>
+          <span>En pausa</span>
         </span>
       )}
       <div className="ml-auto flex items-center gap-0.5">
-        {tieneMensajes && (
+        {hayConversaciones && onConversaciones && (
+          <BotonEncabezado label={viendoConversaciones ? "Volver al chat" : "Conversaciones"} onClick={onConversaciones}>
+            <MessagesSquare className="size-3.5" aria-hidden="true" />
+          </BotonEncabezado>
+        )}
+        {tieneMensajes && !viendoConversaciones && (
           <BotonEncabezado label="Nueva consulta" onClick={onNueva}>
-            <RotateCcw className="size-3.5" aria-hidden="true" />
+            <SquarePen className="size-3.5" aria-hidden="true" />
           </BotonEncabezado>
         )}
         {desktop && (

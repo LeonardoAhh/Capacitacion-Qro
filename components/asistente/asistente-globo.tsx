@@ -101,7 +101,7 @@ export function AsistenteGlobo({
           event.stopPropagation()
           onDismiss()
         }}
-        aria-label="Ocultar aviso de 라흐"
+        aria-label="Ocultar aviso de 다리오"
         className="grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <X className="size-3.5" aria-hidden="true" />

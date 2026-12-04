@@ -4,7 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { FrogMascotState } from "@/components/ui/ai-agent-mascot"
 import type { MensajeAsistente, WidgetsAsistente } from "@/lib/asistente/conocimiento"
 import { analizarFlujo } from "@/lib/asistente/flujo"
-import { guardarHistorial, leerHistorial, nuevoIdMensaje } from "@/lib/asistente/historial"
+import {
+  abrirConversacion, conversacionActiva, eliminarConversacion, guardarHistorial, leerHistorial, listarConversaciones,
+  nuevaConversacion, nuevoIdMensaje,
+} from "@/lib/asistente/historial"
 
 /** Mensajes previos que viajan con cada pregunta (el servidor recorta igual). */
 const CONTEXTO_MENSAJES = 14
@@ -13,7 +16,7 @@ const AVISOS = {
   sinRespuesta: "No pude responder ahora.",
   sinInternet: "Sin conexión. Revisa tu internet.",
   vacia: "No tuve una respuesta. Prueba a preguntarlo de otra forma.",
-  lento: "Tardó demasiado en responder.",
+  lento: "No alcancé a terminar la respuesta.",
 } as const
 
 /** Sin ningún dato del servidor en este tiempo, se corta la espera y se ofrece reintentar. */
@@ -43,6 +46,16 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
     return leerHistorial(userId)
   }, [chatState, userId])
 
+  // Lista de conversaciones guardadas y cuál está abierta: se vuelve a leer del navegador solo al
+  // guardar, abrir, eliminar o empezar otra (no en cada fragmento de una respuesta).
+  const [lista, setLista] = useState<{ userId: string | undefined; conversaciones: ReturnType<typeof listarConversaciones>; activa: string | null }>(
+    () => ({ userId, conversaciones: listarConversaciones(userId), activa: conversacionActiva(userId) }),
+  )
+  const refrescarLista = useCallback(() => {
+    setLista({ userId, conversaciones: listarConversaciones(userId), activa: conversacionActiva(userId) })
+  }, [userId])
+  if (lista.userId !== userId) refrescarLista()
+
   const actualizarMensajes = useCallback(
     (updater: (prev: MensajeAsistente[]) => MensajeAsistente[], persistir = true) => {
       if (!userId) return
@@ -51,8 +64,9 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
         if (persistir) guardarHistorial(userId, next)
         return { userId, items: next }
       })
+      if (persistir) queueMicrotask(refrescarLista)
     },
-    [userId],
+    [refrescarLista, userId],
   )
 
   const limpiarCelebracion = () => {
@@ -83,15 +97,39 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
     setMascotState("idle")
   }, [])
 
+  /** Nueva consulta: la actual queda en la lista de conversaciones y se empieza otra vacía. */
   const reiniciar = useCallback(() => {
     detener()
     limpiarCelebracion()
     if (userId) {
-      guardarHistorial(userId, [])
+      nuevaConversacion(userId)
       setChatState({ userId, items: [] })
+      refrescarLista()
     }
     setError(null)
-  }, [detener, userId])
+  }, [detener, refrescarLista, userId])
+
+  /** Cambia a otra conversación guardada. */
+  const abrir = useCallback((id: string) => {
+    if (!userId) return
+    detener()
+    limpiarCelebracion()
+    abrirConversacion(userId, id)
+    setChatState({ userId, items: leerHistorial(userId) })
+    refrescarLista()
+    setError(null)
+  }, [detener, refrescarLista, userId])
+
+  const eliminar = useCallback((id: string) => {
+    if (!userId) return
+    const eraActiva = conversacionActiva(userId) === id
+    eliminarConversacion(userId, id)
+    // Rehace la lista; si era la abierta, queda una nueva vacía.
+    setChatState(prev => ({ userId, items: eraActiva ? [] : prev?.userId === userId ? prev.items : leerHistorial(userId) }))
+    refrescarLista()
+  }, [refrescarLista, userId])
+
+
 
   /** Pide la respuesta a la última pregunta de `history` y la pinta en vivo. */
   const responder = useCallback(async (history: MensajeAsistente[]) => {
@@ -256,5 +294,8 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
   /** Hay una pregunta sin respuesta: el error ofrece reintentar. */
   const puedeReintentar = Boolean(error) && messages[messages.length - 1]?.role === "user"
 
-  return { messages, mascotState, busy, error, puedeReintentar, enviar, regenerar, editar, detener, reiniciar, celebrar }
+  return {
+    messages, mascotState, busy, error, puedeReintentar, enviar, regenerar, editar, detener, reiniciar, celebrar,
+    conversaciones: lista.conversaciones, activa: lista.activa, abrir, eliminar,
+  }
 }

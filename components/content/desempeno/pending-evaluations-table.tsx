@@ -9,6 +9,7 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { formatDate } from "@/lib/hooks/useNuevoIngreso";
 import { EmployeeCell } from "@/components/ui/employee-cell";
 import { PendingTable, type PendingColumn } from "./pending-table";
+import { Pista } from "@/components/ui/tooltip"
 
 /** Filas por hoja en las tablas de Evaluar (supervisión y evaluador). */
 export const PENDING_PAGE_SIZE = 10;
@@ -57,7 +58,7 @@ function PendingEvaluationTableRow({ row }: { row: PendingEvaluationRow }) {
       ]} />
     </TableCell>
     <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{evaluacion}</TableCell>
-    <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell" title={departamento}>{departamento}</TableCell>
+    <Pista texto={departamento}><TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{departamento}</TableCell></Pista>
     <TableCell>
       <Badge variant={estado.variant} size="sm" icon={Clock3}>{estado.label}</Badge>
     </TableCell>

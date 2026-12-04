@@ -372,6 +372,7 @@ Checklist rápida — el agente debe verificarla:
 □ ¿Los controles interactivos tienen ≥44px de hit area?
 □ ¿El focus es visible y sale de la regla única de globals.css (--ring, sin clases propias)?
 □ ¿Los colores salen de var(--token), no de hex hardcodeado?
+□ ¿Sin `title` nativo para tooltips? Usa `Pista` (components/ui/tooltip.tsx); `title` solo en iframe.
 □ ¿En las barras los filtros van a la izquierda y las acciones a la derecha, con la principal al final? (Excepción: franjas de paneles de /inicio.)
 □ ¿Los controles de toolbar usan size="sm" (--control-height-sm), los inputs usan border-border bg-card, los filtros usan FilterBar y los tabs usan Tabs de linea inferior?
 □ ¿Compila (npm run build) y pasa impeccable detect --json sin hallazgos?

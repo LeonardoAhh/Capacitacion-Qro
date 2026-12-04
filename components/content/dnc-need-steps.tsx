@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { MESES } from "@/lib/plan-anual"
 import { nombreEquipoDnc, type AutorizacionDnc, type DatosNecesidad, type DncCourse, type DncPosition, type ProgramacionCurso } from "@/lib/dnc"
+import { Pista } from "@/components/ui/tooltip"
 
 interface StepProps {
   form: DatosNecesidad
@@ -79,7 +80,7 @@ export function DncNeedIdentityStep({ form, onChange, cursos, cursosLoading, cur
                   onCheckedChange={checked => onPositionsChange(checked === true
                     ? [...form.position_ids, puesto.id]
                     : form.position_ids.filter(id => id !== puesto.id))} />
-                <span className="truncate" title={puesto.name}>{puesto.name}</span>
+                <Pista texto={puesto.name}><span className="truncate">{puesto.name}</span></Pista>
               </label>
             ))}
           </div>

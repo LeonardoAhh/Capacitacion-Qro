@@ -10,10 +10,12 @@ import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import type { Course, Employee, EmployeeCourse } from "@/lib/hooks"
-import { getLatestEmployeeCourseAttempts, normalizeCourseName } from "@/lib/hooks/useCapacitacion"
+import { normalizeCourseName } from "@/lib/hooks/useCapacitacion"
+import { descargarExcelAuditoria, filasAuditoria } from "@/lib/capacitacion/reportes-oficiales"
 import { notify } from "@/lib/notify"
 import { cn } from "@/lib/utils"
 import { selectTriggerClasses } from "@/components/ui/select"
+import { Pista } from "@/components/ui/tooltip"
 
 interface CapCourseAuditDialogProps {
   open: boolean
@@ -23,10 +25,6 @@ interface CapCourseAuditDialogProps {
   empCourses: EmployeeCourse[]
 }
 
-function courseStatus(cal: number | null) {
-  if (cal == null) return "pendiente"
-  return cal >= 7 ? "aprobado" : "reprobado"
-}
 
 export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, empCourses }: CapCourseAuditDialogProps) {
   const [selectedCourseId, setSelectedCourseId] = useState<string>("")
@@ -55,50 +53,11 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
     return matching.slice(0, 50)
   }, [courseSearch, sortedCourses])
 
-  const latestEmpCourses = useMemo(
-    () => getLatestEmployeeCourseAttempts(empCourses),
-    [empCourses]
-  )
-
-  const employeeById = useMemo(
-    () => new Map(employees.map(employee => [employee.id, employee])),
-    [employees]
-  )
-
-  // Una sola fila por empleado: siempre el intento más reciente del curso.
+  // Una sola fila por empleado: siempre el intento más reciente del curso (reportes-oficiales).
   const auditData = useMemo(() => {
-    if (!selectedCourseId) return []
-
-    const selectedCourse = courses.find(c => c.id === selectedCourseId)
-    if (!selectedCourse) return []
-
-    const courseNorm = normalizeCourseName(selectedCourse.name)
-
-    const matchingRecords = latestEmpCourses.filter(ec => {
-      if (ec.course_id === selectedCourse.id) return true
-      const ecNorm = normalizeCourseName(ec.course?.name ?? ec.raw_course_name ?? "")
-      if (!ecNorm) return false
-      return ecNorm === courseNorm
-    })
-
-    const results = matchingRecords.map(record => {
-      const emp = employeeById.get(record.employee_id)
-      const calificacion = record.calificacion ?? null
-      const fecha = record.fecha_aplicacion ?? null
-
-      return {
-        empleadoId: record.employee_id,
-        nombre: emp?.nombre || "Empleado desconocido",
-        puesto: emp?.puesto || "-",
-        numero: emp?.numero || "-",
-        calificacion,
-        fecha,
-        estado: courseStatus(calificacion),
-      }
-    })
-
-    return results.sort((a, b) => a.nombre.localeCompare(b.nombre, "es-MX"))
-  }, [selectedCourseId, courses, latestEmpCourses, employeeById])
+    const course = courses.find(c => c.id === selectedCourseId)
+    return course ? filasAuditoria(course, { employees, empCourses }) : []
+  }, [selectedCourseId, courses, employees, empCourses])
 
   const selectedCourseName = useMemo(() => {
     return courses.find(c => c.id === selectedCourseId)?.name || ""
@@ -113,42 +72,7 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
     setIsExporting(true)
 
     try {
-      const ExcelJS = await import("exceljs")
-      // @ts-expect-error file-saver no incluye declaraciones de tipos en este proyecto
-      const { saveAs } = await import("file-saver")
-      const workbook = new ExcelJS.Workbook()
-      const sheet = workbook.addWorksheet("Auditoría")
-
-      sheet.columns = [
-        { header: "Número empleado", key: "numero", width: 18 },
-        { header: "Nombre", key: "nombre", width: 35 },
-        { header: "Puesto", key: "puesto", width: 30 },
-        { header: "Curso Evaluado", key: "curso", width: 40 },
-        { header: "Fecha Aplicación", key: "fecha", width: 18 },
-        { header: "Calificación", key: "calif", width: 15 },
-        { header: "Estado", key: "estado", width: 15 },
-      ]
-
-      auditData.forEach(row => {
-        sheet.addRow({
-          numero: row.numero,
-          nombre: row.nombre,
-          puesto: row.puesto,
-          curso: selectedCourseName,
-          fecha: row.fecha ? row.fecha.split("-").reverse().join("/") : "-",
-          calif: row.calificacion != null ? String(row.calificacion) : "-",
-          estado: row.estado.toUpperCase(),
-        })
-      })
-
-      sheet.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" }, name: "Arial", size: 11 }
-      sheet.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF18181B" } }
-      sheet.getRow(1).alignment = { vertical: "middle", horizontal: "center" }
-
-      const buffer = await workbook.xlsx.writeBuffer()
-      const today = new Date().toISOString().slice(0, 10)
-      const slug = normalizeCourseName(selectedCourseName).toLowerCase().replace(/\s+/g, "-") || "curso"
-      saveAs(new Blob([buffer]), `auditoria-${slug}-${today}.xlsx`)
+      await descargarExcelAuditoria(auditData, selectedCourseName)
       notify.success(`Auditoría descargada (${auditData.length.toLocaleString("es-MX")} registros)`)
       onOpenChange(false)
     } catch (e) {
@@ -222,12 +146,11 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
                   visibleCourses.map(course => {
                     const isSelected = selectedCourseId === course.id
                     return (
-                      <button
-                        key={course.id}
+                      <Pista texto={nombrePropio(course.name)} key={course.id}><button
+                       
                         type="button"
                         role="option"
                         aria-selected={isSelected}
-                        title={nombrePropio(course.name)}
                         onClick={() => {
                           setSelectedCourseId(course.id)
                           setCoursePickerOpen(false)
@@ -240,7 +163,7 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
                           aria-hidden="true"
                         />
                         <span className="min-w-0 flex-1 truncate">{nombrePropio(course.name)}</span>
-                      </button>
+                      </button></Pista>
                     )
                   })
                 )}

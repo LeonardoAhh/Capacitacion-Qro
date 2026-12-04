@@ -7,6 +7,7 @@ import { addCompletionEvidence } from "./findings-data"
 import type { FindingPreview } from "./finding-constraints"
 import { FindingFileField } from "./finding-file-field"
 import { notify } from "@/lib/notify"
+import { Pista } from "@/components/ui/tooltip"
 
 interface CompletionEvidenceDialogProps {
   finding: FindingPreview
@@ -40,7 +41,7 @@ export function CompletionEvidenceDialog({ finding, onClose, onSaved }: Completi
       <ModalHeader title="Evidencia de cumplimiento" onClose={close} />
       <ModalBody>
         <form id="completion-evidence-form" onSubmit={save} className="space-y-4">
-          <p className="truncate text-body-md text-muted-foreground" title={finding.title}>{finding.title}</p>
+          <Pista texto={finding.title}><p className="truncate text-body-md text-muted-foreground">{finding.title}</p></Pista>
           <FindingFileField label="Archivos" files={files} onChange={setFiles} acceptPdf
             existingCount={finding.completionEvidencePaths.length} disabled={saving} />
         </form>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { MAX_FINDING_IMAGES } from "./finding-constraints"
 import { isCompletionEvidenceFile, isPdfPath, isFindingImageFile } from "./finding-file-types"
+import { Pista } from "@/components/ui/tooltip"
 
 interface FindingFileFieldProps {
   label: string
@@ -59,7 +60,7 @@ export function FindingFileField({ label, files, onChange, disabled, required, e
               {isPdfPath(file.name)
                 ? <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 : <ImageIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
-              <span className="min-w-0 flex-1 truncate text-body-sm" title={file.name}>{file.name}</span>
+              <Pista texto={file.name}><span className="min-w-0 flex-1 truncate text-body-sm">{file.name}</span></Pista>
               <Button type="button" variant="ghost" size="icon" className="shrink-0" disabled={disabled}
                 aria-label={`Quitar ${file.name}`} onClick={() => { setError(""); onChange(files.filter((_, fileIndex) => fileIndex !== index)) }}>
                 <X aria-hidden="true" />

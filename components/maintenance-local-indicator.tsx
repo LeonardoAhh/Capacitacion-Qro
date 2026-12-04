@@ -5,6 +5,7 @@ import { LockKeyhole, Wrench } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Pista } from "@/components/ui/tooltip"
 
 const COPY = {
   label: "Mantenimiento activo: ver estado del entorno local",
@@ -24,16 +25,15 @@ export function MaintenanceLocalIndicator() {
     <div className="fixed bottom-24 right-(--notice-edge) z-(--z-flotante) mb-[env(safe-area-inset-bottom)] md:bottom-(--notice-edge) print:hidden">
       <Popover>
         <PopoverTrigger asChild>
-          <Button
+          <Pista texto={COPY.title}><Button
             type="button"
             variant="outline"
             size="sm"
             className="relative touch-target w-(--control-height-sm) px-0 ui-floating-surface text-warning-deep hover:text-warning-deep"
             aria-label={COPY.label}
-            title={COPY.title}
           >
             <Wrench aria-hidden="true" />
-          </Button>
+          </Button></Pista>
         </PopoverTrigger>
         <PopoverContent
           side="top"

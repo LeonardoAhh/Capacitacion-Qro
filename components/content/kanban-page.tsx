@@ -25,6 +25,7 @@ import {
   type DatosTarjeta, type KanbanEstado, type KanbanPlantilla, type KanbanTarjeta, type TarjetaDesde,
 } from "@/lib/kanban"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { Pista } from "@/components/ui/tooltip"
 
 type Vista = "tablero" | "lista"
 /** Más que la animación de la tarjeta borrada (aviso, caída y cierre del hueco). */
@@ -357,25 +358,25 @@ export default function KanbanPage() {
           <Tabs value={vista} onValueChange={value => cambiarVista(value as Vista)}>
             <TabsList aria-label="Vista">
               {VISTAS.map(item => (
-                <TabsTrigger key={item.value} value={item.value} className="gap-1.5 px-2.5 max-sm:w-(--control-height) max-sm:px-0" title={item.label}>
+                <Pista texto={item.label} key={item.value}><TabsTrigger value={item.value} className="gap-1.5 px-2.5 max-sm:w-(--control-height) max-sm:px-0">
                   <item.icon className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">{item.label}</span>
-                </TabsTrigger>
+                </TabsTrigger></Pista>
               ))}
             </TabsList>
           </Tabs>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {plantillas.length > 0 && (
-              <Button type="button" variant="outline" size="sm" className="w-(--control-height-sm) px-0" aria-label={`Plantillas (${plantillas.length})`} title="Plantillas"
+              <Pista texto={"Plantillas"}><Button type="button" variant="outline" size="sm" className="w-(--control-height-sm) px-0" aria-label={`Plantillas (${plantillas.length})`}
                 onClick={() => setVerPlantillas(true)}>
                 <LayoutTemplate aria-hidden="true" />
-              </Button>
+              </Button></Pista>
             )}
-            <Button type="button" size="sm" title="Nueva tarjeta"
+            <Pista texto={"Nueva tarjeta"}><Button type="button" size="sm"
               className="w-(--control-height-sm) px-0 @3xl:w-auto @3xl:px-3" disabled={loading || Boolean(error)}
               onClick={() => setDialog({ tarjeta: null, estado: "por_hacer" })}>
               <Plus aria-hidden="true" /><span className="sr-only @3xl:not-sr-only">Nueva tarjeta</span>
-            </Button>
+            </Button></Pista>
           </div>
         </div>
 

@@ -30,6 +30,7 @@ import {
 import { cn } from "@/lib/utils"
 import { AppearancePreview } from "./AppearancePreview"
 import { SettingsGroup, SettingsRow } from "./SettingsPrimitives"
+import { Pista } from "@/components/ui/tooltip"
 
 const FONT_SIZES: Record<FontSize, string> = { small: "Pequeño", medium: "Normal", large: "Grande" }
 const DENSITIES: Record<Density, string> = { auto: "Automática", compact: "Compacta" }
@@ -92,14 +93,13 @@ function AccentPicker({
       {ACCENT_ORDER.map(tone => {
         const selected = value === tone
         return (
-          <Button
-            key={tone}
+          <Pista texto={ACCENT_LABELS[tone]} key={tone}><Button
+           
             type="button"
             variant="outline"
             size="sm"
             aria-pressed={selected}
             aria-label={ACCENT_LABELS[tone]}
-            title={ACCENT_LABELS[tone]}
             onClick={() => onChange(tone)}
             className={cn(
               "relative touch-target w-(--control-height-sm) px-0",
@@ -110,7 +110,7 @@ function AccentPicker({
               aria-hidden="true"
               className={cn("size-4 rounded-sm border border-border", swatches[tone])}
             />
-          </Button>
+          </Button></Pista>
         )
       })}
     </div>
@@ -158,14 +158,13 @@ export function AppearanceSettings() {
             {THEME_MODES.map(({ value, icon: Icon }) => {
               const selected = themeMode === value
               return (
-                <Button
-                  key={value}
+                <Pista texto={THEME_MODE_LABELS[value]} key={value}><Button
+                 
                   type="button"
                   variant="outline"
                   size="sm"
                   aria-pressed={selected}
                   aria-label={THEME_MODE_LABELS[value]}
-                  title={THEME_MODE_LABELS[value]}
                   onClick={() => setThemeMode(value)}
                   className={cn(
                     "relative touch-target w-(--control-height-sm) px-0",
@@ -175,7 +174,7 @@ export function AppearanceSettings() {
                   )}
                 >
                   <Icon aria-hidden="true" className="size-4" />
-                </Button>
+                </Button></Pista>
               )
             })}
           </div>

@@ -1,12 +1,17 @@
 import "server-only"
 
-import { canAccessRoute, type AppRole } from "@/lib/constants/roles"
+import { canAccessRoute, ROLE_POLICIES, type AppRole } from "@/lib/constants/roles"
+import { inicioSemana, semanaIso, sumarDias } from "@/lib/fechas"
+import {
+  INCUMPLIMIENTOS_CONFIG, isValidDate, MAX_CANTIDAD, OMISIONES_MARCAJE_CONFIG, RETARDOS_CONFIG, TIPOS_OMISION_MARCAJE,
+  type RegistroPorDiaConfig,
+} from "@/lib/plantilla/registros-por-dia"
 import { clavePuesto } from "@/lib/catalogos/organizacion"
 import { getNextBirthday, getTodayInTimeZone } from "@/lib/cumpleanos"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
 import { SAFETY_REPORTS_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
-import type { TipoExportacionAsistente } from "./conocimiento"
+import type { TipoExportacionAsistente, TipoIncidenciaAsistente } from "./conocimiento"
 import { recuperarGuiaRelevante } from "./guia-indexada"
 import {
   agregarAccion,
@@ -2383,6 +2388,13 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         grupos_curso: params.curso ? `Grupos · ${params.curso}` : "Grupos del curso",
         reporte_mensual_capacitacion: params.mes ? `Reporte ${params.mes}` : "Reporte del mes",
         directorio_plantilla: "Plantilla activa",
+        // Los oficiales van por descargar_reporte_seguridad; aquí solo completan el tipo.
+        safe_walk_oficial: "Reporte Safe Walk",
+        accidentes_oficial: "Reporte de accidentes",
+        auditoria_curso: "Auditoría de curso",
+        formato_it: "Formato IT",
+        reporte_capacitacion: "Reporte de capacitación",
+        reporte_categorias: "Reporte de categorías",
       }
 
       const label = `Descargar ${formato === "pdf" ? "PDF" : "Excel"} · ${nombres[reporte]}`
@@ -2400,6 +2412,300 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         ]
       }
       return { boton_descarga_agregado: true, etiqueta: label, formato, parametros: params }
+    },
+  },
+  {
+    declaration: {
+      name: "proponer_incidencia",
+      description:
+        "Propone registrar un retardo, una omisión de marcaje o un incumplimiento de reglamento a un empleado. NO guarda: muestra una tarjeta con el resumen y el usuario la confirma. Si el día ya tenía registro, lo nuevo se SUMA a lo que había. Úsala cuando pidan registrar, capturar o anotar uno de esos tres. Para actas administrativas no la uses: indica el botón + > Incidencias.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          tipo: { type: "STRING", enum: ["retardo", "omision", "incumplimiento"], description: "Qué registrar." },
+          numero_empleado: { type: "STRING", description: "Número de empleado." },
+          fecha: { type: "STRING", description: "YYYY-MM-DD; por defecto hoy." },
+          cantidad: { type: "NUMBER", description: "Cuántos retardos o incumplimientos (1 por defecto). No aplica a omisiones." },
+          minutos: { type: "NUMBER", description: "Solo retardo: minutos de retardo." },
+          tipos_omision: {
+            type: "ARRAY",
+            items: { type: "STRING" },
+            description: "Solo omisión: qué marcajes faltaron (entrada, salida, salida_comida, regreso_comida).",
+          },
+        },
+        required: ["tipo", "numero_empleado"],
+      },
+    },
+    allowed: role => ROLE_POLICIES[role].canCapturePlantilla && canAccessRoute(role, "/plantilla"),
+    execute: async (args, ctx) => {
+      const tipo = (["retardo", "omision", "incumplimiento"].includes(String(args.tipo)) ? args.tipo : "retardo") as TipoIncidenciaAsistente
+      const config: RegistroPorDiaConfig = tipo === "retardo" ? RETARDOS_CONFIG : tipo === "omision" ? OMISIONES_MARCAJE_CONFIG : INCUMPLIMIENTOS_CONFIG
+      const numero = typeof args.numero_empleado === "string" ? args.numero_empleado.trim() : String(args.numero_empleado ?? "").trim()
+      if (!numero) return { error: "Falta el número de empleado." }
+
+      const hoy = getTodayInTimeZone()
+      const pad = (n: number) => String(n).padStart(2, "0")
+      const fecha = typeof args.fecha === "string" && isValidDate(args.fecha) ? args.fecha : `${hoy.year}-${pad(hoy.month)}-${pad(hoy.day)}`
+      if (fecha > `${hoy.year}-${pad(hoy.month)}-${pad(hoy.day)}`) return { error: "No se pueden registrar fechas futuras." }
+
+      const { data: empleado, error: errorEmpleado } = await ctx.supabase.from("employees").select("numero, nombre").eq("numero", numero).maybeSingle()
+      if (errorEmpleado) return { error: "No se pudo consultar la plantilla." }
+      if (!empleado) return { error: `No encontré al empleado ${numero} en Plantilla.` }
+
+      // Lo nuevo del pedido.
+      const tiposPedidos = Array.isArray(args.tipos_omision)
+        ? TIPOS_OMISION_MARCAJE.map(t => t.value).filter(valor => (args.tipos_omision as unknown[]).includes(valor))
+        : []
+      if (tipo === "omision" && tiposPedidos.length === 0) return { error: "Falta qué marcaje omitió (entrada, salida, salida a comer o regreso de comer); pregúntaselo al usuario." }
+      const cantidad = tipo === "omision" ? tiposPedidos.length : Math.max(1, Math.round(typeof args.cantidad === "number" ? args.cantidad : 1))
+      const minutos = tipo === "retardo" ? Math.max(0, Math.round(typeof args.minutos === "number" ? args.minutos : 0)) : 0
+
+      // Lo que ya había ese día: se suma (y en omisiones se unen los tipos).
+      const [anio, mes, dia] = fecha.split("-")
+      const columnas = ["cantidad", config.conMinutos && "minutos", config.tipos && "tipos"].filter(Boolean).join(", ")
+      const { data: previo, error: errorPrevio } = await ctx.supabase.from(config.tabla).select(columnas)
+        .eq("numero_empleado", numero).eq("mes", `${anio}-${mes}`).eq("dia", Number(dia)).maybeSingle()
+      if (errorPrevio) return { error: "No se pudo revisar lo registrado ese día." }
+      const filaPrevia = previo as { cantidad: number; minutos?: number; tipos?: string[] } | null
+      const anterior = filaPrevia ? { cantidad: filaPrevia.cantidad, minutos: filaPrevia.minutos ?? 0, tipos: filaPrevia.tipos ?? [] } : null
+
+      const tiposFinales = tipo === "omision"
+        ? TIPOS_OMISION_MARCAJE.map(t => t.value).filter(valor => tiposPedidos.includes(valor) || anterior?.tipos?.includes(valor))
+        : undefined
+      const valores = {
+        cantidad: tipo === "omision" ? tiposFinales!.length : (anterior?.cantidad ?? 0) + cantidad,
+        minutos: (anterior?.minutos ?? 0) + minutos,
+        ...(tiposFinales ? { tipos: tiposFinales } : {}),
+      }
+      if (valores.cantidad > MAX_CANTIDAD || valores.minutos > MAX_CANTIDAD) return { error: "La cantidad es demasiado grande." }
+      if (anterior && tipo === "omision" && valores.cantidad === anterior.cantidad) {
+        return { error: "Esas omisiones ya estaban registradas ese día; no hay nada nuevo que guardar." }
+      }
+
+      const lista = ctx.widgets.confirmaciones ?? []
+      if (lista.length >= 3) return { error: "Ya hay 3 registros por confirmar en esta respuesta." }
+      ctx.widgets.confirmaciones = [...lista, {
+        id: `conf_${Date.now()}_${lista.length + 1}`,
+        tipo,
+        numero,
+        nombre: (empleado as { nombre: string }).nombre,
+        fecha,
+        valores,
+        anterior,
+      }]
+      return {
+        tarjeta_para_confirmar: true,
+        empleado: (empleado as { nombre: string }).nombre,
+        fecha,
+        ya_tenia: anterior,
+        quedara: valores,
+        nota: "Aún no se guarda: dile al usuario que revise la tarjeta y pulse Confirmar.",
+      }
+    },
+  },
+  {
+    declaration: {
+      name: "proponer_recordatorio",
+      description:
+        "Propone crear una tarjeta en el Kanban (un recordatorio con fecha o una actividad). NO la crea: muestra una tarjeta y el usuario pulsa Confirmar. Por defecto el responsable es el usuario; si menciona a otra persona del Kanban, ponla como responsable. Úsala cuando pidan \"recuérdame…\", \"recuérdale a…\", \"agenda…\" o crear una tarea o tarjeta.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          titulo: { type: "STRING", description: "Título corto y claro (máx. ~80 caracteres), en infinitivo: \"Revisar evaluaciones de Producción\"." },
+          fecha: { type: "STRING", description: "Fecha límite YYYY-MM-DD (convierte \"el viernes\" o \"mañana\" a fecha)." },
+          descripcion: { type: "STRING", description: "Detalle opcional." },
+          prioridad: { type: "STRING", enum: ["alta", "media", "baja"], description: "Media por defecto." },
+          tipo: { type: "STRING", enum: ["recordatorio", "actividad"], description: "Recordatorio por defecto." },
+          responsable: { type: "STRING", description: "Nombre de otra persona del Kanban, si el recordatorio es para ella." },
+        },
+        required: ["titulo"],
+      },
+    },
+    allowed: role => canAccessRoute(role, TRAINING_WORKSPACE_PATH),
+    execute: async (args, ctx) => {
+      const titulo = typeof args.titulo === "string" ? args.titulo.trim().slice(0, 120) : ""
+      if (!titulo) return { error: "Falta el título del recordatorio." }
+      const hoy = getTodayInTimeZone()
+      const pad = (n: number) => String(n).padStart(2, "0")
+      const hoyIso = `${hoy.year}-${pad(hoy.month)}-${pad(hoy.day)}`
+      const fecha = typeof args.fecha === "string" && /^\d{4}-\d{2}-\d{2}$/.test(args.fecha) ? args.fecha : null
+      if (fecha && fecha < hoyIso) return { error: "La fecha ya pasó; pide otra al usuario." }
+
+      const { data: miembros, error } = await ctx.supabase.rpc("kanban_miembros")
+      if (error) return { error: "No se pudo consultar a las personas del Kanban." }
+      const lista = (miembros ?? []) as { user_id: string; nombre: string }[]
+      let responsable = lista.find(m => m.user_id === ctx.userId)
+      if (typeof args.responsable === "string" && args.responsable.trim()) {
+        const buscado = normalizar(args.responsable)
+        const coincidencias = lista.filter(m => normalizar(m.nombre).includes(buscado) || buscado.split(/\s+/).every(p => normalizar(m.nombre).includes(p)))
+        if (coincidencias.length === 0) return { error: `No encontré a "${args.responsable}" en el Kanban.`, personas: lista.map(m => m.nombre).slice(0, 20) }
+        if (coincidencias.length > 1) return { error: "Hay varias personas con ese nombre; pide al usuario que elija.", opciones: coincidencias.map(m => m.nombre) }
+        responsable = coincidencias[0]
+      }
+      if (!responsable) return { error: "No encontré tu usuario en el Kanban." }
+
+      const propuestas = ctx.widgets.recordatorios ?? []
+      if (propuestas.length >= 3) return { error: "Ya hay 3 tarjetas por confirmar en esta respuesta." }
+      const prioridad = args.prioridad === "alta" || args.prioridad === "baja" ? args.prioridad : "media"
+      ctx.widgets.recordatorios = [...propuestas, {
+        id: `rec_${Date.now()}_${propuestas.length + 1}`,
+        tipo: args.tipo === "actividad" ? "actividad" : "recordatorio",
+        titulo,
+        descripcion: typeof args.descripcion === "string" ? args.descripcion.trim().slice(0, 500) : "",
+        fecha_limite: fecha,
+        prioridad,
+        responsable_id: responsable.user_id,
+        responsable_nombre: responsable.nombre,
+      }]
+      return {
+        tarjeta_para_confirmar: true,
+        responsable: responsable.nombre,
+        fecha_limite: fecha,
+        nota: "Aún no se crea: dile al usuario que revise la tarjeta y pulse Confirmar.",
+      }
+    },
+  },
+  {
+    declaration: {
+      name: "descargar_reporte_capacitacion",
+      description:
+        "Agrega el botón para descargar los reportes OFICIALES de Capacitación, idénticos a los de las acciones rápidas: auditoria (Excel de un curso: quién lo tomó, calificación y estado), formato_it (Excel para la plataforma de IT de un curso en una fecha de aplicación; requiere código de curso y fecha), reporte_general (Excel de plantilla, puestos y cursos) o categorias (reporte de Categorías en PDF o Excel). Para formato_it, si falta el código o la fecha, pídeselos al usuario antes de llamarla.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          reporte: { type: "STRING", enum: ["auditoria", "formato_it", "reporte_general", "categorias"], description: "Qué reporte." },
+          curso: { type: "STRING", description: "Nombre del curso (auditoria y formato_it)." },
+          codigo_curso: { type: "STRING", description: "Código del curso en la plataforma de IT (formato_it)." },
+          fecha: { type: "STRING", description: "Fecha de aplicación YYYY-MM-DD (formato_it)." },
+          formato: { type: "STRING", enum: ["pdf", "excel"], description: "Solo categorias (pdf por defecto)." },
+        },
+        required: ["reporte"],
+      },
+    },
+    allowed: role => canAccessRoute(role, "/plantilla") || canAccessRoute(role, "/promociones"),
+    execute: async (args, ctx) => {
+      const reporte = String(args.reporte)
+      if (reporte === "categorias") {
+        if (!canAccessRoute(ctx.role, "/promociones")) return { error: "Tu rol no tiene acceso a Categorías." }
+      } else if (!canAccessRoute(ctx.role, "/plantilla") || ROLE_POLICIES[ctx.role].employeesOnly) {
+        return { error: "Tu rol no tiene acceso a los reportes de cursos." }
+      }
+
+      const params: Record<string, string> = {}
+      let tipo: TipoExportacionAsistente
+      let etiqueta: string
+      let formato: "excel" | "pdf" = "excel"
+
+      if (reporte === "auditoria" || reporte === "formato_it") {
+        const nombre = typeof args.curso === "string" ? args.curso.trim() : ""
+        if (!nombre) return { error: "Falta el nombre del curso." }
+        const { data, error } = await ctx.supabase.from("courses").select("id, name")
+        if (error) return { error: "No se pudo consultar el catálogo de cursos." }
+        const encontrados = buscarCursos((data ?? []) as { id: string; name: string }[], nombre)
+        if (encontrados.length === 0) {
+          return { error: "No encontré ese curso.", parecidos: cursosParecidos((data ?? []) as { id: string; name: string }[], nombre).map(c => c.name) }
+        }
+        if (encontrados.length > 1) {
+          return { error: "Hay varios cursos con ese nombre; pide al usuario que elija uno.", opciones: encontrados.slice(0, 8).map(c => c.name) }
+        }
+        params.course_id = encontrados[0].id
+        params.curso = encontrados[0].name
+        if (reporte === "formato_it") {
+          const codigo = typeof args.codigo_curso === "string" ? args.codigo_curso.trim() : ""
+          const fecha = typeof args.fecha === "string" && /^\d{4}-\d{2}-\d{2}$/.test(args.fecha) ? args.fecha : ""
+          if (!codigo || !fecha) return { error: "Para el Formato IT faltan el código del curso y la fecha de aplicación (YYYY-MM-DD); pídeselos al usuario." }
+          params.codigo = codigo
+          params.fecha = fecha
+          tipo = "formato_it"
+          etiqueta = `Descargar Excel · Formato IT · ${encontrados[0].name}`
+        } else {
+          tipo = "auditoria_curso"
+          etiqueta = `Descargar Excel · Auditoría · ${encontrados[0].name}`
+        }
+      } else if (reporte === "categorias") {
+        formato = args.formato === "excel" ? "excel" : "pdf"
+        tipo = "reporte_categorias"
+        etiqueta = `Descargar ${formato === "pdf" ? "PDF" : "Excel"} · Reporte de categorías`
+      } else {
+        tipo = "reporte_capacitacion"
+        etiqueta = "Descargar Excel · Reporte de capacitación"
+      }
+
+      const lista = ctx.widgets.exports ?? []
+      if (lista.length < 3) {
+        ctx.widgets.exports = [
+          ...lista,
+          { id: `exp_${lista.length + 1}_${Date.now()}`, label: etiqueta.slice(0, 56), format: formato, report: tipo, params },
+        ]
+      }
+      return { boton_descarga_agregado: true, etiqueta, nota: "Es el mismo archivo que generan las acciones rápidas." }
+    },
+  },
+  {
+    declaration: {
+      name: "descargar_reporte_seguridad",
+      description:
+        "Agrega el botón para descargar el reporte OFICIAL semanal en PDF, idéntico al de Reports (/ehs/reportes): Safe Walk (hallazgos con fotos de evidencia y de cierre) o Accidentes. Úsala siempre que pidan el reporte de Safe Walk, de seguridad, de hallazgos o de accidentes de una semana (no preparar_exportacion).",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          reporte: { type: "STRING", enum: ["safe_walk", "accidentes"], description: "Qué reporte oficial." },
+          semana: { type: "NUMBER", description: "Semana ISO (1-53). Sin semana ni fecha, la semana actual." },
+          anio: { type: "NUMBER", description: "Año de la semana ISO (por defecto el actual)." },
+          fecha: { type: "STRING", description: "Una fecha YYYY-MM-DD dentro de la semana deseada (alternativa a semana)." },
+          filtro: {
+            type: "STRING",
+            enum: ["todos", "vencidos", "Abierto", "En seguimiento", "Cerrado"],
+            description: "Solo Safe Walk: qué hallazgos incluir (todos por defecto), igual que el filtro de Reports.",
+          },
+        },
+        required: ["reporte"],
+      },
+    },
+    allowed: role => canAccessRoute(role, SAFETY_REPORTS_PATH),
+    execute: async (args, ctx) => {
+      const reporte = args.reporte === "accidentes" ? "accidentes" : "safe_walk"
+      const hoy = getTodayInTimeZone()
+      const pad = (n: number) => String(n).padStart(2, "0")
+      const hoyIso = `${hoy.year}-${pad(hoy.month)}-${pad(hoy.day)}`
+
+      // Lunes de la semana pedida: por fecha, por semana ISO o la actual.
+      let lunes = inicioSemana(hoyIso)
+      if (typeof args.fecha === "string" && /^\d{4}-\d{2}-\d{2}$/.test(args.fecha)) {
+        lunes = inicioSemana(args.fecha)
+      } else if (typeof args.semana === "number" && args.semana >= 1 && args.semana <= 53) {
+        const anio = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : hoy.year
+        // La semana 1 ISO es la que contiene el 4 de enero.
+        lunes = sumarDias(inicioSemana(`${anio}-01-04`), (Math.round(args.semana) - 1) * 7)
+      }
+      if (lunes > inicioSemana(hoyIso)) return { error: "Esa semana todavía no empieza." }
+
+      const filtros = ["todos", "vencidos", "Abierto", "En seguimiento", "Cerrado"]
+      const filtro = reporte === "safe_walk" && typeof args.filtro === "string" && filtros.includes(args.filtro) ? args.filtro : "todos"
+      const { semana, anio } = semanaIso(lunes)
+      const detalle = filtro === "todos" ? "" : ` · ${filtro === "vencidos" ? "Vencidos" : filtro}`
+      const label = `Descargar PDF · ${reporte === "safe_walk" ? "Safe Walk" : "Accidentes"} · Semana ${semana} ${anio}${detalle}`
+
+      const lista = ctx.widgets.exports ?? []
+      if (lista.length < 3) {
+        ctx.widgets.exports = [
+          ...lista,
+          {
+            id: `exp_${lista.length + 1}_${Date.now()}`,
+            label: label.slice(0, 56),
+            format: "pdf",
+            report: reporte === "safe_walk" ? "safe_walk_oficial" : "accidentes_oficial",
+            params: { lunes, filtro },
+          },
+        ]
+      }
+      return {
+        boton_descarga_agregado: true,
+        etiqueta: label,
+        semana_iso: semana,
+        anio,
+        nota: "Es el mismo PDF que genera Reports; con fotos puede tardar unos segundos en armarse al pulsar el botón.",
+      }
     },
   },
   {
@@ -3337,6 +3643,14 @@ export function etiquetaHerramienta(name: string, args: Record<string, unknown> 
       return "Preparando gráfica"
     case "preparar_exportacion":
       return args.formato === "pdf" ? "Preparando archivo PDF" : "Preparando archivo Excel"
+    case "proponer_recordatorio":
+      return "Preparando recordatorio para confirmar"
+    case "proponer_incidencia":
+      return "Preparando registro para confirmar"
+    case "descargar_reporte_capacitacion":
+      return "Preparando reporte de capacitación"
+    case "descargar_reporte_seguridad":
+      return args.reporte === "accidentes" ? "Preparando reporte de accidentes" : "Preparando reporte de Safe Walk"
     case "navegar_o_sugerir_enlaces":
       return "Preparando acceso directo"
     case "buscar_guia_sistema":

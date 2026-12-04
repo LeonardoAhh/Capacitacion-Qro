@@ -12,7 +12,7 @@ const MATERIALIZE_MS = 260
 const EXIT_MS = 180
 
 /**
- * Bienvenida de 라흐 al entrar después de iniciar sesión: tarjeta junto a la rana con
+ * Bienvenida de 다리오 al entrar después de iniciar sesión: tarjeta junto a la rana con
  * el mismo tramado de Bayer y escritura `DitherText` que los toasts del sistema.
  */
 export function AsistenteBienvenida({

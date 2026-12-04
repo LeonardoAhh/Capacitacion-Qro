@@ -14,6 +14,7 @@ import { getCierrePeriodo, mesesDeAntiguedad } from "@/lib/desempeno/elegibilida
 import { DepartmentPage } from "./desempeno/department-page"
 import { EmployeeCell } from "@/components/ui/employee-cell"
 import { PendingTable, type PendingColumn } from "./desempeno/pending-table"
+import { Pista } from "@/components/ui/tooltip"
 
 interface Props {
   /** Periodo semestral elegido: la antigüedad se mide a su cierre (la misma fecha de la regla de elegibilidad). */
@@ -117,7 +118,7 @@ export default function DesempenoSemestralPendientes({ periodo, loading, deptGro
                   { text: ingreso && `Ingreso ${ingreso}`, from: "lg" },
                 ]} />
               </TableCell>
-              <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell" title={nombrePropio(item.puesto) ?? undefined}>{nombrePropio(item.puesto)}</TableCell>
+              <Pista texto={nombrePropio(item.puesto) ?? undefined}><TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{nombrePropio(item.puesto)}</TableCell></Pista>
               <TableCell className="hidden truncate text-body-sm tabular-nums text-muted-foreground lg:table-cell">{ingreso}</TableCell>
               <TableCell><Badge variant={estado.variant} size="sm">{estado.label}</Badge></TableCell>
               <TableCell className="hidden text-right text-label-sm tabular-nums text-foreground sm:table-cell">

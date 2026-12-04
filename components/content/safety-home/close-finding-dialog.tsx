@@ -8,6 +8,7 @@ import { cerrarHallazgoConCapturas, type CapturaBandeja } from "@/lib/recorrido/
 import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { MAX_FINDING_IMAGES, type FindingPreview } from "./finding-constraints"
+import { Pista } from "@/components/ui/tooltip"
 
 /**
  * Cierra un hallazgo abierto usando fotos del recorrido como evidencia de cumplimiento.
@@ -86,9 +87,9 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
             <div className="space-y-2">
               <Label htmlFor="close-finding-target">Hallazgo</Label>
               <Select value={elegido} onValueChange={setElegido} disabled={guardando}>
-                <SelectTrigger id="close-finding-target" aria-invalid={excede || undefined} title={seleccionado?.title}>
+                <Pista texto={seleccionado?.title}><SelectTrigger id="close-finding-target" aria-invalid={excede || undefined}>
                   <SelectValue placeholder="Seleccionar" />
-                </SelectTrigger>
+                </SelectTrigger></Pista>
                 <SelectContent matchTriggerWidth>
                   {grupos.map(([grupo, lista]) => (
                     <SelectGroup key={grupo}>

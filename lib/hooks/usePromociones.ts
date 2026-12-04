@@ -325,7 +325,8 @@ async function fetchPromocionesDataset(): Promise<EmpleadoPromocion[]> {
   })
 }
 
-async function loadPromociones(force = false): Promise<EmpleadoPromocion[]> {
+/** Lectura con caché compartida (la usa también el asistente para el reporte de Categorías). */
+export async function loadPromociones(force = false): Promise<EmpleadoPromocion[]> {
   if (!force && inflightFetch) return inflightFetch
   const promise = fetchPromocionesDataset()
     .then((result) => {

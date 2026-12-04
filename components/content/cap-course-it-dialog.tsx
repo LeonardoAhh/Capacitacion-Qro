@@ -13,9 +13,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { isoATexto } from "@/lib/fechas"
 import type { Course, Employee, EmployeeCourse } from "@/lib/hooks"
 import { normalizeCourseName } from "@/lib/hooks/useCapacitacion"
+import { descargarExcelIt, fechasDelCurso, filasIt, registrosDelCurso } from "@/lib/capacitacion/reportes-oficiales"
 import { notify } from "@/lib/notify"
 import { cn } from "@/lib/utils"
 import { selectTriggerClasses } from "@/components/ui/select"
+import { Pista } from "@/components/ui/tooltip"
 
 const CODIGOS_STORAGE_KEY = "cap:it-codigos-curso"
 
@@ -25,29 +27,6 @@ interface CapCourseItDialogProps {
   courses: Course[]
   employees: Employee[]
   empCourses: EmployeeCourse[]
-}
-
-function sanitizeFileName(name: string): string {
-  const cleaned = name.replace(/[<>:"/\\|?*\u0000-\u001F]/g, "").replace(/\s+/g, " ").trim()
-  return cleaned || "curso"
-}
-
-function normalizeIsoDate(value: string | null | undefined): string | null {
-  if (!value) return null
-  const match = /^(\d{4}-\d{2}-\d{2})/.exec(value.trim())
-  return match ? match[1] : null
-}
-
-function parseIsoToUtcDate(iso: string): Date {
-  const [y, m, d] = iso.split("-").map(Number)
-  return new Date(Date.UTC(y, m - 1, d))
-}
-
-function compareNumero(a: string, b: string): number {
-  const numA = Number(a)
-  const numB = Number(b)
-  if (Number.isFinite(numA) && Number.isFinite(numB) && numA !== numB) return numA - numB
-  return a.localeCompare(b, "es-MX", { numeric: true })
 }
 
 function leerCodigosGuardados(): Record<string, string> {
@@ -117,34 +96,18 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
     return matching.slice(0, 50)
   }, [courseSearch, sortedCourses])
 
-  const employeeById = useMemo(() => new Map(employees.map(employee => [employee.id, employee])), [employees])
   const selectedCourse = useMemo(() => courses.find(c => c.id === selectedCourseId) ?? null, [courses, selectedCourseId])
 
-  const courseRecords = useMemo(() => {
-    if (!selectedCourse) return []
-    const courseNorm = normalizeCourseName(selectedCourse.name)
-    return empCourses.filter(ec => {
-      if (ec.course_id === selectedCourse.id) return true
-      const ecNorm = normalizeCourseName(ec.course?.name ?? ec.raw_course_name ?? "")
-      return Boolean(ecNorm) && ecNorm === courseNorm
-    })
-  }, [selectedCourse, empCourses])
+  // Registros, fechas y filas salen de reportes-oficiales (los mismos que usa el asistente).
+  const courseRecords = useMemo(
+    () => selectedCourse ? registrosDelCurso(selectedCourse, empCourses) : [],
+    [selectedCourse, empCourses],
+  )
 
-  // Fechas reales en que se tomó el curso (más reciente primero), contando empleados con número.
-  const availableDates = useMemo(() => {
-    const byDate = new Map<string, Set<string>>()
-    for (const record of courseRecords) {
-      const iso = normalizeIsoDate(record.fecha_aplicacion)
-      const numero = employeeById.get(record.employee_id)?.numero?.trim()
-      if (!iso || !numero) continue
-      const set = byDate.get(iso) ?? new Set<string>()
-      set.add(numero)
-      byDate.set(iso, set)
-    }
-    return [...byDate.entries()]
-      .map(([iso, numeros]) => ({ iso, label: isoATexto(iso), count: numeros.size }))
-      .sort((a, b) => b.iso.localeCompare(a.iso))
-  }, [courseRecords, employeeById])
+  const availableDates = useMemo(
+    () => fechasDelCurso(courseRecords, employees).map(item => ({ ...item, label: isoATexto(item.iso) })),
+    [courseRecords, employees],
+  )
 
   // Si cambia el curso o la fecha elegida ya no existe en él, selecciona la más reciente.
   const activeDate = useMemo(() => {
@@ -152,22 +115,10 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
     return availableDates[0]?.iso ?? ""
   }, [availableDates, selectedDate])
 
-  const exportRows = useMemo(() => {
-    if (!selectedCourse || !activeDate) return []
-    const byNumero = new Map<string, { numero: string; fecha: string; calificacion: number | null }>()
-    for (const record of courseRecords) {
-      const iso = normalizeIsoDate(record.fecha_aplicacion)
-      if (iso !== activeDate) continue
-      const numero = employeeById.get(record.employee_id)?.numero?.trim()
-      if (!numero) continue
-      byNumero.set(numero, {
-        numero,
-        fecha: iso,
-        calificacion: record.calificacion ?? null,
-      })
-    }
-    return [...byNumero.values()].sort((a, b) => compareNumero(a.numero, b.numero))
-  }, [selectedCourse, activeDate, courseRecords, employeeById])
+  const exportRows = useMemo(
+    () => selectedCourse && activeDate ? filasIt(courseRecords, employees, activeDate) : [],
+    [selectedCourse, activeDate, courseRecords, employees],
+  )
 
   const trimmedCode = codCurso.trim()
 
@@ -188,41 +139,8 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
     setIsExporting(true)
 
     try {
-      const ExcelJS = await import("exceljs")
-      // @ts-expect-error file-saver no incluye declaraciones de tipos en este proyecto
-      const { saveAs } = await import("file-saver")
-      const workbook = new ExcelJS.Workbook()
-      const sheet = workbook.addWorksheet("hoja1")
-
-      sheet.columns = [
-        { header: "NoEmpleado", key: "noEmpleado", width: 15 },
-        { header: "CodCurso", key: "codCurso", width: 16 },
-        { header: "FechaAplicacion", key: "fechaAplicacion", width: 18 },
-        { header: "Calificacion", key: "calificacion", width: 14 },
-        { header: "Observaciones", key: "observaciones", width: 24 },
-      ]
-
-      const parsedCode = /^\d+$/.test(trimmedCode) ? Number(trimmedCode) : trimmedCode
-      for (const row of exportRows) {
-        const parsedNo = /^\d+$/.test(row.numero) ? Number(row.numero) : row.numero
-        const added = sheet.addRow({
-          noEmpleado: parsedNo,
-          codCurso: parsedCode,
-          fechaAplicacion: parseIsoToUtcDate(row.fecha),
-          calificacion: row.calificacion ?? "",
-          observaciones: "",
-        })
-        added.getCell("fechaAplicacion").numFmt = "dd/mm/yyyy"
-      }
-
-      const headerRow = sheet.getRow(1)
-      headerRow.font = { bold: true, color: { argb: "FF000000" }, name: "Arial", size: 11 }
-      headerRow.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF92D050" } }
-      headerRow.alignment = { vertical: "middle", horizontal: "center" }
-
       guardarCodigoCurso(selectedCourse.id, trimmedCode)
-      const buffer = await workbook.xlsx.writeBuffer()
-      saveAs(new Blob([buffer]), `${sanitizeFileName(selectedCourse.name)}.xlsx`)
+      await descargarExcelIt(exportRows, trimmedCode, selectedCourse.name)
       notify.success(`Excel descargado (${exportRows.length.toLocaleString("es-MX")} registros)`)
       onOpenChange(false)
     } catch (caught) {
@@ -300,12 +218,11 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
                   visibleCourses.map(course => {
                     const isSelected = selectedCourseId === course.id
                     return (
-                      <button
-                        key={course.id}
+                      <Pista texto={nombrePropio(course.name)} key={course.id}><button
+                       
                         type="button"
                         role="option"
                         aria-selected={isSelected}
-                        title={nombrePropio(course.name)}
                         onClick={() => pickCourse(course.id)}
                         className="flex min-h-(--menu-item-height) w-full min-w-0 cursor-pointer items-center gap-2 rounded-sm px-2.5 text-left text-body-md transition-colors hover:bg-accent focus-visible:bg-accent"
                       >
@@ -314,7 +231,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
                           aria-hidden="true"
                         />
                         <span className="min-w-0 flex-1 truncate">{nombrePropio(course.name)}</span>
-                      </button>
+                      </button></Pista>
                     )
                   })
                 )}

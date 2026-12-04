@@ -3,7 +3,10 @@
 import { Spinner } from "@/components/ui/spinner"
 import { useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
-import { BadgeAlert, Bell, BellOff, CalendarDays, RotateCw, X } from "lucide-react"
+import { BadgeAlert, Bell, BellOff, Cake, CalendarDays, FileClock, HardHat, RotateCw, X } from "lucide-react"
+import type { PendienteDia } from "@/app/api/asistente/pulso/route"
+import { usePulsoAsistente } from "@/lib/asistente/use-pulso-asistente"
+import { SAFETY_HOME_PATH } from "@/lib/navigation"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
@@ -25,10 +28,18 @@ import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { SIDEBAR_ICON, SIDEBAR_ICON_BOX, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_BASE, SIDEBAR_ROW_IDLE } from "@/components/sidebar-density"
+import { Pista } from "@/components/ui/tooltip"
 
 const SECCION = "px-3 pb-1 pt-3 text-eyebrow text-muted-foreground"
 const ITEM = "flex min-h-(--menu-item-height) w-full min-w-0 items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-accent focus-inset"
-const DESCRIPCION = "Evaluaciones, tarjetas por vencer y avisos del Kanban"
+const DESCRIPCION = "Evaluaciones, vencimientos, tarjetas por vencer y avisos del Kanban"
+
+/** Vencimientos de la campana (del pulso): a dónde lleva cada uno y su ícono. */
+const VENCIMIENTOS: Partial<Record<PendienteDia["id"], { href: string; icon: typeof Cake }>> = {
+  contratos: { href: "/plantilla", icon: FileClock },
+  hallazgos: { href: SAFETY_HOME_PATH, icon: HardHat },
+  cumpleanos: { href: "/cumpleanos", icon: Cake },
+}
 
 /**
  * Campana del encabezado. En celular abre un popover; en tablet y escritorio,
@@ -39,13 +50,16 @@ const DESCRIPCION = "Evaluaciones, tarjetas por vencer y avisos del Kanban"
 export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } = {}) {
   const router = useRouter()
   const { user } = useUser()
-  const { canAccess, loading } = useRole()
+  const { canAccess, isEvaluador, loading } = useRole()
   const lateral = useMediaQuery(DESKTOP_QUERY)
   const conSesion = Boolean(user) && !loading
   // Cada sección aparece solo si el rol puede abrir su pantalla (lib/constants/roles).
   const kanbanActivo = conSesion && canAccess(TRAINING_WORKSPACE_PATH)
   const evaluacionesActivas = conSesion && canAccess(DESEMPENO.routes.pending)
-  const activo = kanbanActivo || evaluacionesActivas
+  // Contratos, hallazgos y cumpleaños: el pulso ya los cuenta según lo que el rol puede ver.
+  const vencimientosActivos = conSesion && !isEvaluador
+    && (canAccess("/plantilla") || canAccess(SAFETY_HOME_PATH) || canAccess("/cumpleanos"))
+  const activo = kanbanActivo || evaluacionesActivas || vencimientosActivos
   const [open, setOpen] = useState(false)
   const [markingAll, setMarkingAll] = useState(false)
   const [retrying, setRetrying] = useState(false)
@@ -64,11 +78,18 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
   const { loading: evalLoading, error: evalError, totalVencidas, totalProximas, cargar: recargarEvaluaciones } =
     usePendingEvals(undefined, evaluacionesActivas, { silent: true })
 
+  const pulso = usePulsoAsistente(user?.id, vencimientosActivos)
+
   if (!activo) return null
+
+  const vencimientos = (pulso?.pendientes ?? []).filter(pendiente => VENCIMIENTOS[pendiente.id])
+  const hayVencimientos = vencimientos.length > 0
 
   const sinLeer = avisos.filter(aviso => !aviso.leido)
   // El contador solo suma lo que pide acción ahora; las próximas se ven al abrir.
+  // Contratos y hallazgos cuentan uno por tipo (no por registro), para no llenar el contador.
   const pendientes = sinLeer.length + porVencer.length + totalVencidas
+    + vencimientos.filter(pendiente => pendiente.tono === "alerta").length
   const hayEvaluaciones = totalVencidas + totalProximas > 0
   const hayKanban = porVencer.length > 0 || avisos.length > 0
   const cargandoKanban = kanbanActivo && kanbanLoading && !hayKanban
@@ -192,15 +213,14 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
         </Button>
       )}
       {(push.state === "active" || desactivandoPush) && (
-        <Button type="button" variant="ghost" size="xs" className="px-1 text-muted-foreground"
+        <Pista texto={"Desactivar notificaciones en este dispositivo"}><Button type="button" variant="ghost" size="xs" className="px-1 text-muted-foreground"
           disabled={desactivandoPush} aria-busy={desactivandoPush || undefined}
           aria-label={desactivandoPush ? "Desactivando notificaciones en este dispositivo" : "Desactivar notificaciones en este dispositivo"}
-          title="Desactivar notificaciones en este dispositivo"
           onClick={() => configurarPush(push.desactivar, "Notificaciones desactivadas en este dispositivo")}>
           {desactivandoPush
             ? <Spinner />
             : <BellOff aria-hidden="true" />}
-        </Button>
+        </Button></Pista>
       )}
     </div>
   )
@@ -236,8 +256,30 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
         </section>
       )}
 
+      {hayVencimientos && (
+        <section aria-labelledby="avisos-vencimientos" className={cn("pb-1", (hayEvaluaciones || cargandoEvaluaciones) && "border-t border-border")}>
+          <h3 id="avisos-vencimientos" className={SECCION}>Vencimientos</h3>
+          <ul className="divide-y divide-border">
+            {vencimientos.map(pendiente => {
+              const destino = VENCIMIENTOS[pendiente.id]!
+              const Icono = destino.icon
+              return (
+                <li key={pendiente.id}>
+                  <button type="button" className={ITEM} onClick={() => abrirRuta(destino.href)}>
+                    <Icono className={cn("size-4 shrink-0", pendiente.tono === "alerta" ? "text-destructive" : "text-primary-text")} aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate text-label-sm text-foreground">
+                      <span className="tabular-nums">{pendiente.cantidad.toLocaleString("es-MX")}</span> {pendiente.texto}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
       {(hayKanban || cargandoKanban) && (
-        <section aria-labelledby="avisos-kanban" className={cn("pb-1", (hayEvaluaciones || cargandoEvaluaciones) && "border-t border-border")}>
+        <section aria-labelledby="avisos-kanban" className={cn("pb-1", (hayEvaluaciones || cargandoEvaluaciones || hayVencimientos) && "border-t border-border")}>
           <h3 id="avisos-kanban" className={SECCION}>Kanban</h3>
           {hayKanban ? (
             <ul className="divide-y divide-border">
@@ -245,12 +287,12 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
                 <li key={tarjeta.id}>
                   <button type="button" className={ITEM} onClick={() => abrirRuta(`/kanban?${PARAM_TARJETA}=${tarjeta.id}`)}>
                     <CalendarDays className="size-4 shrink-0 text-warning-deep" aria-hidden="true" />
-                    <span className="grid min-w-0 flex-1" title={tarjeta.titulo}>
+                    <Pista texto={tarjeta.titulo}><span className="grid min-w-0 flex-1">
                       <span className="truncate text-label-sm text-foreground">{tarjeta.titulo}</span>
                       <span className="text-body-sm text-muted-foreground">
                         {tarjeta.fecha_limite === hoy ? "Vence hoy" : "Vence mañana"}
                       </span>
-                    </span>
+                    </span></Pista>
                   </button>
                 </li>
               ))}
@@ -267,14 +309,14 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
                     </span>
                     <span className="grid min-w-0 flex-1">
                       <span className="flex min-w-0 items-baseline gap-2">
-                        <span className={cn("min-w-0 flex-1 truncate text-label-sm", aviso.leido ? "text-muted-foreground" : "text-foreground")} title={aviso.titulo}>
+                        <Pista texto={aviso.titulo}><span className={cn("min-w-0 flex-1 truncate text-label-sm", aviso.leido ? "text-muted-foreground" : "text-foreground")}>
                           {!aviso.leido && <span className="sr-only">Sin leer: </span>}{aviso.titulo}
-                        </span>
+                        </span></Pista>
                         <time dateTime={aviso.created_at} className="shrink-0 text-body-sm tabular-nums text-muted-foreground">
                           {formatHace(aviso.created_at)}
                         </time>
                       </span>
-                      <span className="truncate text-body-sm text-muted-foreground" title={textoAviso(aviso)}>{textoAviso(aviso)}</span>
+                      <Pista texto={textoAviso(aviso)}><span className="truncate text-body-sm text-muted-foreground">{textoAviso(aviso)}</span></Pista>
                     </span>
                   </button>
                 </li>
@@ -290,7 +332,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
         </section>
       )}
 
-      {!hayKanban && !hayEvaluaciones && !errorMensaje && !cargandoKanban && !cargandoEvaluaciones && (
+      {!hayKanban && !hayEvaluaciones && !hayVencimientos && !errorMensaje && !cargandoKanban && !cargandoEvaluaciones && (
         <div className="flex flex-col items-center gap-2 px-3 py-8 text-center">
           <Bell className="size-5 text-muted-foreground" aria-hidden="true" />
           <p className="text-body-sm text-muted-foreground">Sin avisos por ahora.</p>

@@ -14,6 +14,7 @@ import { notify } from "@/lib/notify"
 import { MAX_NOTA_CAPTURA, type Captura } from "@/lib/recorrido/capturas"
 import { horaDeCaptura } from "./presentation"
 import { useDictado } from "./use-dictado"
+import { Pista } from "@/components/ui/tooltip"
 
 /** Foto en grande para corregir su área, anotar un recordatorio corto o borrarla. */
 export function CaptureSheet({ captura, estado, onAreaChange, onNoteChange, onDelete, onClose }: {
@@ -88,18 +89,17 @@ export function CaptureSheet({ captura, estado, onAreaChange, onNoteChange, onDe
               }}
             />
             {dictado.soportado && (
-              <Button
+              <Pista texto={dictado.escuchando ? "Detener dictado" : "Dictar nota"}><Button
                 type="button"
                 variant={dictado.escuchando ? "destructive" : "outline"}
                 size="sm"
                 className="w-(--control-height-sm) shrink-0 px-0"
                 aria-pressed={dictado.escuchando}
                 aria-label={dictado.escuchando ? "Detener dictado" : "Dictar nota"}
-                title={dictado.escuchando ? "Detener dictado" : "Dictar nota"}
                 onClick={dictado.alternar}
               >
                 {dictado.escuchando ? <MicOff aria-hidden="true" /> : <Mic aria-hidden="true" />}
-              </Button>
+              </Button></Pista>
             )}
           </div>
         </div>

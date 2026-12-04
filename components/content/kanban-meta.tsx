@@ -16,6 +16,7 @@ import {
   estaVencida, etiquetaPrioridad, etiquetaTipo, formatRango, inicial, KANBAN_COLUMNAS, participa,
   type KanbanEstado, type KanbanMiembro, type KanbanPrioridad, type KanbanTarjeta, type KanbanTipo,
 } from "@/lib/kanban"
+import { Pista } from "@/components/ui/tooltip"
 
 /** Piezas compartidas por la vista de tablero y la de lista. */
 
@@ -69,11 +70,11 @@ const AVATAR = "flex size-6 shrink-0 items-center justify-center rounded-full bg
 /** Foto de perfil o, sin foto, la inicial. El nombre completo queda en title y para lectores de pantalla. */
 export function KanbanAvatar({ miembro, rol = "Responsable", className }: { miembro: KanbanMiembro; rol?: string; className?: string }) {
   return (
-    <Avatar title={miembro.nombre} className={cn("h-6 w-6", className)}>
+    <Pista texto={miembro.nombre}><Avatar className={cn("h-6 w-6", className)}>
       {miembro.avatar_url && <AvatarImage src={miembro.avatar_url} alt="" className="object-cover" />}
       <AvatarFallback aria-hidden="true" className={AVATAR}>{inicial(miembro.nombre)}</AvatarFallback>
       <span className="sr-only">{rol}: {miembro.nombre}</span>
-    </Avatar>
+    </Avatar></Pista>
   )
 }
 
@@ -96,10 +97,10 @@ export function KanbanPersonas({ tarjeta, miembros }: { tarjeta: KanbanTarjeta; 
         <KanbanAvatar key={persona.id} miembro={persona.miembro} rol={persona.rol} className="ring-2 ring-card" />
       ))}
       {ocultas.length > 0 && (
-        <span title={ocultas.map(persona => persona.miembro.nombre).join(", ")} className={cn(AVATAR, "ring-2 ring-card")}>
+        <Pista texto={ocultas.map(persona => persona.miembro.nombre).join(", ")}><span className={cn(AVATAR, "ring-2 ring-card")}>
           <span aria-hidden="true">+{ocultas.length}</span>
           <span className="sr-only">Colaboran también: {ocultas.map(persona => persona.miembro.nombre).join(", ")}</span>
-        </span>
+        </span></Pista>
       )}
     </span>
   )
@@ -110,10 +111,10 @@ export function KanbanApoyo({ tarjeta }: { tarjeta: KanbanTarjeta }) {
   if (!tarjeta.necesita_apoyo) return null
   const texto = tarjeta.apoyo_nota ? `Pide apoyo: ${tarjeta.apoyo_nota}` : "Pide apoyo"
   return (
-    <span title={texto} className="flex shrink-0 items-center text-info">
+    <Pista texto={texto}><span className="flex shrink-0 items-center text-info">
       <HandHelping className="size-4" aria-hidden="true" />
       <span className="sr-only">{texto}</span>
-    </span>
+    </span></Pista>
   )
 }
 
@@ -123,7 +124,7 @@ export function KanbanBloqueo({ tarjeta }: { tarjeta: KanbanTarjeta }) {
   return (
     <p className="flex min-w-0 items-center gap-1.5 text-body-sm text-warning-deep">
       <CircleSlash className="size-3.5 shrink-0" aria-hidden="true" />
-      <span className="truncate" title={tarjeta.bloqueo_motivo}>Esperando: {tarjeta.bloqueo_motivo}</span>
+      <Pista texto={tarjeta.bloqueo_motivo}><span className="truncate">Esperando: {tarjeta.bloqueo_motivo}</span></Pista>
     </p>
   )
 }

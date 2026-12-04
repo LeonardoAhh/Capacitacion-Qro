@@ -37,14 +37,26 @@ export interface Novedad {
   titulo: string
   cambios: { seccion: SeccionNovedad; texto: string }[]
   /** Presentación interactiva en lugar de la lista (los `cambios` quedan como texto de respaldo). */
-  interactiva?: "asistente"
+  interactiva?: "asistente" | "asistente-funciones"
 }
 
 export const CHANGELOG: readonly Novedad[] = [
   {
+    id: "2026-12-04-3",
+    fecha: "2026-12-04",
+    titulo: "다리오 ahora también hace cosas",
+    interactiva: "asistente-funciones",
+    cambios: [
+      { seccion: "General", texto: "Descarga los reportes oficiales: Safe Walk y Accidentes con fotos, Auditoría, Formato IT, Reporte general y Categorías." },
+      { seccion: "General", texto: "Registra retardos, omisiones e incumplimientos: te muestra una tarjeta y se guarda solo cuando pulsas Confirmar." },
+      { seccion: "General", texto: "Crea recordatorios en tu Kanban o en el de otra persona del equipo, también con Confirmar." },
+      { seccion: "General", texto: "Al abrirlo ves tus pendientes de hoy, y Nueva consulta ya no borra la conversación anterior." },
+    ],
+  },
+  {
     id: "2026-12-04-2",
     fecha: "2026-12-04",
-    titulo: "Conoce a 라흐, tu nuevo asistente",
+    titulo: "Conoce a 다리오, tu nuevo asistente",
     interactiva: "asistente",
     cambios: [
       { seccion: "General", texto: "Consulta datos al instante desde cualquier pantalla: personal, cursos, contratos, evaluaciones, hallazgos y Kanban." },

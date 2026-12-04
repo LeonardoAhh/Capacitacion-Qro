@@ -22,8 +22,20 @@ const sumarDiasIso = (iso: string, dias: number) => {
   return new Date(Date.UTC(y, m - 1, d + dias)).toISOString().slice(0, 10)
 }
 
+/** Un pendiente real del día, con la pregunta que abre su detalle en el chat. */
+export interface PendienteDia {
+  id: "contratos" | "evaluaciones" | "hallazgos" | "tarjetas" | "cumpleanos"
+  cantidad: number
+  texto: string
+  consulta: string
+  /** "alerta": vencido o por vencer; "aviso": informativo (cumpleaños). */
+  tono: "alerta" | "aviso"
+}
+
 export interface PulsoAsistenteResponse {
   resumenDia: { texto: string; consulta: string }
+  /** Todos los pendientes del día con cantidad mayor a cero, el más urgente primero. */
+  pendientes: PendienteDia[]
   globosPorRuta: Record<string, { texto: string; consulta: string }>
 }
 
@@ -182,6 +194,24 @@ export async function GET() {
     partesConsulta.push("quién cumple años en los próximos días")
   }
 
+  const pendientes: PendienteDia[] = [
+    { id: "contratos" as const, cantidad: contratosAlerta, tono: "alerta" as const,
+      texto: contratosAlerta === 1 ? "contrato a prueba por vencer" : "contratos a prueba por vencer",
+      consulta: "¿A quién se le vence contrato pronto o ya venció?" },
+    { id: "evaluaciones" as const, cantidad: evalsVencidas, tono: "alerta" as const,
+      texto: evalsVencidas === 1 ? "evaluación de nuevo ingreso vencida" : "evaluaciones de nuevo ingreso vencidas",
+      consulta: "¿Qué evaluaciones de nuevo ingreso están vencidas?" },
+    { id: "hallazgos" as const, cantidad: hallazgosVencidos, tono: "alerta" as const,
+      texto: hallazgosVencidos === 1 ? "hallazgo con plazo vencido" : "hallazgos con plazo vencido",
+      consulta: "Muéstrame los hallazgos de Safe Walk vencidos." },
+    { id: "tarjetas" as const, cantidad: tarjetasMias, tono: "alerta" as const,
+      texto: tarjetasMias === 1 ? "tarjeta tuya de Kanban por vencer" : "tarjetas tuyas de Kanban por vencer",
+      consulta: "¿Qué tarjetas mías de Kanban están vencidas o por vencer?" },
+    { id: "cumpleanos" as const, cantidad: cumpleProximos, tono: "aviso" as const,
+      texto: cumpleProximos === 1 ? "cumpleaños en los próximos 3 días" : "cumpleaños en los próximos 3 días",
+      consulta: "¿Quién cumple años en los próximos 7 días?" },
+  ].filter(item => item.cantidad > 0)
+
   const resumenDia = partesResumen.length > 0
     ? {
         texto: partesResumen.slice(0, 2).join(" · "),
@@ -244,6 +274,6 @@ export async function GET() {
     }
   }
 
-  const body: PulsoAsistenteResponse = { resumenDia, globosPorRuta }
+  const body: PulsoAsistenteResponse = { resumenDia, pendientes, globosPorRuta }
   return Response.json(body, { headers: { "Cache-Control": "private, max-age=60" } })
 }

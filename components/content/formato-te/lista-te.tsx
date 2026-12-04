@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { isoATexto } from "@/lib/fechas"
 import { enHojas, horasDe, textoHoras, textoJornada, type FilaTE } from "@/lib/formato-te"
 import { cn } from "@/lib/utils"
+import { Pista } from "@/components/ui/tooltip"
 
 const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
@@ -69,7 +70,7 @@ export function ListaTE({ filas, onQuitar }: ListaTEProps) {
               <TableRow key={fila.id}>
                 <TableCell className="text-body-sm tabular-nums text-foreground">{fila.numero}</TableCell>
                 {/* Solo el nombre: el puesto se ve en la vista previa. */}
-                <TableCell className="truncate text-label-sm text-foreground" title={nombrePropio(fila.nombre)}>{nombrePropio(fila.nombre)}</TableCell>
+                <Pista texto={nombrePropio(fila.nombre)}><TableCell className="truncate text-label-sm text-foreground">{nombrePropio(fila.nombre)}</TableCell></Pista>
                 <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground @4xl:table-cell">{isoATexto(fila.fecha)}</TableCell>
                 <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground @2xl:table-cell">{textoJornada(fila.ordinaria)}</TableCell>
                 <TableCell className="text-body-sm tabular-nums text-foreground">{textoJornada(fila.extraordinaria)}</TableCell>

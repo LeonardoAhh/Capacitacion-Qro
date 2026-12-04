@@ -1,10 +1,11 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { AnimatePresence, motion } from "framer-motion"
 import { ArrowDown } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { Pista } from "@/components/ui/tooltip"
 
 const DOT_COUNT = 12
 /** A esta distancia del final (px) se considera que la persona está leyendo lo último. */
@@ -20,10 +21,13 @@ export function AsistenteScrollArea({
   children,
   className,
   ancla,
+  respondiendo = false,
 }: {
   children: ReactNode
   className?: string
   ancla?: string
+  /** Mientras llega una respuesta, el botón de ir al final muestra tres puntos en lugar de la flecha. */
+  respondiendo?: boolean
 }) {
   const reduced = useAppReducedMotion()
   const pegadoRef = useRef(true)
@@ -44,10 +48,12 @@ export function AsistenteScrollArea({
     el.scrollTo({ top: el.scrollHeight, behavior })
   }, [])
 
-  const syncMetrics = useCallback(() => {
+  /** Mide la posición para el riel. Solo baja al final (`seguir`) cuando cambia el contenido o el
+   *  tamaño, nunca al desplazarse: si no, cada paso corto de la rueda hacia arriba se deshacía. */
+  const syncMetrics = useCallback((seguir = true) => {
     const el = scrollRef.current
     if (!el) return
-    if (pegadoRef.current) el.scrollTop = el.scrollHeight
+    if (seguir && pegadoRef.current) el.scrollTop = el.scrollHeight
     const maxScroll = el.scrollHeight - el.clientHeight
     const scrollable = maxScroll > 12
     const ratio = scrollable ? Math.min(1, Math.max(0, el.scrollTop / maxScroll)) : 1
@@ -66,22 +72,32 @@ export function AsistenteScrollArea({
       const cerca = el.scrollHeight - el.scrollTop - el.clientHeight < CERCA_DEL_FINAL
       pegadoRef.current = cerca
       setLejos(!cerca)
-      syncMetrics()
+      syncMetrics(false)
       setScrolling(true)
       if (hideTimerRef.current !== null) window.clearTimeout(hideTimerRef.current)
       hideTimerRef.current = window.setTimeout(() => setScrolling(false), 900)
     }
 
-    const resizeObserver = new ResizeObserver(syncMetrics)
+    // Girar la rueda hacia arriba (o tocar y arrastrar) es querer leer: deja de seguir el final al
+    // instante, aunque el primer paso no haya salido aún de CERCA_DEL_FINAL.
+    const soltar = (event: WheelEvent) => { if (event.deltaY < 0) pegadoRef.current = false }
+    const soltarToque = () => { pegadoRef.current = false }
+
+    const seguirContenido = () => syncMetrics()
+    const resizeObserver = new ResizeObserver(seguirContenido)
     resizeObserver.observe(el)
-    const mutationObserver = new MutationObserver(syncMetrics)
+    const mutationObserver = new MutationObserver(seguirContenido)
     mutationObserver.observe(el, { childList: true, subtree: true, characterData: true })
     el.addEventListener("scroll", onScroll, { passive: true })
+    el.addEventListener("wheel", soltar, { passive: true })
+    el.addEventListener("touchmove", soltarToque, { passive: true })
 
-    const raf = window.requestAnimationFrame(syncMetrics)
+    const raf = window.requestAnimationFrame(seguirContenido)
     return () => {
       window.cancelAnimationFrame(raf)
       el.removeEventListener("scroll", onScroll)
+      el.removeEventListener("wheel", soltar)
+      el.removeEventListener("touchmove", soltarToque)
       resizeObserver.disconnect()
       mutationObserver.disconnect()
       if (hideTimerRef.current !== null) window.clearTimeout(hideTimerRef.current)
@@ -116,18 +132,56 @@ export function AsistenteScrollArea({
         {children}
       </div>
 
-      {metrics.scrollable && lejos && (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => irAlFinal(reduced ? "auto" : "smooth")}
-          className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 shadow-(--floating-shadow)"
-        >
-          <ArrowDown className="size-3.5" aria-hidden="true" />
-          Ir al final
-        </Button>
-      )}
+      {/* Ir al final: solo el ícono en un círculo flotante; entra desde abajo y sale igual. */}
+      <AnimatePresence>
+        {metrics.scrollable && lejos && (
+          <Pista texto={"Ir al final"}><motion.button
+            key="ir-al-final"
+            type="button"
+            aria-label={respondiendo ? "Ir al final, respondiendo" : "Ir al final"}
+            onClick={() => irAlFinal(reduced ? "auto" : "smooth")}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.8 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.8 }}
+            whileHover={reduced ? undefined : { y: -2 }}
+            whileTap={reduced ? undefined : { scale: 0.92 }}
+            transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 30 }}
+            className="touch-target absolute bottom-3 left-1/2 z-10 -ml-4.5 grid size-9 place-items-center rounded-full border bg-card text-foreground shadow-(--floating-shadow) hover:shadow-(--floating-shadow-hover)"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {respondiendo ? (
+                <motion.span
+                  key="puntos"
+                  className="flex items-center gap-0.5"
+                  initial={reduced ? false : { opacity: 0, scale: 0.6 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduced ? undefined : { opacity: 0, scale: 0.6 }}
+                  aria-hidden="true"
+                >
+                  {[0, 1, 2].map(i => (
+                    <motion.span
+                      key={i}
+                      className="size-1 rounded-full bg-primary"
+                      animate={reduced ? undefined : { opacity: [0.35, 1, 0.35] }}
+                      transition={{ duration: 1, repeat: Infinity, delay: i * 0.15, ease: "easeInOut" }}
+                    />
+                  ))}
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="flecha"
+                  initial={reduced ? false : { opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? undefined : { opacity: 0, y: 4 }}
+                  aria-hidden="true"
+                >
+                  <ArrowDown className="size-4" />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button></Pista>
+        )}
+      </AnimatePresence>
 
       {metrics.scrollable && (
         <div

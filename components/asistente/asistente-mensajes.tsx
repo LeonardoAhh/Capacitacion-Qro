@@ -9,6 +9,7 @@ import { PieRespuesta } from "./asistente-pie"
 import { AsistentePregunta } from "./asistente-pregunta"
 import { AsistenteTexto } from "./asistente-texto"
 import { GraficaRespuesta } from "./asistente-widgets"
+import { ConfirmacionRecordatorio, ConfirmacionRegistro } from "./asistente-confirmacion"
 
 /**
  * Hilo de la conversación: preguntas en burbuja suave y respuestas directas sobre la superficie.
@@ -32,7 +33,7 @@ export function AsistenteMensajes({
   const ultimaPregunta = [...messages].reverse().find(m => m.role === "user")?.id
 
   return (
-    <ol aria-label="Conversación con 라흐" className="flex flex-col px-1 py-2">
+    <ol aria-label="Conversación con 다리오" className="flex flex-col px-1 py-2">
       <AnimatePresence initial={false}>
         {messages.map((msg, index) => {
           const isUser = msg.role === "user"
@@ -67,6 +68,12 @@ export function AsistenteMensajes({
                     <AsistenteTexto texto={msg.content} enCurso={enCurso} />
                   ) : null}
                   {!msg.stopped && msg.widgets?.chart && <GraficaRespuesta chart={msg.widgets.chart} />}
+                  {!msg.stopped && !enCurso && msg.widgets?.confirmaciones?.map(propuesta => (
+                    <ConfirmacionRegistro key={propuesta.id} propuesta={propuesta} />
+                  ))}
+                  {!msg.stopped && !enCurso && msg.widgets?.recordatorios?.map(propuesta => (
+                    <ConfirmacionRecordatorio key={propuesta.id} propuesta={propuesta} />
+                  ))}
                   {!enCurso && msg.content && (!msg.stopped || regenerar) && (
                     <PieRespuesta
                       texto={msg.stopped ? undefined : msg.content}

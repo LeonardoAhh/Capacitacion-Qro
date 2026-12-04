@@ -138,6 +138,10 @@
         --floating-shadow: 0 2px 2px hsl(0 0% 0% / 0.04), 0 8px 16px -4px hsl(0 0% 0% / 0.06);
         /* Cards y filas que se pueden pulsar, al pasar el mouse: se elevan un poco más. */
         --floating-shadow-hover: 0 4px 6px hsl(0 0% 0% / 0.05), 0 14px 28px -8px hsl(0 0% 0% / 0.12);
+        /* Campo del asistente: elevación que cabe en los 16px de margen de su ventana (que recorta).
+           Alcance máximo hacia abajo: 12px en reposo y 14px con foco. */
+        --composer-shadow: 0 1px 2px hsl(0 0% 0% / 0.04), 0 4px 12px -4px hsl(0 0% 0% / 0.08);
+        --composer-shadow-focus: 0 2px 4px hsl(0 0% 0% / 0.05), 0 6px 16px -8px hsl(0 0% 0% / 0.16);
         --overlay-scrim: hsl(0 0% 0% / 0.4);
 
         --background: 60 4% 96.5%;
@@ -287,6 +291,8 @@
          */
         --floating-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.05), 0 2px 4px hsl(0 0% 0% / 0.4), 0 10px 24px -6px hsl(0 0% 0% / 0.55);
         --floating-shadow-hover: inset 0 1px 0 hsl(0 0% 100% / 0.07), 0 4px 8px hsl(0 0% 0% / 0.45), 0 16px 36px -8px hsl(0 0% 0% / 0.65);
+        --composer-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.04), 0 1px 2px hsl(0 0% 0% / 0.35), 0 4px 12px -4px hsl(0 0% 0% / 0.5);
+        --composer-shadow-focus: inset 0 1px 0 hsl(0 0% 100% / 0.06), 0 2px 4px hsl(0 0% 0% / 0.4), 0 6px 16px -8px hsl(0 0% 0% / 0.6);
 
         --popover: 240 3.4% 11.4%;
         --popover-foreground: 240 6.7% 91.2%;
@@ -933,10 +939,20 @@ body {
     outline: none;
 }
 
-/* Compositor unificado: el contorno de foco rodea la superficie exterior y no el textarea interior. */
+/* Compositor unificado: el contorno de foco rodea la superficie exterior y no el textarea interior.
+   Se dibuja sobre el borde (offset negativo) para que se vea una sola línea, no borde + contorno. */
 .focus-group:has(textarea:focus-visible) {
-    outline: 1.5px solid hsl(var(--ring));
-    outline-offset: 1px;
+    /* Gris del tema (texto secundario) en vez de --ring: menos duro que negro y aún 3:1 o más sobre la tarjeta. */
+    outline: 1.5px solid hsl(var(--muted-foreground));
+    outline-offset: -1px;
+}
+/* Al escribir, el campo se eleva: sube 1px y su sombra crece (sin salir del margen de la ventana). */
+.focus-group:focus-within {
+    box-shadow: var(--composer-shadow-focus);
+    transform: translateY(-1px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .focus-group:focus-within { transform: none; }
 }
 .focus-group textarea:focus-visible {
     outline: none;

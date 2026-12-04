@@ -20,11 +20,35 @@ const SEPARADOR_TABLA = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/
 const CERCA = /^\s*```/
 const CIFRA = /^[\s$+\-−]*[\d.,]+\s*%?\s*$/
 
+/** [texto](dirección), también con un espacio antes del paréntesis. */
+const ENLACE = /\[([^\]\n]+)\]\s*\(([^)\s]*)\)/g
+const SOLO_ENLACE = /^\s*\[[^\]\n]+\]\s*\([^)\s]*\)\s*[.:]?\s*$/
+
+/**
+ * El chat no muestra enlaces de markdown: las descargas y los atajos ya salen como botones (y el
+ * modelo a veces escribe direcciones de ejemplo como "url_descarga"). Un renglón que solo era un
+ * enlace se quita; dentro de una frase queda solo su texto. Lo que va entre ``` no se toca.
+ */
+function sinEnlaces(texto: string): string {
+  // El modelo a veces parte el enlace en dos renglones: "[texto]" y "(dirección)".
+  const unido = texto.replace(/\]\s*\n\s*\(/g, "](")
+  let enCerca = false
+  return unido.split("\n").flatMap(linea => {
+    if (CERCA.test(linea)) {
+      enCerca = !enCerca
+      return [linea]
+    }
+    if (enCerca) return [linea]
+    if (SOLO_ENLACE.test(linea)) return []
+    return [linea.replace(ENLACE, "$1")]
+  }).join("\n")
+}
+
 const celdas = (linea: string) =>
   linea.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(celda => celda.trim())
 
 export function analizarMarkdown(texto: string): BloqueMarkdown[] {
-  const lineas = texto.replace(/\r\n?/g, "\n").split("\n")
+  const lineas = sinEnlaces(texto.replace(/\r\n?/g, "\n")).split("\n")
   const bloques: BloqueMarkdown[] = []
 
   for (let i = 0; i < lineas.length;) {

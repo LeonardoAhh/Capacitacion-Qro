@@ -2,7 +2,105 @@ import type { DatosExportacionAsistente } from "@/app/api/asistente/exportar/rou
 import type { AsistenteExportacion } from "./conocimiento"
 import { PRINT_FONT_FAMILY, registerPrintFont } from "@/lib/print-font"
 
+/**
+ * Reportes oficiales de Reports (/ehs/reportes): mismos generadores y mismos datos que esa
+ * página, así el PDF es idéntico (diseño, fotos de evidencia y de cierre, nombre del archivo).
+ */
+async function descargarReporteOficial(spec: AsistenteExportacion): Promise<void> {
+  const lunes = String(spec.params.lunes ?? "")
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lunes)) throw new Error("No se reconoció la semana del reporte.")
+
+  if (spec.report === "accidentes_oficial") {
+    const [{ cargarAccidentes }, { crearReporteAccidentes, nombreArchivoAccidentes }] = await Promise.all([
+      import("@/lib/salud-ocupacional"),
+      import("@/lib/reportes-seguridad/accidentes-pdf"),
+    ])
+    const doc = await crearReporteAccidentes(await cargarAccidentes(), lunes)
+    doc.save(nombreArchivoAccidentes(lunes))
+    return
+  }
+
+  const [{ loadFindings }, { isFindingOverdue }, { crearReporteSafeWalk, nombreArchivoSafeWalk }, { sumarDias }] = await Promise.all([
+    import("@/components/content/safety-home/findings-data"),
+    import("@/components/content/safety-home/finding-constraints"),
+    import("@/lib/reportes-seguridad/safe-walk-pdf"),
+    import("@/lib/fechas"),
+  ])
+  const filtro = String(spec.params.filtro ?? "todos")
+  const hallazgos = await loadFindings({ desde: lunes, hasta: sumarDias(lunes, 6) })
+  const filtrados = filtro === "todos"
+    ? hallazgos
+    : hallazgos.filter(hallazgo => filtro === "vencidos" ? isFindingOverdue(hallazgo) : hallazgo.status === filtro)
+  const doc = await crearReporteSafeWalk(filtrados, lunes)
+  doc.save(nombreArchivoSafeWalk(lunes))
+}
+
+/**
+ * Reportes de Capacitación de las acciones rápidas (Auditoría, Formato IT, Reporte general y
+ * Categorías): mismas lecturas y mismos generadores, así el archivo es idéntico.
+ */
+async function descargarReporteCapacitacion(spec: AsistenteExportacion): Promise<void> {
+  if (spec.report === "reporte_categorias") {
+    const [{ loadPromociones }, { exportPromocionesExcel, exportPromocionesPDF }, { ordenarPorCategoria }] = await Promise.all([
+      import("@/lib/hooks/usePromociones"),
+      import("@/lib/promociones/export"),
+      import("@/lib/promociones/utils"),
+    ])
+    const lista = ordenarPorCategoria(await loadPromociones())
+    if (lista.length === 0) throw new Error("No hay registros de Categorías para descargar.")
+    const meta = { filtros: { busqueda: "", estado: "todos" } }
+    if (spec.format === "excel") await exportPromocionesExcel(lista, meta)
+    else await exportPromocionesPDF(lista, meta)
+    return
+  }
+
+  const capacitacion = await import("@/lib/hooks/useCapacitacion")
+  const courses = await capacitacion.fetchCoursesBase()
+
+  if (spec.report === "reporte_capacitacion") {
+    const [positions, positionCourses, employees, empCourses, { downloadExcelReport }] = await Promise.all([
+      capacitacion.fetchPositionsBase(),
+      capacitacion.fetchAllPositionCoursesBase(courses),
+      capacitacion.fetchEmployeesBase(),
+      capacitacion.fetchAllEmployeeCoursesBase(courses),
+      import("@/lib/capacitacion/excel"),
+    ])
+    await downloadExcelReport({ courses, positions, positionCourses, employees, empCourses })
+    return
+  }
+
+  const curso = courses.find(item => item.id === spec.params.course_id)
+  if (!curso) throw new Error("Ese curso ya no está en el catálogo.")
+  const [employees, empCourses, oficiales] = await Promise.all([
+    capacitacion.fetchEmployeesBase(),
+    capacitacion.fetchAllEmployeeCoursesBase(courses),
+    import("@/lib/capacitacion/reportes-oficiales"),
+  ])
+
+  if (spec.report === "auditoria_curso") {
+    const filas = oficiales.filasAuditoria(curso, { employees, empCourses })
+    if (filas.length === 0) throw new Error("Nadie ha tomado ese curso todavía.")
+    await oficiales.descargarExcelAuditoria(filas, curso.name)
+    return
+  }
+
+  const fecha = String(spec.params.fecha ?? "")
+  const filas = oficiales.filasIt(oficiales.registrosDelCurso(curso, empCourses), employees, fecha)
+  if (filas.length === 0) throw new Error("No hay registros de ese curso en esa fecha.")
+  await oficiales.descargarExcelIt(filas, String(spec.params.codigo ?? ""), curso.name)
+}
+
+const REPORTES_CAPACITACION = new Set(["auditoria_curso", "formato_it", "reporte_capacitacion", "reporte_categorias"])
+
 export async function descargarExportacionAsistente(spec: AsistenteExportacion): Promise<void> {
+  if (spec.report === "safe_walk_oficial" || spec.report === "accidentes_oficial") {
+    await descargarReporteOficial(spec)
+    return
+  }
+  if (REPORTES_CAPACITACION.has(spec.report)) {
+    await descargarReporteCapacitacion(spec)
+    return
+  }
   const res = await fetch("/api/asistente/exportar", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

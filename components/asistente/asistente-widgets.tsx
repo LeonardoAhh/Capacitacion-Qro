@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui/spinner"
 import type { AsistenteExportacion, AsistenteGrafica, WidgetsAsistente } from "@/lib/asistente/conocimiento"
 import { descargarExportacionAsistente } from "@/lib/asistente/exportar-cliente"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { notify } from "@/lib/notify"
 
 const CHART_COLORS = [
   "var(--chart-1)",
@@ -92,8 +93,10 @@ function BotonExportar({ spec }: { spec: AsistenteExportacion }) {
       await descargarExportacionAsistente(spec)
       setEstado("done")
       window.setTimeout(() => setEstado("idle"), 2500)
-    } catch {
+    } catch (causa) {
       setEstado("error")
+      // El motivo en palabras (p. ej. "No hay registros de ese curso en esa fecha.").
+      notify.error(causa instanceof Error && causa.message ? causa.message : "No se pudo preparar la descarga.")
       window.setTimeout(() => setEstado("idle"), 3000)
     }
   }

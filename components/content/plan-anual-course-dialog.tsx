@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import type { CursoCatalogo, CursoPlan, DatosCurso, TipoCurso } from "@/lib/plan-anual"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { Pista } from "@/components/ui/tooltip"
 
 /** Campos editables de un curso del plan; los comparten "Agregar curso" y su ficha. */
 export interface CursoPlanForm {
@@ -61,7 +62,7 @@ export function PlanAnualCourseFields({ curso, form, onChange, catalog, catalogL
               <SelectValue placeholder="Selecciona un curso del catálogo" />
             </SelectTrigger>
             <SelectContent matchTriggerWidth className="max-h-60">
-              {catalog.map(item => <SelectItem key={item.id} value={item.id} title={item.name}>{item.name}</SelectItem>)}
+              {catalog.map(item => <Pista texto={item.name} key={item.id}><SelectItem value={item.id}>{item.name}</SelectItem></Pista>)}
             </SelectContent>
           </Select>
         )}

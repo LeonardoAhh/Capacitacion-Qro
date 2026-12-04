@@ -19,6 +19,17 @@ function enLinea(texto: string): ReactNode[] {
   })
 }
 
+/**
+ * Desde qué ancho del chat cabe la tabla, según sus columnas (clases fijas para Tailwind).
+ * Más angosto, fichas. 2 columnas: 20rem; 3: 32rem; 4 o más: 42rem (la ventana flotante mide ~27rem).
+ */
+const CORTE_TABLA = {
+  2: { fichas: "@xs:hidden", tabla: "hidden @xs:block" },
+  3: { fichas: "@lg:hidden", tabla: "hidden @lg:block" },
+  4: { fichas: "@2xl:hidden", tabla: "hidden @2xl:block" },
+} as const
+const corteTabla = (columnas: number) => CORTE_TABLA[Math.min(4, Math.max(2, columnas)) as 2 | 3 | 4]
+
 function Bloque({ bloque }: { bloque: BloqueMarkdown }) {
   switch (bloque.tipo) {
     case "titulo":
@@ -32,9 +43,32 @@ function Bloque({ bloque }: { bloque: BloqueMarkdown }) {
       )
     }
     case "tabla":
-      // Tabla plana dentro del chat: solo la línea fina, sin sombra (ya está sobre una superficie).
+      // Según el ancho del chat (@container) y las columnas: si no cabe, cada fila es una ficha (sin
+      // scroll horizontal); si cabe, tabla plana con solo la línea fina.
       return (
-        <div className="overflow-hidden rounded-md border">
+        <div className="@container">
+        <ul className={cn("divide-y overflow-hidden rounded-md border", corteTabla(bloque.encabezados.length).fichas)} aria-label="Tabla">
+          {bloque.filas.map((fila, i) => (
+            <li key={i} className="space-y-1.5 px-3 py-2.5">
+              {/* La primera columna identifica la fila (nombre, departamento…): va como título. */}
+              <p className="break-words text-label-sm text-foreground">{enLinea(fila[0] ?? "")}</p>
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-body-sm">
+                {fila.slice(1).map((celda, j) => {
+                  const col = j + 1
+                  return (
+                    <Fragment key={col}>
+                      <dt className="text-muted-foreground">{enLinea(bloque.encabezados[col] ?? "")}</dt>
+                      <dd className={cn("min-w-0 break-words text-foreground", bloque.numericas[col] && "tabular-nums")}>
+                        {enLinea(bloque.numericas[col] ? formatearCantidad(celda, bloque.encabezados[col]) : celda)}
+                      </dd>
+                    </Fragment>
+                  )
+                })}
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <div className={cn("overflow-hidden rounded-md border", corteTabla(bloque.encabezados.length).tabla)}>
           <Table className="text-body-sm">
             <TableHeader className="bg-muted">
               <TableRow className="hover:bg-transparent">
@@ -57,6 +91,7 @@ function Bloque({ bloque }: { bloque: BloqueMarkdown }) {
               ))}
             </TableBody>
           </Table>
+        </div>
         </div>
       )
     case "mensaje":
@@ -86,7 +121,7 @@ function Bloque({ bloque }: { bloque: BloqueMarkdown }) {
 /** Respuesta del asistente con su formato: párrafos, títulos, listas, tablas y mensajes para copiar. */
 export function AsistenteTexto({ texto, enCurso = false }: { texto: string; enCurso?: boolean }) {
   return (
-    <div className="space-y-2 text-body-sm leading-relaxed text-foreground">
+    <div className="space-y-2 text-body-md leading-relaxed text-foreground">
       {analizarMarkdown(enCurso ? textoEstable(texto) : texto).map((bloque, i) => <Bloque key={i} bloque={bloque} />)}
     </div>
   )

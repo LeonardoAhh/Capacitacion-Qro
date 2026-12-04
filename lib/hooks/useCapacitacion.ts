@@ -441,6 +441,85 @@ async function sincronizarNuevoIngreso(
   return !updateError
 }
 
+// Lecturas sin estado del hook: también las usan el asistente y los reportes fuera de React.
+
+export async function fetchPositionsBase(departmentId?: string): Promise<Position[]> {
+  let query = supabase.from('positions').select('*, department:departments(name)').order('name')
+  if (departmentId) query = query.eq('department_id', departmentId)
+  const { data, error } = await query
+  if (error) throw error
+  return (data ?? []) as Position[]
+}
+
+export async function fetchCoursesBase(): Promise<Course[]> {
+  const { data, error } = await supabase.from('courses').select('*').order('name')
+  if (error) throw error
+  return data ?? []
+}
+
+export async function fetchAllPositionCoursesBase(coursesCatalog?: Course[]): Promise<PositionCourse[]> {
+  if (coursesCatalog && coursesCatalog.length > 0) {
+    const courseMap = new Map(coursesCatalog.map(c => [c.id, { name: c.name, tipo: c.tipo }]))
+    const rows = await fetchAllRows<{
+      id: string
+      position_id: string
+      course_id: string
+      order_index: number
+    }>((from, to, withCount) =>
+      supabase
+        .from('position_courses')
+        .select('id, position_id, course_id, order_index', withCount ? { count: 'exact' } : undefined)
+        .order('id')
+        .range(from, to),
+    )
+    return rows.map(row => ({
+      ...row,
+      course: courseMap.get(row.course_id) ?? { name: '', tipo: null },
+    }))
+  }
+  return fetchAllRows<PositionCourse>(
+    (from, to, withCount) => supabase
+      .from('position_courses')
+      .select('id, position_id, course_id, order_index, course:courses(name, tipo)', withCount ? { count: 'exact' } : undefined)
+      .order('id')
+      .range(from, to),
+  )
+}
+
+export async function fetchAllEmployeeCoursesBase(coursesCatalog?: Course[]): Promise<EmployeeCourse[]> {
+  if (coursesCatalog && coursesCatalog.length > 0) {
+    const courseMap = new Map(coursesCatalog.map(c => [c.id, { name: c.name, tipo: c.tipo }]))
+    const rows = await fetchAllRows<Omit<EmployeeCourse, 'course'>>((from, to, withCount) =>
+      supabase
+        .from('employee_courses')
+        .select('id, employee_id, course_id, raw_course_name, fecha_aplicacion, calificacion, created_at', withCount ? { count: 'exact' } : undefined)
+        // Solo la plantilla actual: los cursos de empleados borrados se conservan para los indicadores.
+        .not('employee_id', 'is', null)
+        .order('id')
+        .range(from, to),
+    )
+    return rows.map(row => ({
+      ...row,
+      course: row.course_id ? (courseMap.get(row.course_id) ?? null) : null,
+    }))
+  }
+  return fetchAllRows<EmployeeCourse>(
+    (from, to, withCount) => supabase
+      .from('employee_courses')
+      .select('id, employee_id, course_id, raw_course_name, fecha_aplicacion, calificacion, created_at, course:courses(name, tipo)', withCount ? { count: 'exact' } : undefined)
+      // Solo la plantilla actual: los cursos de empleados borrados se conservan para los indicadores.
+      .not('employee_id', 'is', null)
+      .order('id')
+      .range(from, to),
+  )
+}
+
+export async function fetchEmployeesBase(): Promise<Employee[]> {
+  const { data, error } = await supabase.from('employees').select('*').order('nombre')
+  if (error) throw new Error(error.message ?? JSON.stringify(error))
+  return data ?? []
+}
+
 export function useCapacitacion() {
   const [importing, setImporting] = useState(false)
   const [importError, setImportError] = useState<string | null>(null)
@@ -455,19 +534,9 @@ export function useCapacitacion() {
     return data ?? []
   }
 
-  const fetchPositions = async (departmentId?: string): Promise<Position[]> => {
-    let query = supabase.from('positions').select('*, department:departments(name)').order('name')
-    if (departmentId) query = query.eq('department_id', departmentId)
-    const { data, error } = await query
-    if (error) throw error
-    return (data ?? []) as Position[]
-  }
+  const fetchPositions = fetchPositionsBase
 
-  const fetchCourses = async (): Promise<Course[]> => {
-    const { data, error } = await supabase.from('courses').select('*').order('name')
-    if (error) throw error
-    return data ?? []
-  }
+  const fetchCourses = fetchCoursesBase
 
   const fetchPositionCourses = async (positionId: string): Promise<PositionCourse[]> => {
     return fetchAllRows<PositionCourse>(
@@ -481,62 +550,9 @@ export function useCapacitacion() {
     )
   }
 
-  const fetchAllPositionCourses = async (coursesCatalog?: Course[]): Promise<PositionCourse[]> => {
-    if (coursesCatalog && coursesCatalog.length > 0) {
-      const courseMap = new Map(coursesCatalog.map(c => [c.id, { name: c.name, tipo: c.tipo }]))
-      const rows = await fetchAllRows<{
-        id: string
-        position_id: string
-        course_id: string
-        order_index: number
-      }>((from, to, withCount) =>
-        supabase
-          .from('position_courses')
-          .select('id, position_id, course_id, order_index', withCount ? { count: 'exact' } : undefined)
-          .order('id')
-          .range(from, to),
-      )
-      return rows.map(row => ({
-        ...row,
-        course: courseMap.get(row.course_id) ?? { name: '', tipo: null },
-      }))
-    }
-    return fetchAllRows<PositionCourse>(
-      (from, to, withCount) => supabase
-        .from('position_courses')
-        .select('id, position_id, course_id, order_index, course:courses(name, tipo)', withCount ? { count: 'exact' } : undefined)
-        .order('id')
-        .range(from, to),
-    )
-  }
+  const fetchAllPositionCourses = fetchAllPositionCoursesBase
 
-  const fetchAllEmployeeCourses = async (coursesCatalog?: Course[]): Promise<EmployeeCourse[]> => {
-    if (coursesCatalog && coursesCatalog.length > 0) {
-      const courseMap = new Map(coursesCatalog.map(c => [c.id, { name: c.name, tipo: c.tipo }]))
-      const rows = await fetchAllRows<Omit<EmployeeCourse, 'course'>>((from, to, withCount) =>
-        supabase
-          .from('employee_courses')
-          .select('id, employee_id, course_id, raw_course_name, fecha_aplicacion, calificacion, created_at', withCount ? { count: 'exact' } : undefined)
-          // Solo la plantilla actual: los cursos de empleados borrados se conservan para los indicadores.
-          .not('employee_id', 'is', null)
-          .order('id')
-          .range(from, to),
-      )
-      return rows.map(row => ({
-        ...row,
-        course: row.course_id ? (courseMap.get(row.course_id) ?? null) : null,
-      }))
-    }
-    return fetchAllRows<EmployeeCourse>(
-      (from, to, withCount) => supabase
-        .from('employee_courses')
-        .select('id, employee_id, course_id, raw_course_name, fecha_aplicacion, calificacion, created_at, course:courses(name, tipo)', withCount ? { count: 'exact' } : undefined)
-        // Solo la plantilla actual: los cursos de empleados borrados se conservan para los indicadores.
-        .not('employee_id', 'is', null)
-        .order('id')
-        .range(from, to),
-    )
-  }
+  const fetchAllEmployeeCourses = fetchAllEmployeeCoursesBase
 
   const fetchCourseAliases = async (): Promise<CourseAlias[]> => {
     const { data, error } = await supabase
@@ -546,11 +562,7 @@ export function useCapacitacion() {
     return (data ?? []) as unknown as CourseAlias[]
   }
 
-  const fetchEmployees = async (): Promise<Employee[]> => {
-    const { data, error } = await supabase.from('employees').select('*').order('nombre')
-    if (error) throw new Error(error.message ?? JSON.stringify(error))
-    return data ?? []
-  }
+  const fetchEmployees = fetchEmployeesBase
 
   const fetchEmployeeCourses = async (employeeId: string): Promise<EmployeeCourse[]> => {
     return fetchAllRows<EmployeeCourse>(

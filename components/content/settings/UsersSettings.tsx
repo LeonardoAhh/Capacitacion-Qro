@@ -11,6 +11,7 @@ import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { CONECTADO_MS, formatoVersion, leerVersionPublicada } from "@/lib/version-app"
 import { SettingsGroup } from "./SettingsPrimitives"
+import { Pista } from "@/components/ui/tooltip"
 
 type Cuenta = {
   user_id: string
@@ -48,16 +49,15 @@ function CuentaItem({ cuenta, ahora, publicada }: { cuenta: Cuenta; ahora: numbe
   const tiempo = ultimaVez(cuenta.visto_en, ahora)
 
   return (
-    <li
+    <Pista texto={cuenta.email ?? undefined}><li
       className="flex flex-col justify-between gap-2 rounded-md border border-border p-3"
-      title={cuenta.email ?? undefined}
     >
       <div className="flex items-start justify-between gap-2">
         <span className="min-w-0 truncate text-label-sm text-foreground">{nombre}</span>
         {atrasada ? (
-          <Badge variant="warning" size="sm" title={`Tiene la del ${formatoVersion(cuenta.version_app ?? "")}`}>
+          <Pista texto={`Tiene la del ${formatoVersion(cuenta.version_app ?? "")}`}><Badge variant="warning" size="sm">
             Desactualizada
-          </Badge>
+          </Badge></Pista>
         ) : enLinea ? (
           <Badge variant="success" size="sm">En línea</Badge>
         ) : alDia ? (
@@ -70,7 +70,7 @@ function CuentaItem({ cuenta, ahora, publicada }: { cuenta: Cuenta; ahora: numbe
         <span className="min-w-0 truncate">{rol}</span>
         <span className="shrink-0 tabular-nums">{tiempo}</span>
       </div>
-    </li>
+    </li></Pista>
   )
 }
 

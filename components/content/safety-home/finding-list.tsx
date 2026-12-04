@@ -22,6 +22,7 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { cn } from "@/lib/utils"
 import { findingDueDate, isFindingOverdue, type FindingPreview, type FindingStatus } from "./finding-constraints"
 import { FindingActionsMenu, FindingBadges } from "./finding-parts"
+import { Pista } from "@/components/ui/tooltip"
 
 const PAGE_SIZE = 10
 
@@ -178,12 +179,11 @@ export function FindingList({ findings, selectedId, narrow, onSelect, canEdit, o
                   <FindingBadges finding={finding} className="mt-2 md:hidden" />
                 </TableCell>
                 <TableCell className={col.area}>
-                  <span
+                  <Pista texto={finding.areas.map(area => nombrePropio(area)).join(", ")}><span
                     className="block truncate text-body-sm text-muted-foreground"
-                    title={finding.areas.map(area => nombrePropio(area)).join(", ")}
                   >
                     {finding.areas.map(area => nombrePropio(area)).join(", ")}
-                  </span>
+                  </span></Pista>
                 </TableCell>
                 <TableCell className={cn(col.date, "whitespace-nowrap text-body-sm tabular-nums text-foreground")}>
                   {detectedIso ? formatFechaTabla(detectedIso) : finding.date}

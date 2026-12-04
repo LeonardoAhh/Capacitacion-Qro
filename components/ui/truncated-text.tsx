@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
+import { Pista } from "@/components/ui/tooltip"
 
 interface TruncatedTextProps {
   children: string
@@ -48,10 +49,12 @@ export function TruncatedText({ children, onExpand, expandLabel, lines = 3, clas
         {children}
       </p>
       {truncated && (
-        <button type="button" aria-haspopup="dialog" title={expandLabel} onClick={onExpand}
-          className="absolute inset-0 cursor-pointer rounded-sm">
-          <span className="sr-only">{expandLabel}</span>
-        </button>
+        <Pista texto={expandLabel}>
+          <button type="button" aria-haspopup="dialog" onClick={onExpand}
+            className="absolute inset-0 cursor-pointer rounded-sm">
+            <span className="sr-only">{expandLabel}</span>
+          </button>
+        </Pista>
       )}
     </div>
   )

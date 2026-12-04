@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
+import { AnimatePresence } from "framer-motion"
 import { useWorkspaceSwitchActive } from "@/components/workspace-switch-overlay"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { ABRIR_ASISTENTE_EVENT } from "@/lib/changelog"
-import { globoParaRuta, presentacionBienvenida, saludoPersonalizado, subtituloParaRuta } from "@/lib/asistente/conocimiento"
+import { globoParaRuta, presentacionBienvenida, saludoPersonalizado, sugerenciasParaRuta } from "@/lib/asistente/conocimiento"
 import { usePaginaLista } from "@/lib/asistente/disponible"
 import { useEscenario } from "@/lib/asistente/escenario"
 import { usePulsoAsistente } from "@/lib/asistente/use-pulso-asistente"
@@ -16,6 +17,7 @@ import { LOGIN_PATH } from "@/lib/navigation"
 import { WORKSPACE_SELECTION_PATH } from "@/lib/workspace-paths"
 import { AsistenteBienvenida } from "./asistente-bienvenida"
 import { AsistenteComposer } from "./asistente-composer"
+import { AsistenteConversaciones } from "./asistente-conversaciones"
 import { AsistenteEncabezado } from "./asistente-encabezado"
 import { AsistenteGlobo } from "./asistente-globo"
 import { AsistenteInicio } from "./asistente-inicio"
@@ -27,7 +29,7 @@ import { useConversacion } from "./use-conversacion"
 import { useDraggablePosition } from "./use-draggable-position"
 import { useVistaExpandida } from "./use-vista-expandida"
 
-const NOMBRE_ASISTENTE = "라흐"
+const NOMBRE_ASISTENTE = "다리오"
 const HIDDEN_ROUTES = [LOGIN_PATH, WORKSPACE_SELECTION_PATH, "/guia-evaluador"]
 /** Guarda el inicio de sesión ya saludado: la bienvenida sale una vez por cada inicio de sesión. */
 const claveBienvenida = (userId: string) => `asistente-bienvenida:${userId}`
@@ -54,6 +56,8 @@ export function AsistenteFlotante() {
   const expandido = desktop && expandidoPreferido
 
   const [open, setOpen] = useState(false)
+  // Lista de conversaciones en lugar del chat (dentro de la misma ventana).
+  const [verConversaciones, setVerConversaciones] = useState(false)
   const [input, setInput] = useState("")
   const [globoRuta, setGloboRuta] = useState<string | null>(null)
   const [bienvenida, setBienvenida] = useState(false)
@@ -72,7 +76,10 @@ export function AsistenteFlotante() {
   }, [desktop, expandido, router])
 
   const userId = user?.id
-  const { messages, mascotState, busy, error, puedeReintentar, enviar, regenerar, editar, detener, reiniciar, celebrar } = useConversacion({
+  const {
+    messages, mascotState, busy, error, puedeReintentar, enviar, regenerar, editar, detener, reiniciar, celebrar,
+    conversaciones, activa, abrir: abrirConversacion, eliminar: eliminarConversacion,
+  } = useConversacion({
     userId,
     pathname,
     onAutoNavigate: navegarDesdeChat,
@@ -126,10 +133,10 @@ export function AsistenteFlotante() {
   }, [celebrar, inicioSesion, open, transicionActiva, userId, visible])
 
   useEffect(() => {
-    if (!bienvenida || pulso) return
+    if (!(bienvenida || open) || pulso) return
     const timer = window.setTimeout(() => setPulsoTardo(true), ESPERA_PULSO_MS)
     return () => window.clearTimeout(timer)
-  }, [bienvenida, pulso])
+  }, [bienvenida, open, pulso])
 
   // Un globito breve una sola vez por ruta en la sesión; se va solo a los 6 s.
   useEffect(() => {
@@ -193,6 +200,7 @@ export function AsistenteFlotante() {
   if (!visible) return null
 
   const preguntar = (texto: string) => {
+    setVerConversaciones(false)
     setInput("")
     enviar(texto)
   }
@@ -203,11 +211,12 @@ export function AsistenteFlotante() {
     if (consulta) preguntar(consulta)
   }
 
-  if (!open) {
-    const globoSide: "left" | "right" =
-      fabDrag.position && fabDrag.position.x < window.innerWidth / 2 ? "right" : "left"
-    return (
+  // Rana y ventana se reemplazan con su propia salida y entrada (AnimatePresence).
+  const globoSide: "left" | "right" =
+    fabDrag.position && fabDrag.position.x < window.innerWidth / 2 ? "right" : "left"
+  const mascota = (
       <AsistenteMascota
+        key="mascota"
         nombre={NOMBRE_ASISTENTE}
         mascotState={mascotState}
         fabRef={fabRef}
@@ -239,16 +248,18 @@ export function AsistenteFlotante() {
           </>
         }
       />
-    )
-  }
+  )
 
   const tieneMensajes = messages.length > 0
   // Cada pregunta nueva (o editada) devuelve el hilo al final.
   const ultimaPregunta = [...messages].reverse().find(m => m.role === "user")?.id
   const flotante = desktop && !expandido && panelDrag.position
 
-  return (
+  // La clave cambia con la forma: al expandir o volver, una sale con fundido mientras entra la otra.
+  const forma = !desktop ? "movil" : expandido ? "expandida" : "flotante"
+  const ventana = open && (
     <AsistenteVentana
+      key={forma}
       nombre={NOMBRE_ASISTENTE}
       movil={!desktop}
       escenario={expandido ? escenario : null}
@@ -268,6 +279,9 @@ export function AsistenteFlotante() {
           arrastre={desktop && !expandido ? panelDrag.dragHandlers : undefined}
           arrastrando={panelDrag.dragging}
           onNueva={reiniciar}
+          hayConversaciones={conversaciones.length > 0}
+          viendoConversaciones={verConversaciones}
+          onConversaciones={() => setVerConversaciones(actual => !actual)}
           onExpandir={() => setExpandido(!expandido)}
           onCerrar={() => setOpen(false)}
         />
@@ -283,21 +297,39 @@ export function AsistenteFlotante() {
         />
       }
     >
-      {tieneMensajes ? (
-        <AsistenteScrollArea ancla={ultimaPregunta}>
+      {verConversaciones ? (
+        <AsistenteConversaciones
+          conversaciones={conversaciones}
+          activa={activa}
+          onAbrir={id => { abrirConversacion(id); setVerConversaciones(false) }}
+          onNueva={() => { reiniciar(); setVerConversaciones(false) }}
+          onEliminar={eliminarConversacion}
+        />
+      ) : tieneMensajes ? (
+        <AsistenteScrollArea ancla={ultimaPregunta} respondiendo={busy}>
           <AsistenteMensajes messages={messages} streaming={busy} onNavigate={navegarDesdeChat} onRegenerar={regenerar} onEditar={editar} />
         </AsistenteScrollArea>
       ) : (
         <AsistenteInicio
           nombre={NOMBRE_ASISTENTE}
           mascotState={mascotState}
-          saludo={saludoPersonalizado(nombreUsuario)}
-          subtitulo={subtituloParaRuta(pathname)}
-          resumen={pulso?.resumenDia.texto}
+          saludo={saludoPersonalizado(nombrePropio(nombreUsuario))}
+          // Sin pulso aún: cargando; si no llegó a tiempo, se omite la sección (lista vacía no: diría "todo al día").
+          pendientes={pulso ? (pulso.pendientes ?? []) : null}
+          ocultarPendientes={!pulso && pulsoTardo}
+          sugerencias={sugerenciasParaRuta(pathname)}
           busy={busy}
-          onResumen={() => pulso && preguntar(pulso.resumenDia.consulta)}
+          onPreguntar={preguntar}
         />
       )}
     </AsistenteVentana>
+  )
+
+  return (
+    <>
+      {/* initial={false}: la rana no rebota cada vez que reaparece al cambiar de página, solo al cerrar. */}
+      <AnimatePresence initial={false}>{!open && mascota}</AnimatePresence>
+      <AnimatePresence>{ventana}</AnimatePresence>
+    </>
   )
 }

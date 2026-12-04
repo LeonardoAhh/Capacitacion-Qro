@@ -3,7 +3,8 @@
 import { useCallback, useState } from "react"
 import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
-import { textosRegistro, type RegistroPorDia, type RegistroPorDiaConfig, type ValoresDia } from "@/lib/plantilla/registros-por-dia"
+import { type RegistroPorDia, type RegistroPorDiaConfig, type ValoresDia } from "@/lib/plantilla/registros-por-dia"
+import { guardarRegistroDia } from "@/lib/plantilla/guardar-registro-dia"
 
 /** Lectura y captura individual de registros por día. */
 export function useRegistrosPorDia(config: RegistroPorDiaConfig) {
@@ -43,20 +44,7 @@ export function useRegistrosPorDia(config: RegistroPorDiaConfig) {
   ) => {
     setSaving(true)
     try {
-      // Con tipos, la cantidad la calcula la base a partir de los tipos marcados.
-      const { error: dbError } = await supabase.rpc(config.rpcRegistrar, {
-        p_numero_empleado: numeroEmpleado,
-        p_fecha: fecha,
-        p_cantidad_anterior: anterior?.cantidad ?? null,
-        ...(config.tipos
-          ? { p_tipos: valores.tipos ?? [], p_tipos_anteriores: anterior ? anterior.tipos ?? [] : null }
-          : { p_cantidad: valores.cantidad }),
-        ...(config.conMinutos ? { p_minutos: valores.minutos, p_minutos_anterior: anterior?.minutos ?? null } : {}),
-      })
-      if (dbError) throw dbError
-      return { success: true as const }
-    } catch (caught) {
-      return { success: false as const, error: describeSupabaseError(caught, `No se pudo guardar ${textosRegistro(config).elSingular}`) }
+      return await guardarRegistroDia(config, numeroEmpleado, fecha, valores, anterior)
     } finally {
       setSaving(false)
     }

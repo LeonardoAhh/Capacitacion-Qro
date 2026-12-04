@@ -22,6 +22,7 @@ import { isoATexto } from "@/lib/fechas"
 import { cn } from "@/lib/utils"
 import type { FindingPreview } from "./finding-constraints"
 import { findingDueDate, isFindingOverdue, type FindingDeadline, type FindingStatus } from "./finding-constraints"
+import { Pista } from "@/components/ui/tooltip"
 
 type BadgeVariant = NonNullable<BadgeProps["variant"]>
 
@@ -52,19 +53,18 @@ export function FindingBadges({ finding, className }: {
   const dueText = due ? isoATexto(due) : ""
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
-      <Badge variant={status.variant} size="sm" icon={status.icon} title={finding.status}>
+      <Pista texto={finding.status}><Badge variant={status.variant} size="sm" icon={status.icon}>
         {finding.status}
-      </Badge>
+      </Badge></Pista>
       {/* Vencido reemplaza al plazo: lo que importa es que ya se pasó, no cuánto tenía. */}
       {overdue ? (
-        <Badge variant="destructive" size="sm" icon={Hourglass} className={OVERDUE_CLASS} title={`Venció el ${dueText}`}>
+        <Pista texto={`Venció el ${dueText}`}><Badge variant="destructive" size="sm" icon={Hourglass} className={OVERDUE_CLASS}>
           Vencido<span className="sr-only"> el {dueText}</span>
-        </Badge>
+        </Badge></Pista>
       ) : finding.deadline && (
-        <Badge variant={DEADLINE_VARIANT[finding.deadline]} size="sm" icon={Hourglass}
-          title={dueText && finding.status !== "Cerrado" ? `Plazo: ${finding.deadline} · vence el ${dueText}` : `Plazo: ${finding.deadline}`}>
+        <Pista texto={dueText && finding.status !== "Cerrado" ? `Plazo: ${finding.deadline} · vence el ${dueText}` : `Plazo: ${finding.deadline}`}><Badge variant={DEADLINE_VARIANT[finding.deadline]} size="sm" icon={Hourglass}>
           <span className="sr-only">Plazo: </span>{finding.deadline}
-        </Badge>
+        </Badge></Pista>
       )}
     </div>
   )
