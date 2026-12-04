@@ -257,6 +257,15 @@ export function AsistenteFlotante() {
     }
   }, [])
 
+  // En el teléfono el asistente cubre la pantalla: la página de atrás no se desplaza mientras está abierto.
+  useEffect(() => {
+    if (!open || desktop) return
+    const raiz = document.documentElement
+    const previo = raiz.style.overflow
+    raiz.style.overflow = "hidden"
+    return () => { raiz.style.overflow = previo }
+  }, [open, desktop])
+
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
@@ -527,8 +536,11 @@ export function AsistenteFlotante() {
       aria-label={NOMBRE_ASISTENTE}
       style={desktop && panelDrag.position ? { left: panelDrag.position.x, top: panelDrag.position.y } : undefined}
       className={cn(
-        "fixed z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-(--floating-shadow) print:hidden",
-        "inset-x-3 bottom-3 h-(--assistant-panel-height-mobile) md:inset-x-auto md:h-(--assistant-panel-height) md:w-(--assistant-panel-width)",
+        "fixed z-50 flex flex-col overflow-hidden bg-card p-4 print:hidden",
+        // Teléfono: pantalla completa sobre el header (se sale con la X), respetando notch y barra inferior.
+        "inset-0 h-dvh pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]",
+        // Escritorio: panel flotante y arrastrable, como antes.
+        "md:inset-x-auto md:top-auto md:h-(--assistant-panel-height) md:w-(--assistant-panel-width) md:rounded-2xl md:border md:border-border md:p-4 md:shadow-(--floating-shadow)",
         (!desktop || !panelDrag.position) && "md:bottom-(--notice-edge) md:right-(--notice-edge)",
         panelDrag.dragging && "select-none",
       )}
@@ -580,8 +592,8 @@ export function AsistenteFlotante() {
             size="sm"
             data-no-drag=""
             className="relative touch-target h-8 w-8 px-0 text-muted-foreground"
-            aria-label="Minimizar asistente"
-            title="Minimizar"
+            aria-label={desktop ? "Minimizar asistente" : "Cerrar asistente"}
+            title={desktop ? "Minimizar" : "Cerrar"}
             onClick={() => setOpen(false)}
           >
             <X className="size-4" aria-hidden="true" />
