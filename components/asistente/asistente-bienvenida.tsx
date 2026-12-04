@@ -9,11 +9,12 @@ import { cn } from "@/lib/utils"
 
 /**
  * Bienvenida de 라흐 al entrar después de iniciar sesión: tarjeta junto a la rana con el saludo,
- * quién es y el resumen real del día (del pulso). Mientras el pulso llega, una línea en carga.
+ * una frase de lo que puede hacer (cambia en cada inicio de sesión) y el resumen real del día (del pulso). Mientras el pulso llega, una línea en carga.
  */
 export function AsistenteBienvenida({
   visible,
   saludo,
+  presentacion,
   nombreAsistente,
   resumen,
   side,
@@ -23,6 +24,8 @@ export function AsistenteBienvenida({
 }: {
   visible: boolean
   saludo: string
+  /** Frase que cambia en cada inicio de sesión (presentacionBienvenida). */
+  presentacion: string
   nombreAsistente: string
   /** Resumen real del día; null mientras se consulta, undefined si no se pudo obtener. */
   resumen: string | null | undefined
@@ -53,12 +56,7 @@ export function AsistenteBienvenida({
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1 space-y-1">
               <p className="text-label-sm text-foreground">{saludo}</p>
-              <p className="text-body-sm text-muted-foreground">
-                Soy {nombreAsistente}, tu asistente. Pregúntame cómo hacer algo o qué está pendiente.
-              </p>
-              <p className="text-body-sm text-muted-foreground">
-                Iré sumando funciones para que el sistema sea más fácil de usar y haga más cosas por ti.
-              </p>
+              <p className="text-body-sm text-muted-foreground">{presentacion}</p>
             </div>
             <button
               type="button"
