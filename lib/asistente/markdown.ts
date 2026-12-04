@@ -99,3 +99,32 @@ export function analizarMarkdown(texto: string): BloqueMarkdown[] {
 /** Texto de toda la respuesta para el portapapeles: sin las marcas ``` de los mensajes. */
 export const textoParaCopiar = (texto: string) =>
   texto.split("\n").filter(linea => !CERCA.test(linea)).join("\n").replace(/\n{3,}/g, "\n\n").trim()
+
+/**
+ * Mientras la respuesta llega: guarda un bloque ``` que no se ha cerrado y las filas de una tabla
+ * que todavía no termina, para que aparezcan completos y no cambien de forma frente al lector.
+ */
+export function textoEstable(texto: string): string {
+  const lineas = texto.replace(/\r\n?/g, "\n").split("\n")
+  const cercas = lineas.flatMap((linea, i) => (CERCA.test(linea) ? [i] : []))
+  if (cercas.length % 2 === 1) return lineas.slice(0, cercas[cercas.length - 1]).join("\n").trimEnd()
+  let fin = lineas.length
+  while (fin > 0 && !lineas[fin - 1].trim()) fin--
+  while (fin > 0 && lineas[fin - 1].trim().startsWith("|")) fin--
+  return lineas.slice(0, fin).join("\n").trimEnd()
+}
+
+/** Encabezados de columnas que son claves y no cantidades: sus números no llevan separador. */
+const COLUMNA_CLAVE = /^(no\.?|n[uú]m(ero)?|#|a[nñ]o|clave|id|c[oó]digo|folio)\b/i
+
+/** Cantidad con separador de miles (1,240) si la celda es solo un número de 4 cifras o más. */
+export function formatearCantidad(celda: string, encabezado: string): string {
+  if (COLUMNA_CLAVE.test(encabezado.trim())) return celda
+  const match = /^(\*\*)?(-?\d{4,}(?:\.\d+)?)(\*\*)?$/.exec(celda.trim())
+  if (!match) return celda
+  const valor = Number(match[2])
+  if (!Number.isFinite(valor)) return celda
+  const decimales = match[2].split(".")[1]?.length ?? 0
+  const texto = valor.toLocaleString("es-MX", { minimumFractionDigits: decimales, maximumFractionDigits: decimales })
+  return `${match[1] ?? ""}${texto}${match[3] ?? ""}`
+}

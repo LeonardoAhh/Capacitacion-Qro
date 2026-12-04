@@ -1,8 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { BadgeCheck, Copy, RefreshCw } from "lucide-react"
-import { textoParaCopiar } from "@/lib/asistente/markdown"
+import { BadgeCheck, Copy } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 /** Acción pequeña y siempre visible bajo un mensaje: ícono con su nombre escrito. */
@@ -52,19 +51,3 @@ export function BotonCopiar({ texto, nombre = "respuesta" }: { texto: string; no
     </AccionMensaje>
   )
 }
-
-/** Debajo de una respuesta: copiar y, en la última (también si se detuvo), pedirla de nuevo. */
-export function AccionesRespuesta({ texto, onRegenerar }: { texto?: string; onRegenerar?: () => void }) {
-  return (
-    <div className="mt-1.5 -ml-1.5 flex flex-wrap items-center gap-1">
-      {texto && <BotonCopiar texto={textoParaCopiar(texto)} />}
-      {onRegenerar && (
-        <AccionMensaje onClick={onRegenerar} aria-label="Generar otra respuesta">
-          <RefreshCw className="size-3.5" aria-hidden="true" />
-          <span>Regenerar</span>
-        </AccionMensaje>
-      )}
-    </div>
-  )
-}
-

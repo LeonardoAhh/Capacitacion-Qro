@@ -18,6 +18,73 @@ const VENTANA_MS = 60_000
 const MAX_MENSAJES = 16
 const MAX_RONDAS_HERRAMIENTAS = 5
 
+/**
+ * Lo único que ve la persona cuando algo falla: una frase corta, sin códigos, nombres de servicios
+ * ni configuración. El detalle técnico va a los registros del servidor. Cuando se puede repetir,
+ * el chat pone "Reintentar" al lado, así que la frase no lo repite.
+ */
+const AVISOS = {
+  sesion: "Tu sesión terminó. Vuelve a iniciar sesión.",
+  sinAcceso: "El asistente no está disponible para tu cuenta.",
+  noDisponible: "El asistente no está disponible por ahora.",
+  muchasPreguntas: "Muchas preguntas seguidas. Espera un minuto.",
+  saturado: "El asistente está saturado. Espera un momento.",
+  lento: "Tardó demasiado en responder.",
+  sinRespuesta: "No pude responder ahora.",
+  preguntaIlegible: "No pude leer tu pregunta. Escríbela de nuevo.",
+  incompleta: "No pude terminar la respuesta.",
+} as const
+/**
+ * Tiempo máximo para que un modelo empiece a responder. Si no llega nada, se pasa al siguiente
+ * candidato en lugar de dejar a la persona esperando. El modo profundo razona antes de escribir.
+ */
+const PRIMER_DATO_MS: Record<ModoAsistente, number> = { rapido: 20_000, equilibrado: 25_000, profundo: 60_000 }
+/** Modelos que rechazaron el ajuste de razonamiento; se les llama sin él. */
+const modelosSinAjusteDeRazonamiento = new Set<string>()
+
+/**
+ * Fuera del modo profundo, los modelos Flash responden sin razonar antes: elegir la consulta y
+ * redactar con datos reales no lo necesita, y ese razonamiento oculto era la espera más larga.
+ */
+function ajusteDeRazonamiento(modelo: string, modo: ModoAsistente) {
+  if (modo === "profundo" || modelosSinAjusteDeRazonamiento.has(modelo)) return undefined
+  return { thinkingBudget: 0 }
+}
+
+/**
+ * Espera el primer fragmento de la respuesta como máximo `ms`. Si llega, devuelve una respuesta
+ * equivalente que empieza con ese fragmento; si no, cancela la llamada y devuelve null.
+ */
+async function esperarPrimerDato(res: Response, cancelar: AbortController, ms: number): Promise<Response | null> {
+  const reader = res.body!.getReader()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const primero = await Promise.race([
+    reader.read(),
+    new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), ms) }),
+  ])
+  clearTimeout(timer)
+  if (primero === null) {
+    cancelar.abort()
+    reader.cancel().catch(() => {})
+    return null
+  }
+  const cuerpo = new ReadableStream<Uint8Array>({
+    start(controller) {
+      if (primero.done) controller.close()
+      else controller.enqueue(primero.value)
+    },
+    async pull(controller) {
+      const { done, value } = await reader.read()
+      if (done) controller.close()
+      else controller.enqueue(value)
+    },
+    cancel() {
+      reader.cancel().catch(() => {})
+    },
+  })
+  return new Response(cuerpo, { status: res.status, headers: res.headers })
+}
+
 type GeminiPart = {
   text?: string
   thought?: boolean
@@ -102,7 +169,8 @@ async function autenticarUsuario(): Promise<{
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !anonKey) {
-    return Response.json({ error: "Configuración de sesión incompleta." }, { status: 500 })
+    console.error("[asistente] Faltan las variables de Supabase.")
+    return Response.json({ error: AVISOS.noDisponible }, { status: 500 })
   }
 
   const cookieStore = await cookies()
@@ -115,7 +183,7 @@ async function autenticarUsuario(): Promise<{
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) {
-    return Response.json({ error: "Inicia sesión para usar el asistente." }, { status: 401 })
+    return Response.json({ error: AVISOS.sesion }, { status: 401 })
   }
 
   const { data: profile } = await supabase
@@ -128,13 +196,14 @@ async function autenticarUsuario(): Promise<{
 
   const role = toAppRole(profile?.role)
   if (role === "evaluador") {
-    return Response.json({ error: "El asistente no está disponible para este rol." }, { status: 403 })
+    return Response.json({ error: AVISOS.sinAcceso }, { status: 403 })
   }
 
   return { supabase, userId: user.id, role, displayName: profile?.display_name ?? null }
 }
 
-const esReintentable = (status: number) => status === 404 || status === 503 || status === 429
+// 504: el modelo no empezó a responder a tiempo (esperarPrimerDato).
+const esReintentable = (status: number) => status === 404 || status === 500 || status === 503 || status === 504 || status === 429
 
 export async function POST(request: Request) {
   const auth = await autenticarUsuario()
@@ -142,15 +211,16 @@ export async function POST(request: Request) {
 
   if (!consumirCuota(auth.userId)) {
     return Response.json(
-      { error: "Límite temporal alcanzado. Espera un minuto antes de enviar otra consulta." },
+      { error: AVISOS.muchasPreguntas },
       { status: 429 },
     )
   }
 
   const apiKey = process.env.GEMINI_API_KEY?.trim().replace(/^["']|["']$/g, "")
   if (!apiKey) {
+    console.error("[asistente] Falta GEMINI_API_KEY en el servidor.")
     return Response.json(
-      { error: "Falta configurar GEMINI_API_KEY en el servidor para activar las respuestas con IA." },
+      { error: AVISOS.noDisponible },
       { status: 503 },
     )
   }
@@ -159,12 +229,12 @@ export async function POST(request: Request) {
   try {
     body = await request.json()
   } catch {
-    return Response.json({ error: "Solicitud inválida." }, { status: 400 })
+    return Response.json({ error: AVISOS.preguntaIlegible }, { status: 400 })
   }
 
   const parsed = payloadSchema.safeParse(body)
   if (!parsed.success) {
-    return Response.json({ error: "Escribe un mensaje válido para consultar." }, { status: 400 })
+    return Response.json({ error: AVISOS.preguntaIlegible }, { status: 400 })
   }
 
   const envModel = process.env.GEMINI_MODEL?.trim()
@@ -222,25 +292,48 @@ export async function POST(request: Request) {
       ? [modeloActivo, ...candidatos.filter(m => m !== modeloActivo)]
       : candidatos
 
-    const llamar = (modelName: string, payloadContents: GeminiContent[], conTools: boolean) => {
+    const llamar = async (modelName: string, payloadContents: GeminiContent[], conTools: boolean): Promise<Response> => {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:streamGenerateContent?alt=sse`
-      return fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemPrompt }] },
-          contents: payloadContents,
-          ...(conTools && toolDeclarations.length > 0 ? { tools: [{ function_declarations: toolDeclarations }] } : {}),
-          generationConfig: {
-            temperature: 0.35,
-            maxOutputTokens: parsed.data.mode === "profundo" ? 1536 : 1024,
+      const intentar = async (conAjuste: boolean) => {
+        const cancelar = new AbortController()
+        const razonamiento = conAjuste ? ajusteDeRazonamiento(modelName, parsed.data.mode) : undefined
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
           },
-        }),
-        signal: request.signal,
-      })
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemPrompt }] },
+            contents: payloadContents,
+            ...(conTools && toolDeclarations.length > 0 ? { tools: [{ function_declarations: toolDeclarations }] } : {}),
+            generationConfig: {
+              temperature: 0.35,
+              maxOutputTokens: parsed.data.mode === "profundo" ? 1536 : 1024,
+              ...(razonamiento ? { thinkingConfig: razonamiento } : {}),
+            },
+          }),
+          signal: AbortSignal.any([request.signal, cancelar.signal]),
+        })
+        return { res, cancelar, conAjuste: Boolean(razonamiento) }
+      }
+
+      let intento = await intentar(true)
+      // Un modelo que no admite el ajuste de razonamiento responde 400: se recuerda y se repite sin él.
+      if (intento.res.status === 400 && intento.conAjuste) {
+        const motivo = await intento.res.clone().text().catch(() => "")
+        if (/think/i.test(motivo)) {
+          modelosSinAjusteDeRazonamiento.add(modelName)
+          intento = await intentar(false)
+        }
+      }
+      if (!intento.res.ok || !intento.res.body) return intento.res
+      const inicio = Date.now()
+      const vigilada = await esperarPrimerDato(intento.res, intento.cancelar, PRIMER_DATO_MS[parsed.data.mode])
+      // Tiempos en los registros de Vercel para ubicar las esperas largas.
+      if (vigilada) console.info(`[asistente] ${modelName} empezó a responder en ${Date.now() - inicio} ms`)
+      if (!vigilada) console.warn(`[asistente] ${modelName} no empezó a responder en ${PRIMER_DATO_MS[parsed.data.mode]} ms; se intenta el siguiente.`)
+      return vigilada ?? new Response(null, { status: 504 })
     }
 
     const tieneToolHistory = historialHerramientas.length > 0
@@ -282,7 +375,7 @@ export async function POST(request: Request) {
   } catch (cause) {
     if (request.signal.aborted) return new Response(null, { status: 499 })
     console.error("[asistente] Error de conexión con Gemini:", cause)
-    return Response.json({ error: "No se pudo conectar con el servicio de IA." }, { status: 502 })
+    return Response.json({ error: AVISOS.sinRespuesta }, { status: 502 })
   }
 
   if (!firstUpstream.ok || !firstUpstream.body) {
@@ -296,11 +389,12 @@ export async function POST(request: Request) {
     }
     console.error(`[asistente] Gemini HTTP ${firstUpstream.status}:`, motivo)
     const status = firstUpstream.status === 429 ? 429 : 502
+    // El motivo técnico queda en los registros; a la persona solo le llega una frase corta.
     const detail = firstUpstream.status === 429
-      ? "Se alcanzó el límite de consultas de Gemini. Intenta de nuevo en un momento."
-      : motivo
-        ? `Gemini rechazó la solicitud (${firstUpstream.status}): ${motivo}`
-        : `Gemini respondió con error (${firstUpstream.status}). Intenta de nuevo.`
+      ? AVISOS.saturado
+      : firstUpstream.status === 504
+        ? AVISOS.lento
+        : AVISOS.sinRespuesta
     return Response.json({ error: detail }, { status })
   }
 
@@ -310,6 +404,7 @@ export async function POST(request: Request) {
   const leerTurnoSSE = async (
     upstream: Response,
     onText: (chunk: string) => void,
+    onConsulta: (call: { name: string; args?: Record<string, unknown> }) => void,
   ): Promise<{ modelParts: GeminiPart[]; functionCalls: Array<{ id?: string; name: string; args?: Record<string, unknown> }> }> => {
     const reader = upstream.body!.getReader()
     const modelParts: GeminiPart[] = []
@@ -345,6 +440,7 @@ export async function POST(request: Request) {
               if (part.functionCall) {
                 modelParts.push(part)
                 functionCalls.push(part.functionCall)
+                onConsulta(part.functionCall)
               } else if (!part.thought && part.text) {
                 onText(part.text)
               }
@@ -368,31 +464,34 @@ export async function POST(request: Request) {
       try {
         let currentUpstream: Response = firstUpstream
         for (let ronda = 0; ronda <= MAX_RONDAS_HERRAMIENTAS; ronda++) {
-          const { modelParts, functionCalls } = await leerTurnoSSE(currentUpstream, text => {
-            controller.enqueue(encoder.encode(text))
-          })
+          // Cada consulta se anuncia en cuanto el modelo la pide, no al terminar su turno.
+          const pasosEmitidos = new Set<string>()
+          const { modelParts, functionCalls } = await leerTurnoSSE(
+            currentUpstream,
+            text => controller.enqueue(encoder.encode(text)),
+            call => {
+              if (ronda === MAX_RONDAS_HERRAMIENTAS) return
+              const label = etiquetaHerramienta(call.name, call.args ?? {})
+              if (pasosEmitidos.has(label)) return
+              pasosEmitidos.add(label)
+              controller.enqueue(encoder.encode(`\u001f${JSON.stringify({ label })}\u001f`))
+            },
+          )
 
           if (functionCalls.length === 0 || ronda === MAX_RONDAS_HERRAMIENTAS) break
 
-          const pasosEmitidos = new Set<string>()
-          for (const call of functionCalls) {
-            const label = etiquetaHerramienta(call.name, call.args ?? {})
-            if (pasosEmitidos.has(label)) continue
-            pasosEmitidos.add(label)
-            controller.enqueue(encoder.encode(`\u001f${JSON.stringify({ label })}\u001f`))
-          }
-
           const resultados = await Promise.all(
-            functionCalls.map(async call => ({
-              id: call.id,
-              name: call.name,
-              response: await ejecutarHerramienta(call.name, call.args ?? {}, {
+            functionCalls.map(async call => {
+              const inicio = Date.now()
+              const response = await ejecutarHerramienta(call.name, call.args ?? {}, {
                 supabase: auth.supabase,
                 userId: auth.userId,
                 role: auth.role,
                 widgets,
-              }),
-            })),
+              })
+              console.info(`[asistente] ${call.name} respondió en ${Date.now() - inicio} ms`)
+              return { id: call.id, name: call.name, response }
+            }),
           )
 
           for (const res of resultados) {
@@ -418,7 +517,7 @@ export async function POST(request: Request) {
           if (!currentUpstream.ok || !currentUpstream.body) {
             const errBody = await currentUpstream.text().catch(() => "")
             console.error(`[asistente] Gemini ronda ${ronda + 1} HTTP ${currentUpstream.status}:`, errBody.slice(0, 300))
-            controller.enqueue(encoder.encode("\n\nNo se pudo completar la consulta en este momento. Intenta de nuevo."))
+            controller.enqueue(encoder.encode(`\n\n${AVISOS.incompleta}`))
             break
           }
         }

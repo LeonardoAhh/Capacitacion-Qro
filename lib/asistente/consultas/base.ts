@@ -81,27 +81,34 @@ export const sumarDiasIso = (iso: string, dias: number) => {
   return new Date(Date.UTC(y, m - 1, d + dias)).toISOString().slice(0, 10)
 }
 
-/** Lee todas las filas de una tabla en páginas de 1000 usando la sesión autenticada (respeta RLS). */
+/**
+ * Lee todas las filas de una tabla con la sesión del usuario (respeta RLS), en páginas de 1000.
+ * La primera página va sola; si la tabla es más grande, las siguientes se piden de cuatro en cuatro
+ * en paralelo, en lugar de una tras otra.
+ */
+const TAM_PAGINA = 1000
+const PAGINAS_EN_PARALELO = 4
+
 export async function leerTodas<T>(
   supabase: SupabaseClient,
   table: string,
   columns: string,
   filtro?: (query: ReturnType<SupabaseClient["from"]>) => unknown,
 ): Promise<T[]> {
-  const rows: T[] = []
-  const pageSize = 1000
-  for (let offset = 0; ; offset += pageSize) {
-    let q = supabase.from(table).select(columns) as unknown as {
-      range: (from: number, to: number) => Promise<{ data: unknown[] | null; error: { message: string } | null }>
-    }
-    if (filtro) {
-      q = filtro(supabase.from(table)) as typeof q
-    }
-    const { data, error } = await q.range(offset, offset + pageSize - 1)
+  type Paginable = { range: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }> }
+  const pagina = async (indice: number): Promise<T[]> => {
+    const consulta = (filtro ? filtro(supabase.from(table)) : supabase.from(table).select(columns)) as Paginable
+    const desde = indice * TAM_PAGINA
+    const { data, error } = await consulta.range(desde, desde + TAM_PAGINA - 1)
     if (error) throw new Error(error.message)
-    const batch = (data ?? []) as T[]
-    rows.push(...batch)
-    if (batch.length < pageSize) break
+    return (data ?? []) as T[]
   }
-  return rows
+
+  const rows = await pagina(0)
+  if (rows.length < TAM_PAGINA) return rows
+  for (let siguiente = 1; ; siguiente += PAGINAS_EN_PARALELO) {
+    const lote = await Promise.all(Array.from({ length: PAGINAS_EN_PARALELO }, (_, i) => pagina(siguiente + i)))
+    for (const filas of lote) rows.push(...filas)
+    if (lote.some(filas => filas.length < TAM_PAGINA)) return rows
+  }
 }

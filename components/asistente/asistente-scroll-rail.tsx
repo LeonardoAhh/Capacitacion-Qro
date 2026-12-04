@@ -168,7 +168,7 @@ export function AsistenteScrollArea({
                   isActive
                     ? "h-3 w-1 bg-primary"
                     : isNear
-                      ? "size-1 bg-muted-foreground/70"
+                      ? "size-1 bg-muted-foreground"
                       : "size-1 bg-border",
                 )}
               />

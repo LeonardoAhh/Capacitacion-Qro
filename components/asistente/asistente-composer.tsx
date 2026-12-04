@@ -41,7 +41,8 @@ export function AsistenteComposer({
 
   return (
     <div className="safe-bottom-content shrink-0 pt-2">
-      <div className="focus-group flex items-end gap-2 rounded-2xl border border-border bg-muted/40 py-2 pl-3.5 pr-2 transition-colors duration-(--motion-fast-duration) focus-within:border-input focus-within:bg-card">
+      {/* Mismo trato que los demás campos: borde de campo (3:1), fondo de tarjeta y un solo contorno de foco (focus-group). */}
+      <div className="focus-group flex items-end gap-2 rounded-2xl border border-input bg-card py-2 pl-3.5 pr-2 transition-colors duration-(--motion-fast-duration) hover:border-muted-foreground">
         <textarea
           ref={textareaRef}
           rows={1}
@@ -69,7 +70,7 @@ export function AsistenteComposer({
           className={cn(
             "relative touch-target grid size-8 shrink-0 place-items-center rounded-md transition-colors duration-(--motion-fast-duration)",
             busy || canSend
-              ? "bg-primary text-primary-foreground hover:bg-primary/90"
+              ? "bg-primary text-primary-foreground ui-hover-primary"
               : "cursor-not-allowed bg-muted text-muted-foreground",
           )}
         >

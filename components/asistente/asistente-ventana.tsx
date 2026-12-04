@@ -2,12 +2,11 @@
 
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react"
 import { createPortal } from "react-dom"
-import { BadgeAlert } from "lucide-react"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { CircleAlert, RotateCcw } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { WorkspaceContainer } from "@/components/ui/workspace-container"
 import { cn } from "@/lib/utils"
+import { AccionMensaje } from "./asistente-acciones"
 
 /**
  * Marco del chat abierto. Tres formas con el mismo contenido:
@@ -46,17 +45,17 @@ export function AsistenteVentana({
   composer: ReactNode
   children: ReactNode
 }) {
+  // Un fallo es una línea discreta sobre el campo: ícono pequeño, la frase y Reintentar.
   const aviso = error && (
-    <div className="shrink-0 pt-2">
-      <Alert variant="destructive">
-        <BadgeAlert aria-hidden="true" className="size-4" />
-        <AlertDescription className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <span>{error}</span>
-          {onReintentar && (
-            <Button type="button" size="sm" variant="outline" onClick={onReintentar}>Reintentar</Button>
-          )}
-        </AlertDescription>
-      </Alert>
+    <div role="alert" className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 pt-2 text-body-sm text-foreground">
+      <CircleAlert aria-hidden="true" className="size-3.5 shrink-0 text-destructive" />
+      <span className="min-w-0">{error}</span>
+      {onReintentar && (
+        <AccionMensaje onClick={onReintentar} className="-ml-0.5 text-foreground">
+          <RotateCcw className="size-3.5" aria-hidden="true" />
+          <span>Reintentar</span>
+        </AccionMensaje>
+      )}
     </div>
   )
 
