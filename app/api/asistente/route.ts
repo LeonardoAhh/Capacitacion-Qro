@@ -7,6 +7,8 @@ import { construirSystemPrompt, type ModoAsistente, type WidgetsAsistente } from
 import { ejecutarHerramienta, etiquetaHerramienta, herramientasParaRol } from "@/lib/asistente/herramientas"
 
 export const runtime = "nodejs"
+/** Tope de la función en Vercel: varias rondas de consultas caben de sobra; más que esto ya no ayuda. */
+export const maxDuration = 120
 
 const CANDIDATOS_POR_MODO: Record<ModoAsistente, readonly string[]> = {
   rapido: ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.5-flash"],
@@ -203,7 +205,8 @@ async function autenticarUsuario(): Promise<{
 }
 
 // 504: el modelo no empezó a responder a tiempo (esperarPrimerDato).
-const esReintentable = (status: number) => status === 404 || status === 500 || status === 503 || status === 504 || status === 429
+// 400: un modelo puede no admitir algo de la petición (herramientas, ajustes); se prueba el siguiente.
+const esReintentable = (status: number) => status === 400 || status === 404 || status === 500 || status === 503 || status === 504 || status === 429
 
 export async function POST(request: Request) {
   const auth = await autenticarUsuario()
@@ -294,45 +297,65 @@ export async function POST(request: Request) {
 
     const llamar = async (modelName: string, payloadContents: GeminiContent[], conTools: boolean): Promise<Response> => {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:streamGenerateContent?alt=sse`
+      const espera = PRIMER_DATO_MS[parsed.data.mode]
       const intentar = async (conAjuste: boolean) => {
         const cancelar = new AbortController()
         const razonamiento = conAjuste ? ajusteDeRazonamiento(modelName, parsed.data.mode) : undefined
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey,
-          },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: systemPrompt }] },
-            contents: payloadContents,
-            ...(conTools && toolDeclarations.length > 0 ? { tools: [{ function_declarations: toolDeclarations }] } : {}),
-            generationConfig: {
-              temperature: 0.35,
-              maxOutputTokens: parsed.data.mode === "profundo" ? 1536 : 1024,
-              ...(razonamiento ? { thinkingConfig: razonamiento } : {}),
+        // El límite cubre también la espera de los encabezados, no solo la del primer fragmento.
+        const limite = setTimeout(() => cancelar.abort(), espera)
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey,
             },
-          }),
-          signal: AbortSignal.any([request.signal, cancelar.signal]),
-        })
-        return { res, cancelar, conAjuste: Boolean(razonamiento) }
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: systemPrompt }] },
+              contents: payloadContents,
+              ...(conTools && toolDeclarations.length > 0 ? { tools: [{ function_declarations: toolDeclarations }] } : {}),
+              generationConfig: {
+                temperature: 0.35,
+                maxOutputTokens: parsed.data.mode === "profundo" ? 1536 : 1024,
+                ...(razonamiento ? { thinkingConfig: razonamiento } : {}),
+              },
+            }),
+            signal: AbortSignal.any([request.signal, cancelar.signal]),
+          })
+          return { res, cancelar, conAjuste: Boolean(razonamiento) }
+        } catch (cause) {
+          if (request.signal.aborted || !cancelar.signal.aborted) throw cause
+          console.warn(`[asistente] ${modelName} no contestó en ${espera} ms; se intenta el siguiente.`)
+          return { res: new Response(null, { status: 504 }), cancelar, conAjuste: Boolean(razonamiento) }
+        } finally {
+          clearTimeout(limite)
+        }
+      }
+
+      /** Registra el rechazo de un modelo con lo necesario para diagnosticarlo (nunca llega a la persona). */
+      const registrarRechazo = async (res: Response, conAjuste: boolean) => {
+        if (res.ok || res.status === 504) return
+        const motivo = await res.clone().text().catch(() => "")
+        console.error(
+          `[asistente] ${modelName} HTTP ${res.status} (ronda ${historialHerramientas.length ? "con datos" : "inicial"}, ajuste de razonamiento: ${conAjuste ? "sí" : "no"}): ${motivo.slice(0, 300)}`,
+        )
       }
 
       let intento = await intentar(true)
-      // Un modelo que no admite el ajuste de razonamiento responde 400: se recuerda y se repite sin él.
+      await registrarRechazo(intento.res, intento.conAjuste)
+      // Un modelo que no admite el ajuste de razonamiento responde 400 (a veces con un mensaje
+      // genérico, "invalid argument"): se recuerda y se repite sin él.
       if (intento.res.status === 400 && intento.conAjuste) {
-        const motivo = await intento.res.clone().text().catch(() => "")
-        if (/think/i.test(motivo)) {
-          modelosSinAjusteDeRazonamiento.add(modelName)
-          intento = await intentar(false)
-        }
+        modelosSinAjusteDeRazonamiento.add(modelName)
+        intento = await intentar(false)
+        await registrarRechazo(intento.res, false)
       }
       if (!intento.res.ok || !intento.res.body) return intento.res
       const inicio = Date.now()
-      const vigilada = await esperarPrimerDato(intento.res, intento.cancelar, PRIMER_DATO_MS[parsed.data.mode])
+      const vigilada = await esperarPrimerDato(intento.res, intento.cancelar, espera)
       // Tiempos en los registros de Vercel para ubicar las esperas largas.
       if (vigilada) console.info(`[asistente] ${modelName} empezó a responder en ${Date.now() - inicio} ms`)
-      if (!vigilada) console.warn(`[asistente] ${modelName} no empezó a responder en ${PRIMER_DATO_MS[parsed.data.mode]} ms; se intenta el siguiente.`)
+      if (!vigilada) console.warn(`[asistente] ${modelName} no empezó a responder en ${espera} ms; se intenta el siguiente.`)
       return vigilada ?? new Response(null, { status: 504 })
     }
 

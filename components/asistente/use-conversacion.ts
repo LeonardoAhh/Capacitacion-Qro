@@ -13,7 +13,11 @@ const AVISOS = {
   sinRespuesta: "No pude responder ahora.",
   sinInternet: "Sin conexión. Revisa tu internet.",
   vacia: "No tuve una respuesta. Prueba a preguntarlo de otra forma.",
+  lento: "Tardó demasiado en responder.",
 } as const
+
+/** Sin ningún dato del servidor en este tiempo, se corta la espera y se ofrece reintentar. */
+const SIN_DATOS_MS = 90_000
 
 /** Cuánto dura la rana en "listo" después de responder. */
 const CELEBRACION_MS = 3600
@@ -103,6 +107,14 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
     const quitarRespuesta = () => actualizarMensajes(prev => prev.filter(item => item.id !== assistantId))
     const controller = new AbortController()
     abortRef.current = controller
+    // Vigía: cada dato que llega lo reinicia; si se cumple, la espera se corta como "tardó demasiado".
+    let porTiempo = false
+    let vigia = 0
+    const vigilar = () => {
+      window.clearTimeout(vigia)
+      vigia = window.setTimeout(() => { porTiempo = true; controller.abort() }, SIN_DATOS_MS)
+    }
+    vigilar()
 
     try {
       const response = await fetch("/api/asistente", {
@@ -141,6 +153,7 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
           rawBuffer += decoder.decode()
           break
         }
+        vigilar()
         const chunk = decoder.decode(value, { stream: true })
         if (!chunk) continue
         rawBuffer += chunk
@@ -190,6 +203,14 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
       if (widgets?.autoNavigate) onAutoNavigate(widgets.autoNavigate)
       celebrar()
     } catch (cause) {
+      if ((cause as { name?: string })?.name === "AbortError" && porTiempo) {
+        // Lo que alcanzó a llegar se conserva; si no llegó nada, la pregunta queda para reintentar.
+        actualizarMensajes(prev => prev.flatMap(item =>
+          item.id !== assistantId ? [item] : item.content ? [item] : []))
+        setError(AVISOS.lento)
+        setMascotState("idle")
+        return
+      }
       if ((cause as { name?: string })?.name === "AbortError") {
         actualizarMensajes(prev => prev.map(item =>
           item.id === assistantId && !item.content ? { ...item, content: "Respuesta detenida.", stopped: true } : item,
@@ -201,6 +222,7 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
       setError(navigator.onLine === false ? AVISOS.sinInternet : AVISOS.sinRespuesta)
       setMascotState("idle")
     } finally {
+      window.clearTimeout(vigia)
       if (abortRef.current === controller) abortRef.current = null
     }
   }, [actualizarMensajes, busy, celebrar, onAutoNavigate, pathname, userId])
