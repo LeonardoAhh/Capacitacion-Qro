@@ -49,12 +49,17 @@ interface DataTableColumnMeta {
   cellClassName?: string
 }
 
-const features = tableFeatures({
+// Tipo escrito a mano y pasado explícito: inferirlo con `typeof features` dependía del orden en que
+// TypeScript revisaba los archivos y a veces dejaba `row`/`table` de las celdas como `any`.
+type DataTableFeatures = {
+  columnVisibilityFeature: typeof columnVisibilityFeature
+  columnMeta: DataTableColumnMeta
+}
+
+const features = tableFeatures<DataTableFeatures>({
   columnVisibilityFeature,
   columnMeta: {} as DataTableColumnMeta,
 })
-
-type DataTableFeatures = typeof features
 
 export type DataTableColumnDef<T extends RowData> = DisplayColumnDef<DataTableFeatures, T, unknown>
 export type DataTableInstance<T extends RowData> = ReactTable<DataTableFeatures, T>
