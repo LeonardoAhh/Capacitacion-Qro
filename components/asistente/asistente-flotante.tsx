@@ -71,7 +71,7 @@ export function AsistenteFlotante() {
   }, [desktop, expandido, router])
 
   const userId = user?.id
-  const { messages, mascotState, busy, error, enviar, detener, reiniciar, celebrar } = useConversacion({
+  const { messages, mascotState, busy, error, puedeReintentar, enviar, regenerar, editar, detener, reiniciar, celebrar } = useConversacion({
     userId,
     pathname,
     onAutoNavigate: navegarDesdeChat,
@@ -168,7 +168,7 @@ export function AsistenteFlotante() {
 
   const preguntar = (texto: string) => {
     setInput("")
-    void enviar(texto)
+    enviar(texto)
   }
   const abrir = (consulta?: string) => {
     setGloboRuta(null)
@@ -216,6 +216,8 @@ export function AsistenteFlotante() {
   }
 
   const tieneMensajes = messages.length > 0
+  // Cada pregunta nueva (o editada) devuelve el hilo al final.
+  const ultimaPregunta = [...messages].reverse().find(m => m.role === "user")?.id
   const flotante = desktop && !expandido && panelDrag.position
 
   return (
@@ -226,6 +228,7 @@ export function AsistenteFlotante() {
       posicion={flotante ? { left: panelDrag.position!.x, top: panelDrag.position!.y } : undefined}
       arrastrando={panelDrag.dragging}
       error={error}
+      onReintentar={puedeReintentar && !busy ? regenerar : undefined}
       encabezado={
         <AsistenteEncabezado
           nombre={NOMBRE_ASISTENTE}
@@ -253,8 +256,8 @@ export function AsistenteFlotante() {
       }
     >
       {tieneMensajes ? (
-        <AsistenteScrollArea>
-          <AsistenteMensajes messages={messages} thinking={mascotState === "thinking"} streaming={busy} onNavigate={navegarDesdeChat} />
+        <AsistenteScrollArea ancla={ultimaPregunta}>
+          <AsistenteMensajes messages={messages} streaming={busy} onNavigate={navegarDesdeChat} onRegenerar={regenerar} onEditar={editar} />
         </AsistenteScrollArea>
       ) : (
         <AsistenteInicio

@@ -1,0 +1,81 @@
+/**
+ * Markdown corto de las respuestas del asistente, convertido a bloques sin HTML crudo: párrafos,
+ * títulos, listas (con o sin numerar) y tablas. Un mismo bloque puede mezclar una frase y una
+ * lista ("Los más atrasados:" seguido de viñetas); cada parte sale con su forma.
+ */
+export type BloqueMarkdown =
+  | { tipo: "parrafo"; lineas: string[] }
+  | { tipo: "titulo"; texto: string }
+  | { tipo: "lista"; numerada: boolean; items: string[] }
+  | { tipo: "tabla"; encabezados: string[]; filas: string[][]; numericas: boolean[] }
+
+const VINETA = /^\s*[-*•]\s+/
+const NUMERO = /^\s*\d+[.)]\s+/
+const TITULO = /^\s*#{1,4}\s+/
+const FILA_TABLA = /^\s*\|.*\|\s*$/
+const SEPARADOR_TABLA = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/
+const CIFRA = /^[\s$+\-−]*[\d.,]+\s*%?\s*$/
+
+const celdas = (linea: string) =>
+  linea.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(celda => celda.trim())
+
+export function analizarMarkdown(texto: string): BloqueMarkdown[] {
+  const lineas = texto.replace(/\r\n?/g, "\n").split("\n")
+  const bloques: BloqueMarkdown[] = []
+
+  for (let i = 0; i < lineas.length;) {
+    const linea = lineas[i]
+    if (!linea.trim()) { i++; continue }
+
+    if (TITULO.test(linea)) {
+      bloques.push({ tipo: "titulo", texto: linea.replace(TITULO, "").trim() })
+      i++
+      continue
+    }
+
+    // Tabla: encabezado, separador |---| y al menos una fila.
+    if (FILA_TABLA.test(linea) && i + 1 < lineas.length && SEPARADOR_TABLA.test(lineas[i + 1])) {
+      const encabezados = celdas(linea)
+      const filas: string[][] = []
+      i += 2
+      while (i < lineas.length && FILA_TABLA.test(lineas[i])) {
+        const fila = celdas(lineas[i])
+        filas.push(encabezados.map((_, col) => fila[col] ?? ""))
+        i++
+      }
+      const numericas = encabezados.map((_, col) =>
+        filas.length > 0 && filas.every(fila => !fila[col] || CIFRA.test(fila[col].replace(/\*\*/g, ""))),
+      )
+      bloques.push({ tipo: "tabla", encabezados, filas, numericas })
+      continue
+    }
+
+    const numerada = NUMERO.test(linea)
+    if (numerada || VINETA.test(linea)) {
+      const patron = numerada ? NUMERO : VINETA
+      const items: string[] = []
+      while (i < lineas.length && patron.test(lineas[i])) {
+        items.push(lineas[i].replace(patron, "").trim())
+        i++
+      }
+      bloques.push({ tipo: "lista", numerada, items })
+      continue
+    }
+
+    const parrafo: string[] = []
+    while (
+      i < lineas.length && lineas[i].trim() &&
+      !TITULO.test(lineas[i]) && !VINETA.test(lineas[i]) && !NUMERO.test(lineas[i]) && !FILA_TABLA.test(lineas[i])
+    ) {
+      parrafo.push(lineas[i].trimEnd())
+      i++
+    }
+    if (parrafo.length) bloques.push({ tipo: "parrafo", lineas: parrafo })
+    else {
+      // Una fila suelta con | que no forma tabla se muestra como texto.
+      bloques.push({ tipo: "parrafo", lineas: [linea.trim()] })
+      i++
+    }
+  }
+  return bloques
+}

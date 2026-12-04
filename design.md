@@ -369,6 +369,10 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 - Expanded view: it takes main's place (mounted in `.workspace-stage`, so header and sidebar stay in view) inside the 96rem `WorkspaceContainer`, as one `Card` that enters like a page (`page-enter`). Header actions span the card; the thread and the composer stay in a reading column of `--assistant-thread-width` (48rem, about 90 characters), because a 96rem line is not readable. The choice is remembered in the browser; going to another page minimizes it so the page shows.
 - Closed, it is the draggable frog with its welcome and per-page hint bubbles. Escape minimizes from any frame. On desktop the cursor lands in the composer when it opens, changes size or finishes a reply.
 - The conversation lives in the browser (`localStorage`, one per user, last 24 messages): it costs nothing in Supabase and survives reloads and module changes.
+- Replies render short Markdown (`lib/asistente/markdown.ts`): paragraphs, small titles, lists (a lead-in line followed by bullets keeps both) and tables. Tables stay flat inside the chat (hairline, muted header, `text-eyebrow` uppercase heads, numeric columns right-aligned with `tabular-nums`) and scroll sideways inside their frame on phones.
+- Every finished reply shows its actions in plain sight, icon plus word in muted `body-sm`: Copiar, and on the last one Regenerar (also after a stopped reply). The last question shows Editar: it edits in place (Enter sends, Escape cancels without closing the chat) and replaces the answer that followed.
+- The composer stays writable while a reply arrives; only sending is blocked and the button stops the reply. An error keeps the question in the thread and offers Reintentar in the alert.
+- The thread follows a reply only while the reader is at the end; scrolling up leaves them there with an "Ir al final" button. A new or edited question brings the thread back to the end.
 
 ### Bands
 

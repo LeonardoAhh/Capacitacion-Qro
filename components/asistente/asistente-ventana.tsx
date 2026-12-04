@@ -4,6 +4,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react"
 import { createPortal } from "react-dom"
 import { BadgeAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { WorkspaceContainer } from "@/components/ui/workspace-container"
 import { cn } from "@/lib/utils"
@@ -23,6 +24,7 @@ export function AsistenteVentana({
   arrastrando,
   encabezado,
   error,
+  onReintentar,
   composer,
   children,
 }: {
@@ -34,6 +36,8 @@ export function AsistenteVentana({
   arrastrando: boolean
   encabezado: ReactNode
   error: string | null
+  /** Si la pregunta quedó sin respuesta, el aviso ofrece volver a intentarlo. */
+  onReintentar?: () => void
   composer: ReactNode
   children: ReactNode
 }) {
@@ -41,7 +45,12 @@ export function AsistenteVentana({
     <div className="shrink-0 pt-2">
       <Alert variant="destructive">
         <BadgeAlert aria-hidden="true" className="size-4" />
-        <AlertDescription>{error}</AlertDescription>
+        <AlertDescription className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span>{error}</span>
+          {onReintentar && (
+            <Button type="button" size="sm" variant="outline" onClick={onReintentar}>Reintentar</Button>
+          )}
+        </AlertDescription>
       </Alert>
     </div>
   )

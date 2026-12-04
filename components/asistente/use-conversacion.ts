@@ -82,16 +82,14 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
     setError(null)
   }, [detener, userId])
 
-  const enviar = useCallback(async (rawText: string) => {
-    const text = rawText.trim()
-    if (!text || busy || !userId) return
+  /** Pide la respuesta a la última pregunta de `history` y la pinta en vivo. */
+  const responder = useCallback(async (history: MensajeAsistente[]) => {
+    if (busy || !userId || history[history.length - 1]?.role !== "user") return
 
     limpiarCelebracion()
     setError(null)
 
-    const userMsg: MensajeAsistente = { id: nuevoIdMensaje(), role: "user", content: text }
     const assistantId = nuevoIdMensaje()
-    const history = [...messages, userMsg]
     actualizarMensajes(() => [...history, { id: assistantId, role: "assistant", content: "" }], false)
     setMascotState("thinking")
 
@@ -198,7 +196,36 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
     } finally {
       if (abortRef.current === controller) abortRef.current = null
     }
-  }, [actualizarMensajes, busy, celebrar, messages, onAutoNavigate, pathname, userId])
+  }, [actualizarMensajes, busy, celebrar, onAutoNavigate, pathname, userId])
 
-  return { messages, mascotState, busy, error, enviar, detener, reiniciar, celebrar }
+  const enviar = useCallback((rawText: string) => {
+    const text = rawText.trim()
+    if (!text) return
+    void responder([...messages, { id: nuevoIdMensaje(), role: "user", content: text }])
+  }, [messages, responder])
+
+  /** Hasta la última pregunta, sin las respuestas que le siguen (detenidas o con error). */
+  const hastaUltimaPregunta = useCallback(() => {
+    let fin = messages.length
+    while (fin > 0 && messages[fin - 1].role !== "user") fin--
+    return messages.slice(0, fin)
+  }, [messages])
+
+  /** Vuelve a preguntar lo mismo: tras un error o para obtener otra respuesta. */
+  const regenerar = useCallback(() => {
+    const base = hastaUltimaPregunta()
+    if (base.length) void responder(base)
+  }, [hastaUltimaPregunta, responder])
+
+  /** Cambia una pregunta y descarta lo que venía después de ella. */
+  const editar = useCallback((id: string, texto: string) => {
+    const indice = messages.findIndex(m => m.id === id && m.role === "user")
+    if (indice < 0 || !texto.trim()) return
+    void responder([...messages.slice(0, indice), { id: nuevoIdMensaje(), role: "user", content: texto.trim() }])
+  }, [messages, responder])
+
+  /** Hay una pregunta sin respuesta: el error ofrece reintentar. */
+  const puedeReintentar = Boolean(error) && messages[messages.length - 1]?.role === "user"
+
+  return { messages, mascotState, busy, error, puedeReintentar, enviar, regenerar, editar, detener, reiniciar, celebrar }
 }

@@ -1,21 +1,33 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { ArrowDown } from "lucide-react"
+import { useAppReducedMotion } from "@/components/app-transition"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const DOT_COUNT = 12
+/** A esta distancia del final (px) se considera que la persona está leyendo lo último. */
+const CERCA_DEL_FINAL = 48
 
 /**
  * Contenedor con scroll sin barra nativa y riel lateral punteado interactivo:
  * aparece solo cuando hay desborde, resalta la posición actual y permite saltar o arrastrar.
+ * Sigue la respuesta mientras llega solo si la persona está al final; si subió a leer, la deja
+ * ahí y ofrece "Ir al final". Al cambiar `ancla` (una pregunta nueva) vuelve al final.
  */
 export function AsistenteScrollArea({
   children,
   className,
+  ancla,
 }: {
   children: ReactNode
   className?: string
+  ancla?: string
 }) {
+  const reduced = useAppReducedMotion()
+  const pegadoRef = useRef(true)
+  const [lejos, setLejos] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const hideTimerRef = useRef<number | null>(null)
@@ -24,9 +36,18 @@ export function AsistenteScrollArea({
   const [metrics, setMetrics] = useState({ scrollable: false, ratio: 1 })
   const [scrolling, setScrolling] = useState(false)
 
+  const irAlFinal = useCallback((behavior: ScrollBehavior) => {
+    const el = scrollRef.current
+    if (!el) return
+    pegadoRef.current = true
+    setLejos(false)
+    el.scrollTo({ top: el.scrollHeight, behavior })
+  }, [])
+
   const syncMetrics = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
+    if (pegadoRef.current) el.scrollTop = el.scrollHeight
     const maxScroll = el.scrollHeight - el.clientHeight
     const scrollable = maxScroll > 12
     const ratio = scrollable ? Math.min(1, Math.max(0, el.scrollTop / maxScroll)) : 1
@@ -42,6 +63,9 @@ export function AsistenteScrollArea({
     if (!el) return
 
     const onScroll = () => {
+      const cerca = el.scrollHeight - el.scrollTop - el.clientHeight < CERCA_DEL_FINAL
+      pegadoRef.current = cerca
+      setLejos(!cerca)
       syncMetrics()
       setScrolling(true)
       if (hideTimerRef.current !== null) window.clearTimeout(hideTimerRef.current)
@@ -63,6 +87,10 @@ export function AsistenteScrollArea({
       if (hideTimerRef.current !== null) window.clearTimeout(hideTimerRef.current)
     }
   }, [syncMetrics])
+
+  useEffect(() => {
+    if (ancla !== undefined) irAlFinal(reduced ? "auto" : "smooth")
+  }, [ancla, irAlFinal, reduced])
 
   const scrollToClientY = useCallback((clientY: number) => {
     const el = scrollRef.current
@@ -87,6 +115,19 @@ export function AsistenteScrollArea({
       >
         {children}
       </div>
+
+      {metrics.scrollable && lejos && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => irAlFinal(reduced ? "auto" : "smooth")}
+          className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 shadow-(--floating-shadow)"
+        >
+          <ArrowDown className="size-3.5" aria-hidden="true" />
+          Ir al final
+        </Button>
+      )}
 
       {metrics.scrollable && (
         <div
