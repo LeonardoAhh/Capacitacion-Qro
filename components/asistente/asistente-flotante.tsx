@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useWorkspaceSwitchActive } from "@/components/workspace-switch-overlay"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import { globoParaRuta, saludoPersonalizado, subtituloParaRuta } from "@/lib/asistente/conocimiento"
+import { globoParaRuta, presentacionBienvenida, saludoPersonalizado, subtituloParaRuta } from "@/lib/asistente/conocimiento"
 import { usePaginaLista } from "@/lib/asistente/disponible"
 import { useEscenario } from "@/lib/asistente/escenario"
 import { usePulsoAsistente } from "@/lib/asistente/use-pulso-asistente"
@@ -44,7 +44,7 @@ export function AsistenteFlotante() {
   const router = useRouter()
   const { user, loading: userLoading } = useUser()
   const { profile } = useProfile(user?.id)
-  const { isEvaluador, loading: roleLoading } = useRole()
+  const { role, isEvaluador, loading: roleLoading } = useRole()
   // Solo sobre una página del sistema ya cargada: nunca en login, cargas, offline o 404.
   const paginaLista = usePaginaLista()
   const desktop = useMediaQuery(DESKTOP_QUERY)
@@ -195,6 +195,7 @@ export function AsistenteFlotante() {
             <AsistenteBienvenida
               visible={bienvenida && !fabDrag.dragging}
               saludo={saludoPersonalizado(nombrePropio(nombreUsuario))}
+              presentacion={presentacionBienvenida(role, NOMBRE_ASISTENTE, inicioSesion ?? "")}
               nombreAsistente={NOMBRE_ASISTENTE}
               resumen={pulso?.resumenDia.texto ?? (pulsoTardo ? undefined : null)}
               side={globoSide}

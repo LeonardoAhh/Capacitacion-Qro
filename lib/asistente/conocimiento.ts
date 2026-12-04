@@ -1,5 +1,5 @@
-import { ROLE_POLICIES, type AppRole } from "@/lib/constants/roles"
-import { getRouteLabel } from "@/lib/navigation"
+import { canAccessRoute, ROLE_POLICIES, type AppRole } from "@/lib/constants/roles"
+import { getRouteLabel, SAFETY_HOME_PATH } from "@/lib/navigation"
 import { recuperarGuiaRelevante } from "./guia-indexada"
 
 export type ModoAsistente = "rapido" | "equilibrado" | "profundo"
@@ -265,6 +265,27 @@ export function globoParaRuta(pathname: string, nombre?: string | null): GloboCo
   if (match) return { texto: match.texto, consulta: match.consulta }
   const corto = nombre?.trim().split(/\s+/)[0]
   return { texto: corto ? `Hola ${corto}, aquí ando si ocupas ayuda.` : "Aquí ando si necesitas ayuda." }
+}
+
+/**
+ * Frase de presentación de la bienvenida. Cambia en cada inicio de sesión para no repetir siempre
+ * lo mismo, y solo menciona lo que el rol puede pedir de verdad (cada una con la ruta que exige).
+ */
+const PRESENTACIONES: readonly { texto: (asistente: string) => string; ruta?: string }[] = [
+  { texto: asistente => `Soy ${asistente}, tu asistente. Pregúntame cómo hacer algo o qué está pendiente.` },
+  { texto: () => "¿Buscas un dato? Pregúntame y lo consulto en el sistema." },
+  { texto: () => "Puedo explicarte por qué alguien no aparece o qué curso le falta.", ruta: "/plantilla" },
+  { texto: () => "Si hay evaluaciones atrasadas, puedo decirte de quién son y redactar el recordatorio.", ruta: "/cumplimiento" },
+  { texto: () => "Puedo pasarte una lista a Excel o PDF. Solo pídemela.", ruta: "/plantilla" },
+  { texto: () => "Puedo decirte qué hallazgos vencen pronto y quién es responsable.", ruta: SAFETY_HOME_PATH },
+]
+
+/** Una presentación para el rol; la misma durante un inicio de sesión (`semilla`), otra en el siguiente. */
+export function presentacionBienvenida(role: AppRole, asistente: string, semilla: string): string {
+  const opciones = PRESENTACIONES.filter(p => !p.ruta || canAccessRoute(role, p.ruta))
+  let hash = 0
+  for (const caracter of semilla) hash = (hash * 31 + caracter.charCodeAt(0)) >>> 0
+  return opciones[hash % opciones.length].texto(asistente)
 }
 
 /** Saludo cercano según la hora del día y el nombre visible de la persona. */
