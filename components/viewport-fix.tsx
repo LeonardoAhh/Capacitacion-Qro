@@ -13,12 +13,15 @@ export function ViewportFix() {
     }
 
     const setVisualVh = () => {
-      if (!window.visualViewport) return
-      // Altura real visible (se reduce cuando aparece el teclado)
-      document.documentElement.style.setProperty(
-        "--visual-viewport-height",
-        `${window.visualViewport.height}px`
-      )
+      const vv = window.visualViewport
+      if (!vv) return
+      const raiz = document.documentElement
+      // Altura real visible (se reduce cuando aparece el teclado) y cuánto se desplazó, para que
+      // una capa fija a pantalla completa (el asistente en el teléfono) quede justo sobre el teclado.
+      raiz.style.setProperty("--visual-viewport-height", `${vv.height}px`)
+      raiz.style.setProperty("--visual-viewport-offset-top", `${vv.offsetTop}px`)
+      // Teclado abierto: la parte visible es bastante menor que la ventana.
+      raiz.toggleAttribute("data-teclado", window.innerHeight - vv.height > 150)
     }
 
     // Inicializar ambas
