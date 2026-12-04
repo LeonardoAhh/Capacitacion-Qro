@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation"
 import Sidebar, { useSidebar } from "@/components/sidebar"
 import { InstallPrompt } from "@/components/install-prompt"
 import { Changelog } from "@/components/changelog"
+import { useMarcarPaginaLista } from "@/lib/asistente/disponible"
 import Header, { type HeaderCrumb } from "@/components/header"
 import { useRole, useUser } from "@/lib/hooks"
 import { homeFor } from "@/lib/constants/roles"
@@ -104,7 +105,10 @@ export default function Dashboard({ content, headerTitle, headerParents, fullWid
 
   // Header y barra lateral se muestran ya con el rol resuelto: no necesitan revisar la carga.
   // El espacio de trabajo solo falta al hidratar; al navegar entre páginas ya está.
-  if (roleLoading || userLoading || !user || !workspace || !allowed) return <AppTransition message="Cargando espacio de trabajo…" />
+  const cargando = roleLoading || userLoading || !user || !workspace || !allowed
+  // El asistente aparece solo con la página ya cargada (nunca en pantallas de carga ni al cerrar sesión).
+  useMarcarPaginaLista(!cargando && !signingOut)
+  if (cargando) return <AppTransition message="Cargando espacio de trabajo…" />
 
   return (
     // La barra de estado la reserva el header en móvil y el contenedor en escritorio (globals.css).

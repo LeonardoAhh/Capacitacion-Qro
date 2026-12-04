@@ -1,13 +1,16 @@
 import type { ReactNode } from "react"
+import { Card } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 
-/** Grupo de ajustes: rótulo pequeño opcional y filas separadas por una línea. */
+/** Grupo de ajustes sobre tarjeta elevada: rótulo pequeño opcional y filas separadas por una línea. */
 export function SettingsGroup({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section className="space-y-1">
-      {title && <h3 className="text-eyebrow uppercase text-muted-foreground">{title}</h3>}
-      <div className="divide-y">{children}</div>
-    </section>
+    <Card asChild className="p-(--card-padding)">
+      <section className="space-y-1">
+        {title && <h3 className="pb-1 text-eyebrow uppercase text-muted-foreground">{title}</h3>}
+        <div className="divide-y">{children}</div>
+      </section>
+    </Card>
   )
 }
 
@@ -19,7 +22,7 @@ export function SettingsRow({ label, description, htmlFor, children }: {
   children: ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <div className="flex flex-col gap-2 py-3 first:pt-1 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="min-w-0 flex-1">
         {htmlFor
           ? <Label htmlFor={htmlFor} className="cursor-pointer text-label-sm text-foreground">{label}</Label>

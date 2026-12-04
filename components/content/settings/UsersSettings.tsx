@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { RefreshCw } from "lucide-react"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROLE_POLICIES, toAppRole } from "@/lib/constants/roles"
 import { supabase } from "@/lib/supabase/client"
@@ -21,13 +21,14 @@ type Cuenta = {
   version_app: string | null
 }
 
-const NOTE = "py-3 text-body-md text-muted-foreground"
+const NOTE = "py-2 text-body-md text-muted-foreground"
+const ACCOUNTS_GRID = "grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2"
 
-/** "En línea", "Hace 12 min", "Hace 3 h", "Hace 2 días" o la fecha; "Sin actividad" si nunca avisó. */
+/** "Ahora", "Hace 12 min", "Hace 3 h", "Hace 2 días" o la fecha; "Sin actividad" si nunca avisó. */
 function ultimaVez(vistoEn: string | null, ahora: number): string {
   if (!vistoEn) return "Sin actividad"
   const diferencia = ahora - new Date(vistoEn).getTime()
-  if (diferencia < CONECTADO_MS) return "En línea"
+  if (diferencia < CONECTADO_MS) return "Ahora"
   const minutos = Math.round(diferencia / 60_000)
   if (minutos < 60) return `Hace ${minutos} min`
   const horas = Math.round(minutos / 60)
@@ -37,19 +38,38 @@ function ultimaVez(vistoEn: string | null, ahora: number): string {
   return new Date(vistoEn).toLocaleDateString("es-MX", { dateStyle: "medium" })
 }
 
-/** Una cuenta por línea: nombre, rol y última vez; insignia solo si su versión quedó atrás. */
-function FilaCuenta({ cuenta, ahora, publicada }: { cuenta: Cuenta; ahora: number; publicada: string }) {
+/** Celda de cuenta en cuadrícula 2x2: nombre/rol a la izquierda, estatus/tiempo a la derecha. */
+function CuentaItem({ cuenta, ahora, publicada }: { cuenta: Cuenta; ahora: number; publicada: string }) {
   const nombre = cuenta.display_name?.trim() || cuenta.email || "Sin nombre"
   const rol = ROLE_POLICIES[toAppRole(cuenta.role)].label
+  const enLinea = Boolean(cuenta.visto_en && ahora - new Date(cuenta.visto_en).getTime() < CONECTADO_MS)
   const atrasada = Boolean(publicada && cuenta.version_app && cuenta.version_app !== publicada)
+  const alDia = Boolean(publicada && cuenta.version_app && cuenta.version_app === publicada)
+  const tiempo = ultimaVez(cuenta.visto_en, ahora)
+
   return (
-    <li className="flex min-h-11 items-center justify-between gap-3 py-1.5" title={cuenta.email ?? undefined}>
-      <span className="min-w-0 truncate text-label-sm text-foreground">{nombre}</span>
-      <span className="flex shrink-0 items-center gap-2 text-body-sm text-muted-foreground">
-        <span className="hidden sm:inline">{rol} ·</span>
-        {ultimaVez(cuenta.visto_en, ahora)}
-        {atrasada && <Badge variant="warning" size="sm" title={`Tiene la del ${formatoVersion(cuenta.version_app ?? "")}`}>Desactualizada</Badge>}
-      </span>
+    <li
+      className="flex flex-col justify-between gap-2 rounded-md border border-border p-3"
+      title={cuenta.email ?? undefined}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span className="min-w-0 truncate text-label-sm text-foreground">{nombre}</span>
+        {atrasada ? (
+          <Badge variant="warning" size="sm" title={`Tiene la del ${formatoVersion(cuenta.version_app ?? "")}`}>
+            Desactualizada
+          </Badge>
+        ) : enLinea ? (
+          <Badge variant="success" size="sm">En línea</Badge>
+        ) : alDia ? (
+          <Badge variant="success" size="sm">Al día</Badge>
+        ) : (
+          <Badge variant="outline" size="sm">Inactiva</Badge>
+        )}
+      </div>
+      <div className="flex items-center justify-between gap-2 text-body-sm text-muted-foreground">
+        <span className="min-w-0 truncate">{rol}</span>
+        <span className="shrink-0 tabular-nums">{tiempo}</span>
+      </div>
     </li>
   )
 }
@@ -107,31 +127,35 @@ export function UsersSettings() {
       </div>
 
       {error ? (
-        <p role="alert" className="py-3 text-body-md text-destructive">{error}</p>
+        <Card className="p-(--card-padding)">
+          <p role="alert" className="text-body-md text-destructive">{error}</p>
+        </Card>
       ) : !cuentas ? (
-        <div role="status" aria-label="Cargando cuentas" className="space-y-2">
-          {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-11 w-full" />)}
-        </div>
+        <Card role="status" aria-label="Cargando cuentas" className="grid grid-cols-1 gap-3 p-(--card-padding) sm:grid-cols-2">
+          {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-18 w-full rounded-md" />)}
+        </Card>
       ) : (
         <>
           <SettingsGroup title={`Conectados ahora · ${conectadas.length}`}>
-            {conectadas.length === 0
-              ? <p className={NOTE}>Nadie tiene la app abierta en este momento.</p>
-              : <ul className="divide-y">{conectadas.map(cuenta => <FilaCuenta key={cuenta.user_id} cuenta={cuenta} ahora={ahora} publicada={publicada} />)}</ul>}
+            {conectadas.length === 0 ? (
+              <p className={NOTE}>Nadie tiene la app abierta en este momento.</p>
+            ) : (
+              <ul className={ACCOUNTS_GRID}>
+                {conectadas.map(cuenta => (
+                  <CuentaItem key={cuenta.user_id} cuenta={cuenta} ahora={ahora} publicada={publicada} />
+                ))}
+              </ul>
+            )}
           </SettingsGroup>
 
-          {/* Plegadas: casi siempre son la mayoría y no hace falta verlas para saber quién está. */}
           {inactivas.length > 0 && (
-            <Accordion type="single" collapsible>
-              <AccordionItem value="inactivas" className="border-b-0">
-                <AccordionTrigger className="text-eyebrow uppercase text-muted-foreground hover:text-foreground hover:no-underline">
-                  Sin actividad reciente · {inactivas.length}
-                </AccordionTrigger>
-                <AccordionContent className="pb-0">
-                  <ul className="divide-y">{inactivas.map(cuenta => <FilaCuenta key={cuenta.user_id} cuenta={cuenta} ahora={ahora} publicada={publicada} />)}</ul>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+            <SettingsGroup title={`Sin actividad reciente · ${inactivas.length}`}>
+              <ul className={ACCOUNTS_GRID}>
+                {inactivas.map(cuenta => (
+                  <CuentaItem key={cuenta.user_id} cuenta={cuenta} ahora={ahora} publicada={publicada} />
+                ))}
+              </ul>
+            </SettingsGroup>
           )}
         </>
       )}

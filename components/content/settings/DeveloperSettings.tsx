@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { MaintenancePreview } from "@/components/maintenance-preview"
 import { useMaintenanceMode } from "@/lib/hooks/useMaintenanceMode"
@@ -43,11 +44,15 @@ export function DeveloperSettings({ onNavigate }: { onNavigate?: () => void }) {
     <div className="space-y-4">
       <SettingsGroup title="Mantenimiento">
         <SettingsRow label="Pausar la app" description="Nadie más podrá entrar hasta que lo desactives." htmlFor="maintenance-mode">
-          <Switch id="maintenance-mode" checked={isMaintenance} onCheckedChange={saveMaintenance}
-            disabled={busy || (!isMaintenance && !validDuration)} />
+          {loading ? (
+            <Skeleton className="h-6 w-11 rounded-md" aria-label="Cargando estado de mantenimiento" />
+          ) : (
+            <Switch id="maintenance-mode" checked={isMaintenance} onCheckedChange={saveMaintenance}
+              disabled={busy || (!isMaintenance && !validDuration)} />
+          )}
         </SettingsRow>
         <SettingsRow label="Tiempo estimado" htmlFor="maintenance-duration"
-          description={fin ? `Termina aprox. el ${fin}.` : "Se muestra como cuenta regresiva a los usuarios."}>
+          description={fin ? `Termina aprox. el ${fin.endsWith(".") ? fin : `${fin}.`}` : "Se muestra como cuenta regresiva a los usuarios."}>
           <div className="flex w-full items-center gap-2 sm:w-auto">
             <Input id="maintenance-duration" type="number" min="1" step="1" value={duration} onChange={event => setDuration(event.target.value)}
               disabled={busy} aria-invalid={!validDuration} className="w-20" />

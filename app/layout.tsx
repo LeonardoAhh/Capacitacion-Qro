@@ -8,6 +8,7 @@ import { ActivityReporter } from "@/components/activity-reporter"
 import { Toaster } from "@/components/ui/toast/toaster"
 import { ConfirmProvider } from "@/components/ui/confirm-dialog"
 import { ConnectionStatus } from "@/components/connection-status"
+import { AsistenteFlotante } from "@/components/asistente/asistente-flotante"
 import { UpdateBanner } from "@/components/update-banner"
 import { MaintenanceGuard } from "@/components/maintenance-guard"
 import { ViewportFix } from "@/components/viewport-fix"
@@ -98,6 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Toaster />
                 <ConfirmProvider />
                 <ConnectionStatus />
+                <AsistenteFlotante />
               </RoleProvider>
             </UserProvider>
             </WorkspaceSwitchProvider>

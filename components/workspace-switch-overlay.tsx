@@ -22,6 +22,7 @@ interface Destino {
 type StartWorkspaceSwitch = (label: string, path: string, onCovered?: () => void) => void
 
 const WorkspaceSwitchContext = createContext<StartWorkspaceSwitch | null>(null)
+const WorkspaceSwitchActiveContext = createContext(false)
 
 function normalizePath(path: string | null): string {
   if (!path || path === "/") return "/"
@@ -102,6 +103,7 @@ export function WorkspaceSwitchProvider({ children }: { children: ReactNode }) {
 
   return (
     <WorkspaceSwitchContext.Provider value={start}>
+      <WorkspaceSwitchActiveContext.Provider value={destino !== null}>
       {children}
       <AnimatePresence>
         {destino && (
@@ -112,8 +114,14 @@ export function WorkspaceSwitchProvider({ children }: { children: ReactNode }) {
           />
         )}
       </AnimatePresence>
+      </WorkspaceSwitchActiveContext.Provider>
     </WorkspaceSwitchContext.Provider>
   )
+}
+
+/** true mientras la capa "Entrando a…" cubre la pantalla (p. ej. para esperar antes de una bienvenida). */
+export function useWorkspaceSwitchActive() {
+  return useContext(WorkspaceSwitchActiveContext)
 }
 
 /** Muestra la transición hacia un espacio; ejecuta `onCovered` al cubrir la pantalla y se oculta al llegar a `path`. */

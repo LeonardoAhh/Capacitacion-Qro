@@ -2,6 +2,7 @@
 
 import { esCampoEditable } from "@/components/ui/kbd"
 import { useCallback, useEffect, useState } from "react"
+import Link from "next/link"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { usePathname } from "next/navigation"
 import { LogOut, Monitor, Moon, Settings, Sun, X, type LucideIcon } from "lucide-react"
@@ -10,10 +11,9 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/compone
 import { SidebarUpdateCard } from "@/components/sidebar-update-card"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
-import { DESKTOP_NAV_ID, MAIN_CONTENT_ID, MOBILE_NAV_ID, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
+import { DESKTOP_NAV_ID, isActiveRoute, MAIN_CONTENT_ID, MOBILE_NAV_ID, SETTINGS_PATH, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
 import { WorkspaceBrand } from "@/components/workspace-switcher"
 import { ChangelogButton } from "@/components/changelog"
-import { SettingsDialog } from "@/components/settings-dialog"
 import { SidebarNav } from "@/components/sidebar-nav"
 import { KanbanAvisos } from "@/components/kanban-avisos"
 import { useLogout } from "@/components/use-logout"
@@ -233,28 +233,29 @@ function SidebarEvaluadorFooter({
 }
 
 function SidebarFooterActions({
-  onOpenSettings,
-  settingsOpen,
+  settingsActive,
+  onNavigate,
   signingOut,
   onLogout,
 }: {
-  onOpenSettings: () => void
-  settingsOpen: boolean
+  settingsActive: boolean
+  onNavigate?: () => void
   signingOut: boolean
   onLogout: () => void
 }) {
   return (
     <div className="space-y-0.5">
-      <button
-        type="button"
-        onClick={onOpenSettings}
-        className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, settingsOpen ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE)}
+      <Link
+        href={SETTINGS_PATH}
+        onClick={onNavigate}
+        aria-current={settingsActive ? "page" : undefined}
+        className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, settingsActive ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE)}
       >
         <span className={cn("grid shrink-0 place-items-center", SIDEBAR_ICON_BOX)} aria-hidden="true">
           <Settings className={SIDEBAR_ICON} />
         </span>
         <span className="truncate">Ajustes</span>
-      </button>
+      </Link>
       <button
         type="button"
         disabled={signingOut}
@@ -299,7 +300,7 @@ export default function Sidebar({
   const pathname = usePathname()
   const { isEvaluador } = useRole()
   const { signingOut, logout } = useLogout()
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const settingsActive = isActiveRoute(pathname, SETTINGS_PATH)
   const closeMobile = useCallback(() => setShowMobileSidebar(false), [setShowMobileSidebar])
 
   return (
@@ -342,8 +343,8 @@ export default function Sidebar({
                 />
               ) : (
                 <SidebarFooterActions
-                  settingsOpen={settingsOpen}
-                  onOpenSettings={() => { closeMobile(); setSettingsOpen(true) }}
+                  settingsActive={settingsActive}
+                  onNavigate={closeMobile}
                   signingOut={signingOut}
                   onLogout={() => { closeMobile(); void logout() }}
                 />
@@ -391,8 +392,7 @@ export default function Sidebar({
             />
           ) : (
             <SidebarFooterActions
-              settingsOpen={settingsOpen}
-              onOpenSettings={() => setSettingsOpen(true)}
+              settingsActive={settingsActive}
               signingOut={signingOut}
               onLogout={() => { void logout() }}
             />
@@ -400,8 +400,6 @@ export default function Sidebar({
         </div>
         </div>
       </aside>
-
-      {!isEvaluador && <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />}
     </>
   )
 }

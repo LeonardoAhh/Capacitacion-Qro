@@ -28,15 +28,37 @@ async function readMaintenanceMode() {
   return result
 }
 
+type MaintenanceSnapshot = {
+  isMaintenance: boolean
+  endsAt: string | null
+}
+
+let cachedSnapshot: MaintenanceSnapshot | null = null
+const listeners = new Set<(snapshot: MaintenanceSnapshot) => void>()
+
+function publishSnapshot(next: MaintenanceSnapshot) {
+  cachedSnapshot = next
+  listeners.forEach(listener => listener(next))
+}
+
 export function useMaintenanceMode() {
-  const [isMaintenance, setIsMaintenance] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [endsAt, setEndsAt] = useState<string | null>(null)
+  const [isMaintenance, setIsMaintenance] = useState(() => cachedSnapshot?.isMaintenance ?? false)
+  const [loading, setLoading] = useState(() => cachedSnapshot === null)
+  const [endsAt, setEndsAt] = useState<string | null>(() => cachedSnapshot?.endsAt ?? null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
   useEffect(() => {
     let mounted = true
+
+    const onSnapshot = (next: MaintenanceSnapshot) => {
+      if (!mounted) return
+      setIsMaintenance(next.isMaintenance)
+      setEndsAt(next.endsAt)
+      setLoading(false)
+    }
+    listeners.add(onSnapshot)
+    if (cachedSnapshot) onSnapshot(cachedSnapshot)
 
     // Obtener estado inicial
     const fetchState = async () => {
@@ -50,8 +72,10 @@ export function useMaintenanceMode() {
         }
 
         if (mounted && data) {
-          setIsMaintenance(data.value === "true" || data.value === true)
-          setEndsAt(data.maintenance_ends_at ?? null)
+          publishSnapshot({
+            isMaintenance: data.value === "true" || data.value === true,
+            endsAt: data.maintenance_ends_at ?? null,
+          })
         }
       } catch (err) {
         console.error("Error fetching maintenance mode:", err)
@@ -76,8 +100,10 @@ export function useMaintenanceMode() {
           { event: "UPDATE", schema: "public", table: "system_settings", filter: "id=eq.maintenance_mode" },
           (payload) => {
             if (mounted) {
-              setIsMaintenance(payload.new.value === "true" || payload.new.value === true)
-              setEndsAt(payload.new.maintenance_ends_at ?? null)
+              publishSnapshot({
+                isMaintenance: payload.new.value === "true" || payload.new.value === true,
+                endsAt: payload.new.maintenance_ends_at ?? null,
+              })
             }
           }
         )
@@ -93,6 +119,7 @@ export function useMaintenanceMode() {
 
     return () => {
       mounted = false
+      listeners.delete(onSnapshot)
       if (poll !== null) window.clearInterval(poll)
       window.removeEventListener("focus", fetchState)
       if (channel) void supabase.removeChannel(channel)
@@ -116,8 +143,10 @@ export function useMaintenanceMode() {
       if (error) {
         throw error
       }
-      setIsMaintenance(data.value === "true" || data.value === true)
-      setEndsAt(data.maintenance_ends_at ?? null)
+      publishSnapshot({
+        isMaintenance: data.value === "true" || data.value === true,
+        endsAt: data.maintenance_ends_at ?? null,
+      })
       return true
     } catch (err) {
       const error = err as { code?: string; message?: string }

@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js"
 import { evaluationPushDate } from "@/lib/desempeno/push-digest"
 import { enviarRecordatorioDesempeno } from "@/lib/push/desempeno-digest"
 import { enviarVencimientosKanban } from "@/lib/push/kanban-digest"
+import { enviarHallazgosVencidos, enviarVencimientosContratos } from "@/lib/push/operaciones-digest"
 import { pushConfig, type DigestResult, type PushSubscriptionRow } from "@/lib/push/send"
 import { loadServerRows } from "@/lib/supabase/server-pagination"
 
@@ -48,11 +49,18 @@ export async function GET(request: Request) {
     }
 
     const fecha = evaluationPushDate()
-    const [desempeno, kanban] = await Promise.all([
+    const [desempeno, kanban, contratos, hallazgos] = await Promise.all([
       enviarRecordatorioDesempeno(db, config, subscriptionsByUser, fecha),
       enviarVencimientosKanban(db, config, subscriptionsByUser, fecha.iso),
+      enviarVencimientosContratos(db, config, subscriptionsByUser, fecha.iso),
+      enviarHallazgosVencidos(db, config, subscriptionsByUser, fecha.iso),
     ])
-    return Response.json({ desempeno: total(desempeno), kanban: total(kanban) })
+    return Response.json({
+      desempeno: total(desempeno),
+      kanban: total(kanban),
+      contratos: total(contratos),
+      hallazgos: total(hallazgos),
+    })
   } catch (error) {
     console.error("[push diario] Falló el envío", error)
     return Response.json({ error: "No se pudieron enviar los recordatorios" }, { status: 500 })

@@ -7,6 +7,7 @@ import { useEvaluationReducedMotion } from "./desempeno/use-evaluation-motion";
 import { PendingLegend, VistaMensual } from "./desempeno/pending-monthly";
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar";
 import { useState } from "react";
+import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador";
 import { motion, AnimatePresence } from "framer-motion";
 import { Building2, UserPlus, CalendarRange } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,13 +17,30 @@ import { getPeriodosSemestralesRecientes } from "@/lib/catalogo";
 import { semestreAEvaluar } from "@/lib/desempeno/ventana-entrega";
 import DesempenoSemestralPendientes from "./desempeno-semestral-pendientes";
 type Vista = "mensual" | "semestral";
+
+function leerParametrosUrl(): { vista: Vista | null; departamento: string | null } {
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const v = sp.get("vista");
+    const d = sp.get("departamento")?.trim() || null;
+    return { vista: v === "semestral" || v === "mensual" ? v : null, departamento: d };
+  } catch {
+    return { vista: null, departamento: null };
+  }
+}
+
+const normalizarDepto = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
+
 export default function DesempenoPendientes() {
   const {
     loading,
     deptGroups,
     totalEmployees,
   } = usePendingEvals();
-  const [vista, setVista] = useState<Vista>("mensual");
+  const urlInit = useLecturaNavegador(leerParametrosUrl, { vista: null, departamento: null });
+  const [vistaElegida, setVista] = useState<Vista | null>(null);
+  const vista: Vista = vistaElegida ?? urlInit.vista ?? "mensual";
   const reducedMotion = useEvaluationReducedMotion();
   // RLS limita los departamentos del evaluador.
   // Por defecto, el semestre que corresponde evaluar (en la recepción, el que acaba de cerrar).
@@ -31,15 +49,21 @@ export default function DesempenoPendientes() {
   const semestrales = useSemestralPendientes(periodoSemestral, null, vista === "semestral");
   // The first available department is the default page for each view.
   const [activeTab, setActiveTab] = useState<string | null>(null);
+  const urlMonthlyMatch = urlInit.departamento
+    ? deptGroups.find(g => normalizarDepto(g.departamento).includes(normalizarDepto(urlInit.departamento!)))?.departamento ?? null
+    : null;
   const currentTab = deptGroups.some(group => group.departamento === activeTab)
     ? activeTab
-    : deptGroups[0]?.departamento ?? null;
+    : urlMonthlyMatch ?? deptGroups[0]?.departamento ?? null;
   const monthlyIndex = deptGroups.findIndex(group => group.departamento === currentTab);
   const [monthlyDirection, setMonthlyDirection] = useState<-1 | 1>(1);
   const [semestralTab, setSemestralTab] = useState<string | null>(null);
+  const urlSemestralMatch = urlInit.departamento
+    ? semestrales.deptGroups.find(g => normalizarDepto(g.departamento).includes(normalizarDepto(urlInit.departamento!)))?.departamento ?? null
+    : null;
   const currentSemestralTab = semestrales.deptGroups.some(group => group.departamento === semestralTab)
     ? semestralTab
-    : semestrales.deptGroups[0]?.departamento ?? null;
+    : urlSemestralMatch ?? semestrales.deptGroups[0]?.departamento ?? null;
   const semestralIndex = semestrales.deptGroups.findIndex(group => group.departamento === currentSemestralTab);
   const [semestralDirection, setSemestralDirection] = useState<-1 | 1>(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);

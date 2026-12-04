@@ -1,7 +1,6 @@
 import { getTipoDesempenoByPuesto, mesesDePeriodo } from "@/lib/catalogo"
 import type { CatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
 import { anioDePeriodo, resolverObjetivosPorNombre, type CatalogoObjetivos } from "@/lib/desempeno/objetivos-base"
-import { objetivosDePuesto } from "@/lib/desempeno/objetivos-catalogo"
 import {
   DEFAULT_COMPETENCIAS_POR_TIPO,
   DEFAULT_CUMPLIMIENTO,
@@ -86,9 +85,7 @@ export function crearBorradorEvaluacion(
   const resueltos = catalogoObjetivos ? resolverObjetivosPorNombre(catalogoObjetivos, empleado.puesto, anio) : null
   const objetivosBase = resueltos && resueltos.objetivos.length > 0
     ? resueltos.objetivos
-    : catalogoObjetivos && catalogoObjetivos.anios.length > 0
-      ? DEFAULT_OBJETIVOS_POR_TIPO[tipo]
-      : (objetivosDePuesto(empleado.puesto) ?? DEFAULT_OBJETIVOS_POR_TIPO[tipo])
+    : DEFAULT_OBJETIVOS_POR_TIPO[tipo]
 
   return {
     numero_empleado: empleado.numero,
