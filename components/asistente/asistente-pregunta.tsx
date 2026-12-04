@@ -62,17 +62,23 @@ export function AsistentePregunta({ texto, onEditar }: { texto: string; onEditar
     )
   }
 
+  // Con mouse, Editar va a un lado de la burbuja y aparece al pasar o con el teclado (no ocupa una
+  // línea); en pantallas táctiles, sin hover, queda visible debajo.
   return (
-    <>
+    <div className="flex w-full flex-col items-end gap-1 [@media(hover:hover)]:flex-row-reverse [@media(hover:hover)]:items-center">
       <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-muted px-3.5 py-2 text-body-sm leading-relaxed text-foreground">
         <p className="whitespace-pre-wrap break-words">{texto}</p>
       </div>
       {onEditar && (
-        <AccionMensaje onClick={() => { setBorrador(texto); setEditando(true) }} className="mt-1" aria-label="Editar tu pregunta">
+        <AccionMensaje
+          onClick={() => { setBorrador(texto); setEditando(true) }}
+          aria-label="Editar tu pregunta"
+          className="shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100"
+        >
           <Pencil className="size-3.5" aria-hidden="true" />
           <span>Editar</span>
         </AccionMensaje>
       )}
-    </>
+    </div>
   )
 }

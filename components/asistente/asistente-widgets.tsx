@@ -28,7 +28,8 @@ function formatearEtiqueta(label: string): string {
     : label
 }
 
-function GraficaRespuesta({ chart }: { chart: AsistenteGrafica }) {
+/** Gráfica de barras de una respuesta, plana dentro del chat (solo la línea fina). */
+export function GraficaRespuesta({ chart }: { chart: AsistenteGrafica }) {
   const maxVal = Math.max(
     chart.max ?? 0,
     chart.target ?? 0,
@@ -39,7 +40,7 @@ function GraficaRespuesta({ chart }: { chart: AsistenteGrafica }) {
   const targetPct = chart.target !== undefined ? Math.min(100, Math.max(0, (chart.target / maxVal) * 100)) : null
 
   return (
-    <div className="mt-2.5 rounded-xl border border-border bg-muted/30 p-3">
+    <div className="mt-2.5 rounded-md border border-border p-3">
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <p className="text-label-sm text-foreground">{chart.title}</p>
         {chart.target !== undefined && (
@@ -68,7 +69,7 @@ function GraficaRespuesta({ chart }: { chart: AsistenteGrafica }) {
                 {targetPct !== null && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 w-px bg-foreground/50"
+                    className="pointer-events-none absolute inset-y-0 w-px bg-muted-foreground"
                     style={{ left: `${targetPct}%` }}
                   />
                 )}
@@ -124,40 +125,29 @@ function BotonExportar({ spec }: { spec: AsistenteExportacion }) {
   )
 }
 
-export function AsistenteWidgets({
+/** Descargas y accesos a pantallas de una respuesta; van al inicio de su renglón de acciones. */
+export function AccesosRespuesta({
   widgets,
   onNavigate,
 }: {
   widgets?: WidgetsAsistente
   onNavigate: (href: string) => void
 }) {
-  if (!widgets) return null
-  const tieneAcciones = Boolean(widgets.actions && widgets.actions.length > 0)
-  const tieneExports = Boolean(widgets.exports && widgets.exports.length > 0)
-  if (!widgets.chart && !tieneAcciones && !tieneExports) return null
-
+  if (!widgets?.exports?.length && !widgets?.actions?.length) return null
   return (
-    <div className="mt-2 space-y-2">
-      {widgets.chart && <GraficaRespuesta chart={widgets.chart} />}
-
-      {(tieneExports || tieneAcciones) && (
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          {widgets.exports?.map(exp => (
-            <BotonExportar key={exp.id} spec={exp} />
-          ))}
-          {widgets.actions?.map(action => (
-            <button
-              key={action.href}
-              type="button"
-              onClick={() => onNavigate(action.href)}
-              className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-body-sm text-foreground transition-colors duration-(--motion-fast-duration) hover:border-input hover:bg-muted"
-            >
-              <span>{action.label}</span>
-              <ArrowUpRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <>
+      {widgets.exports?.map(exp => <BotonExportar key={exp.id} spec={exp} />)}
+      {widgets.actions?.map(action => (
+        <button
+          key={action.href}
+          type="button"
+          onClick={() => onNavigate(action.href)}
+          className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-body-sm text-foreground transition-colors duration-(--motion-fast-duration) hover:border-input hover:bg-muted"
+        >
+          <span>{action.label}</span>
+          <ArrowUpRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
+        </button>
+      ))}
+    </>
   )
 }

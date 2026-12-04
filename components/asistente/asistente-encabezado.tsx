@@ -1,7 +1,7 @@
 "use client"
 
 import type { HTMLAttributes, ReactNode } from "react"
-import { GripHorizontal, Maximize2, Minimize2, RotateCcw, X } from "lucide-react"
+import { Maximize2, Minimize2, RotateCcw, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { FrogMascotState } from "@/components/ui/ai-agent-mascot"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
@@ -26,7 +26,7 @@ function BotonEncabezado({ label, onClick, children }: { label: string; onClick:
 
 /**
  * Barra superior del chat: nombre, estado de límite y acciones (nueva consulta, expandir o reducir
- * en escritorio, y cerrar). En la ventana flotante también es el asa para moverla. En el teléfono
+ * en escritorio, y cerrar). En la ventana flotante también es el asa para moverla (el cursor de mano lo indica). En el teléfono
  * cerrar va a la izquierda y nueva consulta a la derecha.
  */
 export function AsistenteEncabezado({
@@ -71,7 +71,6 @@ export function AsistenteEncabezado({
           <X className="size-4" aria-hidden="true" />
         </BotonEncabezado>
       )}
-      {arrastre && <GripHorizontal className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
       {tieneMensajes && (
         <FrogMascotLazy state={mascotState} size={28} name={nombre} showTag={false} className="pointer-events-none shrink-0" />
       )}

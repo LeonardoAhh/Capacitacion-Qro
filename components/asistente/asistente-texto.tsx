@@ -2,7 +2,7 @@
 
 import { Fragment, type ReactNode } from "react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { analizarMarkdown, type BloqueMarkdown } from "@/lib/asistente/markdown"
+import { analizarMarkdown, formatearCantidad, textoEstable, type BloqueMarkdown } from "@/lib/asistente/markdown"
 import { cn } from "@/lib/utils"
 import { BotonCopiar } from "./asistente-acciones"
 
@@ -49,7 +49,9 @@ function Bloque({ bloque }: { bloque: BloqueMarkdown }) {
               {bloque.filas.map((fila, i) => (
                 <TableRow key={i}>
                   {fila.map((celda, col) => (
-                    <TableCell key={col} className={cn(bloque.numericas[col] && "text-right tabular-nums")}>{enLinea(celda)}</TableCell>
+                    <TableCell key={col} className={cn(bloque.numericas[col] && "text-right tabular-nums")}>
+                      {enLinea(bloque.numericas[col] ? formatearCantidad(celda, bloque.encabezados[col]) : celda)}
+                    </TableCell>
                   ))}
                 </TableRow>
               ))}
@@ -82,10 +84,10 @@ function Bloque({ bloque }: { bloque: BloqueMarkdown }) {
 }
 
 /** Respuesta del asistente con su formato: párrafos, títulos, listas, tablas y mensajes para copiar. */
-export function AsistenteTexto({ texto }: { texto: string }) {
+export function AsistenteTexto({ texto, enCurso = false }: { texto: string; enCurso?: boolean }) {
   return (
     <div className="space-y-2 text-body-sm leading-relaxed text-foreground">
-      {analizarMarkdown(texto).map((bloque, i) => <Bloque key={i} bloque={bloque} />)}
+      {analizarMarkdown(enCurso ? textoEstable(texto) : texto).map((bloque, i) => <Bloque key={i} bloque={bloque} />)}
     </div>
   )
 }
