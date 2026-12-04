@@ -6,6 +6,7 @@ import { canAccessRoute, toAppRole, type AppRole } from "@/lib/constants/roles"
 import { getTodayInTimeZone } from "@/lib/cumpleanos"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
+import { exportarCumplimientoEvaluaciones } from "@/lib/asistente/consultas/exportar-cumplimiento"
 
 export const runtime = "nodejs"
 
@@ -50,6 +51,7 @@ const exportSchema = z.object({
     "cumplimiento_capacitacion",
     "hallazgos_seguridad",
     "evaluaciones_pendientes",
+    "cumplimiento_evaluaciones",
     "directorio_plantilla",
   ]),
   params: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).default({}),
@@ -75,6 +77,8 @@ function permitido(role: AppRole, report: z.infer<typeof exportSchema>["report"]
       return canAccessRoute(role, "/plantilla") || canAccessRoute(role, DESEMPENO.routes.pending)
     case "hallazgos_seguridad":
       return canAccessRoute(role, SAFETY_HOME_PATH)
+    case "cumplimiento_evaluaciones":
+      return canAccessRoute(role, "/cumplimiento")
   }
 }
 
@@ -411,6 +415,16 @@ export async function POST(request: Request) {
         ],
         rows,
       }
+      return Response.json(payload)
+    }
+
+    if (report === "cumplimiento_evaluaciones") {
+      const payload: DatosExportacionAsistente = await exportarCumplimientoEvaluaciones(supabase, {
+        modalidad: strParam("modalidad"),
+        departamento: strParam("departamento"),
+        evaluador: strParam("evaluador"),
+        soloPendientes: params.solo_pendientes === true,
+      }, hoyIso)
       return Response.json(payload)
     }
 

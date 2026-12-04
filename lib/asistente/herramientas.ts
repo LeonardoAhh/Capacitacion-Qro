@@ -1,103 +1,34 @@
 import "server-only"
 
-import type { SupabaseClient } from "@supabase/supabase-js"
 import { canAccessRoute, type AppRole } from "@/lib/constants/roles"
 import { clavePuesto } from "@/lib/catalogos/organizacion"
 import { getNextBirthday, getTodayInTimeZone } from "@/lib/cumpleanos"
-import {
-  calcularCumplimiento,
-  COLUMNAS_EMPLEADO_CUMPLIMIENTO,
-  COLUMNAS_ENTREGA_CUMPLIMIENTO,
-  COLUMNAS_EVALUACION_CUMPLIMIENTO,
-  COLUMNAS_NUEVO_INGRESO_CUMPLIMIENTO,
-  evaluacionesDelPeriodo,
-  patronAnioPeriodo,
-  type EmpleadoCumplimiento,
-  type EmpleadoCumplimientoRow,
-  type EntregaCumplimientoRow,
-  type EvaluacionCumplimientoRow,
-  type NuevoIngresoCumplimientoRow,
-} from "@/lib/desempeno/cumplimiento"
-import { periodoAEvaluar } from "@/lib/desempeno/periodo-empleado"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
-import { getVentanaEntrega } from "@/lib/desempeno/ventana-entrega"
 import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
 import { TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
-import type { TipoExportacionAsistente, WidgetsAsistente } from "./conocimiento"
+import type { TipoExportacionAsistente } from "./conocimiento"
 import { recuperarGuiaRelevante } from "./guia-indexada"
+import {
+  agregarAccion,
+  APROBADO_MIN,
+  diasEntre,
+  fechaHoyIso,
+  leerTodas,
+  normalizar,
+  rutaPermitida,
+  sumarDiasIso,
+  type GeminiFunctionDeclaration,
+  type ToolContext,
+  type ToolDefinition,
+} from "./consultas/base"
+import { cumplimientoEvaluaciones } from "./consultas/cumplimiento-evaluaciones"
+import { buscarCursos, cursosParecidos } from "./consultas/cursos"
+import { explicarPersona } from "./consultas/explicar-persona"
+import { revisarDatos } from "./consultas/revisar-datos"
 
-export interface GeminiSchemaProperty {
-  type: string
-  description?: string
-  enum?: readonly string[]
-  items?: {
-    type: string
-    properties?: Record<string, GeminiSchemaProperty>
-    required?: string[]
-  }
-}
+export type { GeminiFunctionDeclaration, GeminiSchemaProperty, ToolContext } from "./consultas/base"
 
-export interface GeminiFunctionDeclaration {
-  name: string
-  description: string
-  parameters: {
-    type: "OBJECT"
-    properties: Record<string, GeminiSchemaProperty>
-    required?: string[]
-  }
-}
-
-export interface ToolContext {
-  supabase: SupabaseClient
-  userId: string
-  role: AppRole
-  widgets: WidgetsAsistente
-}
-
-function rutaPermitida(role: AppRole, href: string): boolean {
-  if (!href.startsWith("/") || href.startsWith("//")) return false
-  const cleanPath = href.split("?")[0] || "/"
-  return canAccessRoute(role, cleanPath)
-}
-
-function agregarAccion(ctx: ToolContext, label: string, href: string) {
-  if (!rutaPermitida(ctx.role, href)) return
-  const lista = ctx.widgets.actions ?? []
-  if (lista.some(a => a.href === href) || lista.length >= 4) return
-  ctx.widgets.actions = [...lista, { label: label.trim().slice(0, 42), href }]
-}
-
-interface ToolDefinition {
-  declaration: GeminiFunctionDeclaration
-  allowed: (role: AppRole) => boolean
-  execute: (args: Record<string, unknown>, ctx: ToolContext) => Promise<Record<string, unknown>>
-}
-
-const APROBADO_MIN = 7
 const META_CAPACITACION = 80
-
-const normalizar = (texto: string) =>
-  texto
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim()
-
-const fechaHoyIso = () => {
-  const hoy = getTodayInTimeZone()
-  return `${hoy.year}-${String(hoy.month).padStart(2, "0")}-${String(hoy.day).padStart(2, "0")}`
-}
-
-const diasEntre = (desdeIso: string, hastaIso: string) => {
-  const [y1, m1, d1] = desdeIso.split("-").map(Number)
-  const [y2, m2, d2] = hastaIso.split("-").map(Number)
-  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000)
-}
-
-const sumarDiasIso = (iso: string, dias: number) => {
-  const [y, m, d] = iso.split("-").map(Number)
-  return new Date(Date.UTC(y, m - 1, d + dias)).toISOString().slice(0, 10)
-}
 
 const PLAZO_DIAS: Record<string, number> = { "correccion inmediata": 0, "1 semana": 7, "15 dias": 15 }
 
@@ -106,31 +37,6 @@ const fechaLimiteHallazgo = (fecha: string | null, plazo: string | null): string
   if (!fecha || !plazo) return null
   const dias = PLAZO_DIAS[normalizar(plazo)]
   return dias === undefined ? null : sumarDiasIso(fecha, dias)
-}
-
-/** Lee todas las filas de una tabla en páginas de 1000 usando la sesión autenticada (respeta RLS). */
-async function leerTodas<T>(
-  supabase: SupabaseClient,
-  table: string,
-  columns: string,
-  filtro?: (query: ReturnType<SupabaseClient["from"]>) => unknown,
-): Promise<T[]> {
-  const rows: T[] = []
-  const pageSize = 1000
-  for (let offset = 0; ; offset += pageSize) {
-    let q = supabase.from(table).select(columns) as unknown as {
-      range: (from: number, to: number) => Promise<{ data: unknown[] | null; error: { message: string } | null }>
-    }
-    if (filtro) {
-      q = filtro(supabase.from(table)) as typeof q
-    }
-    const { data, error } = await q.range(offset, offset + pageSize - 1)
-    if (error) throw new Error(error.message)
-    const batch = (data ?? []) as T[]
-    rows.push(...batch)
-    if (batch.length < pageSize) break
-  }
-  return rows
 }
 
 const TOOL_REGISTRY: readonly ToolDefinition[] = [
@@ -425,27 +331,11 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         }
       }
 
-      const needle = normalizar(cursoFiltro)
-      const tokens = needle.split(/\s+/).filter(t => t.length >= 2)
-      let matches = courses.filter(c => normalizar(c.name) === needle)
+      const matches = buscarCursos(courses, cursoFiltro)
       if (matches.length === 0) {
-        matches = courses.filter(c => normalizar(c.name).includes(needle))
-      }
-      if (matches.length === 0 && tokens.length > 0) {
-        matches = courses.filter(c => {
-          const hay = normalizar(c.name)
-          return tokens.every(tok => hay.includes(tok))
-        })
-      }
-
-      if (matches.length === 0) {
-        const sugeridos = courses
-          .filter(c => tokens.some(tok => tok.length >= 3 && normalizar(c.name).includes(tok)))
-          .slice(0, 8)
-          .map(c => c.name)
         return {
           error: `No se encontró un curso que coincida con "${cursoFiltro}".`,
-          cursos_parecidos: sugeridos,
+          cursos_parecidos: cursosParecidos(courses, cursoFiltro).map(c => c.name),
         }
       }
 
@@ -777,225 +667,9 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
       }
     },
   },
-  {
-    declaration: {
-      name: "cumplimiento_evaluaciones",
-      description:
-        "Avance de las evaluaciones de desempeño del periodo que se evalúa hoy (el mismo de la página Cumplimiento): entregadas, pendientes y formatos físicos por departamento; qué evaluadores van atrasados según los departamentos de su grupo; cuántas firmó cada evaluador y cuántos físicos le faltan; la ventana de recepción de físicos; y, para admin y dev, las evaluaciones vencidas que pasaron a captura tardía. Úsala cuando pregunten quién va atrasado, cómo va un evaluador o un departamento, o qué falta entregar.",
-      parameters: {
-        type: "OBJECT",
-        properties: {
-          modalidad: {
-            type: "STRING",
-            enum: ["semestrales", "mensuales"],
-            description: "Semestrales (por defecto) o mensuales (contratos a prueba y no elegibles al semestre).",
-          },
-          departamento: { type: "STRING", description: "Departamento opcional; incluye la lista de pendientes." },
-          evaluador: {
-            type: "STRING",
-            description: "Nombre parcial de un evaluador opcional; incluye sus departamentos y sus pendientes.",
-          },
-        },
-      },
-    },
-    allowed: role => canAccessRoute(role, "/cumplimiento"),
-    execute: async (args, { supabase, role }) => {
-      const modo = args.modalidad === "mensuales" ? "mensuales" : "semestrales"
-      const depFiltro = typeof args.departamento === "string" ? normalizar(args.departamento) : ""
-      const evalFiltro = typeof args.evaluador === "string" ? normalizar(args.evaluador) : ""
-      const periodo = periodoAEvaluar(modo)
-      const patron = patronAnioPeriodo(periodo)
-
-      const [empleados, nuevosIngresos, evaluaciones, entregas, departamentos, grupos, evaluadores] = await Promise.all([
-        leerTodas<EmpleadoCumplimientoRow>(supabase, "employees", COLUMNAS_EMPLEADO_CUMPLIMIENTO),
-        leerTodas<NuevoIngresoCumplimientoRow>(supabase, "nuevo_ingreso", COLUMNAS_NUEVO_INGRESO_CUMPLIMIENTO),
-        patron
-          ? leerTodas<EvaluacionCumplimientoRow>(
-            supabase,
-            "evaluaciones_desempeno",
-            COLUMNAS_EVALUACION_CUMPLIMIENTO,
-            table => table.select(COLUMNAS_EVALUACION_CUMPLIMIENTO).ilike("periodo", patron).order("id"),
-          )
-          : Promise.resolve([]),
-        leerTodas<EntregaCumplimientoRow>(
-          supabase,
-          "desempeno_entregas",
-          COLUMNAS_ENTREGA_CUMPLIMIENTO,
-          table => table.select(COLUMNAS_ENTREGA_CUMPLIMIENTO).eq("periodo", periodo),
-        ),
-        leerTodas<{ id: string; name: string }>(supabase, "departments", "id, name"),
-        leerTodas<{ id: string; department_id: string | null }>(supabase, "evaluator_groups", "id, department_id"),
-        leerTodas<{ group_id: string; numero_empleado: string; activo: boolean | null }>(
-          supabase,
-          "evaluators",
-          "group_id, numero_empleado, activo",
-        ),
-      ])
-
-      const { personas, resumen } = calcularCumplimiento({
-        periodo,
-        empleados,
-        nuevosIngresos,
-        evaluaciones: evaluacionesDelPeriodo(evaluaciones, periodo),
-        entregas,
-      })
-      const elegibles = personas.filter(p => p.estatus !== "no_aplica")
-      const pendiente = (p: EmpleadoCumplimiento) => p.estatus === "pendiente"
-      const sinFisico = (p: EmpleadoCumplimiento) => p.estatus === "auto" && !p.fisicoEntregado
-      const deptoDe = (p: EmpleadoCumplimiento) => p.departamento?.trim() || "Sin departamento"
-      const pct = (parte: number, total: number) => (total === 0 ? 0 : Math.round((parte / total) * 100))
-
-      const avanceDe = (lista: EmpleadoCumplimiento[]) => {
-        const pendientes = lista.filter(pendiente).length
-        return {
-          personas: lista.length,
-          entregadas: lista.length - pendientes,
-          pendientes,
-          porcentaje_entregadas: pct(lista.length - pendientes, lista.length),
-          fisicos_por_recibir: lista.filter(sinFisico).length,
-        }
-      }
-
-      const porDepto = new Map<string, EmpleadoCumplimiento[]>()
-      for (const p of elegibles) {
-        const key = deptoDe(p)
-        porDepto.set(key, [...(porDepto.get(key) ?? []), p])
-      }
-
-      // Evaluadores responsables: los de cada grupo con departamento. Los grupos sin departamento
-      // (Dirección, Gerencia) pueden evaluar a cualquiera, así que no se les atribuyen pendientes.
-      const nombrePorNumero = new Map<string, string>()
-      for (const e of [...empleados, ...nuevosIngresos]) if (e.numero && !nombrePorNumero.has(e.numero)) nombrePorNumero.set(e.numero, e.nombre)
-      const deptoPorId = new Map(departamentos.map(d => [d.id, d.name]))
-      const grupoDepto = new Map(grupos.map(g => [g.id, g.department_id ? deptoPorId.get(g.department_id) ?? null : null]))
-      const responsables = new Map<string, Set<string>>()
-      const numerosDe = new Map<string, Set<string>>()
-      const generales = new Set<string>()
-      for (const ev of evaluadores) {
-        if (ev.activo === false) continue
-        const nombre = nombrePorNumero.get(ev.numero_empleado) ?? `No. ${ev.numero_empleado}`
-        const depto = grupoDepto.get(ev.group_id)
-        if (!depto) { generales.add(nombre); continue }
-        responsables.set(nombre, (responsables.get(nombre) ?? new Set()).add(normalizar(depto)))
-        numerosDe.set(nombre, (numerosDe.get(nombre) ?? new Set()).add(ev.numero_empleado))
-      }
-      // Nadie se evalúa a sí mismo: su propia evaluación no cuenta en sus pendientes.
-      const evaluaA = (nombre: string, p: EmpleadoCumplimiento) => !numerosDe.get(nombre)?.has(p.numero)
-      const responsablesDe = (depto: string) =>
-        [...responsables].filter(([, deptos]) => deptos.has(normalizar(depto))).map(([nombre]) => nombre)
-
-      const firmantes = new Map<string, EmpleadoCumplimiento[]>()
-      for (const p of elegibles) {
-        if (p.estatus !== "auto" || !p.evaluadorNombre) continue
-        firmantes.set(p.evaluadorNombre, [...(firmantes.get(p.evaluadorNombre) ?? []), p])
-      }
-
-      const coincideEvaluador = (nombre: string) => !evalFiltro || normalizar(nombre).includes(evalFiltro)
-      const deptosDelEvaluador = evalFiltro
-        ? new Set([...responsables].filter(([nombre]) => coincideEvaluador(nombre)).flatMap(([, deptos]) => [...deptos]))
-        : null
-      const deptoVisible = (depto: string) =>
-        (!depFiltro || normalizar(depto).includes(depFiltro)) && (!deptosDelEvaluador || deptosDelEvaluador.has(normalizar(depto)))
-
-      const porDepartamento = [...porDepto]
-        .filter(([depto]) => deptoVisible(depto))
-        .map(([departamento, lista]) => ({ departamento, ...avanceDe(lista), evaluadores: responsablesDe(departamento) }))
-        .sort((a, b) => a.porcentaje_entregadas - b.porcentaje_entregadas || b.pendientes - a.pendientes)
-
-      const porEvaluador = [...responsables]
-        .filter(([nombre]) => coincideEvaluador(nombre))
-        .map(([nombre, deptos]) => {
-          const lista = elegibles.filter(p => deptos.has(normalizar(deptoDe(p))) && evaluaA(nombre, p))
-          return { evaluador: nombre, departamentos: [...porDepto.keys()].filter(d => deptos.has(normalizar(d))), ...avanceDe(lista) }
-        })
-        .filter(e => e.personas > 0)
-        .sort((a, b) => b.pendientes - a.pendientes || a.porcentaje_entregadas - b.porcentaje_entregadas)
-
-      const firmadas = [...firmantes]
-        .filter(([nombre]) => coincideEvaluador(nombre))
-        .map(([nombre, lista]) => {
-          const calificadas = lista.filter(p => typeof p.calificacionFinal === "number")
-          return {
-            evaluador: nombre,
-            evaluaciones_firmadas: lista.length,
-            fisicos_por_recibir: lista.filter(sinFisico).length,
-            promedio: calificadas.length
-              ? Number((calificadas.reduce((s, p) => s + (p.calificacionFinal ?? 0), 0) / calificadas.length).toFixed(1))
-              : null,
-          }
-        })
-        .sort((a, b) => b.fisicos_por_recibir - a.fisicos_por_recibir || b.evaluaciones_firmadas - a.evaluaciones_firmadas)
-
-      const filtrado = Boolean(depFiltro || evalFiltro)
-      const evaluadoresBuscados = evalFiltro ? [...responsables.keys()].filter(coincideEvaluador) : []
-      const personasFiltradas = filtrado
-        ? elegibles.filter(p => deptoVisible(deptoDe(p)) && evaluadoresBuscados.every(nombre => evaluaA(nombre, p)))
-        : []
-      const ficha = (p: EmpleadoCumplimiento) => ({
-        numero: p.numero,
-        nombre: p.nombre,
-        puesto: p.puesto,
-        departamento: deptoDe(p),
-        origen: p.origen === "nuevo_ingreso" ? "Nuevo ingreso" : "Planta",
-      })
-      const LIMITE = 40
-
-      const ventana = getVentanaEntrega(periodo)
-      const isoLocal = (d: Date) =>
-        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
-
-      // Captura tardía: la función de la base solo responde a admin y dev.
-      let capturaTardia: Record<string, unknown> | null = null
-      if (role === "admin" || role === "dev") {
-        const { data, error } = await supabase.rpc("desempeno_regularizacion_pendientes")
-        if (!error) {
-          const vencidas = (data ?? []) as { nombre: string; puesto: string | null; periodo: string; fecha_limite: string; numero: string }[]
-          capturaTardia = {
-            total: vencidas.length,
-            lista: vencidas.slice(0, filtrado ? LIMITE : 10).map(v => ({
-              numero: v.numero, nombre: v.nombre, puesto: v.puesto, periodo: v.periodo, fecha_limite: v.fecha_limite,
-            })),
-          }
-        }
-      }
-
-      if (filtrado && porDepartamento.length === 0 && porEvaluador.length === 0 && firmadas.length === 0) {
-        return { periodo, error: "No encontré ese departamento o evaluador en el periodo." }
-      }
-
-      return {
-        periodo,
-        modalidad: modo,
-        ventana_recepcion_fisicos: ventana
-          ? {
-            estado: ventana.estado,
-            inicio: isoLocal(ventana.inicio),
-            fin: isoLocal(ventana.fin),
-            dias_para_cerrar: ventana.estado === "En curso" ? diasEntre(fechaHoyIso(), isoLocal(ventana.fin)) : null,
-          }
-          : null,
-        resumen: {
-          personas: resumen.total,
-          entregadas: resumen.entregadas,
-          pendientes: resumen.total - resumen.entregadas,
-          porcentaje_entregadas: resumen.porcentajeEntregadas,
-          fisicos_recibidos: resumen.fisicos,
-          no_aplica: personas.length - elegibles.length,
-        },
-        por_departamento: porDepartamento,
-        por_evaluador_responsable: porEvaluador,
-        evaluadores_generales: [...generales],
-        por_evaluador_que_firmo: firmadas.slice(0, 15),
-        ...(filtrado && {
-          pendientes: personasFiltradas.filter(pendiente).slice(0, LIMITE).map(ficha),
-          fisicos_por_recibir: personasFiltradas.filter(sinFisico).slice(0, LIMITE)
-            .map(p => ({ ...ficha(p), evaluador: p.evaluadorNombre })),
-        }),
-        ...(capturaTardia && { captura_tardia: capturaTardia }),
-        nota: "Las entregas manuales cuentan como entregadas. Los evaluadores responsables salen de los grupos de evaluadores de cada departamento.",
-      }
-    },
-  },
+  cumplimientoEvaluaciones,
+  explicarPersona,
+  revisarDatos,
   {
     declaration: {
       name: "resumen_seguridad",
@@ -2599,6 +2273,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
               "cumplimiento_capacitacion",
               "hallazgos_seguridad",
               "evaluaciones_pendientes",
+              "cumplimiento_evaluaciones",
               "directorio_plantilla",
             ],
             description: "Tipo de reporte a exportar.",
@@ -2613,6 +2288,9 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
           turno: { type: "STRING", description: "Filtro opcional de turno (para directorio_plantilla)." },
           dias: { type: "NUMBER", description: "Ventana de días opcional (para contratos_prueba o evaluaciones_pendientes)." },
           solo_vencidos: { type: "BOOLEAN", description: "Solo vencidos (para hallazgos_seguridad)." },
+          modalidad: { type: "STRING", enum: ["semestrales", "mensuales"], description: "Modalidad (para cumplimiento_evaluaciones; semestrales por defecto)." },
+          evaluador: { type: "STRING", description: "Nombre parcial de un evaluador (para cumplimiento_evaluaciones)." },
+          solo_pendientes: { type: "BOOLEAN", description: "Solo pendientes de entrega o de físico (para cumplimiento_evaluaciones)." },
         },
         required: ["reporte", "formato"],
       },
@@ -2627,9 +2305,15 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
           ? SAFETY_HOME_PATH
           : reporte === "evaluaciones_pendientes"
             ? DESEMPENO.routes.pending
-            : "/plantilla"
+            : reporte === "cumplimiento_evaluaciones"
+              ? "/cumplimiento"
+              : "/plantilla"
 
-      if (!canAccessRoute(ctx.role, rutaPermiso) && !canAccessRoute(ctx.role, "/plantilla")) {
+      // El cumplimiento de evaluaciones es solo de quien abre Cumplimiento (igual que el servidor).
+      const permitido = reporte === "cumplimiento_evaluaciones"
+        ? canAccessRoute(ctx.role, rutaPermiso)
+        : canAccessRoute(ctx.role, rutaPermiso) || canAccessRoute(ctx.role, "/plantilla")
+      if (!permitido) {
         return { error: "Tu rol no tiene acceso para exportar este reporte." }
       }
 
@@ -2639,6 +2323,9 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
       if (typeof args.turno === "string" && args.turno.trim()) params.turno = args.turno.trim()
       if (typeof args.dias === "number" && Number.isFinite(args.dias)) params.dias = Math.round(args.dias)
       if (args.solo_vencidos === true) params.solo_vencidos = true
+      if (args.modalidad === "mensuales") params.modalidad = "mensuales"
+      if (typeof args.evaluador === "string" && args.evaluador.trim()) params.evaluador = args.evaluador.trim()
+      if (args.solo_pendientes === true) params.solo_pendientes = true
 
       const nombres: Record<TipoExportacionAsistente, string> = {
         pendientes_curso: params.curso ? `Pendientes · ${params.curso}` : "Cursos pendientes",
@@ -2646,6 +2333,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         cumplimiento_capacitacion: "Cumplimiento de capacitación",
         hallazgos_seguridad: params.solo_vencidos ? "Hallazgos vencidos" : "Hallazgos Safe Walk",
         evaluaciones_pendientes: "Evaluaciones pendientes",
+        cumplimiento_evaluaciones: params.evaluador ? `Evaluaciones · ${params.evaluador}` : "Cumplimiento de evaluaciones",
         directorio_plantilla: "Plantilla activa",
       }
 
@@ -2982,6 +2670,10 @@ export function etiquetaHerramienta(name: string, args: Record<string, unknown> 
       return texto("evaluador")
         ? `Revisando evaluaciones de ${texto("evaluador")}`
         : texto("departamento") ? `Revisando evaluaciones de ${texto("departamento")}` : "Revisando cumplimiento de evaluaciones"
+    case "revisar_datos":
+      return "Revisando los datos de Plantilla"
+    case "explicar_persona":
+      return texto("consulta") ? `Revisando el caso de ${texto("consulta")}` : "Revisando el caso"
     case "evaluaciones_nuevo_ingreso":
       return "Revisando evaluaciones de nuevo ingreso"
     case "seguimiento_contratos":
@@ -3053,10 +2745,11 @@ export async function ejecutarHerramienta(
     if (autoChip && !("error" in res)) {
       agregarAccion(ctx, autoChip.label, autoChip.href)
     }
-    if ((name === "buscar_empleado" || name === "historial_empleado") && !("error" in res)) {
-      const emp = res.empleado as { numero?: string | null } | undefined
+    if ((name === "buscar_empleado" || name === "historial_empleado" || name === "explicar_persona") && !("error" in res)) {
+      const emp = res.empleado as { numero?: string | null; en_plantilla?: boolean } | undefined
       if (emp?.numero) {
-        agregarAccion(ctx, `Registros de #${emp.numero}`, `/plantilla/empleado/${encodeURIComponent(emp.numero)}`)
+        // Quien solo está en Nuevo ingreso todavía no tiene ficha en Plantilla.
+        if (emp.en_plantilla !== false) agregarAccion(ctx, `Registros de #${emp.numero}`, `/plantilla/empleado/${encodeURIComponent(emp.numero)}`)
         agregarAccion(ctx, `Evaluar #${emp.numero}`, `/desempeno?q=${encodeURIComponent(emp.numero)}`)
       } else {
         agregarAccion(ctx, "Abrir Plantilla", "/plantilla")

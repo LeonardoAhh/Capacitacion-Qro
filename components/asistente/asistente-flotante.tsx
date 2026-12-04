@@ -223,6 +223,7 @@ export function AsistenteFlotante() {
   return (
     <AsistenteVentana
       nombre={NOMBRE_ASISTENTE}
+      movil={!desktop}
       escenario={expandido ? escenario : null}
       panelRef={panelRef}
       posicion={flotante ? { left: panelDrag.position!.x, top: panelDrag.position!.y } : undefined}

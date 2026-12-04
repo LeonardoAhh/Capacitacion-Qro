@@ -11,13 +11,17 @@ import { cn } from "@/lib/utils"
 
 /**
  * Marco del chat abierto. Tres formas con el mismo contenido:
- * - Teléfono: pantalla completa sobre el header; se sale con la X.
+ * - Teléfono: pantalla completa sobre el header, en forma de hoja: la barra (cerrar y nueva
+ *   consulta) sobre el fondo y la conversación en una hoja de color tarjeta con las esquinas de
+ *   arriba redondeadas. Mide lo visible de la pantalla, así el campo queda sobre el teclado y la
+ *   barra no se sale.
  * - Escritorio: ventana flotante que se puede mover.
  * - Escritorio expandido: ocupa main dentro del contenedor de 96rem, con header y barra lateral
  *   a la vista; la conversación queda en una columna de lectura (--assistant-thread-width).
  */
 export function AsistenteVentana({
   nombre,
+  movil,
   escenario,
   panelRef,
   posicion,
@@ -29,6 +33,7 @@ export function AsistenteVentana({
   children,
 }: {
   nombre: string
+  movil: boolean
   /** Área de main donde se monta la vista expandida; null para la ventana flotante. */
   escenario: HTMLElement | null
   panelRef: Ref<HTMLElement>
@@ -80,16 +85,36 @@ export function AsistenteVentana({
     )
   }
 
+  if (movil) {
+    return (
+      <section
+        {...region}
+        // Alto y posición de la parte visible (viewport-fix): con el teclado abierto se encoge en
+        // lugar de desplazar la página.
+        style={{ top: "var(--visual-viewport-offset-top, 0px)", height: "var(--visual-viewport-height, 100dvh)" }}
+        className="fixed inset-x-0 z-50 flex flex-col bg-background print:hidden"
+      >
+        <div className="shrink-0 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-2 pl-[max(0.75rem,env(safe-area-inset-left))]">
+          {encabezado}
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col rounded-t-(--radius-card) border-x border-t bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] [html[data-teclado]_&]:pb-2">
+          {children}
+          {aviso}
+          {composer}
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section
       ref={panelRef}
       {...region}
       style={posicion}
       className={cn(
-        "fixed z-50 flex flex-col overflow-hidden bg-card p-4 print:hidden",
-        "inset-0 h-dvh pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]",
-        "md:inset-x-auto md:top-auto md:h-(--assistant-panel-height) md:w-(--assistant-panel-width) md:rounded-2xl md:border md:border-border md:p-4 md:shadow-(--floating-shadow)",
-        !posicion && "md:bottom-(--notice-edge) md:right-(--notice-edge)",
+        // Escritorio: ventana flotante que se puede mover.
+        "fixed z-50 flex h-(--assistant-panel-height) w-(--assistant-panel-width) flex-col overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-(--floating-shadow) print:hidden",
+        !posicion && "bottom-(--notice-edge) right-(--notice-edge)",
         arrastrando && "select-none",
       )}
     >
