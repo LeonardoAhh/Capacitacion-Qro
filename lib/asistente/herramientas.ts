@@ -4,7 +4,23 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { canAccessRoute, type AppRole } from "@/lib/constants/roles"
 import { clavePuesto } from "@/lib/catalogos/organizacion"
 import { getNextBirthday, getTodayInTimeZone } from "@/lib/cumpleanos"
+import {
+  calcularCumplimiento,
+  COLUMNAS_EMPLEADO_CUMPLIMIENTO,
+  COLUMNAS_ENTREGA_CUMPLIMIENTO,
+  COLUMNAS_EVALUACION_CUMPLIMIENTO,
+  COLUMNAS_NUEVO_INGRESO_CUMPLIMIENTO,
+  evaluacionesDelPeriodo,
+  patronAnioPeriodo,
+  type EmpleadoCumplimiento,
+  type EmpleadoCumplimientoRow,
+  type EntregaCumplimientoRow,
+  type EvaluacionCumplimientoRow,
+  type NuevoIngresoCumplimientoRow,
+} from "@/lib/desempeno/cumplimiento"
+import { periodoAEvaluar } from "@/lib/desempeno/periodo-empleado"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
+import { getVentanaEntrega } from "@/lib/desempeno/ventana-entrega"
 import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
 import { TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import type { TipoExportacionAsistente, WidgetsAsistente } from "./conocimiento"
@@ -758,6 +774,225 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         por_departamento: Array.from(porDepto.entries())
           .map(([departamento, evaluaciones]) => ({ departamento, evaluaciones }))
           .sort((a, b) => b.evaluaciones - a.evaluaciones),
+      }
+    },
+  },
+  {
+    declaration: {
+      name: "cumplimiento_evaluaciones",
+      description:
+        "Avance de las evaluaciones de desempeño del periodo que se evalúa hoy (el mismo de la página Cumplimiento): entregadas, pendientes y formatos físicos por departamento; qué evaluadores van atrasados según los departamentos de su grupo; cuántas firmó cada evaluador y cuántos físicos le faltan; la ventana de recepción de físicos; y, para admin y dev, las evaluaciones vencidas que pasaron a captura tardía. Úsala cuando pregunten quién va atrasado, cómo va un evaluador o un departamento, o qué falta entregar.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          modalidad: {
+            type: "STRING",
+            enum: ["semestrales", "mensuales"],
+            description: "Semestrales (por defecto) o mensuales (contratos a prueba y no elegibles al semestre).",
+          },
+          departamento: { type: "STRING", description: "Departamento opcional; incluye la lista de pendientes." },
+          evaluador: {
+            type: "STRING",
+            description: "Nombre parcial de un evaluador opcional; incluye sus departamentos y sus pendientes.",
+          },
+        },
+      },
+    },
+    allowed: role => canAccessRoute(role, "/cumplimiento"),
+    execute: async (args, { supabase, role }) => {
+      const modo = args.modalidad === "mensuales" ? "mensuales" : "semestrales"
+      const depFiltro = typeof args.departamento === "string" ? normalizar(args.departamento) : ""
+      const evalFiltro = typeof args.evaluador === "string" ? normalizar(args.evaluador) : ""
+      const periodo = periodoAEvaluar(modo)
+      const patron = patronAnioPeriodo(periodo)
+
+      const [empleados, nuevosIngresos, evaluaciones, entregas, departamentos, grupos, evaluadores] = await Promise.all([
+        leerTodas<EmpleadoCumplimientoRow>(supabase, "employees", COLUMNAS_EMPLEADO_CUMPLIMIENTO),
+        leerTodas<NuevoIngresoCumplimientoRow>(supabase, "nuevo_ingreso", COLUMNAS_NUEVO_INGRESO_CUMPLIMIENTO),
+        patron
+          ? leerTodas<EvaluacionCumplimientoRow>(
+            supabase,
+            "evaluaciones_desempeno",
+            COLUMNAS_EVALUACION_CUMPLIMIENTO,
+            table => table.select(COLUMNAS_EVALUACION_CUMPLIMIENTO).ilike("periodo", patron).order("id"),
+          )
+          : Promise.resolve([]),
+        leerTodas<EntregaCumplimientoRow>(
+          supabase,
+          "desempeno_entregas",
+          COLUMNAS_ENTREGA_CUMPLIMIENTO,
+          table => table.select(COLUMNAS_ENTREGA_CUMPLIMIENTO).eq("periodo", periodo),
+        ),
+        leerTodas<{ id: string; name: string }>(supabase, "departments", "id, name"),
+        leerTodas<{ id: string; department_id: string | null }>(supabase, "evaluator_groups", "id, department_id"),
+        leerTodas<{ group_id: string; numero_empleado: string; activo: boolean | null }>(
+          supabase,
+          "evaluators",
+          "group_id, numero_empleado, activo",
+        ),
+      ])
+
+      const { personas, resumen } = calcularCumplimiento({
+        periodo,
+        empleados,
+        nuevosIngresos,
+        evaluaciones: evaluacionesDelPeriodo(evaluaciones, periodo),
+        entregas,
+      })
+      const elegibles = personas.filter(p => p.estatus !== "no_aplica")
+      const pendiente = (p: EmpleadoCumplimiento) => p.estatus === "pendiente"
+      const sinFisico = (p: EmpleadoCumplimiento) => p.estatus === "auto" && !p.fisicoEntregado
+      const deptoDe = (p: EmpleadoCumplimiento) => p.departamento?.trim() || "Sin departamento"
+      const pct = (parte: number, total: number) => (total === 0 ? 0 : Math.round((parte / total) * 100))
+
+      const avanceDe = (lista: EmpleadoCumplimiento[]) => {
+        const pendientes = lista.filter(pendiente).length
+        return {
+          personas: lista.length,
+          entregadas: lista.length - pendientes,
+          pendientes,
+          porcentaje_entregadas: pct(lista.length - pendientes, lista.length),
+          fisicos_por_recibir: lista.filter(sinFisico).length,
+        }
+      }
+
+      const porDepto = new Map<string, EmpleadoCumplimiento[]>()
+      for (const p of elegibles) {
+        const key = deptoDe(p)
+        porDepto.set(key, [...(porDepto.get(key) ?? []), p])
+      }
+
+      // Evaluadores responsables: los de cada grupo con departamento. Los grupos sin departamento
+      // (Dirección, Gerencia) pueden evaluar a cualquiera, así que no se les atribuyen pendientes.
+      const nombrePorNumero = new Map<string, string>()
+      for (const e of [...empleados, ...nuevosIngresos]) if (e.numero && !nombrePorNumero.has(e.numero)) nombrePorNumero.set(e.numero, e.nombre)
+      const deptoPorId = new Map(departamentos.map(d => [d.id, d.name]))
+      const grupoDepto = new Map(grupos.map(g => [g.id, g.department_id ? deptoPorId.get(g.department_id) ?? null : null]))
+      const responsables = new Map<string, Set<string>>()
+      const numerosDe = new Map<string, Set<string>>()
+      const generales = new Set<string>()
+      for (const ev of evaluadores) {
+        if (ev.activo === false) continue
+        const nombre = nombrePorNumero.get(ev.numero_empleado) ?? `No. ${ev.numero_empleado}`
+        const depto = grupoDepto.get(ev.group_id)
+        if (!depto) { generales.add(nombre); continue }
+        responsables.set(nombre, (responsables.get(nombre) ?? new Set()).add(normalizar(depto)))
+        numerosDe.set(nombre, (numerosDe.get(nombre) ?? new Set()).add(ev.numero_empleado))
+      }
+      // Nadie se evalúa a sí mismo: su propia evaluación no cuenta en sus pendientes.
+      const evaluaA = (nombre: string, p: EmpleadoCumplimiento) => !numerosDe.get(nombre)?.has(p.numero)
+      const responsablesDe = (depto: string) =>
+        [...responsables].filter(([, deptos]) => deptos.has(normalizar(depto))).map(([nombre]) => nombre)
+
+      const firmantes = new Map<string, EmpleadoCumplimiento[]>()
+      for (const p of elegibles) {
+        if (p.estatus !== "auto" || !p.evaluadorNombre) continue
+        firmantes.set(p.evaluadorNombre, [...(firmantes.get(p.evaluadorNombre) ?? []), p])
+      }
+
+      const coincideEvaluador = (nombre: string) => !evalFiltro || normalizar(nombre).includes(evalFiltro)
+      const deptosDelEvaluador = evalFiltro
+        ? new Set([...responsables].filter(([nombre]) => coincideEvaluador(nombre)).flatMap(([, deptos]) => [...deptos]))
+        : null
+      const deptoVisible = (depto: string) =>
+        (!depFiltro || normalizar(depto).includes(depFiltro)) && (!deptosDelEvaluador || deptosDelEvaluador.has(normalizar(depto)))
+
+      const porDepartamento = [...porDepto]
+        .filter(([depto]) => deptoVisible(depto))
+        .map(([departamento, lista]) => ({ departamento, ...avanceDe(lista), evaluadores: responsablesDe(departamento) }))
+        .sort((a, b) => a.porcentaje_entregadas - b.porcentaje_entregadas || b.pendientes - a.pendientes)
+
+      const porEvaluador = [...responsables]
+        .filter(([nombre]) => coincideEvaluador(nombre))
+        .map(([nombre, deptos]) => {
+          const lista = elegibles.filter(p => deptos.has(normalizar(deptoDe(p))) && evaluaA(nombre, p))
+          return { evaluador: nombre, departamentos: [...porDepto.keys()].filter(d => deptos.has(normalizar(d))), ...avanceDe(lista) }
+        })
+        .filter(e => e.personas > 0)
+        .sort((a, b) => b.pendientes - a.pendientes || a.porcentaje_entregadas - b.porcentaje_entregadas)
+
+      const firmadas = [...firmantes]
+        .filter(([nombre]) => coincideEvaluador(nombre))
+        .map(([nombre, lista]) => {
+          const calificadas = lista.filter(p => typeof p.calificacionFinal === "number")
+          return {
+            evaluador: nombre,
+            evaluaciones_firmadas: lista.length,
+            fisicos_por_recibir: lista.filter(sinFisico).length,
+            promedio: calificadas.length
+              ? Number((calificadas.reduce((s, p) => s + (p.calificacionFinal ?? 0), 0) / calificadas.length).toFixed(1))
+              : null,
+          }
+        })
+        .sort((a, b) => b.fisicos_por_recibir - a.fisicos_por_recibir || b.evaluaciones_firmadas - a.evaluaciones_firmadas)
+
+      const filtrado = Boolean(depFiltro || evalFiltro)
+      const evaluadoresBuscados = evalFiltro ? [...responsables.keys()].filter(coincideEvaluador) : []
+      const personasFiltradas = filtrado
+        ? elegibles.filter(p => deptoVisible(deptoDe(p)) && evaluadoresBuscados.every(nombre => evaluaA(nombre, p)))
+        : []
+      const ficha = (p: EmpleadoCumplimiento) => ({
+        numero: p.numero,
+        nombre: p.nombre,
+        puesto: p.puesto,
+        departamento: deptoDe(p),
+        origen: p.origen === "nuevo_ingreso" ? "Nuevo ingreso" : "Planta",
+      })
+      const LIMITE = 40
+
+      const ventana = getVentanaEntrega(periodo)
+      const isoLocal = (d: Date) =>
+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+
+      // Captura tardía: la función de la base solo responde a admin y dev.
+      let capturaTardia: Record<string, unknown> | null = null
+      if (role === "admin" || role === "dev") {
+        const { data, error } = await supabase.rpc("desempeno_regularizacion_pendientes")
+        if (!error) {
+          const vencidas = (data ?? []) as { nombre: string; puesto: string | null; periodo: string; fecha_limite: string; numero: string }[]
+          capturaTardia = {
+            total: vencidas.length,
+            lista: vencidas.slice(0, filtrado ? LIMITE : 10).map(v => ({
+              numero: v.numero, nombre: v.nombre, puesto: v.puesto, periodo: v.periodo, fecha_limite: v.fecha_limite,
+            })),
+          }
+        }
+      }
+
+      if (filtrado && porDepartamento.length === 0 && porEvaluador.length === 0 && firmadas.length === 0) {
+        return { periodo, error: "No encontré ese departamento o evaluador en el periodo." }
+      }
+
+      return {
+        periodo,
+        modalidad: modo,
+        ventana_recepcion_fisicos: ventana
+          ? {
+            estado: ventana.estado,
+            inicio: isoLocal(ventana.inicio),
+            fin: isoLocal(ventana.fin),
+            dias_para_cerrar: ventana.estado === "En curso" ? diasEntre(fechaHoyIso(), isoLocal(ventana.fin)) : null,
+          }
+          : null,
+        resumen: {
+          personas: resumen.total,
+          entregadas: resumen.entregadas,
+          pendientes: resumen.total - resumen.entregadas,
+          porcentaje_entregadas: resumen.porcentajeEntregadas,
+          fisicos_recibidos: resumen.fisicos,
+          no_aplica: personas.length - elegibles.length,
+        },
+        por_departamento: porDepartamento,
+        por_evaluador_responsable: porEvaluador,
+        evaluadores_generales: [...generales],
+        por_evaluador_que_firmo: firmadas.slice(0, 15),
+        ...(filtrado && {
+          pendientes: personasFiltradas.filter(pendiente).slice(0, LIMITE).map(ficha),
+          fisicos_por_recibir: personasFiltradas.filter(sinFisico).slice(0, LIMITE)
+            .map(p => ({ ...ficha(p), evaluador: p.evaluadorNombre })),
+        }),
+        ...(capturaTardia && { captura_tardia: capturaTardia }),
+        nota: "Las entregas manuales cuentan como entregadas. Los evaluadores responsables salen de los grupos de evaluadores de cada departamento.",
       }
     },
   },
@@ -2709,6 +2944,7 @@ const ACCIONES_AUTOMATICAS_POR_TOOL: Readonly<Record<string, { label: string; hr
   consultar_curso: { label: "Ver Cursos en Plantilla", href: "/plantilla?seccion=cursos" },
   consultar_puesto: { label: "Ver Puestos en Plantilla", href: "/plantilla?seccion=puestos" },
   consultar_objetivos: { label: "Abrir Objetivos", href: DESEMPENO.routes.objectives },
+  cumplimiento_evaluaciones: { label: "Abrir Cumplimiento", href: "/cumplimiento" },
   resumen_evaluaciones: { label: "Abrir Cumplimiento", href: "/cumplimiento" },
   evaluaciones_nuevo_ingreso: { label: "Abrir Por evaluar", href: DESEMPENO.routes.pending },
   resumen_seguridad: { label: "Abrir Safe Walk", href: SAFETY_HOME_PATH },
@@ -2742,6 +2978,10 @@ export function etiquetaHerramienta(name: string, args: Record<string, unknown> 
       return texto("puesto") ? `Consultando objetivos de ${texto("puesto")}` : "Consultando objetivos SMART"
     case "resumen_evaluaciones":
       return "Consultando evaluaciones de desempeño"
+    case "cumplimiento_evaluaciones":
+      return texto("evaluador")
+        ? `Revisando evaluaciones de ${texto("evaluador")}`
+        : texto("departamento") ? `Revisando evaluaciones de ${texto("departamento")}` : "Revisando cumplimiento de evaluaciones"
     case "evaluaciones_nuevo_ingreso":
       return "Revisando evaluaciones de nuevo ingreso"
     case "seguimiento_contratos":

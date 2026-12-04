@@ -1,0 +1,78 @@
+"use client"
+
+import { useLayoutEffect, useRef, useState } from "react"
+import { Pencil } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { AccionMensaje } from "./asistente-acciones"
+
+const MAX_LENGTH = 2000
+
+/**
+ * Pregunta de la persona. La última se puede editar ahí mismo: al enviarla, la respuesta
+ * anterior se reemplaza por una nueva.
+ */
+export function AsistentePregunta({ texto, onEditar }: { texto: string; onEditar?: (nuevo: string) => void }) {
+  const [editando, setEditando] = useState(false)
+  const [borrador, setBorrador] = useState(texto)
+  const areaRef = useRef<HTMLTextAreaElement>(null)
+
+  useLayoutEffect(() => {
+    const el = areaRef.current
+    if (!el) return
+    el.style.height = "0px"
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`
+  }, [borrador, editando])
+
+  const cambiado = borrador.trim().length > 0 && borrador.trim() !== texto.trim()
+  const cancelar = () => { setBorrador(texto); setEditando(false) }
+  const enviar = () => {
+    if (!cambiado || !onEditar) return
+    setEditando(false)
+    onEditar(borrador.trim())
+  }
+
+  if (editando && onEditar) {
+    return (
+      <div className="focus-group w-full max-w-[85%] rounded-2xl border border-input bg-card p-2">
+        <textarea
+          ref={areaRef}
+          value={borrador}
+          maxLength={MAX_LENGTH}
+          autoFocus
+          onFocus={event => event.currentTarget.setSelectionRange(event.currentTarget.value.length, event.currentTarget.value.length)}
+          onChange={event => setBorrador(event.target.value)}
+          onKeyDown={event => {
+            if (event.key === "Escape") {
+              // Solo cancela la edición; no minimiza el asistente.
+              event.stopPropagation()
+              cancelar()
+            } else if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault()
+              enviar()
+            }
+          }}
+          aria-label="Editar tu pregunta"
+          className="block w-full resize-none border-0 bg-transparent px-1.5 py-1 text-body-sm leading-relaxed text-foreground"
+        />
+        <div className="flex justify-end gap-1.5 pt-1">
+          <Button type="button" size="sm" variant="ghost" onClick={cancelar}>Cancelar</Button>
+          <Button type="button" size="sm" onClick={enviar} disabled={!cambiado}>Enviar</Button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-muted px-3.5 py-2 text-body-sm leading-relaxed text-foreground">
+        <p className="whitespace-pre-wrap break-words">{texto}</p>
+      </div>
+      {onEditar && (
+        <AccionMensaje onClick={() => { setBorrador(texto); setEditando(true) }} className="mt-1" aria-label="Editar tu pregunta">
+          <Pencil className="size-3.5" aria-hidden="true" />
+          <span>Editar</span>
+        </AccionMensaje>
+      )}
+    </>
+  )
+}

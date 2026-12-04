@@ -10,10 +10,8 @@ let cachedPulso: { userId: string; data: PulsoAsistenteResponse; at: number } | 
 export function usePulsoAsistente(userId: string | undefined, enabled: boolean): PulsoAsistenteResponse | null {
   const [fetched, setFetched] = useState<{ userId: string; data: PulsoAsistenteResponse } | null>(null)
 
-  const vigente =
-    userId && cachedPulso?.userId === userId && Date.now() - cachedPulso.at < CACHE_TTL_MS
-      ? cachedPulso.data
-      : null
+  // La caché se muestra mientras llega la versión nueva: la vigencia solo decide si se vuelve a pedir.
+  const enCache = userId && cachedPulso?.userId === userId ? cachedPulso.data : null
 
   useEffect(() => {
     if (!enabled || !userId) return
@@ -35,6 +33,5 @@ export function usePulsoAsistente(userId: string | undefined, enabled: boolean):
   }, [enabled, userId])
 
   if (!userId) return null
-  if (vigente) return vigente
-  return fetched?.userId === userId ? fetched.data : null
+  return fetched?.userId === userId ? fetched.data : enCache
 }

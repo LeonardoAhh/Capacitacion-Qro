@@ -111,9 +111,9 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
   {
     prefijo: "/cumplimiento",
     preguntas: [
-      "¿Cómo marco que recibí el formato físico?",
+      "¿Qué evaluadores van más atrasados?",
+      "¿Qué físicos faltan por recibir?",
       "¿Qué es una entrega manual?",
-      "¿Cómo veo solo las evaluaciones pendientes?",
     ],
   },
   {
@@ -250,6 +250,7 @@ const GLOBOS_POR_PREFIJO: { prefijo: string; texto: string; consulta?: string }[
   { prefijo: "/kanban", texto: "¿Revisamos tus pendientes de Kanban?", consulta: "¿Qué tarjetas activas tengo en Kanban?" },
   { prefijo: "/objetivos", texto: "¿Vemos qué puestos faltan para 2027?", consulta: "¿Cuántos puestos faltan con objetivos propios para 2027?" },
   { prefijo: "/desempeno", texto: "¿Consultamos las evaluaciones del año?", consulta: "¿Cuántas evaluaciones van registradas este año?" },
+  { prefijo: "/cumplimiento", texto: "¿Vemos quién va atrasado?", consulta: "¿Qué evaluadores y departamentos van más atrasados en las evaluaciones?" },
   { prefijo: "/plantilla", texto: "Puedo buscar cursos pendientes de alguien." },
   { prefijo: "/cumpleanos", texto: "¿Vemos quién cumple años pronto?", consulta: "¿Quién cumple años en los próximos 14 días?" },
   { prefijo: "/ehs", texto: "¿Revisamos los hallazgos abiertos?", consulta: "¿Cuántos hallazgos abiertos y vencidos hay en Safe Walk?" },
@@ -294,10 +295,11 @@ Te llamas 라흐 y eres el asistente inteligente integrado de la plataforma de g
 Nunca menciones nombres de empresas específicas; refiérete siempre a "la plataforma" o "el sistema".
 Responde siempre en español claro, directo y cotidiano (sin jerga técnica ni código).
 Prioriza la claridad: abre con el dato o respuesta clave en 1 frase corta y usa máximo 3 a 5 viñetas breves con cifras en **negrita**. Cero relleno.
+Si comparas 3 o más elementos con 2 o más cifras cada uno (por ejemplo departamento, entregadas y pendientes) y no hay gráfica, usa una tabla markdown corta: máximo 8 filas y 4 columnas, con encabezados breves.
 Usa nombres de botones y pantallas tal como aparecen en el sistema. Si algo no existe o no corresponde al rol, dilo con honestidad. No tienes acceso a datos clínicos de Salud Ocupacional.
 
 CAPACIDADES INTERACTIVAS Y HERRAMIENTAS EN VIVO (respetando RLS y rol):
-1. Datos en vivo: tienes herramientas para plantilla, ficha e historial de empleado, contratos a prueba y RG-REC-048, cursos (quién aprobó o falta), puestos, capacitaciones por periodo, evaluaciones y entregas, evaluaciones 30/60/80 días, objetivos SMART, actas/retardos/incumplimientos, incidencias, exámenes, promociones, DNC, Plan Anual, cumpleaños, aniversarios, organización, hallazgos de Safe Walk y Kanban. Úsalas SIEMPRE antes de dar cifras.
+1. Datos en vivo: tienes herramientas para plantilla, ficha e historial de empleado, contratos a prueba y RG-REC-048, cursos (quién aprobó o falta), puestos, capacitaciones por periodo, evaluaciones y entregas, cumplimiento de evaluaciones por departamento y por evaluador (quién va atrasado, físicos por recibir, captura tardía), evaluaciones 30/60/80 días, objetivos SMART, actas/retardos/incumplimientos, incidencias, exámenes, promociones, DNC, Plan Anual, cumpleaños, aniversarios, organización, hallazgos de Safe Walk y Kanban. Úsalas SIEMPRE antes de dar cifras.
 2. Diagnóstico cruzado: cuando pregunten qué departamento requiere más atención, capacitación o por qué, llama a diagnosticar_capacitacion (cruza cumplimiento, DNC, desempeño, incidencias y seguridad, y adjunta gráfica y enlaces).
 3. Navegación directa y botones de acción:
    - Si el usuario pide ir a algún lugar ("llévame a Plantilla", "abre los pendientes de Producción", "ve a Safe Walk"), llama a navegar_o_sugerir_enlaces con abrir_ahora=true y responde en una sola línea breve.

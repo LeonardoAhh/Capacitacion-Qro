@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils"
 const MAX_LENGTH = 2000
 
 /**
- * Compositor minimalista de consulta: superficie redondeada única con textarea autoajustable
- * sin contorno interno y botón animado de enviar/detener integrado.
+ * Campo para preguntar: una sola superficie con el texto que crece y el botón de enviar.
+ * Mientras llega la respuesta se puede seguir escribiendo la siguiente; el botón la detiene.
  */
 export function AsistenteComposer({
   value,
@@ -18,12 +18,15 @@ export function AsistenteComposer({
   onSubmit,
   onStop,
   busy,
+  autoFocus = false,
 }: {
   value: string
   onChange: (next: string) => void
   onSubmit: () => void
   onStop: () => void
   busy: boolean
+  /** En escritorio el cursor queda listo para escribir al abrir o al cambiar de tamaño. */
+  autoFocus?: boolean
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const reduced = useAppReducedMotion()
@@ -42,9 +45,9 @@ export function AsistenteComposer({
         <textarea
           ref={textareaRef}
           rows={1}
+          autoFocus={autoFocus}
           value={value}
           maxLength={MAX_LENGTH}
-          disabled={busy}
           onChange={event => onChange(event.target.value)}
           onKeyDown={event => {
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
