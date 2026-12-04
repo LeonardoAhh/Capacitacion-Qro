@@ -375,7 +375,7 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 - Turns read in pairs: a question sits close to its answer (12px) and farther from the previous turn (24px, 20px dense).
 - While a reply streams, an unclosed message block or a table still arriving is held back until complete, so nothing changes shape in front of the reader. Table quantities of 4 digits or more get thousands separators (1,240), except in key columns (No., año, clave).
 - The composer is treated like any field: `border-input`, card fill, hover `border-muted-foreground` and the single app focus outline. No translucent fills: the chart sits on the hairline only and its target line is `muted-foreground`.
-- The composer stays writable while a reply arrives; only sending is blocked and the button stops the reply. An error keeps the question in the thread and offers Reintentar in the alert.
+- The composer stays writable while a reply arrives; only sending is blocked and the button stops the reply. An error keeps the question in the thread and shows one quiet line above the composer (small `text-destructive` icon, a short sentence, Reintentar), never a boxed alert. Error copy is plain and short ("No pude responder ahora.", "Sin conexión. Revisa tu internet."): no status codes, service names or configuration; those go to the server logs.
 - The thread follows a reply only while the reader is at the end; scrolling up leaves them there with an "Ir al final" button. A new or edited question brings the thread back to the end.
 
 ### Bands

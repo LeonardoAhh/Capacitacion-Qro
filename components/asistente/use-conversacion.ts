@@ -8,6 +8,13 @@ import { guardarHistorial, leerHistorial, nuevoIdMensaje } from "@/lib/asistente
 
 /** Mensajes previos que viajan con cada pregunta (el servidor recorta igual). */
 const CONTEXTO_MENSAJES = 14
+/** Frases cortas y sin detalles técnicos; el servidor manda las suyas con el mismo tono. */
+const AVISOS = {
+  sinRespuesta: "No pude responder ahora.",
+  sinInternet: "Sin conexión. Revisa tu internet.",
+  vacia: "No tuve una respuesta. Prueba a preguntarlo de otra forma.",
+} as const
+
 /** Cuánto dura la rana en "listo" después de responder. */
 const CELEBRACION_MS = 3600
 
@@ -109,7 +116,7 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
       })
 
       if (!response.ok || !response.body) {
-        let mensajeError = "No se pudo consultar al asistente."
+        let mensajeError: string = AVISOS.sinRespuesta
         try {
           const data = (await response.json()) as { error?: string }
           if (data.error) mensajeError = data.error
@@ -164,7 +171,7 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
 
       if (!finalText && !widgets) {
         quitarRespuesta()
-        setError("El asistente no devolvió contenido. Intenta reformular tu pregunta.")
+        setError(AVISOS.vacia)
         setMascotState("idle")
         return
       }
@@ -191,7 +198,7 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
         return
       }
       quitarRespuesta()
-      setError("Error de conexión al consultar al asistente.")
+      setError(navigator.onLine === false ? AVISOS.sinInternet : AVISOS.sinRespuesta)
       setMascotState("idle")
     } finally {
       if (abortRef.current === controller) abortRef.current = null

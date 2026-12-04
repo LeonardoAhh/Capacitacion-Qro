@@ -17,6 +17,23 @@ const LIMITE_POR_MINUTO = 20
 const VENTANA_MS = 60_000
 const MAX_MENSAJES = 16
 const MAX_RONDAS_HERRAMIENTAS = 5
+
+/**
+ * Lo único que ve la persona cuando algo falla: una frase corta, sin códigos, nombres de servicios
+ * ni configuración. El detalle técnico va a los registros del servidor. Cuando se puede repetir,
+ * el chat pone "Reintentar" al lado, así que la frase no lo repite.
+ */
+const AVISOS = {
+  sesion: "Tu sesión terminó. Vuelve a iniciar sesión.",
+  sinAcceso: "El asistente no está disponible para tu cuenta.",
+  noDisponible: "El asistente no está disponible por ahora.",
+  muchasPreguntas: "Muchas preguntas seguidas. Espera un minuto.",
+  saturado: "El asistente está saturado. Espera un momento.",
+  lento: "Tardó demasiado en responder.",
+  sinRespuesta: "No pude responder ahora.",
+  preguntaIlegible: "No pude leer tu pregunta. Escríbela de nuevo.",
+  incompleta: "No pude terminar la respuesta.",
+} as const
 /**
  * Tiempo máximo para que un modelo empiece a responder. Si no llega nada, se pasa al siguiente
  * candidato en lugar de dejar a la persona esperando. El modo profundo razona antes de escribir.
@@ -152,7 +169,8 @@ async function autenticarUsuario(): Promise<{
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !anonKey) {
-    return Response.json({ error: "Configuración de sesión incompleta." }, { status: 500 })
+    console.error("[asistente] Faltan las variables de Supabase.")
+    return Response.json({ error: AVISOS.noDisponible }, { status: 500 })
   }
 
   const cookieStore = await cookies()
@@ -165,7 +183,7 @@ async function autenticarUsuario(): Promise<{
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) {
-    return Response.json({ error: "Inicia sesión para usar el asistente." }, { status: 401 })
+    return Response.json({ error: AVISOS.sesion }, { status: 401 })
   }
 
   const { data: profile } = await supabase
@@ -178,7 +196,7 @@ async function autenticarUsuario(): Promise<{
 
   const role = toAppRole(profile?.role)
   if (role === "evaluador") {
-    return Response.json({ error: "El asistente no está disponible para este rol." }, { status: 403 })
+    return Response.json({ error: AVISOS.sinAcceso }, { status: 403 })
   }
 
   return { supabase, userId: user.id, role, displayName: profile?.display_name ?? null }
@@ -193,15 +211,16 @@ export async function POST(request: Request) {
 
   if (!consumirCuota(auth.userId)) {
     return Response.json(
-      { error: "Límite temporal alcanzado. Espera un minuto antes de enviar otra consulta." },
+      { error: AVISOS.muchasPreguntas },
       { status: 429 },
     )
   }
 
   const apiKey = process.env.GEMINI_API_KEY?.trim().replace(/^["']|["']$/g, "")
   if (!apiKey) {
+    console.error("[asistente] Falta GEMINI_API_KEY en el servidor.")
     return Response.json(
-      { error: "Falta configurar GEMINI_API_KEY en el servidor para activar las respuestas con IA." },
+      { error: AVISOS.noDisponible },
       { status: 503 },
     )
   }
@@ -210,12 +229,12 @@ export async function POST(request: Request) {
   try {
     body = await request.json()
   } catch {
-    return Response.json({ error: "Solicitud inválida." }, { status: 400 })
+    return Response.json({ error: AVISOS.preguntaIlegible }, { status: 400 })
   }
 
   const parsed = payloadSchema.safeParse(body)
   if (!parsed.success) {
-    return Response.json({ error: "Escribe un mensaje válido para consultar." }, { status: 400 })
+    return Response.json({ error: AVISOS.preguntaIlegible }, { status: 400 })
   }
 
   const envModel = process.env.GEMINI_MODEL?.trim()
@@ -356,7 +375,7 @@ export async function POST(request: Request) {
   } catch (cause) {
     if (request.signal.aborted) return new Response(null, { status: 499 })
     console.error("[asistente] Error de conexión con Gemini:", cause)
-    return Response.json({ error: "No se pudo conectar con el servicio de IA." }, { status: 502 })
+    return Response.json({ error: AVISOS.sinRespuesta }, { status: 502 })
   }
 
   if (!firstUpstream.ok || !firstUpstream.body) {
@@ -370,13 +389,12 @@ export async function POST(request: Request) {
     }
     console.error(`[asistente] Gemini HTTP ${firstUpstream.status}:`, motivo)
     const status = firstUpstream.status === 429 ? 429 : 502
+    // El motivo técnico queda en los registros; a la persona solo le llega una frase corta.
     const detail = firstUpstream.status === 429
-      ? "Se alcanzó el límite de consultas de Gemini. Intenta de nuevo en un momento."
+      ? AVISOS.saturado
       : firstUpstream.status === 504
-        ? "El servicio de IA está tardando demasiado en responder. Intenta de nuevo en un momento."
-      : motivo
-        ? `Gemini rechazó la solicitud (${firstUpstream.status}): ${motivo}`
-        : `Gemini respondió con error (${firstUpstream.status}). Intenta de nuevo.`
+        ? AVISOS.lento
+        : AVISOS.sinRespuesta
     return Response.json({ error: detail }, { status })
   }
 
@@ -499,7 +517,7 @@ export async function POST(request: Request) {
           if (!currentUpstream.ok || !currentUpstream.body) {
             const errBody = await currentUpstream.text().catch(() => "")
             console.error(`[asistente] Gemini ronda ${ronda + 1} HTTP ${currentUpstream.status}:`, errBody.slice(0, 300))
-            controller.enqueue(encoder.encode("\n\nNo se pudo completar la consulta en este momento. Intenta de nuevo."))
+            controller.enqueue(encoder.encode(`\n\n${AVISOS.incompleta}`))
             break
           }
         }
