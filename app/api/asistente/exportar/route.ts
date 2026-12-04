@@ -7,6 +7,8 @@ import { getTodayInTimeZone } from "@/lib/cumpleanos"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
 import { exportarCumplimientoEvaluaciones } from "@/lib/asistente/consultas/exportar-cumplimiento"
+import { calcularReporteMensual } from "@/lib/asistente/consultas/metricas-capacitacion"
+import { calcularGruposCurso } from "@/lib/asistente/consultas/planeacion-capacitacion"
 
 export const runtime = "nodejs"
 
@@ -52,6 +54,8 @@ const exportSchema = z.object({
     "hallazgos_seguridad",
     "evaluaciones_pendientes",
     "cumplimiento_evaluaciones",
+    "grupos_curso",
+    "reporte_mensual_capacitacion",
     "directorio_plantilla",
   ]),
   params: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).default({}),
@@ -79,6 +83,10 @@ function permitido(role: AppRole, report: z.infer<typeof exportSchema>["report"]
       return canAccessRoute(role, SAFETY_HOME_PATH)
     case "cumplimiento_evaluaciones":
       return canAccessRoute(role, "/cumplimiento")
+    case "grupos_curso":
+      return canAccessRoute(role, "/plantilla")
+    case "reporte_mensual_capacitacion":
+      return canAccessRoute(role, HOME_PATH) && canAccessRoute(role, "/plan-anual")
   }
 }
 
@@ -414,6 +422,76 @@ export async function POST(request: Request) {
           { key: "estatus", header: "ESTATUS", width: 18 },
         ],
         rows,
+      }
+      return Response.json(payload)
+    }
+
+    if (report === "grupos_curso") {
+      const tamano = Math.min(40, Math.max(3, numParam("tamano", 15)))
+      const agrupar = strParam("agrupar_por")
+      const resultado = await calcularGruposCurso(supabase, {
+        curso: strParam("curso"),
+        tamano,
+        agrupar: agrupar === "departamento" || agrupar === "turno_departamento" ? agrupar : "turno",
+      })
+      if (!resultado.ok) return Response.json({ error: "No encontré ese curso." }, { status: 404 })
+      const payload: DatosExportacionAsistente = {
+        filename: `grupos-${normalizar(resultado.curso).replace(/[^a-z0-9]+/g, "-").slice(0, 40)}-${hoyIso}`,
+        title: `LISTA DE ASISTENCIA · ${resultado.curso.toUpperCase()}`,
+        subtitle: `FECHA: ${hoyIso} · PERSONAS: ${resultado.total} · GRUPOS: ${resultado.grupos.length} · MÁXIMO POR GRUPO: ${tamano}`,
+        columns: [
+          { key: "grupo", header: "GRUPO", width: 26 },
+          { key: "numero", header: "NO.", width: 9 },
+          { key: "nombre", header: "NOMBRE", width: 30 },
+          { key: "departamento", header: "DEPARTAMENTO", width: 20 },
+          { key: "puesto", header: "PUESTO", width: 22 },
+          { key: "estado", header: "ESTADO", width: 12 },
+          { key: "firma", header: "FIRMA", width: 22 },
+        ],
+        rows: resultado.grupos.flatMap(g => g.integrantes.map(e => ({
+          grupo: g.nombre,
+          numero: e.numero ?? "",
+          nombre: e.nombre,
+          departamento: e.departamento ?? "",
+          puesto: e.puesto ?? "",
+          estado: e.estado.toUpperCase(),
+          firma: "",
+        }))),
+      }
+      return Response.json(payload)
+    }
+
+    if (report === "reporte_mensual_capacitacion") {
+      const [anioParam, mesParam] = strParam("mes").split("-").map(Number)
+      const anio = Number.isInteger(anioParam) ? anioParam : hoy.year
+      const mes = mesParam >= 1 && mesParam <= 12 ? mesParam : hoy.month
+      const r = await calcularReporteMensual(supabase, anio, mes)
+      const fila = (seccion: string, indicador: string, valor: string | number) => ({ seccion, indicador, valor })
+      const personas = (n: number) => (n === 1 ? "1 persona" : `${n} personas`)
+      const payload: DatosExportacionAsistente = {
+        filename: `reporte-capacitacion-${anio}-${String(mes).padStart(2, "0")}`,
+        title: `REPORTE DE CAPACITACIÓN · ${r.periodo.toUpperCase()}`,
+        subtitle: `GENERADO: ${hoyIso}`,
+        columns: [
+          { key: "seccion", header: "SECCIÓN", width: 22 },
+          { key: "indicador", header: "INDICADOR", width: 46 },
+          { key: "valor", header: "VALOR", width: 18 },
+        ],
+        rows: [
+          fila("HORAS", "Horas de capacitación", r.horas.horas),
+          fila("HORAS", "Personas capacitadas", r.horas.personas),
+          fila("HORAS", "Promedio de horas por persona", r.horas.promedio_por_persona),
+          fila("HORAS", "Cursos impartidos", r.cursos_impartidos),
+          ...r.cursos_mas_impartidos.map(c => fila("MÁS IMPARTIDOS", c.curso, personas(c.personas))),
+          fila("PLAN DEL MES", "Programados", r.plan_del_mes.programados),
+          fila("PLAN DEL MES", "Impartidos", r.plan_del_mes.impartidos),
+          ...r.plan_del_mes.pendientes.map(c => fila("PLAN DEL MES", `Pendiente: ${c}`, "")),
+          ...r.plan_del_mes.sin_medir.map(c => fila("PLAN DEL MES", `Sin curso del catálogo: ${c}`, "")),
+          fila("PLAN DEL AÑO", "Cumplimiento a la fecha", `${r.plan_del_anio.porcentaje_cumplimiento}%`),
+          fila("PLAN DEL AÑO", "Cursos atrasados", r.plan_del_anio.atrasados),
+          fila("CUMPLIMIENTO", "Cursos exigidos aprobados", `${r.cumplimiento_general.aprobados} de ${r.cumplimiento_general.cursos_exigidos} (${r.cumplimiento_general.porcentaje}%)`),
+          ...r.cursos_con_mas_pendientes.map(c => fila("MÁS PENDIENTES", c.curso, personas(c.pendientes))),
+        ],
       }
       return Response.json(payload)
     }
