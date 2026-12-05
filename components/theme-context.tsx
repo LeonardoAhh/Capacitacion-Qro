@@ -69,7 +69,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeMode, setThemeModeState] = useState<ThemeMode>("system")
   const [systemPrefersDark, setSystemPrefersDark] = useState(false)
   const [contrast, setContrastState] = useState<ContrastMode>("default")
-  const [fontFamily, setFontFamilyState] = useState<FontFamily>("ibm-plex")
+  const [fontFamily, setFontFamilyState] = useState<FontFamily>("sofia")
   const [fontSize, setFontSizeState] = useState<FontSize>("medium")
   const [density, setDensityState] = useState<Density>("auto")
   const [reducedMotion, setReducedMotionState] = useState(false)
@@ -162,7 +162,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!initialized) return
-    if (fontFamily === "ibm-plex") {
+    if (fontFamily === "sofia") {
       document.documentElement.removeAttribute("data-font")
     } else {
       document.documentElement.setAttribute("data-font", fontFamily)
@@ -233,7 +233,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const resetTheme = useCallback(() => {
     setThemeMode("system")
     setContrast("default")
-    setFontFamily("ibm-plex")
+    setFontFamily("sofia")
     setFontSize("medium")
     setDensity("auto")
     setReducedMotion(false)

@@ -3,7 +3,10 @@
 import { Spinner } from "@/components/ui/spinner"
 import * as React from "react"
 import { AnimatePresence, motion, type Transition } from "framer-motion"
-import { Check, Plus, X } from "lucide-react"
+import { Check, ListFilter, Plus, X } from "lucide-react"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { MultiSelect } from "@/components/ui/multi-select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { createPortal } from "react-dom"
 import { useAppReducedMotion } from "@/components/app-transition"
 import { cn } from "@/lib/utils"
@@ -457,7 +460,7 @@ type OpenState =
   | null
 
 /** Barra unificada de filtros en tokens editables con teclado y soporte multi-selección. */
-export function FilterBar({
+function FilterBarTokens({
   fields,
   value,
   onChange,
@@ -969,3 +972,170 @@ export function FilterBar({
 }
 
 export default FilterBar
+
+/**
+ * En el teléfono los tokens no caben: un solo botón con el resumen de lo elegido abre una hoja con
+ * cada filtro como renglón de chips. Los cambios se aplican al tocar, igual que con los tokens.
+ */
+/** Hasta cuántas opciones se muestran como chips en el teléfono; con más, un selector. */
+const MAX_CHIPS_MOVIL = 6
+
+function FilterBarMovil({
+  fields, value, onChange, clearLabel = "Limpiar", disabled, className, "aria-label": ariaLabel = "Filtros",
+}: FilterBarProps) {
+  const [abierto, setAbierto] = React.useState(false)
+  // Opciones de campos que se cargan al pedirlas (loadOptions): se leen al abrir la hoja.
+  const [cargadas, setCargadas] = React.useState<Record<string, FilterOption[]>>({})
+  React.useEffect(() => {
+    if (!abierto) return
+    let activo = true
+    for (const field of fields) {
+      if (!field.loadOptions || cargadas[field.id]) continue
+      void field.loadOptions("").then(options => {
+        if (activo) setCargadas(previas => ({ ...previas, [field.id]: options }))
+      })
+    }
+    return () => { activo = false }
+  }, [abierto, fields, cargadas])
+
+  const opcionesDe = (field: FilterFieldDef) => field.options ?? cargadas[field.id]
+  const filtroDe = (fieldId: string) => value.find(filter => filter.field === fieldId)
+  const resumen = value
+    .filter(filter => filter.values.length > 0)
+    .map(filter => summarize(opcionesDe(fieldById(fields, filter.field) ?? fields[0]), filter.values).text)
+    .join(" · ")
+  const opcionales = value.filter(filter => !filter.locked && !filter.readOnly)
+
+  const esMultiple = (field: FilterFieldDef) => {
+    const actual = filtroDe(field.id)
+    return Boolean((actual ? operatorByValue(field, actual.operator) : field.operators[0])?.multi)
+  }
+
+  /** Deja el filtro del campo con estos valores (lo crea, lo cambia o, opcional y vacío, lo quita). */
+  const fijar = (field: FilterFieldDef, valores: string[]) => {
+    const actual = filtroDe(field.id)
+    // Solo lectura no cambia; un fijo nunca queda vacío; uno nuevo sin valores no se crea.
+    if (actual?.readOnly || (valores.length === 0 && (actual?.locked || !actual))) return
+    const operador = actual ? operatorByValue(field, actual.operator) : field.operators[0]
+    if (actual) {
+      // Un filtro opcional sin valores se quita; uno fijo siempre conserva al menos uno.
+      if (valores.length === 0) onChange(value.filter(filter => filter.id !== actual.id))
+      else onChange(value.map(filter => (filter.id === actual.id ? { ...filter, values: valores } : filter)))
+    } else {
+      onChange([...value, { id: `${field.id}-movil`, field: field.id, operator: operador?.value ?? "is", values: valores }])
+    }
+  }
+
+  const alternar = (field: FilterFieldDef, opcion: string) => {
+    const actual = filtroDe(field.id)
+    const elegido = actual?.values.includes(opcion) ?? false
+    fijar(field, esMultiple(field)
+      ? (elegido ? actual!.values.filter(v => v !== opcion) : [...(actual?.values ?? []), opcion])
+      : (elegido && !actual?.locked ? [] : [opcion]))
+  }
+
+  return (
+    <div className={cn("min-w-0 md:hidden", className)}>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setAbierto(true)}
+        aria-haspopup="dialog"
+        aria-label={`${ariaLabel}: ${resumen || "sin elegir"}`}
+        className="relative touch-target inline-flex h-(--control-height-sm) items-center gap-2 rounded-md border border-border bg-card px-3 text-body-sm font-medium text-foreground disabled:opacity-50"
+      >
+        <ListFilter className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        {/* Corto a propósito: lo elegido se ve en la hoja y lo anuncia el aria-label. */}
+        Filtros
+        {opcionales.length > 0 && (
+          <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm bg-primary px-1 text-eyebrow tabular-nums text-primary-foreground">
+            {opcionales.length}
+          </span>
+        )}
+      </button>
+
+      <ResponsiveShell open={abierto} onClose={() => setAbierto(false)} size="xs" title={ariaLabel} description="Elige cómo filtrar.">
+        <ModalHeader title={ariaLabel} onClose={() => setAbierto(false)} />
+        <ModalBody className="space-y-5">
+          {fields.map(field => {
+            const filtro = filtroDe(field.id)
+            const opciones = opcionesDe(field)
+            return (
+              <section key={field.id} aria-labelledby={`fb-movil-${field.id}`} className="space-y-2">
+                <h3 id={`fb-movil-${field.id}`} className="flex items-center gap-1.5 text-eyebrow uppercase text-muted-foreground [&_svg]:size-3.5">
+                  {field.icon}{field.label}
+                </h3>
+                {filtro?.readOnly ? (
+                  <p className="text-body-md text-foreground">{summarize(opciones, filtro.values).text}</p>
+                ) : !opciones ? (
+                  <Spinner className="size-4" />
+                ) : opciones.length > MAX_CHIPS_MOVIL ? (
+                  // Muchas opciones (semanas, departamentos): un selector de un renglón, sin alargar la hoja.
+                  esMultiple(field) ? (
+                    <MultiSelect
+                      aria-label={field.label}
+                      className="w-full"
+                      options={opciones.map(opcion => opcion.label)}
+                      value={opciones.filter(opcion => filtro?.values.includes(opcion.value)).map(opcion => opcion.label)}
+                      onValueChange={etiquetas => fijar(field, opciones.filter(opcion => etiquetas.includes(opcion.label)).map(opcion => opcion.value))}
+                    />
+                  ) : (
+                    <Select value={filtro?.values[0] ?? ""} onValueChange={valor => fijar(field, [valor])}>
+                      <SelectTrigger aria-label={field.label} className="w-full"><SelectValue placeholder="Seleccionar" /></SelectTrigger>
+                      <SelectContent matchTriggerWidth>
+                        {opciones.map(opcion => <SelectItem key={opcion.value} value={opcion.value}>{opcion.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  )
+                ) : (
+                  <ul className="flex flex-wrap gap-2">
+                    {opciones.map(opcion => {
+                      const elegido = filtro?.values.includes(opcion.value) ?? false
+                      return (
+                        <li key={opcion.value}>
+                          <button
+                            type="button"
+                            aria-pressed={elegido}
+                            onClick={() => alternar(field, opcion.value)}
+                            className={cn(
+                              "relative touch-target flex min-h-(--control-height-sm) items-center gap-1.5 rounded-md border px-3 text-body-sm transition-colors duration-(--motion-fast-duration)",
+                              elegido ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground",
+                            )}
+                          >
+                            {elegido && <Check className="size-3.5 shrink-0" aria-hidden="true" />}
+                            {opcion.glyph && <span className="flex shrink-0 items-center [&_svg]:size-3.5" aria-hidden="true">{opcion.glyph}</span>}
+                            {opcion.label}
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </section>
+            )
+          })}
+        </ModalBody>
+        <ModalFooter
+          onConfirm={() => setAbierto(false)}
+          confirmLabel="Listo"
+          secondaryAction={opcionales.length > 0
+            ? { label: clearLabel, icon: <X aria-hidden="true" />, onClick: () => onChange(value.filter(filter => filter.locked || filter.readOnly)), variant: "ghost" }
+            : undefined}
+        />
+      </ResponsiveShell>
+    </div>
+  )
+}
+
+/**
+ * Filtros de la app. En tablet y escritorio, tokens editables; en el teléfono, un botón que abre
+ * una hoja con chips (FilterBarMovil). Se elige por CSS (sin esperar a medir la pantalla).
+ */
+export function FilterBar(props: FilterBarProps) {
+  return (
+    <>
+      <FilterBarTokens {...props} className={cn("max-md:hidden", props.className)} />
+      <FilterBarMovil {...props} />
+    </>
+  )
+}

@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
-import { AnimatePresence } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion"
 import { useWorkspaceSwitchActive } from "@/components/workspace-switch-overlay"
+import { useAppReducedMotion } from "@/components/app-transition"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { ABRIR_ASISTENTE_EVENT } from "@/lib/changelog"
 import { globoParaRuta, presentacionBienvenida, saludoPersonalizado, sugerenciasParaRuta } from "@/lib/asistente/conocimiento"
@@ -51,6 +52,7 @@ export function AsistenteFlotante() {
   // Solo sobre una página del sistema ya cargada: nunca en login, cargas, offline o 404.
   const paginaLista = usePaginaLista()
   const desktop = useMediaQuery(DESKTOP_QUERY)
+  const reduced = useAppReducedMotion()
   const escenario = useEscenario()
   const [expandidoPreferido, setExpandido] = useVistaExpandida()
   const expandido = desktop && expandidoPreferido
@@ -297,6 +299,15 @@ export function AsistenteFlotante() {
         />
       }
     >
+      {/* Inicio, chat y conversaciones se cambian con un fundido corto (una sale y luego entra la otra). */}
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={verConversaciones ? "conversaciones" : tieneMensajes ? "chat" : "inicio"}
+        className="flex min-h-0 flex-1 flex-col"
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0.1 : 0.18, ease: [0.22, 1, 0.36, 1] } }}
+        exit={{ opacity: 0, transition: { duration: 0.1 } }}
+      >
       {verConversaciones ? (
         <AsistenteConversaciones
           conversaciones={conversaciones}
@@ -322,6 +333,8 @@ export function AsistenteFlotante() {
           onPreguntar={preguntar}
         />
       )}
+      </motion.div>
+      </AnimatePresence>
     </AsistenteVentana>
   )
 

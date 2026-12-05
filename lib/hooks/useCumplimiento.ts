@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
+import { cargarCursosTomados, type CursoTomado } from "@/lib/capacitacion/cursos-tomados"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
 export interface DeptCumplimiento {
@@ -117,8 +118,6 @@ export function useCumplimiento() {
   const [departments, setDepartments] = useState<DepartmentRow[]>([])
   const [totalAsignados, setTotalAsignados] = useState(0)
   const [totalAprobados, setTotalAprobados] = useState(0)
-  const [totalReprobados, setTotalReprobados] = useState(0)
-  const [totalPendientes, setTotalPendientes] = useState(0)
   const [totalEmpleados, setTotalEmpleados] = useState(0)
   const [totalEmpleadosConPuesto, setTotalEmpleadosConPuesto] = useState(0)
   const [deptData, setDeptData] = useState<DeptCumplimiento[]>([])
@@ -139,7 +138,8 @@ export function useCumplimiento() {
       fetchAllRows<PositionRow>("positions", "id, name, department_id"),
       fetchAllRows<PositionCourseRow>("position_courses", "position_id, course_id"),
       fetchAllRows<EmployeeRow>("employees", "id, nombre, puesto, departamento, fecha_ingreso"),
-      fetchAllRows<EmployeeCourseRow>("employee_courses", "employee_id, course_id, calificacion"),
+      // Descarga compartida con Cursos impartidos y Horas; aquí solo los de la plantilla actual.
+      cargarCursosTomados().then(filas => filas.filter((fila): fila is CursoTomado & EmployeeCourseRow => Boolean(fila.employee_id))),
     ])
       .then(([depts, positions, posCourses, employees, empCourses]) => {
         if (!mountedRef.current || currentRequest !== requestIdRef.current) return
@@ -167,7 +167,7 @@ export function useCumplimiento() {
 
         const deptAccum = new Map<string, { asignados: number; aprobados: number; reprobados: number; pendientes: number }>()
 
-        let gAsignados = 0, gAprobados = 0, gReprobados = 0, gPendientes = 0, gConPuesto = 0
+        let gAsignados = 0, gAprobados = 0, gConPuesto = 0
 
         for (const emp of employees) {
           if (!emp.puesto || !emp.departamento) continue
@@ -189,9 +189,9 @@ export function useCumplimiento() {
           for (const courseId of requiredCourses) {
             gAsignados++; acc.asignados++
             const cal = taken.get(courseId)
-            if (cal === undefined) { gPendientes++; acc.pendientes++ }
+            if (cal === undefined) { acc.pendientes++ }
             else if (cal !== null && cal >= APROBADO_MIN) { gAprobados++; acc.aprobados++ }
-            else { gReprobados++; acc.reprobados++ }
+            else { acc.reprobados++ }
           }
         }
 
@@ -199,8 +199,6 @@ export function useCumplimiento() {
         setTotalEmpleadosConPuesto(gConPuesto)
         setTotalAsignados(gAsignados)
         setTotalAprobados(gAprobados)
-        setTotalReprobados(gReprobados)
-        setTotalPendientes(gPendientes)
         setSourceData({
           departments: depts,
           positions,
@@ -241,7 +239,7 @@ export function useCumplimiento() {
 
   return {
     loading, error, departments, deptData,
-    totalAsignados, totalAprobados, totalReprobados, totalPendientes,
+    totalAsignados, totalAprobados,
     totalEmpleados, totalEmpleadosConPuesto,
     sourceData, cargar,
   }

@@ -11,9 +11,6 @@ export interface DeptPct {
   pct: number
 }
 
-/** Ancho mínimo por punto: con muchos, la gráfica hace scroll horizontal en vez de apretar valores. */
-const MIN_WIDTH_PER_DEPT = 56
-
 /** Porcentaje por categoría en línea curva con área suave, meta de referencia y puntos por estado. */
 export function DeptPctLineChart<T extends DeptPct>({
   data, meta, ticks, colorOf, header, renderTooltip, ariaLabel, expanded, animate = true, metaLabel = false,
@@ -40,10 +37,9 @@ export function DeptPctLineChart<T extends DeptPct>({
       yTicks={ticks}
       formatY={value => `${value}%`}
       referenceLine={{ value: meta, label: metaLabel ? `Meta ${meta}%` : undefined }}
-      minPointWidth={MIN_WIDTH_PER_DEPT}
       hideXLabels
       animate={animate}
-      plotClassName={panelChartClass(expanded, "h-64")}
+      plotClassName={panelChartClass(expanded)}
       className={cn(expanded && "flex-1")}
       series={[
         {

@@ -2,6 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, type ReactNode } from "react"
+import { createPortal } from "react-dom"
 import { BadgeAlert, ChevronLeft, ChevronRight, Maximize2, Minimize2, RotateCw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -9,6 +10,8 @@ import { Card, CardHeader } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { ALL_DEPARTMENTS } from "@/lib/constants/filters"
 import { cn } from "@/lib/utils"
+import { Pista } from "@/components/ui/tooltip"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export const CHART_TOOLTIP_CLASS =
   "min-w-48 ui-floating-surface bg-popover p-3 text-body-sm tabular-nums text-popover-foreground"
@@ -143,6 +146,44 @@ export function DepartmentPager<T extends { id: string; name: string }>({ depart
   )
 }
 
+/**
+ * Carga de un panel con gráfica: un bloque del mismo alto que la gráfica (no salta al llegar los
+ * datos) y, en la franja, una barra en lugar del título y la cifra.
+ */
+export function PanelChartSkeleton({ label, expanded, titleSlot }: {
+  label: string
+  expanded: boolean
+  titleSlot: HTMLElement | null
+}) {
+  return (
+    <>
+      {titleSlot && createPortal(<Skeleton aria-hidden="true" className="h-6 w-44 max-w-full" />, titleSlot)}
+      <div role="status" aria-label={`Cargando ${label}`} className={panelChartClass(expanded)}>
+        <span className="sr-only">Cargando {label}…</span>
+        <Skeleton aria-hidden="true" className="h-full w-full rounded-xl" />
+      </div>
+    </>
+  )
+}
+
+/** Botón de ícono de la franja gris (junto a ampliar), con su pista: abre un detalle del indicador. */
+export function BotonFranja({ pista, label, onClick, children }: {
+  pista: string
+  /** Nombre accesible, más largo que la pista si hace falta. */
+  label: string
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <Pista texto={pista}>
+      <Button type="button" variant="ghost" size="sm" aria-label={label} onClick={onClick}
+        className="w-(--control-height-sm) shrink-0 px-0 text-muted-foreground hover:text-foreground">
+        {children}
+      </Button>
+    </Pista>
+  )
+}
+
 export function PanelError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <Alert variant="destructive" className="grid gap-3 p-4 [&>svg]:left-4 [&>svg]:top-4">
@@ -208,8 +249,11 @@ export function PanelLegend({ items, className }: { items: readonly PanelLegendI
 export const panelBodyClass = (expanded: boolean) =>
   cn("p-(--card-padding) pt-0", expanded && "flex min-h-0 flex-1 flex-col overflow-y-auto")
 
-/** Alto de una gráfica: fijo en la tarjeta, todo el espacio libre al ampliar. */
-export const panelChartClass = (expanded: boolean, height: string) =>
+/**
+ * Alto de una gráfica: fijo en la tarjeta, todo el espacio libre al ampliar. Por defecto el alto
+ * único de Inicio, para que los paneles de un mismo renglón se vean iguales.
+ */
+export const panelChartClass = (expanded: boolean, height = "h-64 dense:h-56") =>
   expanded ? "min-h-64 flex-1" : height
 
 export interface ExpandablePanelContext {
@@ -224,14 +268,16 @@ export interface ExpandablePanelContext {
  * Tarjeta de Inicio que se puede ampliar a pantalla completa. El contenido se pinta
  * igual en la tarjeta y en el diálogo; el estado del panel (filtros, pestañas) es el mismo.
  */
-export function ExpandablePanel({ label, testId, variant = "card", headerActions, hideTitle = false, children }: {
+export function ExpandablePanel({ label, testId, variant = "card", headerActions, botones, hideTitle = false, children }: {
   /** Nombre del panel para el diálogo y el botón (p. ej. "Retardos"). */
   label: string
   testId?: string
   /** "band": marco exterior bg-muted con título + ampliar arriba y contenido en Card bg-card. */
   variant?: "card" | "band"
-  /** Controles opcionales a la derecha del título en variante "band" (antes del botón ampliar). */
+  /** Filtros de la franja ("band"): junto al título si cabe; en franjas angostas, en su propio renglón. */
   headerActions?: ReactNode
+  /** Botones de ícono de la franja (BotonFranja): siempre junto a ampliar, también en franjas angostas. */
+  botones?: ReactNode
   /**
    * Sin el nombre del panel en la franja gris: la ruta del header y la navegación interna ya lo
    * dicen. El contenido pone ahí su propio encabezado (`titleSlot`); al ampliar, el nombre vuelve.
@@ -258,22 +304,34 @@ export function ExpandablePanel({ label, testId, variant = "card", headerActions
     <div
       data-testid={isExpanded ? undefined : testId}
       className={cn(
-        "bg-muted",
+        "@container bg-muted",
         isExpanded
           ? "flex min-h-0 flex-1 flex-col p-2 sm:p-3"
-          : "rounded-xl border border-border p-1.5",
+          // En una rejilla el renglón toma el alto del panel más alto: la tarjeta crece para llenarlo
+          // y no queda franja gris vacía abajo.
+          : "flex h-full flex-col rounded-xl border border-border p-1.5",
       )}
     >
-      <div className="flex items-center justify-between gap-3 py-1.5 pl-3.5 pr-1">
+      {/* Angosta (menos de 42rem): título y ampliar arriba, filtros debajo a todo el ancho; más
+          ancha, todo en un renglón. En el teléfono los filtros son un solo botón corto: un renglón. */}
+      <div className={cn(
+        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 py-1.5 pl-3.5 pr-1 @2xl:grid-cols-[minmax(0,1fr)_auto_auto]",
+        Boolean(headerActions) && "max-md:grid-cols-[minmax(0,1fr)_auto_auto]",
+      )}>
         {hideTitle && !isExpanded
-          ? <div ref={setTitleSlot} className="min-w-0 flex-1" />
+          ? <div ref={setTitleSlot} className="min-w-0" />
           : <h2 className="min-w-0 truncate text-label-sm text-foreground">{label}</h2>}
-        <div className="flex shrink-0 items-center gap-1.5">
-          {headerActions}
+        {headerActions && (
+          <div className="col-span-2 row-start-2 flex min-w-0 flex-wrap items-center gap-1.5 max-md:col-span-1 max-md:col-start-2 max-md:row-start-1 @2xl:col-span-1 @2xl:col-start-2 @2xl:row-start-1 @2xl:justify-end">
+            {headerActions}
+          </div>
+        )}
+        <div className={cn("col-start-2 row-start-1 flex items-center gap-1.5 @2xl:col-start-3", Boolean(headerActions) && "max-md:col-start-3")}>
+          {botones}
           {button(isExpanded)}
         </div>
       </div>
-      <Card className={cn("p-(--card-padding)", isExpanded && "flex min-h-0 flex-1 flex-col overflow-y-auto")}>
+      <Card className={cn("flex-1 p-(--card-padding)", isExpanded && "flex min-h-0 flex-col overflow-y-auto")}>
         {children({ expanded: isExpanded, expandButton: null, titleSlot: hideTitle && !isExpanded ? titleSlot : null })}
       </Card>
     </div>

@@ -10,6 +10,7 @@ import { PUESTO_CURSOS_EVENT } from "@/lib/hooks/useCapacitacion"
 import type { Department, Position, Course, PositionCourse, Employee, EmployeeCourse, NuevoIngreso } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
 import { supabase } from "@/lib/supabase/client"
+import { fetchAllRows } from "@/lib/supabase/fetchAll"
 
 import { EmployeeRecordDialog } from "@/components/content/employee-record-dialog"
 import { CapMatrizModal } from "@/components/content/cap-matriz-modal"
@@ -200,7 +201,10 @@ export default function CapacitacionContent() {
 
   const loadCoursesData = useCallback(async () => {
     setLoadingCourses(true)
-    try { setCourses(await fetchCourses()) }
+    try {
+      setCourses(await fetchCourses())
+      coursesLoaded.current = true
+    }
     catch (err) { console.error("Error loading courses:", err); notify.error("No se pudieron cargar los cursos") }
     finally { setLoadingCourses(false) }
   }, [fetchCourses])
@@ -322,21 +326,26 @@ export default function CapacitacionContent() {
   useEffect(() => {
     loadPositionData()
     loadEmployees()
-    if (leerApartadoGuardado() === "cursos") void loadCoursesTabData()
-  }, [loadCoursesTabData, loadEmployees, loadPositionData])
+    const guardado = leerApartadoGuardado()
+    if (guardado === "cursos") void loadCoursesTabData()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial del apartado abierto, como los demás cargadores de este efecto.
+    else if (guardado === "cargar-cursos") void loadCoursesData()
+  }, [loadCoursesData, loadCoursesTabData, loadEmployees, loadPositionData])
 
   useEffect(() => {
     if (!supervisesEvaluations) return
     let active = true
     void (async () => {
-      const { data, error } = await supabase
+      // Paginado: Supabase devuelve 1,000 filas por consulta y las evaluaciones pasan de eso.
+      const data = await fetchAllRows<{ numero_empleado: string | null }>((from, to) => supabase
         .from("evaluaciones_desempeno")
         .select("numero_empleado")
         .not("compromisos", "is", null)
         .neq("compromisos", "")
-      if (!active || error) return
+        .range(from, to)).catch(() => null)
+      if (!active || !data) return
       const numeros = new Set<string>()
-      for (const row of data ?? []) {
+      for (const row of data) {
         const num = row.numero_empleado as string | null
         if (num) numeros.add(num)
       }
@@ -351,8 +360,11 @@ export default function CapacitacionContent() {
     try { sessionStorage.setItem(TAB_STORAGE_KEY, next) } catch { /* ignore */ }
     if (next === "cursos") {
       await loadCoursesTabData()
+    } else if (next === "cargar-cursos" && !coursesLoaded.current) {
+      // Solo el catálogo: la plantilla ya está en memoria.
+      await loadCoursesData()
     }
-  }, [loadCoursesTabData])
+  }, [loadCoursesData, loadCoursesTabData])
 
   const handleSaveNewPos = useCallback(async (name: string, departmentId: string, tipo: TipoDesempeno) => {
     setNewPosSaving(true)
@@ -495,7 +507,10 @@ export default function CapacitacionContent() {
         {currentTab === "compartir-pendientes" ? (
           <IngresosSharePage />
         ) : currentTab === "cargar-cursos" ? (
-          <CargarCursosPage onSaved={invalidateCoursesTabData} />
+          <CargarCursosPage employees={employees} courses={courses}
+            // Sin catálogo aún (recién abierto el apartado): carga, no una lista vacía.
+            loading={loadingEmployees || loadingCourses || courses.length === 0}
+            onSaved={invalidateCoursesTabData} />
         ) : currentTab === "incidencias" ? (
           <IncidenciasBulkImport
             employeeNames={employeeNames}

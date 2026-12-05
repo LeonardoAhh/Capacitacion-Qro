@@ -1,11 +1,11 @@
 "use client"
 
-import { TrendingUp } from "lucide-react"
-import { Card } from "@/components/ui/card"
+import { useState } from "react"
+import { CalendarRange, TrendingUp } from "lucide-react"
+import { ModalBody, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SeriesLineChart, type LineSeries } from "@/components/ui/line-chart"
-import { Skeleton } from "@/components/ui/skeleton"
 import {
-  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError, panelChartClass,
+  BotonFranja, CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelEmpty, PanelError, panelChartClass,
 } from "@/components/dashboard-panel"
 import {
   useYearlyCompliance, COLORS_YEARLY as COLORS, type YearStats,
@@ -45,20 +45,6 @@ function CustomTooltip({ datum: row }: { datum: YearStats }) {
   )
 }
 
-function SkeletonContent() {
-  return (
-    <div role="status" aria-label="Cargando cumplimiento por año de ingreso" className="space-y-4">
-      <span className="sr-only">Cargando cumplimiento por año de ingreso…</span>
-      {[65, 82, 48].map((w, i) => (
-        <div key={i} className="flex items-center gap-3">
-          <Skeleton className="h-4 w-12 shrink-0" />
-          <Skeleton className="h-6 rounded-sm" style={{ width: `${w}%` }} />
-        </div>
-      ))}
-    </div>
-  )
-}
-
 const CHART_SERIES: readonly LineSeries<YearStats>[] = [
   { id: "aprobados", label: "Aprobados", color: COLORS.aprobado, getValue: row => row.aprobados, area: true, areaOpacity: 0.14, tip: true },
   { id: "reprobados", label: "Reprobados", color: COLORS.reprobado, getValue: row => row.reprobados },
@@ -69,21 +55,24 @@ export default function DashboardYearlyCompliance() {
   const { loading, error, yearStats, cargar } = useYearlyCompliance()
 
   const isEmpty = yearStats.every(s => s.asignados === 0)
-  const totalEmpleados = yearStats.reduce((s, y) => s + y.empleados, 0)
   const totalAprobados = yearStats.reduce((s, y) => s + y.aprobados, 0)
-  const totalReprobados = yearStats.reduce((s, y) => s + y.reprobados, 0)
-  const totalPendientes = yearStats.reduce((s, y) => s + y.pendientes, 0)
   const totalAsignados = yearStats.reduce((s, y) => s + y.asignados, 0)
   const pctGlobal = totalAsignados > 0 ? Math.round((totalAprobados / totalAsignados) * 100) : 0
   const ready = !loading && !error && !isEmpty
+  const [desgloseAbierto, setDesgloseAbierto] = useState(false)
 
   return (
-    <div className="space-y-4">
-      <ExpandablePanel hideTitle variant="band" label="Por año de ingreso">
+    <>
+      <ExpandablePanel hideTitle variant="band" label="Por año de ingreso"
+        botones={ready && (
+          <BotonFranja pista="Cumplimiento por año" label="Ver cumplimiento por año de ingreso" onClick={() => setDesgloseAbierto(true)}>
+            <CalendarRange aria-hidden="true" />
+          </BotonFranja>
+        )}>
         {({ expanded, titleSlot }) => (
           <div className={cn(expanded && "flex min-h-0 flex-1 flex-col")}>
             {loading ? (
-              <SkeletonContent />
+              <PanelChartSkeleton label="cumplimiento por año de ingreso" expanded={expanded} titleSlot={titleSlot} />
             ) : error ? (
               <PanelError message={error} onRetry={() => void cargar()} />
             ) : isEmpty ? (
@@ -98,40 +87,14 @@ export default function DashboardYearlyCompliance() {
                 getXLabel={row => row.year}
                 ariaLabel={`Cumplimiento por año de ingreso: ${pctGlobal}% global`}
                 allowDecimals={false}
-                plotClassName={panelChartClass(expanded, "h-60")}
+                plotClassName={panelChartClass(expanded)}
                 className={cn(expanded && "flex-1")}
                 header={{
-                // Título y cifra en la franja gris; el detalle se queda en la tarjeta.
+                // Título y cifra en la franja gris; el detalle de cada punto va en el tooltip.
                 inline: true,
                 container: titleSlot,
-                  title: active => active ? `Ingreso ${active.year}` : "Cumplimiento global",
+                  title: active => active ? `Ingreso ${active.year}` : "Cumplimiento General por Año",
                   value: active => `${active ? active.pct : pctGlobal}%`,
-                  caption: active => {
-                    const emps = active ? active.empleados : totalEmpleados
-                    const aprob = active ? active.aprobados : totalAprobados
-                    const asig = active ? active.asignados : totalAsignados
-                    return `${formatInt(emps)} empleados · ${formatInt(aprob)} de ${formatInt(asig)} cursos aprobados`
-                  },
-                  trailing: active => {
-                    const rows = [
-                      { label: "Aprobados", value: active ? active.aprobados : totalAprobados, color: COLORS.aprobado },
-                      { label: "Reprobados", value: active ? active.reprobados : totalReprobados, color: COLORS.reprobado },
-                      { label: "Pendientes", value: active ? active.pendientes : totalPendientes, color: COLORS.pendiente },
-                    ]
-                    return (
-                      <dl className="flex items-center divide-x divide-border">
-                        {rows.map(row => (
-                          <div key={row.label} className="px-3.5 first:pl-0 last:pr-0">
-                            <dt className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
-                              <span className="size-2 shrink-0 rounded-sm" style={{ background: row.color }} aria-hidden="true" />
-                              <span>{row.label}</span>
-                            </dt>
-                            <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">{formatInt(row.value)}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    )
-                  },
                 }}
                 renderTooltip={datum => <CustomTooltip datum={datum} />}
               />
@@ -140,8 +103,10 @@ export default function DashboardYearlyCompliance() {
         )}
       </ExpandablePanel>
 
-      {ready && (
-        <Card className="p-(--card-padding)">
+      <ResponsiveShell open={desgloseAbierto} onClose={() => setDesgloseAbierto(false)} size="xl"
+        title="Cumplimiento por año de ingreso" description="Cursos aprobados de los asignados, según el año en que ingresó cada persona.">
+        <ModalHeader title="Cumplimiento por año de ingreso" onClose={() => setDesgloseAbierto(false)} />
+        <ModalBody>
           <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 text-body-sm tabular-nums">
             {yearStats.map((s) => (
               <div key={s.year} className="contents">
@@ -166,8 +131,8 @@ export default function DashboardYearlyCompliance() {
               </div>
             ))}
           </div>
-        </Card>
-      )}
-    </div>
+        </ModalBody>
+      </ResponsiveShell>
+    </>
   )
 }

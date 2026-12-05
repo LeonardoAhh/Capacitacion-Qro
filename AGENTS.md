@@ -22,11 +22,11 @@ Next.js (App Router) + React + TypeScript
 
 Tailwind CSS con tokens mapeados en tailwind.config.ts / globals.css vía CSS variables
 
-IBM Plex Sans (SIL Open Font License) — reemplazó a Ubuntu con el mismo ancho y altura de x, así que la escala no cambió. Se carga con next/font/google en lib/fonts.ts, que la descarga al compilar y la sirve desde la app
+Sofia Sans (SIL Open Font License) es la fuente base; Manrope (SIL OFL) es la alternativa de Ajustes › Apariencia y solo se descarga si se elige. Ambas se cargan con next/font/google en lib/fonts.ts, que las descarga al compilar y las sirve desde la app
 
 Pesos en pantalla: texto normal 400, labels 500 y títulos 600 (énfasis dentro de texto: font-semibold; nunca font-bold). El 700 se carga solo para las negritas de los formatos impresos.
 
-Inter autohospedada (SIL Open Font License) se reserva para formatos imprimibles y PDF; la interfaz usa IBM Plex Sans.
+Inter autohospedada (SIL Open Font License) se reserva para formatos imprimibles y PDF; la interfaz usa Sofia Sans (o Manrope si se elige).
 
 Componentes UI tipo shadcn/ui permitidos, pero re-estilizados con los tokens de este archivo
 
@@ -140,16 +140,16 @@ body-md	15px	400	22px	0	Body default, nav, tablas
 body-sm	13px	400	18px	0	Captions, metadata
 button-lg	15px	500	22px	0	Pills de marketing
 button-md	15px	500	22px	0	Botones nav/app
-code	15px	400	22px	0	Código en IBM Plex Sans
+code	15px	400	22px	0	Código en Sofia Sans
 Reglas tipográficas no negociables:
 
-Display y headings en 700. Tracking negativo leve solo desde 24px (más negativo cuanto más grande); de 20px hacia abajo, 0. Usa solo los tokens de la escala: nada de text-xs/sm/base/lg/xl, text-[Npx] ni tamaños en línea, y nada por debajo de 13px. Body y labels van 1px arriba de 12/14/16: la escala se ajustó a la altura x de Ubuntu e IBM Plex Sans tiene la misma, así que se conserva.
+Display y headings en 700. Tracking negativo leve solo desde 24px (más negativo cuanto más grande); de 20px hacia abajo, 0. Usa solo los tokens de la escala: nada de text-xs/sm/base/lg/xl, text-[Npx] ni tamaños en línea, y nada por debajo de 13px. Body y labels van 1px arriba de 12/14/16: la escala se ajustó a una altura x pequeña y con Sofia Sans se conserva.
 
 Body siempre 400, sin tracking.
 
 No existe peso 300 ni 800/900, ni itálicas. No los uses.
 
-IBM Plex Sans es la familia tipográfica de la interfaz, incluido el código. Los formatos imprimibles y PDF usan Inter.
+Sofia Sans es la familia tipográfica de la interfaz, incluido el código (Manrope como opción). Los formatos imprimibles y PDF usan Inter.
 
 3.3 Espaciado
 Base 4px. Escala: 4 · 8 · 12 · 16 · 24 · 32 · 40 · 64 · 96 · 128.
@@ -225,7 +225,7 @@ TextInput: fondo bg-card (canvas-elevated), texto foreground, 1px solid border-i
 Focus: outline: 1.5px solid var(--ring) (muted-foreground); outline-offset: 1px; — nunca box-shadow de glow. Es una sola regla en app/globals.css; los componentes no declaran su foco, solo usan .focus-inset cuando su contenedor recorta el contorno.
 
 Controles compactos de toolbar
-Botones de barras superiores, acciones inline, SelectTrigger size="sm", tokens de filtro y controles flotantes usan altura --control-height-sm (36px visual, 32px en modo compacto) con relative touch-target para mantener hit area de 44×44px. Los botones solo-icono de toolbar usan size="sm" y w-(--control-height-sm) px-0. Todo ajuste transversal de altura, borde, popover o scroll va directo en la primitiva de components/ui/*, nunca en parches locales.
+Botones de barras superiores, acciones inline, SelectTrigger size="sm", tokens de filtro y controles flotantes usan altura --control-height-sm (36px visual, 34px en modo compacto) con relative touch-target para mantener hit area de 44×44px. Los botones solo-icono de toolbar usan size="sm" y w-(--control-height-sm) px-0. Todo ajuste transversal de altura, borde, popover o scroll va directo en la primitiva de components/ui/*, nunca en parches locales.
 
 Filtros unificados (components/ui/filter-token-bar.tsx)
 Usa FilterBar en ambos workspaces. Contextos obligatorios (Mes, Año, Departamento, Periodo) van como tokens locked con hideAdd si no hay filtros opcionales; filtros opcionales usan + Filtrar, operadores (es, no es, es cualquiera de) y Limpiar solo cuando hay filtros activos. La busqueda global va en HeaderSearch.
@@ -259,7 +259,7 @@ Card (components/ui/card.tsx): bg-card, hairline, radius 12px y sombra floating.
 
 PricingCard: canvas-elevated, hairline, radius: 16px, padding 32px.
 
-CodeBlock: canvas-elevated, hairline, radius: 12px, padding 16px, código en IBM Plex Sans.
+CodeBlock: canvas-elevated, hairline, radius: 12px, padding 16px, código en Sofia Sans.
 
 Bands
 HeroBand: fondo canvas + mesh gradient (CSS/SVG), texto ink, display-xl, padding 128px 24px.
@@ -285,7 +285,7 @@ Reutiliza los dos shapes de botón por contexto (pill marketing / 6px app).
 
 Controles y barras planos; contenido en Card (hairline + sombra floating).
 
-Display con tracking negativo leve. IBM Plex Sans 700.
+Display con tracking negativo leve. Sofia Sans 700.
 
 Eyebrows uppercase para introducir secciones.
 
@@ -306,11 +306,11 @@ No añadas un segundo sistema decorativo. Excepción aprobada: login y selecció
 
 No agregues tracking negativo a textos menores de 24px.
 
-No declares ni cargues familias tipográficas distintas de IBM Plex Sans en la interfaz; los formatos imprimibles y PDF usan Inter.
+No declares ni cargues familias tipográficas distintas de Sofia Sans y Manrope (opción de Ajustes) en la interfaz; los formatos imprimibles y PDF usan Inter.
 
 No introduzcas pesos tipográficos nuevos (light/black/italic).
 
-No cargues IBM Plex Sans con <link> ni desde una API en tiempo de ejecución; usa solo lib/fonts.ts (next/font).
+No cargues las fuentes con <link> ni desde una API en tiempo de ejecución; usa solo lib/fonts.ts (next/font).
 
 No uses --primary para texto largo ni para fills decorativos. Solo acciones primarias y estados seleccionados.
 
@@ -366,8 +366,8 @@ Checklist rápida — el agente debe verificarla:
 □ ¿Los textos siguen la ladder ink → body → mute → faint?
 □ ¿Los botones usan el shape correcto según contexto (pill vs 6px)?
 □ ¿Las superficies de contenido usan la primitiva Card (hairline + sombra floating) y no divs armados a mano?
-□ ¿Los headings usan IBM Plex Sans 700 y los tokens de la escala (sin tamaños escritos a mano)?
-□ ¿Los textos, etiquetas y código usan IBM Plex Sans?
+□ ¿Los headings usan Sofia Sans 600 y los tokens de la escala (sin tamaños escritos a mano)?
+□ ¿Los textos, etiquetas y código usan Sofia Sans (o Manrope si se eligió)?
 □ ¿Marketing reserva el color para el hero y las ilustraciones, y el workspace usa solo la paleta activa?
 □ ¿Los controles interactivos tienen ≥44px de hit area?
 □ ¿El focus es visible y sale de la regla única de globals.css (--ring, sin clases propias)?

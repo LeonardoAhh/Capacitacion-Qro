@@ -49,12 +49,10 @@ const LIGHT_PRESET_SWATCH: Record<LightPreset, string> = {
   graphite: "swatch-light-graphite",
   warm: "swatch-light-warm",
   slate: "swatch-light-slate",
-  latte: "swatch-light-latte",
 }
 
 const DARK_PRESET_SWATCH: Record<DarkPreset, string> = {
   graphite: "swatch-dark-graphite",
-  midnight: "swatch-dark-midnight",
   vesper: "swatch-dark-vesper",
   obsidian: "swatch-dark-obsidian",
 }

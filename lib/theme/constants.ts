@@ -11,9 +11,9 @@ export type FontSize = "small" | "medium" | "large"
 /** auto: compacta solo en escritorio con poca altura (globals.css, variante `dense`). */
 export type Density = "auto" | "compact"
 export type ContrastMode = "default" | "strong"
-export type FontFamily = "ibm-plex" | "inter" | "system"
-export type LightPreset = "graphite" | "warm" | "slate" | "latte"
-export type DarkPreset = "graphite" | "midnight" | "vesper" | "obsidian"
+export type FontFamily = "sofia" | "manrope" | "system"
+export type LightPreset = "graphite" | "warm" | "slate"
+export type DarkPreset = "graphite" | "vesper" | "obsidian"
 export type AccentTone = "blue" | "indigo" | "violet" | "teal" | "amber" | "graphite"
 
 export function isDensity(value: string | null): value is Density {
@@ -25,15 +25,15 @@ export function isContrastMode(value: string | null): value is ContrastMode {
 }
 
 export function isFontFamily(value: string | null): value is FontFamily {
-  return value === "ibm-plex" || value === "inter" || value === "system"
+  return value === "sofia" || value === "manrope" || value === "system"
 }
 
 export function isLightPreset(value: string | null): value is LightPreset {
-  return value === "graphite" || value === "warm" || value === "slate" || value === "latte"
+  return value === "graphite" || value === "warm" || value === "slate"
 }
 
 export function isDarkPreset(value: string | null): value is DarkPreset {
-  return value === "graphite" || value === "midnight" || value === "vesper" || value === "obsidian"
+  return value === "graphite" || value === "vesper" || value === "obsidian"
 }
 
 export function isAccentTone(value: string | null): value is AccentTone {
@@ -61,8 +61,8 @@ export const CONTRAST_LABELS: Record<ContrastMode, string> = {
 }
 
 export const FONT_FAMILY_LABELS: Record<FontFamily, string> = {
-  "ibm-plex": "IBM Plex Sans",
-  inter: "Inter",
+  sofia: "Sofia Sans",
+  manrope: "Manrope",
   system: "Sistema",
 }
 
@@ -70,12 +70,10 @@ export const LIGHT_PRESET_LABELS: Record<LightPreset, string> = {
   graphite: "Grafito",
   warm: "Papel cálido",
   slate: "Pizarra fría",
-  latte: "Bruma",
 }
 
 export const DARK_PRESET_LABELS: Record<DarkPreset, string> = {
   graphite: "Grafito",
-  midnight: "Medianoche",
   vesper: "Carbón cálido",
   obsidian: "Negro profundo",
 }
@@ -94,10 +92,10 @@ export function isThemeMode(value: string | null): value is ThemeMode {
 }
 
 export const FONT_SIZE_MAP: Record<FontSize, string> = {
-  // Pasos de 1px en la base (±6%): body-md queda en 14 / 15 / 16px.
-  small: "15px",
+  // Pasos de 2px en la base (±12.5%): body-md queda en ≈13 / 15 / 17px (body-sm no baja de 13px).
+  small: "14px",
   medium: "16px",
-  large: "17px",
+  large: "18px",
 }
 
 // localStorage persistence keys. Written/read by both the bootstrap script
@@ -125,12 +123,10 @@ export const LIGHT_PRESET_THEME_COLORS: Record<LightPreset, string> = {
   graphite: "#f6f6f6",
   warm: "#f6f2ec",
   slate: "#f1f4f8",
-  latte: "#eaedf3",
 }
 
 export const DARK_PRESET_THEME_COLORS: Record<DarkPreset, string> = {
   graphite: "#141415",
-  midnight: "#11151d",
   vesper: "#131211",
   obsidian: "#0a0a0a",
 }
@@ -189,7 +185,7 @@ export function buildThemeBootstrapScript(): string {
   d.style.removeProperty("--ring");
   if(localStorage.getItem(k.contrast)==="strong")d.classList.add("contrast-strong");
   var ff=localStorage.getItem(k.fontFamily);
-  if(ff==="inter"||ff==="system")d.setAttribute("data-font",ff);
+  if(ff==="manrope"||ff==="system")d.setAttribute("data-font",ff);
   var f=localStorage.getItem(k.fontSize);
   if(f&&fs[f])d.style.setProperty("--font-base-size",fs[f]);
   var dc=${densityClasses};

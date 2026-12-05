@@ -6,6 +6,9 @@ import { useTheme } from "@/components/theme-context"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { cn } from "@/lib/utils"
 
+/** Ancho que necesita una etiqueta de valor ("100%") para no encimarse con la vecina. */
+const VALUE_LABEL_MIN_PX = 36
+
 export interface LineSeries<T> {
   id: string
   label: string
@@ -390,6 +393,12 @@ export function SeriesLineChart<T>({
     return indices
   }, [angledXLabels, data, getXLabel, plotW])
 
+  // Etiquetas de valor ("91%"): si no caben todas sin encimarse, una sí y otra no (o más espaciadas);
+  // el punto activo y el último siempre la muestran, y el tooltip da el valor de cualquiera.
+  const valueLabelStep = hasValueLabels && plotW > 0 && data.length > 1
+    ? Math.max(1, Math.ceil(VALUE_LABEL_MIN_PX / (plotW / (data.length - 1))))
+    : 1
+
   const interactiveSeries = useMemo(
     () => series.filter(s => s.interactive !== false),
     [series],
@@ -461,7 +470,8 @@ export function SeriesLineChart<T>({
     : null
 
   return (
-    <div data-testid={testId} className={cn("flex min-w-0 flex-col gap-4", className)}>
+    // step-enter: al montarse (p. ej. al reemplazar el skeleton de carga) entra con un fundido corto.
+    <div data-testid={testId} className={cn("flex min-w-0 flex-col gap-4", !skipMotion && "step-enter", className)}>
       {/* En la franja gris del panel: solo título y cifra, en una línea; el detalle se queda abajo. */}
       {enFranja && header && createPortal(
         <p className="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
@@ -663,7 +673,8 @@ export function SeriesLineChart<T>({
                       const isActive = safeActiveIndex === pt.index && config.interactive !== false
                       const isTip = Boolean(config.tip && lastPoint && pt.index === lastPoint.index)
                       const ptColor = config.pointColor ? config.pointColor(data[pt.index], pt.index) : config.color
-                      const label = config.valueLabel ? config.valueLabel(data[pt.index], pt.index) : null
+                      const visible = isActive || pt.index % valueLabelStep === 0 || pt.index === data.length - 1
+                      const label = config.valueLabel && visible ? config.valueLabel(data[pt.index], pt.index) : null
 
                       return (
                         <g key={pt.index}>

@@ -150,11 +150,29 @@ export function usePrimerMesRegistros(config: RegistroPorDiaConfig): string | nu
   return primerMes
 }
 
+/** Último día con registros (AAAA-MM-DD) que el usuario puede ver: undefined mientras se consulta, null sin datos. */
+export function useUltimoDiaRegistros(config: RegistroPorDiaConfig): string | null | undefined {
+  const [ultimo, setUltimo] = useState<string | null | undefined>(undefined)
+  useEffect(() => {
+    let activo = true
+    supabase.from(config.tabla).select("mes, dia").order("mes", { ascending: false }).order("dia", { ascending: false }).limit(1).maybeSingle()
+      .then(({ data, error }) => {
+        if (!activo) return
+        if (error) console.warn("No se pudo leer el último día con registros:", error)
+        const fila = data as { mes: string; dia: number } | null
+        setUltimo(fila ? `${fila.mes}-${String(fila.dia).padStart(2, "0")}` : null)
+      })
+    return () => { activo = false }
+  }, [config])
+  return ultimo
+}
+
 /**
  * Registros por empleado y día (retardos, omisiones…) de una semana de nómina (`inicio` = jueves)
  * o de un mes calendario (`inicio` = día 1), por departamento; RLS limita las filas al alcance del usuario.
  */
-export function useRegistrosSemana(config: RegistroPorDiaConfig, tipo: TipoPeriodo, inicio: string) {
+/** `listo` en false: aún no se sabe qué periodo abrir; no consulta (se queda en carga). */
+export function useRegistrosSemana(config: RegistroPorDiaConfig, tipo: TipoPeriodo, inicio: string, listo = true) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [data, setData] = useState<RegistrosSemana | null>(null)
@@ -203,12 +221,13 @@ export function useRegistrosSemana(config: RegistroPorDiaConfig, tipo: TipoPerio
     setError(null)
   }
   useEffect(() => {
+    if (!listo) return
     // eslint-disable-next-line react-hooks/set-state-in-effect -- leer solo cambia el estado después de un await; el análisis no lo distingue.
     void leer()
     // Al desmontar o cambiar de periodo, la respuesta en curso se descarta (el contador vive en el ref).
     const requestId = requestIdRef
     return () => { requestId.current++ }
-  }, [leer])
+  }, [leer, listo])
 
   return { loading, error, data, refresh: load }
 }

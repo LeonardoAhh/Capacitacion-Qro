@@ -1,22 +1,20 @@
 "use client"
 
-import { createPortal } from "react-dom"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, type ReactNode } from "react"
 import { Building2, CalendarDays, CalendarRange, Eye, Timer, Users } from "lucide-react"
 import { AutoHeight } from "@/components/ui/auto-height"
 import { FilterBar, type Filter, type FilterFieldDef, type FilterOption } from "@/components/ui/filter-token-bar"
 import { SeriesLineChart } from "@/components/ui/line-chart"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import {
-  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError, PanelLegend,
+  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelEmpty, PanelError, PanelLegend,
   panelChartClass,
 } from "@/components/dashboard-panel"
 import { hoyISO, inicioMes, inicioSemanaNomina, semanaNomina, sumarDias, sumarMeses } from "@/lib/fechas"
 import { cn } from "@/lib/utils"
 import {
-  usePrimerMesRegistros, useRegistrosSemana,
+  usePrimerMesRegistros, useRegistrosSemana, useUltimoDiaRegistros,
   type RegistrosEmpleado, type RegistrosPunto, type TipoPeriodo,
 } from "@/lib/hooks/useRegistrosSemana"
 import { capitalize, formatMonth, type RegistroPorDiaConfig } from "@/lib/plantilla/registros-por-dia"
@@ -59,6 +57,13 @@ function tituloPunto(tipo: TipoPeriodo, punto: RegistrosPunto): string {
 const textoPeriodo = (tipo: TipoPeriodo, inicio: string) => tipo === "semana"
   ? `la semana ${semanaNomina(inicio).semana}`
   : formatMonth(inicio.slice(0, 7)).toLowerCase()
+
+/** Título corto de la franja: "Diciembre 2026" o "Semana 50 · 2026". */
+const tituloPeriodo = (tipo: TipoPeriodo, inicio: string) => {
+  if (tipo === "mes") return formatMonth(inicio.slice(0, 7)).replace(" de ", " ")
+  const { semana, anio } = semanaNomina(inicio)
+  return `Semana ${semana} · ${anio}`
+}
 
 function PuntoTooltip({ punto, departamentos, plural, tipo }: {
   punto: RegistrosPunto
@@ -115,7 +120,8 @@ function opcionesPeriodo(tipo: TipoPeriodo, actual: string, elegido: string, pri
 
 function TablaPersonal({ empleados, plural, conMinutos }: { empleados: RegistrosEmpleado[]; plural: string; conMinutos?: boolean }) {
   return (
-    <div className="overflow-hidden rounded-xl border">
+    // Ampliada, la tabla se ajusta al alto disponible: lo que no cabe se desplaza aquí (no se recorta).
+    <div className="min-h-0 overflow-auto overscroll-contain rounded-xl border">
       <Table>
         <TableHeader>
           <TableRow>
@@ -156,7 +162,19 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
   const inicio = inicios[tipo]
   const [vista, setVista] = useState<Vista>("departamentos")
   const [puntoActivo, setPuntoActivo] = useState<RegistrosPunto | null>(null)
-  const { loading, error, data, refresh } = useRegistrosSemana(config, tipo, inicio)
+  // Abre en la última semana o mes con registros si el actual aún no tiene (hasta que la persona
+  // cambie el periodo a mano).
+  const ultimoDia = useUltimoDiaRegistros(config)
+  const [periodoElegido, setPeriodoElegido] = useState(false)
+  if (!periodoElegido && ultimoDia !== undefined) {
+    setPeriodoElegido(true)
+    if (ultimoDia) setInicios({
+      semana: ultimoDia < actual.semana ? inicioSemanaNomina(ultimoDia) : actual.semana,
+      mes: ultimoDia < actual.mes ? inicioMes(ultimoDia) : actual.mes,
+    })
+  }
+  // No consulta hasta saber qué periodo abrir: así no se descarga una semana vacía que se tira.
+  const { loading, error, data, refresh } = useRegistrosSemana(config, tipo, inicio, periodoElegido)
   const primerMes = usePrimerMesRegistros(config)
   const periodo = textoPeriodo(tipo, inicio)
   const unidad = tipo === "semana" ? "Semana" : "Mes"
@@ -169,7 +187,6 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
     { id: "valor", label: unidad, icon: <CalendarDays aria-hidden="true" />, operators: [], options: opcionesPeriodo(tipo, actual[tipo], inicio, primerMes) },
   ]
   const totalRegistros = data ? data.empleados.reduce((sum, emp) => sum + emp.cantidad, 0) : 0
-  const totalMinutos = data && config.conMinutos ? data.empleados.reduce((sum, emp) => sum + emp.minutos, 0) : 0
   const formatoConteo = (n: number) => `${n.toLocaleString("es-MX")} ${n === 1 ? config.singular : config.plural}`
   const sumaPunto = (punto: RegistrosPunto) => punto.valores.reduce((sum, v) => sum + (v ?? 0), 0)
   const hayDatos = !loading && !error && Boolean(data && data.empleados.length > 0)
@@ -182,32 +199,13 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
   ]
   const activoVisible = vista === "departamentos" && hayDatos ? puntoActivo : null
 
-  const kpiTitulo = activoVisible ? capitalize(tituloPunto(tipo, activoVisible)) : `Total en ${periodo}`
+  const kpiTitulo = activoVisible ? capitalize(tituloPunto(tipo, activoVisible)) : tituloPeriodo(tipo, inicio)
   const kpiValor = formatoConteo(activoVisible ? sumaPunto(activoVisible) : totalRegistros)
-  const kpiDetalle = (() => {
-    if (!data) return null
-    if (activoVisible) {
-      const deptsActivos = activoVisible.valores.filter(v => v > 0).length
-      return deptsActivos === 0
-        ? `Sin ${config.plural} registrados`
-        : `${deptsActivos} ${deptsActivos === 1 ? "departamento" : "departamentos"} con ${config.plural}`
-    }
-    const partes = [
-      `${data.empleados.length} ${data.empleados.length === 1 ? "empleado" : "empleados"}`,
-      `${data.departamentos.length} ${data.departamentos.length === 1 ? "departamento" : "departamentos"}`,
-      ...(config.conMinutos && totalMinutos > 0 ? [`${totalMinutos.toLocaleString("es-MX")} min`] : []),
-    ]
-    return partes.join(" · ")
-  })()
-
   // Vista activa: carga, error, sin registros, tabla de personal o gráfica por departamento.
   const contenido = (expanded: boolean) => (
     <>
       {loading ? (
-        <div role="status" aria-label={`Cargando ${config.plural}`} className={panelChartClass(expanded, "h-72")}>
-          <span className="sr-only">Cargando {config.plural}…</span>
-          <Skeleton className="h-full w-full rounded-xl" />
-        </div>
+        <PanelChartSkeleton label={config.plural} expanded={expanded} titleSlot={null} />
       ) : error ? (
         <PanelError message={error} onRetry={refresh} />
       ) : !data || data.empleados.length === 0 ? (
@@ -226,7 +224,7 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
             getXLabel={etiquetaPunto(tipo)}
             ariaLabel={`${capitalize(config.plural)} por ${tipo === "semana" ? "día" : "semana"} en ${periodo}, en los ${data.departamentos.length} departamentos con más ${config.plural}`}
             allowDecimals={false}
-            plotClassName={panelChartClass(expanded, "h-72 dense:h-60")}
+            plotClassName={panelChartClass(expanded)}
             className={cn(expanded && "flex-1")}
             onActivePointChange={datum => setPuntoActivo(datum)}
             series={data.departamentos.map((nombre, index) => ({
@@ -250,7 +248,6 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
 
   return (
     <ExpandablePanel
-      hideTitle
       variant="band"
       label={label}
       headerActions={
@@ -261,6 +258,7 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
           value={filtros}
           onChange={next => {
             setPuntoActivo(null)
+            setPeriodoElegido(true)
             const siguienteVista = next.find(filter => filter.field === "vista")?.values[0] as Vista | undefined
             if (siguienteVista && siguienteVista !== vista) { setVista(siguienteVista); return }
             const siguienteTipo = next.find(filter => filter.field === "periodo")?.values[0] as TipoPeriodo | undefined
@@ -271,25 +269,15 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
         />
       }
     >
-      {({ expanded, titleSlot }) => (
+      {({ expanded }) => (
         <div className={cn("space-y-4", expanded && "flex min-h-0 flex-1 flex-col")}>
-          {/* Título y cifra en la franja gris (una línea), también en cero: el indicador no pierde su nombre. */}
-          {titleSlot && !loading && !error && createPortal(
-            <p className="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
-              <span className="truncate text-label-sm text-muted-foreground">{kpiTitulo}</span>
-              <span className="text-heading-md tabular-nums text-foreground">{kpiValor}</span>
-            </p>,
-            titleSlot,
-          )}
-          {hayDatos && (titleSlot ? (
-            <p className="min-w-0 text-body-sm text-muted-foreground">{kpiDetalle}</p>
-          ) : (
+          {/* Ampliado, la franja solo dice el nombre: título y cifra van aquí. El detalle va en el tooltip. */}
+          {hayDatos && expanded && (
             <div className="min-w-0">
               <p className="text-body-sm text-muted-foreground">{kpiTitulo}</p>
               <p className="text-heading-lg tabular-nums text-foreground">{kpiValor}</p>
-              {kpiDetalle && <p className="mt-0.5 text-body-sm text-muted-foreground">{kpiDetalle}</p>}
             </div>
-          ))}
+          )}
 
           {/* Al cambiar de vista, periodo o estado, el contenido entra con un fundido corto y la
               tarjeta crece o se encoge sin saltar (AutoHeight); ampliada ya ocupa todo el alto. */}

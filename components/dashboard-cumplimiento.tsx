@@ -3,11 +3,9 @@
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
 import { Building2, GraduationCap } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
-import { Skeleton } from "@/components/ui/skeleton"
 import { DeptPctLineChart } from "@/components/dept-pct-line-chart"
-import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError } from "@/components/dashboard-panel"
+import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelEmpty, PanelError } from "@/components/dashboard-panel"
 import { ALL_DEPARTMENTS } from "@/lib/constants/filters"
 import { useCumplimientoShared } from "@/components/dashboard-cumplimiento-context"
 import {
@@ -45,24 +43,10 @@ function BarTooltip({ datum: d }: { datum: DeptCumplimiento }) {
   )
 }
 
-function SkeletonContent() {
-  return (
-    <div role="status" aria-label="Cargando cumplimiento" className="space-y-3">
-      <span className="sr-only">Cargando cumplimiento…</span>
-      {[78, 55, 90, 42, 68].map((w, i) => (
-        <div key={i} className="flex items-center gap-3">
-          <Skeleton className="h-3.5 w-24 shrink-0" />
-          <Skeleton className="h-5 rounded-sm" style={{ width: `${w}%` }} />
-        </div>
-      ))}
-    </div>
-  )
-}
-
 export default function DashboardCumplimiento() {
   const {
     loading, error, departments, deptData, sourceData,
-    totalAsignados, totalAprobados, totalReprobados, totalPendientes,
+    totalAsignados, totalAprobados,
     cargar,
   } = useCumplimientoShared()
 
@@ -77,8 +61,6 @@ export default function DashboardCumplimiento() {
 
   const fAsignados = byPosition ? chartData.reduce((s, d) => s + d.asignados, 0) : totalAsignados
   const fAprobados = byPosition ? chartData.reduce((s, d) => s + d.aprobados, 0) : totalAprobados
-  const fReprobados = byPosition ? chartData.reduce((s, d) => s + d.reprobados, 0) : totalReprobados
-  const fPendientes = byPosition ? chartData.reduce((s, d) => s + d.pendientes, 0) : totalPendientes
   const pctGeneral = fAsignados > 0 ? Math.round((fAprobados / fAsignados) * 100) : 0
 
   const isEmpty = fAsignados === 0
@@ -120,7 +102,7 @@ export default function DashboardCumplimiento() {
       {({ expanded, titleSlot }) => (
         <div className={cn(expanded && "flex min-h-0 flex-1 flex-col")}>
           {loading ? (
-            <SkeletonContent />
+            <PanelChartSkeleton label="cumplimiento" expanded={expanded} titleSlot={titleSlot} />
           ) : error ? (
             <PanelError message={error} onRetry={() => void cargar()} />
           ) : isEmpty ? (
@@ -137,49 +119,17 @@ export default function DashboardCumplimiento() {
               colorOf={colorPct}
               metaLabel
               header={{
-                // Título y cifra en la franja gris; el detalle se queda en la tarjeta.
+                // Título y cifra en la franja gris; el detalle de cada punto va en el tooltip.
                 inline: true,
                 container: titleSlot,
                 title: active => active
                   ? nombrePropio(active.departamento)
                   : byPosition
                     ? `${nombrePropio(deptFilter)} · por puesto`
-                    : "Cumplimiento de cursos",
+                    : "Cumplimiento por Departamentos",
                 value: active => {
                   const pct = active ? active.pct : pctGeneral
-                  return (
-                    <span className="inline-flex flex-wrap items-center gap-2.5">
-                      <span>{pct}%</span>
-                      <Badge variant={pct >= META ? "success" : "destructive"} size="sm">
-                        {pct >= META ? "Cumple" : "Bajo meta"} · {META}%
-                      </Badge>
-                    </span>
-                  )
-                },
-                caption: active => {
-                  const aprob = active ? active.aprobados : fAprobados
-                  const asig = active ? active.asignados : fAsignados
-                  return `${formatInt(aprob)} de ${formatInt(asig)} cursos aprobados`
-                },
-                trailing: active => {
-                  const rows = [
-                    { label: "Aprobados", value: active ? active.aprobados : fAprobados, color: COLORS.aprobado },
-                    { label: "Reprobados", value: active ? active.reprobados : fReprobados, color: COLORS.reprobado },
-                    { label: "Pendientes", value: active ? active.pendientes : fPendientes, color: COLORS.pendiente },
-                  ]
-                  return (
-                    <dl className="flex items-center divide-x divide-border">
-                      {rows.map(row => (
-                        <div key={row.label} className="px-3.5 first:pl-0 last:pr-0">
-                          <dt className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
-                            <span className="size-2 shrink-0 rounded-sm" style={{ background: row.color }} aria-hidden="true" />
-                            <span>{row.label}</span>
-                          </dt>
-                          <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">{formatInt(row.value)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )
+                  return `${pct}%`
                 },
               }}
               renderTooltip={datum => <BarTooltip datum={datum} />}

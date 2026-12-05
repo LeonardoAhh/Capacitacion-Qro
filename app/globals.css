@@ -33,7 +33,7 @@
     /* Escala tipográfica (de mayor a menor), 6 tamaños y 3 pesos (400 texto, 500 etiquetas, 600 títulos):
        heading-xl 32 · heading-lg 24 · heading-md 20 · label-sm / body-md 15 · eyebrow / body-sm 13 (piso de
        13px). body-lg 16 existe solo para campos de formulario en celular: iOS hace zoom en campos de menos de 16px.
-       Tracking pensado para IBM Plex Sans: negativo leve solo en titulares; texto y etiquetas en 0. */
+       Tracking pensado para Sofia Sans: negativo leve solo en titulares; texto y etiquetas en 0. */
     --text-heading-xl: 2rem;
     --text-heading-xl--line-height: 2.5rem;
     --text-heading-xl--letter-spacing: -0.015em;
@@ -111,7 +111,8 @@
         --dialog-max-height: 80dvh;
         --dialog-tall-max-height: 88dvh;
         --assistant-panel-width: 30rem;
-        --assistant-panel-height: min(41rem, calc(100dvh - 3rem));
+        /* Alto de main: del borde del header al de la pantalla, con el margen de avisos arriba y abajo. */
+        --assistant-panel-height: calc(100dvh - var(--workspace-header-height) - 2 * var(--notice-edge));
         /* Chat expandido: la conversación conserva una línea legible (unos 90 caracteres) dentro del contenedor de 96rem. */
         --assistant-thread-width: 48rem;
         --notice-width: 24rem;
@@ -250,27 +251,27 @@
 
     /*
      * Densidad compacta (variante `dense`): más contenido sin scroll.
-     * Un paso por medida (4px en controles): los controles quedan en 40px,
+     * Medio paso por medida (2px en controles, 4px en rellenos): los controles quedan en 42px,
      * por encima del mínimo de 24px de WCAG.
      */
     :root {
         @variant dense {
-            --workspace-inset: 1rem;
-            --control-height: 2.5rem;
-            --control-height-sm: 2rem;
-            --menu-item-height: 2.5rem;
-            --table-head-height: 2.75rem;
-            --table-cell-padding-x: 0.75rem;
-            --table-cell-padding-y: 0.5rem;
-            --card-padding: 1rem;
+            --workspace-inset: 1.25rem;
+            --control-height: 2.625rem;
+            --control-height-sm: 2.125rem;
+            --menu-item-height: 2.625rem;
+            --table-head-height: 2.875rem;
+            --table-cell-padding-x: 0.875rem;
+            --table-cell-padding-y: 0.5625rem;
+            --card-padding: 1.25rem;
         }
     }
 
-    /* Compacto en computadora: 24px arriba en lugar de 32px; mayor que los 16px entre secciones. */
+    /* Compacto en computadora: 28px arriba en lugar de 32px; mayor que los 16px entre secciones. */
     @media (min-width: 64rem) {
         :root {
             @variant dense {
-                --workspace-content-padding-y: 1.5rem;
+                --workspace-content-padding-y: 1.75rem;
             }
         }
     }
@@ -355,9 +356,9 @@
         --info-foreground: 0 0% 7.5%;
     }
 
-    /* Familias tipográficas opcionales (Ajustes › Apariencia). IBM Plex Sans es el valor base. */
-    :root[data-font="inter"] {
-        --font-ui: "Inter Print", system-ui, sans-serif;
+    /* Familias tipográficas opcionales (Ajustes › Apariencia). Sofia Sans es el valor base. */
+    :root[data-font="manrope"] {
+        --font-ui: var(--font-manrope), system-ui, sans-serif;
     }
     :root[data-font="system"] {
         --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -394,38 +395,8 @@
         --sidebar-border: 215 16% 80%;
         --input: 216 12% 53%;
     }
-    :root:not(.dark)[data-light-preset="latte"] {
-        --background: 220 22% 93.5%;
-        --foreground: 234 16% 18%;
-        --card: 220 28% 97.5%;
-        --card-foreground: 234 16% 18%;
-        --popover: 220 28% 97.5%;
-        --popover-foreground: 234 16% 18%;
-        --secondary: 222 17% 85.5%;
-        --secondary-foreground: 234 16% 18%;
-        --muted: 222 19% 89.5%;
-        --muted-foreground: 232 12% 35%;
-        --border: 224 15% 77.5%;
-        --sidebar-border: 224 15% 77.5%;
-        --input: 228 11% 50%;
-    }
 
     /* Presets de tema oscuro (solo superficie neutra; semánticos y gráficas intactos). */
-    :root.dark[data-dark-preset="midnight"] {
-        --background: 222 24% 9%;
-        --foreground: 215 24% 92%;
-        --card: 222 20% 13.5%;
-        --card-foreground: 215 24% 92%;
-        --popover: 222 22% 12%;
-        --popover-foreground: 215 24% 92%;
-        --secondary: 222 18% 19.5%;
-        --secondary-foreground: 215 24% 92%;
-        --muted: 222 19% 16%;
-        --muted-foreground: 216 14% 72%;
-        --border: 222 16% 24.5%;
-        --sidebar-border: 222 16% 24.5%;
-        --input: 220 14% 44%;
-    }
     :root.dark[data-dark-preset="vesper"] {
         --background: 30 6% 7%;
         --foreground: 36 14% 92%;
@@ -511,34 +482,33 @@
     }
 
     /* Contraste alto (Ajustes › Apariencia): refuerza texto secundario y bordes sobre cualquier preset. */
+    /* Un punto intermedio entre Normal y el máximo: más visible sin que los bordes pesen. */
     :root.contrast-strong:not(.dark) {
-        --foreground: 240 4% 6%;
-        --card-foreground: 240 4% 6%;
-        --popover-foreground: 240 4% 6%;
-        --secondary-foreground: 240 4% 6%;
-        --muted-foreground: 240 4% 22%;
-        --border: 240 4% 52%;
-        --sidebar-border: 240 4% 52%;
-        --input: 240 4% 36%;
+        --foreground: 240 4% 8%;
+        --card-foreground: 240 4% 8%;
+        --popover-foreground: 240 4% 8%;
+        --secondary-foreground: 240 4% 8%;
+        --muted-foreground: 240 4% 28%;
+        --border: 240 4% 64%;
+        --sidebar-border: 240 4% 64%;
+        --input: 240 4% 44%;
     }
     :root.dark.contrast-strong {
-        --foreground: 0 0% 98%;
-        --card-foreground: 0 0% 98%;
-        --popover-foreground: 0 0% 98%;
-        --secondary-foreground: 0 0% 98%;
-        --muted-foreground: 0 0% 84%;
-        --border: 0 0% 44%;
-        --sidebar-border: 0 0% 44%;
-        --input: 0 0% 60%;
+        --foreground: 0 0% 95%;
+        --card-foreground: 0 0% 95%;
+        --popover-foreground: 0 0% 95%;
+        --secondary-foreground: 0 0% 95%;
+        --muted-foreground: 0 0% 80%;
+        --border: 0 0% 36%;
+        --sidebar-border: 0 0% 36%;
+        --input: 0 0% 52%;
     }
 
     /* Muestras de color para selectores de Ajustes › Apariencia (sin hex en JSX). */
     .swatch-light-graphite { background-color: hsl(60 4% 96.5%); }
     .swatch-light-warm { background-color: hsl(36 28% 95%); }
     .swatch-light-slate { background-color: hsl(215 24% 95.5%); }
-    .swatch-light-latte { background-color: hsl(220 22% 93.5%); }
     .swatch-dark-graphite { background-color: hsl(240 2.4% 8%); }
-    .swatch-dark-midnight { background-color: hsl(222 24% 9%); }
     .swatch-dark-vesper { background-color: hsl(30 6% 7%); }
     .swatch-dark-obsidian { background-color: hsl(0 0% 4%); }
     .swatch-accent-light-blue { background-color: hsl(215.8 83.1% 46.3%); }

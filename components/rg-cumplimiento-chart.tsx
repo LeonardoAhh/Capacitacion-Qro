@@ -2,11 +2,9 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { CalendarDays, CalendarRange, ShieldCheck } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
-import { Skeleton } from "@/components/ui/skeleton"
 import { DeptPctLineChart } from "@/components/dept-pct-line-chart"
-import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError } from "@/components/dashboard-panel"
+import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelEmpty, PanelError } from "@/components/dashboard-panel"
 import {
   useRgCumplimiento, QUARTERS, META_RG as META,
   colorPctRg as colorPct, type DeptDataRg as DeptData, type QuarterId,
@@ -41,24 +39,10 @@ function CustomTooltip({ datum: d }: { datum: DeptData }) {
   )
 }
 
-function SkeletonContent() {
-  return (
-    <div role="status" aria-label="Cargando RG-REC-048" className="space-y-3">
-      <span className="sr-only">Cargando cumplimiento de RG-REC-048…</span>
-      {[78, 55, 90, 42, 68].map((w, i) => (
-        <div key={i} className="flex items-center gap-3">
-          <Skeleton className="h-3.5 w-20 shrink-0" />
-          <Skeleton className="h-5 rounded-sm" style={{ width: `${w}%` }} />
-        </div>
-      ))}
-    </div>
-  )
-}
-
 export default function RgCumplimientoChart() {
   const {
     loading, error, quarter, setQuarter, año, setAño,
-    chartData, totalGeneral, entregadosGeneral, pctGeneral,
+    chartData, totalGeneral, pctGeneral,
     añosDisponibles, cargar,
   } = useRgCumplimiento()
 
@@ -109,7 +93,7 @@ export default function RgCumplimientoChart() {
       {({ expanded, titleSlot }) => (
         <div className={cn(expanded && "flex min-h-0 flex-1 flex-col")}>
           {loading ? (
-            <SkeletonContent />
+            <PanelChartSkeleton label="RG-REC-048" expanded={expanded} titleSlot={titleSlot} />
           ) : error ? (
             <PanelError message={error} onRetry={() => void cargar()} />
           ) : totalGeneral === 0 ? (
@@ -125,46 +109,16 @@ export default function RgCumplimientoChart() {
               colorOf={colorPct}
               metaLabel
               header={{
-                // Título y cifra en la franja gris; el detalle se queda en la tarjeta.
+                // Título y cifra en la franja gris; el detalle de cada punto va en el tooltip.
                 inline: true,
                 container: titleSlot,
-                title: active => active ? nombrePropio(active.departamento) : `Formatos entregados · ${quarterLabel} ${año}`,
+                title: active => active ? nombrePropio(active.departamento) : `RG-REC-048 · ${quarterLabel} ${año}`,
                 value: active => {
                   const pct = active ? active.pct : pctGeneral
                   return (
                     <span className="inline-flex flex-wrap items-center gap-2.5">
                       <span>{pct}%</span>
-                      <Badge variant={pct >= META ? "success" : "destructive"} size="sm">
-                        {pct >= META ? "Cumple" : "Bajo meta"} · {META}%
-                      </Badge>
                     </span>
-                  )
-                },
-                caption: active => {
-                  const entregados = active ? active.entregados : entregadosGeneral
-                  const total = active ? active.total : totalGeneral
-                  return `${formatInt(entregados)} de ${formatInt(total)} formatos entregados`
-                },
-                trailing: active => {
-                  const entregados = active ? active.entregados : entregadosGeneral
-                  const total = active ? active.total : totalGeneral
-                  const pendientes = Math.max(0, total - entregados)
-                  const rows = [
-                    { label: "Entregados", value: entregados, color: "hsl(var(--success))" },
-                    { label: "Pendientes", value: pendientes, color: "hsl(var(--destructive))" },
-                  ]
-                  return (
-                    <dl className="flex items-center divide-x divide-border">
-                      {rows.map(row => (
-                        <div key={row.label} className="px-3.5 first:pl-0 last:pr-0">
-                          <dt className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
-                            <span className="size-2 shrink-0 rounded-sm" style={{ background: row.color }} aria-hidden="true" />
-                            <span>{row.label}</span>
-                          </dt>
-                          <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">{formatInt(row.value)}</dd>
-                        </div>
-                      ))}
-                    </dl>
                   )
                 },
               }}

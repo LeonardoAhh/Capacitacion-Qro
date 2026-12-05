@@ -1,13 +1,12 @@
 "use client"
 
-import { useMemo } from "react"
-import { BadgeAlert, BookOpen, Clock, TrendingDown, TrendingUp, Users } from "lucide-react"
-import { Card } from "@/components/ui/card"
+import { useMemo, useState } from "react"
+import { BadgeAlert, BookOpen, CalendarRange, Clock, TrendingDown, TrendingUp, Users } from "lucide-react"
+import { ModalBody, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SeriesLineChart } from "@/components/ui/line-chart"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion"
 import {
-  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError, panelChartClass,
+  BotonFranja, CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelEmpty, PanelError, panelChartClass,
 } from "@/components/dashboard-panel"
 import { cn } from "@/lib/utils"
 import { useTrainingHours, type TrainingHoursYearStat } from "@/lib/hooks/useTrainingHours"
@@ -111,9 +110,10 @@ function YearRow({ year, previous }: { year: TrainingHoursYearStat; previous: Tr
   )
 }
 
-/** Horas de capacitación: gráfica mensual en marco band y desplegables anuales en tarjeta aparte. */
+/** Horas de capacitación: gráfica mensual; el desglose por año se abre en un modal desde la franja. */
 export default function TrainingHoursKPI() {
   const { loading, error, years, coursesWithDurationCount, refresh } = useTrainingHours()
+  const [desgloseAbierto, setDesgloseAbierto] = useState(false)
 
   const monthlySeries = useMemo(() => buildMonthlySeries(years), [years])
   const grandTotal = years.reduce((s, y) => s + y.totalHours, 0)
@@ -122,15 +122,17 @@ export default function TrainingHoursKPI() {
   const ready = !loading && !error && !hasNoDuration && years.length > 0
 
   return (
-    <div className="space-y-4">
-      <ExpandablePanel variant="band" hideTitle label="Horas de capacitación" testId="training-hours-kpi-card">
+    <>
+      <ExpandablePanel variant="band" hideTitle label="Horas de capacitación" testId="training-hours-kpi-card"
+        botones={ready && (
+          <BotonFranja pista="Horas por año" label="Ver horas por año" onClick={() => setDesgloseAbierto(true)}>
+            <CalendarRange aria-hidden="true" />
+          </BotonFranja>
+        )}>
         {({ expanded, titleSlot }) => (
           <>
             {loading ? (
-              <div role="status" aria-label="Cargando horas de capacitación" className="space-y-4">
-                <span className="sr-only">Cargando horas de capacitación…</span>
-                <Skeleton className="h-64 w-full rounded-xl" />
-              </div>
+              <PanelChartSkeleton label="horas de capacitación" expanded={expanded} titleSlot={titleSlot} />
             ) : error ? (
               <PanelError message={error} onRetry={refresh} />
             ) : hasNoDuration || monthlySeries.length === 0 ? (
@@ -147,7 +149,7 @@ export default function TrainingHoursKPI() {
                 getXLabel={d => d.axisLabel}
                 ariaLabel={`Horas de capacitación por mes en los últimos ${periodo}: ${formatNumber(grandTotal)} horas totales`}
                 header={{
-                  title: active => active ? active.fullLabel : "Horas / mes",
+                  title: active => active ? active.fullLabel : "Horas de hombre",
                   value: active => `${formatNumber(active ? active.hours : grandTotal)} h`,
                   // Una línea en la franja gris, en lugar del nombre del panel (al ampliar, el nombre vuelve).
                   inline: true,
@@ -155,7 +157,7 @@ export default function TrainingHoursKPI() {
                 }}
                 formatY={v => formatNumber(v)}
                 allowDecimals={false}
-                plotClassName={panelChartClass(expanded, "h-64")}
+                plotClassName={panelChartClass(expanded)}
                 className={cn(expanded && "flex-1")}
                 series={[
                   {
@@ -174,13 +176,15 @@ export default function TrainingHoursKPI() {
         )}
       </ExpandablePanel>
 
-      {ready && (
-        <Card className="overflow-hidden">
-          <Accordion type="single" collapsible data-testid="hours-kpi-year-list" className="@container divide-y">
+      <ResponsiveShell open={desgloseAbierto} onClose={() => setDesgloseAbierto(false)} size="xl"
+        title="Horas hombre por año" description="Horas, empleados y cursos de cada año; abre uno para ver sus cursos por mes.">
+        <ModalHeader title="Horas hombre por año" onClose={() => setDesgloseAbierto(false)} />
+        <ModalBody>
+          <Accordion type="single" collapsible data-testid="hours-kpi-year-list" className="@container divide-y overflow-hidden rounded-md border">
             {years.map((year, index) => <YearRow key={year.year} year={year} previous={index > 0 ? years[index - 1] : null} />)}
           </Accordion>
-        </Card>
-      )}
-    </div>
+        </ModalBody>
+      </ResponsiveShell>
+    </>
   )
 }

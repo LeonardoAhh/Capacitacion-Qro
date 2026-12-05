@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import { supabase } from "@/lib/supabase/client"
+import { cargarCursosTomados } from "@/lib/capacitacion/cursos-tomados"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
 export interface TrainingHoursMonthStat {
@@ -31,7 +32,6 @@ export interface TrainingHoursStats {
   refresh: () => void
 }
 
-const PAGE_SIZE = 1000
 
 export function useTrainingHours(): TrainingHoursStats {
   const [loading, setLoading] = useState(true)
@@ -75,30 +75,13 @@ export function useTrainingHours(): TrainingHoursStats {
         return
       }
 
-      const courseIds = Array.from(durationMap.keys())
-      let allRows: { employee_id: string; course_id: string; fecha_aplicacion: string }[] = []
-      let from = 0
-      let hasMore = true
-      while (hasMore) {
-        const { data, error: rowsError } = await supabase
-          .from("employee_courses")
-          .select("employee_id, numero_empleado, course_id, fecha_aplicacion")
-          .in("course_id", courseIds)
-          .not("fecha_aplicacion", "is", null)
-          .gte("fecha_aplicacion", `${currentYear - 2}-01-01`)
-          .lt("fecha_aplicacion", `${currentYear + 1}-01-01`)
-          .range(from, from + PAGE_SIZE - 1)
-        if (rowsError) throw rowsError
-        const rows = (data ?? []) as { employee_id: string | null; numero_empleado: string | null; course_id: string | null; fecha_aplicacion: string | null }[]
-        allRows = allRows.concat(
-          rows
-            .filter(r => r.course_id && r.fecha_aplicacion)
-            // Un empleado borrado ya no tiene employee_id: se identifica por el número guardado en el curso.
-            .map(r => ({ employee_id: r.employee_id ?? `numero:${r.numero_empleado ?? ""}`, course_id: r.course_id as string, fecha_aplicacion: r.fecha_aplicacion as string })),
-        )
-        hasMore = rows.length === PAGE_SIZE
-        from += PAGE_SIZE
-      }
+      // Descarga compartida con Cumplimiento y Cursos impartidos: aquí, cursos con duración de los
+      // últimos 3 años. Un empleado borrado ya no tiene employee_id: se identifica por el número.
+      const desde = `${currentYear - 2}-01-01`
+      const hasta = `${currentYear + 1}-01-01`
+      const allRows = (await cargarCursosTomados())
+        .filter(r => r.course_id && durationMap.has(r.course_id) && r.fecha_aplicacion && r.fecha_aplicacion >= desde && r.fecha_aplicacion < hasta)
+        .map(r => ({ employee_id: r.employee_id ?? `numero:${r.numero_empleado ?? ""}`, course_id: r.course_id as string, fecha_aplicacion: r.fecha_aplicacion as string }))
 
       const grouped = new Map<string, {
         totalHours: number

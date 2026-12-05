@@ -4,9 +4,8 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Building2, GraduationCap } from "lucide-react"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
 import { SeriesLineChart, type LineSeries } from "@/components/ui/line-chart"
-import { Skeleton } from "@/components/ui/skeleton"
 import {
-  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError, panelChartClass,
+  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelEmpty, PanelError, panelChartClass,
 } from "@/components/dashboard-panel"
 import { ALL_DEPARTMENTS } from "@/lib/constants/filters"
 import { cn } from "@/lib/utils"
@@ -37,15 +36,6 @@ function CustomTooltip({ datum }: { datum: MonthlyPoint }) {
           )
         })}
       </div>
-    </div>
-  )
-}
-
-function SkeletonContent({ className }: { className: string }) {
-  return (
-    <div role="status" aria-label="Cargando cursos impartidos" className={className}>
-      <span className="sr-only">Cargando cursos impartidos…</span>
-      <Skeleton className="h-full w-full rounded-xl" />
     </div>
   )
 }
@@ -112,7 +102,7 @@ export default function CapacitacionChart() {
       {({ expanded, titleSlot }) => (
         <div className={cn("space-y-4", expanded && "flex min-h-0 flex-1 flex-col")}>
           {loading ? (
-            <SkeletonContent className={panelChartClass(expanded, "h-64")} />
+            <PanelChartSkeleton label="cursos impartidos" expanded={expanded} titleSlot={titleSlot} />
           ) : error ? (
             <PanelError message={error} onRetry={refresh} />
           ) : isEmpty ? (
@@ -127,10 +117,10 @@ export default function CapacitacionChart() {
               getXLabel={point => point.month}
               ariaLabel="Cursos únicos impartidos por mes y año"
               allowDecimals={false}
-              plotClassName={panelChartClass(expanded, "h-72 dense:h-56")}
+              plotClassName={panelChartClass(expanded)}
               className={cn(expanded && "flex-1")}
               header={{
-                // Título y cifra en la franja gris; el detalle se queda en la tarjeta.
+                // Título y cifra en la franja gris; el detalle de cada punto va en el tooltip.
                 inline: true,
                 container: titleSlot,
                 title: active => active ? `Cursos únicos · ${active.month} ${LATEST_YEAR}` : `Cursos únicos · ${LATEST_YEAR}`,
@@ -138,26 +128,6 @@ export default function CapacitacionChart() {
                   const count = active ? active[LATEST_YEAR] : latestTotal
                   return `${count} ${count === 1 ? "curso" : "cursos"}`
                 },
-                caption: active => active
-                  ? `Comparativa de ${active.month.toLowerCase()} en los últimos 3 años`
-                  : "Acumulado anual por mes",
-                trailing: active => (
-                  <dl className="flex items-center divide-x divide-border">
-                    {YEARS.map(year => {
-                      const total = yearTotals.find(item => item.year === year)?.total ?? 0
-                      const val = active ? active[year] : total
-                      return (
-                        <div key={year} className="px-3.5 first:pl-0 last:pr-0">
-                          <dt className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
-                            <span className="size-2 shrink-0 rounded-sm" style={{ background: COLORS[year] }} aria-hidden="true" />
-                            <span>{year}</span>
-                          </dt>
-                          <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">{val}</dd>
-                        </div>
-                      )
-                    })}
-                  </dl>
-                ),
               }}
               renderTooltip={datum => <CustomTooltip datum={datum} />}
             />

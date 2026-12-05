@@ -131,7 +131,7 @@ export function useRgCumplimiento() {
 
   return {
     loading, error, quarter, setQuarter, año, setAño,
-    chartData, totalGeneral, entregadosGeneral, pctGeneral,
+    chartData, totalGeneral, pctGeneral,
     añosDisponibles, cargar,
   }
 }

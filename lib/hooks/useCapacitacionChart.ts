@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
-import { fetchAllRows } from "@/lib/supabase/fetchAll"
+import { cargarCursosTomados, type CursoTomado } from "@/lib/capacitacion/cursos-tomados"
 import { ALL_DEPARTMENTS } from "@/lib/constants/filters"
 
 /** Un mes con los cursos de cada año (clave "2026") y su tendencia ("2026_trend"). */
@@ -88,15 +88,9 @@ export function useCapacitacionChart() {
     const currentRequest = ++requestIdRef.current
     return Promise.all([
       supabase.from("departments").select("id, name").order("name"),
-      fetchAllRows<CourseRow>((from, to) =>
-        supabase
-          .from("employee_courses")
-          .select("course_id, raw_course_name, fecha_aplicacion, departamento_empleado")
-          .not("fecha_aplicacion", "is", null)
-          .gte("fecha_aplicacion", CHART_START_DATE)
-          .lt("fecha_aplicacion", CHART_END_DATE)
-          .range(from, to),
-      ),
+      // Descarga compartida con Cumplimiento y Horas: aquí, los de los últimos años con fecha.
+      cargarCursosTomados().then(filas => filas.filter((fila): fila is CursoTomado & CourseRow =>
+        Boolean(fila.fecha_aplicacion && fila.fecha_aplicacion >= CHART_START_DATE && fila.fecha_aplicacion < CHART_END_DATE))),
     ])
       .then(([deptResult, courseRows]) => {
         if (deptResult.error) throw deptResult.error

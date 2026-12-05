@@ -127,14 +127,15 @@ export function AsistenteVentana({
   }
 
   return (
-    // Crece desde la esquina donde estaba la rana (abajo a la derecha) y vuelve a ella al cerrar.
     <motion.section
       ref={panelRef}
       {...region}
-      style={{ ...posicion, transformOrigin: "bottom right" }}
-      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 12 }}
+      // Crece desde la esquina del lado donde está (movida a la izquierda, desde abajo a la izquierda);
+      // escala corta: con el alto de main, una grande se ve como salto.
+      style={{ ...posicion, transformOrigin: typeof posicion?.left === "number" && posicion.left < window.innerWidth / 2 ? "bottom left" : "bottom right" }}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
       animate={{ opacity: 1, scale: 1, y: 0, transition: entrada }}
-      exit={reduced ? { opacity: 0, transition: salida } : { opacity: 0, scale: 0.9, y: 12, transition: salida }}
+      exit={reduced ? { opacity: 0, transition: salida } : { opacity: 0, scale: 0.96, y: 8, transition: salida }}
       className={cn(
         // Escritorio: ventana flotante que se puede mover.
         "fixed z-50 flex h-(--assistant-panel-height) w-(--assistant-panel-width) flex-col overflow-hidden rounded-2xl border border-border bg-muted p-1.5 shadow-(--floating-shadow) print:hidden",
