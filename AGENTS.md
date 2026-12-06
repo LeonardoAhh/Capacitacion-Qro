@@ -190,6 +190,8 @@ Frame del workspace: en login y en el workspace autenticado, un solo panel enmar
 
 Movimiento del workspace (se apaga con "reducir movimiento"): el contenido de cada página sube y aparece (page-enter, 320ms) y sus Cards entran en cascada (card-enter). Las Cards clicables (Card interactive u onClick) y las filas con onClick se elevan al pasar el mouse (--floating-shadow-hover). La barra lateral abre y cierra con un resorte suave (--motion-ease-spring, 380ms).
 
+Bienvenida de marca (components/brand-splash.tsx, estilos .brand-splash* en globals.css): lo primero que se ve antes del login en cualquier dispositivo. Capa fija sobre /login en z-(--z-transicion), con el mismo WorkspaceBackdrop y el logo de ViñoPlastic al centro. El logo se arma en ~1.5s (tolva con --motion-ease-spring, tornillo en cascada, cilindro que se dibuja, boquilla y texto con --motion-ease-out), se sostiene 500ms y se desvanece hacia el login. Una vez por sesión del navegador (sessionStorage, marcado al salir para que la recarga del service worker en la primera visita no la corte, + script previo a hidratar en app/layout.tsx); al cerrar sesión no se repite. Tocar o cualquier tecla la salta. Con movimiento reducido el logo aparece completo y quieto 900ms. Los colores del logo (--brand-logo-navy, --brand-logo-cyan, --brand-logo-red; en oscuro el navy pasa a #A9C1EE) solo viven en el logo, nunca en el chrome.
+
 Fondo: cuadrícula de puntos (components/ui/dot-grid.tsx, utilidad dot-grid en globals.css), 1px cada 20px en el gris del borde del tema. La usan WorkspaceBackdrop (login, carga, selección, mantenimiento, errores, guía) y el panel de contenido (.workspace-main dot-grid). Los puntos se desplazan con el contenido. Sin fondos de color ni animados.
 
 Sidebar: 44px mínimo de hit area; ruta activa con fondo blanco y borde visible. Sin divisores. Orden fijo definido en lib/navigation.ts: rutas sueltas arriba (Inicio, Kanban) y después grupos colapsables (Desempeño, Capacitación, Motivacional) con título en eyebrow uppercase y chevron, y rutas en orden alfabético dentro de cada grupo; cada grupo recuerda si quedó abierto o cerrado, el de la ruta activa se abre al entrar y un grupo sin rutas visibles para el rol no se muestra. En desktop, viewport-bound con scroll en el main; se oculta por completo con un botón de ícono en el header, antes del título, y la preferencia persiste entre rutas; las vistas sin header en escritorio (evaluador) siempre la muestran. Arriba muestra el ícono del sistema y el espacio de trabajo actual (Capacitación, Seguridad e Higiene o, para el evaluador, Desempeño); los nombres largos pasan a dos renglones, no se recortan. El drawer móvil conserva su marca y permanece expandido. Usa radio de 6px en links y controles; no uses rounded-full.
@@ -302,7 +304,7 @@ No apiles sombras. Hairline + (como máximo) una sombra fina en capas.
 
 En marketing, no uses #000000: la tinta es #171717 y el body es #4d4d4d. En el workspace, usa el foreground de la paleta activa.
 
-No añadas un segundo sistema decorativo. Excepción aprobada: login y selección de workspace comparten Ink Ridges con los colores neutros del tema; no lo extiendas al chrome ni a otras rutas.
+No añadas un segundo sistema decorativo. Excepción aprobada: login y selección de workspace comparten Ink Ridges con los colores neutros del tema; no lo extiendas al chrome ni a otras rutas. Los colores del logo solo viven en la bienvenida de marca.
 
 No agregues tracking negativo a textos menores de 24px.
 
