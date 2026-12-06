@@ -105,6 +105,13 @@
         --z-capa: 100;
         --z-transicion: 200;
         --z-mantenimiento: 300;
+        /*
+         * Colores del logo ViñoPlastic (solo el logo de la bienvenida, nunca en el chrome).
+         * En oscuro el azul marino pasa a un azul claro del mismo tono para que el logo se lea.
+         */
+        --brand-logo-navy: #0b2c6b;
+        --brand-logo-cyan: #00aeef;
+        --brand-logo-red: #e31e24;
         /* design.md: header de 48px y workspace de 1536px. */
         --workspace-header-height: 3rem;
         --workspace-max-width: 96rem;
@@ -278,6 +285,8 @@
 
     .dark {
         color-scheme: dark;
+
+        --brand-logo-navy: #a9c1ee;
 
         --background: 240 2.4% 8%;
         --foreground: 240 6.7% 91.2%;
@@ -1713,6 +1722,96 @@ input[type="color"]::-webkit-color-swatch {
 @media (prefers-reduced-motion: reduce) {
     .login-marker-stroke {
         animation: none;
+        stroke-dashoffset: 0;
+    }
+}
+
+/*
+ * Bienvenida de marca (components/brand-splash.tsx): el logo se arma una vez por sesión antes del login.
+ * Tolva (V) con resorte, tornillo en cascada, cilindro que se dibuja, boquilla y texto que suben.
+ * Termina en ~1.5s. Con movimiento reducido el logo aparece completo y quieto.
+ */
+:root[data-brand-splash="visto"] .brand-splash {
+    display: none;
+}
+
+.brand-splash-hopper {
+    opacity: 0;
+    transform-origin: 120px 65px;
+    animation: brand-splash-drop 650ms var(--motion-ease-spring) forwards;
+}
+
+.brand-splash-blade {
+    opacity: 0;
+    transform: scaleX(0.3);
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: brand-splash-blade 350ms var(--motion-ease-out) forwards;
+    animation-delay: calc(150ms + var(--i) * 32ms);
+}
+
+.brand-splash-shaft {
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: 105px 104px;
+    animation: brand-splash-show 550ms var(--motion-ease-out) 150ms forwards;
+}
+
+.brand-splash-barrel {
+    stroke-dasharray: 660;
+    stroke-dashoffset: 660;
+    animation: brand-splash-draw 600ms var(--motion-ease-out) 720ms forwards;
+}
+
+.brand-splash-nozzle {
+    opacity: 0;
+    transform: translateX(-8px);
+    animation: brand-splash-show 350ms var(--motion-ease-out) 1050ms forwards;
+}
+
+.brand-splash-ino {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: brand-splash-show 480ms var(--motion-ease-out) 850ms forwards;
+}
+
+.brand-splash-plastic {
+    opacity: 0;
+    transform: translateY(22px);
+    animation: brand-splash-show 520ms var(--motion-ease-out) 960ms forwards;
+}
+
+@keyframes brand-splash-drop {
+    0% { opacity: 0; transform: translateY(-34px) scale(0.88); }
+    65% { opacity: 1; transform: translateY(3px) scale(1.02); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes brand-splash-blade {
+    from { opacity: 0; transform: scaleX(0.3) translateX(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes brand-splash-show {
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes brand-splash-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+.reduce-motion .brand-splash [class*="brand-splash-"] {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brand-splash [class*="brand-splash-"] {
+        animation: none;
+        opacity: 1;
+        transform: none;
         stroke-dashoffset: 0;
     }
 }

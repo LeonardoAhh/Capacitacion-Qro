@@ -6,6 +6,7 @@ import { APP_TRANSITION_EASE, useAppReducedMotion } from "@/components/app-trans
 import LoginForm from "@/components/login-form"
 import LoginPromoPanel from "@/components/login-promo-panel"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
+import { BrandSplash } from "@/components/brand-splash"
 import { Card } from "@/components/ui/card"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { LOGIN, loginStyles } from "@/lib/login/presentation"
@@ -50,6 +51,7 @@ export default function LoginShell() {
           </AnimatePresence>
         </div>
       </WorkspaceBackdrop>
+      <BrandSplash />
     </main>
   )
 }

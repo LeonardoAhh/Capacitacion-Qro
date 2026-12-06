@@ -21,6 +21,7 @@ import {
   APP_THEME_COLORS,
 } from "@/lib/theme/constants"
 import { SIDEBAR_BOOTSTRAP_SCRIPT } from "@/lib/navigation"
+import { BRAND_SPLASH_BOOTSTRAP_SCRIPT } from "@/lib/login/brand-splash"
 
 export const viewport: Viewport = {
   themeColor: [
@@ -80,6 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SIDEBAR_BOOTSTRAP_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: BRAND_SPLASH_BOOTSTRAP_SCRIPT }} />
       </head>
       <body
         suppressHydrationWarning
