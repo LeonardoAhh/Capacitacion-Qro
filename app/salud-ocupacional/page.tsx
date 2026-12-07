@@ -3,7 +3,7 @@ import Dashboard from "@/components/Dashboard"
 import { SaludOcupacionalPage } from "@/components/content/salud-ocupacional/salud-ocupacional-page"
 
 export const metadata: Metadata = {
-  title: "Occupational Health",
+  title: "Salud Ocupacional",
   description: "Calendario, indicadores y seguimiento de accidentes de Salud Ocupacional.",
 }
 

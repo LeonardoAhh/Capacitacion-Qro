@@ -1,6 +1,7 @@
 "use client"
 
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { createPortal } from "react-dom"
 import type { LucideIcon } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
@@ -52,6 +53,15 @@ function useActiveRow(list: HTMLUListElement | null, value: string) {
   return box
 }
 
+const SectionNavMobileSlotContext = createContext<HTMLDivElement | null>(null)
+
+/** Coloca una acción compacta (p. ej. botón Filtros en móvil) en la misma fila del select de apartado. */
+export function SectionNavMobileAction({ children }: { children: ReactNode }) {
+  const slot = useContext(SectionNavMobileSlotContext)
+  if (!slot) return null
+  return createPortal(children, slot)
+}
+
 /**
  * Apartados de una página con navegación interna: lista lateral desde lg y select
  * en pantallas menores. El contenido del apartado activo va como children.
@@ -86,30 +96,35 @@ export function SectionNavLayout<T extends string>({
   // El apartado activo se suma a la ruta del header: "Plantilla / Puestos".
   useHeaderTrail(1, showNav && active ? [{ label: active.label }] : [])
   const [list, setList] = useState<HTMLUListElement | null>(null)
+  const [mobileSlot, setMobileSlot] = useState<HTMLDivElement | null>(null)
   const box = useActiveRow(list, value)
 
   return (
-    <div className={cn("grid items-start gap-6 dense:gap-4", showNav && "lg:grid-cols-[13rem_minmax(0,1fr)]", fill && "lg:min-h-0 lg:flex-1 lg:items-stretch")}>
-      {showNav && (
-        <aside className="min-w-0 lg:sticky lg:top-0">
-          <Select
-            value={value}
-            onValueChange={(next) => {
-              const item = items.find(({ id }) => id === next)
-              if (item) onValueChange(item.id)
-            }}
-          >
-            <SelectTrigger aria-label={label} className="w-full lg:hidden">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {items.map((item) => (
-                <SelectItem key={item.id} value={item.id}>
-                  {item.label}{item.count ? <span className="tabular-nums text-muted-foreground"> · {item.count}</span> : null}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+    <SectionNavMobileSlotContext.Provider value={mobileSlot}>
+      <div className={cn("grid items-start gap-6 dense:gap-4", showNav && "lg:grid-cols-[13rem_minmax(0,1fr)]", fill && "lg:min-h-0 lg:flex-1 lg:items-stretch")}>
+        {showNav && (
+          <aside className="min-w-0 lg:sticky lg:top-0">
+            <div className="flex items-center gap-2 lg:hidden">
+              <Select
+                value={value}
+                onValueChange={(next) => {
+                  const item = items.find(({ id }) => id === next)
+                  if (item) onValueChange(item.id)
+                }}
+              >
+                <SelectTrigger aria-label={label} className="min-w-0 flex-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {items.map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.label}{item.count ? <span className="tabular-nums text-muted-foreground"> · {item.count}</span> : null}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <div ref={setMobileSlot} className="shrink-0 empty:hidden" />
+            </div>
           <nav aria-label={label} className="hidden lg:block">
             <ul ref={setList} className="relative space-y-0.5">
               {box && (
@@ -146,6 +161,7 @@ export function SectionNavLayout<T extends string>({
           {children}
         </div>
       </section>
-    </div>
+      </div>
+    </SectionNavMobileSlotContext.Provider>
   )
 }

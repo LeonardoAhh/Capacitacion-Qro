@@ -969,6 +969,34 @@ body {
     padding-bottom: env(safe-area-inset-bottom, 0px) !important;
 }
 
+/* Modal desde abajo (DialogContent placement="bottom"): sube al abrir y baja al cerrar. Radix espera
+   el fin de la animación de salida antes de desmontarlo. */
+[role="dialog"][data-dialog-placement="bottom"][data-state="open"] {
+    animation: hoja-sube var(--motion-base-duration) var(--motion-ease-out);
+}
+
+[role="dialog"][data-dialog-placement="bottom"][data-state="closed"] {
+    animation: hoja-baja var(--motion-fast-duration) var(--motion-ease-out) forwards;
+}
+
+@keyframes hoja-sube {
+    from { transform: translateY(100%); }
+}
+
+@keyframes hoja-baja {
+    to { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [role="dialog"][data-dialog-placement="bottom"] {
+        animation: none !important;
+    }
+}
+
+.reduce-motion [role="dialog"][data-dialog-placement="bottom"] {
+    animation: none !important;
+}
+
 [role="dialog"][data-dialog-layout="standard"] {
     padding-bottom: 0 !important;
 }

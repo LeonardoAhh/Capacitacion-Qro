@@ -9,10 +9,10 @@ import { TableCell, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
 /** Cuánto se lee el aviso, cuánto dura la grieta, cuánto tarda en caer y en cerrarse el hueco. */
-const AVISO_MS = 900
-const GRIETA_MS = 140
+const AVISO_MS = 780
+const GRIETA_MS = 180
 const CAIDA_MS = 520
-const CIERRE_MS = 280
+const CIERRE_MS = 260
 /** La mitad derecha cede un poco después que la izquierda. */
 const RETRASO_DERECHA_MS = 70
 
@@ -23,26 +23,43 @@ type Fase = "aviso" | "grieta" | "cae" | "cierra"
  * escritorio. Cada mitad usa los mismos puntos, así que juntas se leen como una sola pieza.
  */
 const GRIETA = ["calc(50% + 6px) 0", "calc(50% - 5px) 28%", "calc(50% + 4px) 52%", "calc(50% - 6px) 76%", "calc(50% + 2px) 100%"]
+const GRIETA_SVG_PATH = "M 16 0 L 5 28 L 14 52 L 4 76 L 12 100"
 const CLIP = {
   izquierda: `polygon(0 0, ${GRIETA.join(", ")}, 0 100%)`,
   derecha: `polygon(${GRIETA.join(", ")}, 100% 100%, 100% 0)`,
 }
 
-/** Fondo del aviso: la superficie de la tarjeta con un tinte rojo, opaco para tapar lo que pasa debajo al caer. */
-const SUPERFICIE = "linear-gradient(hsl(var(--destructive) / 0.06), hsl(var(--destructive) / 0.06)), hsl(var(--card))"
-
 /**
- * Registro recién borrado: el registro se vuelve el aviso ("Empleado eliminado"), se agrieta por el
- * centro y sus dos mitades caen con el texto; luego el hueco se cierra y `onDone` lo quita de la lista.
- * Con movimiento reducido solo se ve el aviso. `avisoClassName` da la forma: fila de tabla o tarjeta.
+ * Registro recién borrado: el registro toma fondo sólido destructive, se dibuja una grieta
+ * por el centro, sus dos mitades se separan con sombra y caen; luego el hueco se cierra y
+ * `onDone` lo quita de la lista. Con movimiento reducido solo se ve el aviso.
  */
-function RemovedItem({ label, avisoClassName, onDone }: { label: string; avisoClassName: string; onDone: () => void }) {
+function RemovedItem({
+  label,
+  avisoClassName,
+  onDone,
+  onPhaseChange,
+}: {
+  label: string
+  avisoClassName: string
+  onDone: () => void
+  onPhaseChange?: (fase: Fase) => void
+}) {
   const reducedMotion = useAppReducedMotion()
   const [fase, setFase] = useState<Fase>("aviso")
-  // La lista se vuelve a dibujar mientras el registro cae (datos que llegan, el modal que se cierra):
-  // los tiempos corren una sola vez y siempre llaman al onDone más reciente.
+  const boxRef = useRef<HTMLDivElement>(null)
+  const [collapseFrom, setCollapseFrom] = useState<number | null>(null)
+  // La lista se vuelve a dibujar mientras el registro cae: los tiempos corren una vez y llaman al onDone más reciente.
   const onDoneRef = useRef(onDone)
-  useEffect(() => { onDoneRef.current = onDone })
+  const onPhaseRef = useRef(onPhaseChange)
+  useEffect(() => {
+    onDoneRef.current = onDone
+    onPhaseRef.current = onPhaseChange
+  })
+
+  useEffect(() => {
+    onPhaseRef.current?.(fase)
+  }, [fase])
 
   useEffect(() => {
     const done = () => onDoneRef.current()
@@ -53,42 +70,60 @@ function RemovedItem({ label, avisoClassName, onDone }: { label: string; avisoCl
     const pasos = [
       window.setTimeout(() => setFase("grieta"), AVISO_MS),
       window.setTimeout(() => setFase("cae"), AVISO_MS + GRIETA_MS),
-      window.setTimeout(() => setFase("cierra"), AVISO_MS + GRIETA_MS + CAIDA_MS + RETRASO_DERECHA_MS),
+      window.setTimeout(() => {
+        if (boxRef.current) setCollapseFrom(boxRef.current.getBoundingClientRect().height)
+        setFase("cierra")
+      }, AVISO_MS + GRIETA_MS + CAIDA_MS + RETRASO_DERECHA_MS),
       window.setTimeout(done, AVISO_MS + GRIETA_MS + CAIDA_MS + RETRASO_DERECHA_MS + CIERRE_MS),
     ]
     return () => pasos.forEach((id) => window.clearTimeout(id))
   }, [reducedMotion])
 
   const aviso = (
-    <span className={cn("flex items-center gap-2 text-label-sm text-destructive", avisoClassName)}
-      style={{ background: SUPERFICIE }}>
+    <span
+      className={cn(
+        "flex items-center gap-2 bg-destructive text-label-sm font-medium text-destructive-foreground",
+        avisoClassName,
+      )}
+    >
       <Trash2 className="size-4 shrink-0" aria-hidden="true" />
-      {label}
+      <span className="truncate">{label}</span>
     </span>
   )
-  // Cada mitad cuelga de su esquina superior exterior: la grieta se abre, el borde roto baja y cae.
+
   const mitad = (lado: "izquierda" | "derecha"): ReactNode => {
     const signo = lado === "izquierda" ? -1 : 1
     const giro = -signo
+    const delaySec = lado === "derecha" ? RETRASO_DERECHA_MS / 1000 : 0
+
     const animate =
-      fase === "aviso" ? { x: 0, y: 0, rotate: 0, opacity: 1 }
-      : fase === "grieta" ? { x: signo * 3, y: 2, rotate: giro * 2, opacity: 1 }
-      : { x: signo * 14, y: 72, rotate: giro * 10, opacity: 0 }
+      fase === "aviso"
+        ? { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 }
+        : fase === "grieta"
+          ? { x: signo * 5, y: 2, rotate: giro * 2.5, scale: 1, opacity: 1 }
+          : { x: signo * 24, y: 96, rotate: giro * 14, scale: 0.96, opacity: 0 }
+
     const transition =
-      fase === "grieta" ? { duration: GRIETA_MS / 1000, ease: "easeOut" as const }
-      : {
-          duration: CAIDA_MS / 1000,
-          delay: lado === "derecha" ? RETRASO_DERECHA_MS / 1000 : 0,
-          // Acelera como algo que cae; la opacidad se va solo en el último tramo.
-          y: { duration: CAIDA_MS / 1000, ease: [0.5, 0, 0.9, 0.5] as const, delay: lado === "derecha" ? RETRASO_DERECHA_MS / 1000 : 0 },
-          opacity: { duration: CAIDA_MS / 2000, delay: (CAIDA_MS / 2 + (lado === "derecha" ? RETRASO_DERECHA_MS : 0)) / 1000 },
-        }
+      fase === "aviso"
+        ? { duration: 0.14, ease: "easeOut" as const }
+        : fase === "grieta"
+          ? { duration: GRIETA_MS / 1000, ease: "easeOut" as const }
+          : {
+              duration: CAIDA_MS / 1000,
+              delay: delaySec,
+              y: { duration: CAIDA_MS / 1000, ease: [0.5, 0, 0.9, 0.5] as const, delay: delaySec },
+              opacity: { duration: CAIDA_MS / 2000, delay: CAIDA_MS / 2000 + delaySec },
+            }
+
     return (
       <motion.span
         aria-hidden="true"
-        className="absolute inset-0 will-change-transform"
+        className={cn(
+          "absolute inset-0 will-change-transform",
+          fase !== "aviso" && "shadow-(--floating-shadow)",
+        )}
         style={{ clipPath: CLIP[lado], transformOrigin: lado === "izquierda" ? "0% 0%" : "100% 0%" }}
-        initial={false}
+        initial={{ opacity: 0.85, scale: 0.99 }}
         animate={animate}
         transition={transition}
       >
@@ -99,18 +134,40 @@ function RemovedItem({ label, avisoClassName, onDone }: { label: string; avisoCl
 
   return (
     <motion.div
+      ref={boxRef}
       role="status"
-      // Al caer, las mitades salen por encima de lo que sigue; al cerrarse el hueco, se recorta.
-      // A los lados nunca salen: si no, la tabla o la página muestran una barra de scroll mientras caen.
       className={fase === "cierra" ? "relative overflow-hidden" : "relative z-10 overflow-x-clip"}
       initial={false}
-      animate={fase === "cierra" ? { height: 0 } : { height: "auto" }}
+      animate={fase === "cierra" ? { height: 0, opacity: 0 } : { height: collapseFrom ?? "auto", opacity: 1 }}
       transition={{ duration: CIERRE_MS / 1000, ease: APP_TRANSITION_EASE }}
     >
-      {/* El aviso en flujo da el alto; encima van sus dos mitades, que juntas se leen completas y al
-          romperse caen. Sin movimiento se muestra el aviso tal cual. */}
       <span className={cn("block", !reducedMotion && "invisible")}>{aviso}</span>
-      {!reducedMotion && <>{mitad("izquierda")}{mitad("derecha")}</>}
+      {!reducedMotion && (
+        <>
+          {mitad("izquierda")}
+          {mitad("derecha")}
+          {fase === "grieta" && (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 100"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-y-0 left-1/2 z-20 h-full w-5 -translate-x-1/2"
+            >
+              <motion.path
+                d={GRIETA_SVG_PATH}
+                fill="none"
+                className="stroke-background"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: (GRIETA_MS * 0.7) / 1000, ease: "easeOut" }}
+              />
+            </svg>
+          )}
+        </>
+      )}
       <span className="sr-only">{label}</span>
     </motion.div>
   )
@@ -134,9 +191,8 @@ function visibleColumns(cell: HTMLTableCellElement): number | null {
 export function RemovedTableRow({ colSpan, label, onDone }: { colSpan: number; label: string; onDone: () => void }) {
   const cellRef = useRef<HTMLTableCellElement>(null)
   const [span, setSpan] = useState(colSpan)
+  const [closing, setClosing] = useState(false)
 
-  // El encabezado cambia de tamaño cuando cambian sus columnas: al girar el teléfono, al cruzar
-  // un breakpoint o al abrir el panel de detalle.
   useLayoutEffect(() => {
     const cell = cellRef.current
     const head = cell?.closest("table")?.tHead
@@ -149,16 +205,26 @@ export function RemovedTableRow({ colSpan, label, onDone }: { colSpan: number; l
   }, [colSpan])
 
   return (
-    <TableRow className="hover:bg-transparent">
-      <TableCell ref={cellRef} colSpan={span} className="p-0">
-        <RemovedItem label={label} onDone={onDone}
-          avisoClassName="px-(--table-cell-padding-x) py-(--table-cell-padding-y)" />
+    <TableRow className={cn("hover:bg-transparent", closing && "border-b-0")}>
+      <TableCell ref={cellRef} colSpan={span} style={{ padding: 0 }}>
+        <RemovedItem
+          label={label}
+          onDone={onDone}
+          onPhaseChange={fase => setClosing(fase === "cierra")}
+          avisoClassName="px-(--table-cell-padding-x) py-(--table-cell-padding-y)"
+        />
       </TableCell>
     </TableRow>
   )
 }
 
-/** Tarjeta recién borrada en un tablero (Kanban): misma superficie que la tarjeta, con el aviso. */
+/** Tarjeta recién borrada en un tablero (Kanban): misma superficie sólida con el aviso. */
 export function RemovedCard({ label, onDone }: { label: string; onDone: () => void }) {
-  return <RemovedItem label={label} onDone={onDone} avisoClassName="rounded-xl border border-border bg-card p-3 shadow-(--floating-shadow)" />
+  return (
+    <RemovedItem
+      label={label}
+      onDone={onDone}
+      avisoClassName="rounded-xl border border-destructive p-3 shadow-(--floating-shadow)"
+    />
+  )
 }

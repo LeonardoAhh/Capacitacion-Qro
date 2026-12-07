@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import type { RecordDialogNavigation } from "@/components/ui/record-dialog"
 import DesempenoPrint from "@/components/content/desempeno-print"
+import { useFirmasEvaluacion } from "@/lib/desempeno/firmas"
 import { ScoreBadge } from "@/components/content/desempeno-score-badge"
 import { PrintInstructionDialog } from "@/components/content/print-instruction-dialog"
 import { esPeriodoSemestral } from "@/lib/desempeno/elegibilidad"
@@ -130,7 +131,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
   const requestIdRef = useRef(0)
   const printLockRef = useRef(false)
 
-  const { data: printData, setData: setPrintData, loading: loadingEval, cargarEvaluacion, eliminarEvaluacion } = useDesempeno()
+  const { data: printData, setData: setPrintData, evaluacionId, loading: loadingEval, cargarEvaluacion, eliminarEvaluacion } = useDesempeno()
 
   // Al cambiar de empleado con ‹ ›, reinicia subvista y parte del caché si existe.
   const [estadoDe, setEstadoDe] = useState(employee.id)
@@ -220,6 +221,8 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
   // Cuando la evaluación cargada para imprimir se bloquea por falta de compromisos, avisa y no abre impresión.
   const requiereCompromisos = printData ? printData.calificacion_final < UMBRAL_CALIFICACION_APROBATORIA : false
   const bloqueadoImpresion = requiereCompromisos && !printData?.compromisos?.trim()
+  // Si se firmó en pantalla, el formato sale con las firmas.
+  const { firmas } = useFirmasEvaluacion(showPrintDialog ? evaluacionId : null)
 
   const handlePrint = async (evalId: string) => {
     if (printLockRef.current) return
@@ -509,7 +512,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
 
       {printData && !loadingEval && typeof document !== "undefined" && createPortal(
         <div className="print-area hidden print:block">
-          <DesempenoPrint data={printData} />
+          <DesempenoPrint data={printData} firmas={firmas} />
         </div>,
         document.body,
       )}

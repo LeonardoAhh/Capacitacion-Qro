@@ -11,3 +11,5 @@ export const SAFETY_WALK_CAPTURE_PATH = "/recorrido"
 export const SAFETY_INBOX_PATH = `${SAFETY_HOME_PATH}?seccion=fotos`
 /** Reportes semanales en PDF de Seguridad e Higiene. */
 export const SAFETY_REPORTS_PATH = "/ehs/reportes"
+/** Administración de lockers, tallas y stock de uniformes (Seguridad e Higiene). */
+export const SAFETY_LOCKERS_PATH = "/ehs/lockers"

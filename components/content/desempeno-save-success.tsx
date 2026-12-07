@@ -2,7 +2,8 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useRef } from "react"
-import { BadgeCheck, ChevronRight, Printer, UserRoundPlus } from "lucide-react"
+import { BadgeCheck, ChevronRight, PenLine, Printer, UserRoundPlus } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { UMBRAL_CALIFICACION_APROBATORIA } from "@/lib/types/desempeno"
@@ -14,11 +15,16 @@ interface DesempenoSaveSuccessProps {
   onPrint: () => void
   onNew: () => void
   onEdit?: () => void
+  /** Firmar en pantalla (evaluador y evaluado); convive con Imprimir mientras se autoriza. */
+  onSign?: () => void
+  /** Evaluador y evaluado ya firmaron: queda cerrada y Corregir datos se cambia por Quitar firmas. */
+  firmada?: boolean
+  onUnsign?: () => void
   /** Siguiente persona por evaluar: la abre directo, sin volver a buscar. */
   next?: { nombre: string; onStart: () => void } | null
 }
 
-export function DesempenoSaveSuccess({ visible, nombre, calificacion, onPrint, onNew, onEdit, next }: DesempenoSaveSuccessProps) {
+export function DesempenoSaveSuccess({ visible, nombre, calificacion, onPrint, onNew, onEdit, onSign, firmada = false, onUnsign, next }: DesempenoSaveSuccessProps) {
   const cardRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -36,11 +42,15 @@ export function DesempenoSaveSuccess({ visible, nombre, calificacion, onPrint, o
         <div className="min-w-0">
           <h2 className="text-heading-md text-foreground">Evaluación guardada</h2>
           <p className="break-words text-body-md text-muted-foreground">{nombre ? `${nombrePropio(nombre)} · ` : ""}{calificacion !== undefined ? `${calificacion}% · ${approved ? "Resultado aprobatorio" : "Requiere seguimiento"}` : "Lista para imprimir"}</p>
-          {onEdit && <button type="button" onClick={onEdit} className="mt-2 rounded-sm text-label-sm text-foreground underline-offset-4 hover:underline">Corregir datos</button>}
+          {firmada && <Badge variant="success" size="sm" icon={PenLine} className="mt-2">Firmada en pantalla</Badge>}
+          {firmada
+            ? onUnsign && <button type="button" onClick={onUnsign} className="mt-2 block rounded-sm text-label-sm text-foreground underline-offset-4 hover:underline">Quitar firmas para corregir</button>
+            : onEdit && <button type="button" onClick={onEdit} className="mt-2 rounded-sm text-label-sm text-foreground underline-offset-4 hover:underline">Corregir datos</button>}
         </div>
       </div>
       <div className="grid grid-cols-1 gap-2 sm:flex sm:shrink-0">
         <Button type="button" variant="outline" onClick={onNew}><UserRoundPlus aria-hidden="true" />Evaluar otra persona</Button>
+        {onSign && !firmada && <Button type="button" variant="outline" onClick={onSign}><PenLine aria-hidden="true" />Firmar</Button>}
         <Button type="button" onClick={onPrint}><Printer aria-hidden="true" />Imprimir</Button>
       </div>
     </CardContent>

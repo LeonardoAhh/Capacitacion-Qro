@@ -149,6 +149,8 @@ export function useDesempeno() {
   const { isEvaluador } = useRole()
   const { catalogo } = useCatalogoOrganizacional()
   const [data, setData] = useState<DesempenoData | null>(null)
+  /** Evaluación guardada o abierta para editar (para sus firmas en pantalla). */
+  const [evaluacionId, setEvaluacionId] = useState<string | null>(null)
   const [existingEvaluation, setExistingEvaluation] = useState<{
     periodo: string
     numero: string
@@ -307,6 +309,7 @@ export function useDesempeno() {
         if (requestId !== searchRequest.current) return null
         lastEvalId.current = null
         lastEvalKey.current = null
+        setEvaluacionId(null)
         setExistingEvaluation({
           periodo: periodoResuelto,
           numero,
@@ -385,6 +388,7 @@ export function useDesempeno() {
       if (requestId !== searchRequest.current) return null
       lastEvalId.current = null
       lastEvalKey.current = null
+      setEvaluacionId(null)
       setFechaIngreso(empleadoData.fechaIngreso)
       setData(result)
       setOrigen(origenEmpleado)
@@ -412,6 +416,7 @@ export function useDesempeno() {
     ++searchRequest.current
     lastEvalId.current = null
     lastEvalKey.current = null
+    setEvaluacionId(null)
     setData(null)
     setExistingEvaluation(null)
     setSaveSuccess(false)
@@ -501,12 +506,15 @@ export function useDesempeno() {
       }
 
       setData({ ...evalData, calificacion_final: ponderacion.calificacionFinal })
+      setEvaluacionId(lastEvalId.current)
       setSaveSuccess(true)
       return true
       // notify.success ya no es necesario — el modal DesempenoSaveSuccess lo muestra
     } catch (e: unknown) {
       console.error("[guardar]", e)
       if (e instanceof EvaluationMessageError) notify.error(e.title, { description: e.message })
+      // Candado de la base de datos (desempeno_firmas): ya tiene las firmas de evaluador y colaborador.
+      else if ((e as { message?: string })?.message?.includes("Evaluación firmada")) notify.error("Evaluación firmada", { description: "Quita las firmas para corregirla" })
       else notify.error("No se pudo guardar la evaluación", { description: "Inténtalo de nuevo" })
       return false
     } finally {
@@ -689,6 +697,7 @@ export function useDesempeno() {
 
       if (requestId !== searchRequest.current) return null
       lastEvalId.current = evalRow.id
+      setEvaluacionId(evalRow.id)
       lastEvalKey.current = `${evalRow.numero_empleado}:${normalizarPeriodoDesempeno(evalRow.periodo || "")}:${evalRow.hito_nuevo_ingreso ?? ""}`
       setFechaIngreso(fechaIngresoEmp)
       setOrigen(origenEmpleado)
@@ -733,6 +742,7 @@ export function useDesempeno() {
 
       if (lastEvalId.current === evalId) {
         lastEvalId.current = null
+        setEvaluacionId(null)
         lastEvalKey.current = null
         setData(null)
         setOrigen(null)
@@ -775,7 +785,7 @@ export function useDesempeno() {
   }, [catalogo])
 
   return {
-    data, setData, existingEvaluation, clearEvaluation, origen, requiereSemestral, semestreObjetivo, fechaIngreso, loading, saving, saveSuccess, resetSaveSuccess, error,
+    data, setData, evaluacionId, existingEvaluation, clearEvaluation, origen, requiereSemestral, semestreObjetivo, fechaIngreso, loading, saving, saveSuccess, resetSaveSuccess, error,
     buscarEmpleado, buscarSugerencias, guardar, recalcularAsistencia,
     historial, historialLoading, fetchHistorial,
     cargarEvaluacion, eliminarEvaluacion,

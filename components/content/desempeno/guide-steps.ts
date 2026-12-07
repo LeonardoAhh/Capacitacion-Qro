@@ -93,6 +93,6 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
     "Recaba la firma del colaborador y fírmala tú también.",
     "Entrega el documento físico al departamento de Capacitación.",
   ],
-  note: "Con «Evaluar otra persona» vuelves al buscador.",
+  note: "También puedes usar «Firmar»: firmas tú y el colaborador en la pantalla, sin imprimir. Con «Evaluar otra persona» vuelves al buscador.",
 }
 ];

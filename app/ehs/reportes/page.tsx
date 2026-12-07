@@ -3,8 +3,8 @@ import Dashboard from "@/components/Dashboard"
 import { ReportesSeguridadPage } from "@/components/content/reportes-seguridad-page"
 
 export const metadata: Metadata = {
-  title: "Reports",
-  description: "Reportes semanales en PDF de Safe Walk y Occupational Health.",
+  title: "Reportes",
+  description: "Reportes semanales en PDF de Safe Walk y Salud Ocupacional.",
 }
 
 export default function Page() {

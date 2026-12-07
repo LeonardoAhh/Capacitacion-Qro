@@ -46,7 +46,8 @@ export function useEvaluationSearch() {
     buscarEmpleado,
     buscarSugerencias,
     guardar,
-    cargarEvaluacion
+    cargarEvaluacion,
+    evaluacionId,
   } = useDesempeno();
   const {
     isEvaluador,
@@ -362,6 +363,7 @@ export function useEvaluationSearch() {
     buscarSugerencias,
     guardar,
     cargarEvaluacion,
+    evaluacionId,
     isEvaluador,
     canEdit,
     deptGroups,

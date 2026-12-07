@@ -6,14 +6,18 @@ import {
 } from "@/lib/types/desempeno"
 import { fechaParaImpresion, ponderacionParaImpresion, porcentajeParaImpresion } from "@/lib/desempeno/impresion"
 import { HITOS_NUEVO_INGRESO } from "@/lib/desempeno/hitos-nuevo-ingreso"
+import { firmaSrc } from "@/components/ui/signature-pad"
+import type { FirmasPorRol, RolFirma } from "@/lib/desempeno/firmas"
 import styles from "./desempeno-print.module.css"
 
 interface Props {
   data: DesempenoData
   blankMode?: boolean
+  /** Firmas en pantalla: van sobre su línea. Sin ellas queda el espacio para firmar a mano. */
+  firmas?: FirmasPorRol
 }
 
-export default function DesempenoPrint({ data, blankMode }: Props) {
+export default function DesempenoPrint({ data, blankMode, firmas = {} }: Props) {
   const objetivos = [...data.objetivos]
   while (objetivos.length < 5) {
     objetivos.push({
@@ -205,19 +209,21 @@ export default function DesempenoPrint({ data, blankMode }: Props) {
                   </div>
                 )}
 
-                <div className={styles.signatureGrid}>
-                  <div>
-                    <p className={styles.signatureName}>{data.evaluador_nombre}</p>
-                    <p>Firma Evaluador</p>
-                  </div>
-                  <div>
-                    <p className={styles.signatureName}>{data.nombre}</p>
-                    <p>Firma Evaluado</p>
-                  </div>
-                  <div>
-                    <p className={styles.signatureName}>RH</p>
-                    <p>Firma Recursos Humanos</p>
-                  </div>
+                <div className={`${styles.signatureGrid} ${Object.keys(firmas).length ? styles.signatureGridSigned : ""}`}>
+                  {([
+                    ["evaluador", data.evaluador_nombre, "Firma Evaluador"],
+                    ["evaluado", data.nombre, "Firma Evaluado"],
+                    ["rh", "RH", "Firma Recursos Humanos"],
+                  ] as const satisfies readonly (readonly [RolFirma, string, string])[]).map(([rol, nombre, leyenda]) => {
+                    const firma = firmas[rol]
+                    return (
+                      <div key={rol}>
+                        {firma && <img src={firmaSrc(firma.firma)} alt={`Firma de ${firma.nombre}`} className={styles.signatureImage} />}
+                        <p className={styles.signatureName}>{firma?.nombre ?? nombre}</p>
+                        <p>{leyenda}</p>
+                      </div>
+                    )
+                  })}
                 </div>
               </div>
 

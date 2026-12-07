@@ -48,8 +48,12 @@ const DIALOG_WIDTHS: Record<ModalSize, string> = {
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { raw?: boolean; hideClose?: boolean; footer?: React.ReactNode; size?: ModalSize }
->(({ className, children, raw, hideClose, footer, size = "sm", ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+    raw?: boolean; hideClose?: boolean; footer?: React.ReactNode; size?: ModalSize
+    /** "bottom": también en tablet y computadora sale de abajo, centrado y pegado al borde inferior. */
+    placement?: "center" | "bottom"
+  }
+>(({ className, children, raw, hideClose, footer, size = "sm", placement = "center", ...props }, ref) => {
   return <DialogPortal>
     <DialogOverlay />
       <DialogPrimitive.Content
@@ -57,7 +61,9 @@ const DialogContent = React.forwardRef<
         className={cn(
           "fixed inset-x-0 bottom-0 top-auto z-50 flex w-full max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden ui-floating-surface rounded-t-xl rounded-b-none",
           "max-h-[85dvh]",
-          "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:max-h-(--dialog-max-height)",
+          placement === "bottom"
+            ? "sm:inset-x-auto sm:left-1/2 sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:max-h-(--dialog-max-height)"
+            : "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:max-h-(--dialog-max-height)",
           "data-[state=open]:animate-in data-[state=closed]:animate-out",
           "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
           "data-[state=closed]:slide-out-to-bottom-4 data-[state=open]:slide-in-from-bottom-4",
@@ -68,6 +74,7 @@ const DialogContent = React.forwardRef<
         )}
         {...props}
         data-dialog-layout={raw ? "custom" : "standard"}
+        data-dialog-placement={placement}
       >
         {raw ? (
           children

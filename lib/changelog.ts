@@ -37,10 +37,24 @@ export interface Novedad {
   titulo: string
   cambios: { seccion: SeccionNovedad; texto: string }[]
   /** Presentación interactiva en lugar de la lista (los `cambios` quedan como texto de respaldo). */
-  interactiva?: "asistente" | "asistente-funciones" | "mejoras"
+  interactiva?: "asistente" | "asistente-funciones" | "mejoras" | "firma"
 }
 
 export const CHANGELOG: readonly Novedad[] = [
+  {
+    id: "2026-12-08",
+    fecha: "2026-12-08",
+    titulo: "Menos papel",
+    interactiva: "firma",
+    cambios: [
+      { seccion: "General", texto: "Campaña Menos papel por el medio ambiente: ¿qué te quita más tiempo, dónde capturas más, qué tardas en buscar o qué sigue en papel o Excel? Cuentanos tu idea y la volvemos real." },
+      { seccion: "General", texto: "Al guardar una evaluación de desempeño toca Firmar: firmas tú y luego el colaborador en la misma pantalla, sin imprimir." },
+      { seccion: "General", texto: "Recursos Humanos firma después en Cumplimiento y la evaluación cuenta como recibida." },
+      { seccion: "General", texto: "Imprimir sigue igual. Si la evaluación se firmó en pantalla, el formato impreso sale con las firmas." },
+      { seccion: "General", texto: "Nuevo módulo Lockers y Uniformes en Seguridad e Higiene: asigna lockers, tallas y marca No aplica directo en la tabla; al dar de baja a alguien, su locker queda disponible solo." },
+      { seccion: "General", texto: "Stock de uniformes por talla, entregas pendientes a 30 días y aniversario (3 playeras y 1 calzado), cambio por desgaste o venta, todo con firma en pantalla." },
+    ],
+  },
   {
     id: "2026-12-07",
     fecha: "2026-12-07",

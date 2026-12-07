@@ -5,7 +5,7 @@
  * (page titles). Add new routes here once — every consumer updates itself.
  */
 import type { LucideIcon } from "lucide-react"
-import { OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH, WORKSPACE_SELECTION_PATH } from "@/lib/workspace-paths"
+import { OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_LOCKERS_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH, WORKSPACE_SELECTION_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { FORMATO_TE_PATH } from "@/lib/formato-te"
 import {
@@ -22,6 +22,7 @@ import {
   HeartPulse,
   LayoutDashboard,
   Printer,
+  Shirt,
   SquareKanban,
   SquarePen,
   Tags,
@@ -126,10 +127,11 @@ export const SAFETY_NAV_SECTIONS: NavSection[] = [
     label: "Safe Walk",
     items: [
       { label: "Safe Walk", href: SAFETY_HOME_PATH, icon: LayoutDashboard },
-      { label: "Walk Capture", href: SAFETY_WALK_CAPTURE_PATH, icon: Camera },
-      { label: "Occupational Health", href: OCCUPATIONAL_HEALTH_PATH, icon: HeartPulse },
-      { label: "Indicators", href: SAFETY_INDICATORS_PATH, icon: ChartColumn },
-      { label: "Reports", href: SAFETY_REPORTS_PATH, icon: FileText },
+      { label: "Recorrido", href: SAFETY_WALK_CAPTURE_PATH, icon: Camera },
+      { label: "Salud Ocupacional", href: OCCUPATIONAL_HEALTH_PATH, icon: HeartPulse },
+      { label: "Indicadores", href: SAFETY_INDICATORS_PATH, icon: ChartColumn },
+      { label: "Lockers y Uniformes", href: SAFETY_LOCKERS_PATH, icon: Shirt },
+      { label: "Reportes", href: SAFETY_REPORTS_PATH, icon: FileText },
     ],
   },
 ]
@@ -144,10 +146,11 @@ export function getWorkspaceNavSections(workspace: WorkspaceId): NavSection[] {
  */
 const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   [SAFETY_HOME_PATH]: "Safe Walk",
-  [OCCUPATIONAL_HEALTH_PATH]: "Occupational Health",
-  [SAFETY_INDICATORS_PATH]: "Indicators",
-  [SAFETY_REPORTS_PATH]: "Reports",
-  [SAFETY_WALK_CAPTURE_PATH]: "Walk Capture",
+  [OCCUPATIONAL_HEALTH_PATH]: "Salud Ocupacional",
+  [SAFETY_INDICATORS_PATH]: "Indicadores",
+  [SAFETY_LOCKERS_PATH]: "Lockers y Uniformes",
+  [SAFETY_REPORTS_PATH]: "Reportes",
+  [SAFETY_WALK_CAPTURE_PATH]: "Recorrido",
   "/dnc": "Reporte de identificación y detección de necesidades de formación",
   "/plan-anual": "Plan Anual",
   "/promociones": "Categorías",

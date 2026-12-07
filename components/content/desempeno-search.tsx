@@ -13,6 +13,7 @@ import { ExistingEvaluationNotice } from "./desempeno/existing-evaluation-notice
 import { Suspense, useEffect, useState } from "react";
 import { ClipboardClock, X } from "lucide-react";
 import { notify } from "@/lib/notify";
+import { nombrePropio } from "@/lib/texto/nombre-propio";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { UMBRAL_CALIFICACION_APROBATORIA } from "@/lib/types/desempeno";
 import DesempenoPrint from "./desempeno-print";
@@ -33,6 +34,8 @@ import { useRole } from "@/lib/hooks/useRole";
 import { useUser } from "@/lib/hooks/useUser";
 import { DESEMPENO, EVALUATION_STEP_HELP, EVALUATION_STEPS } from "@/lib/desempeno/presentation";
 import { HelpPopover } from "@/components/ui/help-popover";
+import { estaFirmada, guardarFirmas, quitarFirmas, useFirmasEvaluacion } from "@/lib/desempeno/firmas";
+import { FirmarDialog } from "./desempeno/firmar-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function EvaluationLoadingSkeleton() {
@@ -97,6 +100,29 @@ function DesempenoSearchContent() {
   } = context;
   // Paso del formulario abierto: la ayuda de la barra muestra su instrucción.
   const [step, setStep] = useState<number | null>(null);
+  // Firma en pantalla de la evaluación guardada (convive con Imprimir).
+  const [firmarOpen, setFirmarOpen] = useState(false);
+  const evaluacionGuardada = saveSuccess ? context.evaluacionId : null;
+  const { firmas, recargar: recargarFirmas } = useFirmasEvaluacion(evaluacionGuardada);
+  const firmada = estaFirmada(firmas);
+  const quitarLasFirmas = async () => {
+    if (!evaluacionGuardada) return;
+    const confirmed = await notify.confirm({
+      title: "Quitar firmas",
+      description: "Se borran las firmas de evaluador, colaborador y Recursos Humanos para poder corregir. Después hay que volver a firmar.",
+      confirmLabel: "Quitar firmas",
+      tone: "destructive",
+      appearance: "minimal",
+    });
+    if (!confirmed) return;
+    try {
+      await quitarFirmas(evaluacionGuardada);
+      recargarFirmas();
+      notify.success("Firmas quitadas");
+    } catch (cause) {
+      notify.error(cause instanceof Error ? cause.message : "No se pudieron quitar las firmas");
+    }
+  };
   // Evaluador: su fila de pendientes al inicio y la siguiente persona al terminar.
   const queue = useEvaluationQueue(context, isEvaluador);
   const evaluarNumero = (numero: string) => {
@@ -186,18 +212,38 @@ function DesempenoSearchContent() {
       }} onGuardar={() => guardar(data)} onStepChange={setStep} saving={saving} guardarDisabled={saving || saveSuccess || bloqueado || faltaEvaluador} guardarTooltip={faltaEvaluador ? "Selecciona al evaluador antes de guardar." : bloqueado ? `Captura los compromisos antes de guardar una evaluación menor a ${UMBRAL_CALIFICACION_APROBATORIA}%.` : undefined} /></div> : null}
 
       {data && saveSuccess && !loading && <div className="print-area hidden print:block">
-        <DesempenoPrint data={data} />
+        <DesempenoPrint data={data} firmas={firmas} />
     </div>}
 
       <DesempenoSaveSuccess visible={saveSuccess} nombre={data?.nombre} calificacion={ponderacion?.calificacionFinal} onPrint={() => window.print()} onNew={() => {
         context.closeEvaluation();
-      }} onEdit={context.canEdit ? resetSaveSuccess : undefined} next={isEvaluador && queue.next ? {
+      }} onEdit={context.canEdit ? resetSaveSuccess : undefined}
+        onSign={evaluacionGuardada ? () => setFirmarOpen(true) : undefined} firmada={firmada}
+        onUnsign={context.canEdit ? () => void quitarLasFirmas() : undefined} next={isEvaluador && queue.next ? {
         nombre: queue.next.nombre,
         onStart: () => startEvaluation(queue.next as QueueItem),
       } : null} />
 
   </EvaluationWorkspace>
     <DesempenoGuia open={guiaOpen} onClose={() => setGuiaOpen(false)} />
+    {data && evaluacionGuardada && <FirmarDialog open={firmarOpen} onClose={() => setFirmarOpen(false)}
+      resumen={{ nombre: data.nombre, numero: data.numero_empleado, puesto: data.puesto, periodo: data.periodo, calificacion: ponderacion?.calificacionFinal }}
+      firmantes={[
+        { rol: "evaluador", nombre: data.evaluador_nombre, indicacion: "Firma como evaluador." },
+        { rol: "evaluado", nombre: data.nombre, indicacion: `Pasa el equipo a ${nombrePropio(data.nombre)} para que revise y firme.` },
+      ]}
+      confirmLabel="Firmar y guardar"
+      onFirmar={async nuevas => {
+        try {
+          await guardarFirmas(evaluacionGuardada, nuevas);
+          recargarFirmas();
+          notify.success("Evaluación firmada");
+          return true;
+        } catch (cause) {
+          notify.error(cause instanceof Error ? cause.message : "No se pudieron guardar las firmas");
+          return false;
+        }
+      }} />}
 </TooltipProvider>;
 }
 

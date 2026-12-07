@@ -2,7 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
-import { BadgeCheck, BadgeAlert, CircleDot, Clock3, FileText } from "lucide-react"
+import { BadgeCheck, BadgeAlert, CircleDot, Clock3, FileText, PenLine } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { EmployeeCell } from "@/components/ui/employee-cell"
@@ -19,7 +19,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSor
 import { TablePagination } from "@/components/ui/table-pagination"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useRole } from "@/lib/hooks"
+import { useProfile, useRole, useUser } from "@/lib/hooks"
+import { estaFirmada, guardarFirmas, useFirmasDe, type FirmasPorRol } from "@/lib/desempeno/firmas"
+import { notify } from "@/lib/notify"
+import { FirmarDialog } from "@/components/content/desempeno/firmar-dialog"
 import { useCumplimientoDesempeno, type EmpleadoCumplimiento } from "@/lib/hooks/useCumplimientoDesempeno"
 import { type PeriodoModo } from "@/lib/catalogo"
 import { periodoAEvaluar } from "@/lib/desempeno/periodo-empleado"
@@ -70,12 +73,13 @@ function EmployeeStatus({ employee }: { employee: EmpleadoCumplimiento }) {
   )
 }
 
-/** Detalle del estado: calificación, elegibilidad o físico (solo lectura). */
-function statusDetail(employee: EmpleadoCumplimiento, isReadOnly: boolean): string {
+/** Detalle del estado: calificación, firmas en pantalla, elegibilidad o físico (solo lectura). */
+function statusDetail(employee: EmpleadoCumplimiento, isReadOnly: boolean, firmas: FirmasPorRol): string {
   if (employee.estatus === "no_aplica" && employee.motivoNoAplica) return "No elegible para este semestre"
   if (employee.estatus !== "auto") return ""
   return [
     employee.calificacionFinal != null && `${employee.calificacionFinal}%`,
+    firmas.rh ? "Firmada por RH" : estaFirmada(firmas) && "Firmada",
     isReadOnly && `Físico ${employee.fisicoEntregado ? "recibido" : "pendiente"}`,
   ].filter(Boolean).join(" · ")
 }
@@ -158,6 +162,14 @@ export default function DesempenoCumplimientoContent() {
   const cambiarOrden = () => { setOrden(actual => actual === null ? "asc" : actual === "asc" ? "desc" : null); setPage(1) }
   const onManual: OnManual = (numero, checked, fechaIngreso) => void marcarEntrega(numero, checked, { fechaIngreso })
   const onPhysical: OnPhysical = (numero, checked) => void marcarFisico(numero, checked)
+
+  // Firmas en pantalla de las filas a la vista: con evaluador y evaluado, RH puede firmar aquí.
+  const { firmas, recargar: recargarFirmas } = useFirmasDe(filas.flatMap(employee => employee.evaluacionId ? [employee.evaluacionId] : []))
+  const firmasDe = (employee: EmpleadoCumplimiento): FirmasPorRol => (employee.evaluacionId && firmas.get(employee.evaluacionId)) || {}
+  const [firmarRh, setFirmarRh] = useState<EmpleadoCumplimiento | null>(null)
+  const { user } = useUser()
+  const { profile } = useProfile(user?.id)
+  const nombreRh = profile?.displayName || profile?.firstName || "Recursos Humanos"
 
   return (
     <div className="min-w-0 space-y-6 dense:space-y-4">
@@ -264,12 +276,13 @@ export default function DesempenoCumplimientoContent() {
                         Estado
                       </TableSortButton>
                     </TableHead>
-                    {!isReadOnly && <TableHead scope="col" className={cn(HEAD, "w-32 text-right")}><span className="sr-only">Registro</span></TableHead>}
+                    {!isReadOnly && <TableHead scope="col" className={cn(HEAD, "w-48 text-right")}><span className="sr-only">Registro</span></TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filas.map((employee) => {
-                    const detail = statusDetail(employee, isReadOnly)
+                    const firmasFila = firmasDe(employee)
+                    const detail = statusDetail(employee, isReadOnly, firmasFila)
                     return (
                       <TableRow key={`${periodo}:${employee.id}`}>
                         <TableCell>
@@ -293,7 +306,16 @@ export default function DesempenoCumplimientoContent() {
                         </TableCell>
                         {!isReadOnly && (
                           <TableCell className="text-right">
-                            <EmployeeAction employee={employee} saving={saving} onManual={onManual} onPhysical={onPhysical} />
+                            <span className="inline-flex items-center justify-end gap-2">
+                              {/* Firma de RH: solo cuando evaluador y evaluado ya firmaron en pantalla. */}
+                              {estaFirmada(firmasFila) && !firmasFila.rh && (
+                                <Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => setFirmarRh(employee)}
+                                  aria-label={`Firmar como Recursos Humanos la evaluación de ${nombrePropio(employee.nombre)}`}>
+                                  <PenLine aria-hidden="true" />Firmar
+                                </Button>
+                              )}
+                              <EmployeeAction employee={employee} saving={saving} onManual={onManual} onPhysical={onPhysical} />
+                            </span>
                           </TableCell>
                         )}
                       </TableRow>
@@ -307,6 +329,26 @@ export default function DesempenoCumplimientoContent() {
           </div>
         </div>
       </div>
+
+      {firmarRh?.evaluacionId && (
+        <FirmarDialog open onClose={() => setFirmarRh(null)}
+          resumen={{ nombre: firmarRh.nombre, numero: firmarRh.numero, puesto: firmarRh.puesto, periodo, calificacion: firmarRh.calificacionFinal, evaluador: firmarRh.evaluadorNombre }}
+          firmantes={[{ rol: "rh", nombre: nombreRh, indicacion: "Revisa la evaluación y firma como Recursos Humanos. Cuenta como físico recibido." }]}
+          confirmLabel="Firmar y recibir"
+          onFirmar={async nuevas => {
+            try {
+              await guardarFirmas(firmarRh.evaluacionId!, nuevas)
+            } catch (cause) {
+              notify.error(cause instanceof Error ? cause.message : "No se pudo guardar la firma")
+              return false
+            }
+            recargarFirmas()
+            // La firma de RH cuenta como formato recibido; el interruptor Físico sigue para las impresas.
+            if (!firmarRh.fisicoEntregado) await marcarFisico(firmarRh.numero, true)
+            else notify.success("Firmada por Recursos Humanos")
+            return true
+          }} />
+      )}
     </div>
   )
 }

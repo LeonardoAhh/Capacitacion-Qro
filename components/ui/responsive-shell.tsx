@@ -178,10 +178,12 @@ export interface ResponsiveShellProps {
   mobileVariant?: 'drawer' | 'dialog'
   title: string
   description?: string
+  /** "bottom": hoja que sube desde abajo, centrada, también en tablet y computadora. */
+  placement?: "center" | "bottom"
 }
 
 export function ResponsiveShell({
-  open, onClose, children, size, contentClassName, title, description,
+  open, onClose, children, size, contentClassName, title, description, placement,
 }: ResponsiveShellProps) {
   const previousFocus = React.useRef<HTMLElement | null>(null)
   const titleRef = React.useRef<HTMLHeadingElement>(null)
@@ -191,6 +193,7 @@ export function ResponsiveShell({
       <DialogContent
         raw
         size={size}
+        placement={placement}
         onOpenAutoFocus={event => {
           previousFocus.current = document.activeElement as HTMLElement | null
           event.preventDefault()

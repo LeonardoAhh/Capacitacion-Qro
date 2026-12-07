@@ -334,6 +334,25 @@
     padding-top: var(--sp-2);
 }
 
+/* Firmas en pantalla: la imagen se apoya sobre la línea, como una firma a mano. */
+.signatureGridSigned {
+    margin-top: 16mm;
+}
+
+.signatureGrid > div {
+    position: relative;
+}
+
+.signatureImage {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 15mm;
+    max-width: 100%;
+    object-fit: contain;
+}
+
 .signatureName {
     font-weight: 600;
     font-size: var(--fs-base);
