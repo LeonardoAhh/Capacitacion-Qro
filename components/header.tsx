@@ -14,6 +14,9 @@ import { KanbanAvisos } from "@/components/kanban-avisos"
 import { SidebarToggleIcon } from "@/components/ui/sidebar-toggle-icon"
 import { Kbd, useTeclaMod } from "@/components/ui/kbd"
 import type { TrailLevel } from "@/components/ui/header-trail"
+import { IconoRana } from "@/components/asistente/icono-rana"
+import { ASISTENTE_PANEL_ID } from "@/components/asistente/asistente-ventana"
+import { alternarPanel, usePanelAbierto } from "@/lib/panel-derecho"
 
 /** Nivel anterior de la ruta del header (p. ej. Plantilla › Puestos). */
 export interface HeaderCrumb {
@@ -102,6 +105,7 @@ export default function Header({
     }
   }
   const teclaMod = useTeclaMod()
+  const asistenteAbierto = usePanelAbierto("asistente")
 
   return (
     // Altura y barra de estado: .workspace-header en globals.css.
@@ -191,6 +195,30 @@ export default function Header({
         {!mobileOnly && <span aria-hidden="true" className="mx-1 hidden h-4 w-px shrink-0 bg-border peer-empty:hidden md:block" />}
 
         {!mobileOnly && quickActions}
+        {!mobileOnly && (
+          <TooltipProvider delayDuration={300}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => alternarPanel("asistente")}
+                  aria-label="Asistente"
+                  aria-controls={asistenteAbierto ? ASISTENTE_PANEL_ID : undefined}
+                  aria-expanded={asistenteAbierto}
+                  aria-keyshortcuts="Control+J Meta+J"
+                  className="shrink-0 text-muted-foreground aria-expanded:bg-accent aria-expanded:text-foreground"
+                >
+                  <IconoRana />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="flex items-center gap-2">
+                Asistente<Kbd>{teclaMod} J</Kbd>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
         {!mobileOnly && <KanbanAvisos />}
       </WorkspaceContainer>
     </header>

@@ -295,7 +295,7 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
   const puedeReintentar = Boolean(error) && messages[messages.length - 1]?.role === "user"
 
   return {
-    messages, mascotState, busy, error, puedeReintentar, enviar, regenerar, editar, detener, reiniciar, celebrar,
+    messages, mascotState, busy, error, puedeReintentar, enviar, regenerar, editar, detener, reiniciar,
     conversaciones: lista.conversaciones, activa: lista.activa, abrir, eliminar,
   }
 }

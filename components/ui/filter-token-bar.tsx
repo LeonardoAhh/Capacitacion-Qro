@@ -974,7 +974,7 @@ function FilterBarTokens({
 export default FilterBar
 
 /**
- * En el teléfono los tokens no caben: un solo botón con el resumen de lo elegido abre una hoja con
+ * En teléfono y tablet los tokens no caben: un solo botón con el resumen de lo elegido abre una hoja con
  * cada filtro como renglón de chips. Los cambios se aplican al tocar, igual que con los tokens.
  */
 /** Hasta cuántas opciones se muestran como chips en el teléfono; con más, un selector. */
@@ -1035,7 +1035,7 @@ function FilterBarMovil({
   }
 
   return (
-    <div className={cn("min-w-0 md:hidden", className)}>
+    <div className={cn("min-w-0 lg:hidden", className)}>
       <button
         type="button"
         disabled={disabled}
@@ -1128,13 +1128,13 @@ function FilterBarMovil({
 }
 
 /**
- * Filtros de la app. En tablet y escritorio, tokens editables; en el teléfono, un botón que abre
+ * Filtros de la app. En escritorio, tokens editables; en teléfono y tablet, un botón que abre
  * una hoja con chips (FilterBarMovil). Se elige por CSS (sin esperar a medir la pantalla).
  */
 export function FilterBar(props: FilterBarProps) {
   return (
     <>
-      <FilterBarTokens {...props} className={cn("max-md:hidden", props.className)} />
+      <FilterBarTokens {...props} className={cn("max-lg:hidden", props.className)} />
       <FilterBarMovil {...props} />
     </>
   )

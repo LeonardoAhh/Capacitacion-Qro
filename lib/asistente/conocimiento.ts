@@ -1,5 +1,5 @@
-import { canAccessRoute, ROLE_POLICIES, type AppRole } from "@/lib/constants/roles"
-import { getRouteLabel, SAFETY_HOME_PATH } from "@/lib/navigation"
+import { ROLE_POLICIES, type AppRole } from "@/lib/constants/roles"
+import { getRouteLabel } from "@/lib/navigation"
 import { recuperarGuiaRelevante } from "./guia-indexada"
 
 export type ModoAsistente = "rapido" | "equilibrado" | "profundo"
@@ -285,54 +285,6 @@ const SUBTITULOS_POR_PREFIJO: { prefijo: string; texto: string }[] = [
   { prefijo: "/salud-ocupacional", texto: "Guía de registro de accidentes e indicadores." },
   { prefijo: "/ajustes", texto: "Personaliza paletas, contraste, acentos y perfil." },
 ]
-
-export interface GloboContextual {
-  texto: string
-  /** Si existe, hacer clic en el globito abre 다리오 y envía esta consulta al instante. */
-  consulta?: string
-}
-
-const GLOBOS_POR_PREFIJO: { prefijo: string; texto: string; consulta?: string }[] = [
-  { prefijo: "/inicio", texto: "¿Quieres el resumen de cumplimiento?", consulta: "¿Cómo va el cumplimiento general de capacitación?" },
-  { prefijo: "/kanban", texto: "¿Revisamos tus pendientes de Kanban?", consulta: "¿Qué tarjetas activas tengo en Kanban?" },
-  { prefijo: "/objetivos", texto: "¿Vemos qué puestos faltan para 2027?", consulta: "¿Cuántos puestos faltan con objetivos propios para 2027?" },
-  { prefijo: "/desempeno", texto: "¿Consultamos las evaluaciones del año?", consulta: "¿Cuántas evaluaciones van registradas este año?" },
-  { prefijo: "/cumplimiento", texto: "¿Vemos quién va atrasado?", consulta: "¿Qué evaluadores y departamentos van más atrasados en las evaluaciones?" },
-  { prefijo: "/plantilla", texto: "Puedo buscar cursos pendientes de alguien." },
-  { prefijo: "/cumpleanos", texto: "¿Vemos quién cumple años pronto?", consulta: "¿Quién cumple años en los próximos 14 días?" },
-  { prefijo: "/ehs", texto: "¿Revisamos los hallazgos abiertos?", consulta: "¿Cuántos hallazgos abiertos y vencidos hay en Safe Walk?" },
-  { prefijo: "/dnc", texto: "¿Vemos el resumen de DNC y Plan Anual?", consulta: "¿Cómo va el resumen de DNC y Plan Anual este año?" },
-  { prefijo: "/plan-anual", texto: "¿Vemos cuántos cursos hay programados?", consulta: "¿Cómo va el resumen de DNC y Plan Anual este año?" },
-]
-
-/** Mensaje breve y opcional para el globito flotante junto a la mascota 3D. */
-export function globoParaRuta(pathname: string, nombre?: string | null): GloboContextual {
-  const match = GLOBOS_POR_PREFIJO.find(item => pathname === item.prefijo || pathname.startsWith(`${item.prefijo}/`))
-  if (match) return { texto: match.texto, consulta: match.consulta }
-  const corto = nombre?.trim().split(/\s+/)[0]
-  return { texto: corto ? `Hola ${corto}, aquí ando si ocupas ayuda.` : "Aquí ando si necesitas ayuda." }
-}
-
-/**
- * Frase de presentación de la bienvenida. Cambia en cada inicio de sesión para no repetir siempre
- * lo mismo, y solo menciona lo que el rol puede pedir de verdad (cada una con la ruta que exige).
- */
-const PRESENTACIONES: readonly { texto: (asistente: string) => string; ruta?: string }[] = [
-  { texto: asistente => `Soy ${asistente}, tu asistente. Pregúntame cómo hacer algo o qué está pendiente.` },
-  { texto: () => "¿Buscas un dato? Pregúntame y lo consulto en el sistema." },
-  { texto: () => "Puedo explicarte por qué alguien no aparece o qué curso le falta.", ruta: "/plantilla" },
-  { texto: () => "Si hay evaluaciones atrasadas, puedo decirte de quién son y redactar el recordatorio.", ruta: "/cumplimiento" },
-  { texto: () => "Puedo pasarte una lista a Excel o PDF. Solo pídemela.", ruta: "/plantilla" },
-  { texto: () => "Puedo decirte qué hallazgos vencen pronto y quién es responsable.", ruta: SAFETY_HOME_PATH },
-]
-
-/** Una presentación para el rol; la misma durante un inicio de sesión (`semilla`), otra en el siguiente. */
-export function presentacionBienvenida(role: AppRole, asistente: string, semilla: string): string {
-  const opciones = PRESENTACIONES.filter(p => !p.ruta || canAccessRoute(role, p.ruta))
-  let hash = 0
-  for (const caracter of semilla) hash = (hash * 31 + caracter.charCodeAt(0)) >>> 0
-  return opciones[hash % opciones.length].texto(asistente)
-}
 
 /** Saludo cercano según la hora del día y el nombre visible de la persona. */
 export function saludoPersonalizado(nombre?: string | null): string {

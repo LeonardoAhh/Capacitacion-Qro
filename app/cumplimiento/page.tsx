@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 export default function CumplimientoPage() {
   return (
     <Dashboard
+      fullWidth
       content={<DesempenoCumplimientoContent />}
     />
   )

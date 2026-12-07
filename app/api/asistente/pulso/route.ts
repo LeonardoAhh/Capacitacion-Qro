@@ -33,10 +33,8 @@ export interface PendienteDia {
 }
 
 export interface PulsoAsistenteResponse {
-  resumenDia: { texto: string; consulta: string }
   /** Todos los pendientes del día con cantidad mayor a cero, el más urgente primero. */
   pendientes: PendienteDia[]
-  globosPorRuta: Record<string, { texto: string; consulta: string }>
 }
 
 export async function GET() {
@@ -171,29 +169,6 @@ export async function GET() {
     }
   }
 
-  const partesResumen: string[] = []
-  const partesConsulta: string[] = []
-  if (contratosAlerta > 0) {
-    partesResumen.push(`${contratosAlerta} ${contratosAlerta === 1 ? "contrato vence pronto" : "contratos vencen pronto"}`)
-    partesConsulta.push("contratos próximos a vencer o vencidos")
-  }
-  if (evalsVencidas > 0) {
-    partesResumen.push(`${evalsVencidas} ${evalsVencidas === 1 ? "evaluación vencida" : "evaluaciones vencidas"}`)
-    partesConsulta.push("evaluaciones de nuevo ingreso vencidas")
-  }
-  if (hallazgosVencidos > 0) {
-    partesResumen.push(`${hallazgosVencidos} ${hallazgosVencidos === 1 ? "hallazgo vencido" : "hallazgos vencidos"}`)
-    partesConsulta.push("hallazgos de seguridad vencidos")
-  }
-  if (partesResumen.length < 2 && tarjetasMias > 0) {
-    partesResumen.push(`${tarjetasMias} ${tarjetasMias === 1 ? "tarjeta por vencer" : "tarjetas por vencer"}`)
-    partesConsulta.push("mis tarjetas de Kanban próximas a vencer")
-  }
-  if (partesResumen.length === 0 && cumpleProximos > 0) {
-    partesResumen.push(`${cumpleProximos} ${cumpleProximos === 1 ? "cumpleaños cercano" : "cumpleaños cercanos"}`)
-    partesConsulta.push("quién cumple años en los próximos días")
-  }
-
   const pendientes: PendienteDia[] = [
     { id: "contratos" as const, cantidad: contratosAlerta, tono: "alerta" as const,
       texto: contratosAlerta === 1 ? "contrato a prueba por vencer" : "contratos a prueba por vencer",
@@ -212,68 +187,6 @@ export async function GET() {
       consulta: "¿Quién cumple años en los próximos 7 días?" },
   ].filter(item => item.cantidad > 0)
 
-  const resumenDia = partesResumen.length > 0
-    ? {
-        texto: partesResumen.slice(0, 2).join(" · "),
-        consulta: `Muéstrame el detalle de ${partesConsulta.slice(0, 2).join(" y ")}.`,
-      }
-    : {
-        texto: "Todo al día sin vencimientos urgentes",
-        consulta: "¿Cómo va el cumplimiento general de capacitación?",
-      }
-
-  const globosPorRuta: Record<string, { texto: string; consulta: string }> = {}
-  if (contratosAlerta > 0) {
-    globosPorRuta["/plantilla"] = {
-      texto: contratosAlerta === 1
-        ? "Hay 1 contrato a prueba por vencer o vencido"
-        : `Hay ${contratosAlerta} contratos a prueba por vencer o vencidos`,
-      consulta: "¿A quién se le vence contrato pronto o ya venció?",
-    }
-  } else if (evalsVencidas > 0) {
-    globosPorRuta["/plantilla"] = {
-      texto: `Hay ${evalsVencidas} ${evalsVencidas === 1 ? "evaluación de ingreso vencida" : "evaluaciones de ingreso vencidas"}`,
-      consulta: "¿Qué evaluaciones de nuevo ingreso están vencidas?",
-    }
-  }
-
-  if (evalsVencidas > 0) {
-    const alertaEval = {
-      texto: `Hay ${evalsVencidas} ${evalsVencidas === 1 ? "evaluación de nuevo ingreso vencida" : "evaluaciones de nuevo ingreso vencidas"}`,
-      consulta: "¿Qué evaluaciones de nuevo ingreso están vencidas?",
-    }
-    globosPorRuta["/pendientes"] = alertaEval
-    globosPorRuta["/desempeno"] = alertaEval
-  }
-
-  if (hallazgosVencidos > 0) {
-    globosPorRuta["/ehs"] = {
-      texto: `Hay ${hallazgosVencidos} ${hallazgosVencidos === 1 ? "hallazgo con plazo vencido" : "hallazgos con plazo vencido"}`,
-      consulta: "Muéstrame los hallazgos de Safe Walk vencidos.",
-    }
-  }
-
-  if (tarjetasMias > 0) {
-    globosPorRuta["/kanban"] = {
-      texto: `Tienes ${tarjetasMias} ${tarjetasMias === 1 ? "tarjeta próxima a vencer" : "tarjetas próximas a vencer"}`,
-      consulta: "¿Qué tarjetas mías de Kanban están vencidas o por vencer?",
-    }
-  }
-
-  if (cumpleProximos > 0) {
-    globosPorRuta["/cumpleanos"] = {
-      texto: `Hay ${cumpleProximos} ${cumpleProximos === 1 ? "cumpleaños en los próximos 3 días" : "cumpleaños en los próximos 3 días"}`,
-      consulta: "¿Quién cumple años en los próximos 7 días?",
-    }
-  }
-
-  if (partesResumen.length > 0) {
-    globosPorRuta["/inicio"] = {
-      texto: resumenDia.texto,
-      consulta: resumenDia.consulta,
-    }
-  }
-
-  const body: PulsoAsistenteResponse = { resumenDia, pendientes, globosPorRuta }
+  const body: PulsoAsistenteResponse = { pendientes }
   return Response.json(body, { headers: { "Cache-Control": "private, max-age=60" } })
 }

@@ -6,7 +6,7 @@ import Sidebar, { useSidebar } from "@/components/sidebar"
 import { InstallPrompt } from "@/components/install-prompt"
 import { Changelog } from "@/components/changelog"
 import { useMarcarPaginaLista } from "@/lib/asistente/disponible"
-import { registrarEscenario } from "@/lib/asistente/escenario"
+import { registrarLugarPanel } from "@/lib/panel-derecho"
 import Header, { type HeaderCrumb } from "@/components/header"
 import { useRole, useUser } from "@/lib/hooks"
 import { homeFor } from "@/lib/constants/roles"
@@ -159,7 +159,7 @@ export default function Dashboard({ content, headerTitle, headerParents, fullWid
           />
           {/* Área de contenido con scroll propio en escritorio; la cuadrícula de puntos va en main y se desplaza con el contenido. */}
           {/* Área de contenido con scroll propio en escritorio (dot-grid se conserva en globals.css para uso futuro). */}
-          <div ref={registrarEscenario} className="workspace-stage relative isolate">
+          <div className="workspace-stage relative isolate">
             <main
               ref={mainRef}
               id={MAIN_CONTENT_ID}
@@ -187,6 +187,8 @@ export default function Dashboard({ content, headerTitle, headerParents, fullWid
             </main>
           </div>
         </div>
+        {/* Lugar del panel derecho en escritorio (asistente y avisos, SidePanel): angosta main. */}
+        <div ref={registrarLugarPanel} className="contents" />
       </div>
     </div>
   )

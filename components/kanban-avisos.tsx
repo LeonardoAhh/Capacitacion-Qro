@@ -1,7 +1,7 @@
 "use client"
 
 import { Spinner } from "@/components/ui/spinner"
-import { useRef, useState, type ReactNode } from "react"
+import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { BadgeAlert, Bell, BellOff, Cake, CalendarDays, FileClock, HardHat, RotateCw, X } from "lucide-react"
 import type { PendienteDia } from "@/app/api/asistente/pulso/route"
@@ -9,15 +9,15 @@ import { usePulsoAsistente } from "@/lib/asistente/use-pulso-asistente"
 import { SAFETY_HOME_PATH } from "@/lib/navigation"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { SIDE_PANEL_QUERY, SidePanel } from "@/components/ui/side-panel"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useRole, useUser } from "@/lib/hooks"
 import { useKanbanAvisos } from "@/lib/hooks/useKanbanAvisos"
 import { usePendingEvals } from "@/lib/hooks/usePendingEvals"
 import { useKanbanPush } from "@/lib/hooks/useKanbanPush"
-import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { abrirPanel, cerrarPanel, usePanelAbierto } from "@/lib/panel-derecho"
 import { KanbanPushControl } from "@/components/kanban-push-control"
 import { EvaluationNoticeRows } from "@/components/evaluation-notice-rows"
 import { notify } from "@/lib/notify"
@@ -32,7 +32,7 @@ import { Pista } from "@/components/ui/tooltip"
 
 const SECCION = "px-3 pb-1 pt-3 text-eyebrow text-muted-foreground"
 const ITEM = "flex min-h-(--menu-item-height) w-full min-w-0 items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-accent focus-inset"
-const DESCRIPCION = "Evaluaciones, vencimientos, tarjetas por vencer y avisos del Kanban"
+const PANEL_ID = "panel-avisos"
 
 /** Vencimientos de la campana (del pulso): a dónde lleva cada uno y su ícono. */
 const VENCIMIENTOS: Partial<Record<PendienteDia["id"], { href: string; icon: typeof Cake }>> = {
@@ -42,8 +42,8 @@ const VENCIMIENTOS: Partial<Record<PendienteDia["id"], { href: string; icon: typ
 }
 
 /**
- * Campana del encabezado. En celular abre un popover; en tablet y escritorio,
- * un panel lateral que aprovecha el alto de la pantalla.
+ * Campana del encabezado. Abre los avisos en el panel derecho que comparte con el asistente
+ * (SidePanel): en escritorio, a un lado de la página; en teléfono y tablet, a pantalla completa.
  * Evaluaciones: evaluadores ven las suyas (RLS); quienes supervisan, las de toda la empresa.
  * Cada sección solo aparece si el rol puede abrir su pantalla; sin ninguna, no hay campana.
  */
@@ -51,7 +51,11 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
   const router = useRouter()
   const { user } = useUser()
   const { canAccess, isEvaluador, loading } = useRole()
-  const lateral = useMediaQuery(DESKTOP_QUERY)
+  const lateral = useMediaQuery(SIDE_PANEL_QUERY)
+  // Clave por instancia: el evaluador tiene la campana en la barra y en el menú del teléfono, y
+  // solo la que se tocó muestra el panel.
+  const clave = `avisos-${useId()}`
+  const open = usePanelAbierto(clave)
   const conSesion = Boolean(user) && !loading
   // Cada sección aparece solo si el rol puede abrir su pantalla (lib/constants/roles).
   const kanbanActivo = conSesion && canAccess(TRAINING_WORKSPACE_PATH)
@@ -60,15 +64,11 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
   const vencimientosActivos = conSesion && !isEvaluador
     && (canAccess("/plantilla") || canAccess(SAFETY_HOME_PATH) || canAccess("/cumpleanos"))
   const activo = kanbanActivo || evaluacionesActivas || vencimientosActivos
-  const [open, setOpen] = useState(false)
   const [markingAll, setMarkingAll] = useState(false)
   const [retrying, setRetrying] = useState(false)
-  // Al abrir, el foco va al panel y no a la primera fila (evita que aparezca marcada).
+  // Al abrir, el foco va a la lista y no a la primera fila (evita que aparezca marcada).
   const panelRef = useRef<HTMLDivElement>(null)
-  const enfocarPanel = (event: Event) => {
-    event.preventDefault()
-    panelRef.current?.focus()
-  }
+  useEffect(() => { if (open) panelRef.current?.focus() }, [open])
   // Se sincroniza al cargar: quien ya dio permiso no vuelve a activarlas.
   const push = useKanbanPush(user?.id ?? null, activo)
   // Con push activo el sistema ya muestra la notificación; el toast sería un duplicado.
@@ -101,16 +101,19 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
   const hoy = hoyISO()
 
   function cambiarAbierto(next: boolean) {
-    setOpen(next)
-    // Las fechas cambian con el día: al abrir se actualiza lo que vence.
-    if (next) {
-      if (kanbanActivo) void recargar()
-      if (evaluacionesActivas) void recargarEvaluaciones()
+    if (!next) {
+      cerrarPanel(clave)
+      return
     }
+    abrirPanel(clave)
+    // Las fechas cambian con el día: al abrir se actualiza lo que vence.
+    if (kanbanActivo) void recargar()
+    if (evaluacionesActivas) void recargarEvaluaciones()
   }
 
+  // Como el asistente: en escritorio el panel sigue abierto junto a la página nueva.
   function abrirRuta(href: string, alConfirmar?: () => void) {
-    setOpen(false)
+    if (!lateral) cerrarPanel(clave)
     if (hasUnsavedChanges()) {
       void confirmUnsavedChanges().then(confirmed => {
         if (!confirmed) return
@@ -145,14 +148,14 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
     void Promise.allSettled(tareas).finally(() => setRetrying(false))
   }
 
-  const campana = (props?: { onClick?: () => void; expanded?: boolean }) => {
+  const campana = () => {
     if (variant === "row") {
       return (
         <button
           type="button"
-          onClick={props?.onClick}
-          aria-haspopup={props?.expanded !== undefined ? "dialog" : undefined}
-          aria-expanded={props?.expanded}
+          onClick={() => cambiarAbierto(!open)}
+          aria-controls={open ? PANEL_ID : undefined}
+          aria-expanded={open}
           aria-label={pendientes ? `Notificaciones, ${pendientes} pendientes` : "Notificaciones"}
           className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, open ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE)}
         >
@@ -176,10 +179,10 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="relative shrink-0 text-muted-foreground"
-        onClick={props?.onClick}
-        aria-haspopup={props?.expanded !== undefined ? "dialog" : undefined}
-        aria-expanded={props?.expanded}
+        className="relative shrink-0 text-muted-foreground aria-expanded:bg-accent aria-expanded:text-foreground"
+        onClick={() => cambiarAbierto(!open)}
+        aria-controls={open ? PANEL_ID : undefined}
+        aria-expanded={open}
         aria-label={pendientes ? `Avisos, ${pendientes} pendientes` : "Avisos"}
       >
         <Bell aria-hidden="true" />
@@ -346,55 +349,30 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
       onActivate={() => configurarPush(push.activar, "Notificaciones activadas en este dispositivo")} />
   )
 
+  // Mismo encabezado que el asistente: en el teléfono cerrar va a la izquierda.
   const cerrar = (
-    <Button type="button" variant="ghost" size="xs" className="px-1 text-muted-foreground"
+    <Pista texto="Cerrar avisos"><Button type="button" variant="ghost" size="sm" className="relative touch-target h-8 w-8 px-0 text-muted-foreground"
       aria-label="Cerrar avisos" onClick={() => cambiarAbierto(false)}>
-      <X aria-hidden="true" />
-    </Button>
+      <X className="size-4" aria-hidden="true" />
+    </Button></Pista>
   )
 
-  if (lateral) {
-    return (
-      <>
-        {conTooltip(campana({ onClick: () => cambiarAbierto(!open), expanded: open }))}
-        <Drawer direction="right" shouldScaleBackground={false} open={open} onOpenChange={cambiarAbierto}>
-          <DrawerContent
-            raw
-            fullViewport
-            showHandle={false}
-            onOpenAutoFocus={enfocarPanel}
-            className="inset-y-0 left-auto right-0 mt-0 w-96 max-w-[calc(100vw-3rem)] overflow-hidden rounded-none border-y-0 border-r-0 border-l border-border shadow-(--floating-shadow)"
-          >
-            <div ref={panelRef} tabIndex={-1} className="safe-top safe-right flex h-full min-h-0 flex-col outline-none">
-              {/* Misma altura que el encabezado de la app. */}
-              <div className="flex h-[var(--workspace-header-height)] shrink-0 items-center gap-2 border-b border-border pl-3 pr-1">
-                <DrawerTitle className="text-label-sm text-foreground">Avisos</DrawerTitle>
-                <DrawerDescription className="sr-only">{DESCRIPCION}</DrawerDescription>
-                {acciones}
-                {cerrar}
-              </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{lista}</div>
-              {pie}
-            </div>
-          </DrawerContent>
-        </Drawer>
-      </>
-    )
-  }
+  const encabezado = (
+    <div className="flex min-w-0 items-center gap-2">
+      {!lateral && cerrar}
+      <h2 className="truncate text-label-sm text-foreground">Avisos</h2>
+      {acciones}
+      {lateral && cerrar}
+    </div>
+  )
 
   return (
-    <Popover open={open} onOpenChange={cambiarAbierto}>
-      {conTooltip(<PopoverTrigger asChild>{campana()}</PopoverTrigger>)}
-      <PopoverContent align="end" className="w-[min(22rem,calc(100vw-2rem))] overflow-hidden p-0 outline-none" aria-label="Avisos"
-        onOpenAutoFocus={enfocarPanel}>
-        <div className="flex min-h-(--control-height) items-center gap-2 border-b border-border pl-3 pr-1">
-          <h2 className="text-label-sm text-foreground">Avisos</h2>
-          {acciones}
-          {cerrar}
-        </div>
-        <div ref={panelRef} tabIndex={-1} className="max-h-[min(28rem,70dvh)] overflow-y-auto overscroll-contain outline-none">{lista}</div>
+    <>
+      {conTooltip(campana())}
+      <SidePanel open={open} id={PANEL_ID} label="Avisos" encabezado={encabezado} onClose={() => cambiarAbierto(false)}>
+        <div ref={panelRef} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none">{lista}</div>
         {pie}
-      </PopoverContent>
-    </Popover>
+      </SidePanel>
+    </>
   )
 }

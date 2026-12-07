@@ -38,7 +38,7 @@ const FILTER_FIELDS: FilterFieldDef[] = [{
   icon: <CircleDot aria-hidden="true" />,
   operators: DEFAULT_FILTER_OPERATORS,
   options: [
-    { value: "entregada", label: "Entregadas" },
+    { value: "entregada", label: "Evaluados" },
     { value: "pendiente", label: "Pendientes" },
     { value: "no_aplica", label: "No aplica" },
   ],
@@ -162,10 +162,10 @@ export default function DesempenoCumplimientoContent() {
   return (
     <div className="min-w-0 space-y-6 dense:space-y-4">
 
-      <div className="grid items-start gap-6 dense:gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
-        <Card asChild className="flex min-w-0 flex-col gap-3 p-3 md:sticky md:top-0 md:max-h-[calc(100dvh-var(--workspace-header-height)-2*var(--workspace-inset))]">
+      <div className="grid items-start gap-6 dense:gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_16rem_minmax(0,1fr)]">
+        <Card asChild className="flex min-w-0 flex-col gap-3 p-3 md:max-lg:flex-row md:max-lg:items-center xl:order-2 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-var(--workspace-header-height)-2*var(--workspace-inset))]">
         <aside>
-          <Tabs value={mode} onValueChange={(value) => setMode(value as PeriodoModo)}>
+          <Tabs value={mode} onValueChange={(value) => setMode(value as PeriodoModo)} className="md:max-lg:w-56 md:max-lg:shrink-0">
             <TabsList aria-label="Modalidad de evaluación" className="grid w-full grid-cols-2">
               {MODES.map((value) => (
                 <TabsTrigger key={value} value={value} disabled={saving} className="px-2">
@@ -176,16 +176,19 @@ export default function DesempenoCumplimientoContent() {
           </Tabs>
           {/* La búsqueda va en el header (lupa). */}
           <HeaderSearch value={search} onValueChange={setSearch} label="Buscar por nombre, número, puesto o área" placeholder="Buscar persona…" />
-          <FilterBar fields={FILTER_FIELDS} value={filters} onChange={setFilters} aria-label="Filtros de cumplimiento" />
-          {active && (
-            <Select value={active.departamento} onValueChange={setDepartamento}>
-              <SelectTrigger aria-label="Departamento" className="w-full md:hidden"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {visibleGroups.map((group) => <SelectItem key={group.departamento} value={group.departamento}>{group.departamento} · {group.porcentajeEntregadas}%</SelectItem>)}
-              </SelectContent>
-            </Select>
-          )}
-          <nav aria-label="Departamentos" className="hidden min-h-0 flex-1 overflow-y-auto md:block">
+          {/* Teléfono y tablet: filtros y departamento en una fila (en tablet, junto a la modalidad); en escritorio la lista va abajo. */}
+          <div className="flex min-w-0 items-center gap-2 md:max-lg:flex-1 lg:block">
+            <FilterBar fields={FILTER_FIELDS} value={filters} onChange={setFilters} aria-label="Filtros de cumplimiento" />
+            {active && (
+              <Select value={active.departamento} onValueChange={setDepartamento}>
+                <SelectTrigger aria-label="Departamento" size="sm" className="min-w-0 flex-1 lg:hidden"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {visibleGroups.map((group) => <SelectItem key={group.departamento} value={group.departamento}>{group.departamento} · {group.porcentajeEntregadas}%</SelectItem>)}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
+          <nav aria-label="Departamentos" className="hidden min-h-0 flex-1 overflow-y-auto lg:block">
             {loading ? (
               <div className="space-y-1" aria-hidden="true">
                 {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-(--control-height-sm) w-full" />)}
@@ -211,21 +214,21 @@ export default function DesempenoCumplimientoContent() {
         </aside>
         </Card>
 
-        <div className="min-w-0 space-y-4 dense:space-y-3">
-          <div className="min-w-0">
+        {/* Desde xl la columna se disuelve en la cuadrícula: resumen, departamentos y tabla, en ese orden. */}
+        <div className="min-w-0 space-y-4 dense:space-y-3 xl:contents">
+          <SummaryStrip loading={loading} verticalXl header={<>
             <p className="text-label-sm text-foreground">{periodo}</p>
             <p className="text-body-sm text-muted-foreground">
-              {delivery ? `Recepción de físicos · ${delivery.estado} · ${dateFormatter.format(delivery.inicio)} – ${dateFormatter.format(delivery.fin)}` : "Periodo asignado automáticamente"}
+              {delivery ? `${delivery.estado} · ${dateFormatter.format(delivery.inicio)} – ${dateFormatter.format(delivery.fin)}` : "Periodo asignado automáticamente"}
             </p>
-          </div>
-
-          <SummaryStrip loading={loading} items={[
+          </>} items={[
             { label: "Personas", value: resumen.total, detail: "En este periodo" },
-            { label: "Entregadas", value: resumen.entregadas, detail: `${resumen.porcentajeEntregadas}% del total` },
+            { label: "Evaluados", value: resumen.entregadas, detail: `${resumen.porcentajeEntregadas}% del total` },
             { label: "Pendientes", value: resumen.total - resumen.entregadas, detail: "Sin evaluación o entrega" },
             { label: "Físicos recibidos", value: resumen.fisicos, detail: `${resumen.porcentaje}% del total` },
           ]} />
 
+          <div className="min-w-0 space-y-4 dense:space-y-3 xl:order-3">
           {error && <Alert variant="destructive"><BadgeAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>}
 
           {loading ? (
@@ -237,11 +240,11 @@ export default function DesempenoCumplimientoContent() {
               {filtersActive ? "No hay personas que coincidan con los filtros." : "No hay personas para este periodo."}
             </p>
           ) : (
-            <Card ref={tablaRef} className="overflow-hidden">
+            <Card ref={tablaRef} className="@container overflow-hidden">
               {/* Avance del departamento elegido. */}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-(--card-padding) py-3">
                 <p className="min-w-0 flex-1 text-body-sm text-muted-foreground">
-                  {active.entregadas} de {active.total} entregadas · {active.fisicos} físicos recibidos
+                  {active.entregadas} de {active.total} evaluados · {active.fisicos} físicos recibidos
                 </p>
                 <span className="flex shrink-0 items-center gap-2">
                   <Progress value={active.porcentajeEntregadas} className="w-24 sm:w-32" aria-hidden="true" />
@@ -253,11 +256,11 @@ export default function DesempenoCumplimientoContent() {
                 <TableHeader className="bg-muted/50">
                   <TableRow className="hover:bg-transparent">
                     <TableHead scope="col" className={HEAD}>Empleado</TableHead>
-                    <TableHead scope="col" className={cn(HEAD, "hidden w-56 md:table-cell")}>Puesto</TableHead>
-                    <TableHead scope="col" className={cn(HEAD, "hidden w-36 lg:table-cell")}>Ingreso</TableHead>
-                    <TableHead scope="col" className={cn(HEAD, "hidden w-52 sm:table-cell")} aria-sort={tableAriaSort(orden)}>
+                    <TableHead scope="col" className={cn(HEAD, "hidden w-56 @3xl:table-cell")}>Puesto</TableHead>
+                    <TableHead scope="col" className={cn(HEAD, "hidden w-36 @4xl:table-cell")}>Ingreso</TableHead>
+                    <TableHead scope="col" className={cn(HEAD, "hidden w-52 @lg:table-cell")} aria-sort={tableAriaSort(orden)}>
                       <TableSortButton direction={orden} onClick={cambiarOrden}
-                        title={orden === null ? "Pendientes primero" : orden === "asc" ? "Entregadas primero" : "Quitar orden"}>
+                        title={orden === null ? "Pendientes primero" : orden === "asc" ? "Evaluados primero" : "Quitar orden"}>
                         Estado
                       </TableSortButton>
                     </TableHead>
@@ -271,20 +274,20 @@ export default function DesempenoCumplimientoContent() {
                       <TableRow key={`${periodo}:${employee.id}`}>
                         <TableCell>
                           <EmployeeCell numero={employee.numero} nombre={employee.nombre} hidden={[
-                            { text: employee.puesto, from: "md" },
-                            { text: employee.origen === "nuevo_ingreso" ? "Nuevo ingreso" : "Indeterminado", from: "lg" },
+                            { text: employee.puesto, from: "@3xl" },
+                            { text: employee.origen === "nuevo_ingreso" ? "Nuevo ingreso" : "Indeterminado", from: "@4xl" },
                           ]} />
-                          <span className="mt-1 block sm:hidden"><EmployeeStatus employee={employee} /></span>
+                          <span className="mt-1 block @lg:hidden"><EmployeeStatus employee={employee} /></span>
                         </TableCell>
-                        <TableCell className="hidden md:table-cell">
+                        <TableCell className="hidden @3xl:table-cell">
                           <span className="block truncate text-body-sm text-muted-foreground">{nombrePropio(employee.puesto) || "—"}</span>
                         </TableCell>
-                        <TableCell className="hidden lg:table-cell">
+                        <TableCell className="hidden @4xl:table-cell">
                           {employee.origen === "nuevo_ingreso"
                             ? <Badge variant="info" size="sm">Nuevo ingreso</Badge>
                             : <span className="text-body-sm text-muted-foreground">Indeterminado</span>}
                         </TableCell>
-                        <TableCell className="hidden sm:table-cell">
+                        <TableCell className="hidden @lg:table-cell">
                           <EmployeeStatus employee={employee} />
                           {detail && <span className="mt-0.5 block truncate text-body-sm text-muted-foreground">{detail}</span>}
                         </TableCell>
@@ -301,6 +304,7 @@ export default function DesempenoCumplimientoContent() {
               <TablePagination page={safePage} pageSize={pageSize} total={empleados.length} onPageChange={setPage} label="Paginación de personas" />
             </Card>
           )}
+          </div>
         </div>
       </div>
     </div>
