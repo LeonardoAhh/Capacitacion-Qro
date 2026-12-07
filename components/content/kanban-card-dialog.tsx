@@ -15,8 +15,8 @@ import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/respo
 import { ModalViews } from "@/components/ui/modal-views"
 import { cn } from "@/lib/utils"
 import {
-  formatFechaHora, KANBAN_COLUMNAS, limpiarAlEscribir, normalizarTarjeta, normalizarTexto, KANBAN_PRIORIDADES, KANBAN_REPETICIONES, KANBAN_TIPOS, MAX_COLABORADORES, MAX_DESCRIPCION, MAX_TITULO, validarContenido, validarTarjeta,
-  type DatosTarjeta, type KanbanEstado, type KanbanMiembro, type KanbanPlantilla, type KanbanPrioridad, type KanbanRepeticion, type KanbanTarjeta, type KanbanTipo,
+  KANBAN_COLUMNAS, limpiarAlEscribir, normalizarTarjeta, normalizarTexto, KANBAN_PRIORIDADES, KANBAN_REPETICIONES, KANBAN_TIPOS, MAX_COLABORADORES, MAX_DESCRIPCION, MAX_TITULO, validarContenido, validarTarjeta,
+  type DatosTarjeta, type KanbanEstado, type KanbanMiembro, type KanbanPrioridad, type KanbanRepeticion, type KanbanTarjeta, type KanbanTipo,
 } from "@/lib/kanban"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
@@ -24,19 +24,14 @@ interface KanbanCardDialogProps {
   tarjeta: KanbanTarjeta | null
   /** Columna inicial para tarjetas nuevas. */
   estadoInicial: KanbanEstado
-  /** Datos de partida para una tarjeta nueva (duplicar o desde otro módulo). */
+  /** Datos de partida para una tarjeta nueva (desde otro módulo). */
   base?: DatosTarjeta | null
-  /** La tarjeta nueva es copia de otra. */
-  duplicando?: boolean
   miembros: KanbanMiembro[]
-  /** Plantillas del equipo; solo se ofrecen al crear. */
-  plantillas: KanbanPlantilla[]
   onClose: () => void
   onSave: (datos: DatosTarjeta) => Promise<void>
 }
 
 const SIN_ASIGNAR = "sin-asignar"
-const SIN_PLANTILLA = "sin-plantilla"
 type Paso = 1 | 2
 // Campo que recibe el foco al entrar a cada paso.
 const PRIMER_CAMPO: Record<Paso, string> = { 1: "kanban-titulo", 2: "kanban-estado" }
@@ -214,26 +209,7 @@ export function KanbanSeguimientoFields({ form, update, miembros, invalid }: {
   )
 }
 
-/** Autoría registrada por la base de datos: quién creó y quién modificó por última vez. */
-export function KanbanAutoria({ tarjeta, miembros }: { tarjeta: KanbanTarjeta; miembros: KanbanMiembro[] }) {
-  const nombreDe = (id: string | null) => miembros.find(miembro => miembro.user_id === id)?.nombre ?? "Usuario sin perfil"
-  return (
-    <dl className="grid gap-1 border-t border-border pt-3 text-body-sm text-muted-foreground">
-      <div className="flex flex-wrap gap-x-1">
-        <dt>Creada por</dt>
-        <dd className="text-foreground">{nombreDe(tarjeta.creado_por)}</dd>
-        <dd className="tabular-nums">· {formatFechaHora(tarjeta.created_at)}</dd>
-      </div>
-      <div className="flex flex-wrap gap-x-1">
-        <dt>Última modificación</dt>
-        <dd className="text-foreground">{nombreDe(tarjeta.actualizado_por)}</dd>
-        <dd className="tabular-nums">· {formatFechaHora(tarjeta.updated_at)}</dd>
-      </div>
-    </dl>
-  )
-}
-
-export function KanbanCardDialog({ tarjeta, estadoInicial, base = null, duplicando = false, miembros, plantillas, onClose, onSave }: KanbanCardDialogProps) {
+export function KanbanCardDialog({ tarjeta, estadoInicial, base = null, miembros, onClose, onSave }: KanbanCardDialogProps) {
   const [form, setForm] = useState<DatosTarjeta>(base ?? {
     tipo: tarjeta?.tipo ?? "actividad",
     estado: tarjeta?.estado ?? estadoInicial,
@@ -246,24 +222,13 @@ export function KanbanCardDialog({ tarjeta, estadoInicial, base = null, duplican
     repeticion: tarjeta?.repeticion ?? "ninguna",
     colaboradores: tarjeta?.colaboradores ?? [],
   })
-  const [plantillaId, setPlantillaId] = useState(SIN_PLANTILLA)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [step, setStep] = useState<Paso>(1)
-  const title = tarjeta ? "Editar tarjeta" : duplicando ? "Duplicar tarjeta" : "Nueva tarjeta"
+  const title = tarjeta ? "Editar tarjeta" : "Nueva tarjeta"
 
   function update<K extends keyof DatosTarjeta>(field: K, value: DatosTarjeta[K]) {
     setForm(current => ({ ...current, [field]: value }))
-    setError(null)
-  }
-
-  /** Copia el contenido de la plantilla; estado, personas y fechas se definen en el paso 2. */
-  function aplicarPlantilla(id: string) {
-    setPlantillaId(id)
-    const plantilla = plantillas.find(item => item.id === id)
-    if (!plantilla) return
-    const { tipo, prioridad, titulo, descripcion, repeticion } = plantilla
-    setForm(current => ({ ...current, tipo, prioridad, titulo, descripcion, repeticion }))
     setError(null)
   }
 
@@ -317,19 +282,6 @@ export function KanbanCardDialog({ tarjeta, estadoInicial, base = null, duplican
           <div className="grid gap-4">
           {step === 1 ? (
             <div className="grid gap-4">
-              {!tarjeta && !base && plantillas.length > 0 && (
-                <div className={FIELD}>
-                  <Label htmlFor="kanban-plantilla">Plantilla <span className="font-normal text-muted-foreground">(opcional)</span></Label>
-                  <Select value={plantillaId} onValueChange={aplicarPlantilla}>
-                    <SelectTrigger id="kanban-plantilla"><SelectValue /></SelectTrigger>
-                    <SelectContent matchTriggerWidth className="max-h-60">
-                      <SelectItem value={SIN_PLANTILLA}>En blanco</SelectItem>
-                      {[...plantillas].sort((left, right) => left.nombre.localeCompare(right.nombre, "es"))
-                        .map(plantilla => <SelectItem key={plantilla.id} value={plantilla.id}>{plantilla.nombre}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
 
               <KanbanContenidoFields form={form} update={update} invalid={Boolean(error) && step === 1} />
             </div>
@@ -338,7 +290,6 @@ export function KanbanCardDialog({ tarjeta, estadoInicial, base = null, duplican
           )}
 
           {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
-          {tarjeta && <KanbanAutoria tarjeta={tarjeta} miembros={miembros} />}
           </div>
         </ModalViews>
         {/* Enter en un campo envía el formulario. */}

@@ -14,6 +14,7 @@ import { ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SECTION_NAV_ACTIVE, SECTION_NAV_ICON, SECTION_NAV_IDLE, SECTION_NAV_ITEM } from "@/components/ui/section-nav-layout"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { NovedadAsistente } from "@/components/asistente/novedad-asistente"
+import { NovedadMejoras } from "@/components/asistente/novedad-mejoras"
 import { NovedadAsistenteFunciones } from "@/components/asistente/novedad-asistente-funciones"
 import { abrirAsistente, abrirChangelog, CHANGELOG, cerrarChangelog, type Novedad, type SeccionNovedad } from "@/lib/changelog"
 import { useChangelog } from "@/lib/hooks/useChangelog"
@@ -183,7 +184,12 @@ export function Changelog() {
               // Presentación interactiva: mismo alto que las demás para que el modal no salte al paginar.
               // En el teléfono todo el cuerpo se desplaza (no cabe en un alto fijo); desde sm, alto fijo.
               <div className="min-h-0 flex-1 overflow-y-auto bg-card sm:h-[21rem] sm:flex-none sm:overflow-visible">
-                {novedad.interactiva === "asistente-funciones" ? (
+                {novedad.interactiva === "mejoras" ? (
+                  <NovedadMejoras onProbar={consulta => {
+                    cerrarChangelog()
+                    abrirAsistente(consulta)
+                  }} />
+                ) : novedad.interactiva === "asistente-funciones" ? (
                   <NovedadAsistenteFunciones onProbar={consulta => {
                     cerrarChangelog()
                     abrirAsistente(consulta)

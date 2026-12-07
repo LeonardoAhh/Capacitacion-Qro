@@ -140,7 +140,7 @@ export function SidebarNav({
   return (
     <nav
       aria-label="Secciones"
-      className="flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto px-3 pb-2 scrollbar-thin"
+      className="flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto px-3 pb-2"
     >
       {flat.length > 0 && (
         <NavList items={flat} activeHref={activeHref} onNavigate={onNavigate} />

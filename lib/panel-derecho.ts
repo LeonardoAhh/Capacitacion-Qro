@@ -12,6 +12,8 @@ import { useSyncExternalStore } from "react"
  */
 const lugares: HTMLElement[] = []
 let abierto: string | null = null
+/** El último cambio: con `de` y `a` a la vez, un panel reemplazó a otro. */
+let cambio: { de: string | null; a: string | null } = { de: null, a: null }
 const oyentes = new Set<() => void>()
 const avisar = () => oyentes.forEach(oyente => oyente())
 
@@ -44,9 +46,12 @@ export function usePanelAbierto(clave: string): boolean {
 
 function fijar(valor: string | null) {
   if (valor === abierto) return
+  cambio = { de: abierto, a: valor }
   abierto = valor
   avisar()
 }
+
+export const ultimoCambio = () => cambio
 
 /** Abre ese panel; si había otro abierto, lo reemplaza. */
 export const abrirPanel = (clave: string) => fijar(clave)

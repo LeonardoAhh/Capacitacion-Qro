@@ -8,7 +8,7 @@ import { TablePagination } from "@/components/ui/table-pagination"
 import { usePaginacion } from "@/lib/hooks/usePaginacion"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import {
-  KanbanApoyo, KanbanBloqueo, KanbanFechas, KanbanPersonas, KanbanPrioridadFlag, KanbanTarjetaMenu, KanbanTipoLabel,
+  KanbanBloqueo, KanbanFechas, KanbanPersonas, KanbanPrioridadFlag, KanbanTarjetaMenu, KanbanTipoLabel,
   useKanbanAcciones,
 } from "@/components/content/kanban-meta"
 import { etiquetaEstado, type KanbanMiembro, type KanbanTarjeta } from "@/lib/kanban"
@@ -67,7 +67,6 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
                       )}>
                       {tarjeta.titulo}
                     </button>
-                    <KanbanApoyo tarjeta={tarjeta} />
                   </span>
                   {tarjeta.estado !== "concluido" && <KanbanBloqueo tarjeta={tarjeta} />}
                   {tarjeta.descripcion && (

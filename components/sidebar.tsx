@@ -11,7 +11,8 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/compone
 import { SidebarUpdateCard } from "@/components/sidebar-update-card"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
-import { DESKTOP_NAV_ID, isActiveRoute, MAIN_CONTENT_ID, MOBILE_NAV_ID, SETTINGS_PATH, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
+import { congelarMain } from "@/lib/congelar-main"
+import { DESKTOP_NAV_ID, isActiveRoute, MOBILE_NAV_ID, SETTINGS_PATH, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
 import { WorkspaceBrand } from "@/components/workspace-switcher"
 import { ChangelogButton } from "@/components/changelog"
 import { SidebarNav } from "@/components/sidebar-nav"
@@ -46,41 +47,20 @@ export interface SidebarApi {
   toggleSidebar: () => void
 }
 
-/** Margen por si `transitionend` no llega (pestaña en segundo plano, transición cancelada). */
-const FREEZE_FALLBACK_MS = 600
-
-/**
- * Mientras la barra cambia de ancho, el contenido del header y del main toma de una vez su ancho
- * final y solo se recorta: los dos se reacomodan una vez (no en cada cuadro) y se deslizan juntos
- * con el borde de la barra.
- */
+/** La barra lateral se anima con CSS (transition de width): se suelta al terminar esa transición. */
 function freezeMainDuringToggle() {
   const sidebar = document.getElementById(DESKTOP_NAV_ID)
   const inner = sidebar?.firstElementChild
-  const root = document.documentElement
   if (!sidebar || !(inner instanceof HTMLElement) || !sidebar.offsetParent) return
-  if (root.classList.contains("reduce-motion") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
   const opening = sidebar.dataset.collapsed === "true"
-  const delta = opening ? -inner.offsetWidth : inner.offsetWidth
-  const panels = [document.getElementById(MAIN_CONTENT_ID), sidebar.parentElement?.querySelector<HTMLElement>(".workspace-header")]
-    .filter((panel): panel is HTMLElement => panel instanceof HTMLElement && panel.offsetParent !== null)
-  for (const panel of panels) {
-    panel.style.setProperty("--frozen-width", `${panel.clientWidth + delta}px`)
-    panel.dataset.frozen = "true"
-  }
-
-  const release = (event?: TransitionEvent) => {
-    if (event && (event.target !== sidebar || event.propertyName !== "width")) return
+  const soltar = congelarMain(opening ? -inner.offsetWidth : inner.offsetWidth)
+  const release = (event: TransitionEvent) => {
+    if (event.target !== sidebar || event.propertyName !== "width") return
     sidebar.removeEventListener("transitionend", release)
-    window.clearTimeout(timer)
-    for (const panel of panels) {
-      delete panel.dataset.frozen
-      panel.style.removeProperty("--frozen-width")
-    }
+    soltar()
   }
   sidebar.addEventListener("transitionend", release)
-  const timer = window.setTimeout(release, FREEZE_FALLBACK_MS)
 }
 
 export function useSidebar({ allowToggle = true }: { allowToggle?: boolean } = {}): SidebarApi & {

@@ -1,22 +1,26 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { cn } from "@/lib/utils"
 import { HeartPulse, ShieldAlert } from "lucide-react"
+import { formatDiaCompleto } from "@/components/ui/month-calendar"
 import { RecordDialog } from "@/components/ui/record-dialog"
+import { RECORD_FIELDS_INLINE, RecordField } from "@/components/ui/record-field"
 import { SaveStatus } from "@/components/ui/save-status"
 import { useAutosave } from "@/lib/hooks/useAutosave"
-import type { Accidente, DatosAccidente } from "@/lib/salud-ocupacional"
+import { ATENCIONES, SEGUIMIENTO, SEVERIDADES, type Accidente, type DatosAccidente } from "@/lib/salud-ocupacional"
 import { AccidenteAtencion } from "./accidente-atencion"
 import { AccidenteClasificacion } from "./accidente-clasificacion"
 import { AccidenteHecho } from "./accidente-dialog"
-import { aDatos, errorDelPaso, formularioInicial, type FormularioAccidente } from "./accidente-form"
+import { aDatos, errorDelPaso, FECHA_ACCIDENTE_LABEL, formularioInicial, type FormularioAccidente } from "./accidente-form"
 
 /** Lo que impide guardar en cualquiera de las tres partes, o null si está completo. */
 const faltaEn = (form: FormularioAccidente) => errorDelPaso(form, 1) ?? errorDelPaso(form, 2) ?? errorDelPaso(form, 3)
 
 /**
- * Ficha del accidente (RecordDialog, como la del empleado): qué ocurrió se edita en el detalle;
- * Clasificación y Atención son apartados en el pie. Todo se guarda solo y Eliminar va a la izquierda.
+ * Ficha del accidente (RecordDialog, como la del empleado): abre en vista previa con lo ocurrido,
+ * la clasificación y la atención. Al editar, qué ocurrió va en el detalle y Clasificación y Atención
+ * son apartados en el pie. Todo se guarda solo y Eliminar va a la izquierda.
  */
 export function AccidenteRecord({ accidente, open, onClose, onSave, onDelete }: {
   accidente: Accidente | null
@@ -67,12 +71,45 @@ export function AccidenteRecord({ accidente, open, onClose, onSave, onDelete }: 
     onClose()
   }
 
+  const siNo = (valor: boolean | null) => valor === null ? null : valor ? "Sí" : "No"
+  const atenciones = ATENCIONES.filter(item => accidente.atenciones.includes(item.value))
+  // Pasos de seguimiento de la clínica o el IMSS, con los ya cumplidos marcados.
+  const pasos = atenciones.flatMap(item => SEGUIMIENTO[item.value] ?? [])
+
   return (
     <RecordDialog
       open={open}
       onClose={close}
       title={`Accidente de ${accidente.colaborador}`}
       status={<SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />}
+      preview={(
+        <div className="grid gap-4">
+          {accidente.descripcion && (
+            <p className="whitespace-pre-line break-words text-body-md text-foreground">{accidente.descripcion}</p>
+          )}
+          <dl className={cn(RECORD_FIELDS_INLINE, accidente.descripcion && "border-t border-border pt-4")}>
+            <RecordField inline label={FECHA_ACCIDENTE_LABEL}>{formatDiaCompleto(accidente.fecha)}</RecordField>
+            <RecordField inline label="Colaborador">#{accidente.numeroEmpleado} · {accidente.colaborador}</RecordField>
+            <RecordField inline label="Severidad">{SEVERIDADES.find(item => item.value === accidente.severidad)?.label}</RecordField>
+            <RecordField inline label="Riesgo de trabajo">{siNo(accidente.riesgoTrabajo)}</RecordField>
+            {accidente.riesgoTrabajo && (
+              <RecordField inline label="Incapacidad">
+                {accidente.incapacidad ? `Sí · ${accidente.diasIncapacidad ?? 0} días` : siNo(accidente.incapacidad)}
+              </RecordField>
+            )}
+            <RecordField inline label="Reporte de incidente">{accidente.reporteGenerado ? "Generado" : "Pendiente"}</RecordField>
+            <RecordField inline label="Atención">{atenciones.length ? atenciones.map(item => item.label).join(", ") : "Sin atención"}</RecordField>
+            {accidente.atenciones.includes("servicio_medico") && (
+              <RecordField inline label="Reposo">
+                {accidente.diasReposo ? `${accidente.diasReposo} días${accidente.reposoConGoce === null ? "" : accidente.reposoConGoce ? " con goce" : " sin goce"}` : null}
+              </RecordField>
+            )}
+            {pasos.map(paso => (
+              <RecordField inline key={paso.key} label={paso.label}>{accidente[paso.key] ? "Hecho" : "Pendiente"}</RecordField>
+            ))}
+          </dl>
+        </div>
+      )}
       detail={<div className="grid gap-5"><AccidenteHecho form={form} cambiar={cambiar} invalid={Boolean(falta)} /></div>}
       sections={[
         { id: "clasificacion", title: "Clasificación", icon: <ShieldAlert aria-hidden="true" />, content: <AccidenteClasificacion form={form} cambiar={cambiar} /> },

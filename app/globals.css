@@ -235,7 +235,6 @@
         --radius: var(--radius-control);
         --hover-primary-opacity: 0.9;
         --hover-secondary-opacity: 0.8;
-        --scrollbar-thumb-hover-opacity: 0.55;
 
     }
 
@@ -823,7 +822,7 @@ body {
         background-color: hsl(var(--background));
     }
 
-    /* Durante la animación de la barra, header y main ya tienen su ancho final (sidebar.tsx):
+    /* Durante la animación de la barra o del panel derecho, header y main ya tienen su ancho final (lib/congelar-main.ts):
        se recortan y se deslizan con el borde de la barra, sin reacomodarse en cada cuadro. */
     .workspace-main[data-frozen],
     .workspace-header[data-frozen] {
@@ -1013,43 +1012,16 @@ body {
     font-size: max(16px, 1rem);
 }
 
-/* Scrollbar */
-/* Barra fina sin carril ni flechas (listas flotantes, sidebar); se marca más al pasar el mouse. */
-.scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
-}
-
-.scrollbar-thin:hover {
-    scrollbar-color: hsl(var(--muted-foreground) / var(--scrollbar-thumb-hover-opacity)) transparent;
-}
-
-.scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--muted-foreground) / 0.35);
-    border-radius: var(--radius-avatar);
-}
-
+/* Scrollbar: todo, Select incluido, usa la píldora global (::-webkit-scrollbar más abajo). */
 /* Radix oculta la barra del Select (la reemplaza con flechas que desplazan al pasar el mouse);
-   sin esas flechas, la lista muestra la barra fina como el resto de menús. */
+   sin esas flechas, la lista muestra la píldora como el resto de menús. `auto` deshace el `none`
+   de Radix sin apagar la píldora en Chrome y Edge. */
 .ui-select-viewport[data-radix-select-viewport] {
-    scrollbar-width: thin;
+    scrollbar-width: auto;
 }
 
 .ui-select-viewport[data-radix-select-viewport]::-webkit-scrollbar {
     display: block;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    background-color: hsl(var(--muted-foreground) / var(--scrollbar-thumb-hover-opacity));
 }
 
 /* Custom color picker styles */
@@ -1500,25 +1472,65 @@ input[type="color"]::-webkit-color-swatch {
     scroll-behavior: auto !important;
 }
 
-/* Custom Scrollbar Styles */
+/* Barra de scroll de toda la app con el diseño del riel del asistente (asistente-scroll-rail.tsx):
+   carril de puntos tenues y la posición como una marca azul corta (4×12px). Es la barra nativa
+   pintada, así que conserva clic, arrastre y rueda del navegador. */
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 12px;
+    height: 12px;
 }
 
+/* Puntos de 3px cada 10px al 60% del color de borde: el riel en reposo es tenue. */
 ::-webkit-scrollbar-track {
+    margin: 4px;
+    background-image: radial-gradient(circle, hsl(var(--border) / 0.6) 1.25px, transparent 1.75px);
+    background-size: 12px 10px;
+    background-repeat: repeat-y;
+    background-position: center top;
+}
+
+::-webkit-scrollbar-track:horizontal {
+    background-size: 10px 12px;
+    background-repeat: repeat-x;
+    background-position: left center;
+}
+
+::-webkit-scrollbar-corner {
     background: transparent;
 }
 
+/* La píldora nativa mide según el contenido (en listas largas sería una barra azul pesada). Solo
+   se pinta una marca corta en su centro, como el tramo activo del riel; la píldora completa sigue
+   siendo la zona para arrastrar y se ilumina al pasar el mouse para que se note. */
 ::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--muted-foreground) / 0.4);
-    border-radius: var(--radius-panel);
-    border: transparent;
+    border-radius: var(--radius-avatar);
+    background-color: transparent;
+    background-image: linear-gradient(hsl(var(--primary) / 0.7), hsl(var(--primary) / 0.7));
+    background-size: 4px 12px;
+    background-repeat: no-repeat;
+    background-position: center;
 }
 
-::-webkit-scrollbar-thumb:hover {
-    background-color: hsl(var(--muted-foreground) / var(--scrollbar-thumb-hover-opacity));
+::-webkit-scrollbar-thumb:horizontal {
+    background-size: 12px 4px;
 }
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+    background-color: hsl(var(--primary) / 0.12);
+    background-image: linear-gradient(hsl(var(--primary)), hsl(var(--primary)));
+}
+
+/* Firefox no tiene ::-webkit-scrollbar ni carril con dibujo: barra fina con la píldora azul. Va
+   solo ahí porque en Chrome y Edge `scrollbar-width` desactiva el riel de arriba. */
+@supports not selector(::-webkit-scrollbar) {
+    *,
+    .ui-select-viewport[data-radix-select-viewport] {
+        scrollbar-width: thin;
+        scrollbar-color: hsl(var(--primary) / 0.55) transparent;
+    }
+}
+
 
 /* ─── Print: Generador de Exámenes ─────────────────────── */
 
@@ -1796,7 +1808,7 @@ input[type="color"]::-webkit-color-swatch {
     to { stroke-dashoffset: 0; }
 }
 
-.reduce-motion .brand-splash [class*="brand-splash-"] {
+.reduce-motion [class*="brand-splash-"] {
     animation: none;
     opacity: 1;
     transform: none;
@@ -1804,7 +1816,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .brand-splash [class*="brand-splash-"] {
+    [class*="brand-splash-"] {
         animation: none;
         opacity: 1;
         transform: none;

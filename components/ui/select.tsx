@@ -92,7 +92,7 @@ const SelectContent = React.forwardRef<
       {/* Sin flechas de desplazamiento: desplazaban la lista solo con pasar el mouse. Se desplaza con la rueda, el dedo o el teclado, con barra delgada visible. */}
       <SelectPrimitive.Viewport
         className={cn(
-          "ui-select-viewport scrollbar-thin overscroll-contain p-1",
+          "ui-select-viewport overscroll-contain p-1",
           position === "popper" &&
             "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]",
           matchTriggerWidth && "min-w-0"

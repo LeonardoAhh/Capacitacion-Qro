@@ -89,7 +89,8 @@ export function BrandSplash() {
 
 const LOGO_FONT = "'Arial Black', var(--font-sans), sans-serif"
 
-function BrandLogo({ className }: { className?: string }) {
+/** Logo de ViñoPlastic que se arma al montarse (clases brand-splash-* en globals.css). También lo usa Novedades. */
+export function BrandLogo({ className }: { className?: string }) {
   // useId trae caracteres que no sirven dentro de url(#...).
   const id = `vp-logo-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`
   const clipIno = `${id}-ino`

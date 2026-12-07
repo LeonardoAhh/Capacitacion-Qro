@@ -1,5 +1,6 @@
 "use client"
 
+import { RECORD_FIELDS_INLINE, RecordField } from "@/components/ui/record-field"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
@@ -17,15 +18,6 @@ import { EmployeeEditFields, employeeToForm, type EditEmployeeForm } from "./emp
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { SeguimientoIngresoFields, type SeguimientoValue } from "./plantilla/seguimiento-ingreso-fields"
 import RecontratacionPrint, { type RecontratacionPrintData } from "./recontratacion-print"
-
-function Field({ label, value, wide }: { label: string; value: string | null | undefined; wide?: boolean }) {
-  return (
-    <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
-      <dt className="text-body-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 break-words text-label-sm text-foreground">{value || "-"}</dd>
-    </div>
-  )
-}
 
 const seguimientoDe = (ingreso: NuevoIngreso | null | undefined): SeguimientoValue | null =>
   ingreso ? { tipo_contrato: ingreso.tipo_contrato, rg_rec_048: ingreso.rg_rec_048 } : null
@@ -177,54 +169,55 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
 
   const status = missingName ? "error" : combineAutosaveStatus(autosave.status, autosaveSeguimiento.status)
 
-  const sections: RecordDialogSection[] | undefined = ingreso && seguimiento
-    ? [
-        {
-          id: "seguimiento",
-          title: "Seguimiento de ingreso",
-          label: "Seguimiento",
-          icon: <CalendarCheck aria-hidden="true" />,
-          content: <SeguimientoIngresoFields record={ingreso} value={seguimiento} readOnly={!canEdit} onChange={changeSeguimiento} />,
-        },
-        {
-          id: "imprimir-formato",
-          title: "Imprimir formato",
-          label: "Imprimir formato",
-          icon: <Printer aria-hidden="true" />,
-          hideStatus: true,
-          content: (
-            <div className="grid gap-5 dense:gap-4">
-              <ChoiceToggle
-                id="reco-rg"
-                label="RG-REC-048 requisitado y entregado"
-                value={printOptions.rg}
-                options={RESPUESTAS_FORMATO}
-                onChange={rg => updatePrintOptions({ rg })}
+  // El seguimiento se edita solo en modo edición; en la vista previa se ve de solo lectura.
+  const seguimientoSection = (readOnly: boolean): RecordDialogSection | null => ingreso && seguimiento ? {
+    id: "seguimiento",
+    title: "Seguimiento de ingreso",
+    label: "Seguimiento",
+    icon: <CalendarCheck aria-hidden="true" />,
+    content: <SeguimientoIngresoFields record={ingreso} value={seguimiento} readOnly={readOnly} onChange={changeSeguimiento} />,
+  } : null
+  const imprimirSection: RecordDialogSection | null = ingreso && seguimiento
+    ? {
+        id: "imprimir-formato",
+        title: "Imprimir formato",
+        label: "Imprimir formato",
+        icon: <Printer aria-hidden="true" />,
+        hideStatus: true,
+        content: (
+          <div className="grid gap-5 dense:gap-4">
+            <ChoiceToggle
+              id="reco-rg"
+              label="RG-REC-048 requisitado y entregado"
+              value={printOptions.rg}
+              options={RESPUESTAS_FORMATO}
+              onChange={rg => updatePrintOptions({ rg })}
+            />
+            <ChoiceToggle
+              id="reco-autoriza"
+              label="¿Autoriza contrato indeterminado?"
+              value={printOptions.autoriza}
+              options={RESPUESTAS_FORMATO}
+              onChange={autoriza => updatePrintOptions({ autoriza })}
+            />
+            <label className="flex min-h-(--control-height) cursor-pointer items-center gap-3 text-body-md text-foreground">
+              <Checkbox
+                checked={printOptions.observacion}
+                onCheckedChange={checked => updatePrintOptions({ observacion: checked === true })}
               />
-              <ChoiceToggle
-                id="reco-autoriza"
-                label="¿Autoriza contrato indeterminado?"
-                value={printOptions.autoriza}
-                options={RESPUESTAS_FORMATO}
-                onChange={autoriza => updatePrintOptions({ autoriza })}
-              />
-              <label className="flex min-h-(--control-height) cursor-pointer items-center gap-3 text-body-md text-foreground">
-                <Checkbox
-                  checked={printOptions.observacion}
-                  onCheckedChange={checked => updatePrintOptions({ observacion: checked === true })}
-                />
-                Mostrar «El área no entregó» en evaluaciones sin calificación
-              </label>
-            </div>
-          ),
-          action: {
-            label: "Imprimir",
-            onClick: () => void imprimirFormato(),
-            loading: preparandoImpresion,
-          },
+              Mostrar «El área no entregó» en evaluaciones sin calificación
+            </label>
+          </div>
+        ),
+        action: {
+          label: "Imprimir",
+          onClick: () => void imprimirFormato(),
+          loading: preparandoImpresion,
         },
-      ]
-    : undefined
+      }
+    : null
+  const sections = [seguimientoSection(!canEdit), imprimirSection].filter((item): item is RecordDialogSection => item !== null)
+  const previewSections = [seguimientoSection(true), imprimirSection].filter((item): item is RecordDialogSection => item !== null)
 
   return (
     <>
@@ -234,20 +227,20 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
         title={employee.numero ? `Empleado ${employee.numero}` : "Empleado"}
         status={canEdit ? <SaveStatus status={status} error={missingName ? "Falta el nombre" : undefined} /> : undefined}
         navigation={resolvedNavigation}
-        detail={canEdit && form ? (
-          <EmployeeEditFields form={form} onChange={change} />
-        ) : (
-          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Nombre completo" value={employee.nombre} wide />
-            <Field label="Departamento" value={employee.departamento} />
-            <Field label="Área" value={employee.area} />
-            <Field label="Puesto" value={employee.puesto} />
-            <Field label="Turno" value={employee.turno} />
-            <Field label="Jefe directo" value={employee.jefe_directo} />
-            <Field label="Fecha de ingreso" value={employee.fecha_ingreso ? formatDate(employee.fecha_ingreso) : null} />
+        preview={(
+          <dl className={RECORD_FIELDS_INLINE}>
+            <RecordField inline label="Nombre">{employee.nombre}</RecordField>
+            <RecordField inline label="Departamento">{employee.departamento}</RecordField>
+            <RecordField inline label="Área">{employee.area}</RecordField>
+            <RecordField inline label="Puesto">{employee.puesto}</RecordField>
+            <RecordField inline label="Turno">{employee.turno}</RecordField>
+            <RecordField inline label="Jefe directo">{employee.jefe_directo}</RecordField>
+            <RecordField inline label="Fecha de ingreso">{employee.fecha_ingreso ? formatDate(employee.fecha_ingreso) : null}</RecordField>
           </dl>
         )}
+        detail={canEdit && form ? <EmployeeEditFields form={form} onChange={change} /> : undefined}
         sections={sections}
+        previewSections={previewSections}
         remove={canEdit ? {
           title: "¿Eliminar empleado?",
           // El número es lo que identifica al empleado en la ficha (y es corto); el nombre solo si no tiene número.

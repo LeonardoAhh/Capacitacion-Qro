@@ -319,7 +319,7 @@ function OptionList({
       aria-multiselectable={multi || undefined}
       aria-activedescendant={items[active] ? `${listId}-${active}` : undefined}
       aria-label={ariaLabel}
-      className="focus-inset max-h-60 overflow-y-auto overscroll-contain p-1 scrollbar-thin"
+      className="focus-inset max-h-60 overflow-y-auto overscroll-contain p-1"
       onKeyDown={onKeyDown}
       tabIndex={-1}
     >

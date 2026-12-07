@@ -28,9 +28,6 @@ export interface KanbanTarjeta {
   repeticion: KanbanRepeticion
   /** Cuándo pasó a Concluido; null si no está concluida. Lo asigna la base de datos. */
   concluido_at: string | null
-  /** Pedido de apoyo al equipo, con nota breve opcional. */
-  necesita_apoyo: boolean
-  apoyo_nota: string | null
   /** Si tiene texto, la tarjeta está bloqueada: "esperando a…". */
   bloqueo_motivo: string | null
   /** Personas que participan además del responsable. */
@@ -45,18 +42,6 @@ export interface KanbanTarjeta {
 export type DatosTarjeta = Pick<KanbanTarjeta,
   "tipo" | "estado" | "prioridad" | "titulo" | "descripcion" | "fecha_inicio" | "fecha_limite" | "responsable_id" | "repeticion" | "colaboradores">
 
-export interface KanbanPlantilla {
-  id: string
-  nombre: string
-  tipo: KanbanTipo
-  prioridad: KanbanPrioridad
-  titulo: string
-  descripcion: string
-  repeticion: KanbanRepeticion
-}
-
-export type DatosPlantilla = Omit<KanbanPlantilla, "id">
-
 export interface KanbanMiembro {
   user_id: string
   nombre: string
@@ -65,9 +50,8 @@ export interface KanbanMiembro {
 }
 
 export const KANBAN_COLUMNS_SELECT =
-  "id,tipo,estado,prioridad,titulo,descripcion,fecha_inicio,fecha_limite,responsable_id,repeticion,concluido_at,necesita_apoyo,apoyo_nota,bloqueo_motivo,colaboradores,creado_por,actualizado_por,created_at,updated_at"
+  "id,tipo,estado,prioridad,titulo,descripcion,fecha_inicio,fecha_limite,responsable_id,repeticion,concluido_at,bloqueo_motivo,colaboradores,creado_por,actualizado_por,created_at,updated_at"
 
-export const KANBAN_PLANTILLAS_SELECT = "id,nombre,tipo,prioridad,titulo,descripcion,repeticion"
 
 export const KANBAN_COLUMNAS: { estado: KanbanEstado; label: string }[] = [
   { estado: "por_hacer", label: "Por hacer" },
@@ -104,7 +88,7 @@ export function esConcluidaAntigua(tarjeta: Pick<KanbanTarjeta, "estado" | "conc
 
 export const MAX_TITULO = 120
 export const MAX_DESCRIPCION = 1000
-/** Nota de apoyo y motivo de bloqueo. */
+/** Motivo de bloqueo. */
 export const MAX_NOTA = 200
 export const MAX_COLABORADORES = 10
 /** Tarjetas en progreso por persona antes de sugerir cerrar algo. */
@@ -127,13 +111,6 @@ export function inicial(nombre: string): string {
   return nombre.trim().charAt(0).toLocaleUpperCase("es-MX")
 }
 
-const FECHA_HORA = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short" })
-
-/** Marca de tiempo de la base de datos → "19 nov 2026, 14:30". */
-export function formatFechaHora(iso: string): string {
-  const date = new Date(iso)
-  return Number.isNaN(date.getTime()) ? "" : FECHA_HORA.format(date)
-}
 
 
 /** Rango legible: "18 nov a 22 nov", "Desde 18 nov", "Vence 22 nov". */
@@ -257,27 +234,7 @@ export function normalizarNota(texto: string): string | null {
   return limpio ? limpio.slice(0, MAX_NOTA) : null
 }
 
-export function plantillaDesdeTarjeta(tarjeta: KanbanTarjeta, nombre: string): DatosPlantilla {
-  const { tipo, prioridad, titulo, descripcion, repeticion } = tarjeta
-  return { nombre: normalizarTexto(nombre), tipo, prioridad, titulo, descripcion, repeticion }
-}
-
-export interface KanbanPaso {
-  id: string
-  tarjeta_id: string
-  texto: string
-  hecho: boolean
-  created_at: string
-}
-
-export interface KanbanComentario {
-  id: string
-  tarjeta_id: string
-  autor_id: string | null
-  texto: string
-  created_at: string
-}
-
+// "apoyo_tomado" y "comentario" ya no se generan; quedan por los avisos guardados antes.
 export type KanbanAvisoTipo = "asignada" | "colaborador" | "apoyo_tomado" | "comentario"
 
 export interface KanbanAviso {
@@ -290,13 +247,7 @@ export interface KanbanAviso {
   created_at: string
 }
 
-export const KANBAN_PASOS_SELECT = "id,tarjeta_id,texto,hecho,created_at"
-export const KANBAN_COMENTARIOS_SELECT = "id,tarjeta_id,autor_id,texto,created_at"
 export const KANBAN_AVISOS_SELECT = "id,tarjeta_id,tipo,titulo,actor_nombre,leido,created_at"
-/** Igual que la base de datos. */
-export const MAX_PASOS = 30
-export const MAX_PASO = 200
-export const MAX_COMENTARIO = 1000
 /** Avisos recientes que se muestran en la campana. */
 export const LIMITE_AVISOS = 30
 

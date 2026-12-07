@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { BadgeAlert, LayoutTemplate, List, Plus, RotateCw, SquareKanban } from "lucide-react"
+import { BadgeAlert, List, Plus, RotateCw, SquareKanban } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -12,17 +12,15 @@ import { KanbanCardDialog } from "@/components/content/kanban-card-dialog"
 import { KanbanColumn } from "@/components/content/kanban-column"
 import { KanbanCardRecord } from "@/components/content/kanban-card-record"
 import { KanbanList } from "@/components/content/kanban-list"
-import { KanbanAccionesProvider, type KanbanAcciones, type ResumenTarjeta } from "@/components/content/kanban-meta"
-import { KanbanMiDia } from "@/components/content/kanban-mi-dia"
+import { KanbanAccionesProvider, type KanbanAcciones } from "@/components/content/kanban-meta"
 import { KanbanNotaDialog, type KanbanNotaConfig } from "@/components/content/kanban-nota-dialog"
-import { KanbanPlantillasDialog } from "@/components/content/kanban-plantillas-dialog"
 import { useKanban, type CambiosTarjeta } from "@/lib/hooks/useKanban"
 import { useUser } from "@/lib/hooks/useUser"
 import { notify } from "@/lib/notify"
 import {
   enProgresoDe, esConcluidaAntigua, KANBAN_COLUMNAS, leerNuevaTarjeta, LIMITE_EN_PROGRESO,
-  MAX_TITULO, ordenarTarjetas, PARAM_TARJETA, plantillaDesdeTarjeta,
-  type DatosTarjeta, type KanbanEstado, type KanbanPlantilla, type KanbanTarjeta, type TarjetaDesde,
+  ordenarTarjetas, PARAM_TARJETA,
+  type DatosTarjeta, type KanbanEstado, type KanbanTarjeta, type TarjetaDesde,
 } from "@/lib/kanban"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { Pista } from "@/components/ui/tooltip"
@@ -83,22 +81,19 @@ function KanbanEnlaces({ listo, onAbrir, onNueva }: {
 
 export default function KanbanPage() {
   const {
-    tarjetas, miembros, plantillas, miDia, loading, error, recargar,
-    pasos, comentarios, crear, actualizar, mover, eliminar, quitar, alternarMiDia, crearPlantilla, eliminarPlantilla,
-    agregarPaso, marcarPaso, eliminarPaso, comentar, eliminarComentario,
+    tarjetas, miembros, loading, error, recargar, crear, actualizar, mover, eliminar, quitar,
   } = useKanban()
   const userId = useUser().user?.id ?? null
   // La vista guardada se lee al hidratar; la que se elija después manda.
   const guardada = useLecturaNavegador(leerVista, null)
   const [elegida, setVista] = useState<Vista | null>(null)
   const vista = elegida ?? guardada ?? "tablero"
-  const [dialog, setDialog] = useState<{ tarjeta: KanbanTarjeta | null; estado: KanbanEstado; base?: DatosTarjeta; duplicando?: boolean } | null>(null)
+  const [dialog, setDialog] = useState<{ tarjeta: KanbanTarjeta | null; estado: KanbanEstado; base?: DatosTarjeta } | null>(null)
   const [nota, setNota] = useState<KanbanNotaConfig | null>(null)
   // Solo el id: la tarjeta se toma de la lista para reflejar cambios en tiempo real.
   const [detalleId, setDetalleId] = useState<string | null>(null)
   // Tarjeta recién eliminada: muestra el aviso y cae (RemovedCard) antes de salir del tablero.
   const [removingId, setRemovingId] = useState<string | null>(null)
-  const [verPlantillas, setVerPlantillas] = useState(false)
   // Las concluidas antiguas quedan ocultas hasta pedirlas; se recuerda solo en esta visita.
   const [verAnteriores, setVerAnteriores] = useState(false)
 
@@ -123,22 +118,6 @@ export default function KanbanPage() {
   }, [tarjetas, verAnteriores])
   // La lista sigue el orden de las columnas y, dentro de cada estado, el mismo orden del tablero.
   const enLista = useMemo(() => porColumna.flatMap(columna => columna.tarjetas), [porColumna])
-  const deMiDia = useMemo(() => ordenarTarjetas(tarjetas.filter(tarjeta => miDia.has(tarjeta.id))), [tarjetas, miDia])
-  const resumenes = useMemo(() => {
-    const mapa = new Map<string, ResumenTarjeta>()
-    const de = (id: string) => {
-      const actual = mapa.get(id) ?? { pasos: 0, hechos: 0, comentarios: 0 }
-      mapa.set(id, actual)
-      return actual
-    }
-    for (const paso of pasos) {
-      const resumen = de(paso.tarjeta_id)
-      resumen.pasos += 1
-      if (paso.hecho) resumen.hechos += 1
-    }
-    for (const comentario of comentarios) de(comentario.tarjeta_id).comentarios += 1
-    return mapa
-  }, [pasos, comentarios])
   const detalle = detalleId ? tarjetas.find(tarjeta => tarjeta.id === detalleId) ?? null : null
 
   // Estables para el efecto de KanbanEnlaces.
@@ -246,92 +225,8 @@ export default function KanbanPage() {
     }
   }
 
-  async function handleDeleteComentario(id: string) {
-    const confirmed = await notify.confirm({
-      title: "Eliminar comentario",
-      description: "Se eliminará tu comentario para todo el equipo.",
-      confirmLabel: "Eliminar",
-      tone: "destructive",
-      appearance: "minimal",
-    })
-    if (!confirmed) return
-    try {
-      await eliminarComentario(id)
-    } catch (cause) {
-      notify.error(mensaje(cause, "No se pudo eliminar el comentario"))
-    }
-  }
-
-  async function handleDeletePlantilla(plantilla: KanbanPlantilla) {
-    const confirmed = await notify.confirm({
-      title: "Eliminar plantilla",
-      description: `Se eliminará «${plantilla.nombre}» para todo el equipo. Las tarjetas creadas con ella no cambian.`,
-      confirmLabel: "Eliminar",
-      tone: "destructive",
-      appearance: "minimal",
-    })
-    if (!confirmed) return
-    try {
-      await eliminarPlantilla(plantilla.id)
-      notify.success("Plantilla eliminada")
-    } catch (cause) {
-      notify.error(mensaje(cause, "No se pudo eliminar la plantilla"))
-    }
-  }
-
   const acciones: KanbanAcciones = {
-    userId,
-    miDia,
-    resumenes,
     ver: tarjeta => setDetalleId(tarjeta.id),
-    mover: (tarjeta, estado) => void handleMove(tarjeta.id, estado),
-    duplicar: tarjeta => {
-      const { tipo, estado, prioridad, titulo, descripcion, fecha_inicio, fecha_limite, responsable_id, repeticion, colaboradores } = tarjeta
-      setDialog({
-        tarjeta: null, estado, duplicando: true,
-        base: { tipo, estado, prioridad, titulo, descripcion, fecha_inicio, fecha_limite, responsable_id, repeticion, colaboradores },
-      })
-    },
-    guardarPlantilla: tarjeta => setNota({
-      title: "Guardar como plantilla",
-      description: tarjeta.titulo,
-      label: "Nombre de la plantilla",
-      required: true,
-      confirmLabel: "Guardar plantilla",
-      inicial: tarjeta.titulo.slice(0, MAX_TITULO),
-      maxLength: MAX_TITULO,
-      onSave: async nombre => {
-        await crearPlantilla(plantillaDesdeTarjeta(tarjeta, nombre))
-        notify.success("Plantilla guardada")
-      },
-    }),
-    alternarMiDia: tarjeta => {
-      const agregar = !miDia.has(tarjeta.id)
-      alternarMiDia(tarjeta.id, agregar)
-        .then(() => notify.success(agregar ? "Agregada a tu día" : "Quitada de tu día"))
-        .catch(cause => notify.error(mensaje(cause, "No se pudo actualizar tu día")))
-    },
-    pedirApoyo: tarjeta => setNota({
-      title: "Pedir apoyo",
-      description: tarjeta.titulo,
-      label: "¿En qué necesitas apoyo?",
-      required: false,
-      confirmLabel: "Pedir apoyo",
-      onSave: async texto => {
-        await actualizar(tarjeta.id, { necesita_apoyo: true, apoyo_nota: texto || null })
-        notify.success("El equipo verá que pides apoyo")
-      },
-    }),
-    quitarApoyo: tarjeta => void cambiar(tarjeta, { necesita_apoyo: false, apoyo_nota: null }, "Pedido de apoyo retirado"),
-    // Sin responsable, quien toma la tarjeta queda a cargo; si ya hay uno, se suma como colaborador.
-    tomar: tarjeta => {
-      if (!userId) return
-      const cambios: CambiosTarjeta = tarjeta.responsable_id
-        ? { colaboradores: [...tarjeta.colaboradores, userId] }
-        : { responsable_id: userId }
-      void cambiar(tarjeta, { ...cambios, necesita_apoyo: false, apoyo_nota: null },
-        tarjeta.responsable_id ? "Te sumaste como colaborador" : "Ahora eres responsable")
-    },
     bloquear: tarjeta => setNota({
       title: "Marcar bloqueada",
       description: tarjeta.titulo,
@@ -366,12 +261,6 @@ export default function KanbanPage() {
           </Tabs>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            {plantillas.length > 0 && (
-              <Pista texto={"Plantillas"}><Button type="button" variant="outline" size="sm" className="w-(--control-height-sm) px-0" aria-label={`Plantillas (${plantillas.length})`}
-                onClick={() => setVerPlantillas(true)}>
-                <LayoutTemplate aria-hidden="true" />
-              </Button></Pista>
-            )}
             <Pista texto={"Nueva tarjeta"}><Button type="button" size="sm"
               className="w-(--control-height-sm) px-0 @3xl:w-auto @3xl:px-3" disabled={loading || Boolean(error)}
               onClick={() => setDialog({ tarjeta: null, estado: "por_hacer" })}>
@@ -391,20 +280,21 @@ export default function KanbanPage() {
             </div>
           </Alert>
         ) : loading ? (
-          <div role="status" aria-busy="true" className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <div role="status" aria-busy="true" className="grid gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">
             <span className="sr-only">Cargando tablero</span>
             {KANBAN_COLUMNAS.map(columna => <Skeleton key={columna.estado} aria-hidden="true" className="h-40 rounded-xl" />)}
           </div>
         ) : (
           <>
-            <KanbanMiDia tarjetas={deMiDia} />
             {vista === "lista" ? (
               <div className="grid gap-2">
                 <KanbanList tarjetas={enLista} miembros={miembrosPorId} />
                 {verAnterioresBoton}
               </div>
             ) : (
-              <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-4">
+              <div className="grid items-start gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">
+                {/* Columnas por el ancho de la página (@container), no de la pantalla: con el panel
+                    derecho abierto bajan a 2 o 1 en lugar de quedar 4 angostas. */}
                 {porColumna.map(columna => (
                   <KanbanColumn key={columna.estado} estado={columna.estado} label={columna.label} tarjetas={columna.tarjetas}
                     miembros={miembrosPorId}
@@ -418,31 +308,16 @@ export default function KanbanPage() {
 
         {dialog && (
           <KanbanCardDialog key={dialog.tarjeta?.id ?? `nueva-${dialog.estado}`} tarjeta={dialog.tarjeta}
-            estadoInicial={dialog.estado} base={dialog.base} duplicando={dialog.duplicando} miembros={miembros} plantillas={plantillas}
+            estadoInicial={dialog.estado} base={dialog.base} miembros={miembros}
             onClose={() => setDialog(null)} onSave={handleSave} />
         )}
         {!dialog && (
-          <KanbanCardRecord key={detalle?.id ?? "sin-ficha"} tarjeta={detalle} miembros={miembros} miembrosPorId={miembrosPorId} userId={userId}
-            pasos={detalle ? pasos.filter(paso => paso.tarjeta_id === detalle.id) : []}
-            comentarios={detalle ? comentarios.filter(comentario => comentario.tarjeta_id === detalle.id) : []}
+          <KanbanCardRecord key={detalle?.id ?? "sin-ficha"} tarjeta={detalle} miembros={miembros} miembrosPorId={miembrosPorId}
             onClose={() => setDetalleId(null)}
             onSave={saveFromFicha}
-            onDelete={deleteFromFicha}
-            onAgregarPaso={texto => detalle ? agregarPaso(detalle.id, texto) : Promise.resolve()}
-            onMarcarPaso={(paso, hecho) => {
-              marcarPaso(paso.id, hecho).catch(cause => notify.error(mensaje(cause, "No se pudo actualizar el paso")))
-            }}
-            onEliminarPaso={paso => {
-              eliminarPaso(paso.id).catch(cause => notify.error(mensaje(cause, "No se pudo eliminar el paso")))
-            }}
-            onComentar={texto => detalle ? comentar(detalle.id, texto) : Promise.resolve()}
-            onEliminarComentario={comentario => void handleDeleteComentario(comentario.id)} />
+            onDelete={deleteFromFicha} />
         )}
         {nota && <KanbanNotaDialog config={nota} onClose={() => setNota(null)} />}
-        {verPlantillas && (
-          <KanbanPlantillasDialog plantillas={plantillas} onClose={() => setVerPlantillas(false)}
-            onDelete={plantilla => void handleDeletePlantilla(plantilla)} />
-        )}
       </div>
     </KanbanAccionesProvider>
   )

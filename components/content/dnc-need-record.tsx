@@ -3,16 +3,18 @@
 import { useState } from "react"
 import { ShieldCheck } from "lucide-react"
 import { RecordDialog } from "@/components/ui/record-dialog"
+import { RECORD_FIELDS_INLINE, RecordField } from "@/components/ui/record-field"
 import { SaveStatus } from "@/components/ui/save-status"
 import { useAutosave } from "@/lib/hooks/useAutosave"
-import type { DatosNecesidad, DncCourse, DncNecesidad, DncPosition, ProgramacionCurso } from "@/lib/dnc"
+import { puestosDeNecesidad, type DatosNecesidad, type DncCourse, type DncNecesidad, type DncPosition, type ProgramacionCurso } from "@/lib/dnc"
+import { MESES } from "@/lib/plan-anual"
 import { DncNeedAuthorizationStep, DncNeedDetailsStep, DncNeedIdentityStep } from "./dnc-need-steps"
 import { faltaAutorizacion, faltaIdentidad, faltaJustificacion, formDeNecesidad, valorNecesidad } from "./dnc-need-dialog"
 
 /**
- * Ficha de una necesidad DNC (RecordDialog, como la del empleado): necesidad, puestos,
- * justificación y programación se editan juntos y se guardan solos; la autorización es su propio
- * apartado en el pie y Eliminar va a la izquierda.
+ * Ficha de una necesidad DNC (RecordDialog, como la del empleado): abre en vista previa con todos
+ * sus datos, autorización incluida. Al editar, necesidad, puestos, justificación y programación se
+ * editan juntos y se guardan solos; la autorización es su propio apartado en el pie.
  */
 export function DncNeedRecord({ necesidad, open, cursos, cursosLoading, cursosError, puestos, departmentName, programacionDe, onClose, onSave, onDelete }: {
   necesidad: DncNecesidad | null
@@ -66,6 +68,8 @@ export function DncNeedRecord({ necesidad, open, cursos, cursosLoading, cursosEr
   }
 
   const programacion = form.course_id ? programacionDe(form.course_id) : null
+  const puestosNecesidad = puestosDeNecesidad(form, puestos, departmentName)
+  const autorizacion = form.autorizacion === "autorizado" ? "Autorizado" : form.autorizacion === "no_autorizado" ? "No autorizado" : null
 
   return (
     <RecordDialog
@@ -74,6 +78,22 @@ export function DncNeedRecord({ necesidad, open, cursos, cursosLoading, cursosEr
       size="xl"
       title={necesidad.curso_nombre || "Necesidad"}
       status={<SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />}
+      preview={(
+        <dl className={RECORD_FIELDS_INLINE}>
+          <RecordField inline label="Necesidad">{form.necesidad}</RecordField>
+          <RecordField inline label="Curso">{necesidad.curso_nombre}</RecordField>
+          <RecordField inline label="Puestos">{Array.isArray(puestosNecesidad) ? puestosNecesidad.join(", ") : puestosNecesidad}</RecordField>
+          <RecordField inline label="Función o actividad">{form.funcion_actividad}</RecordField>
+          <RecordField inline label="Motivo">{form.motivo}</RecordField>
+          <RecordField inline label="Beneficio">{form.beneficio}</RecordField>
+          <RecordField inline label="Mes sugerido">{MESES[form.mes_sugerido - 1]}</RecordField>
+          <RecordField inline label="Tipo">{form.tipo === "interno" ? "Interno" : "Externo"}</RecordField>
+          <RecordField inline label="Autorización">{autorizacion ?? "Sin definir"}</RecordField>
+          {form.autorizacion === "no_autorizado" && (
+            <RecordField inline label="Motivo de no autorización">{form.motivo_no_autorizado}</RecordField>
+          )}
+        </dl>
+      )}
       detail={(
         <div className="grid gap-5 dense:gap-4">
           <DncNeedIdentityStep form={form} onChange={update} cursos={cursos} cursosLoading={cursosLoading}

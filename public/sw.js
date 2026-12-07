@@ -1,4 +1,4 @@
-// TIMESTAMP: 2026-12-04T10:19:39-06:00
+// TIMESTAMP: 2026-12-07T09:13:06-06:00
 const STATIC_CACHE = "vinoplastic-static-v5"
 const API_CACHE = "vinoplastic-api-v5"
 
@@ -64,9 +64,11 @@ self.addEventListener("fetch", (event) => {
 async function networkFirst(request, cacheName) {
   try {
     const response = await fetch(request)
-    if (response.ok) {
+    // Solo respuestas completas: una parcial (206, p. ej. audio o video por rangos) no se puede
+    // guardar en caché. Si guardar falla, la respuesta llega igual a la página.
+    if (response.status === 200) {
       const cache = await caches.open(cacheName)
-      cache.put(request, response.clone())
+      cache.put(request, response.clone()).catch(() => {})
     }
     return response
   } catch {

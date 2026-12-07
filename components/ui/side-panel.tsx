@@ -1,12 +1,16 @@
 "use client"
 
-import { useEffect, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, motion, type Transition } from "framer-motion"
 import { useAppReducedMotion } from "@/components/app-transition"
 import { DETAIL_SIDE_QUERY } from "@/components/ui/side-detail-panel"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
-import { useLugarPanel } from "@/lib/panel-derecho"
+import { congelarMain } from "@/lib/congelar-main"
+import { ultimoCambio, useLugarPanel } from "@/lib/panel-derecho"
+
+/** Abrir y cerrar con la misma curva: si un panel reemplaza a otro, el ancho total no cambia. */
+const ANCHO: Transition = { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
 
 /** Desde lg el panel cabe junto a main; debajo, la página quedaría demasiado angosta. */
 export const SIDE_PANEL_QUERY = DETAIL_SIDE_QUERY
@@ -34,6 +38,28 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
   const lateral = useMediaQuery(SIDE_PANEL_QUERY)
   const lugar = useLugarPanel()
   const reduced = useAppReducedMotion()
+  const internoRef = useRef<HTMLDivElement>(null)
+  const soltarRef = useRef<(() => void) | null>(null)
+  const previoRef = useRef(open)
+
+  // Al abrir o cerrar en escritorio, header y main toman su ancho final de una vez (como con la
+  // barra lateral): se recortan mientras el panel crece o se encoge, sin reacomodarse en cada cuadro.
+  // Antes de pintar, para que no se vea ni un cuadro reacomodado.
+  useLayoutEffect(() => {
+    if (previoRef.current === open) return
+    previoRef.current = open
+    if (!lateral || !lugar) return
+    // Un panel reemplaza a otro: uno crece mientras el otro se encoge con la misma curva, el ancho de main no cambia.
+    const { de, a } = ultimoCambio()
+    if (de && a) return
+    const ancho = internoRef.current?.offsetWidth ?? 0
+    soltarRef.current?.()
+    soltarRef.current = congelarMain(open ? -ancho : ancho)
+  }, [lateral, lugar, open])
+  const soltar = () => {
+    soltarRef.current?.()
+    soltarRef.current = null
+  }
 
   useEffect(() => {
     if (!open) return
@@ -61,19 +87,21 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
   if (lateral) {
     if (!lugar) return null
     // AnimatePresence va dentro del portal: necesita al panel como hijo directo para animar la salida.
+    // initial={false}: al cambiar de página el panel abierto aparece ya abierto en la nueva, sin crecer de nuevo.
     return createPortal(
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
       {/* El ancho se abre desde 0, como la barra lateral. Por dentro el ancho es fijo, así el
           contenido se recorta y no se reacomoda mientras se anima. */}
       {open && <motion.aside
         key={id}
         {...region}
         initial={reduced ? { opacity: 0 } : { width: 0 }}
-        animate={reduced ? { opacity: 1, transition: entrada } : { width: "auto", transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
-        exit={reduced ? { opacity: 0, transition: salida } : { width: 0, transition: salida }}
+        animate={reduced ? { opacity: 1, transition: entrada } : { width: "auto", transition: ANCHO }}
+        exit={reduced ? { opacity: 0, transition: salida } : { width: 0, transition: ANCHO }}
+        onAnimationComplete={soltar}
         className="h-full min-h-0 flex-none overflow-hidden bg-sidebar text-sidebar-foreground print:hidden"
       >
-        <div className="flex h-full min-h-0 w-(--assistant-panel-width) flex-col">
+        <div ref={internoRef} className="flex h-full min-h-0 w-(--assistant-panel-width) flex-col">
           <div className="flex h-(--workspace-header-height) shrink-0 items-center px-3 [&>*]:flex-1">{encabezado}</div>
           <div className="flex min-h-0 flex-1 flex-col border-t border-l border-border">{children}</div>
         </div>

@@ -37,10 +37,24 @@ export interface Novedad {
   titulo: string
   cambios: { seccion: SeccionNovedad; texto: string }[]
   /** Presentación interactiva en lugar de la lista (los `cambios` quedan como texto de respaldo). */
-  interactiva?: "asistente" | "asistente-funciones"
+  interactiva?: "asistente" | "asistente-funciones" | "mejoras"
 }
 
 export const CHANGELOG: readonly Novedad[] = [
+  {
+    id: "2026-12-07",
+    fecha: "2026-12-07",
+    titulo: "Mejoras en todo el sistema",
+    interactiva: "mejoras",
+    cambios: [
+      { seccion: "General", texto: "다리오 ahora está arriba, junto a la campana: tócalo y se abre a un lado sin tapar tu página." },
+      { seccion: "General", texto: "La campana abre tus avisos en el mismo lugar, a la derecha. Si abres uno, el otro se cierra." },
+      { seccion: "General", texto: "Las fichas de Kanban, Plantilla, Plan Anual, DNC y accidentes primero se ven completas; toca Editar para cambiar algo y Listo al terminar." },
+      { seccion: "General", texto: "Las tarjetas de Kanban se leen más fácil y para cambiarlas de columna se arrastran. Ya no están checklist, comentarios, plantillas, Mi día ni pedir apoyo." },
+      { seccion: "Diseño", texto: "Al abrir el sistema te recibe el logo de ViñoPlastic, que se arma antes de entrar. Sale una vez y lo saltas tocando la pantalla." },
+      { seccion: "Diseño", texto: "Se ve bien en celular, tablet y computadora. Cargar cursos ya no se queda cargando, Kanban acomoda sus columnas al espacio que tienes y hay una nueva barra para desplazarte." },
+    ],
+  },
   {
     id: "2026-12-04-3",
     fecha: "2026-12-04",

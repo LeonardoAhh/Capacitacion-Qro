@@ -1,5 +1,6 @@
 "use client"
 
+import { RECORD_FIELDS_INLINE, RecordField } from "@/components/ui/record-field"
 import { useState } from "react"
 import { RecordDialog } from "@/components/ui/record-dialog"
 import { SaveStatus } from "@/components/ui/save-status"
@@ -8,15 +9,6 @@ import { MESES, nombreCursoPlan, type CursoPlan, type DatosCurso } from "@/lib/p
 import {
   cursoPlanForm, datosDeCurso, faltaEnCurso, PlanAnualCourseFields, type CatalogoCursos, type CursoPlanForm,
 } from "./plan-anual-course-dialog"
-
-function Field({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-body-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 break-words text-label-sm text-foreground">{value || "—"}</dd>
-    </div>
-  )
-}
 
 /**
  * Ficha del curso del plan anual (RecordDialog, como la del empleado): quien edita cambia los
@@ -75,17 +67,18 @@ export function PlanAnualCourseRecord({ curso, open, canEdit, catalog, catalogLo
       size="sm"
       title={nombreCursoPlan(curso)}
       status={canEdit ? <SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} /> : undefined}
+      preview={(
+        <dl className={RECORD_FIELDS_INLINE}>
+          <RecordField inline label="Mes">{mes}</RecordField>
+          <RecordField inline label="Tipo de curso">{curso.tipo === "interno" ? "Interno" : "Externo"}</RecordField>
+          <RecordField inline label="Área que solicita">{curso.area_solicitante}</RecordField>
+          <RecordField inline label="Aplica para">{curso.aplica_para}</RecordField>
+        </dl>
+      )}
       detail={canEdit ? (
         <PlanAnualCourseFields curso={curso} form={form} onChange={change}
           catalog={catalog} catalogLoading={catalogLoading} catalogError={catalogError} />
-      ) : (
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Mes" value={mes} />
-          <Field label="Tipo de curso" value={curso.tipo === "interno" ? "Interno" : "Externo"} />
-          <Field label="Área que solicita" value={curso.area_solicitante} />
-          <Field label="Aplica para" value={curso.aplica_para} />
-        </dl>
-      )}
+      ) : undefined}
       remove={canEdit ? {
         title: "¿Eliminar curso?",
         description: <p>Se eliminará «{nombreCursoPlan(curso)}» de {mes}. No se puede deshacer.</p>,

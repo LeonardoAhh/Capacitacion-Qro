@@ -30,7 +30,7 @@ const SLIDE_CLASSES =
  * en móvil conserva 44px de hit area y body-md (15px) para tacto.
  */
 const PANEL_CLASSES = cn(
-  "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[10rem] max-w-[calc(100vw-1rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-1 scrollbar-thin",
+  "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[10rem] max-w-[calc(100vw-1rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-1",
   "ui-floating-surface bg-popover text-body-md text-popover-foreground md:text-body-sm",
   ANIMATE_CLASSES,
   SLIDE_CLASSES,

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useState, type ReactNode } from "react"
-import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import type { ModalSize } from "@/components/ui/dialog"
@@ -69,8 +69,15 @@ export interface RecordDialogProps {
   /** Nombre del registro: título del detalle. */
   title: string
   size?: ModalSize
-  /** Detalle del registro: campos editables que se guardan solos o datos de solo lectura. */
-  detail: ReactNode
+  /** Detalle editable: campos que se guardan solos. Sin él (quien no puede editar) solo hay vista previa. */
+  detail?: ReactNode
+  /**
+   * Vista previa de solo lectura. Si se da, el modal abre aquí; Editar pasa al detalle y Listo
+   * regresa. En la previa solo se ofrecen los `previewSections`; `sections`, mientras se edita.
+   */
+  preview?: ReactNode
+  /** Apartados que se ofrecen en la vista previa: de solo lectura o acciones como imprimir. */
+  previewSections?: RecordDialogSection[]
   /** Estado del autoguardado junto al título (p. ej. SaveStatus); también en las secciones. */
   status?: ReactNode
   /** Apartados secundarios: filas bajo el detalle que entran a su propia vista. */
@@ -81,17 +88,18 @@ export interface RecordDialogProps {
 }
 
 /**
- * Un solo modal para ver, editar y borrar un registro. El detalle se edita en sus propios campos
- * (sin vista de edición aparte). Los apartados secundarios y borrar entran deslizándose a su propia
+ * Un solo modal para ver, editar y borrar un registro. El detalle se edita en sus propios campos;
+ * con `preview`, primero se ve de solo lectura y se edita con Editar. Los apartados secundarios y borrar entran deslizándose a su propia
  * vista dentro del mismo modal; el alto se ajusta solo. Al borrar, el modal se cierra y quien lo usa
  * anima la salida del registro en su lista. Con movimiento reducido, las vistas cambian sin desplazarse.
  */
-export function RecordDialog({ open, onClose, title, size = "md", detail, status, sections = [], navigation, remove }: RecordDialogProps) {
+export function RecordDialog({ open, onClose, title, size = "md", detail, preview, previewSections = [], status, sections = [], navigation, remove }: RecordDialogProps) {
   const confirmId = useId()
   const [view, setView] = useState<RecordView>("detail")
   const [direction, setDirection] = useState(1)
   const [busy, setBusy] = useState(false)
   const [typed, setTyped] = useState("")
+  const [editing, setEditing] = useState(false)
 
   // Cada apertura empieza en el detalle.
   const [wasOpen, setWasOpen] = useState(open)
@@ -99,6 +107,7 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, status
     setWasOpen(open)
     if (open) {
       setView("detail")
+      setEditing(false)
       setTyped("")
       setBusy(false)
     }
@@ -109,7 +118,16 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, status
     setView(next)
   }
 
-  const section = view.startsWith("section:") ? sections.find(item => `section:${item.id}` === view) : undefined
+  const canEdit = detail !== undefined && detail !== null
+  const previewing = Boolean(preview) && (!editing || !canEdit)
+  // Los apartados de la vista en curso: los de la previa o los de edición.
+  const visibleSections = previewing ? previewSections : sections
+  const toggleEditing = (next: boolean) => {
+    setDirection(next ? 1 : -1)
+    setEditing(next)
+  }
+
+  const section = view.startsWith("section:") ? visibleSections.find(item => `section:${item.id}` === view) : undefined
   const headerTitle = section ? section.title : view === "delete" && remove ? remove.title : title
 
   const close = () => { if (!busy) onClose() }
@@ -143,7 +161,7 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, status
 
   const headerAside = (
     <>
-      {(view === "detail" || (section && !section.hideStatus)) && status}
+      {((view === "detail" && !previewing) || (section && !section.hideStatus && !previewing)) && status}
       {view === "detail" && hasNavigation && navigation && (
         <nav aria-label="Cambiar de registro" className="flex shrink-0 items-center">
           <Button
@@ -182,8 +200,8 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, status
         onClose={close}
       />
 
-      <ModalViews view={view} direction={direction} focusOnEnter={view !== "detail"}>
-        {view === "detail" && detail}
+      <ModalViews view={previewing && view === "detail" ? "preview" : view} direction={direction} focusOnEnter={view !== "detail"}>
+        {view === "detail" && (previewing ? preview : detail)}
         {section?.content}
         {view === "delete" && remove && (
           <div className="space-y-4">
@@ -202,10 +220,14 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, status
       </ModalViews>
 
       {/* Toda la navegación vive en el pie: Eliminar a la izquierda, los apartados a la derecha. */}
-      {view === "detail" && (remove || sections.length > 0) && (
+      {/* Con vista previa: Editar en la previa y Listo al editar, siempre a la derecha. */}
+      {view === "detail" && (remove || visibleSections.length > 0 || (preview && canEdit)) && (
         <ModalFooter
           secondaryAction={remove ? { label: "Eliminar", icon: <Trash2 aria-hidden="true" />, onClick: () => go("delete"), variant: "ghost", destructive: true } : undefined}
-          actions={sections.map(item => ({ label: item.label ?? item.title, icon: item.icon, onClick: () => go(`section:${item.id}`) }))}
+          actions={visibleSections.map(item => ({ label: item.label ?? item.title, icon: item.icon, onClick: () => go(`section:${item.id}`) }))}
+          onConfirm={preview && canEdit ? () => toggleEditing(!editing) : undefined}
+          confirmLabel={editing ? "Listo" : "Editar"}
+          confirmIcon={editing ? <Check aria-hidden="true" /> : <Pencil aria-hidden="true" />}
         />
       )}
       {/* Las subvistas regresan igual que la confirmación de borrado: "Atrás" en el pie. */}

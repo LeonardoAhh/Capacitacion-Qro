@@ -206,7 +206,11 @@ export default function CapacitacionContent() {
       coursesLoaded.current = true
     }
     catch (err) { console.error("Error loading courses:", err); notify.error("No se pudieron cargar los cursos") }
-    finally { setLoadingCourses(false) }
+    finally {
+      setLoadingCourses(false)
+      // También si falló: se avisa con el toast y el apartado no se queda en el esqueleto.
+      setCoursesReady(true)
+    }
   }, [fetchCourses])
 
   const loadEmployees = useCallback((refresh = false) => {
@@ -326,11 +330,7 @@ export default function CapacitacionContent() {
   useEffect(() => {
     loadPositionData()
     loadEmployees()
-    const guardado = leerApartadoGuardado()
-    if (guardado === "cursos") void loadCoursesTabData()
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial del apartado abierto, como los demás cargadores de este efecto.
-    else if (guardado === "cargar-cursos") void loadCoursesData()
-  }, [loadCoursesData, loadCoursesTabData, loadEmployees, loadPositionData])
+  }, [loadEmployees, loadPositionData])
 
   useEffect(() => {
     if (!supervisesEvaluations) return
@@ -354,17 +354,11 @@ export default function CapacitacionContent() {
     return () => { active = false }
   }, [supervisesEvaluations])
 
-  const handleTabChange = useCallback(async (next: PlantillaTab) => {
+  const handleTabChange = useCallback((next: PlantillaTab) => {
     setChosenTab(next)
     window.history.replaceState(null, "", hrefDeApartado(next))
     try { sessionStorage.setItem(TAB_STORAGE_KEY, next) } catch { /* ignore */ }
-    if (next === "cursos") {
-      await loadCoursesTabData()
-    } else if (next === "cargar-cursos" && !coursesLoaded.current) {
-      // Solo el catálogo: la plantilla ya está en memoria.
-      await loadCoursesData()
-    }
-  }, [loadCoursesData, loadCoursesTabData])
+  }, [])
 
   const handleSaveNewPos = useCallback(async (name: string, departmentId: string, tipo: TipoDesempeno) => {
     setNewPosSaving(true)
@@ -495,6 +489,14 @@ export default function CapacitacionContent() {
   const secciones = canEdit ? SECCIONES : SECCIONES.filter(seccion => !SOLO_EDICION.includes(seccion.id))
   const currentTab: PlantillaTab = employeesOnly || !secciones.some(seccion => seccion.id === activeTab) ? "historial" : activeTab
 
+  // Los datos del apartado se piden según el que está a la vista, llegue como llegue: pestaña,
+  // recarga o un enlace con ?seccion= estando ya en Plantilla (p. ej. desde el asistente).
+  useEffect(() => {
+    if (currentTab === "cursos") void loadCoursesTabData()
+    // Solo el catálogo: la plantilla ya está en memoria.
+    else if (currentTab === "cargar-cursos" && !coursesLoaded.current) void loadCoursesData()
+  }, [currentTab, loadCoursesData, loadCoursesTabData])
+
   return (
     <>
       <SectionNavLayout
@@ -509,7 +511,7 @@ export default function CapacitacionContent() {
         ) : currentTab === "cargar-cursos" ? (
           <CargarCursosPage employees={employees} courses={courses}
             // Sin catálogo aún (recién abierto el apartado): carga, no una lista vacía.
-            loading={loadingEmployees || loadingCourses || courses.length === 0}
+            loading={loadingEmployees || loadingCourses || !coursesReady}
             onSaved={invalidateCoursesTabData} />
         ) : currentTab === "incidencias" ? (
           <IncidenciasBulkImport
