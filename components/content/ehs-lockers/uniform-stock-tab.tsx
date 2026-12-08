@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { Fragment, useMemo, useState, type CSSProperties } from "react"
 import { CalendarClock, ClipboardList, History, Minus, Package, PackageCheck, Plus, Shirt, Tag, Trash2 } from "lucide-react"
@@ -32,7 +33,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { TablePagination } from "@/components/ui/table-pagination"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Pista } from "@/components/ui/tooltip"
-import { PanelEmpty } from "@/components/dashboard-panel"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
 import { notify } from "@/lib/notify"
@@ -1307,10 +1307,10 @@ export function UniformStockTab({
 
       {groupedStock.length === 0 ? (
         <Card>
-          <PanelEmpty
+          <EmptyState
             icon={<Package className="size-6 text-muted-foreground" aria-hidden="true" />}
             title="Sin uniformes en inventario."
-            hint={
+            description={
               canEdit
                 ? "Registra el primer artículo y talla arriba para llevar las existencias."
                 : "Aún no hay existencias registradas."
@@ -1346,7 +1346,7 @@ export function UniformStockTab({
             style={{ "--data-table-min": canEdit ? "37rem" : "34rem" } as CSSProperties}
           >
             <caption className="sr-only">Stock de uniformes</caption>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead scope="col" className="text-eyebrow uppercase">Artículo</TableHead>
                 <TableHead scope="col" className="w-16 px-2 text-eyebrow uppercase">Talla</TableHead>
@@ -1418,10 +1418,10 @@ export function UniformStockTab({
           )}
           {paginatedPending.length === 0 ? (
             <Card>
-              <PanelEmpty
+              <EmptyState
                 icon={<CalendarClock className="size-6 text-muted-foreground" aria-hidden="true" />}
                 title="Sin entregas pendientes o próximas."
-                hint="Aquí aparecen empleados al cumplir 30 días de ingreso o en su aniversario anual."
+                description="Aquí aparecen empleados al cumplir 30 días de ingreso o en su aniversario anual."
               />
             </Card>
           ) : (
@@ -1571,7 +1571,7 @@ export function UniformStockTab({
                 style={{ "--data-table-min": canEdit ? "37rem" : "34rem" } as CSSProperties}
               >
                 <caption className="sr-only">Entregas pendientes de uniformes por 30 días y aniversario</caption>
-                <TableHeader className="bg-muted/50">
+                <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead scope="col" className="text-eyebrow uppercase">Empleado</TableHead>
                     <TableHead scope="col" className="hidden w-44 px-2 text-eyebrow uppercase xl:table-cell">Departamento</TableHead>
@@ -1770,10 +1770,10 @@ export function UniformStockTab({
         <TabsContent value="entregas" className="mt-4">
           {groupedDeliveries.length === 0 ? (
             <Card>
-              <PanelEmpty
+              <EmptyState
                 icon={<History className="size-6 text-muted-foreground" aria-hidden="true" />}
                 title="Sin entregas registradas."
-                hint="Usa Entregar en Lockers y tallas o en Pendientes para descontar stock y guardar el historial."
+                description="Usa Entregar en Lockers y tallas o en Pendientes para descontar stock y guardar el historial."
               />
             </Card>
           ) : (
@@ -1846,7 +1846,7 @@ export function UniformStockTab({
                 style={{ "--data-table-min": canEdit ? "37rem" : "34rem" } as CSSProperties}
               >
                 <caption className="sr-only">Historial de entregas de uniformes</caption>
-                <TableHeader className="bg-muted/50">
+                <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead scope="col" className="text-eyebrow uppercase">Empleado</TableHead>
                     <TableHead scope="col" className="w-40 px-2 text-eyebrow uppercase">Entregado</TableHead>

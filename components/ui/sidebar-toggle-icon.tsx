@@ -1,7 +1,8 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { APP_TRANSITION_EASE, useAppReducedMotion } from "@/components/app-transition"
+import { useAppReducedMotion } from "@/components/app-transition"
+import { MOTION } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 // Mismos puntos en ambos estados para que la flecha se transforme (morph) en lugar de cambiar de golpe.
@@ -17,7 +18,7 @@ const FLECHA = {
  */
 export function SidebarToggleIcon({ collapsed, className }: { collapsed: boolean; className?: string }) {
   const reducedMotion = useAppReducedMotion()
-  const transition = reducedMotion ? { duration: 0 } : { duration: 0.28, ease: APP_TRANSITION_EASE }
+  const transition = reducedMotion ? { duration: 0 } : { duration: MOTION.layout, ease: MOTION.easeOut }
 
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"

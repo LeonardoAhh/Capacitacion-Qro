@@ -92,7 +92,7 @@ export default function KanbanPage() {
   const [nota, setNota] = useState<KanbanNotaConfig | null>(null)
   // Solo el id: la tarjeta se toma de la lista para reflejar cambios en tiempo real.
   const [detalleId, setDetalleId] = useState<string | null>(null)
-  // Tarjeta recién eliminada: muestra el aviso y cae (RemovedCard) antes de salir del tablero.
+  // Tarjeta recién eliminada: muestra el aviso y se recoge (RemovedCard) antes de salir del tablero.
   const [removingId, setRemovingId] = useState<string | null>(null)
   // Las concluidas antiguas quedan ocultas hasta pedirlas; se recuerda solo en esta visita.
   const [verAnteriores, setVerAnteriores] = useState(false)
@@ -210,7 +210,7 @@ export default function KanbanPage() {
     setRemovingId(current => current === id ? null : current)
   }
 
-  /** Borrado real desde la ficha; la tarjeta muestra "Tarjeta eliminada" y cae (RemovedCard). */
+  /** Borrado real desde la ficha; la tarjeta muestra "Tarjeta eliminada" y se recoge (RemovedCard). */
   async function deleteFromFicha(tarjeta: KanbanTarjeta) {
     try {
       await eliminar(tarjeta.id)

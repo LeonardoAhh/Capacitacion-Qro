@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import React, { useState, useMemo, useCallback } from "react"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
@@ -25,7 +26,6 @@ import {
 import { useRole } from "@/lib/hooks"
 import { HeaderSearch } from "@/components/ui/header-search"
 import type { ConfirmarPromocionInput, EmpleadoPromocion, ExamenPromocionInput } from "@/lib/promociones/types"
-import { PROMOTION_ICON } from "@/lib/promociones/icon-styles"
 
 import {
   isHabilitado,
@@ -227,17 +227,11 @@ export default function PromocionesContent({
       {loading ? (
         <PromotionTableSkeleton table={tablas.con} rows={PAGE_SIZE} />
       ) : empleados.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center rounded-xl border border-dashed bg-card">
-          <div className="mb-4 rounded-md border border-border bg-card p-4">
-            <ChartNoAxesColumnIncreasing aria-hidden="true" className={`${PROMOTION_ICON.emptyState} text-primary-text`} />
-          </div>
-          <h3 className="text-heading-md text-foreground mb-1">Sin datos de empleados</h3>
-          <p className="text-body-md text-muted-foreground max-w-sm">
-            Carga los datos de empleados con sus evaluaciones de desempeño y el sistema calculará automáticamente la aptitud para promoción.
-          </p>
-        </div>
+        <EmptyState icon={<ChartNoAxesColumnIncreasing aria-hidden="true" className="size-6 text-muted-foreground" />}
+          title="Sin datos de empleados"
+          description="Carga los datos de empleados con sus evaluaciones de desempeño y el sistema calculará automáticamente la aptitud para promoción." />
       ) : todosOrdenados.length === 0 ? (
-        <div className="text-center py-10 text-muted-foreground text-body-md">Sin resultados para los filtros aplicados</div>
+        <EmptyState>Sin resultados para los filtros aplicados</EmptyState>
       ) : (
         <PromotionTable tables={tablas}
           pagination={{ page: pagina, pageSize: PAGE_SIZE, total: todosOrdenados.length, onPageChange: setPagina, label: "Paginación de empleados" }} />

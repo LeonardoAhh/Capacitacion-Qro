@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useMemo } from "react"
@@ -21,12 +22,10 @@ import {
 import type { Department, Position } from "@/lib/hooks"
 import { puestoCursosHref } from "@/components/content/plantilla-paths"
 import { useRegresoPlantilla } from "@/components/content/plantilla-return-state"
-import { cn } from "@/lib/utils"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 12
 const PUESTOS_RETURN_STATE_KEY = "plantilla:puestos-return-state"
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 interface CapPositionsTabProps {
   departments: Department[]
@@ -116,19 +115,19 @@ export function CapPositionsTab({
           {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
         </div>
       ) : filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
+        <EmptyState>
           {positions.length === 0
             ? "Aún no hay puestos registrados."
             : "No se encontraron puestos con ese filtro."}
-        </p>
+        </EmptyState>
       ) : (
         <Card ref={tablaRef} className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Puestos; abre uno para ver sus cursos</caption>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={HEAD}>Puesto</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-56 sm:table-cell")}>Departamento</TableHead>
+                <TableHead scope="col">Puesto</TableHead>
+                <TableHead scope="col" className="hidden w-56 sm:table-cell">Departamento</TableHead>
                 {!isReadOnly && <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>}
               </TableRow>
             </TableHeader>

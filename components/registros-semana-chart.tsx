@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, type ReactNode } from "react"
@@ -7,10 +8,8 @@ import { AutoHeight } from "@/components/ui/auto-height"
 import { FilterBar, type Filter, type FilterFieldDef, type FilterOption } from "@/components/ui/filter-token-bar"
 import { SeriesLineChart } from "@/components/ui/line-chart"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import {
-  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelEmpty, PanelError, PanelLegend,
-  panelChartClass,
-} from "@/components/dashboard-panel"
+import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelError, PanelLegend,
+  panelChartClass } from "@/components/dashboard-panel"
 import { hoyISO, inicioMes, inicioSemanaNomina, semanaNomina, sumarDias, sumarMeses } from "@/lib/fechas"
 import { cn } from "@/lib/utils"
 import {
@@ -209,11 +208,11 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
       ) : error ? (
         <PanelError message={error} onRetry={refresh} />
       ) : !data || data.empleados.length === 0 ? (
-        <PanelEmpty
+        <EmptyState
           size="sm"
           icon={<Timer className="text-muted-foreground" aria-hidden="true" />}
           title={`Sin ${config.plural} en ${periodo}.`}
-          hint={`Cambia ${tipo === "semana" ? "la semana" : "el mes"} para ver ${tipo === "semana" ? "otras" : "otros"}.`}
+          description={`Cambia ${tipo === "semana" ? "la semana" : "el mes"} para ver ${tipo === "semana" ? "otras" : "otros"}.`}
         />
       ) : vista === "personal" ? (
         <TablaPersonal empleados={data.empleados} plural={config.plural} conMinutos={config.conMinutos} />

@@ -142,10 +142,10 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
         {toggle}
         <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
           <DialogPrimitive.Portal>
-            <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none" />
+            <DialogPrimitive.Overlay className="ui-scrim fixed inset-0 z-50 bg-background/40 backdrop-blur-sm" />
             {/* data-dialog-layout="standard": anula el relleno inferior global de los diálogos (globals.css). */}
-            <DialogPrimitive.Content data-dialog-layout="standard" aria-describedby={undefined}
-              className="ui-floating-surface fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top,0px))] z-50 overflow-hidden rounded-xl data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none">
+            <DialogPrimitive.Content data-dialog-layout="standard" data-side="bottom" aria-describedby={undefined}
+              className="ui-pop ui-floating-surface fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top,0px))] z-50 overflow-hidden rounded-xl">
               <DialogPrimitive.Title className="sr-only">{label}</DialogPrimitive.Title>
               <div className="flex items-center gap-2 p-2">
                 <SearchInput {...props} label={label} value={value} onValueChange={onValueChange} autoFocus

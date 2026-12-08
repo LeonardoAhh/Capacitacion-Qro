@@ -24,8 +24,8 @@ export default function GlobalError({
           display: "grid",
           placeItems: "center",
           fontFamily: "var(--font-sans)",
-          background: "#f6f6f6",
-          color: "#1d1d1f",
+          background: "#f2f1f0",
+          color: "#1b1d22",
           colorScheme: "light",
           padding: "24px",
         }}

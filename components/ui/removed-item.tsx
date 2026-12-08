@@ -1,38 +1,28 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { MOTION } from "@/lib/motion"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import { Trash2 } from "lucide-react"
 
-import { APP_TRANSITION_EASE, useAppReducedMotion } from "@/components/app-transition"
+import { useAppReducedMotion } from "@/components/app-transition"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
-/** Cuánto se lee el aviso, cuánto dura la grieta, cuánto tarda en caer y en cerrarse el hueco. */
-const AVISO_MS = 780
-const GRIETA_MS = 180
-const CAIDA_MS = 520
-const CIERRE_MS = 260
-/** La mitad derecha cede un poco después que la izquierda. */
-const RETRASO_DERECHA_MS = 70
+/** Cuánto se lee el aviso antes de recogerse (no es animación: es tiempo de lectura). */
+const AVISO_MS = 450
 
-type Fase = "aviso" | "grieta" | "cae" | "cierra"
+type Fase = "aviso" | "recoge" | "cierra"
 
-/**
- * Grieta irregular por el centro, en px para que se vea igual en una fila de teléfono y en una de
- * escritorio. Cada mitad usa los mismos puntos, así que juntas se leen como una sola pieza.
- */
-const GRIETA = ["calc(50% + 6px) 0", "calc(50% - 5px) 28%", "calc(50% + 4px) 52%", "calc(50% - 6px) 76%", "calc(50% + 2px) 100%"]
-const GRIETA_SVG_PATH = "M 16 0 L 5 28 L 14 52 L 4 76 L 12 100"
-const CLIP = {
-  izquierda: `polygon(0 0, ${GRIETA.join(", ")}, 0 100%)`,
-  derecha: `polygon(${GRIETA.join(", ")}, 100% 100%, 100% 0)`,
-}
+/** Recorte con margen negativo para no cortar la sombra; "recogido" deja solo el borde izquierdo. */
+const EXTENDIDO = "inset(-1.5rem -1.5rem -1.5rem -1.5rem)"
+const RECOGIDO = "inset(-1.5rem 100% -1.5rem -1.5rem)"
 
 /**
- * Registro recién borrado: el registro toma fondo sólido destructive, se dibuja una grieta
- * por el centro, sus dos mitades se separan con sombra y caen; luego el hueco se cierra y
- * `onDone` lo quita de la lista. Con movimiento reducido solo se ve el aviso.
+ * Registro recién borrado, con la extrusión de Planta al revés: muestra el aviso en tono
+ * destructivo, se recoge con un barrido de derecha a izquierda (como material que regresa a la
+ * boquilla) y el hueco se cierra; `onDone` lo quita de la lista. Con movimiento reducido solo se
+ * ve el aviso. Tiempos de lib/motion.ts.
  */
 function RemovedItem({
   label,
@@ -49,7 +39,7 @@ function RemovedItem({
   const [fase, setFase] = useState<Fase>("aviso")
   const boxRef = useRef<HTMLDivElement>(null)
   const [collapseFrom, setCollapseFrom] = useState<number | null>(null)
-  // La lista se vuelve a dibujar mientras el registro cae: los tiempos corren una vez y llaman al onDone más reciente.
+  // La lista se vuelve a dibujar mientras el registro se recoge: los tiempos corren una vez y llaman al onDone más reciente.
   const onDoneRef = useRef(onDone)
   const onPhaseRef = useRef(onPhaseChange)
   useEffect(() => {
@@ -64,111 +54,40 @@ function RemovedItem({
   useEffect(() => {
     const done = () => onDoneRef.current()
     if (reducedMotion) {
-      const fin = window.setTimeout(done, AVISO_MS)
+      const fin = window.setTimeout(done, AVISO_MS * 2)
       return () => window.clearTimeout(fin)
     }
+    const recogido = AVISO_MS + MOTION.layout * 1000
     const pasos = [
-      window.setTimeout(() => setFase("grieta"), AVISO_MS),
-      window.setTimeout(() => setFase("cae"), AVISO_MS + GRIETA_MS),
+      window.setTimeout(() => setFase("recoge"), AVISO_MS),
       window.setTimeout(() => {
         if (boxRef.current) setCollapseFrom(boxRef.current.getBoundingClientRect().height)
         setFase("cierra")
-      }, AVISO_MS + GRIETA_MS + CAIDA_MS + RETRASO_DERECHA_MS),
-      window.setTimeout(done, AVISO_MS + GRIETA_MS + CAIDA_MS + RETRASO_DERECHA_MS + CIERRE_MS),
+      }, recogido),
+      window.setTimeout(done, recogido + MOTION.base * 1000),
     ]
     return () => pasos.forEach((id) => window.clearTimeout(id))
   }, [reducedMotion])
-
-  const aviso = (
-    <span
-      className={cn(
-        "flex items-center gap-2 bg-destructive text-label-sm font-medium text-destructive-foreground",
-        avisoClassName,
-      )}
-    >
-      <Trash2 className="size-4 shrink-0" aria-hidden="true" />
-      <span className="truncate">{label}</span>
-    </span>
-  )
-
-  const mitad = (lado: "izquierda" | "derecha"): ReactNode => {
-    const signo = lado === "izquierda" ? -1 : 1
-    const giro = -signo
-    const delaySec = lado === "derecha" ? RETRASO_DERECHA_MS / 1000 : 0
-
-    const animate =
-      fase === "aviso"
-        ? { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 }
-        : fase === "grieta"
-          ? { x: signo * 5, y: 2, rotate: giro * 2.5, scale: 1, opacity: 1 }
-          : { x: signo * 24, y: 96, rotate: giro * 14, scale: 0.96, opacity: 0 }
-
-    const transition =
-      fase === "aviso"
-        ? { duration: 0.14, ease: "easeOut" as const }
-        : fase === "grieta"
-          ? { duration: GRIETA_MS / 1000, ease: "easeOut" as const }
-          : {
-              duration: CAIDA_MS / 1000,
-              delay: delaySec,
-              y: { duration: CAIDA_MS / 1000, ease: [0.5, 0, 0.9, 0.5] as const, delay: delaySec },
-              opacity: { duration: CAIDA_MS / 2000, delay: CAIDA_MS / 2000 + delaySec },
-            }
-
-    return (
-      <motion.span
-        aria-hidden="true"
-        className={cn(
-          "absolute inset-0 will-change-transform",
-          fase !== "aviso" && "shadow-(--floating-shadow)",
-        )}
-        style={{ clipPath: CLIP[lado], transformOrigin: lado === "izquierda" ? "0% 0%" : "100% 0%" }}
-        initial={{ opacity: 0.85, scale: 0.99 }}
-        animate={animate}
-        transition={transition}
-      >
-        {aviso}
-      </motion.span>
-    )
-  }
 
   return (
     <motion.div
       ref={boxRef}
       role="status"
-      className={fase === "cierra" ? "relative overflow-hidden" : "relative z-10 overflow-x-clip"}
+      // Solo al cerrar recorta: antes la sombra de la tarjeta debe verse completa.
+      className={fase === "cierra" ? "relative overflow-hidden" : "relative"}
       initial={false}
-      animate={fase === "cierra" ? { height: 0, opacity: 0 } : { height: collapseFrom ?? "auto", opacity: 1 }}
-      transition={{ duration: CIERRE_MS / 1000, ease: APP_TRANSITION_EASE }}
+      animate={fase === "cierra" ? { height: 0 } : { height: collapseFrom ?? "auto" }}
+      transition={{ duration: MOTION.base, ease: MOTION.easeOut }}
     >
-      <span className={cn("block", !reducedMotion && "invisible")}>{aviso}</span>
-      {!reducedMotion && (
-        <>
-          {mitad("izquierda")}
-          {mitad("derecha")}
-          {fase === "grieta" && (
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 100"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-y-0 left-1/2 z-20 h-full w-5 -translate-x-1/2"
-            >
-              <motion.path
-                d={GRIETA_SVG_PATH}
-                fill="none"
-                className="stroke-background"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: (GRIETA_MS * 0.7) / 1000, ease: "easeOut" }}
-              />
-            </svg>
-          )}
-        </>
-      )}
-      <span className="sr-only">{label}</span>
+      <motion.span
+        className={cn("flex items-center gap-2 bg-card text-label-sm text-destructive", avisoClassName)}
+        initial={false}
+        animate={fase === "aviso" ? { clipPath: EXTENDIDO, opacity: 1 } : { clipPath: RECOGIDO, opacity: 0.4 }}
+        transition={{ duration: MOTION.layout, ease: MOTION.easeIn }}
+      >
+        <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+        <span className="truncate">{label}</span>
+      </motion.span>
     </motion.div>
   )
 }
@@ -218,7 +137,7 @@ export function RemovedTableRow({ colSpan, label, onDone }: { colSpan: number; l
   )
 }
 
-/** Tarjeta recién borrada en un tablero (Kanban): misma superficie sólida con el aviso. */
+/** Tarjeta recién borrada en un tablero (Kanban): la misma superficie de tarjeta con el aviso. */
 export function RemovedCard({ label, onDone }: { label: string; onDone: () => void }) {
   return (
     <RemovedItem

@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
@@ -23,7 +24,6 @@ import { useRole } from "@/lib/hooks"
 import { PreguntaExamenDialog } from "@/components/content/pregunta-examen-dialog"
 import type { PreguntaExamen, PreguntaInsert } from "@/lib/hooks/useExamenes"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
-import { cn } from "@/lib/utils"
 import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
@@ -41,7 +41,6 @@ function examenFilterFields(departamentos: string[]): FilterFieldDef[] {
 }
 const RESPUESTA_LABELS: Record<string, string> = { a: "A", b: "B", c: "C" }
 const PAGE_SIZE = 9
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 interface ExamenesContentProps {
   preguntas: PreguntaExamen[]
@@ -170,30 +169,30 @@ export default function ExamenesContent({
       )}
 
       {!consultando ? (
-        <p className="rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
+        <EmptyState>
           {totalBanco === null
             ? "Busca una pregunta o filtra por departamento."
             : totalBanco === 0
               ? "El banco está vacío. Crea la primera pregunta."
               : `${totalBanco.toLocaleString("es-MX")} ${totalBanco === 1 ? "pregunta" : "preguntas"} en el banco. Busca o filtra por departamento.`}
-        </p>
+        </EmptyState>
       ) : loading ? (
         <div className="space-y-2" role="status" aria-label="Cargando preguntas">
           {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
         </div>
       ) : preguntas.length === 0 ? (
-        <p className="rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
+        <EmptyState>
           No se encontraron preguntas.
-        </p>
+        </EmptyState>
       ) : (
         <Card ref={tablaRef} className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Banco de preguntas</caption>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={HEAD}>Pregunta</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-44 md:table-cell")}>Departamento</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-24 text-center")}>Respuesta</TableHead>
+                <TableHead scope="col">Pregunta</TableHead>
+                <TableHead scope="col" className="hidden w-44 md:table-cell">Departamento</TableHead>
+                <TableHead scope="col" className="w-24 text-center">Respuesta</TableHead>
                 <TableHead className="w-24 px-1"><span className="sr-only">Acciones</span></TableHead>
               </TableRow>
             </TableHeader>

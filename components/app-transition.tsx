@@ -4,11 +4,12 @@ import { motion, useReducedMotion } from "framer-motion"
 import { useTheme } from "@/components/theme-context"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
 import { cn } from "@/lib/utils"
+import { MOTION } from "@/lib/motion"
 
 export const APP_TRANSITION_MIN_MS = 600
 export const APP_TRANSITION_EXIT_MS = 220
 /** Salida rápida y frenado suave: la misma curva en todas las transiciones de acceso. */
-export const APP_TRANSITION_EASE = [0.22, 1, 0.36, 1] as const
+export const APP_TRANSITION_EASE = MOTION.easeOut
 const APP_MARK_MASK = "url('/icons/icon.svg') center / contain no-repeat"
 
 interface AppTransitionProps {

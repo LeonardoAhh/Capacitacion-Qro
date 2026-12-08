@@ -1,8 +1,9 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Spinner } from "@/components/ui/spinner"
-import { Fragment, useMemo, useState, type ReactNode } from "react"
+import { Fragment, useMemo, useState } from "react"
 import { BadgeAlert, Cake, Calendar, Eye, Plus, RefreshCw, Search, Send, Tag } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -65,7 +66,6 @@ function formatBirthday(iso: string) {
   return DATE_FORMATTER.format(parseIsoDate(iso))
 }
 
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 function entryStatuses(entry: CumpleanosEntry): string[] {
   const statuses: string[] = []
@@ -120,18 +120,6 @@ function LoadingState() {
   return (
     <div className="space-y-2" role="status" aria-label="Cargando cumpleaños">
       {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
-    </div>
-  )
-}
-
-/** Estado vacío con la forma de las demás vistas. */
-function EmptyState({ icon: Icon, title, text, action }: { icon: typeof Cake; title: string; text: string; action?: ReactNode }) {
-  return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-12 text-center">
-      <Icon className="size-6 text-muted-foreground" aria-hidden="true" />
-      <p className="text-label-sm text-foreground">{title}</p>
-      <p className="text-body-sm text-muted-foreground">{text}</p>
-      {action}
     </div>
   )
 }
@@ -407,11 +395,11 @@ export default function CumpleanosContent() {
       </div>
 
       {upcomingEntries.length === 0 && !searchQuery.trim() && filters.length === 0 ? (
-        <EmptyState icon={Cake} title="Sin cumpleaños próximos"
-          text={`No hay registros dentro de los próximos ${BIRTHDAY_LOOKAHEAD_DAYS} días.`} />
+        <EmptyState icon={<Cake className="size-6 text-muted-foreground" aria-hidden="true" />} title="Sin cumpleaños próximos"
+          description={`No hay registros dentro de los próximos ${BIRTHDAY_LOOKAHEAD_DAYS} días.`} />
       ) : filteredEntries.length === 0 ? (
-        <EmptyState icon={Search} title="Sin resultados"
-          text={searchQuery.trim()
+        <EmptyState icon={<Search className="size-6 text-muted-foreground" aria-hidden="true" />} title="Sin resultados"
+          description={searchQuery.trim()
             ? `No encontramos colaboradores que coincidan con “${searchQuery.trim()}”.`
             : "Ningún cumpleaños coincide con los filtros activos."}
           action={
@@ -432,7 +420,7 @@ export default function CumpleanosContent() {
               <col className="hidden w-40 md:table-column" />
               {canEdit && <col className="w-12" />}
             </colgroup>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
                 {canEdit && (
                   <TableHead className="px-1 text-center">
@@ -444,11 +432,11 @@ export default function CumpleanosContent() {
                     />
                   </TableHead>
                 )}
-                <TableHead className={HEAD}>Colaborador</TableHead>
-                <TableHead className={cn(HEAD, "hidden md:table-cell")}>Correo</TableHead>
-                <TableHead className={cn(HEAD, "hidden sm:table-cell")}>Cumpleaños</TableHead>
-                <TableHead className={cn(HEAD, "hidden lg:table-cell")}>Años</TableHead>
-                <TableHead className={cn(HEAD, "hidden md:table-cell")}>Estado</TableHead>
+                <TableHead>Colaborador</TableHead>
+                <TableHead className="hidden md:table-cell">Correo</TableHead>
+                <TableHead className="hidden sm:table-cell">Cumpleaños</TableHead>
+                <TableHead className="hidden lg:table-cell">Años</TableHead>
+                <TableHead className="hidden md:table-cell">Estado</TableHead>
                 {canEdit && <TableHead className="px-1"><span className="sr-only">Enviar</span></TableHead>}
               </TableRow>
             </TableHeader>

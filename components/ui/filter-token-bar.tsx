@@ -9,6 +9,7 @@ import { MultiSelect } from "@/components/ui/multi-select"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { createPortal } from "react-dom"
 import { useAppReducedMotion } from "@/components/app-transition"
+import { MOTION, SPRINGS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 export interface FilterOption {
@@ -98,7 +99,7 @@ const uid = () =>
     ? crypto.randomUUID()
     : `f_${Math.random().toString(36).slice(2, 9)}`
 
-const springy: Transition = { type: "spring", stiffness: 560, damping: 34, mass: 0.7 }
+const springy: Transition = SPRINGS.chip
 
 function fieldById(fields: FilterFieldDef[], id: string) {
   return fields.find((f) => f.id === id)
@@ -226,7 +227,7 @@ function Popover({ scopeRef, anchorKey, ariaLabel, onClose, children }: PopoverP
       aria-label={ariaLabel}
       initial={reduce ? false : { opacity: 0, y: pos?.side === "top" ? 3 : -3, scale: 0.985 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.13, ease: [0.2, 0.8, 0.2, 1] }}
+      transition={{ duration: MOTION.menu, ease: MOTION.easeOut }}
       style={{
         position: "fixed",
         top: pos?.top ?? -9999,
@@ -829,7 +830,7 @@ function FilterBarTokens({
               animate={{ opacity: 1, scale: 1 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
               transition={springy}
-              className="group flex h-(--control-height-sm) min-w-0 max-w-full items-stretch overflow-hidden rounded-md border border-border bg-card"
+              className="ui-raised-soft group flex h-(--control-height-sm) min-w-0 max-w-full items-stretch overflow-hidden rounded-md border border-border bg-card"
             >
               {canChangeField && fieldItem ? (
                 <Segment
@@ -943,7 +944,7 @@ function FilterBarTokens({
             aria-haspopup="listbox"
             aria-expanded={open?.kind === "add"}
             onClick={handleAddClick}
-            className="relative touch-target flex h-(--control-height-sm) items-center gap-1.5 rounded-md border border-dashed border-border bg-card/50 px-2.5 text-body-sm font-medium text-muted-foreground transition-colors hover:border-muted-foreground/60 hover:bg-accent/60 hover:text-foreground"
+            className="relative touch-target flex h-(--control-height-sm) items-center gap-1.5 rounded-md border border-dashed border-border bg-transparent px-2.5 text-body-sm font-medium text-muted-foreground transition-colors hover:border-input hover:bg-accent/60 hover:text-foreground"
           >
             <Plus className="size-3.5" aria-hidden="true" />
             <span>{isEmpty ? emptyLabel : addLabel}</span>

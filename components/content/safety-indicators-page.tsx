@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useCallback, useEffect, useMemo, useState } from "react"
@@ -7,9 +8,7 @@ import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/fil
 import { SeriesLineChart, type LineSeries } from "@/components/ui/line-chart"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
-import {
-  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelEmpty, PanelError, panelChartClass,
-} from "@/components/dashboard-panel"
+import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelError, panelChartClass } from "@/components/dashboard-panel"
 import { isFindingOverdue } from "@/components/content/safety-home/finding-constraints"
 import { loadFindingSummaries, type FindingSummary } from "@/components/content/safety-home/findings-data"
 import { RecorridosCalendarPanel } from "@/components/content/safety-home/recorridos-calendar-panel"
@@ -109,7 +108,7 @@ function HallazgosPanel({ hallazgos }: { hallazgos: FindingSummary[] }) {
       {({ expanded }) => (
         <div className={cn(expanded && "flex min-h-0 flex-1 flex-col")}>
           {filas.length === 0 ? (
-            <PanelEmpty icon={<ClipboardCheck className="size-6 text-muted-foreground" aria-hidden="true" />} title="Sin hallazgos registrados." />
+            <EmptyState icon={<ClipboardCheck className="size-6 text-muted-foreground" aria-hidden="true" />} title="Sin hallazgos registrados." />
           ) : (
             <SeriesLineChart
               data={filas}

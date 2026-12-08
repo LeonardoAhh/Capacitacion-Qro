@@ -5,7 +5,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSor
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-const HEAD = "whitespace-nowrap text-eyebrow uppercase";
 
 export interface PendingColumn {
   label: string;
@@ -22,9 +21,9 @@ export function PendingTable({ caption, columns, children, footer, cardRef }: { 
   return <Card ref={cardRef} className="overflow-hidden">
     <Table className="table-fixed">
       <caption className="sr-only">{caption}</caption>
-      <TableHeader className="bg-muted/50">
+      <TableHeader>
         <TableRow className="hover:bg-transparent">
-          {columns.map(({ label, className, srOnly, sort }) => <TableHead key={label} scope="col" className={cn(HEAD, className)}
+          {columns.map(({ label, className, srOnly, sort }) => <TableHead key={label} scope="col" className={cn(className)}
             aria-sort={sort ? tableAriaSort(sort.direction) : undefined}>
             {srOnly ? <span className="sr-only">{label}</span>
               : sort ? <TableSortButton direction={sort.direction} onClick={sort.onClick} title={sort.title}>{label}</TableSortButton>

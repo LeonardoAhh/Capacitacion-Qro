@@ -1,13 +1,14 @@
 "use client"
 
 import { AnimatePresence, motion } from "framer-motion"
-import { APP_TRANSITION_EASE, APP_TRANSITION_EXIT_MS, useAppReducedMotion } from "@/components/app-transition"
+import { useAppReducedMotion } from "@/components/app-transition"
 import { Card } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
 import { useVersionAlDia } from "@/lib/hooks/useVersionAlDia"
+import { MOTION } from "@/lib/motion"
 
 /** Desde dónde sube la tarjeta: el renglón de Novedades, justo debajo. */
-const SALIDA_PX = 16
+const SALIDA = "1rem"
 
 /**
  * Aviso en la barra lateral cuando esta sesión no tiene la versión publicada: toda la tarjeta es
@@ -17,7 +18,7 @@ const SALIDA_PX = 16
 export function SidebarUpdateCard() {
   const { desactualizada, actualizando, actualizar } = useVersionAlDia()
   const reducedMotion = useAppReducedMotion()
-  const desplazamiento = reducedMotion ? 0 : SALIDA_PX
+  const desplazamiento = reducedMotion ? 0 : SALIDA
 
   return (
     <AnimatePresence initial={false}>
@@ -28,7 +29,7 @@ export function SidebarUpdateCard() {
           initial={{ opacity: 0, y: desplazamiento, scale: reducedMotion ? 1 : 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: desplazamiento, scale: reducedMotion ? 1 : 0.96 }}
-          transition={{ duration: reducedMotion ? 0 : APP_TRANSITION_EXIT_MS / 1000, ease: APP_TRANSITION_EASE }}
+          transition={{ duration: reducedMotion ? 0 : MOTION.base, ease: MOTION.easeOut }}
           style={{ transformOrigin: "bottom center" }}
         >
           <Card asChild interactive>

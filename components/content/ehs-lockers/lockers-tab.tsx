@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { Fragment, useMemo, useState, type CSSProperties } from "react"
 import { Building2, KeyRound, PackageCheck, Plus, Trash2, UsersRound } from "lucide-react"
@@ -33,7 +34,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { TablePagination } from "@/components/ui/table-pagination"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Pista } from "@/components/ui/tooltip"
-import { PanelEmpty } from "@/components/dashboard-panel"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
@@ -1206,10 +1206,10 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
 
           {groupedByDepartment.length === 0 ? (
             <Card>
-              <PanelEmpty
+              <EmptyState
                 icon={<UsersRound className="size-6 text-muted-foreground" aria-hidden="true" />}
                 title="Sin empleados para mostrar."
-                hint="Ajusta los filtros o la búsqueda para ver la distribución por departamento."
+                description="Ajusta los filtros o la búsqueda para ver la distribución por departamento."
               />
             </Card>
           ) : (
@@ -1309,7 +1309,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                 } as CSSProperties}
               >
                 <caption className="sr-only">Distribución de lockers y tallas por departamento</caption>
-                <TableHeader className="bg-muted/50">
+                <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead scope="col" className="text-eyebrow uppercase">Empleado</TableHead>
                     <TableHead scope="col" className="hidden w-52 text-eyebrow uppercase lg:table-cell">Puesto</TableHead>
@@ -1428,10 +1428,10 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
         <TabsContent value="disponibles" className="mt-4">
           {filteredAvailableLockers.length === 0 ? (
             <Card>
-              <PanelEmpty
+              <EmptyState
                 icon={<KeyRound className="size-6 text-muted-foreground" aria-hidden="true" />}
                 title="No hay lockers disponibles."
-                hint="Al liberar un locker o dar de baja un empleado, aparecerá aquí listo para reasignar."
+                description="Al liberar un locker o dar de baja un empleado, aparecerá aquí listo para reasignar."
               />
             </Card>
           ) : (
@@ -1498,7 +1498,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                 style={{ "--data-table-min": canEdit ? "34rem" : "30rem" } as CSSProperties}
               >
                 <caption className="sr-only">Lockers disponibles</caption>
-                <TableHeader className="bg-muted/50">
+                <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead scope="col" className="w-24 text-eyebrow uppercase">Locker</TableHead>
                     <TableHead scope="col" className="w-32 text-eyebrow uppercase">Estado</TableHead>

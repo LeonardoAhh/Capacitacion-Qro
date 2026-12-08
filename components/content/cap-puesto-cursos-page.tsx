@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Spinner } from "@/components/ui/spinner"
@@ -121,9 +122,9 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
           Cursos requeridos <span className="tabular-nums">{positionCourses.length}</span>
         </h3>
         {positionCourses.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
+          <EmptyState>
             Este puesto todavía no tiene cursos requeridos.
-          </p>
+          </EmptyState>
         ) : (
           <Card asChild className="divide-y divide-border overflow-hidden"><ol>
             {positionCourses.map(item => (

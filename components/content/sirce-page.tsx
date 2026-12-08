@@ -57,13 +57,13 @@ export default function SircePage() {
         <Card className="overflow-hidden opacity-75">
           <Table className="table-fixed">
             <caption className="sr-only">Vista previa de columnas para exportación SIRCE</caption>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className="w-44 text-eyebrow uppercase">CURP</TableHead>
-                <TableHead className="text-eyebrow uppercase">Colaborador</TableHead>
+                <TableHead className="w-44">CURP</TableHead>
+                <TableHead>Colaborador</TableHead>
                 <TableHead className="hidden w-64 text-eyebrow uppercase md:table-cell">Curso</TableHead>
                 <TableHead className="hidden w-24 text-eyebrow uppercase sm:table-cell">Horas</TableHead>
-                <TableHead className="w-36 text-eyebrow uppercase">Validación</TableHead>
+                <TableHead className="w-36">Validación</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

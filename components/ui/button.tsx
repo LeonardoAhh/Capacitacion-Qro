@@ -8,18 +8,19 @@ import { cn } from "@/lib/utils"
 // Tamaños visuales menores a 44px añaden `touch-target` (globals.css) para
 // conservar el área táctil mínima sin padding vertical (AGENTS.md §3.3, §6).
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-(--motion-fast-duration) disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground ui-hover-primary",
+        // Sólidos con canto de tecla (ui-raised); claros con el canto apenas marcado (ui-raised-soft).
+        default: "bg-primary text-primary-foreground ui-hover-primary ui-raised",
         destructive:
-          "bg-destructive text-destructive-foreground ui-hover-destructive",
+          "bg-destructive text-destructive-foreground ui-hover-destructive ui-raised",
         outline:
-          "border border-border bg-card hover:bg-accent hover:text-accent-foreground",
+          "border border-border bg-card ui-raised-soft hover:border-input hover:bg-accent hover:text-accent-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground ui-hover-secondary",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+          "bg-secondary text-secondary-foreground ui-hover-secondary ui-raised-soft",
+        ghost: "hover:bg-accent hover:text-accent-foreground active:bg-secondary",
         link: "text-primary-text underline-offset-4 hover:underline",
       },
       shape: {

@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { BadgeAlert, BadgeCheck, Search } from "lucide-react"
@@ -25,7 +26,6 @@ import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { cn } from "@/lib/utils"
 
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 const DEFAULT_PREGUNTAS = 20
 const MIN_PREGUNTAS = 1
 const MAX_PREGUNTAS = 200
@@ -187,11 +187,11 @@ export default function ReglasExamenContent() {
       {loading ? (
         <Card className="overflow-hidden">
           <Table aria-label="Cargando reglas" aria-busy="true" className="min-w-176 table-fixed">
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={HEAD}>Departamento</TableHead>
+                <TableHead scope="col">Departamento</TableHead>
                 {TRANSICION_ORDEN.map(t => (
-                  <TableHead key={t} scope="col" className={cn(HEAD, "w-44")}>{TRANSICION_LABEL[t]}</TableHead>
+                  <TableHead key={t} scope="col" className="w-44">{TRANSICION_LABEL[t]}</TableHead>
                 ))}
               </TableRow>
             </TableHeader>
@@ -213,22 +213,17 @@ export default function ReglasExamenContent() {
           </Table>
         </Card>
       ) : filteredDeps.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-12 text-center">
-          <Search aria-hidden="true" className="size-6 text-muted-foreground" />
-          <p className="text-label-sm text-foreground">Sin coincidencias</p>
-          <p className="text-body-sm text-muted-foreground">
-            Ningún departamento coincide con &quot;{filter}&quot;.
-          </p>
-        </div>
+        <EmptyState icon={<Search aria-hidden="true" className="size-6 text-muted-foreground" />} title="Sin coincidencias"
+          description={<>Ningún departamento coincide con &quot;{filter}&quot;.</>} />
       ) : (
         <Card className="overflow-hidden">
           <Table className="min-w-176 table-fixed">
             <caption className="sr-only">Reglas de preguntas aleatorias por departamento y transición</caption>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={HEAD}>Departamento</TableHead>
+                <TableHead scope="col">Departamento</TableHead>
                 {TRANSICION_ORDEN.map(t => (
-                  <TableHead key={t} scope="col" className={cn(HEAD, "w-44")}>
+                  <TableHead key={t} scope="col" className="w-44">
                     {TRANSICION_LABEL[t]}
                   </TableHead>
                 ))}

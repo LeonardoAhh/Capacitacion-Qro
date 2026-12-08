@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 /** Alertas opacas: fondo de tarjeta; el estado va en borde, texto e ícono, nunca en un tinte translúcido. */
 const alertVariants = cva(
-  "relative w-full rounded-md border bg-card p-4 [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-foreground",
+  "relative w-full rounded-md border bg-card p-4 [&>svg~*]:pl-7 [&>svg+div]:-translate-y-0.75 [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-foreground",
   {
     variants: {
       variant: {

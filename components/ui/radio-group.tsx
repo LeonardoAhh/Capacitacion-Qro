@@ -28,13 +28,14 @@ const RadioGroupItem = React.forwardRef<
     <RadioGroupPrimitive.Item
       ref={ref}
       className={cn(
-        "aspect-square h-4 w-4 rounded-full border border-primary text-primary-text transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        // Sin marcar es un campo (borde --input, grabado); al marcar, borde y punto navy.
+        "ui-field aspect-square size-4 rounded-full border border-input bg-card text-primary-text transition-colors duration-(--motion-fast-duration) hover:border-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary",
         className
       )}
       {...props}
     >
       <RadioGroupPrimitive.Indicator className="flex items-center justify-center">
-        <Circle className="h-2.5 w-2.5 fill-current text-current" aria-hidden="true" />
+        <Circle className="size-2 fill-current text-current" aria-hidden="true" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   )

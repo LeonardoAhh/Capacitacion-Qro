@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { forwardRef, useMemo, useState, type ComponentPropsWithoutRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -41,12 +42,12 @@ export const WeekStripCalendar = forwardRef<HTMLDivElement, WeekStripCalendarPro
     const [weekStart, setWeekStart] = useState(() => startOfWeek(value ?? today));
     const days = useMemo(() => Array.from({ length: 7 }, (_, index) => addDays(weekStart, index)), [weekStart]);
 
-    return <div ref={ref} data-slot="week-strip-calendar" className={cn("w-full rounded-md border border-input bg-card p-3 text-foreground", className)} {...props}>
+    return <div ref={ref} data-slot="week-strip-calendar" className={cn("ui-field w-full rounded-md border border-input bg-card p-3 text-foreground", className)} {...props}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-label-sm first-letter:uppercase">{monthYear.format(days[3])}</p>
         <div className="flex items-center gap-1">
-          <button type="button" aria-label="Semana anterior" onClick={() => setWeekStart(previous => addDays(previous, -7))} className="relative touch-target flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><ChevronLeft className="size-4" aria-hidden="true" /></button>
-          <button type="button" aria-label="Semana siguiente" onClick={() => setWeekStart(previous => addDays(previous, 7))} className="relative touch-target flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><ChevronRight className="size-4" aria-hidden="true" /></button>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label="Semana anterior" onClick={() => setWeekStart(previous => addDays(previous, -7))} className="text-muted-foreground"><ChevronLeft aria-hidden="true" /></Button>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label="Semana siguiente" onClick={() => setWeekStart(previous => addDays(previous, 7))} className="text-muted-foreground"><ChevronRight aria-hidden="true" /></Button>
         </div>
       </div>
       <p aria-live="polite" className="mt-1 text-body-sm tabular-nums text-muted-foreground">{shortDate.format(days[0])} a {shortDate.format(days[6])}</p>
@@ -64,7 +65,7 @@ export const WeekStripCalendar = forwardRef<HTMLDivElement, WeekStripCalendarPro
             className="group flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md"
           >
             <span aria-hidden="true" className={cn("text-body-sm font-medium text-muted-foreground", selected && "text-foreground")}>{WEEKDAYS[index]}</span>
-            <span aria-hidden="true" className={cn("flex size-9 items-center justify-center rounded-md text-body-md font-medium tabular-nums transition-colors", selected ? "bg-primary font-semibold text-primary-foreground" : current ? "border border-border text-foreground group-hover:bg-muted" : "group-hover:bg-muted")}>{date.getDate()}</span>
+            <span aria-hidden="true" className={cn("flex size-9 items-center justify-center rounded-md text-body-md font-medium tabular-nums transition-colors duration-(--motion-fast-duration)", selected ? "bg-primary font-semibold text-primary-foreground" : current ? "border border-border text-foreground group-hover:bg-muted" : "group-hover:bg-muted")}>{date.getDate()}</span>
           </button>;
         })}
       </div>

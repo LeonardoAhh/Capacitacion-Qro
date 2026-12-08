@@ -1,4 +1,5 @@
 "use client";
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react";
@@ -125,10 +126,7 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
     {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
   </div>;
 
-  if (totalEmployees === 0) return <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-12 text-center">
-    <BadgeCheck className="size-6 text-success" aria-hidden="true" />
-    <p className="text-body-md text-muted-foreground">Todo al día: sin evaluaciones pendientes.</p>
-  </div>;
+  if (totalEmployees === 0) return <EmptyState icon={<BadgeCheck className="size-6 text-success" aria-hidden="true" />}>Todo al día: sin evaluaciones pendientes.</EmptyState>;
 
   if (!activeGroup) return null;
 

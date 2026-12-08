@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
@@ -141,9 +142,9 @@ export default function ReglasPromocionContent() {
       {loading ? (
         <ReglasSkeleton />
       ) : filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-body-md text-muted-foreground">
+        <EmptyState>
           {reglas.length === 0 ? "Aún no hay reglas. Crea la primera o impórtalas desde Categorías." : `Ninguna regla coincide con «${filter.trim()}».`}
-        </p>
+        </EmptyState>
       ) : (
         <>
           {/* Tablet y escritorio */}

@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state"
 type Estado = "inicio" | "sin-coincidencias" | "sin-pendientes"
 
 const mensajes: Record<Estado, { titulo: string; descripcion: string }> = {
@@ -18,8 +19,5 @@ const mensajes: Record<Estado, { titulo: string; descripcion: string }> = {
 export function EstadoVacioRegularizacion({ estado }: { estado: Estado }) {
   const { titulo, descripcion } = mensajes[estado]
 
-  return <div role="status" className="space-y-1 rounded-xl border border-dashed px-(--card-padding) py-12 text-center">
-    <p className="text-label-sm text-foreground">{titulo}</p>
-    <p className="text-body-sm text-muted-foreground">{descripcion}</p>
-  </div>
+  return <div role="status"><EmptyState title={titulo} description={descripcion} /></div>
 }

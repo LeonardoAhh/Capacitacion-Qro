@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { TablePagination } from "@/components/ui/table-pagination"
 import { useState, useEffect } from "react"
@@ -22,7 +23,6 @@ import { EstatusSelect, sentenceCase } from "@/components/content/acta-form"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 9
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 function today(): string {
   const date = new Date()
@@ -179,19 +179,19 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
             {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
           </div>
         ) : records.length === 0 ? (
-          <p className="rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
+          <EmptyState>
             No hay actas administrativas para este empleado.
-          </p>
+          </EmptyState>
         ) : (
           <Card ref={tablaRef} className="overflow-hidden">
             <Table className="table-fixed">
               <caption className="sr-only">Actas administrativas de #{numeroEmpleado}</caption>
-              <TableHeader className="bg-muted/50">
+              <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead scope="col" className={HEAD}>Descripción</TableHead>
-                  <TableHead scope="col" className={cn(HEAD, "hidden w-28 sm:table-cell")}>Fecha</TableHead>
-                  <TableHead scope="col" className={cn(HEAD, "hidden w-28 sm:table-cell")}>Revisión</TableHead>
-                  <TableHead scope="col" className={cn(HEAD, "w-32")}>Estatus</TableHead>
+                  <TableHead scope="col">Descripción</TableHead>
+                  <TableHead scope="col" className="hidden w-28 sm:table-cell">Fecha</TableHead>
+                  <TableHead scope="col" className="hidden w-28 sm:table-cell">Revisión</TableHead>
+                  <TableHead scope="col" className="w-32">Estatus</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

@@ -1,3 +1,4 @@
+import { MOTION } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -11,7 +12,7 @@ export function ToastMark({ toneClass, loading, reducedMotion }: { toneClass: st
         <span
           key={orden}
           className={cn("rounded-xs bg-current", loading && !reducedMotion && "toast-mark-cycle")}
-          style={loading && !reducedMotion ? { animationDelay: `${orden * 150}ms` } : undefined}
+          style={loading && !reducedMotion ? { animationDelay: `${orden * MOTION.fast}s` } : undefined}
         />
       ))}
     </span>

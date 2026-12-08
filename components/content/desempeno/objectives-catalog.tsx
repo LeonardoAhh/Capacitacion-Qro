@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { useMemo, useState } from "react"
 import {
@@ -42,12 +43,10 @@ import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import { cn } from "@/lib/utils"
 import { ApplySiblingsDialog, ObjectiveFormDialog, PrepareYearDialog } from "./objective-dialogs"
 import { useObjectivesCatalog, type EstadoObjetivosPuesto } from "./use-objectives-catalog"
 
 const PAGE_SIZE = 12
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 const ESTADO_OPTIONS: { value: EstadoObjetivosPuesto; label: string }[] = [
   { value: "propios", label: "Propios del año" },
@@ -294,15 +293,10 @@ export function ObjectivesCatalog() {
         )}
 
         {vacio ? (
-          <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-(--card-padding) py-12 text-center">
-            <Target className="size-6 text-muted-foreground" aria-hidden="true" />
-            <div className="space-y-1">
-              <p className="text-label-sm text-foreground">Sin objetivos configurados para {anio}</p>
-              <p className="text-body-sm text-muted-foreground">
-                Mientras no tenga objetivos propios, la evaluación usará el objetivo general de su tipo.
-              </p>
-            </div>
-            {canEdit && (
+          <EmptyState icon={<Target className="size-6 text-muted-foreground" aria-hidden="true" />}
+            title={`Sin objetivos configurados para ${anio}`}
+            description="Mientras no tenga objetivos propios, la evaluación usará el objetivo general de su tipo."
+            action={canEdit && (
               <Button
                 type="button"
                 size="sm"
@@ -314,8 +308,7 @@ export function ObjectivesCatalog() {
                 <Plus aria-hidden="true" />
                 Agregar primer objetivo
               </Button>
-            )}
-          </div>
+            )} />
         ) : (
           <Card asChild className="divide-y divide-border overflow-hidden">
             <ol aria-label={`Objetivos de ${nombrePropio(selectedPuesto.name)} para ${anio}`}>
@@ -445,22 +438,19 @@ export function ObjectivesCatalog() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-(--card-padding) py-12 text-center">
-          <Target className="size-6 text-muted-foreground" aria-hidden="true" />
-          <p className="text-body-md text-muted-foreground">
-            Sin puestos que coincidan con la búsqueda o los filtros.
-          </p>
-        </div>
+        <EmptyState icon={<Target className="size-6 text-muted-foreground" aria-hidden="true" />}>
+          Sin puestos que coincidan con la búsqueda o los filtros.
+        </EmptyState>
       ) : (
         <Card ref={tableCardRef} className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Objetivos SMART por puesto ({anio})</caption>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={HEAD}>Puesto</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-56 sm:table-cell")}>Departamento</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-36 md:table-cell")}>Tipo</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-44")}>Objetivos ({anio})</TableHead>
+                <TableHead scope="col">Puesto</TableHead>
+                <TableHead scope="col" className="hidden w-56 sm:table-cell">Departamento</TableHead>
+                <TableHead scope="col" className="hidden w-36 md:table-cell">Tipo</TableHead>
+                <TableHead scope="col" className="w-44">Objetivos ({anio})</TableHead>
                 <TableHead scope="col" className="w-10 px-2"><span className="sr-only">Abrir</span></TableHead>
               </TableRow>
             </TableHeader>

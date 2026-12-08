@@ -12,7 +12,7 @@ App autenticada (workspace): panel elevado con sidebar, header sticky, data grid
 
 Marketing conserva la estética ink-on-white: casi todo es neutro, un solo gradiente decorativo, tipografía apretada y bordes de 1px. El workspace ofrece las paletas clara y oscura definidas abajo; conserva sus colores semánticos para acciones y estados.
 
-Override aplicado en ViñoPlastic: la aplicación tiene paletas de tema claro y oscuro. Paleta Grafito (grises sin tinte visible, nunca blanco ni negro puro). El --primary es azul: #1463d8 en claro y #7cb1ff en oscuro; acciones y estados seleccionados usan el token del tema. Los botones de marketing tipo pill conservan el color de tinta neutra del tema.
+Override aplicado en ViñoPlastic: la aplicación tiene paletas de tema claro y oscuro. Paleta Planta (identidad de la marca): papel técnico casi neutro y tinta grafito en claro; grafito casi neutro en oscuro; nunca blanco ni negro puro. Los tintes se quedan en 3–8% de saturación: más se ve amarillo (claro) o azul (oscuro). El --primary es el navy de ViñoPlastic: #0b2c6b en claro y su versión clara #9db8f2 en oscuro; acciones y estados seleccionados usan ese token. El cian de la marca (--ring) es solo para foco y selección de texto. Los botones de marketing tipo pill conservan el color de tinta neutra del tema.
 La preferencia de tema admite claro, oscuro y sistema. Sistema sigue la preferencia de color del dispositivo y se aplica antes de hidratar; si cambia mientras está seleccionado, la interfaz se actualiza sin reemplazar esa preferencia.
 
 2. Stack esperado
@@ -37,23 +37,23 @@ Si el proyecto difiere de esto, pregunta antes de añadir dependencias nuevas.
 3. Tokens (valores canónicos)
 3.1 Color
 css
-/* Tema claro (grises neutros) */
---background:        #f6f6f6;
---foreground:        #1d1d1f;
---card:              #fbfbfa;
---popover:           #fbfbfa;
---primary:           #1463d8;
+/* Tema claro (Planta: papel técnico casi neutro) */
+--background:        #f2f1f0;
+--foreground:        #1c1e21;
+--card:              #fbfaf9;
+--popover:           #fbfaf9;
+--primary:           #0b2c6b;   /* navy de ViñoPlastic */
 --primary-foreground:#ffffff;
---primary-text:      #1152b4;   /* azul como texto o ícono: usa text-primary-text, nunca text-primary */
---secondary:         #e1e1de;
---muted:             #ebebe9;
---muted-foreground:  #56565b;
+--primary-text:      #1c4a9c;   /* navy como texto o ícono: usa text-primary-text, nunca text-primary */
+--secondary:         #dddcd9;
+--muted:             #e8e7e5;
+--muted-foreground:  #4c4a47;
 --accent:            var(--secondary);
 --accent-foreground: var(--foreground);
 --destructive:       #a82116;
---border:            #cdcdc9;   /* hairline de tarjetas y divisores (decorativo) */
---input:             #929289;   /* borde de campos: 3:1 (WCAG 1.4.11) */
---ring:              var(--muted-foreground);
+--border:            #cdccc8;   /* hairline de tarjetas y divisores (decorativo) */
+--input:             #83817c;   /* borde de campos: 3:1 (WCAG 1.4.11) */
+--ring:              #0086bb;   /* cian de la marca: foco y selección de texto, 3:1 o más */
 --sidebar:           var(--card);
 --chart-1:           #0e7c71;   /* Turquesa (12 tonos exclusivos de gráficas, >= 4.5:1 AA) */
 --chart-2:           #603acb;   /* Violeta */
@@ -72,23 +72,23 @@ css
 --warning-deep:      #8f3e0e;
 --info:              #0a5b8d;
 
-/* Tema oscuro (grises neutros) */
---background:        #141415;
---foreground:        #e7e7ea;
---card:              #1c1c1e;
---popover:           #1c1c1e;
---primary:           #7cb1ff;
---primary-foreground:#141415;
---primary-text:      #84b6ff;
---secondary:         #2e2e31;
---muted:             #252528;
---muted-foreground:  #b9b9bf;
+/* Tema oscuro (Planta de noche: grafito casi neutro) */
+--background:        #121315;
+--foreground:        #e8eaec;
+--card:              #1c1d1f;
+--popover:           #18191b;
+--primary:           #9db8f2;   /* navy de la marca aclarado para leerse en oscuro */
+--primary-foreground:#121315;
+--primary-text:      #a9c1ee;
+--secondary:         #2b2d30;
+--muted:             #232527;
+--muted-foreground:  #b5b7bc;
 --accent:            var(--secondary);
 --accent-foreground: var(--foreground);
 --destructive:       #f79d95;
---border:            #3a3a40;
---input:             #666671;
---ring:              var(--muted-foreground);
+--border:            #393b3f;
+--input:             #6d7076;
+--ring:              #2bb7ee;   /* cian de la marca */
 --sidebar:           var(--card);
 --chart-1:           #41d2c4;
 --chart-2:           #a488f2;
@@ -186,15 +186,15 @@ Resumen de evaluación pendiente: max-width: 960px, centrado dentro del workspac
 
 Gutters del workspace: 16px móvil → 24px tablet → 32px laptop+.
 
-Frame del workspace: sidebar, header y main comparten el fondo neutro del tema (`bg-background`). En escritorio, `.workspace-stage` envuelve a `main` como escenario elevado con hairline de 1px (`--border`), radio de 12px (`0.75rem`), sombra `--floating-shadow` y margen derecho/inferior de 12px (y margen izquierdo de 12px cuando la barra lateral está oculta), sin bordes divisorios en sidebar ni header; `main` es el único que hace scroll y las `Card` (`bg-card`) contrastan sobre el lienzo. En login se conserva un panel elevado `bg-card` con hairline de 1px y radio de 12px. En móvil el header queda fijo arriba con borde inferior y main ocupa todo el ancho debajo.
+Frame del workspace: sidebar y header son el panel de la máquina (`bg-background`); `main` es la bandeja de trabajo hundida (`--workspace-tray`, un tono más oscura que el fondo, calculada con color-mix para seguir a los presets; en oscuro baja hacia el negro). En escritorio, `.workspace-stage` envuelve a `main` con hairline de 1px (`--border`), radio de tarjeta (`--radius-card`), sombra interior `--workspace-tray-shadow` y margen `--workspace-stage-gap` (12px) a la derecha y abajo (y a la izquierda cuando la barra lateral está oculta), sin bordes divisorios en sidebar ni header; `main` es el único que hace scroll y las `Card` (`bg-card`, `--floating-shadow`) resaltan sobre la bandeja. En móvil la bandeja es el fondo de la página bajo el header fijo. En login se conserva un panel elevado `bg-card` con hairline de 1px y radio de 12px. En móvil el header queda fijo arriba con borde inferior y main ocupa todo el ancho debajo.
 
-Movimiento del workspace (se apaga con "reducir movimiento"): el contenido de cada página sube y aparece (page-enter, 320ms) y sus Cards entran en cascada (card-enter). Las Cards clicables (Card interactive u onClick) y las filas con onClick se elevan al pasar el mouse (--floating-shadow-hover). La barra lateral abre y cierra con un resorte suave (--motion-ease-spring, 380ms).
+Movimiento del workspace (se apaga con "reducir movimiento"): extrusión, la firma de movimiento de Planta. El contenido de cada página entra con un corrimiento lateral corto (page-enter, 12px, 320ms) y sus Cards se "extruyen" en cascada con un barrido de izquierda a derecha (card-enter, clip-path, 360ms), sin mover el layout. Las Cards clicables (Card interactive u onClick) y las filas con onClick se elevan al pasar el mouse (--floating-shadow-hover). La barra lateral abre y cierra con un resorte suave (--motion-ease-spring, 380ms).
 
 Bienvenida de marca (components/brand-splash.tsx, estilos .brand-splash* en globals.css): lo primero que se ve antes del login en cualquier dispositivo. Capa fija sobre /login en z-(--z-transicion), con el mismo WorkspaceBackdrop y el logo de ViñoPlastic al centro. El logo se arma en ~1.5s (tolva con --motion-ease-spring, tornillo en cascada, cilindro que se dibuja, boquilla y texto con --motion-ease-out), se sostiene 500ms y se desvanece hacia el login. Una vez por sesión del navegador (sessionStorage, marcado al salir para que la recarga del service worker en la primera visita no la corte, + script previo a hidratar en app/layout.tsx); al cerrar sesión no se repite. Tocar o cualquier tecla la salta. Con movimiento reducido el logo aparece completo y quieto 900ms. Los colores del logo (--brand-logo-navy, --brand-logo-cyan, --brand-logo-red; en oscuro el navy pasa a #A9C1EE) solo viven en el logo, nunca en el chrome.
 
 Fondo: superficie sólida neutra (`--background`) tanto en `WorkspaceBackdrop` (login, carga, selección, mantenimiento, errores, guía) como en `.workspace-stage` / `.workspace-main`. Sin cuadrícula de puntos, patrones ni fondos de color o animados.
 
-Sidebar: 44px mínimo de hit area; ruta activa con fondo blanco y borde visible. Sin divisores. Orden fijo definido en lib/navigation.ts: rutas sueltas arriba (Inicio, Kanban) y después grupos colapsables (Desempeño, Capacitación, Motivacional) con título en eyebrow uppercase y chevron, y rutas en orden alfabético dentro de cada grupo; cada grupo recuerda si quedó abierto o cerrado, el de la ruta activa se abre al entrar y un grupo sin rutas visibles para el rol no se muestra. En desktop, viewport-bound con scroll en el main; se oculta por completo con un botón de ícono en el header, antes del título, y la preferencia persiste entre rutas; las vistas sin header en escritorio (evaluador) siempre la muestran. Arriba muestra el ícono del sistema y el espacio de trabajo actual (Capacitación, Seguridad e Higiene o, para el evaluador, Desempeño); los nombres largos pasan a dos renglones, no se recortan. El drawer móvil conserva su marca y permanece expandido. Usa radio de 6px en links y controles; no uses rounded-full.
+Sidebar: 44px mínimo de hit area; ruta activa con superficie de tarjeta, borde visible y canto de tecla (--sidebar-active-shadow). Sin divisores. Orden fijo definido en lib/navigation.ts: rutas sueltas arriba (Inicio, Kanban) y después grupos colapsables (Desempeño, Capacitación, Motivacional) con título en eyebrow uppercase y chevron, y rutas en orden alfabético dentro de cada grupo; cada grupo recuerda si quedó abierto o cerrado, el de la ruta activa se abre al entrar y un grupo sin rutas visibles para el rol no se muestra. En desktop, viewport-bound con scroll en el main; se oculta por completo con un botón de ícono en el header, antes del título, y la preferencia persiste entre rutas; las vistas sin header en escritorio (evaluador) siempre la muestran. Arriba muestra el ícono del sistema y el espacio de trabajo actual (Capacitación, Seguridad e Higiene o, para el evaluador, Desempeño); los nombres largos pasan a dos renglones, no se recortan. El drawer móvil conserva su marca y permanece expandido. Usa radio de 6px en links y controles; no uses rounded-full.
 
 Navegación interna (components/ui/section-nav-layout.tsx, SECTION_NAV_*): misma densidad que el sidebar, filas de 44px en móvil y 32px desde md, texto body-md, ícono size-3.5 desde md y apartado activo en font-medium. La comparten Plantilla y las demás páginas con apartados, Configuración, Novedades e Ideas.
 
@@ -224,7 +224,7 @@ Regla dura: marketing = pill neutro de tinta. Nav/app = cuadrado 6px grafito (--
 Inputs
 TextInput: fondo bg-card (canvas-elevated), texto foreground, 1px solid border-input (3:1, WCAG 1.4.11; hover a muted-foreground), radius 6px, padding 8px 12px, body-md. Input, Textarea, SelectTrigger, MultiSelect y WeekStripCalendar comparten este mismo borde de campo (border-input); tarjetas, badges y botones conservan el hairline. En barras de herramientas o captura horizontal en escritorio, usa md:h-(--control-height-sm) (36px) conservando 44px en movil.
 
-Focus: outline: 1.5px solid var(--ring) (muted-foreground); outline-offset: 1px; — nunca box-shadow de glow. Es una sola regla en app/globals.css; los componentes no declaran su foco, solo usan .focus-inset cuando su contenedor recorta el contorno.
+Focus: outline: 2px solid var(--ring) (cian de la marca); outline-offset: -1px; — una sola línea nítida montada sobre el borde del elemento (reemplaza al borde, no suma otra línea afuera); nunca 1.5px (se difumina entre píxeles) ni box-shadow de glow. Enlaces dentro de texto usan offset 2px. Es una sola regla en app/globals.css; los componentes no declaran su foco, solo usan .focus-inset cuando su contenedor recorta el contorno.
 
 Controles compactos de toolbar
 Botones de barras superiores, acciones inline, SelectTrigger size="sm", tokens de filtro y controles flotantes usan altura --control-height-sm (36px visual, 34px en modo compacto) con relative touch-target para mantener hit area de 44×44px. Los botones solo-icono de toolbar usan size="sm" y w-(--control-height-sm) px-0. Todo ajuste transversal de altura, borde, popover o scroll va directo en la primitiva de components/ui/*, nunca en parches locales.
@@ -244,7 +244,7 @@ Spinner (components/ui/spinner.tsx): único indicador de carga. Cuadrícula 3×3
 Barras internas (SectionNavLayout, Ajustes, Novedades): apartados siempre en orden alfabético A-Z; lo ordena el componente, no el arreglo.
 Tablas paginadas: las filas por página las da useFilasQueCaben(PAGE_SIZE) (lib/hooks), con su ref en la Card de la tabla (DataTable: prop tablaRef): caben las que permite el alto de main en escritorio (mínimo 5); PAGE_SIZE queda como respaldo en el teléfono. Excepción: listas que reparten una paginación entre varias tablas (Cumpleaños, Categorías) usan PAGE_SIZE fijo.
 Selects con opciones de la base: SelectTrigger y MultiSelect aceptan loading (Spinner en lugar de la flecha y no abre, así no se elige ni se borra nada antes de que lleguen las opciones). Úsalo mientras llega el catálogo.
-Capas y tiempos con variables (globals.css), nunca valores sueltos: z-index z-50 para menús/popovers/tooltips, z-(--z-flotante) 40 para elementos fijos bajo los menús, z-(--z-aviso) 60, z-(--z-capa) 100, z-(--z-transicion) 200, z-(--z-mantenimiento) 300; apertura de menús duration-(--motion-menu-duration); cambios de estado duration-(--motion-fast-duration) (150ms); aperturas de superficies duration-(--motion-base-duration) (200ms); layout duration-(--motion-layout-duration). Medidas con la escala de Tailwind (rem), no `-[Npx]`. Colores que no aceptan variables (meta theme-color, manifest, global-error) se actualizan a mano junto con --background.
+Capas y tiempos con variables (globals.css), nunca valores sueltos: z-index z-50 para menús/popovers/tooltips, z-(--z-flotante) 40 para elementos fijos bajo los menús, z-(--z-aviso) 60, z-(--z-capa) 100, z-(--z-transicion) 200, z-(--z-mantenimiento) 300; apertura de menús duration-(--motion-menu-duration); cambios de estado duration-(--motion-fast-duration) (150ms); aperturas de superficies duration-(--motion-base-duration) (200ms); layout duration-(--motion-layout-duration). Medidas con la escala de Tailwind (rem), no `-[Npx]`. Colores que no aceptan variables (meta theme-color, manifest, global-error) se actualizan a mano junto con --background. Las animaciones de framer-motion no leen variables CSS: toman duraciones, curvas y resortes de lib/motion.ts (MOTION y SPRINGS, espejo de --motion-*), nunca números sueltos.
 Ícono de éxito o correcto: siempre BadgeCheck (lucide-react), en insignias success (Badge ya lo trae), estados cumplidos, confirmaciones (Guardado, Copiado) y acciones de cerrar o aprobar. No usar CircleCheck ni CheckCircle2. El ✓ simple (Check) queda solo para marcar selección (casillas, opción elegida, menús). Error, advertencia o no cumplido: siempre BadgeAlert (el color distingue error de advertencia); no usar CircleAlert, AlertCircle, CircleX, OctagonX, OctagonAlert ni TriangleAlert.
 Fotos en Storage (egress de Supabase): toda foto se sube comprimida con prepararFoto/comprimirImagen (lib/imagen/comprimir.ts, 1600px JPEG 0.8) y con su miniatura en rutaMiniatura(ruta) (480px); cuadrículas y tiras muestran la miniatura (con la foto completa de respaldo para fotos anteriores) y solo la vista ampliada baja la completa. Los enlaces se firman con firmarRutas (lib/storage/firmas.ts), que reutiliza firmas vigentes (6 h) para que el navegador use su caché; nunca createSignedUrls directo. Subir con cacheControl largo: los nombres son uuid y no cambian.
 nombrePropio (lib/texto/nombre-propio.ts): nombres, puestos, departamentos, áreas y cursos se guardan en MAYÚSCULAS y en pantalla se muestran con mayúscula por palabra ("Auxiliar del SGI B"): uniones en minúscula, siglas (SGI, EHS, RPS…), niveles (A, B, C) y códigos con dígitos (GP12, RG-REC-048) tal cual. Solo al mostrar: filtros, comparaciones, value de selects y lo que se guarda usan el valor original. EmployeeCell ya lo aplica. PDF, Excel, impresiones y mensajes (WhatsApp, correo) se quedan en MAYÚSCULAS por los formatos oficiales. No aplica a textos que escribe la gente (Kanban, ideas) ni a Plan anual y DNC, que se quedan en MAYÚSCULAS como sus formatos.
@@ -319,7 +319,7 @@ No uses --primary para texto largo ni para fills decorativos. Solo acciones prim
 6. Accesibilidad
 Hit area mínimo 44×44px en todo control interactivo (botones, nav, icon buttons). En pills y 6px se consigue vía line-height + min-height, nunca con padding vertical que rompa la regla de "padding solo horizontal".
 
-Focus visible siempre: outline: 1.5px solid var(--ring); outline-offset: 1px; definido una sola vez en app/globals.css. No elimines el outline ni agregues clases de foco por componente.
+Focus visible siempre: outline: 2px solid var(--ring); outline-offset: -1px; definido una sola vez en app/globals.css. No elimines el outline ni agregues clases de foco por componente.
 
 Contraste: usa los tokens foreground/muted-foreground del tema activo y verifica AA en cada superficie. muted-foreground se reserva para texto secundario.
 

@@ -1,12 +1,11 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { useState } from "react"
 import { CalendarRange, TrendingUp } from "lucide-react"
 import { ModalBody, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SeriesLineChart, type LineSeries } from "@/components/ui/line-chart"
-import {
-  BotonFranja, CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelEmpty, PanelError, panelChartClass,
-} from "@/components/dashboard-panel"
+import { BotonFranja, CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelError, panelChartClass } from "@/components/dashboard-panel"
 import {
   useYearlyCompliance, COLORS_YEARLY as COLORS, type YearStats,
 } from "@/lib/hooks/useYearlyCompliance"
@@ -76,7 +75,7 @@ export default function DashboardYearlyCompliance() {
             ) : error ? (
               <PanelError message={error} onRetry={() => void cargar()} />
             ) : isEmpty ? (
-              <PanelEmpty
+              <EmptyState
                 icon={<TrendingUp className="size-6 text-muted-foreground" aria-hidden="true" />}
                 title="Sin datos por año de ingreso."
               />

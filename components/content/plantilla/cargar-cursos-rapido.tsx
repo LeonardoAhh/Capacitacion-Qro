@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
@@ -29,7 +30,6 @@ const STORAGE_KEY = "cargar-cursos:borrador"
 
 const CAMPO = "min-w-0 space-y-2"
 const CONTROL = "md:h-(--control-height-sm)"
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 export interface EmpleadoResumen {
   id: string
@@ -497,19 +497,19 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
         </div>
 
         {filas.length === 0 ? (
-          <p className="rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
+          <EmptyState>
             Elige un curso y escribe el número de empleado para agregarlo.
-          </p>
+          </EmptyState>
         ) : (
           <Card className="@container overflow-hidden">
             <Table className="table-fixed">
-              <TableHeader className="bg-muted/50">
+              <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead scope="col" className={cn(HEAD, "w-20")}>No. Emp</TableHead>
-                  <TableHead scope="col" className={HEAD}>Empleado</TableHead>
-                  <TableHead scope="col" className={cn(HEAD, "hidden @2xl:table-cell")}>Curso</TableHead>
-                  <TableHead scope="col" className={cn(HEAD, "hidden w-28 @3xl:table-cell")}>Fecha</TableHead>
-                  <TableHead scope="col" className={cn(HEAD, "w-28 text-right")}>Calif.</TableHead>
+                  <TableHead scope="col" className="w-20">No. Emp</TableHead>
+                  <TableHead scope="col">Empleado</TableHead>
+                  <TableHead scope="col" className="hidden @2xl:table-cell">Curso</TableHead>
+                  <TableHead scope="col" className="hidden w-28 @3xl:table-cell">Fecha</TableHead>
+                  <TableHead scope="col" className="w-28 text-right">Calif.</TableHead>
                   <TableHead className="w-14 px-1"><span className="sr-only">Quitar</span></TableHead>
                 </TableRow>
               </TableHeader>

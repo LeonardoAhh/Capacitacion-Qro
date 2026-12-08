@@ -11,7 +11,6 @@ import { ATENCIONES, TONO_RIESGO, type Accidente } from "@/lib/salud-ocupacional
 import { cn } from "@/lib/utils"
 import { AccidentePanel } from "./accidente-panel"
 
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 const siNo = (value: boolean) => value ? "Sí" : "No"
 
 /** Columnas secundarias: aparecen desde pantallas anchas. */
@@ -66,15 +65,15 @@ export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onB
         <Card className="min-w-0 overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Accidentes del {titulo}; elige uno para ver su detalle</caption>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
                 {/* Móvil: solo el colaborador (el relato está en su detalle). Desde sm, proporcional:
                     el nombre completo cabe y «¿Qué ocurrió?» toma el resto. */}
-                <TableHead scope="col" className={cn(HEAD, "sm:w-1/2 xl:w-1/3")}>Colaborador</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden sm:table-cell")}>¿Qué ocurrió?</TableHead>
-                <TableHead scope="col" className={cn(HEAD, COL.riesgo)}>Riesgo</TableHead>
-                <TableHead scope="col" className={cn(HEAD, COL.reporte)}>Reporte</TableHead>
-                <TableHead scope="col" className={cn(HEAD, COL.atencion)}>Atención</TableHead>
+                <TableHead scope="col" className="sm:w-1/2 xl:w-1/3">Colaborador</TableHead>
+                <TableHead scope="col" className="hidden sm:table-cell">¿Qué ocurrió?</TableHead>
+                <TableHead scope="col" className={cn(COL.riesgo)}>Riesgo</TableHead>
+                <TableHead scope="col" className={cn(COL.reporte)}>Reporte</TableHead>
+                <TableHead scope="col" className={cn(COL.atencion)}>Atención</TableHead>
                 {canEdit && <TableHead className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>}
               </TableRow>
             </TableHeader>

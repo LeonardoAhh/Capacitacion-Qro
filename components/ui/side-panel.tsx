@@ -6,11 +6,12 @@ import { AnimatePresence, motion, type Transition } from "framer-motion"
 import { useAppReducedMotion } from "@/components/app-transition"
 import { DETAIL_SIDE_QUERY } from "@/components/ui/side-detail-panel"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { MOTION, SPRINGS } from "@/lib/motion"
 import { congelarMain } from "@/lib/congelar-main"
 import { ultimoCambio, useLugarPanel } from "@/lib/panel-derecho"
 
 /** Abrir y cerrar con la misma curva: si un panel reemplaza a otro, el ancho total no cambia. */
-const ANCHO: Transition = { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
+const ANCHO: Transition = { duration: MOTION.base, ease: MOTION.easeOut }
 
 /** Desde lg el panel cabe junto a main; debajo, la página quedaría demasiado angosta. */
 export const SIDE_PANEL_QUERY = DETAIL_SIDE_QUERY
@@ -81,8 +82,8 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
   // y drawers) le quita el relleno inferior y el contenido quedaba pegado al borde.
   const region = { id, "aria-label": label }
   // Abrir con la curva del sistema, cerrar más rápido. Con movimiento reducido, solo fundidos.
-  const entrada: Transition = { duration: 0.15 }
-  const salida: Transition = { duration: 0.15, ease: [0.4, 0, 1, 1] }
+  const entrada: Transition = { duration: MOTION.fast }
+  const salida: Transition = { duration: MOTION.fast, ease: MOTION.easeIn }
 
   if (lateral) {
     if (!lugar) return null
@@ -117,8 +118,8 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
       {open && <motion.section
         {...region}
         initial={reduced ? { opacity: 0 } : { y: "100%" }}
-        animate={reduced ? { opacity: 1, transition: entrada } : { y: 0, transition: { type: "spring", stiffness: 380, damping: 38 } }}
-        exit={reduced ? { opacity: 0, transition: salida } : { y: "100%", transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}
+        animate={reduced ? { opacity: 1, transition: entrada } : { y: 0, transition: SPRINGS.sheet }}
+        exit={reduced ? { opacity: 0, transition: salida } : { y: "100%", transition: { duration: MOTION.base, ease: MOTION.easeIn } }}
         // Alto y posición de la parte visible (viewport-fix): con el teclado abierto se encoge en
         // lugar de desplazar la página.
         style={{ top: "var(--visual-viewport-offset-top, 0px)", height: "var(--visual-viewport-height, 100dvh)" }}

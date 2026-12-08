@@ -30,6 +30,9 @@
    Genera las utilidades text-<token>. Los nombres se registran en
    lib/theme/typography.ts para que cn() los reconozca como tamaños. */
 @theme {
+    /* Planta: tarjetas y paneles a 10px (rounded-xl), más maquinados que el 12px por defecto. */
+    --radius-xl: 0.625rem;
+
     /* Escala tipográfica (de mayor a menor), 6 tamaños y 3 pesos (400 texto, 500 etiquetas, 600 títulos):
        heading-xl 32 · heading-lg 24 · heading-md 20 · label-sm / body-md 15 · eyebrow / body-sm 13 (piso de
        13px). body-lg 16 existe solo para campos de formulario en celular: iOS hace zoom en campos de menos de 16px.
@@ -118,9 +121,15 @@
         --dialog-max-height: 80dvh;
         --dialog-tall-max-height: 88dvh;
         --assistant-panel-width: 30rem;
+        /* Planta: main es una bandeja de trabajo hundida, un tono más oscura que el panel (barra y
+           header). Se calcula del fondo del tema para que siga a los presets de Apariencia. */
+        --workspace-tray: color-mix(in srgb, hsl(var(--background)) 96%, hsl(var(--foreground)));
+        --workspace-tray-shadow: inset 0 1px 3px hsl(var(--foreground) / 0.07);
+        --workspace-stage-gap: 0.75rem;
         --notice-width: 24rem;
         --notice-edge: 1rem;
-        --notice-radius: 0.75rem;
+        /* Mismo radio que las tarjetas. */
+        --notice-radius: var(--radius-card);
         /*
          * Densidad de controles y superficies. Las primitivas (Button, Input,
          * Select, Tabs, menús, Table, Card) leen estas medidas; en pantallas
@@ -148,25 +157,27 @@
         --composer-shadow-focus: 0 2px 4px hsl(0 0% 0% / 0.05), 0 6px 16px -8px hsl(0 0% 0% / 0.16);
         --overlay-scrim: hsl(0 0% 0% / 0.4);
 
-        --background: 60 4% 96.5%;
-        --foreground: 240 3.3% 11.8%;
+        /* Planta: papel técnico casi neutro (calor apenas perceptible) y tinta grafito; el navy de la marca es la acción. */
+        --background: 40 8% 94.5%;
+        --foreground: 222.9 8% 12%;
 
-        --card: 60 11.1% 98.2%;
-        --card-foreground: 240 3.3% 11.8%;
+        --card: 40 12% 98%;
+        --card-foreground: 222.9 8% 12%;
 
-        --popover: 60 11.1% 98.2%;
-        --popover-foreground: 240 3.3% 11.8%;
+        --popover: 40 12% 98%;
+        --popover-foreground: 222.9 8% 12%;
 
-        --primary: 215.8 83.1% 46.3%;
+        /* Navy de ViñoPlastic (#0B2C6B): 13:1 con texto blanco. */
+        --primary: 219.4 81.4% 23.1%;
         --primary-foreground: 0 0% 100%;
-        /* Azul como texto sobre tarjeta, fondo o muted: #0761d1 pasa AA (el primario se queda en 4.0:1). */
-        --primary-text: 216.1 82.7% 38.6%;
+        /* Navy más claro como texto o ícono: 8:1 en tarjeta, se distingue del grafito del cuerpo. */
+        --primary-text: 218.4 69.6% 36.1%;
 
-        --secondary: 60 4.8% 87.6%;
-        --secondary-foreground: 240 3.3% 11.8%;
+        --secondary: 40 6% 86%;
+        --secondary-foreground: 222.9 8% 12%;
 
-        --muted: 60 4.8% 91.8%;
-        --muted-foreground: 240 2.8% 34.7%;
+        --muted: 40 7% 90.5%;
+        --muted-foreground: 38 4% 28.8%;
 
         --accent: var(--secondary);
         --accent-foreground: var(--foreground);
@@ -174,10 +185,10 @@
         --destructive: 4.5 76.8% 37.3%;
         --destructive-foreground: 0 0% 100%;
 
-        --border: 60 3.8% 79.6%;
-        --input: 60 4% 55.5%;
-        /* Foco neutro: muted-foreground cumple 3:1 sobre fondo y tarjeta; el primario queda para acciones. */
-        --ring: var(--muted-foreground);
+        --border: 40 5% 79.5%;
+        --input: 40 3% 50%;
+        /* Foco y selección en el cian de la marca (más profundo en claro): 3.6:1 sobre fondo, 3.9:1 sobre tarjeta. */
+        --ring: 197 100% 36.7%;
 
         /* Paleta exclusiva de gráficas: 12 tonos distinguibles (>= 4.5:1 AA en claro y oscuro),
            sin repetir ni mezclar con los 5 tonos de interfaz (primary, info, success, warning, destructive). */
@@ -201,13 +212,14 @@
         --sidebar-primary-foreground: var(--primary-foreground);
         --sidebar-accent: var(--secondary);
         --sidebar-accent-foreground: var(--foreground);
-        --sidebar-border: 60 3.8% 79.6%;
+        --sidebar-border: 40 5% 79.5%;
         --sidebar-ring: var(--ring);
         /* Elemento seleccionado "elevado": en claro, tarjeta con sombra suave. */
         --sidebar-active: var(--card);
         /* Claro: pastilla blanca con borde gris, como una tarjeta sobre el fondo. */
         --sidebar-active-border: var(--sidebar-border);
-        --sidebar-active-shadow: 0 1px 2px hsl(0 0% 0% / 0.07), 0 1px 1px hsl(0 0% 0% / 0.04);
+        /* Planta: la ruta activa lleva el canto de tecla de los botones claros (ui-raised-soft). */
+        --sidebar-active-shadow: inset 0 -1px 0 hsl(var(--border)), 0 1px 1px hsl(var(--foreground) / 0.05);
 
         /* Aprobado / cerrado / cumple: verde esmeralda propio, independiente de la paleta de gráficas. */
         --success: 148.5 70.7% 22.7%;
@@ -225,7 +237,7 @@
 
         /* Radios canónicos de design.md. */
         --radius-control: 0.375rem;
-        --radius-card: 0.75rem;
+        --radius-card: 0.625rem;
         /* Panel de contenido del workspace: un poco menos redondo que las Cards. */
         --radius-stage: 0.5rem;
         --radius-panel: 1rem;
@@ -283,12 +295,17 @@
 
         --brand-logo-navy: #a9c1ee;
 
-        --background: 240 2.4% 8%;
-        --foreground: 240 6.7% 91.2%;
+        /* En oscuro "hundido" se lee más oscuro: la bandeja baja hacia el negro. */
+        --workspace-tray: color-mix(in srgb, hsl(var(--background)) 70%, black);
+        --workspace-tray-shadow: inset 0 1px 3px hsl(0 0% 0% / 0.6);
+
+        /* Planta de noche: grafito casi neutro con un frío leve. */
+        --background: 220 7% 7.6%;
+        --foreground: 220 8% 91.8%;
 
         /* En oscuro, "más arriba" se lee como "más claro": la tarjeta sube un paso sobre el fondo (8%). */
-        --card: 240 3.4% 13%;
-        --card-foreground: 240 6.7% 91.2%;
+        --card: 220 6% 11.6%;
+        --card-foreground: 220 8% 91.8%;
 
         /*
          * Elevación en oscuro: la sombra del tema claro (negro al 4–6%) no se ve sobre un fondo casi
@@ -299,28 +316,30 @@
         --composer-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.04), 0 1px 2px hsl(0 0% 0% / 0.35), 0 4px 12px -4px hsl(0 0% 0% / 0.5);
         --composer-shadow-focus: inset 0 1px 0 hsl(0 0% 100% / 0.06), 0 2px 4px hsl(0 0% 0% / 0.4), 0 6px 16px -8px hsl(0 0% 0% / 0.6);
 
-        --popover: 240 3.4% 11.4%;
-        --popover-foreground: 240 6.7% 91.2%;
+        --popover: 220 6% 10%;
+        --popover-foreground: 220 8% 91.8%;
 
-        --primary: 215.7 100% 74.3%;
-        --primary-foreground: 240 2.4% 8%;
-        --primary-text: 215.6 100% 75.9%;
+        /* El navy de la marca no se lee en oscuro: su versión clara (#9DB8F2), con texto oscuro. */
+        --primary: 220.9 76.6% 78.2%;
+        --primary-foreground: 220 7% 7.6%;
+        --primary-text: 219.1 67% 79.8%;
 
-        --secondary: 240 3.2% 18.6%;
-        --secondary-foreground: 240 6.7% 91.2%;
+        --secondary: 220 5% 17.8%;
+        --secondary-foreground: 220 8% 91.8%;
 
-        --muted: 240 3.9% 15.1%;
-        --muted-foreground: 240 4.5% 73.7%;
+        --muted: 220 5% 14.6%;
+        --muted-foreground: 220 5% 72.2%;
 
         --accent: var(--secondary);
         --accent-foreground: var(--foreground);
 
         --destructive: 4.9 86% 77.6%;
-        --destructive-foreground: 240 2.4% 8%;
+        --destructive-foreground: 220 7% 7.6%;
 
-        --border: 240 4.9% 23.9%;
-        --input: 240 5.1% 42.2%;
-        --ring: var(--muted-foreground);
+        --border: 220 5% 23.5%;
+        --input: 220 4% 44.5%;
+        /* Cian de la marca para foco y selección. */
+        --ring: 196.9 85.2% 55.1%;
 
         --chart-1: 174 62% 54%;
         --chart-2: 256 80% 74%;
@@ -342,13 +361,13 @@
         --sidebar-primary-foreground: var(--primary-foreground);
         --sidebar-accent: var(--secondary);
         --sidebar-accent-foreground: var(--foreground);
-        --sidebar-border: 240 4.9% 23.9%;
+        --sidebar-border: 220 5% 23.5%;
         --sidebar-ring: var(--ring);
         /* En oscuro la sombra no se ve: superficie un tono más clara y un brillo fino arriba. */
         --sidebar-active: var(--secondary);
         /* Oscuro: un solo gris (borde igual al relleno y sin brillo); dos tonos se leían como dos capas. */
         --sidebar-active-border: var(--sidebar-active);
-        --sidebar-active-shadow: 0 1px 2px hsl(0 0% 0% / 0.4);
+        --sidebar-active-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.06), inset 0 -1px 0 hsl(0 0% 0% / 0.35), 0 1px 2px hsl(0 0% 0% / 0.4);
         --control-thumb-shadow: 0 1px 2px hsl(0 0% 0% / 0.5);
 
         --success: 151.1 55.3% 53.5%;
@@ -509,19 +528,19 @@
     }
 
     /* Muestras de color para selectores de Ajustes › Apariencia (sin hex en JSX). */
-    .swatch-light-graphite { background-color: hsl(60 4% 96.5%); }
+    .swatch-light-graphite { background-color: hsl(40 8% 94.5%); }
     .swatch-light-warm { background-color: hsl(36 28% 95%); }
     .swatch-light-slate { background-color: hsl(215 24% 95.5%); }
-    .swatch-dark-graphite { background-color: hsl(240 2.4% 8%); }
+    .swatch-dark-graphite { background-color: hsl(220 7% 7.6%); }
     .swatch-dark-vesper { background-color: hsl(30 6% 7%); }
     .swatch-dark-obsidian { background-color: hsl(0 0% 4%); }
-    .swatch-accent-light-blue { background-color: hsl(215.8 83.1% 46.3%); }
+    .swatch-accent-light-blue { background-color: hsl(219.4 81.4% 23.1%); }
     .swatch-accent-light-indigo { background-color: hsl(238 66% 52%); }
     .swatch-accent-light-violet { background-color: hsl(266 64% 48%); }
     .swatch-accent-light-teal { background-color: hsl(176 78% 29%); }
     .swatch-accent-light-amber { background-color: hsl(28 84% 37%); }
     .swatch-accent-light-graphite { background-color: hsl(240 4% 16%); }
-    .swatch-accent-dark-blue { background-color: hsl(215.7 100% 74.3%); }
+    .swatch-accent-dark-blue { background-color: hsl(220.9 76.6% 78.2%); }
     .swatch-accent-dark-indigo { background-color: hsl(236 90% 76%); }
     .swatch-accent-dark-violet { background-color: hsl(268 88% 77%); }
     .swatch-accent-dark-teal { background-color: hsl(174 68% 58%); }
@@ -635,10 +654,31 @@
     body {
         @apply text-foreground;
         caret-color: hsl(var(--primary));
+        /* Texto nítido y con su interletraje en Mac/iOS (Windows ya suaviza a su modo). */
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        font-kerning: normal;
+    }
+
+    /* Títulos con renglones parejos; párrafos sin una palabra sola al final. */
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    /*
+     * Planta: rótulos de plano. Las etiquetas en mayúsculas (encabezados de tabla, secciones) llevan
+     * espacio entre letras; el eyebrow sin mayúsculas (contadores, iniciales) se queda sin él.
+     */
+    .text-eyebrow.uppercase {
+        letter-spacing: 0.06em;
     }
 
     ::selection {
-        background-color: hsl(var(--primary) / 0.2);
+        background-color: hsl(var(--ring) / 0.22);
         color: hsl(var(--foreground));
     }
 
@@ -708,13 +748,13 @@ body {
     flex-direction: column;
 }
 
-/* Panel del contenido (main): en móvil es la página completa; en escritorio, un panel hundido. */
+/* Panel del contenido (main): la bandeja de trabajo. En móvil es la página completa; en escritorio, hundida. */
 .workspace-stage {
     display: flex;
     min-width: 0;
     flex: 1 1 0%;
     flex-direction: column;
-    background-color: hsl(var(--background));
+    background-color: var(--workspace-tray);
 }
 
 /*
@@ -759,8 +799,8 @@ body {
         padding: env(safe-area-inset-top, 0px) 0 0 0;
     }
 
-    /* Escenario elevado del workspace en escritorio: marco limpio de 12px con borde y sombra floating
-       sobre el fondo neutro de sidebar/header (sin patrón de puntos). */
+    /* Bandeja hundida en escritorio: borde fino, radio de tarjeta y sombra interior sobre el panel
+       (barra lateral y header); las tarjetas resaltan dentro de ella. */
     .workspace-shell[data-layout="app"]:not([data-framed="true"]):not([data-desktop-header="none"]) .workspace-sidebar-inner {
         border-right-width: 0;
     }
@@ -770,15 +810,15 @@ body {
     }
 
     .workspace-shell[data-layout="app"]:not([data-framed="true"]):not([data-desktop-header="none"]) .workspace-stage {
-        margin: 0 0.75rem 0.75rem 0;
+        margin: 0 var(--workspace-stage-gap) var(--workspace-stage-gap) 0;
         border: 1px solid hsl(var(--border));
-        border-radius: 0.75rem;
-        background-color: hsl(var(--background));
-        box-shadow: var(--floating-shadow);
+        border-radius: var(--radius-card);
+        background-color: var(--workspace-tray);
+        box-shadow: var(--workspace-tray-shadow);
     }
 
     .workspace-shell[data-layout="app"]:not([data-framed="true"]):not([data-desktop-header="none"]):has(.workspace-sidebar[data-collapsed="true"]) .workspace-stage {
-        margin-left: 0.75rem;
+        margin-left: var(--workspace-stage-gap);
     }
 
     /* Pantallas de transición y selección de espacio a pantalla completa sin marco ni margen exterior. */
@@ -822,7 +862,7 @@ body {
     .workspace-stage {
         min-height: 0;
         overflow: hidden;
-        background-color: hsl(var(--background));
+        background-color: var(--workspace-tray);
     }
 
     /* Durante la animación de la barra o del panel derecho, header y main ya tienen su ancho final (lib/congelar-main.ts):
@@ -855,7 +895,7 @@ body {
         /* Abrir: el ancho se desliza sin rebote (un rebote haría temblar header y main) y el
            contenido aparece cuando ya hay espacio para él. */
         transition: width var(--motion-layout-duration) var(--motion-ease-out),
-            opacity 180ms var(--motion-ease-out) 100ms;
+            opacity var(--motion-base-duration) var(--motion-ease-out) calc(var(--motion-layout-duration) / 3);
     }
 
     /* Cerrar: el contenido se desvanece primero y rápido, sin esperar al ancho. */
@@ -863,7 +903,7 @@ body {
         width: 0;
         opacity: 0;
         transition: width var(--motion-layout-duration) var(--motion-ease-out),
-            opacity 120ms var(--motion-ease-out);
+            opacity var(--motion-fast-duration) var(--motion-ease-out);
     }
 
     /* Antes de leer la preferencia no se anima; el estado inicial sale del script previo a hidratar.
@@ -895,20 +935,28 @@ body {
 }
 
 /*
- * Foco de teclado: ÚNICA regla de la app (AGENTS.md: outline 1.5px, offset 1px, sin glow).
- * Va fuera de las capas para que ninguna utilidad ni librería la anule. Los componentes
- * no declaran su propio foco; solo usan .focus-inset cuando su contenedor recorta el contorno.
+ * Foco de teclado: ÚNICA regla de la app (AGENTS.md: outline 2px, offset -1px, sin glow).
+ * Una sola línea nítida: 2px exactos (1.5px se difumina entre dos píxeles y se ve pixelado) y
+ * montada sobre el borde del elemento (offset -1px), así el cian reemplaza al borde gris en vez de
+ * dibujar una segunda línea afuera. Va fuera de las capas para que ninguna utilidad la anule.
+ * Los componentes no declaran su propio foco; solo usan .focus-inset cuando su contenedor recorta.
  */
 :focus-visible {
-    outline: 1.5px solid hsl(var(--ring));
-    outline-offset: 1px;
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: -1px;
+}
+
+/* Enlaces dentro de texto: sin borde que cubrir; el contorno se separa para no tapar las letras. */
+p a:focus-visible,
+li a:focus-visible {
+    outline-offset: 2px;
 }
 
 /* Contorno hacia adentro: filas de la barra lateral, celdas y paneles con overflow. Aplica al
    elemento con la clase o a sus descendientes enfocables. */
 .focus-inset:focus-visible,
 .focus-inset :focus-visible {
-    outline-offset: -1.5px;
+    outline-offset: -2px;
 }
 
 /* Contenedores que reciben el foco por código (main del salto al contenido, cuerpo de diálogos). */
@@ -919,8 +967,8 @@ body {
 /* Compositor unificado: el contorno de foco rodea la superficie exterior y no el textarea interior.
    Se dibuja sobre el borde (offset negativo) para que se vea una sola línea, no borde + contorno. */
 .focus-group:has(textarea:focus-visible) {
-    /* Gris del tema (texto secundario) en vez de --ring: menos duro que negro y aún 3:1 o más sobre la tarjeta. */
-    outline: 1.5px solid hsl(var(--muted-foreground));
+    /* Mismo contorno que el resto: 2px cian sobre el borde. */
+    outline: 2px solid hsl(var(--ring));
     outline-offset: -1px;
 }
 /* Al escribir, el campo se eleva: sube 1px y su sombra crece (sin salir del margen de la ventana). */
@@ -970,6 +1018,103 @@ body {
 [role="dialog"]:not([data-side]),
 [data-radix-popper-content-wrapper] {
     padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+}
+
+/*
+ * Planta: entradas y salidas de modales y menús (sin plugin de animaciones: todo vive aquí, con los
+ * tokens --motion-*). Radix espera el fin de la animación de salida antes de desmontar.
+ * - .ui-scrim: fondo oscuro de modales; aparece y se va desvaneciéndose.
+ * - Modal centrado: en teléfono es hoja y sube; desde sm aparece con un acercamiento leve.
+ * - .ui-pop: menús, Select, popovers y tooltips salen del lado de su disparador (data-side).
+ */
+@keyframes ui-fade-in {
+    from { opacity: 0; }
+}
+
+@keyframes ui-fade-out {
+    to { opacity: 0; }
+}
+
+@keyframes modal-in {
+    from { opacity: 0; transform: scale(0.98); }
+}
+
+@keyframes modal-out {
+    to { opacity: 0; transform: scale(0.98); }
+}
+
+@keyframes pop-in {
+    from { opacity: 0; transform: translate(var(--pop-x, 0), var(--pop-y, 0)) scale(0.98); }
+}
+
+@keyframes pop-out {
+    to { opacity: 0; transform: scale(0.98); }
+}
+
+.ui-scrim[data-state="open"] {
+    animation: ui-fade-in var(--motion-base-duration) var(--motion-ease-out);
+}
+
+.ui-scrim[data-state="closed"] {
+    animation: ui-fade-out var(--motion-fast-duration) var(--motion-ease-out) forwards;
+}
+
+[role="dialog"][data-dialog-placement="center"][data-state="open"] {
+    animation: hoja-sube var(--motion-base-duration) var(--motion-ease-out);
+}
+
+[role="dialog"][data-dialog-placement="center"][data-state="closed"] {
+    animation: hoja-baja var(--motion-fast-duration) var(--motion-ease-out) forwards;
+}
+
+@media (min-width: 40rem) {
+    [role="dialog"][data-dialog-placement="center"][data-state="open"] {
+        animation: modal-in var(--motion-base-duration) var(--motion-ease-out);
+    }
+
+    [role="dialog"][data-dialog-placement="center"][data-state="closed"] {
+        animation: modal-out var(--motion-fast-duration) var(--motion-ease-out) forwards;
+    }
+}
+
+[role="alertdialog"][data-state="open"] {
+    animation: modal-in var(--motion-base-duration) var(--motion-ease-out);
+}
+
+[role="alertdialog"][data-state="closed"] {
+    animation: modal-out var(--motion-fast-duration) var(--motion-ease-out) forwards;
+}
+
+.ui-pop {
+    transform-origin: var(--radix-popper-transform-origin, top center);
+}
+
+/* Se acerca desde el disparador: abajo baja, arriba sube, a los lados se desliza hacia afuera. */
+.ui-pop[data-side="bottom"] { --pop-y: -0.375rem; }
+.ui-pop[data-side="top"] { --pop-y: 0.375rem; }
+.ui-pop[data-side="left"] { --pop-x: 0.375rem; }
+.ui-pop[data-side="right"] { --pop-x: -0.375rem; }
+
+/* Tooltip usa delayed-open / instant-open en vez de open. */
+.ui-pop:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) {
+    animation: pop-in var(--motion-menu-duration) var(--motion-ease-out);
+}
+
+.ui-pop[data-state="closed"] {
+    animation: pop-out var(--motion-fast-duration) var(--motion-ease-out) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-scrim,
+    .ui-pop,
+    [role="dialog"][data-dialog-placement="center"],
+    [role="alertdialog"] {
+        animation: none !important;
+    }
+}
+
+.reduce-motion :is(.ui-scrim, .ui-pop, [role="dialog"][data-dialog-placement="center"], [role="alertdialog"]) {
+    animation: none !important;
 }
 
 /* Modal desde abajo (DialogContent placement="bottom"): sube al abrir y baja al cerrar. Radix espera
@@ -1095,6 +1240,53 @@ input[type="color"]::-webkit-color-swatch {
     color: hsl(var(--primary-foreground));
 }
 
+/*
+ * Planta: lo que se presiona sobresale, lo que se escribe se hunde.
+ * - ui-raised: botón sólido con canto de tecla de máquina (brillo fino arriba, borde oscuro abajo).
+ * - ui-raised-soft: botón claro (outline, secondary) con el canto apenas marcado.
+ * - ui-field: campo grabado (sombra interior); el foco es el contorno único de 2px sobre su borde.
+ * Al presionar, el botón baja 1px y pierde el canto. Con movimiento reducido no se desplaza.
+ */
+.ui-raised {
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.16), inset 0 -1px 0 hsl(0 0% 0% / 0.24), 0 1px 2px hsl(var(--foreground) / 0.14);
+}
+
+.ui-raised-soft {
+    box-shadow: inset 0 -1px 0 hsl(var(--border)), 0 1px 1px hsl(var(--foreground) / 0.05);
+}
+
+.ui-raised:active:not(:disabled),
+.ui-raised-soft:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 2px hsl(0 0% 0% / 0.18);
+}
+
+.ui-field {
+    box-shadow: inset 0 1px 2px hsl(var(--foreground) / 0.07);
+}
+
+.dark .ui-field {
+    box-shadow: inset 0 1px 2px hsl(0 0% 0% / 0.4);
+}
+
+/* Select abierto: el mismo contorno de foco (el foco ya está en la lista). */
+.ui-field[data-state="open"] {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-raised:active:not(:disabled),
+    .ui-raised-soft:active:not(:disabled) {
+        transform: none;
+    }
+}
+
+.reduce-motion .ui-raised:active:not(:disabled),
+.reduce-motion .ui-raised-soft:active:not(:disabled) {
+    transform: none;
+}
+
 .ui-hover-primary:hover {
     background-color: hsl(var(--primary) / var(--hover-primary-opacity));
 }
@@ -1186,6 +1378,30 @@ input[type="color"]::-webkit-color-swatch {
     }
 }
 
+/* Skeleton (components/ui/skeleton.tsx): un brillo lo recorre de izquierda a derecha, como
+   material en la boquilla. Quieto con movimiento reducido. */
+@keyframes skeleton-sweep {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+}
+
+.ui-skeleton {
+    /* El brillo aclara en los dos temas: tarjeta en claro, texto tenue en oscuro. */
+    --skeleton-shine: hsl(var(--card) / 0.6);
+    background-image: linear-gradient(90deg, transparent 30%, var(--skeleton-shine) 50%, transparent 70%);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: skeleton-sweep calc(var(--motion-layout-duration) * 5) var(--motion-ease-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-skeleton { animation: none; background-image: none; }
+}
+
+.reduce-motion .ui-skeleton { animation: none; background-image: none; }
+
+.dark .ui-skeleton { --skeleton-shine: hsl(var(--foreground) / 0.07); }
+
 /* Toast: la descripción aparece suave al llegar o cambiar (components/ui/toast). */
 @keyframes toast-text-enter {
     from {
@@ -1194,7 +1410,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .toast-text-enter {
-    animation: toast-text-enter var(--motion-base-duration) var(--motion-ease-out) 120ms backwards;
+    animation: toast-text-enter var(--motion-base-duration) var(--motion-ease-out) var(--motion-menu-duration) backwards;
 }
 
 /* Marca de un toast que carga: sus celdas se encienden por turnos mientras espera. */
@@ -1210,7 +1426,8 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .toast-mark-cycle {
-    animation: toast-mark-cycle 600ms linear infinite;
+    /* Cuatro celdas, una cada --motion-fast-duration (toast-mark.tsx). */
+    animation: toast-mark-cycle calc(var(--motion-fast-duration) * 4) linear infinite;
 }
 
 /*
@@ -1232,20 +1449,25 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 /*
- * Contenido de cada página del workspace (Dashboard): sube y aparece. Sus Cards entran después,
- * en cascada por posición entre hermanas, con un desplazamiento menor para no sumarse al de la página.
+ * Extrusión (identidad Planta): el contenido de cada página entra con un corrimiento lateral corto,
+ * como material que sale de la boquilla. Sus Cards se "extruyen" después, en cascada por posición:
+ * un barrido de izquierda a derecha (clip-path) que deja ver la sombra (inset negativo) y no mueve
+ * el layout. Al terminar no queda ningún recorte.
  */
 @keyframes page-enter {
     from {
         opacity: 0;
-        transform: translateY(0.75rem);
+        transform: translateX(-0.75rem);
     }
 }
 
 @keyframes card-enter {
     from {
-        opacity: 0;
-        transform: translateY(0.375rem);
+        opacity: 0.4;
+        clip-path: inset(-1.5rem 100% -1.5rem -1.5rem);
+    }
+    to {
+        clip-path: inset(-1.5rem -1.5rem -1.5rem -1.5rem);
     }
 }
 
@@ -1254,7 +1476,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .page-enter [data-slot="card"] {
-    animation: card-enter var(--motion-layout-duration) var(--motion-ease-out) backwards;
+    animation: card-enter 360ms var(--motion-ease-out) backwards;
     animation-delay: 60ms;
 }
 
@@ -1362,10 +1584,11 @@ input[type="color"]::-webkit-color-swatch {
         height var(--motion-layout-duration) var(--motion-ease-out);
 }
 
+/* Extrusión corta: la pestaña o el paso que entra llega desde la izquierda, como las páginas. */
 @keyframes tabs-content-enter {
     from {
         opacity: 0;
-        transform: translateY(0.25rem);
+        transform: translateX(-0.375rem);
     }
 }
 
@@ -1374,7 +1597,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .step-enter {
-    animation: tabs-content-enter 180ms var(--motion-ease-out) backwards;
+    animation: tabs-content-enter var(--motion-base-duration) var(--motion-ease-out) backwards;
 }
 
 /* Enlace en camino (useLinkStatus): si la página tarda más de 150ms, el ícono cede su lugar a
@@ -1861,7 +2084,8 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .fb-flash-active {
-    animation: fb-flash 620ms ease-out;
+    /* Destello de la ficha recién editada: dos tiempos de layout, sin rebote. */
+    animation: fb-flash calc(var(--motion-layout-duration) * 2) var(--motion-ease-out);
 }
 
 .reduce-motion .fb-flash-active {

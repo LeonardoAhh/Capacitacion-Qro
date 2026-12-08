@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { ArrowLeft, Menu } from "lucide-react"
+import { ArrowLeft, Dot, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { DESKTOP_NAV_ID, getRouteLabel, MOBILE_NAV_ID } from "@/lib/navigation"
@@ -171,18 +171,21 @@ export default function Header({
                       <Link href={segmento.href} onNavigate={event => navegar(event, segmento)}
                         aria-label={`Volver a ${segmento.label}`} className={CRUMB_LINK}>
                         <ArrowLeft className="size-4 shrink-0 md:hidden" aria-hidden="true" />
-                        <span className="hidden min-w-0 md:inline-flex">{texto}</span>
+                        <span className="hidden min-w-0 md:flex">{texto}</span>
                       </Link>
                     ) : (
                       <button type="button" onClick={segmento.onSelect} aria-label={`Volver a ${segmento.label}`} className={CRUMB_LINK}>
                         <ArrowLeft className="size-4 shrink-0 md:hidden" aria-hidden="true" />
-                        <span className="hidden min-w-0 md:inline-flex">{texto}</span>
+                        <span className="hidden min-w-0 md:flex">{texto}</span>
                       </button>
                     )
                   ) : (
-                    <span className={cn("min-w-0", !actual && "hidden md:inline-flex")}>{texto}</span>
+                    // flex y no inline: un texto suelto hereda la altura de línea del cuerpo y queda 1–2px más abajo
+                    // que los enlaces. Así todos los niveles se centran igual.
+                    <span className={cn("flex min-w-0", !actual && "hidden md:flex")}>{texto}</span>
                   )}
-                  {!actual && <span aria-hidden="true" className="hidden text-body-md text-muted-foreground/50 md:inline">/</span>}
+                  {/* Separador: punto medio tenue entre niveles (solo desde md; en celular hay flecha). */}
+                  {!actual && <Dot aria-hidden="true" className="hidden size-4 shrink-0 text-muted-foreground/60 md:block" />}
                 </li>
               )
             })}

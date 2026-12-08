@@ -70,7 +70,6 @@ export function dataTableColumns<T extends RowData>() {
   return createColumnHelper<DataTableFeatures, T>()
 }
 
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 const STORAGE_PREFIX = "tabla-columnas:"
 
 function leerVisibilidad(raw: string | null): ColumnVisibilityState {
@@ -162,12 +161,12 @@ export function DataTable<T extends RowData>({ table, caption, rowOverride, load
       <Table className="table-fixed md:min-w-(--data-table-min)"
         style={minRem ? { "--data-table-min": `${minRem}rem` } as CSSProperties : undefined}>
         <caption className="sr-only">{caption}</caption>
-        <TableHeader className="bg-muted/50">
+        <TableHeader>
           {table.getHeaderGroups().map(group => (
             <TableRow key={group.id} className="hover:bg-transparent">
               {group.headers.map(header => (
                 <TableHead key={header.id} scope="col"
-                  className={cn(HEAD, soloDesdeMd(header.column), header.column.columnDef.meta?.headClassName)}
+                  className={cn(soloDesdeMd(header.column), header.column.columnDef.meta?.headClassName)}
                   style={header.column.columnDef.meta?.width ? { width: `${header.column.columnDef.meta.width}rem` } : undefined}>
                   {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                 </TableHead>

@@ -77,7 +77,6 @@ function columns(narrow: boolean) {
   }
 }
 
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 interface FindingListProps {
   findings: FindingPreview[]
@@ -124,29 +123,29 @@ export function FindingList({ findings, selectedId, narrow, onSelect, canEdit, o
   return (
     <Card ref={tableCardRef} className="min-w-0 overflow-hidden">
       <Table className="table-fixed">
-        <TableHeader className="bg-muted/50">
+        <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead className={cn(col.status, HEAD)} aria-sort={tableAriaSort(directionOf("status"))}>
+            <TableHead className={col.status} aria-sort={tableAriaSort(directionOf("status"))}>
               <TableSortButton direction={directionOf("status")} onClick={() => toggleSort("status")} title={sortTitle("estatus y plazo", directionOf("status"))}>
                 Estatus · Plazo
               </TableSortButton>
             </TableHead>
-            <TableHead className={HEAD} aria-sort={tableAriaSort(directionOf("title"))}>
+            <TableHead aria-sort={tableAriaSort(directionOf("title"))}>
               <TableSortButton direction={directionOf("title")} onClick={() => toggleSort("title")} title={sortTitle("hallazgo", directionOf("title"))}>
                 Hallazgo
               </TableSortButton>
             </TableHead>
-            <TableHead className={cn(col.area, HEAD)} aria-sort={tableAriaSort(directionOf("area"))}>
+            <TableHead className={col.area} aria-sort={tableAriaSort(directionOf("area"))}>
               <TableSortButton direction={directionOf("area")} onClick={() => toggleSort("area")} title={sortTitle("área", directionOf("area"))}>
                 Área
               </TableSortButton>
             </TableHead>
-            <TableHead className={cn(col.date, HEAD)} aria-sort={tableAriaSort(directionOf("date"))}>
+            <TableHead className={col.date} aria-sort={tableAriaSort(directionOf("date"))}>
               <TableSortButton direction={directionOf("date")} onClick={() => toggleSort("date")} title={sortTitle("fecha", directionOf("date"))}>
                 Detectado
               </TableSortButton>
             </TableHead>
-            <TableHead className={cn(col.due, HEAD)} aria-sort={tableAriaSort(directionOf("due"))}>
+            <TableHead className={col.due} aria-sort={tableAriaSort(directionOf("due"))}>
               <TableSortButton direction={directionOf("due")} onClick={() => toggleSort("due")} title={sortTitle("vencimiento", directionOf("due"))}>
                 Vence
               </TableSortButton>

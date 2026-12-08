@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { useMemo, useState } from "react"
 import { Card } from "@/components/ui/card"
@@ -12,8 +13,6 @@ import type { Department, Employee, Position } from "@/lib/hooks"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { cn } from "@/lib/utils"
 
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
-const EMPTY = "rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground"
 
 interface Grupo {
   departamento: Department
@@ -83,16 +82,16 @@ export function CapDepartamentosTab({ departments, positions, employees, loading
         <div className="space-y-4">
           <HeaderSearch label="Buscar departamento o puesto" placeholder="Buscar departamento o puesto…" value={busqueda} onValueChange={setBusqueda} />
           {visibles.length === 0 ? (
-            <p className={EMPTY}>{grupos.length === 0 ? "Aún no hay departamentos registrados." : "No se encontraron departamentos ni puestos con esa búsqueda."}</p>
+            <EmptyState>{grupos.length === 0 ? "Aún no hay departamentos registrados." : "No se encontraron departamentos ni puestos con esa búsqueda."}</EmptyState>
           ) : (
             <Card className="overflow-hidden">
               <Table className="table-fixed">
                 <caption className="sr-only">Departamentos; abre uno para ver sus puestos</caption>
-                <TableHeader className="bg-muted/50">
+                <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead scope="col" className={HEAD}>Departamento</TableHead>
-                    <TableHead scope="col" className={cn(HEAD, "w-24 text-right")}>Puestos</TableHead>
-                    <TableHead scope="col" className={cn(HEAD, "w-28 text-right")}>Empleados</TableHead>
+                    <TableHead scope="col">Departamento</TableHead>
+                    <TableHead scope="col" className="w-24 text-right">Puestos</TableHead>
+                    <TableHead scope="col" className="w-28 text-right">Empleados</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -142,15 +141,15 @@ function DepartamentoDetalle({ grupo, onBack }: { grupo: Grupo; onBack: () => vo
       ]} />
 
       {filtrados.length === 0 ? (
-        <p className={EMPTY}>{puestos.length === 0 ? "Este departamento aún no tiene puestos." : "No se encontraron puestos con esa búsqueda."}</p>
+        <EmptyState>{puestos.length === 0 ? "Este departamento aún no tiene puestos." : "No se encontraron puestos con esa búsqueda."}</EmptyState>
       ) : (
         <Card className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Puestos de {nombrePropio(departamento.name)} y sus empleados</caption>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={HEAD}>Puesto</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-28 text-right")}>Empleados</TableHead>
+                <TableHead scope="col">Puesto</TableHead>
+                <TableHead scope="col" className="w-28 text-right">Empleados</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

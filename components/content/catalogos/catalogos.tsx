@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { useCallback, useEffect, useState } from "react"
 import { Building2, EllipsisVertical, Pencil, Plus, Users } from "lucide-react"
@@ -15,7 +16,6 @@ import { useRole } from "@/lib/hooks"
 import { cargarCatalogoAdmin, type CatalogoAdmin, type DepartamentoAdmin, type GrupoAdmin } from "@/lib/catalogos/administrar"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import { cn } from "@/lib/utils"
 import { DepartamentoDialog } from "./departamento-dialog"
 import { GrupoDialog } from "./grupo-dialog"
 
@@ -27,8 +27,6 @@ const SECCIONES: readonly SectionNavItem<Apartado>[] = [
 ]
 
 const NOTE = "text-body-md text-muted-foreground"
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
-const EMPTY = "rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground"
 
 /** Lista para la tabla: nombres separados por coma, o un guion si no hay. */
 const lista = (nombres: string[]) => nombres.length ? nombres.map(nombrePropio).join(", ") : "—"
@@ -132,15 +130,15 @@ function DepartamentosTab({ catalogo, onCambio }: { catalogo: CatalogoAdmin | nu
       </TabsToolbar>
 
       {!catalogo ? <Cargando label="Cargando departamentos" />
-        : filtrados.length === 0 ? <p className={EMPTY}>{departamentos.length === 0 ? "Aún no hay departamentos." : "No se encontraron departamentos con esa búsqueda."}</p>
+        : filtrados.length === 0 ? <EmptyState>{departamentos.length === 0 ? "Aún no hay departamentos." : "No se encontraron departamentos con esa búsqueda."}</EmptyState>
         : <Card className="overflow-hidden">
             <Table className="table-fixed">
               <caption className="sr-only">Departamentos con sus áreas y jefes</caption>
-              <TableHeader className="bg-muted/50">
+              <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead scope="col" className={HEAD}>Departamento</TableHead>
-                  <TableHead scope="col" className={cn(HEAD, "hidden md:table-cell")}>Áreas</TableHead>
-                  <TableHead scope="col" className={cn(HEAD, "hidden w-64 sm:table-cell")}>Jefes</TableHead>
+                  <TableHead scope="col">Departamento</TableHead>
+                  <TableHead scope="col" className="hidden md:table-cell">Áreas</TableHead>
+                  <TableHead scope="col" className="hidden w-64 sm:table-cell">Jefes</TableHead>
                   <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>
                 </TableRow>
               </TableHeader>
@@ -186,15 +184,15 @@ function EvaluadoresTab({ catalogo, onCambio }: { catalogo: CatalogoAdmin | null
       </TabsToolbar>
 
       {!catalogo ? <Cargando label="Cargando grupos de evaluadores" />
-        : filtrados.length === 0 ? <p className={EMPTY}>{grupos.length === 0 ? "Aún no hay grupos de evaluadores." : "No se encontraron grupos con esa búsqueda."}</p>
+        : filtrados.length === 0 ? <EmptyState>{grupos.length === 0 ? "Aún no hay grupos de evaluadores." : "No se encontraron grupos con esa búsqueda."}</EmptyState>
         : <Card className="overflow-hidden">
             <Table className="table-fixed">
               <caption className="sr-only">Grupos de evaluadores, en el orden en que se ofrecen al evaluar</caption>
-              <TableHeader className="bg-muted/50">
+              <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead scope="col" className={HEAD}>Grupo</TableHead>
-                  <TableHead scope="col" className={cn(HEAD, "hidden w-56 sm:table-cell")}>Evalúa a</TableHead>
-                  <TableHead scope="col" className={cn(HEAD, "hidden md:table-cell")}>Evaluadores</TableHead>
+                  <TableHead scope="col">Grupo</TableHead>
+                  <TableHead scope="col" className="hidden w-56 sm:table-cell">Evalúa a</TableHead>
+                  <TableHead scope="col" className="hidden md:table-cell">Evaluadores</TableHead>
                   <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>
                 </TableRow>
               </TableHeader>

@@ -1,12 +1,11 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Building2, GraduationCap } from "lucide-react"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
 import { SeriesLineChart, type LineSeries } from "@/components/ui/line-chart"
-import {
-  CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelEmpty, PanelError, panelChartClass,
-} from "@/components/dashboard-panel"
+import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelError, panelChartClass } from "@/components/dashboard-panel"
 import { ALL_DEPARTMENTS } from "@/lib/constants/filters"
 import { cn } from "@/lib/utils"
 import {
@@ -106,7 +105,7 @@ export default function CapacitacionChart() {
           ) : error ? (
             <PanelError message={error} onRetry={refresh} />
           ) : isEmpty ? (
-            <PanelEmpty
+            <EmptyState
               icon={<GraduationCap className="size-6 text-muted-foreground" aria-hidden="true" />}
               title="Sin historial de cursos."
             />

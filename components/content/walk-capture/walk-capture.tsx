@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Spinner } from "@/components/ui/spinner"
@@ -189,9 +190,9 @@ export function WalkCapture() {
             </div>
           </div>
         ) : capturas.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-(--card-padding) text-center text-body-md text-muted-foreground">
+          <EmptyState>
             {area ? `Aún no hay fotos. Toma la primera en ${area}.` : "Aún no hay fotos. Elige el área y toma la primera."}
-          </p>
+          </EmptyState>
         ) : (
           grupos.map(([grupoArea, fotos]) => (
             <div key={grupoArea} className="space-y-2">

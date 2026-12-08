@@ -13,27 +13,14 @@ const DropdownMenuPortal = DropdownMenuPrimitive.Portal
 const DropdownMenuSub = DropdownMenuPrimitive.Sub
 const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
 
-const ANIMATE_CLASSES =
-  "data-[state=open]:animate-in data-[state=closed]:animate-out motion-reduce:animate-none " +
-  "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 " +
-  "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 " +
-  "duration-(--motion-menu-duration)"
-
-const SLIDE_CLASSES =
-  "data-[side=bottom]:slide-in-from-top-1.5 " +
-  "data-[side=left]:slide-in-from-right-1.5 " +
-  "data-[side=right]:slide-in-from-left-1.5 " +
-  "data-[side=top]:slide-in-from-bottom-1.5"
-
 /**
  * Superficie flotante compacta: en escritorio usa densidad 32px y body-sm (13px),
  * en móvil conserva 44px de hit area y body-md (15px) para tacto.
  */
 const PANEL_CLASSES = cn(
   "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[10rem] max-w-[calc(100vw-1rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-1",
-  "ui-floating-surface bg-popover text-body-md text-popover-foreground md:text-body-sm",
-  ANIMATE_CLASSES,
-  SLIDE_CLASSES,
+  // Entrada y salida desde el lado del disparador: .ui-pop en globals.css.
+  "ui-pop ui-floating-surface bg-popover text-body-md text-popover-foreground md:text-body-sm",
 )
 
 const ITEM_BASE =

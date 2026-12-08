@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
@@ -16,13 +17,11 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { RemovedTableRow } from "@/components/ui/removed-item"
 import { examenHojaHref } from "@/components/content/examenes-tabs"
-import { cn } from "@/lib/utils"
 import { notify } from "@/lib/notify"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 // 9 filas de dos líneas caben con la barra superior en una pantalla de escritorio sin scroll.
 const PAGE_SIZE = 9
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 /** Historial: tabla de exámenes generados; cada fila abre su hoja de respuestas. */
 export default function HistorialExamenesContent() {
@@ -59,13 +58,13 @@ export default function HistorialExamenesContent() {
       {loading ? (
         <Card className="overflow-hidden">
           <Table aria-label="Cargando exámenes" aria-busy="true" className="table-fixed">
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={HEAD}>Empleado</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-44 md:table-cell")}>Folio</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-28")}>Categoría</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-44 lg:table-cell")}>Fecha</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-24 text-right sm:table-cell")}>Preguntas</TableHead>
+                <TableHead scope="col">Empleado</TableHead>
+                <TableHead scope="col" className="hidden w-44 md:table-cell">Folio</TableHead>
+                <TableHead scope="col" className="w-28">Categoría</TableHead>
+                <TableHead scope="col" className="hidden w-44 lg:table-cell">Fecha</TableHead>
+                <TableHead scope="col" className="hidden w-24 text-right sm:table-cell">Preguntas</TableHead>
                 <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Eliminar</span></TableHead>
               </TableRow>
             </TableHeader>
@@ -89,22 +88,19 @@ export default function HistorialExamenesContent() {
       ) : error ? (
         <Alert variant="destructive"><BadgeAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>
       ) : examenes.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-12 text-center">
-          <History className="size-6 text-muted-foreground" aria-hidden="true" />
-          <p className="text-label-sm text-foreground">No se encontraron exámenes</p>
-          <p className="text-body-sm text-muted-foreground">Los exámenes generados aparecerán aquí para consultar sus hojas de respuestas.</p>
-        </div>
+        <EmptyState icon={<History className="size-6 text-muted-foreground" aria-hidden="true" />} title="No se encontraron exámenes"
+          description="Los exámenes generados aparecerán aquí para consultar sus hojas de respuestas." />
       ) : (
         <Card ref={tablaRef} className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Exámenes generados</caption>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={HEAD}>Empleado</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-44 md:table-cell")}>Folio</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-28")}>Categoría</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-44 lg:table-cell")}>Fecha</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-24 text-right sm:table-cell")}>Preguntas</TableHead>
+                <TableHead scope="col">Empleado</TableHead>
+                <TableHead scope="col" className="hidden w-44 md:table-cell">Folio</TableHead>
+                <TableHead scope="col" className="w-28">Categoría</TableHead>
+                <TableHead scope="col" className="hidden w-44 lg:table-cell">Fecha</TableHead>
+                <TableHead scope="col" className="hidden w-24 text-right sm:table-cell">Preguntas</TableHead>
                 <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Eliminar</span></TableHead>
               </TableRow>
             </TableHeader>

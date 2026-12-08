@@ -198,28 +198,6 @@ export function PanelError({ message, onRetry }: { message: string; onRetry: () 
   )
 }
 
-/** `size="sm"`: una línea con borde punteado, para indicadores sin registros en el periodo (la franja ya dice el total). */
-export function PanelEmpty({ icon, title, hint, size = "md" }: { icon: ReactNode; title: string; hint?: string; size?: "md" | "sm" }) {
-  if (size === "sm") {
-    return (
-      <div className="flex items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-4 [&_svg]:size-4">
-        {icon}
-        <p className="min-w-0 text-body-md text-foreground">
-          {title}
-          {hint && <span className="text-muted-foreground"> {hint}</span>}
-        </p>
-      </div>
-    )
-  }
-  return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-10 text-center">
-      {icon}
-      <p className="text-body-md text-foreground">{title}</p>
-      {hint && <p className="text-body-sm text-muted-foreground">{hint}</p>}
-    </div>
-  )
-}
-
 export interface PanelLegendItem {
   label: string
   color: string

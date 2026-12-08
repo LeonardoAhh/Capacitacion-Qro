@@ -11,7 +11,7 @@ const Table = React.forwardRef<
   <div className="relative w-full overflow-x-auto overflow-y-hidden">
     <table
       ref={ref}
-      className={cn("w-full caption-bottom text-body-md", className)}
+      className={cn("w-full caption-bottom text-body-md tabular-nums", className)}
       {...props}
     />
   </div>
@@ -22,7 +22,8 @@ const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn("[&_tr]:border-b", className)} {...props} />
+  // Banda de encabezado de design.md: fondo muted/50 y rótulos de plano (TableHead).
+  <thead ref={ref} className={cn("bg-muted/50 [&_tr]:border-b", className)} {...props} />
 ))
 TableHeader.displayName = "TableHeader"
 
@@ -77,7 +78,8 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-(--table-head-height) whitespace-nowrap px-(--table-cell-padding-x) text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+      // Rótulo de plano: eyebrow en mayúsculas con espacio entre letras (globals.css).
+      "h-(--table-head-height) whitespace-nowrap px-(--table-cell-padding-x) text-left align-middle text-eyebrow uppercase text-muted-foreground [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}

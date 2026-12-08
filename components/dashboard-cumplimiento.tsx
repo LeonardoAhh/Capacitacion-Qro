@@ -1,11 +1,12 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
 import { Building2, GraduationCap } from "lucide-react"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
 import { DeptPctLineChart } from "@/components/dept-pct-line-chart"
-import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelEmpty, PanelError } from "@/components/dashboard-panel"
+import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelError } from "@/components/dashboard-panel"
 import { ALL_DEPARTMENTS } from "@/lib/constants/filters"
 import { useCumplimientoShared } from "@/components/dashboard-cumplimiento-context"
 import {
@@ -106,10 +107,10 @@ export default function DashboardCumplimiento() {
           ) : error ? (
             <PanelError message={error} onRetry={() => void cargar()} />
           ) : isEmpty ? (
-            <PanelEmpty
+            <EmptyState
               icon={<GraduationCap className="size-6 text-muted-foreground" aria-hidden="true" />}
               title="Sin datos de capacitación."
-              hint="Configura puestos y cursos requeridos en Capacitación."
+              description="Configura puestos y cursos requeridos en Capacitación."
             />
           ) : chartData.length > 0 && (
             <DeptPctLineChart

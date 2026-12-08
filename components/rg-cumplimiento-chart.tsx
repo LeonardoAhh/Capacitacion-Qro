@@ -1,10 +1,11 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { CalendarDays, CalendarRange, ShieldCheck } from "lucide-react"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
 import { DeptPctLineChart } from "@/components/dept-pct-line-chart"
-import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelEmpty, PanelError } from "@/components/dashboard-panel"
+import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelError } from "@/components/dashboard-panel"
 import {
   useRgCumplimiento, QUARTERS, META_RG as META,
   colorPctRg as colorPct, type DeptDataRg as DeptData, type QuarterId,
@@ -97,7 +98,7 @@ export default function RgCumplimientoChart() {
           ) : error ? (
             <PanelError message={error} onRetry={() => void cargar()} />
           ) : totalGeneral === 0 ? (
-            <PanelEmpty
+            <EmptyState
               icon={<ShieldCheck className="size-6 text-muted-foreground" aria-hidden="true" />}
               title="Sin registros en este trimestre."
             />

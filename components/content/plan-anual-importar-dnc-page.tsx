@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -137,9 +138,9 @@ export function PlanAnualImportarDncPage({ anio }: { anio: number }) {
             {[0, 1, 2].map(row => <Skeleton key={row} className="h-14 w-full rounded-xl" />)}
           </div>
         ) : datos.propuestas.length === 0 ? (
-          <p className="rounded-xl border border-dashed px-(--card-padding) py-10 text-center text-body-md text-muted-foreground">
+          <EmptyState>
             No hay cursos autorizados en las DNC de {anio}.
-          </p>
+          </EmptyState>
         ) : (
           <Card asChild className="overflow-hidden"><section aria-label="Cursos autorizados en las DNC">
             <div className={cn("flex items-center gap-3 border-b bg-muted/50 px-(--card-padding) py-2 lg:grid", COLUMNAS)}>

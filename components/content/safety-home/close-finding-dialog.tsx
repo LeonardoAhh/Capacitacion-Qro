@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { useMemo, useState, type FormEvent } from "react"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
@@ -80,9 +81,9 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
           </ul>
 
           {abiertos.length === 0 ? (
-            <p className="rounded-xl border border-dashed p-(--card-padding) text-center text-body-md text-muted-foreground">
+            <EmptyState>
               No hay hallazgos abiertos ni en seguimiento.
-            </p>
+            </EmptyState>
           ) : (
             <div className="space-y-2">
               <Label htmlFor="close-finding-target">Hallazgo</Label>

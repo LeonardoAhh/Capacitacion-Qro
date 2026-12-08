@@ -1,13 +1,12 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { useMemo, useState } from "react"
 import { BadgeAlert, BookOpen, CalendarRange, Clock, TrendingDown, TrendingUp, Users } from "lucide-react"
 import { ModalBody, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SeriesLineChart } from "@/components/ui/line-chart"
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion"
-import {
-  BotonFranja, CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelEmpty, PanelError, panelChartClass,
-} from "@/components/dashboard-panel"
+import { BotonFranja, CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelError, panelChartClass } from "@/components/dashboard-panel"
 import { cn } from "@/lib/utils"
 import { useTrainingHours, type TrainingHoursYearStat } from "@/lib/hooks/useTrainingHours"
 
@@ -136,7 +135,7 @@ export default function TrainingHoursKPI() {
             ) : error ? (
               <PanelError message={error} onRetry={refresh} />
             ) : hasNoDuration || monthlySeries.length === 0 ? (
-              <PanelEmpty
+              <EmptyState
                 icon={hasNoDuration
                   ? <BadgeAlert className="size-6 text-warning-deep" aria-hidden="true" />
                   : <Clock className="size-6 text-muted-foreground" aria-hidden="true" />}

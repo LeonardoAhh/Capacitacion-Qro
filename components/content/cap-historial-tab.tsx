@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useMemo, type ReactNode } from "react"
 import Link from "next/link"
@@ -364,11 +365,11 @@ export function CapHistorialTab({
           {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
         </div>
       ) : filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
+        <EmptyState>
           {employees.length === 0
             ? "Sin empleados registrados."
             : "No se encontraron empleados con esa búsqueda."}
-        </p>
+        </EmptyState>
       ) : (
         <DataTable tablaRef={tablaRef}
           table={table}

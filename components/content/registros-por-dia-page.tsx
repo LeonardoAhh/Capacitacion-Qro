@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { TablePagination } from "@/components/ui/table-pagination"
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
@@ -8,7 +9,6 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { cn } from "@/lib/utils"
 import { useRegistrosPorDia } from "@/lib/hooks/useRegistrosPorDia"
 import {
   capitalize, formatCount, formatMinutes, formatMonth, recordDate, tipoLabels,
@@ -17,7 +17,6 @@ import {
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 9
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 interface RegistrosPorDiaPageProps {
   config: RegistroPorDiaConfig
@@ -82,19 +81,19 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
           </div>
         </Alert>
       ) : records.length === 0 ? (
-        <p className="rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
+        <EmptyState>
           No hay días con {config.plural} para este empleado.
-        </p>
+        </EmptyState>
       ) : (
         <Card ref={tablaRef} className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">{capitalize(config.plural)} de #{numeroEmpleado} por día</caption>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={HEAD}>Día</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-32 text-right")}>Cantidad</TableHead>
-                {config.conMinutos && <TableHead scope="col" className={cn(HEAD, "w-32 text-right")}>Minutos</TableHead>}
-                {config.tipos && <TableHead scope="col" className={HEAD}>Tipos</TableHead>}
+                <TableHead scope="col">Día</TableHead>
+                <TableHead scope="col" className="w-32 text-right">Cantidad</TableHead>
+                {config.conMinutos && <TableHead scope="col" className="w-32 text-right">Minutos</TableHead>}
+                {config.tipos && <TableHead scope="col">Tipos</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>

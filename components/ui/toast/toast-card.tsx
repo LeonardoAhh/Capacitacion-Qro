@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { NOTICE_TONE_CLASS, type NoticeTone } from "@/components/ui/notice-icon"
+import { MOTION } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { tramar } from "./dither"
 import { DitherText } from "./dither-text"
@@ -20,9 +21,9 @@ const TONE: Record<ToastKind, NoticeTone> = {
 }
 
 /** Lo que tarda la tarjeta en irse (desvanecerse o tramarse) después de disolverse el texto. */
-const EXIT_MS = 180
+const EXIT_MS = MOTION.fast * 1000
 /** Lo que tarda la tarjeta en tramarse al llegar con `materialize`. */
-const MATERIALIZE_MS = 260
+const MATERIALIZE_MS = MOTION.layout * 1000
 
 export interface ToastPlacement {
   /** 0 es el de enfrente. */

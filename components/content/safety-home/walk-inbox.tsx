@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react"
@@ -151,9 +152,9 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
     <Button type="button" variant="outline" size="sm" onClick={() => void onReload()}><RotateCw aria-hidden="true" />Reintentar</Button>
   </Alert>
 
-  if (capturas.length === 0) return <p className="rounded-xl border border-dashed p-(--card-padding) text-center text-body-md text-muted-foreground">
+  if (capturas.length === 0) return <EmptyState>
     No hay fotos por clasificar. Las fotos de Walk Capture aparecen aquí al subirse.
-  </p>
+  </EmptyState>
 
   const masAntigua = diasDesde(capturas[capturas.length - 1].tomadaEn)
   const grupos = porDiaYArea(capturas)

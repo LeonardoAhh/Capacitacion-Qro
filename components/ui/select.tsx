@@ -18,7 +18,7 @@ const SelectValue = SelectPrimitive.Value
  * ghost: sin fondo ni borde hasta interacción, para controles ligeros en filas o encabezados.
  */
 const TRIGGER_VARIANTS = {
-  default: "w-full border border-input bg-card px-3 hover:bg-accent/60 data-[state=open]:bg-accent/70",
+  default: "ui-field w-full border border-input bg-card px-3 hover:border-muted-foreground",
   ghost: "w-auto border border-transparent bg-transparent px-2 hover:bg-accent/60 data-[state=open]:bg-accent/70",
 } as const
 
@@ -82,7 +82,7 @@ const SelectContent = React.forwardRef<
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       className={cn(
-        "relative z-50 max-h-[min(24rem,var(--radix-select-content-available-height))] min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-hidden ui-floating-surface bg-popover text-body-md text-popover-foreground duration-(--motion-menu-duration) motion-reduce:animate-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-1.5 data-[side=left]:slide-in-from-right-1.5 data-[side=right]:slide-in-from-left-1.5 data-[side=top]:slide-in-from-bottom-1.5",
+        "relative z-50 max-h-[min(24rem,var(--radix-select-content-available-height))] min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-hidden ui-pop ui-floating-surface bg-popover text-body-md text-popover-foreground",
         matchTriggerWidth && "w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1rem)]",
         className
       )}

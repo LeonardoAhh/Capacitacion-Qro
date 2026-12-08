@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
@@ -9,7 +10,6 @@ import { FilterBar, SINGLE_FILTER_OPERATORS, type Filter, type FilterFieldDef } 
 import { SectionNavLayout } from "@/components/ui/section-nav-layout"
 import { useRole } from "@/lib/hooks/useRole"
 import { describeSupabaseError } from "@/lib/supabase/errors"
-import { PanelEmpty } from "@/components/dashboard-panel"
 import { CompletionEvidenceDialog } from "./completion-evidence-dialog"
 import { CompletionEvidenceViewer } from "./completion-evidence-viewer"
 import { CreateFindingDialog } from "./create-finding-dialog"
@@ -31,10 +31,10 @@ function weekKeyOf(finding: Pick<FindingPreview, "year" | "week">): string {
 /** Sin hallazgos: el botón Crear de la barra ya es la acción, aquí no se repite. */
 function FindingEmptyState({ canEdit }: { canEdit: boolean }) {
   return (
-    <PanelEmpty
+    <EmptyState
       icon={<ClipboardCheck className="size-6 text-muted-foreground" aria-hidden="true" />}
       title="Sin hallazgos registrados."
-      hint={canEdit ? "Registra el primero con Crear." : "Aún no hay hallazgos publicados para esta semana."}
+      description={canEdit ? "Registra el primero con Crear." : "Aún no hay hallazgos publicados para esta semana."}
     />
   )
 }

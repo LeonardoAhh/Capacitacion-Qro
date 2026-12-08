@@ -66,20 +66,22 @@ export const FONT_FAMILY_LABELS: Record<FontFamily, string> = {
   system: "Sistema",
 }
 
+// La clave "graphite" se conserva (preferencias guardadas); su paleta ahora es Planta.
 export const LIGHT_PRESET_LABELS: Record<LightPreset, string> = {
-  graphite: "Grafito",
+  graphite: "Planta",
   warm: "Papel cálido",
   slate: "Pizarra fría",
 }
 
 export const DARK_PRESET_LABELS: Record<DarkPreset, string> = {
-  graphite: "Grafito",
+  graphite: "Planta",
   vesper: "Carbón cálido",
   obsidian: "Negro profundo",
 }
 
 export const ACCENT_LABELS: Record<AccentTone, string> = {
-  blue: "Azul",
+  // "blue" es el acento predeterminado: el navy de la marca.
+  blue: "Navy",
   indigo: "Índigo",
   violet: "Violeta",
   teal: "Turquesa",
@@ -120,13 +122,13 @@ export const THEME_STORAGE_KEYS = {
 // Color de la barra de estado / navegador por preset: igual a --background para
 // que la barra y el header se vean como una sola superficie.
 export const LIGHT_PRESET_THEME_COLORS: Record<LightPreset, string> = {
-  graphite: "#f6f6f6",
+  graphite: "#f2f1f0",
   warm: "#f6f2ec",
   slate: "#f1f4f8",
 }
 
 export const DARK_PRESET_THEME_COLORS: Record<DarkPreset, string> = {
-  graphite: "#141415",
+  graphite: "#121315",
   vesper: "#131211",
   obsidian: "#0a0a0a",
 }

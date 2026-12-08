@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react"
@@ -84,10 +85,7 @@ export default function DesempenoSemestralPendientes({ periodo, loading, deptGro
   )
 
   if (!activeGroup) return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-12 text-center">
-      <Users className="size-6 text-muted-foreground" aria-hidden="true" />
-      <p className="text-body-md text-muted-foreground">Sin personal de planta en tu área.</p>
-    </div>
+    <EmptyState icon={<Users className="size-6 text-muted-foreground" aria-hidden="true" />}>Sin personal de planta en tu área.</EmptyState>
   )
 
   const items = orden

@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react"
@@ -9,10 +10,8 @@ import { CompactPager } from "@/components/ui/compact-pager"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { isoATexto } from "@/lib/fechas"
 import { enHojas, horasDe, textoHoras, textoJornada, type FilaTE } from "@/lib/formato-te"
-import { cn } from "@/lib/utils"
 import { Pista } from "@/components/ui/tooltip"
 
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 interface ListaTEProps {
   filas: readonly FilaTE[]
@@ -36,9 +35,9 @@ export function ListaTE({ filas, onQuitar }: ListaTEProps) {
 
   if (filas.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
+      <EmptyState>
         Escribe un número de empleado para agregarlo.
-      </p>
+      </EmptyState>
     )
   }
 
@@ -52,14 +51,14 @@ export function ListaTE({ filas, onQuitar }: ListaTEProps) {
         <CompactPager label="Hojas del formato" page={actual} totalPages={hojas.length} onPageChange={setPagina} />
       </header>
       <Table className="table-fixed">
-        <TableHeader className="bg-muted/50">
+        <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead scope="col" className={cn(HEAD, "w-20")}>No. Emp</TableHead>
-            <TableHead scope="col" className={HEAD}>Empleado</TableHead>
-            <TableHead scope="col" className={cn(HEAD, "hidden w-28 @4xl:table-cell")}>Fecha</TableHead>
-            <TableHead scope="col" className={cn(HEAD, "hidden w-32 @2xl:table-cell")}>Ordinaria</TableHead>
-            <TableHead scope="col" className={cn(HEAD, "w-32")}>Extraordinaria</TableHead>
-            <TableHead scope="col" className={cn(HEAD, "w-16 text-right")}>Horas</TableHead>
+            <TableHead scope="col" className="w-20">No. Emp</TableHead>
+            <TableHead scope="col">Empleado</TableHead>
+            <TableHead scope="col" className="hidden w-28 @4xl:table-cell">Fecha</TableHead>
+            <TableHead scope="col" className="hidden w-32 @2xl:table-cell">Ordinaria</TableHead>
+            <TableHead scope="col" className="w-32">Extraordinaria</TableHead>
+            <TableHead scope="col" className="w-16 text-right">Horas</TableHead>
             <TableHead className="w-14 px-1"><span className="sr-only">Quitar</span></TableHead>
           </TableRow>
         </TableHeader>

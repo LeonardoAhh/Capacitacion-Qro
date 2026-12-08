@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useMemo } from "react"
@@ -15,7 +16,6 @@ import type { Course, Position, PositionCourse, Employee, EmployeeCourse } from 
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 12
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 const SKELETON_COURSE_WIDTHS = ["w-64", "w-48", "w-72", "w-52", "w-40", "w-56"] as const
 
 interface CapCoursesTabProps {
@@ -35,11 +35,11 @@ function CoursesTableSkeleton({ rows = PAGE_SIZE }: { rows?: number }) {
   return (
     <Card className="overflow-hidden">
       <Table aria-label="Cargando cursos" aria-busy="true" className="table-fixed">
-        <TableHeader className="bg-muted/50">
+        <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead scope="col" className={HEAD}>Curso</TableHead>
-            <TableHead scope="col" className={cn(HEAD, "hidden w-40 sm:table-cell")}>Tipo</TableHead>
-            <TableHead scope="col" className={cn(HEAD, "hidden w-24 text-right md:table-cell")}>Duración</TableHead>
+            <TableHead scope="col">Curso</TableHead>
+            <TableHead scope="col" className="hidden w-40 sm:table-cell">Tipo</TableHead>
+            <TableHead scope="col" className="hidden w-24 text-right md:table-cell">Duración</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -120,20 +120,20 @@ export function CapCoursesTab({
               onBack={() => setSelectedCourseId(null)}
             />
           ) : filtered.length === 0 ? (
-            <p className="rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
+            <EmptyState>
               {courses.length === 0
                 ? "Aún no hay cursos registrados."
                 : "No se encontraron cursos."}
-            </p>
+            </EmptyState>
           ) : (
             <Card ref={tablaRef} className="overflow-hidden">
               <Table className="table-fixed">
                 <caption className="sr-only">Cursos; abre uno para ver su detalle</caption>
-                <TableHeader className="bg-muted/50">
+                <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead scope="col" className={HEAD}>Curso</TableHead>
-                    <TableHead scope="col" className={cn(HEAD, "hidden w-40 sm:table-cell")}>Tipo</TableHead>
-                    <TableHead scope="col" className={cn(HEAD, "hidden w-24 text-right md:table-cell")}>Duración</TableHead>
+                    <TableHead scope="col">Curso</TableHead>
+                    <TableHead scope="col" className="hidden w-40 sm:table-cell">Tipo</TableHead>
+                    <TableHead scope="col" className="hidden w-24 text-right md:table-cell">Duración</TableHead>
                     {!isReadOnly && <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>}
                   </TableRow>
                 </TableHeader>

@@ -145,7 +145,7 @@ function SidebarBrand({
   return (
     <div
       className={cn(
-        "relative mx-3 mb-2 flex min-h-[var(--workspace-header-height)] shrink-0 items-center py-2",
+        "relative mx-3 mb-2 flex min-h-(--workspace-header-height) shrink-0 items-center py-2",
         showDivider && "border-b border-sidebar-border",
       )}
     >
@@ -350,7 +350,7 @@ export default function Sidebar({
           className={cn(
             "workspace-sidebar-brand mb-2 flex shrink-0 items-center",
             // Mismo alto que el header, sin línea propia.
-            isEvaluador ? "mx-3 min-h-[var(--workspace-header-height)] border-b border-sidebar-border py-2" : "h-(--workspace-header-height) px-3",
+            isEvaluador ? "mx-3 min-h-(--workspace-header-height) border-b border-sidebar-border py-2" : "h-(--workspace-header-height) px-3",
           )}
         >
           <WorkspaceBrand workspace={workspace} onWorkspaceChange={isEvaluador ? undefined : onWorkspaceChange} />

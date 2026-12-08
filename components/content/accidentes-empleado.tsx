@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { useEffect, useState } from "react"
 import { BadgeAlert } from "lucide-react"
@@ -9,9 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { isoATexto } from "@/lib/fechas"
 import { cargarAccidentesDeEmpleado, SEVERIDADES, type Accidente } from "@/lib/salud-ocupacional"
 import { describeSupabaseError } from "@/lib/supabase/errors"
-import { cn } from "@/lib/utils"
 
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 const severidadLabel = (accidente: Accidente) =>
   SEVERIDADES.find(severidad => severidad.value === accidente.severidad)?.label ?? "—"
@@ -49,19 +48,19 @@ export function AccidentesEmpleado({ numeroEmpleado }: { numeroEmpleado: string 
           {Array.from({ length: 3 }, (_, index) => <Skeleton key={index} aria-hidden="true" className="h-(--control-height) w-full" />)}
         </div>
       ) : accidentes.length === 0 ? (
-        <p className="rounded-xl border border-dashed px-(--card-padding) py-10 text-center text-body-md text-muted-foreground">
+        <EmptyState>
           No hay accidentes registrados para este empleado.
-        </p>
+        </EmptyState>
       ) : (
         <Card className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Accidentes de #{numeroEmpleado}</caption>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={cn(HEAD, "w-28")}>Fecha</TableHead>
-                <TableHead scope="col" className={HEAD}>Descripción</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-24 sm:table-cell")}>Severidad</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-28 text-right sm:table-cell")}>Incapacidad</TableHead>
+                <TableHead scope="col" className="w-28">Fecha</TableHead>
+                <TableHead scope="col">Descripción</TableHead>
+                <TableHead scope="col" className="hidden w-24 sm:table-cell">Severidad</TableHead>
+                <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Incapacidad</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

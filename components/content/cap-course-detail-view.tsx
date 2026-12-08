@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
@@ -12,12 +13,10 @@ import { SummaryStrip } from "@/components/ui/summary-strip"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSortButton, tableAriaSort, type TableSortDirection } from "@/components/ui/table"
 import { empleadosAsignadosAlCurso } from "@/lib/capacitacion/course-metrics"
 import { formatDate } from "@/lib/hooks/useNuevoIngreso"
-import { cn } from "@/lib/utils"
 import type { Course, Position, PositionCourse, Employee, EmployeeCourse } from "@/lib/hooks"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 10
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 type Estado = ReturnType<typeof empleadosAsignadosAlCurso>[number]["estado"]
 
@@ -103,13 +102,13 @@ export function CapCourseDetailView({
       {loadingDetails ? (
         <Card className="overflow-hidden">
           <Table aria-label={`Cargando empleados asignados a ${nombrePropio(course.name)}`} aria-busy="true" className="table-fixed">
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={HEAD}>Empleado</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden md:table-cell")}>Puesto</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-28 sm:table-cell")}>Fecha</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-28 text-right sm:table-cell")}>Calificación</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-36")}>Estado</TableHead>
+                <TableHead scope="col">Empleado</TableHead>
+                <TableHead scope="col" className="hidden md:table-cell">Puesto</TableHead>
+                <TableHead scope="col" className="hidden w-28 sm:table-cell">Fecha</TableHead>
+                <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Calificación</TableHead>
+                <TableHead scope="col" className="w-36">Estado</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -126,20 +125,20 @@ export function CapCourseDetailView({
           </Table>
         </Card>
       ) : filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed px-(--card-padding) py-10 text-center text-body-md text-muted-foreground">
+        <EmptyState>
           {total === 0 ? "Ningún empleado tiene este curso asignado." : "No se encontraron empleados con esa búsqueda."}
-        </p>
+        </EmptyState>
       ) : (
         <Card ref={tablaRef} className="overflow-hidden">
           <Table className="table-fixed">
             <caption className="sr-only">Empleados asignados a {nombrePropio(course.name)}</caption>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={HEAD}>Empleado</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden md:table-cell")}>Puesto</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-28 sm:table-cell")}>Fecha</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "hidden w-28 text-right sm:table-cell")}>Calificación</TableHead>
-                <TableHead scope="col" className={cn(HEAD, "w-36")} aria-sort={tableAriaSort(ordenEstado)}>
+                <TableHead scope="col">Empleado</TableHead>
+                <TableHead scope="col" className="hidden md:table-cell">Puesto</TableHead>
+                <TableHead scope="col" className="hidden w-28 sm:table-cell">Fecha</TableHead>
+                <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Calificación</TableHead>
+                <TableHead scope="col" className="w-36" aria-sort={tableAriaSort(ordenEstado)}>
                   <TableSortButton direction={ordenEstado} onClick={cambiarOrdenEstado}
                     title={ordenEstado === null ? "Pendientes primero" : ordenEstado === "asc" ? "Aprobados primero" : "Quitar orden"}>
                     Estado

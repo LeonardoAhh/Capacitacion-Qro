@@ -10,12 +10,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { EvaluacionVencida } from "@/lib/desempeno/regularizacion/servicio"
 import { HITOS_NUEVO_INGRESO } from "@/lib/desempeno/hitos-nuevo-ingreso"
 import { formatDate } from "@/lib/hooks/useNuevoIngreso"
-import { cn } from "@/lib/utils"
 import { EstadoVacioRegularizacion } from "./estado-vacio"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 9
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
 const tipoEvaluacion = (item: EvaluacionVencida) =>
   item.hito_nuevo_ingreso ? HITOS_NUEVO_INGRESO[item.hito_nuevo_ingreso - 1].etiqueta : "Semestral"
@@ -48,11 +46,11 @@ export function PendientesLista({ items, onSelect }: {
     {buscando && visibles.length ? <Card ref={tablaRef} className="overflow-hidden">
       <Table className="table-fixed">
         <caption className="sr-only">Evaluaciones vencidas</caption>
-        <TableHeader className="bg-muted/50">
+        <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead scope="col" className={HEAD}>Empleado</TableHead>
-            <TableHead scope="col" className={cn(HEAD, "hidden w-40 md:table-cell")}>Evaluación</TableHead>
-            <TableHead scope="col" className={cn(HEAD, "hidden w-32 sm:table-cell")}>Venció</TableHead>
+            <TableHead scope="col">Empleado</TableHead>
+            <TableHead scope="col" className="hidden w-40 md:table-cell">Evaluación</TableHead>
+            <TableHead scope="col" className="hidden w-32 sm:table-cell">Venció</TableHead>
             <TableHead scope="col" className="w-32 text-right"><span className="sr-only">Acción</span></TableHead>
           </TableRow>
         </TableHeader>

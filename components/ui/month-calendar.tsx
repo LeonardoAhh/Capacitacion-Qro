@@ -111,10 +111,10 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
         {inicioMes(hoy) !== mesVisible && (
           <Button type="button" variant="outline" size="sm" onClick={() => moverA(hoy)}>Hoy</Button>
         )}
-        <Button type="button" variant="ghost" size="icon" aria-label="Mes anterior" onClick={() => onMonthChange(sumarMeses(mesVisible, -1))}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Mes anterior" onClick={() => onMonthChange(sumarMeses(mesVisible, -1))}>
           <ChevronLeft aria-hidden="true" />
         </Button>
-        <Button type="button" variant="ghost" size="icon" aria-label="Mes siguiente" onClick={() => onMonthChange(sumarMeses(mesVisible, 1))}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Mes siguiente" onClick={() => onMonthChange(sumarMeses(mesVisible, 1))}>
           <ChevronRight aria-hidden="true" />
         </Button>
         {actions}
@@ -126,7 +126,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
         <div role="row" className="grid grid-cols-7 gap-px">
           {semanas[0].map(date => (
             <div key={date} role="columnheader" aria-label={DIA_CORTO.format(deISO(date))}
-              className="bg-muted/60 px-2 py-1.5 text-center text-eyebrow uppercase text-muted-foreground md:text-left">
+              className="bg-muted px-2 py-1.5 text-center text-eyebrow uppercase text-muted-foreground md:text-left">
               <span className="md:hidden" aria-hidden="true">{DIA_INICIAL.format(deISO(date))}</span>
               <span className="hidden md:inline" aria-hidden="true">{DIA_CORTO.format(deISO(date)).replace(".", "")}</span>
             </div>
@@ -148,7 +148,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
                     onClick={() => { moverA(date); onActivate?.(date) }} onKeyDown={event => onKeyDown(event, date)}
                     aria-label={`${formatDiaCompleto(date)}${esHoy ? ", hoy" : ""}, ${delDia.length ? `${delDia.length} ${delDia.length === 1 ? countLabel[0] : countLabel[1]}` : `sin ${countLabel[1]}`}`}
                     className={cn(
-                      "flex h-11 w-full min-w-0 flex-col items-center gap-0.5 overflow-hidden p-1 text-left transition-colors sm:h-14 md:gap-1 md:p-1.5",
+                      "flex h-11 w-full min-w-0 flex-col items-center gap-0.5 overflow-hidden p-1 text-left transition-colors duration-(--motion-fast-duration) sm:h-14 md:gap-1 md:p-1.5",
                       // Solo marcadores: alto fijo y compacto, número a la izquierda y marcadores a la derecha.
                       markersOnly ? "md:h-20 xl:h-24 md:flex-row md:items-start md:justify-between" : "md:h-full md:items-stretch",
                       fueraDeMes ? "bg-muted" : dayClassName?.(date),

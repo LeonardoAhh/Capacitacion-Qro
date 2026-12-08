@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { BadgeCheck, BookOpen, Clock3, BadgeAlert, type LucideIcon } from "lucide-react"
@@ -56,7 +57,6 @@ function CursoRow({ nombre, fecha, calificacion, estado }: {
   )
 }
 
-const EMPTY = "rounded-xl border border-dashed border-border px-(--card-padding) py-8 text-center text-body-sm text-muted-foreground"
 
 /** Cursos que pide el puesto, en el orden del catálogo, con su estado actual. */
 export function CursosRequeridos({ progress, flat = false }: { progress: EmployeeProgress; flat?: boolean }) {
@@ -68,7 +68,7 @@ export function CursosRequeridos({ progress, flat = false }: { progress: Employe
       </Alert>
     )
   }
-  if (!progress.courses.length) return <p className={EMPTY}>Este puesto no tiene cursos requeridos.</p>
+  if (!progress.courses.length) return <EmptyState>Este puesto no tiene cursos requeridos.</EmptyState>
   const table = (
     <Table className="table-fixed">
       <caption className="sr-only">Cursos requeridos</caption>
@@ -99,7 +99,7 @@ export function CursosRequeridos({ progress, flat = false }: { progress: Employe
 
 /** Último intento de cada curso registrado, incluidos los que no pide el puesto. */
 export function HistorialCursos({ courses, flat = false }: { courses: EmployeeCourse[]; flat?: boolean }) {
-  if (!courses.length) return <p className={EMPTY}>No hay cursos registrados.</p>
+  if (!courses.length) return <EmptyState>No hay cursos registrados.</EmptyState>
   const table = (
     <Table className="table-fixed">
       <caption className="sr-only">Historial de cursos</caption>

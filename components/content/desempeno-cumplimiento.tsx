@@ -1,4 +1,5 @@
 "use client"
+import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
@@ -60,7 +61,6 @@ const STATUSES = {
   no_aplica: { icon: Clock3, label: "No aplica", variant: "secondary" },
 } as const
 
-const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 const dateFormatter = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" })
 
 type OnManual = (numero: string, checked: boolean, fechaIngreso: string | null) => void
@@ -248,9 +248,9 @@ export default function DesempenoCumplimientoContent() {
               {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
             </div>
           ) : !active ? (
-            <p className="rounded-xl border border-dashed px-(--card-padding) py-12 text-center text-body-md text-muted-foreground">
+            <EmptyState>
               {filtersActive ? "No hay personas que coincidan con los filtros." : "No hay personas para este periodo."}
-            </p>
+            </EmptyState>
           ) : (
             <Card ref={tablaRef} className="@container overflow-hidden">
               {/* Avance del departamento elegido. */}
@@ -265,18 +265,18 @@ export default function DesempenoCumplimientoContent() {
               </div>
               <Table className="table-fixed">
                 <caption className="sr-only">Cumplimiento de {nombrePropio(active.departamento)}</caption>
-                <TableHeader className="bg-muted/50">
+                <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead scope="col" className={HEAD}>Empleado</TableHead>
-                    <TableHead scope="col" className={cn(HEAD, "hidden w-56 @3xl:table-cell")}>Puesto</TableHead>
-                    <TableHead scope="col" className={cn(HEAD, "hidden w-36 @4xl:table-cell")}>Ingreso</TableHead>
-                    <TableHead scope="col" className={cn(HEAD, "hidden w-52 @lg:table-cell")} aria-sort={tableAriaSort(orden)}>
+                    <TableHead scope="col">Empleado</TableHead>
+                    <TableHead scope="col" className="hidden w-56 @3xl:table-cell">Puesto</TableHead>
+                    <TableHead scope="col" className="hidden w-36 @4xl:table-cell">Ingreso</TableHead>
+                    <TableHead scope="col" className="hidden w-52 @lg:table-cell" aria-sort={tableAriaSort(orden)}>
                       <TableSortButton direction={orden} onClick={cambiarOrden}
                         title={orden === null ? "Pendientes primero" : orden === "asc" ? "Evaluados primero" : "Quitar orden"}>
                         Estado
                       </TableSortButton>
                     </TableHead>
-                    {!isReadOnly && <TableHead scope="col" className={cn(HEAD, "w-48 text-right")}><span className="sr-only">Registro</span></TableHead>}
+                    {!isReadOnly && <TableHead scope="col" className="w-48 text-right"><span className="sr-only">Registro</span></TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
