@@ -9,7 +9,7 @@ import { PieRespuesta } from "./asistente-pie"
 import { AsistentePregunta } from "./asistente-pregunta"
 import { AsistenteTexto } from "./asistente-texto"
 import { GraficaRespuesta } from "./asistente-widgets"
-import { ConfirmacionRecordatorio, ConfirmacionRegistro } from "./asistente-confirmacion"
+import { ConfirmacionLocker, ConfirmacionRecordatorio, ConfirmacionRegistro } from "./asistente-confirmacion"
 
 /**
  * Hilo de la conversación: preguntas en burbuja suave y respuestas directas sobre la superficie.
@@ -73,6 +73,9 @@ export function AsistenteMensajes({
                   ))}
                   {!msg.stopped && !enCurso && msg.widgets?.recordatorios?.map(propuesta => (
                     <ConfirmacionRecordatorio key={propuesta.id} propuesta={propuesta} />
+                  ))}
+                  {!msg.stopped && !enCurso && msg.widgets?.lockers?.map(propuesta => (
+                    <ConfirmacionLocker key={propuesta.id} propuesta={propuesta} />
                   ))}
                   {!enCurso && msg.content && (!msg.stopped || regenerar) && (
                     <PieRespuesta

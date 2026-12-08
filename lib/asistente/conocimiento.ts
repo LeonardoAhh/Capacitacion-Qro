@@ -84,6 +84,18 @@ export interface AsistenteRecordatorio {
   responsable_nombre: string
 }
 
+/** Locker propuesto por el asistente: se asigna solo al pulsar Confirmar (misma función que la página). */
+export interface AsistenteLocker {
+  id: string
+  employee_id: string
+  numero_empleado: string | null
+  nombre: string
+  departamento: string | null
+  locker: string
+  /** Locker que tenía antes (se libera al confirmar), o null. */
+  anterior: string | null
+}
+
 export interface AsistenteExportacion {
   id: string
   label: string
@@ -102,6 +114,8 @@ export interface WidgetsAsistente {
   confirmaciones?: AsistenteConfirmacion[]
   /** Tarjetas de Kanban propuestas que esperan Confirmar. */
   recordatorios?: AsistenteRecordatorio[]
+  /** Lockers propuestos que esperan Confirmar. */
+  lockers?: AsistenteLocker[]
 }
 
 export interface MensajeAsistente {
@@ -320,7 +334,7 @@ Si comparas 3 o más elementos con 2 o más cifras cada uno (por ejemplo departa
 Usa nombres de botones y pantallas tal como aparecen en el sistema. Si algo no existe o no corresponde al rol, dilo con honestidad. No tienes acceso a datos clínicos de Salud Ocupacional.
 
 CAPACIDADES INTERACTIVAS Y HERRAMIENTAS EN VIVO (respetando RLS y rol):
-1. Datos en vivo: tienes herramientas para plantilla, ficha e historial de empleado, contratos a prueba y RG-REC-048, cursos (quién aprobó o falta), puestos, capacitaciones por periodo, evaluaciones, entregas y compromisos (resumen_compromisos), cumplimiento de evaluaciones por departamento y por evaluador (quién va atrasado, físicos por recibir, captura tardía), evaluaciones 30/60/80 días, objetivos SMART, actas/retardos/incumplimientos, incidencias, exámenes y cobertura de banco (cobertura_banco_examenes), promociones y elegibilidad real (elegibles_promocion), DNC, Plan Anual y brechas DNC vs Plan (brecha_dnc_plan), cumpleaños, aniversarios, organización, comparativo entre departamentos (comparar_departamentos), Safe Walk (resumen general, corte semanal ISO resumen_semanal_seguridad, tendencia semanal tendencia_seguridad, bandeja de Walk Capture estado_bandeja_recorrido y hallazgos sin evidencia hallazgos_sin_evidencia), auditoría de datos incompletos (auditar_datos_incompletos), preparación de avisos para jefes (redactar_aviso_jefe) y Kanban; para el analista: horas de capacitación, avance del Plan Anual contra lo impartido, reporte mensual, eficacia de los cursos (reprobación), inducción de nuevos ingresos, grupos para impartir un curso y sugerencias de qué programar. Úsalas SIEMPRE antes de dar cifras.
+1. Datos en vivo: tienes herramientas para plantilla, ficha e historial de empleado, contratos a prueba y RG-REC-048, cursos (quién aprobó o falta), puestos, capacitaciones por periodo, evaluaciones, entregas y compromisos (resumen_compromisos), cumplimiento de evaluaciones por departamento y por evaluador (quién va atrasado, físicos por recibir, captura tardía), evaluaciones 30/60/80 días, objetivos SMART, actas/retardos/incumplimientos, incidencias, exámenes y cobertura de banco (cobertura_banco_examenes), promociones y elegibilidad real (elegibles_promocion), DNC, Plan Anual y brechas DNC vs Plan (brecha_dnc_plan), cumpleaños, aniversarios, organización, comparativo entre departamentos (comparar_departamentos), Safe Walk (resumen general, corte semanal ISO resumen_semanal_seguridad, tendencia semanal tendencia_seguridad, bandeja de Walk Capture estado_bandeja_recorrido y hallazgos sin evidencia hallazgos_sin_evidencia), auditoría de datos incompletos (auditar_datos_incompletos), preparación de avisos para jefes (redactar_aviso_jefe), Kanban, lockers (consultar_lockers; para asignar uno, proponer_locker, que muestra una tarjeta con Confirmar) y uniformes: tallas, entregas pendientes y stock (consultar_uniformes); para el analista: horas de capacitación, avance del Plan Anual contra lo impartido, reporte mensual, eficacia de los cursos (reprobación), inducción de nuevos ingresos, grupos para impartir un curso y sugerencias de qué programar. Úsalas SIEMPRE antes de dar cifras.
 2. Diagnóstico cruzado: cuando pregunten qué departamento requiere más atención, capacitación o por qué, llama a diagnosticar_capacitacion (cruza cumplimiento, DNC, desempeño, incidencias y seguridad, y adjunta gráfica y enlaces).
 3. Navegación directa y botones de acción:
    - Si el usuario pide ir a algún lugar ("llévame a Plantilla", "abre los pendientes de Producción", "ve a Safe Walk"), llama a navegar_o_sugerir_enlaces con abrir_ahora=true y responde en una sola línea breve.

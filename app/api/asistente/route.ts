@@ -553,7 +553,8 @@ export async function POST(request: Request) {
           Boolean(widgets.actions?.length) ||
           Boolean(widgets.exports?.length) ||
           Boolean(widgets.confirmaciones?.length) ||
-          Boolean(widgets.recordatorios?.length)
+          Boolean(widgets.recordatorios?.length) ||
+          Boolean(widgets.lockers?.length)
 
         if (tieneWidgets) {
           controller.enqueue(encoder.encode(`\u001e${JSON.stringify(widgets)}`))

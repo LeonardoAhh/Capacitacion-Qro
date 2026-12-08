@@ -1,12 +1,13 @@
 "use client"
 
-import { useState } from "react"
-import { BadgeAlert, BadgeCheck, CalendarClock, ClipboardPen } from "lucide-react"
+import { useState, type ReactNode } from "react"
+import { BadgeAlert, BadgeCheck, CalendarClock, ClipboardPen, KeyRound } from "lucide-react"
 import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { etiquetaPrioridad, normalizarTarjeta, validarTarjeta, type DatosTarjeta } from "@/lib/kanban"
 import { Button } from "@/components/ui/button"
-import type { AsistenteConfirmacion, AsistenteRecordatorio } from "@/lib/asistente/conocimiento"
+import type { AsistenteConfirmacion, AsistenteLocker, AsistenteRecordatorio } from "@/lib/asistente/conocimiento"
+import { assignEmployeeLocker } from "@/components/content/ehs-lockers/lockers-data"
 import { guardarRegistroDia } from "@/lib/plantilla/guardar-registro-dia"
 import {
   formatCount, formatMinutes, INCUMPLIMIENTOS_CONFIG, OMISIONES_MARCAJE_CONFIG, RETARDOS_CONFIG, tipoLabels,
@@ -44,23 +45,74 @@ const formatoFecha = (iso: string) =>
   new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
     .format(new Date(`${iso}T00:00:00Z`))
 
+/** Marco común de las tarjetas por confirmar: qué se hará, el error si falló y Cancelar / Confirmar. */
+function TarjetaConfirmacion({ icono: Icono, titulo, estado, error, guardadoLabel, onCancelar, onConfirmar, children }: {
+  icono: typeof ClipboardPen
+  titulo: string
+  estado: Estado
+  error: string | null
+  /** Texto al terminar, p. ej. "Guardado" o "Creada en Kanban". */
+  guardadoLabel: string
+  onCancelar: () => void
+  onConfirmar: () => void
+  children: ReactNode
+}) {
+  const cerrada = estado === "guardado" || estado === "cancelado"
+  return (
+    <section aria-label={titulo} className="mt-2 rounded-md border bg-card p-3">
+      <div className="flex items-start gap-2.5">
+        <Icono className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-label-sm text-foreground">{titulo}</p>
+          {children}
+        </div>
+      </div>
+
+      {error && (
+        <p role="alert" className="mt-2 flex items-start gap-1.5 text-body-sm text-destructive">
+          <BadgeAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{error}
+        </p>
+      )}
+
+      <div className="mt-3 flex items-center justify-end gap-2" aria-live="polite">
+        {cerrada ? (
+          <p className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
+            {estado === "guardado" && <BadgeCheck className="size-4 text-success" aria-hidden="true" />}
+            {estado === "guardado" ? guardadoLabel : "Cancelado"}
+          </p>
+        ) : (
+          <>
+            <Button type="button" variant="ghost" size="sm" disabled={estado === "guardando"} onClick={onCancelar}>Cancelar</Button>
+            <Button type="button" size="sm" loading={estado === "guardando"} onClick={onConfirmar}>Confirmar</Button>
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** Estado de una tarjeta por confirmar, recordado en este navegador al terminar. */
+function useEstadoConfirmacion(id: string) {
+  const [estado, setEstado] = useState<Estado>(() => leerEstado(id))
+  const [error, setError] = useState<string | null>(null)
+  const terminar = (final: Exclude<Estado, "pendiente" | "guardando">) => {
+    setEstado(final)
+    try { window.localStorage.setItem(clave(id), final) } catch { /* sin almacenamiento */ }
+  }
+  return { estado, setEstado, error, setError, terminar }
+}
+
 /**
  * Registro que propone el asistente (retardo, omisión o incumplimiento). Nada se guarda hasta
  * Confirmar; se guarda con la misma función que la captura de Incidencias.
  */
 export function ConfirmacionRegistro({ propuesta }: { propuesta: AsistenteConfirmacion }) {
   const config = CONFIG[propuesta.tipo]
-  const [estado, setEstado] = useState<Estado>(() => leerEstado(propuesta.id))
-  const [error, setError] = useState<string | null>(null)
+  const { estado, setEstado, error, setError, terminar } = useEstadoConfirmacion(propuesta.id)
 
   const describir = (valores: AsistenteConfirmacion["valores"]) => {
     const detalle = config.conMinutos ? formatMinutes(valores.minutos) : tipoLabels(config, valores.tipos).join(", ")
     return detalle ? `${formatCount(valores.cantidad, config)} (${detalle})` : formatCount(valores.cantidad, config)
-  }
-
-  const terminar = (final: Exclude<Estado, "pendiente" | "guardando">) => {
-    setEstado(final)
-    try { window.localStorage.setItem(clave(propuesta.id), final) } catch { /* sin almacenamiento */ }
   }
 
   const confirmar = async () => {
@@ -76,46 +128,19 @@ export function ConfirmacionRegistro({ propuesta }: { propuesta: AsistenteConfir
     notify.success(`${TITULO[propuesta.tipo].replace("Registrar ", "")} guardado`, { description: nombrePropio(propuesta.nombre) ?? undefined })
   }
 
-  const cerrada = estado === "guardado" || estado === "cancelado"
-
   return (
-    <section aria-label={TITULO[propuesta.tipo]} className="mt-2 rounded-md border bg-card p-3">
-      <div className="flex items-start gap-2.5">
-        <ClipboardPen className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-label-sm text-foreground">{TITULO[propuesta.tipo]}</p>
-          <p className="text-body-sm text-foreground">
-            {nombrePropio(propuesta.nombre)} <span className="tabular-nums text-muted-foreground">· {propuesta.numero}</span>
-          </p>
-          <p className="text-body-sm text-muted-foreground">{formatoFecha(propuesta.fecha)}</p>
-          <p className="text-body-sm text-foreground">
-            {propuesta.anterior
-              ? <>Ya tenía {describir(propuesta.anterior)}; quedará en <strong className="font-semibold">{describir(propuesta.valores)}</strong>.</>
-              : <strong className="font-semibold">{describir(propuesta.valores)}</strong>}
-          </p>
-        </div>
-      </div>
-
-      {error && (
-        <p role="alert" className="mt-2 flex items-start gap-1.5 text-body-sm text-destructive">
-          <BadgeAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{error}
-        </p>
-      )}
-
-      <div className="mt-3 flex items-center justify-end gap-2" aria-live="polite">
-        {cerrada ? (
-          <p className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
-            {estado === "guardado" && <BadgeCheck className="size-4 text-success" aria-hidden="true" />}
-            {estado === "guardado" ? "Guardado" : "Cancelado"}
-          </p>
-        ) : (
-          <>
-            <Button type="button" variant="ghost" size="sm" disabled={estado === "guardando"} onClick={() => terminar("cancelado")}>Cancelar</Button>
-            <Button type="button" size="sm" loading={estado === "guardando"} onClick={() => void confirmar()}>Confirmar</Button>
-          </>
-        )}
-      </div>
-    </section>
+    <TarjetaConfirmacion icono={ClipboardPen} titulo={TITULO[propuesta.tipo]} estado={estado} error={error} guardadoLabel="Guardado"
+      onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
+      <p className="text-body-sm text-foreground">
+        {nombrePropio(propuesta.nombre)} <span className="tabular-nums text-muted-foreground">· {propuesta.numero}</span>
+      </p>
+      <p className="text-body-sm text-muted-foreground">{formatoFecha(propuesta.fecha)}</p>
+      <p className="text-body-sm text-foreground">
+        {propuesta.anterior
+          ? <>Ya tenía {describir(propuesta.anterior)}; quedará en <strong className="font-semibold">{describir(propuesta.valores)}</strong>.</>
+          : <strong className="font-semibold">{describir(propuesta.valores)}</strong>}
+      </p>
+    </TarjetaConfirmacion>
   )
 }
 
@@ -124,13 +149,7 @@ export function ConfirmacionRegistro({ propuesta }: { propuesta: AsistenteConfir
  * normalización y validación que el formulario del Kanban.
  */
 export function ConfirmacionRecordatorio({ propuesta }: { propuesta: AsistenteRecordatorio }) {
-  const [estado, setEstado] = useState<Estado>(() => leerEstado(propuesta.id))
-  const [error, setError] = useState<string | null>(null)
-
-  const terminar = (final: Exclude<Estado, "pendiente" | "guardando">) => {
-    setEstado(final)
-    try { window.localStorage.setItem(clave(propuesta.id), final) } catch { /* sin almacenamiento */ }
-  }
+  const { estado, setEstado, error, setError, terminar } = useEstadoConfirmacion(propuesta.id)
 
   const confirmar = async () => {
     const datos: DatosTarjeta = normalizarTarjeta({
@@ -159,44 +178,55 @@ export function ConfirmacionRecordatorio({ propuesta }: { propuesta: AsistenteRe
     notify.success(propuesta.tipo === "recordatorio" ? "Recordatorio creado" : "Actividad creada", { description: datos.titulo })
   }
 
-  const cerrada = estado === "guardado" || estado === "cancelado"
   const titulo = propuesta.tipo === "recordatorio" ? "Crear recordatorio" : "Crear actividad"
 
   return (
-    <section aria-label={titulo} className="mt-2 rounded-md border bg-card p-3">
-      <div className="flex items-start gap-2.5">
-        <CalendarClock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-label-sm text-foreground">{titulo}</p>
-          <p className="break-words text-body-sm font-semibold text-foreground">{propuesta.titulo}</p>
-          {propuesta.descripcion && <p className="break-words text-body-sm text-muted-foreground">{propuesta.descripcion}</p>}
-          <p className="text-body-sm text-muted-foreground">
-            {propuesta.fecha_limite ? `Vence ${formatoFecha(propuesta.fecha_limite)}` : "Sin fecha límite"}
-            {" · "}Prioridad {etiquetaPrioridad(propuesta.prioridad).toLocaleLowerCase("es-MX")}
-          </p>
-          <p className="text-body-sm text-muted-foreground">Responsable: {nombrePropio(propuesta.responsable_nombre)}</p>
-        </div>
-      </div>
+    <TarjetaConfirmacion icono={CalendarClock} titulo={titulo} estado={estado} error={error} guardadoLabel="Creada en Kanban"
+      onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
+      <p className="break-words text-body-sm font-semibold text-foreground">{propuesta.titulo}</p>
+      {propuesta.descripcion && <p className="break-words text-body-sm text-muted-foreground">{propuesta.descripcion}</p>}
+      <p className="text-body-sm text-muted-foreground">
+        {propuesta.fecha_limite ? `Vence ${formatoFecha(propuesta.fecha_limite)}` : "Sin fecha límite"}
+        {" · "}Prioridad {etiquetaPrioridad(propuesta.prioridad).toLocaleLowerCase("es-MX")}
+      </p>
+      <p className="text-body-sm text-muted-foreground">Responsable: {nombrePropio(propuesta.responsable_nombre)}</p>
+    </TarjetaConfirmacion>
+  )
+}
 
-      {error && (
-        <p role="alert" className="mt-2 flex items-start gap-1.5 text-body-sm text-destructive">
-          <BadgeAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{error}
-        </p>
-      )}
+/**
+ * Locker que propone el asistente. Se asigna solo al pulsar Confirmar, con la misma función que la
+ * página de Lockers: valida que siga libre y libera el anterior de la persona.
+ */
+export function ConfirmacionLocker({ propuesta }: { propuesta: AsistenteLocker }) {
+  const { estado, setEstado, error, setError, terminar } = useEstadoConfirmacion(propuesta.id)
 
-      <div className="mt-3 flex items-center justify-end gap-2" aria-live="polite">
-        {cerrada ? (
-          <p className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
-            {estado === "guardado" && <BadgeCheck className="size-4 text-success" aria-hidden="true" />}
-            {estado === "guardado" ? "Creada en Kanban" : "Cancelado"}
-          </p>
-        ) : (
-          <>
-            <Button type="button" variant="ghost" size="sm" disabled={estado === "guardando"} onClick={() => terminar("cancelado")}>Cancelar</Button>
-            <Button type="button" size="sm" loading={estado === "guardando"} onClick={() => void confirmar()}>Confirmar</Button>
-          </>
-        )}
-      </div>
-    </section>
+  const confirmar = async () => {
+    setEstado("guardando")
+    setError(null)
+    try {
+      await assignEmployeeLocker(propuesta.employee_id, propuesta.locker)
+    } catch (cause) {
+      setEstado("pendiente")
+      setError(cause instanceof Error ? cause.message : "No se pudo asignar el locker.")
+      return
+    }
+    terminar("guardado")
+    notify.success(`Locker ${propuesta.locker} asignado`, { description: nombrePropio(propuesta.nombre) ?? undefined })
+  }
+
+  return (
+    <TarjetaConfirmacion icono={KeyRound} titulo="Asignar locker" estado={estado} error={error} guardadoLabel="Asignado"
+      onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
+      <p className="text-body-sm text-foreground">
+        {nombrePropio(propuesta.nombre)}
+        {propuesta.numero_empleado && <span className="tabular-nums text-muted-foreground"> · {propuesta.numero_empleado}</span>}
+      </p>
+      {propuesta.departamento && <p className="text-body-sm text-muted-foreground">{nombrePropio(propuesta.departamento)}</p>}
+      <p className="text-body-sm text-foreground">
+        Locker <strong className="font-semibold tabular-nums">{propuesta.locker}</strong>
+        {propuesta.anterior && <span className="text-muted-foreground"> · deja libre el {propuesta.anterior}</span>}
+      </p>
+    </TarjetaConfirmacion>
   )
 }

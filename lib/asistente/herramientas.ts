@@ -34,6 +34,7 @@ import { herramientasPlaneacionCapacitacion } from "./consultas/planeacion-capac
 import { herramientasAnalisisAvanzado } from "./consultas/analisis-avanzado"
 import { explicarPersona } from "./consultas/explicar-persona"
 import { revisarDatos } from "./consultas/revisar-datos"
+import { herramientasLockersUniformes } from "./consultas/lockers-uniformes"
 
 export type { GeminiFunctionDeclaration, GeminiSchemaProperty, ToolContext } from "./consultas/base"
 
@@ -2182,7 +2183,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
     declaration: {
       name: "navegar_o_sugerir_enlaces",
       description:
-        "Genera chips clicables de navegación o lleva directo al usuario a una pantalla cuando pide 'llévame a...', 'abre...', 'ir a...'. Soporta filtros en URL: /plantilla, /plantilla?seccion=cursos|departamentos|puestos|cargar-cursos|incidencias|compartir-pendientes, /plantilla/empleado/NUMERO, /desempeno?q=NUMERO, /pendientes?vista=semestral&departamento=DEPTO, /pendientes?departamento=DEPTO, /objetivos, /cumplimiento, /promociones, /examenes?tab=banco|generar|historial|reglas, /dnc, /plan-anual, /kanban, /cumpleanos, /ehs, /ehs/indicadores, /ehs/reportes, /ajustes.",
+        "Genera chips clicables de navegación o lleva directo al usuario a una pantalla cuando pide 'llévame a...', 'abre...', 'ir a...'. Soporta filtros en URL: /plantilla, /plantilla?seccion=cursos|departamentos|puestos|cargar-cursos|incidencias|compartir-pendientes, /plantilla/empleado/NUMERO, /desempeno?q=NUMERO, /pendientes?vista=semestral&departamento=DEPTO, /pendientes?departamento=DEPTO, /objetivos, /cumplimiento, /promociones, /examenes?tab=banco|generar|historial|reglas, /dnc, /plan-anual, /kanban, /cumpleanos, /ehs, /ehs/indicadores, /ehs/reportes, /ehs/lockers, /ajustes.",
       parameters: {
         type: "OBJECT",
         properties: {
@@ -3506,6 +3507,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
   ...herramientasMetricasCapacitacion,
   ...herramientasPlaneacionCapacitacion,
   ...herramientasAnalisisAvanzado,
+  ...herramientasLockersUniformes,
 ]
 
 const ACCIONES_AUTOMATICAS_POR_TOOL: Readonly<Record<string, { label: string; href: string }>> = {
@@ -3600,6 +3602,12 @@ export function etiquetaHerramienta(name: string, args: Record<string, unknown> 
       return "Buscando qué conviene programar"
     case "revisar_datos":
       return "Revisando los datos de Plantilla"
+    case "consultar_lockers":
+      return texto("consulta") ? `Buscando el locker de ${texto("consulta")}` : "Revisando lockers"
+    case "proponer_locker":
+      return "Preparando locker para confirmar"
+    case "consultar_uniformes":
+      return texto("consulta") ? `Revisando uniformes de ${texto("consulta")}` : "Revisando entregas y stock de uniformes"
     case "explicar_persona":
       return texto("consulta") ? `Revisando el caso de ${texto("consulta")}` : "Revisando el caso"
     case "evaluaciones_nuevo_ingreso":

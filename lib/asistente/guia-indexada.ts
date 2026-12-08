@@ -122,6 +122,16 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
 - Plan Anual (/plan-anual): calendario anual de cursos por mes, administración de cursos fijos e importación directa desde la DNC.`,
   },
   {
+    id: "lockers-uniformes",
+    titulo: "Lockers y Uniformes (/ehs/lockers)",
+    rutas: ["/ehs/lockers"],
+    claves: ["lockers", "locker", "casillero", "uniformes", "uniforme", "playera", "playeras", "calzado", "tallas", "talla", "stock", "inventario", "entrega", "requisicion", "compra", "renovacion", "aniversario"],
+    contenido: `- Lockers y Uniformes (/ehs/lockers): apartados "Lockers y tallas" y "Stock de uniformes".
+- Lockers y tallas: por empleado se captura locker (o "No aplica"), tallas de playera y calzado, género y última entrega. "Lockers disponibles" lista los libres y permite asignar rápido a quien no tiene.
+- Uniformes: en cada ciclo (nuevo ingreso a los 30 días, después cada aniversario) tocan 3 playeras y 1 calzado. "Entregar" descuenta del stock y pide firma del empleado; una entrega se puede "Anular" y el stock regresa.
+- Stock de uniformes: tres inventarios (Nuevo ingreso, Aniversario, Ventas / Desgaste) con existencia y mínimo; marca "Bajo stock" o "Agotado". "Requisición de compra" (RG-PRO-003) se imprime con las partidas a comprar.`,
+  },
+  {
     id: "cumpleanos-formatos",
     titulo: "Cumpleaños y Formatos (/cumpleanos, /formato-te, /formatos)",
     rutas: ["/cumpleanos", "/formato-te", "/formatos"],
