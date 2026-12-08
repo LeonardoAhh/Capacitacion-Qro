@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import type { TipoDesempeno } from "@/lib/catalogos/organizacion-base"
+import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
 import {
   compareNumericText,
   poolForMotivo,

@@ -263,35 +263,43 @@ async function currentUserId(): Promise<string | null> {
 
 export async function loadLockersWorkspaceData(): Promise<LockersWorkspaceData> {
   const [employees, lockers, sizes, stock, deliveries, departmentRules] = await Promise.all([
-    fetchAllRows<LockerEmployee>(
-      "employees",
-      "id, numero, nombre, departamento, puesto, area, fecha_ingreso",
-      query => query.order("departamento", { ascending: true, nullsFirst: false }).order("nombre", { ascending: true }),
+    fetchAllRows<LockerEmployee>((from, to, withCount) =>
+      supabase
+        .from("employees")
+        .select("id, numero, nombre, departamento, puesto, area, fecha_ingreso", withCount ? { count: "exact" } : undefined)
+        .order("departamento", { ascending: true, nullsFirst: false })
+        .order("nombre", { ascending: true })
+        .range(from, to),
     ),
-    fetchAllRows<LockerRow>(
-      "lockers",
-      "numero, employee_id, updated_at",
-      query => query.order("numero", { ascending: true }),
+    fetchAllRows<LockerRow>((from, to, withCount) =>
+      supabase
+        .from("lockers")
+        .select("numero, employee_id, updated_at", withCount ? { count: "exact" } : undefined)
+        .order("numero", { ascending: true })
+        .range(from, to),
     ),
     fetchAllRows<EmployeeUniformSize>(
       "employee_uniform_sizes",
       "employee_id, talla_playera, talla_calzado, genero, locker_no_aplica, ultima_entrega, updated_at",
     ),
-    fetchAllRows<UniformStockRow>(
-      "uniform_stock",
-      "id, inventario, articulo, tipo, color, genero, talla, cantidad, minimo, updated_at",
-      query => query
+    fetchAllRows<UniformStockRow>((from, to, withCount) =>
+      supabase
+        .from("uniform_stock")
+        .select("id, inventario, articulo, tipo, color, genero, talla, cantidad, minimo, updated_at", withCount ? { count: "exact" } : undefined)
         .order("inventario", { ascending: true })
         .order("articulo", { ascending: true })
         .order("tipo", { ascending: true })
         .order("color", { ascending: true })
         .order("genero", { ascending: true })
-        .order("talla", { ascending: true }),
+        .order("talla", { ascending: true })
+        .range(from, to),
     ),
-    fetchAllRows<UniformDeliveryRow>(
-      "uniform_deliveries",
-      "id, employee_id, employee_numero, employee_nombre, articulo, tipo, color, genero, talla, cantidad, motivo, ciclo, firma, delivered_at",
-      query => query.order("delivered_at", { ascending: false }),
+    fetchAllRows<UniformDeliveryRow>((from, to, withCount) =>
+      supabase
+        .from("uniform_deliveries")
+        .select("id, employee_id, employee_numero, employee_nombre, articulo, tipo, color, genero, talla, cantidad, motivo, ciclo, firma, delivered_at", withCount ? { count: "exact" } : undefined)
+        .order("delivered_at", { ascending: false })
+        .range(from, to),
     ),
     fetchAllRows<UniformDepartmentRule>(
       "uniform_department_rules",
