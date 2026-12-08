@@ -18,6 +18,7 @@ import {
   ClipboardPenLine,
   FileClock,
   FileSearch,
+  FileSpreadsheet,
   FileText,
   HeartPulse,
   LayoutDashboard,
@@ -121,6 +122,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Formato TE", href: FORMATO_TE_PATH, icon: FileClock },
       { label: "Formatos", href: "/formatos", icon: Printer },
+      { label: "SIRCE", href: "/sirce", icon: FileSpreadsheet },
     ],
   },
 ]
@@ -160,6 +162,7 @@ const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   "/promociones/reglas": "Reglas de promoción",
   "/asignaciones": "Asignaciones de evaluación",
   "/catalogos": "Catálogos de la organización",
+  "/sirce": "SIRCE",
   [SETTINGS_PATH]: "Ajustes",
   "/desempeno": "Evaluación de Desempeño",
   "/cumplimiento": "Cumplimiento de Evaluaciones",

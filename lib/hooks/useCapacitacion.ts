@@ -166,6 +166,8 @@ export interface Employee {
   fecha_ingreso: string | null
   jefe_directo: string | null
   evaluacion_desempeno: string | null
+  fecha_nacimiento?: string | null
+  email?: string | null
   created_at: string
 }
 
@@ -414,7 +416,17 @@ function parseDate(s: string): string | null {
  */
 async function sincronizarNuevoIngreso(
   numero: string,
-  data: { nombre: string; puesto: string | null; departamento: string | null; area: string | null; turno: string | null; fecha_ingreso: string | null; jefe_directo: string | null },
+  data: {
+    nombre: string
+    puesto: string | null
+    departamento: string | null
+    area: string | null
+    turno: string | null
+    fecha_ingreso: string | null
+    jefe_directo: string | null
+    fecha_nacimiento?: string | null
+    email?: string | null
+  },
 ): Promise<boolean> {
   const { data: ingreso, error } = await supabase
     .from('nuevo_ingreso')
@@ -434,6 +446,8 @@ async function sincronizarNuevoIngreso(
       turno: data.turno,
       // En el seguimiento de ingreso el jefe directo se llama "jefe de área".
       jefe_area: data.jefe_directo,
+      ...(data.fecha_nacimiento !== undefined ? { fecha_nacimiento: data.fecha_nacimiento } : {}),
+      ...(data.email !== undefined ? { email: data.email } : {}),
       ...(nuevaFecha ? { fecha_ingreso: nuevaFecha, ...fechasDeIngreso(nuevaFecha, data.departamento) } : {}),
       updated_at: new Date().toISOString(),
     })
@@ -877,6 +891,8 @@ export function useCapacitacion() {
       turno: string | null
       fecha_ingreso: string | null
       jefe_directo: string | null
+      fecha_nacimiento?: string | null
+      email?: string | null
     }
   ): Promise<{ success: boolean; error?: string; aviso?: string }> => {
     try {

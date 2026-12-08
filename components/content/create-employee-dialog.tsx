@@ -61,6 +61,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
   const handleCreate = async () => {
     const faltan = [...(numero.trim() ? [] : ["el número de empleado"]), ...missingEmployeeFields(form)]
     if (faltan.length) { notify.error(`Falta ${faltan[0]}`); return }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) { notify.error("El correo no es válido"); return }
 
     setChecking(true)
     let ocupadoEnPlantilla: string | null = null
@@ -107,8 +108,8 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
       eval_3_calificacion: null,
       tipo_contrato: 'A prueba',
       rg_rec_048: 'Pendiente',
-      fecha_nacimiento: null,
-      email: null,
+      fecha_nacimiento: form.fecha_nacimiento || null,
+      email: form.email.trim() || null,
       cumple_enviado_year: null,
     })
     if (!registrado) return

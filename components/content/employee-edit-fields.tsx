@@ -26,6 +26,8 @@ export interface EditEmployeeForm {
   turno: string
   fecha_ingreso: string
   jefe_directo: string
+  fecha_nacimiento: string
+  email: string
 }
 
 /**
@@ -42,12 +44,24 @@ export function employeeToForm(employee: Employee, catalogo: CatalogoOrganizacio
     turno: employee.turno ?? "",
     fecha_ingreso: employee.fecha_ingreso ?? "",
     jefe_directo: jefeDeDepartamento(catalogo, departamento) || (employee.jefe_directo ?? ""),
+    fecha_nacimiento: employee.fecha_nacimiento ?? "",
+    email: employee.email ?? "",
   }
 }
 
 /** Formulario vacío para el alta: ingreso hoy, el resto por elegir. */
 export function emptyEmployeeForm(fechaIngreso: string): EditEmployeeForm {
-  return { nombre: "", departamento: "", area: "", puesto: "", turno: "", fecha_ingreso: fechaIngreso, jefe_directo: "" }
+  return {
+    nombre: "",
+    departamento: "",
+    area: "",
+    puesto: "",
+    turno: "",
+    fecha_ingreso: fechaIngreso,
+    jefe_directo: "",
+    fecha_nacimiento: "",
+    email: "",
+  }
 }
 
 /** Faltantes del alta, en el orden del formulario; vacío si está completo. */
@@ -55,6 +69,7 @@ export function missingEmployeeFields(form: EditEmployeeForm): string[] {
   const faltan: [string, string][] = [
     [form.nombre.trim(), "el nombre"], [form.departamento, "el departamento"], [form.area, "el área"],
     [form.puesto, "el puesto"], [form.turno, "el turno"], [form.fecha_ingreso.trim(), "la fecha de ingreso"],
+    [form.fecha_nacimiento.trim(), "la fecha de nacimiento"], [form.email.trim(), "el correo"],
   ]
   return faltan.filter(([valor]) => !valor).map(([, nombre]) => nombre)
 }
@@ -154,6 +169,15 @@ export function EmployeeEditFields({ form, onChange, numberField, required = fal
         </div>
       )}
       {!numberField && fecha}
+
+      <div className="min-w-0 space-y-2">
+        <FieldLabel htmlFor={`${fieldId}-nacimiento`} required={required}>Fecha de nacimiento</FieldLabel>
+        <DateTextInput id={`${fieldId}-nacimiento`} required={required} value={form.fecha_nacimiento} onValueChange={fecha_nacimiento => set({ fecha_nacimiento })} className="min-w-0" />
+      </div>
+      <div className="min-w-0 space-y-2">
+        <FieldLabel htmlFor={`${fieldId}-email`} required={required}>Correo</FieldLabel>
+        <Input id={`${fieldId}-email`} type="email" required={required} maxLength={254} autoComplete="off" value={form.email} onChange={event => set({ email: event.target.value })} />
+      </div>
     </div>
   )
 }

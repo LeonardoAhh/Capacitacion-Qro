@@ -64,6 +64,7 @@ export async function POST(request: Request) {
     }
 
     const currentYear = getTodayInTimeZone().year
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || new URL(request.url).origin
     const results: SendResult[] = []
 
     for (const record of records) {
@@ -119,6 +120,8 @@ export async function POST(request: Request) {
         await sendBirthdayEmail({
           to: employee.email,
           nombre: employee.nombre,
+          fechaNacimiento: employee.fecha_nacimiento,
+          baseUrl,
         })
         results.push({ id: record.id, nombre: employee.nombre, ok: true })
       } catch (error) {

@@ -222,6 +222,8 @@ export function useNuevoIngreso() {
           fecha_ingreso: data.fecha_ingreso,
           // En Plantilla el jefe de área se llama "jefe directo".
           jefe_directo: data.jefe_area,
+          fecha_nacimiento: data.fecha_nacimiento,
+          email: data.email,
           evaluacion_desempeno: null,
         }])
         if (plantillaError) throw plantillaError

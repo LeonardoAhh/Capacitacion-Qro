@@ -2,17 +2,29 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Spinner } from "@/components/ui/spinner"
-import { useMemo, useState, type ReactNode } from "react"
-import { BadgeAlert, Cake, Plus, RefreshCw, Search, Send } from "lucide-react"
+import { Fragment, useMemo, useState, type ReactNode } from "react"
+import { BadgeAlert, Cake, Calendar, Eye, Plus, RefreshCw, Search, Send, Tag } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
+import { EmployeeCell } from "@/components/ui/employee-cell"
+import {
+  DEFAULT_FILTER_OPERATORS,
+  FilterBar,
+  matchesFilterTokens,
+  type Filter,
+  type FilterFieldDef,
+} from "@/components/ui/filter-token-bar"
 import { TablePagination } from "@/components/ui/table-pagination"
 import { HeaderSearch } from "@/components/ui/header-search"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Pista } from "@/components/ui/tooltip"
 import { CumpleanosRegistroDialog } from "@/components/content/cumpleanos-registro-dialog"
+import { birthdayEmailHtml, getBirthdayDisplayName } from "@/lib/email/templates/birthday"
 import {
   BIRTHDAY_LOOKAHEAD_DAYS,
   BIRTHDAY_PERIODS,
@@ -21,6 +33,8 @@ import {
 } from "@/lib/cumpleanos"
 import { useCumpleanos } from "@/lib/hooks/useCumpleanos"
 import type { CumpleanosEntry } from "@/lib/hooks/useCumpleanos"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
+import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { useRole } from "@/lib/hooks/useRole"
 import { notify } from "@/lib/notify"
 import { cn } from "@/lib/utils"
@@ -53,19 +67,46 @@ function formatBirthday(iso: string) {
 
 const HEAD = "whitespace-nowrap text-eyebrow uppercase"
 
-interface BirthdayTableProps {
-  label: string
-  /** Pie de la tabla (la paginación va en la última del listado). */
-  footer?: React.ReactNode
-  /** Solo la primera tabla muestra encabezados; las siguientes los dejan para lectores de pantalla. */
-  showHead: boolean
-  entries: CumpleanosEntry[]
-  canEdit: boolean
-  selectedIds: Set<string>
-  sendingId: string | null
-  onToggle: (key: string) => void
-  onSend: (entry: CumpleanosEntry) => Promise<void>
+function entryStatuses(entry: CumpleanosEntry): string[] {
+  const statuses: string[] = []
+  if (!entry.fecha_nacimiento) statuses.push("sin_cumpleanos")
+  if (!entry.email) statuses.push("sin_correo")
+  if (entry.fecha_nacimiento) {
+    if (entry.yaEnviado) statuses.push("enviado")
+    else if (entry.email) statuses.push("por_enviar")
+  }
+  return statuses
 }
+
+function entryPeriodKey(entry: CumpleanosEntry): string {
+  if (!entry.fecha_nacimiento) return "sin_fecha"
+  if (entry.diasParaCumpleanios === 0) return BIRTHDAY_PERIODS[0].key
+  if (entry.diasParaCumpleanios <= 7) return BIRTHDAY_PERIODS[1].key
+  if (entry.diasParaCumpleanios <= 30) return BIRTHDAY_PERIODS[2].key
+  return BIRTHDAY_PERIODS[3].key
+}
+
+const FILTER_FIELDS: FilterFieldDef[] = [
+  {
+    id: "estado",
+    label: "Estado",
+    icon: <Tag className="size-3.5" aria-hidden="true" />,
+    operators: DEFAULT_FILTER_OPERATORS,
+    options: [
+      { value: "por_enviar", label: "Por enviar" },
+      { value: "enviado", label: "Enviado" },
+      { value: "sin_correo", label: "Sin correo" },
+      { value: "sin_cumpleanos", label: "Sin cumpleaños" },
+    ],
+  },
+  {
+    id: "periodo",
+    label: "Periodo",
+    icon: <Calendar className="size-3.5" aria-hidden="true" />,
+    operators: DEFAULT_FILTER_OPERATORS,
+    options: BIRTHDAY_PERIODS.map(p => ({ value: p.key, label: p.label })),
+  },
+]
 
 /** Etiqueta accesible del botón de envío según el caso de la persona. */
 function sendLabel(entry: CumpleanosEntry) {
@@ -73,87 +114,6 @@ function sendLabel(entry: CumpleanosEntry) {
   if (entry.yaEnviado) return `Reenviar felicitación a ${nombrePropio(entry.nombre)}`
   if (!entry.email) return `${nombrePropio(entry.nombre)} no tiene correo registrado`
   return `Enviar felicitación a ${nombrePropio(entry.nombre)}`
-}
-
-/**
- * Un periodo (Hoy, Próximos 7 días…): rótulo con su total y una tabla. Cada periodo
- * es su propia tabla para no usar filas que abarquen columnas ocultas en móvil.
- */
-function BirthdayTable({ label, footer, showHead, entries, canEdit, selectedIds, sendingId, onToggle, onSend }: BirthdayTableProps) {
-  return (
-    <section aria-label={label} className="space-y-2">
-      <p className="flex items-center gap-2 text-eyebrow uppercase text-muted-foreground">
-        {label}<span className="tabular-nums">· {entries.length}</span>
-      </p>
-      <Card className="overflow-hidden">
-        <Table className="table-fixed">
-          {/* Anchos en colgroup: todas las tablas alinean sus columnas aunque solo la primera muestre encabezados. */}
-          <colgroup>
-            {canEdit && <col className="w-12" />}
-            <col />
-            <col className="hidden w-44 sm:table-column" />
-            <col className="hidden w-28 md:table-column" />
-            {canEdit && <col className="w-14" />}
-          </colgroup>
-          <TableHeader className={showHead ? "bg-muted/50" : "sr-only"}>
-            <TableRow className="hover:bg-transparent">
-              {canEdit && <TableHead className="px-1"><span className="sr-only">Seleccionar</span></TableHead>}
-              <TableHead className={HEAD}>Colaborador</TableHead>
-              <TableHead className={cn(HEAD, "hidden sm:table-cell")}>Cumpleaños</TableHead>
-              <TableHead className={cn(HEAD, "hidden md:table-cell")}>Estado</TableHead>
-              {canEdit && <TableHead className="px-1"><span className="sr-only">Enviar</span></TableHead>}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {entries.map((entry) => {
-              const key = birthdayEntryKey(entry)
-              const selected = selectedIds.has(key)
-              const selectable = Boolean(entry.email) && !entry.yaEnviado && entry.diasParaCumpleanios <= BIRTHDAY_LOOKAHEAD_DAYS
-              const sending = sendingId === key
-              const fecha = formatBirthday(entry.fechaCumpleanios)
-              return (
-                <TableRow key={key} data-state={selected ? "selected" : undefined}>
-                  {canEdit && (
-                    <TableCell className="px-1 text-center">
-                      <Checkbox checked={selected} onCheckedChange={() => onToggle(key)} disabled={!selectable}
-                        aria-label={`Seleccionar a ${nombrePropio(entry.nombre)}`} />
-                    </TableCell>
-                  )}
-                  <TableCell>
-                    <span className="block truncate text-label-sm text-foreground">{nombrePropio(entry.nombre)}</span>
-                    {/* En móvil el detalle es la fecha; desde sm, el número y el correo. */}
-                    <span className="block truncate text-body-sm text-muted-foreground sm:hidden">
-                      {fecha} · {entry.edad} años{entry.yaEnviado ? " · Enviado" : ""}
-                    </span>
-                    <span className="hidden truncate text-body-sm text-muted-foreground sm:block">
-                      {[entry.numero && `#${entry.numero}`, entry.email || "Sin correo registrado"].filter(Boolean).join(" · ")}
-                    </span>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    <span className="block truncate text-body-sm text-foreground">{fecha}</span>
-                    <span className="block truncate text-body-sm text-muted-foreground">{entry.edad} años</span>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    {entry.yaEnviado
-                      ? <Badge variant="success" size="sm">Enviado</Badge>
-                      : <span className="text-body-sm text-muted-foreground">{entry.email ? "Por enviar" : "Sin correo"}</span>}
-                  </TableCell>
-                  {canEdit && (
-                    <TableCell className="px-1 text-center">
-                      <Button variant="ghost" size="icon" disabled={!entry.email || sending} onClick={() => onSend(entry)} aria-label={sendLabel(entry)}>
-                        {sending ? <Spinner /> : <Send aria-hidden="true" />}
-                      </Button>
-                    </TableCell>
-                  )}
-                </TableRow>
-              )
-            })}
-          </TableBody>
-        </Table>
-        {footer}
-      </Card>
-    </section>
-  )
 }
 
 function LoadingState() {
@@ -185,38 +145,72 @@ interface SendResponse {
 
 export default function CumpleanosContent() {
   const { canEdit } = useRole()
-  const { loading, error, todos, recargar } = useCumpleanos(BIRTHDAY_YEAR_DAYS)
+  const { loading, error, todos, sinFecha, recargar } = useCumpleanos(BIRTHDAY_YEAR_DAYS)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [sendingId, setSendingId] = useState<string | null>(null)
   const [sendingBulk, setSendingBulk] = useState(false)
   const [registroOpen, setRegistroOpen] = useState(false)
+  const [registroPrefill, setRegistroPrefill] = useState<{ numero: string | null; email: string | null } | null>(null)
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const [previewKey, setPreviewKey] = useState<string>("")
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState("")
+  const [filters, setFilters] = useState<Filter[]>([])
+  const [tableCardRef, rawRowsPerPage] = useFilasQueCaben(PAGE_SIZE)
+  // Descuenta espacio para los encabezados de grupo (Hoy / Próximos 7 días / 8 a 30 días) y evita scroll en main.
+  const rowsPerPage = Math.max(5, rawRowsPerPage - (searchQuery.trim() ? 1 : 2))
+  const isSm = useMediaQuery("(min-width: 40rem)")
+  const isMd = useMediaQuery("(min-width: 48rem)")
+  const isLg = useMediaQuery("(min-width: 64rem)")
+  const visibleColCount =
+    1 +
+    (canEdit ? 2 : 0) +
+    (isSm ? 1 : 0) +
+    (isMd ? 2 : 0) +
+    (isLg ? 1 : 0)
 
   const upcomingEntries = useMemo(
     () => todos.filter((entry) => entry.diasParaCumpleanios <= BIRTHDAY_LOOKAHEAD_DAYS),
     [todos],
   )
 
+  const includeAllPool = useMemo(
+    () =>
+      filters.some(
+        (f) =>
+          f.field === "estado" &&
+          (f.values.includes("sin_cumpleanos") || f.values.includes("sin_correo") || f.values.includes("enviado")),
+      ),
+    [filters],
+  )
+
   const filteredEntries = useMemo(() => {
     const query = normalizeSearchValue(searchQuery)
-    if (!query) return upcomingEntries
+    const pool = query || includeAllPool ? [...todos, ...sinFecha] : upcomingEntries
+    const base = query
+      ? pool.filter((entry) =>
+          normalizeSearchValue(
+            [entry.nombre, entry.numero, entry.email]
+              .filter(Boolean)
+              .join(" "),
+          ).includes(query),
+        )
+      : pool
 
-    return todos.filter((entry) =>
-      normalizeSearchValue(
-        [entry.nombre, entry.numero, entry.email]
-          .filter(Boolean)
-          .join(" "),
-      ).includes(query),
+    if (filters.length === 0) return base
+    return base.filter((entry) =>
+      matchesFilterTokens(filters, (field) =>
+        field === "estado" ? entryStatuses(entry) : entryPeriodKey(entry),
+      ),
     )
-  }, [searchQuery, todos, upcomingEntries])
+  }, [filters, includeAllPool, searchQuery, sinFecha, todos, upcomingEntries])
 
-  const totalPages = Math.max(1, Math.ceil(filteredEntries.length / PAGE_SIZE))
+  const totalPages = Math.max(1, Math.ceil(filteredEntries.length / rowsPerPage))
   const safePage = Math.min(page, totalPages)
   const pageEntries = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE
-    return filteredEntries.slice(start, start + PAGE_SIZE)
-  }, [filteredEntries, safePage])
+    const start = (safePage - 1) * rowsPerPage
+    return filteredEntries.slice(start, start + rowsPerPage)
+  }, [filteredEntries, rowsPerPage, safePage])
 
   const selectable = useMemo(
     () =>
@@ -361,10 +355,13 @@ export default function CumpleanosContent() {
     {
       ...BIRTHDAY_PERIODS[3],
       entries: pageEntries.filter(
-        (entry) =>
-          entry.diasParaCumpleanios >= 31 &&
-          entry.diasParaCumpleanios <= BIRTHDAY_LOOKAHEAD_DAYS,
+        (entry) => Boolean(entry.fecha_nacimiento) && entry.diasParaCumpleanios >= 31,
       ),
+    },
+    {
+      key: "sin_fecha",
+      label: "Sin cumpleaños capturado",
+      entries: pageEntries.filter((entry) => !entry.fecha_nacimiento),
     },
   ]
   const periods = searchQuery.trim()
@@ -385,65 +382,266 @@ export default function CumpleanosContent() {
         placeholder="Buscar colaborador" />
       <div className="@container">
       <div className="flex flex-wrap items-center gap-2">
-        {canEdit && selectable.length > 0 && (
-          <label className="flex min-h-(--control-height) shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md px-2 text-body-md text-foreground">
-            <Checkbox checked={allSelected} onCheckedChange={toggleAll} aria-label="Seleccionar todos los colaboradores disponibles" />
-            <span aria-live="polite">{selectedCount > 0 ? `${selectedCount} seleccionados` : "Seleccionar todos"}</span>
-          </label>
-        )}
+        <FilterBar
+          fields={FILTER_FIELDS}
+          value={filters}
+          onChange={next => {
+            setFilters(next)
+            setSelectedIds(new Set())
+            setPage(1)
+          }}
+        />
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => setPreviewOpen(true)}>
+            <Eye aria-hidden="true" />
+            Vista previa
+          </Button>
           {selectedCount > 0 && (
             <Button size="sm" disabled={sendingBulk} onClick={() => void handleSendSelected()}>
               {sendingBulk ? <Spinner /> : <Send aria-hidden="true" />}
               Enviar {selectedCount} {selectedCount === 1 ? "correo" : "correos"}
             </Button>
           )}
-          {canEdit && (
-            <Button size="sm" onClick={() => setRegistroOpen(true)} aria-label="Nuevo cumpleaños">
-              <Plus aria-hidden="true" />
-              <span className="hidden @xl:inline">Nuevo cumpleaños</span>
-            </Button>
-          )}
         </div>
       </div>
       </div>
 
-      {upcomingEntries.length === 0 && !searchQuery.trim() ? (
+      {upcomingEntries.length === 0 && !searchQuery.trim() && filters.length === 0 ? (
         <EmptyState icon={Cake} title="Sin cumpleaños próximos"
-          text={`No hay registros dentro de los próximos ${BIRTHDAY_LOOKAHEAD_DAYS} días.`}
-          action={canEdit && <Button variant="outline" size="sm" onClick={() => setRegistroOpen(true)}>Nuevo cumpleaños</Button>} />
+          text={`No hay registros dentro de los próximos ${BIRTHDAY_LOOKAHEAD_DAYS} días.`} />
       ) : filteredEntries.length === 0 ? (
         <EmptyState icon={Search} title="Sin resultados"
-          text={`No encontramos colaboradores que coincidan con “${searchQuery.trim()}”.`}
-          action={<Button variant="outline" size="sm" onClick={() => handleSearchChange("")}>Limpiar búsqueda</Button>} />
+          text={searchQuery.trim()
+            ? `No encontramos colaboradores que coincidan con “${searchQuery.trim()}”.`
+            : "Ningún cumpleaños coincide con los filtros activos."}
+          action={
+            <Button variant="outline" size="sm" onClick={() => { handleSearchChange(""); setFilters([]) }}>
+              Limpiar filtros
+            </Button>
+          } />
       ) : (
-        <div className="space-y-4">
-          {periods.filter((period) => period.entries.length > 0).map((period, index, visibles) => (
-            <BirthdayTable
-              key={period.key}
-              label={period.label}
-              footer={index === visibles.length - 1
-                ? <TablePagination page={safePage} pageSize={PAGE_SIZE} total={filteredEntries.length} onPageChange={handlePageChange} label="Paginación de cumpleaños" />
-                : undefined}
-              showHead={index === 0}
-              entries={period.entries}
-              canEdit={canEdit}
-              selectedIds={selectedIds}
-              sendingId={sendingId}
-              onToggle={toggleSelection}
-              onSend={handleSendOne}
-            />
-          ))}
-        </div>
+        <Card ref={tableCardRef} className="overflow-hidden">
+          <Table className="table-fixed">
+            <caption className="sr-only">Próximos cumpleaños de colaboradores</caption>
+            <colgroup>
+              {canEdit && <col className="w-11" />}
+              <col />
+              <col className="hidden w-56 md:table-column xl:w-72" />
+              <col className="hidden w-36 sm:table-column lg:w-40" />
+              <col className="hidden w-24 lg:table-column" />
+              <col className="hidden w-40 md:table-column" />
+              {canEdit && <col className="w-12" />}
+            </colgroup>
+            <TableHeader className="bg-muted/50">
+              <TableRow className="hover:bg-transparent">
+                {canEdit && (
+                  <TableHead className="px-1 text-center">
+                    <Checkbox
+                      checked={allSelected}
+                      disabled={selectable.length === 0}
+                      onCheckedChange={toggleAll}
+                      aria-label="Seleccionar todos los colaboradores disponibles"
+                    />
+                  </TableHead>
+                )}
+                <TableHead className={HEAD}>Colaborador</TableHead>
+                <TableHead className={cn(HEAD, "hidden md:table-cell")}>Correo</TableHead>
+                <TableHead className={cn(HEAD, "hidden sm:table-cell")}>Cumpleaños</TableHead>
+                <TableHead className={cn(HEAD, "hidden lg:table-cell")}>Años</TableHead>
+                <TableHead className={cn(HEAD, "hidden md:table-cell")}>Estado</TableHead>
+                {canEdit && <TableHead className="px-1"><span className="sr-only">Enviar</span></TableHead>}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {periods.filter((period) => period.entries.length > 0).map((period) => (
+                <Fragment key={period.key}>
+                  <TableRow className="bg-muted/50 hover:bg-muted/50">
+                    <TableCell colSpan={visibleColCount} className="py-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-eyebrow uppercase text-foreground">{period.label}</span>
+                        <span className="text-body-sm tabular-nums text-muted-foreground">{period.entries.length}</span>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                  {period.entries.map((entry) => {
+                    const key = birthdayEntryKey(entry)
+                    const selected = selectedIds.has(key)
+                    const hasBirthday = Boolean(entry.fecha_nacimiento)
+                    const isSelectable = hasBirthday && Boolean(entry.email) && !entry.yaEnviado && entry.diasParaCumpleanios <= BIRTHDAY_LOOKAHEAD_DAYS
+                    const sending = sendingId === key
+                    const fecha = hasBirthday ? formatBirthday(entry.fechaCumpleanios) : "-"
+                    return (
+                      <TableRow key={key} data-state={selected ? "selected" : undefined}>
+                        {canEdit && (
+                          <TableCell className="px-1 py-0 text-center">
+                            <Checkbox
+                              checked={selected}
+                              onCheckedChange={() => toggleSelection(key)}
+                              disabled={!isSelectable}
+                              aria-label={`Seleccionar a ${nombrePropio(entry.nombre)}`}
+                            />
+                          </TableCell>
+                        )}
+                        <TableCell className="py-1.5">
+                          <EmployeeCell numero={entry.numero} nombre={entry.nombre} />
+                          <span className="block truncate text-body-sm text-muted-foreground sm:hidden">
+                            {hasBirthday
+                              ? `${fecha} · ${entry.edad} años${entry.yaEnviado ? " · Enviado" : ""}`
+                              : "Sin cumpleaños"}
+                          </span>
+                          <span className="hidden truncate text-body-sm text-muted-foreground sm:block md:hidden">
+                            {entry.email || "Sin correo registrado"}
+                          </span>
+                        </TableCell>
+                        <TableCell className="hidden truncate py-1.5 text-body-sm text-muted-foreground md:table-cell">
+                          {entry.email || "Sin correo registrado"}
+                        </TableCell>
+                        <TableCell className="hidden py-1.5 sm:table-cell">
+                          <span className={cn("block truncate text-body-sm", hasBirthday ? "text-foreground" : "text-muted-foreground")}>
+                            {fecha}
+                          </span>
+                          {hasBirthday && (
+                            <span className="block truncate text-body-sm tabular-nums text-muted-foreground lg:hidden">{entry.edad} años</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="hidden whitespace-nowrap py-1.5 text-body-sm tabular-nums text-muted-foreground lg:table-cell">
+                          {hasBirthday ? `${entry.edad} años` : "-"}
+                        </TableCell>
+                        <TableCell className="hidden py-1.5 md:table-cell">
+                          {!hasBirthday ? (
+                            <Badge variant="warning" size="sm">Sin cumpleaños</Badge>
+                          ) : entry.yaEnviado ? (
+                            <Badge variant="success" size="sm">Enviado</Badge>
+                          ) : entry.email ? (
+                            <Badge variant="info" size="sm">Por enviar</Badge>
+                          ) : (
+                            <Badge variant="secondary" size="sm">Sin correo</Badge>
+                          )}
+                        </TableCell>
+                        {canEdit && (
+                          <TableCell className="px-1 py-0 text-center">
+                            {!hasBirthday ? (
+                              <Pista texto={`Capturar cumpleaños de ${nombrePropio(entry.nombre)}`}>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  onClick={() => {
+                                    setRegistroPrefill({ numero: entry.numero, email: entry.email })
+                                    setRegistroOpen(true)
+                                  }}
+                                  aria-label={`Capturar cumpleaños de ${nombrePropio(entry.nombre)}`}
+                                >
+                                  <Plus aria-hidden="true" />
+                                </Button>
+                              </Pista>
+                            ) : (
+                              <Pista texto={sendLabel(entry)}>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  disabled={!entry.email || sending}
+                                  onClick={() => void handleSendOne(entry)}
+                                  aria-label={sendLabel(entry)}
+                                >
+                                  {sending ? <Spinner /> : <Send aria-hidden="true" />}
+                                </Button>
+                              </Pista>
+                            )}
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    )
+                  })}
+                </Fragment>
+              ))}
+            </TableBody>
+          </Table>
+          <TablePagination
+            page={safePage}
+            pageSize={rowsPerPage}
+            total={filteredEntries.length}
+            onPageChange={handlePageChange}
+            label="Paginación de cumpleaños"
+          />
+        </Card>
       )}
 
       {canEdit && (
         <CumpleanosRegistroDialog
           open={registroOpen}
-          onOpenChange={setRegistroOpen}
+          onOpenChange={(next) => {
+            setRegistroOpen(next)
+            if (!next) setRegistroPrefill(null)
+          }}
+          initialNumero={registroPrefill?.numero}
+          initialEmail={registroPrefill?.email}
           onSaved={() => void recargar()}
         />
       )}
+
+      {previewOpen && (() => {
+        const previewCandidates = filteredEntries.length > 0 ? filteredEntries : todos
+        const sampleEntry =
+          previewCandidates.find((e) => birthdayEntryKey(e) === previewKey) ??
+          pageEntries[0] ??
+          previewCandidates[0]
+        const sampleName = sampleEntry?.nombre ?? "HERNANDEZ DE LA CRUZ MARIA GUADALUPE"
+        const sampleEmail = sampleEntry?.email || "colaborador@ejemplo.com"
+        const sampleBirth = sampleEntry?.fecha_nacimiento || sampleEntry?.fechaCumpleanios || null
+        const displayName = getBirthdayDisplayName(sampleName)
+        const logoSrc = `${typeof window !== "undefined" ? window.location.origin : ""}/logo-vino-plastic.png`
+        return (
+          <ResponsiveShell
+            open={previewOpen}
+            onClose={() => setPreviewOpen(false)}
+            size="lg"
+            title="Vista previa de correo de cumpleaños"
+          >
+            <ModalHeader
+              title="Vista previa del correo"
+              subtitle={`Asunto: ¡Feliz cumpleaños, ${displayName}! · Para: ${sampleEmail}`}
+              onClose={() => setPreviewOpen(false)}
+            />
+            <ModalBody className="space-y-3">
+              {previewCandidates.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-body-sm text-muted-foreground">Probar con colaborador:</span>
+                  <Select
+                    value={sampleEntry ? birthdayEntryKey(sampleEntry) : ""}
+                    onValueChange={setPreviewKey}
+                  >
+                    <SelectTrigger size="sm" aria-label="Colaborador de ejemplo" className="w-full sm:w-80">
+                      <SelectValue placeholder="Selecciona colaborador" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-64">
+                      {previewCandidates.slice(0, 60).map((entry) => {
+                        const k = birthdayEntryKey(entry)
+                        return (
+                          <SelectItem key={k} value={k}>
+                            {entry.numero ? `${entry.numero} • ` : ""}{nombrePropio(entry.nombre)}
+                          </SelectItem>
+                        )
+                      })}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              <div className="overflow-hidden rounded-md border border-border bg-card">
+                <iframe
+                  title="Vista previa del correo de cumpleaños"
+                  sandbox=""
+                  scrolling="no"
+                  srcDoc={birthdayEmailHtml({ nombre: sampleName, fechaNacimiento: sampleBirth, logoSrc })}
+                  className="block h-[42rem] w-full border-0 bg-white sm:h-[41rem]"
+                />
+              </div>
+            </ModalBody>
+            <ModalFooter onCancel={() => setPreviewOpen(false)} cancelLabel="Cerrar" />
+          </ResponsiveShell>
+        )
+      })()}
     </div>
   )
 }

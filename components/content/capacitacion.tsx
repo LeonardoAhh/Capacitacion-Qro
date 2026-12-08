@@ -433,6 +433,7 @@ export default function CapacitacionContent() {
       puesto: form.puesto || null, departamento: form.departamento || null,
       area: form.area || null, turno: form.turno || null,
       fecha_ingreso: form.fecha_ingreso || null, jefe_directo: form.jefe_directo || null,
+      fecha_nacimiento: form.fecha_nacimiento || null, email: form.email.trim() || null,
     }
     const result = await updateEmployee(emp.id, changes)
     if (!result.success) {

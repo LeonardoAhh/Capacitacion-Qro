@@ -25,9 +25,10 @@ export interface CumpleanosData {
   esteMes: CumpleanosEntry[]
   proximamente: CumpleanosEntry[]
   todos: CumpleanosEntry[]
+  sinFecha: CumpleanosEntry[]
 }
 
-const EMPTY: CumpleanosData = { hoy: [], estaSemana: [], esteMes: [], proximamente: [], todos: [] }
+const EMPTY: CumpleanosData = { hoy: [], estaSemana: [], esteMes: [], proximamente: [], todos: [], sinFecha: [] }
 
 function proximoCumple(
   fechaNacimiento: string,
@@ -68,8 +69,8 @@ interface RegistroCumple {
 
 async function obtenerCumpleanos(dias: number): Promise<CumpleanosData> {
   const [{ data: planta, error: errP }, { data: nuevos, error: errN }] = await Promise.all([
-    supabase.from("employees").select("id, numero, nombre, departamento, area, email, fecha_nacimiento, cumple_enviado_year").not("fecha_nacimiento", "is", null),
-    supabase.from("nuevo_ingreso").select("id, numero, nombre, departamento, area, email, fecha_nacimiento, cumple_enviado_year, tipo_contrato").not("fecha_nacimiento", "is", null),
+    supabase.from("employees").select("id, numero, nombre, departamento, area, email, fecha_nacimiento, cumple_enviado_year"),
+    supabase.from("nuevo_ingreso").select("id, numero, nombre, departamento, area, email, fecha_nacimiento, cumple_enviado_year, tipo_contrato"),
   ])
 
   if (errP) throw new Error(errP.message)
@@ -106,9 +107,26 @@ async function obtenerCumpleanos(dias: number): Promise<CumpleanosData> {
 
   const todosRaw = [...mapa.values(), ...sinNumero]
   const resultado: CumpleanosEntry[] = []
+  const sinFecha: CumpleanosEntry[] = []
 
   for (const r of todosRaw) {
-    if (!r.fecha_nacimiento) continue
+    if (!r.fecha_nacimiento) {
+      sinFecha.push({
+        id: r.id,
+        tabla: r.tabla,
+        numero: r.numero,
+        nombre: r.nombre,
+        departamento: r.departamento,
+        area: r.area,
+        email: r.email,
+        fecha_nacimiento: "",
+        edad: 0,
+        diasParaCumpleanios: Number.POSITIVE_INFINITY,
+        fechaCumpleanios: "",
+        yaEnviado: false,
+      })
+      continue
+    }
     const { fechaCumpleanios, diasParaCumpleanios, edad } = proximoCumple(r.fecha_nacimiento, hoy)
     if (diasParaCumpleanios < 0 || diasParaCumpleanios > dias) continue
 
@@ -129,6 +147,12 @@ async function obtenerCumpleanos(dias: number): Promise<CumpleanosData> {
   }
 
   resultado.sort((a, b) => a.diasParaCumpleanios - b.diasParaCumpleanios)
+  sinFecha.sort((a, b) => {
+    const numA = a.numero ? Number.parseInt(a.numero, 10) : Number.NEGATIVE_INFINITY
+    const numB = b.numero ? Number.parseInt(b.numero, 10) : Number.NEGATIVE_INFINITY
+    if (numA !== numB) return numB - numA
+    return a.nombre.localeCompare(b.nombre, "es")
+  })
 
   return {
     hoy:          resultado.filter((e) => e.diasParaCumpleanios === 0),
@@ -136,6 +160,7 @@ async function obtenerCumpleanos(dias: number): Promise<CumpleanosData> {
     esteMes:      resultado.filter((e) => e.diasParaCumpleanios >= 8  && e.diasParaCumpleanios <= 30),
     proximamente: resultado.filter((e) => e.diasParaCumpleanios >= 31 && e.diasParaCumpleanios <= 90),
     todos:        resultado,
+    sinFecha,
   }
 }
 
@@ -154,8 +179,8 @@ export function useCumpleanos(dias = 90) {
       },
     ).finally(() => setLoading(false)), [dias])
 
+  // Refresco en segundo plano sin volver a mostrar skeletons sobre la tabla actual.
   const cargar = useCallback(() => {
-    setLoading(true)
     setError(null)
     return leer()
   }, [leer])
