@@ -3,7 +3,7 @@ import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
-import { Check, ChevronsUpDown, Plus, Search, Trash2, X } from "lucide-react"
+import { Plus, Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { TablePagination } from "@/components/ui/table-pagination"
@@ -11,7 +11,7 @@ import { DateTextInput } from "@/components/ui/date-text-input"
 import { EmployeeNumberInput } from "@/components/ui/employee-inputs"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Combobox } from "@/components/ui/combobox"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { hoyISO, isoATexto } from "@/lib/fechas"
@@ -20,7 +20,6 @@ import { notify } from "@/lib/notify"
 import { guardarCursos, leerCalificacion, type FilaCurso } from "@/lib/plantilla/cursos-import"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { cn } from "@/lib/utils"
-import { selectTriggerClasses } from "@/components/ui/select"
 import { Pista } from "@/components/ui/tooltip"
 
 /** Los números de la plantilla son de 4 dígitos: al completarlos se agrega sin pulsar nada. */
@@ -53,10 +52,6 @@ interface BorradorCaptura {
   fecha: string
   calificacion: string
   filas: FilaCapturada[]
-}
-
-function normalizarTexto(texto: string): string {
-  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
 }
 
 function limpiarCalificacionInput(valor: string): string {
@@ -94,133 +89,6 @@ function guardarBorrador(borrador: BorradorCaptura) {
   } catch {
     // Almacenamiento no disponible en contextos restringidos.
   }
-}
-
-function CursoPicker({
-  id,
-  catalogo,
-  value,
-  disabled,
-  onChange,
-  onAfterPick,
-}: {
-  id: string
-  catalogo: readonly Course[]
-  value: string
-  disabled: boolean
-  onChange: (courseId: string) => void
-  onAfterPick?: () => void
-}) {
-  const [open, setOpen] = useState(false)
-  const [query, setQuery] = useState("")
-  const listId = useId()
-  const searchRef = useRef<HTMLInputElement>(null)
-  const pickedRef = useRef(false)
-
-  const selected = useMemo(() => catalogo.find(c => c.id === value) ?? null, [catalogo, value])
-  const visible = useMemo(() => {
-    const q = normalizarTexto(query.trim())
-    if (!q) return catalogo
-    return catalogo.filter(c => normalizarTexto(c.name).includes(q))
-  }, [catalogo, query])
-
-  useEffect(() => {
-    if (!open) return
-    const frame = requestAnimationFrame(() => searchRef.current?.focus())
-    return () => cancelAnimationFrame(frame)
-  }, [open])
-
-  const pick = (courseId: string) => {
-    pickedRef.current = true
-    onChange(courseId)
-    setOpen(false)
-    setQuery("")
-  }
-
-  return (
-    <Popover
-      open={open}
-      onOpenChange={next => {
-        setOpen(next)
-        if (!next) setQuery("")
-      }}
-    >
-      <PopoverTrigger asChild>
-        <Button
-          id={id}
-          type="button"
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={listId}
-          disabled={disabled}
-          className={cn(
-            selectTriggerClasses(),
-            CONTROL,
-          )}
-        >
-          <span className={cn("min-w-0 truncate text-left", !selected && "text-muted-foreground")}>
-            {nombrePropio(selected?.name) ?? "Selecciona un curso"}
-          </span>
-          <ChevronsUpDown className="ml-2 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        side="bottom"
-        onCloseAutoFocus={event => {
-          if (!pickedRef.current) return
-          event.preventDefault()
-          pickedRef.current = false
-          onAfterPick?.()
-        }}
-        className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] p-0"
-      >
-        <div className="relative border-b border-border/60 p-2">
-          <Search className="pointer-events-none absolute left-5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <Input
-            ref={searchRef}
-            value={query}
-            onChange={event => setQuery(event.target.value)}
-            onKeyDown={event => {
-              if (event.key === "Enter" && visible.length > 0) {
-                event.preventDefault()
-                pick(visible[0].id)
-              }
-            }}
-            aria-label="Buscar curso"
-            placeholder="Buscar curso…"
-            className="h-(--control-height-sm) pl-9"
-          />
-        </div>
-        <div id={listId} role="listbox" className="max-h-60 overflow-y-auto overscroll-contain p-1">
-          {visible.length === 0 ? (
-            <p className="px-3 py-6 text-center text-body-sm text-muted-foreground">Sin cursos que coincidan.</p>
-          ) : (
-            visible.map(course => {
-              const active = course.id === value
-              return (
-                <Pista texto={nombrePropio(course.name)} key={course.id}><button
-                 
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  onClick={() => pick(course.id)}
-                  className={cn(
-                    "flex min-h-(--control-height-sm) w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-body-sm transition-colors hover:bg-accent",
-                    active && "bg-accent/60 font-medium text-foreground",
-                  )}
-                >
-                  <span className="min-w-0 truncate">{nombrePropio(course.name)}</span>
-                  {active && <Check className="size-4 shrink-0 text-primary-text" aria-hidden="true" />}
-                </button></Pista>
-              )
-            })
-          )}
-        </div>
-      </PopoverContent>
-    </Popover>
-  )
 }
 
 interface CargarCursosRapidoProps {
@@ -261,6 +129,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
   const visibles = filas.slice((paginaActual - 1) * FILAS_POR_PAGINA, paginaActual * FILAS_POR_PAGINA)
 
   const cursoSeleccionado = useMemo(() => catalogo.find(c => c.id === cursoId) ?? null, [catalogo, cursoId])
+  const opcionesCurso = useMemo(() => catalogo.map(c => ({ value: c.id, label: nombrePropio(c.name) })), [catalogo])
   const calificacionInvalida = calificacion.trim() !== "" && leerCalificacion(calificacion) === undefined
   const filasInvalidas = useMemo(
     () => filas.filter(fila => fila.calificacion.trim() !== "" && leerCalificacion(fila.calificacion) === undefined).length,
@@ -377,7 +246,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
 
   if (loading) {
     return (
-      <div role="status" aria-label="Cargando catálogo y plantilla" className="space-y-6">
+      <div role="status" aria-label="Cargando catálogo y plantilla" className="space-y-4">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 xl:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_minmax(0,7.5rem)_minmax(0,10rem)_auto]">
           {Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="space-y-2">
@@ -392,7 +261,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
   }
 
   return (
-    <div className="step-enter space-y-6">
+    <div className="step-enter space-y-4">
       <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4 sm:gap-4 xl:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_minmax(0,7.5rem)_minmax(0,10rem)_auto]">
         <div className={cn(CAMPO, "col-span-2 sm:col-span-1")}>
           <Label htmlFor={`${id}-fecha`}>Fecha</Label>
@@ -407,13 +276,18 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
 
         <div className={cn(CAMPO, "col-span-2 sm:col-span-3 xl:col-span-1")}>
           <Label htmlFor={`${id}-curso`}>Curso</Label>
-          <CursoPicker
+          <Combobox
             id={`${id}-curso`}
-            catalogo={catalogo}
-            value={cursoId}
+            className={CONTROL}
+            options={opcionesCurso}
+            value={cursoId || null}
+            onSelect={setCursoId}
+            onAfterSelect={() => numeroRef.current?.focus()}
             disabled={saving || catalogo.length === 0}
-            onChange={setCursoId}
-            onAfterPick={() => numeroRef.current?.focus()}
+            placeholder="Selecciona un curso"
+            searchLabel="Buscar curso"
+            searchPlaceholder="Buscar curso…"
+            emptyLabel="Sin cursos que coincidan."
           />
         </div>
 
@@ -505,7 +379,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
             <Table className="table-fixed">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead scope="col" className="w-20">No. Emp</TableHead>
+                  <TableHead scope="col" className="w-24">No. Emp</TableHead>
                   <TableHead scope="col">Empleado</TableHead>
                   <TableHead scope="col" className="hidden @2xl:table-cell">Curso</TableHead>
                   <TableHead scope="col" className="hidden w-28 @3xl:table-cell">Fecha</TableHead>

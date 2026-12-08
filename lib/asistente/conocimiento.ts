@@ -4,17 +4,6 @@ import { recuperarGuiaRelevante } from "./guia-indexada"
 
 export type ModoAsistente = "rapido" | "equilibrado" | "profundo"
 
-export const MODOS_ASISTENTE: readonly {
-  id: ModoAsistente
-  label: string
-  description: string
-  level: 1 | 2 | 3
-}[] = [
-  { id: "rapido", label: "Rápido", description: "Respuestas directas para dudas cortas", level: 1 },
-  { id: "equilibrado", label: "Equilibrado", description: "Buena claridad y velocidad", level: 2 },
-  { id: "profundo", label: "Profundo", description: "Explicaciones más detalladas", level: 3 },
-]
-
 export interface AsistenteAccion {
   label: string
   href: string
@@ -281,25 +270,6 @@ const SUGERENCIAS_GENERALES: readonly string[] = [
   "¿Qué atajos de teclado hay?",
 ]
 
-const SUBTITULOS_POR_PREFIJO: { prefijo: string; texto: string }[] = [
-  { prefijo: "/inicio", texto: "Pídeme cifras de cumplimiento, cursos o incidencias." },
-  { prefijo: "/kanban", texto: "Revisa tus pendientes de Kanban o consúltame cualquier dato." },
-  { prefijo: "/objetivos", texto: "Consulta cobertura por año o cómo editar objetivos SMART." },
-  { prefijo: "/desempeno", texto: "Consulta evaluaciones del año o dudas del formato." },
-  { prefijo: "/pendientes", texto: "Dudas sobre evaluaciones pendientes y periodos." },
-  { prefijo: "/cumplimiento", texto: "Revisa entregas físicas, manuales o el avance del periodo." },
-  { prefijo: "/plantilla", texto: "Busca empleados, cursos pendientes o cómo editar puestos." },
-  { prefijo: "/promociones", texto: "Consulta reglas de elegibilidad y reportes de categorías." },
-  { prefijo: "/examenes", texto: "Generación de exámenes, banco y reglas por departamento." },
-  { prefijo: "/dnc", texto: "Resumen de necesidades DNC y paso al Plan Anual." },
-  { prefijo: "/plan-anual", texto: "Consulta cursos programados e importación desde DNC." },
-  { prefijo: "/cumpleanos", texto: "Consulta los próximos cumpleaños y envíos." },
-  { prefijo: "/ehs", texto: "Consulta hallazgos abiertos, vencidos o cómo cerrarlos." },
-  { prefijo: "/recorrido", texto: "Captura en campo con o sin conexión." },
-  { prefijo: "/salud-ocupacional", texto: "Guía de registro de accidentes e indicadores." },
-  { prefijo: "/ajustes", texto: "Personaliza paletas, contraste, acentos y perfil." },
-]
-
 /** Saludo cercano según la hora del día y el nombre visible de la persona. */
 export function saludoPersonalizado(nombre?: string | null): string {
   const hora = new Date().getHours()
@@ -310,12 +280,6 @@ export function saludoPersonalizado(nombre?: string | null): string {
       : "Buenas noches"
   const corto = nombre?.trim().split(/\s+/)[0]
   return corto ? `${base}, ${corto}` : base
-}
-
-/** Subtítulo breve adaptado a la pantalla donde se abre 다리오. */
-export function subtituloParaRuta(pathname: string): string {
-  const match = SUBTITULOS_POR_PREFIJO.find(item => pathname === item.prefijo || pathname.startsWith(`${item.prefijo}/`))
-  return match?.texto ?? "Pídeme datos en vivo o cómo usar cualquier módulo."
 }
 
 /** Tres preguntas sugeridas según la pantalla donde está la persona (el rol Evaluador no tiene asistente). */

@@ -166,5 +166,3 @@ export function useObjectivesCatalog() {
     hermanos,
   }
 }
-
-export type ObjectivesCatalogContext = ReturnType<typeof useObjectivesCatalog>

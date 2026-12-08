@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { RemovedTableRow } from "@/components/ui/removed-item"
+import { EmployeeCell } from "@/components/ui/employee-cell"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ATENCIONES, TONO_RIESGO, type Accidente } from "@/lib/salud-ocupacional"
 import { cn } from "@/lib/utils"
@@ -91,8 +92,7 @@ export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onB
                       <button type="button" aria-current={selected || undefined}
                         className="block w-full min-w-0 rounded-sm text-left"
                         onClick={event => { event.stopPropagation(); onSelect(accidente.id) }}>
-                        <span className="block truncate text-label-sm text-foreground">{accidente.colaborador}</span>
-                        <span className="block truncate text-body-sm tabular-nums text-muted-foreground">#{accidente.numeroEmpleado}</span>
+                        <EmployeeCell numero={accidente.numeroEmpleado} nombre={accidente.colaborador} />
                       </button>
                     </TableCell>
                     <TableCell className="hidden truncate text-body-sm text-foreground sm:table-cell">{accidente.descripcion}</TableCell>

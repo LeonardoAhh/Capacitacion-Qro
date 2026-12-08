@@ -5,7 +5,6 @@
  * tinta sobre blanco, líneas finas horizontales, Inter como tipografía de impresión, logo recortado
  * y color reservado únicamente para alertas (reprobados).
  */
-import type jsPDF from "jspdf"
 import type { RowInput } from "jspdf-autotable"
 import { getTipoCursoByName } from "@/lib/catalogo"
 import { COMPANY_NAME } from "@/lib/constants/company"

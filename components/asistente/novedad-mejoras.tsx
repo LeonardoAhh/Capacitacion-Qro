@@ -63,7 +63,7 @@ function MuestraTarjeta() {
   return (
     <div className="space-y-1.5">
       <div className="grid gap-1 rounded-md border bg-card p-2.5">
-        <p className="text-label-sm font-semibold text-foreground">REVISAR EVALUACIONES</p>
+        <p className="text-label-sm text-foreground">REVISAR EVALUACIONES</p>
         <p className="truncate text-body-sm text-muted-foreground">ENVIAR CONCENTRADO A CALIDAD</p>
         <div className="flex items-center gap-2">
           <Badge variant="destructive" size="sm" icon={CalendarDays}>Vencida · 30 nov</Badge>

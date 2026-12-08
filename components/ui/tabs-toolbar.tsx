@@ -20,13 +20,6 @@ const SlotContext = createContext<HTMLElement | null>(null)
 
 export const TabsToolbarProvider = SlotContext.Provider
 
-/**
- * Medidas de la barra: la búsqueda se encoge hasta 8rem antes de bajar de línea (y crece hasta
- * 14rem); cada filtro ocupa lo mismo en todas las páginas.
- */
-export const TOOLBAR_SEARCH = "w-full sm:w-auto sm:min-w-32 sm:max-w-56 sm:flex-1"
-export const TOOLBAR_FILTER = "w-[calc(50%-0.25rem)] sm:w-40"
-
 export function TabsBar({ slotRef, children, className }: {
   slotRef: (element: HTMLDivElement | null) => void
   children?: ReactNode

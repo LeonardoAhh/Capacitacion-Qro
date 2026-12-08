@@ -41,7 +41,7 @@ const columnas = (estado: PendingColumn["sort"]): PendingColumn[] => [
   { label: "Puesto", className: "hidden w-56 md:table-cell" },
   { label: "Ingreso", className: "hidden w-44 lg:table-cell" },
   { label: "Estado", className: "w-36", sort: estado },
-  { label: "Calificación", className: "hidden w-28 text-right sm:table-cell" },
+  { label: "Calificación", className: "hidden w-36 text-right sm:table-cell" },
 ]
 
 const PAGE_SIZE = 10

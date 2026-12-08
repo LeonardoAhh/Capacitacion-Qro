@@ -20,7 +20,7 @@ const CELDA_LISTA = "line-clamp-1 max-w-56"
 export function PlanAnualTable({ cursos, onOpen, onMetrics, onView, canEdit, removingId = null, onRemoved }: PlanAnualTableProps) {
   return (
     <Table aria-label={cursos.length ? "Cursos del mes" : "Cursos del mes, sin registros"}
-      className="min-w-max [&_td]:px-3 [&_td]:py-1 [&_th]:h-9 [&_th]:px-3">
+      className="min-w-max [&_td]:px-3 [&_td]:py-1 [&_th]:h-(--control-height-sm) [&_th]:px-3">
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead rowSpan={2} scope="col" className="w-2/5">Nombre del curso</TableHead>

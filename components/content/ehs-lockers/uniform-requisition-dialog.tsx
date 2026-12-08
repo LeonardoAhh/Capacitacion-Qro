@@ -412,6 +412,7 @@ function UniformRequisitionPrint({
       {/* ── HOJA 1: RG-PRO-003 ── */}
       <div className={styles.sheet}>
         <div className={styles.headerGrid}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- formato impreso: el logo se imprime tal cual, sin optimizar */}
           <img src="/logo-vino-plastic.png" alt="ViñoPlastic" className={styles.logo} />
           <h1 className={styles.title}>REQUISICIÓN DE COMPRA</h1>
           <div />
@@ -619,6 +620,7 @@ function UniformRequisitionPrint({
       {incluirAnexo && breakdown.length > 0 && (
         <div className={styles.annexSheet}>
           <div className={styles.headerGrid}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- formato impreso: el logo se imprime tal cual, sin optimizar */}
             <img src="/logo-vino-plastic.png" alt="ViñoPlastic" className={styles.logo} />
             <h2 className={styles.title}>ANEXO — DETALLE DE TALLAS</h2>
             <div />

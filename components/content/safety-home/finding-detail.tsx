@@ -4,12 +4,9 @@ import type { CSSProperties } from "react"
 import { BadgeCheck, ImageOff, Maximize2, Paperclip, RotateCcw, UsersRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FloatingDetailPanel, type FloatingDetailNavigation } from "@/components/ui/floating-detail-panel"
-import { DETAIL_SIDE_QUERY, SideDetailPanel } from "@/components/ui/side-detail-panel"
 import { cn } from "@/lib/utils"
 import { FINDING_DATE_LABEL, FINDING_DETAIL_IMAGE_RATIO, type FindingPreview } from "./finding-constraints"
 import { FindingBadges, FindingImage } from "./finding-parts"
-
-export const FINDING_DETAIL_SIDE_QUERY = DETAIL_SIDE_QUERY
 
 interface FindingDetailProps {
   finding: FindingPreview
@@ -182,14 +179,5 @@ export function FindingFloatingPanel({ navigation, ...props }: FindingDetailProp
     <FloatingDetailPanel title={props.finding.title} description="Detalle del hallazgo" onClose={props.onClose} navigation={navigation} size="2xl" ownScroll>
       <FindingDetail {...props} columnas hasNavigation={navigation.total > 1} />
     </FloatingDetailPanel>
-  )
-}
-
-/** Diseño anterior (columna junto a la lista); se conserva mientras se pule el flotante. */
-export function FindingDetailPanel({ side, ...props }: FindingDetailProps & { side: boolean }) {
-  return (
-    <SideDetailPanel side={side} title={props.finding.title} description="Detalle del hallazgo" onClose={props.onClose}>
-      <FindingDetail {...props} />
-    </SideDetailPanel>
   )
 }

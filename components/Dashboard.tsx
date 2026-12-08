@@ -126,9 +126,8 @@ export default function Dashboard({ content, headerTitle, headerParents, fullWid
       </a>
 
       {/* Solo dentro del workspace: en el login no se invita a instalar ni se anuncian novedades. */}
-      <InstallPrompt waitForChangelog={!isEvaluador} />
-      {/* El evaluador no ve las novedades del sistema. */}
-      {!isEvaluador && <Changelog />}
+      <InstallPrompt waitForChangelog />
+      <Changelog />
 
       <div className="workspace-panel">
         <Sidebar
@@ -140,7 +139,7 @@ export default function Dashboard({ content, headerTitle, headerParents, fullWid
           workspace={workspace}
           onWorkspaceChange={handleWorkspaceChange}
           showStatus={isEvaluador}
-          showNovedades={!isEvaluador}
+          showNovedades
         />
 
         <div className="workspace-frame">

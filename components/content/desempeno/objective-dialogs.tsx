@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useState } from "react"
+import { useId, useState } from "react"
 import { Trash2 } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -262,15 +262,19 @@ export function PrepareYearDialog({
   onPrepared: (anioDestino: number) => void
 }) {
   const [anioDestino, setAnioDestino] = useState(String(anioSugerido))
-  const [anioOrigen, setAnioOrigen] = useState<string>("")
+  const [anioOrigen, setAnioOrigen] = useState<string>(() => {
+    const ultimoConDatos = aniosConDatos[aniosConDatos.length - 1]
+    return ultimoConDatos ? String(ultimoConDatos) : "vacio"
+  })
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    if (!open) return
+  // Al abrir, sugiere el año destino y el último año con datos como origen.
+  useAlCambiar(open, abierto => {
+    if (!abierto) return
     setAnioDestino(String(anioSugerido))
     const ultimoConDatos = aniosConDatos[aniosConDatos.length - 1]
     setAnioOrigen(ultimoConDatos ? String(ultimoConDatos) : "vacio")
-  }, [open, anioSugerido, aniosConDatos])
+  })
 
   const destinoNum = Number(anioDestino)
   const destinoValido = Number.isInteger(destinoNum) && destinoNum >= 2020 && destinoNum <= 2100
@@ -389,13 +393,13 @@ export function ApplySiblingsDialog({
   anio: number
   cantidadObjetivos: number
 }) {
-  const [seleccionados, setSeleccionados] = useState<string[]>([])
+  const [seleccionados, setSeleccionados] = useState<string[]>(() => hermanos.map(h => h.id))
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    if (!open) return
-    setSeleccionados(hermanos.map(h => h.id))
-  }, [open, hermanos])
+  // Al abrir, todos los puestos hermanos empiezan marcados.
+  useAlCambiar(open, abierto => {
+    if (abierto) setSeleccionados(hermanos.map(h => h.id))
+  })
 
   const toggle = (id: string) => {
     setSeleccionados(prev => (prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]))
@@ -440,7 +444,7 @@ export function ApplySiblingsDialog({
               <li key={hermano.id}>
                 <label
                   htmlFor={checkId}
-                  className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 text-body-md text-foreground hover:bg-muted/50"
+                  className="flex min-h-(--menu-item-height) cursor-pointer items-center gap-3 px-3 py-2 text-body-md text-foreground hover:bg-muted/50"
                 >
                   <Checkbox
                     id={checkId}

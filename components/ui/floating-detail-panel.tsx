@@ -28,7 +28,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
  * Detalle de un elemento de una lista en un panel flotante centrado (en celular, hoja inferior):
  * la lista queda completa detrás. ← y → del teclado también cambian de elemento. Cerrar y ‹ ›
  * flotan sobre el contenido (p. ej. sobre una foto); con `header`, van en su misma fila para no
- * tapar el texto. Alternativa a SideDetailPanel, que lo muestra como columna junto a la lista.
+ * tapar el texto.
  */
 export function FloatingDetailPanel({ title, description, onClose, navigation, size = "md", ownScroll = false, header, children }: {
   /** Nombre del panel para lectores de pantalla. */

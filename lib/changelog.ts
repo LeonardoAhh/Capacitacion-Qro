@@ -37,10 +37,21 @@ export interface Novedad {
   titulo: string
   cambios: { seccion: SeccionNovedad; texto: string }[]
   /** Presentación interactiva en lugar de la lista (los `cambios` quedan como texto de respaldo). */
-  interactiva?: "asistente" | "asistente-funciones" | "mejoras" | "firma"
+  interactiva?: "asistente" | "asistente-funciones" | "mejoras" | "firma" | "cierre"
 }
 
 export const CHANGELOG: readonly Novedad[] = [
+  {
+    id: "2026-12-10",
+    fecha: "2026-12-10",
+    titulo: "Nuestro sistema está completo",
+    interactiva: "cierre",
+    cambios: [
+      { seccion: "General", texto: "Terminé de construir y ajustar el sistema para ViñoPlastic Inyección, S.A. de C.V. Después de 548 días de trabajo, hoy funciona bien en celular, tablet y computadora, abre rápido y tiene el diseño final que preparé para ustedes." },
+      { seccion: "General", texto: "Este camino tuvo muchos retos y cambios; me confirmó que cualquier objetivo se puede lograr con disciplina y ganas de superarse." },
+      { seccion: "General", texto: "Disfruten este proyecto hecho con pasión, dedicación y cariño. Diseñado por LAHH." },
+    ],
+  },
   {
     id: "2026-12-08",
     fecha: "2026-12-08",

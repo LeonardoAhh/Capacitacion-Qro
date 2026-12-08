@@ -27,7 +27,7 @@ import {
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Input } from "@/components/ui/input"
 import { RemovedTableRow } from "@/components/ui/removed-item"
-import { SectionNavMobileAction } from "@/components/ui/section-nav-layout"
+import { SectionNavFiltros } from "@/components/ui/section-nav-layout"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -129,7 +129,11 @@ function displayLockerValue(lockerNumero: string, lockerNoAplica: boolean): stri
   return lockerNoAplica ? NO_APLICA_LABEL : ""
 }
 
-function EmployeeInlineRow({
+/**
+ * Estado y guardado de una fila de empleado (locker, tallas, corte y entrega): lo comparten la
+ * fila de escritorio y la ficha de teléfono, que solo cambian el diseño.
+ */
+function useFilaEmpleado({
   employee,
   lockerNumero,
   lockerNoAplica,
@@ -137,12 +141,7 @@ function EmployeeInlineRow({
   tallaCalzado,
   genero,
   shirtRule,
-  shirtCycleStockQty,
-  shirtSaleStockQty,
-  shoeCycleStockQty,
-  shoeSaleStockQty,
   entitlement,
-  canEdit,
   onSaveLocker,
   onSaveSizes,
   onSaveGender,
@@ -263,9 +262,30 @@ function EmployeeInlineRow({
   const hasAnySize = Boolean(tallaPlayera || tallaCalzado)
   const hireDateLabel = formatHireDate(employee.fecha_ingreso)
 
+
+  return {
+    persistedLocker, lockerDraft, setLockerDraft, playeraDraft, setPlayeraDraft, calzadoDraft, setCalzadoDraft, savingField, commitLocker, commitSizes, handleGenderChange, needsGender, effectiveShirtGender, triggerDeliver, hasAnySize, hireDateLabel,
+  }
+}
+
+function EmployeeInlineRow(props: EmployeeInlineRowProps) {
+  const {
+  employee,
+  tallaPlayera,
+  tallaCalzado,
+  genero,
+  shirtRule,
+  shirtCycleStockQty,
+  shirtSaleStockQty,
+  shoeCycleStockQty,
+  shoeSaleStockQty,
+  entitlement,
+  canEdit,
+} = props
+  const { persistedLocker, lockerDraft, setLockerDraft, playeraDraft, setPlayeraDraft, calzadoDraft, setCalzadoDraft, savingField, commitLocker, commitSizes, handleGenderChange, needsGender, effectiveShirtGender, triggerDeliver, hasAnySize, hireDateLabel } = useFilaEmpleado(props)
   return (
     <TableRow>
-      <TableCell className="py-1.5">
+      <TableCell>
         <EmployeeCell
           numero={employee.numero}
           nombre={employee.nombre}
@@ -275,13 +295,13 @@ function EmployeeInlineRow({
           ]}
         />
       </TableCell>
-      <TableCell className="hidden truncate py-1.5 text-body-sm text-muted-foreground lg:table-cell">
+      <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">
         {employee.puesto ? nombrePropio(employee.puesto) : "-"}
       </TableCell>
-      <TableCell className="hidden whitespace-nowrap px-2 py-1.5 text-body-sm tabular-nums text-muted-foreground xl:table-cell">
+      <TableCell className="hidden whitespace-nowrap px-2 text-body-sm tabular-nums text-muted-foreground xl:table-cell">
         {hireDateLabel ?? "-"}
       </TableCell>
-      <TableCell className="px-2 py-1.5">
+      <TableCell className="px-2">
         <div className="flex items-center gap-1">
           <Input
             value={lockerDraft}
@@ -302,7 +322,7 @@ function EmployeeInlineRow({
           {savingField === "locker" && <Spinner className="size-3.5 text-muted-foreground" label="Guardando locker" />}
         </div>
       </TableCell>
-      <TableCell className="px-2 py-1.5">
+      <TableCell className="px-2">
         {needsGender ? (
           <Select
             value={genero ?? ""}
@@ -326,7 +346,7 @@ function EmployeeInlineRow({
           <span className="text-body-sm text-muted-foreground">Unisex</span>
         )}
       </TableCell>
-      <TableCell className="px-2 py-1.5">
+      <TableCell className="px-2">
         <Input
           value={playeraDraft}
           disabled={!canEdit || savingField === "sizes"}
@@ -345,7 +365,7 @@ function EmployeeInlineRow({
           className="w-14 px-2 text-center uppercase md:h-(--control-height-sm)"
         />
       </TableCell>
-      <TableCell className="px-2 py-1.5">
+      <TableCell className="px-2">
         <div className="flex items-center gap-1">
           <Input
             inputMode="numeric"
@@ -515,140 +535,20 @@ function EmployeeInlineRow({
   )
 }
 
-function EmployeeMobileItem({
+function EmployeeMobileItem(props: EmployeeInlineRowProps) {
+  const {
   employee,
-  lockerNumero,
-  lockerNoAplica,
   tallaPlayera,
   tallaCalzado,
   genero,
-  shirtRule,
   shirtCycleStockQty,
   shirtSaleStockQty,
   shoeCycleStockQty,
   shoeSaleStockQty,
   entitlement,
   canEdit,
-  onSaveLocker,
-  onSaveSizes,
-  onSaveGender,
-  onRequestDeliver,
-}: EmployeeInlineRowProps) {
-  const persistedLocker = displayLockerValue(lockerNumero, lockerNoAplica)
-  const [lockerDraft, setLockerDraft] = useState(persistedLocker)
-  const [playeraDraft, setPlayeraDraft] = useState(tallaPlayera)
-  const [calzadoDraft, setCalzadoDraft] = useState(tallaCalzado)
-  const [savingField, setSavingField] = useState<"locker" | "sizes" | "gender" | null>(null)
-
-  const [prevPersisted, setPrevPersisted] = useState({ persistedLocker, tallaPlayera, tallaCalzado })
-  if (
-    prevPersisted.persistedLocker !== persistedLocker ||
-    prevPersisted.tallaPlayera !== tallaPlayera ||
-    prevPersisted.tallaCalzado !== tallaCalzado
-  ) {
-    setPrevPersisted({ persistedLocker, tallaPlayera, tallaCalzado })
-    setLockerDraft(persistedLocker)
-    setPlayeraDraft(tallaPlayera)
-    setCalzadoDraft(tallaCalzado)
-  }
-
-  const commitLocker = async () => {
-    const checked = validateLockerNumber(lockerDraft)
-    if (checked.error) {
-      setLockerDraft(persistedLocker)
-      notify.error(checked.error)
-      return
-    }
-    const cleanNext = checked.noAplica ? NO_APLICA_LABEL : (checked.value ?? "")
-    if (cleanNext === persistedLocker) {
-      if (lockerDraft !== persistedLocker) setLockerDraft(persistedLocker)
-      return
-    }
-    setSavingField("locker")
-    try {
-      await onSaveLocker(employee.id, cleanNext)
-      setLockerDraft(cleanNext)
-    } catch (err) {
-      setLockerDraft(persistedLocker)
-      notify.error(err instanceof Error ? err.message : "No se pudo guardar el locker.")
-    } finally {
-      setSavingField(null)
-    }
-  }
-
-  const commitSizes = async () => {
-    const checkedShirt = validateShirtSize(playeraDraft)
-    if (checkedShirt.error) {
-      setPlayeraDraft(tallaPlayera)
-      notify.error(checkedShirt.error)
-      return
-    }
-    const checkedShoe = validateShoeSize(calzadoDraft)
-    if (checkedShoe.error) {
-      setCalzadoDraft(tallaCalzado)
-      notify.error(checkedShoe.error)
-      return
-    }
-    const cleanP = checkedShirt.value ?? ""
-    const cleanC = checkedShoe.value ?? ""
-    if (cleanP === tallaPlayera && cleanC === tallaCalzado) {
-      if (playeraDraft !== tallaPlayera) setPlayeraDraft(tallaPlayera)
-      if (calzadoDraft !== tallaCalzado) setCalzadoDraft(tallaCalzado)
-      return
-    }
-    setSavingField("sizes")
-    try {
-      await onSaveSizes(employee.id, cleanP, cleanC)
-      setPlayeraDraft(cleanP)
-      setCalzadoDraft(cleanC)
-    } catch (err) {
-      setPlayeraDraft(tallaPlayera)
-      setCalzadoDraft(tallaCalzado)
-      notify.error(err instanceof Error ? err.message : "No se pudieron guardar las tallas.")
-    } finally {
-      setSavingField(null)
-    }
-  }
-
-  const handleGenderChange = async (next: EmployeeGender) => {
-    setSavingField("gender")
-    try {
-      await onSaveGender(employee.id, next)
-    } catch (err) {
-      notify.error(err instanceof Error ? err.message : "No se pudo guardar el corte.")
-    } finally {
-      setSavingField(null)
-    }
-  }
-
-  const needsGender = shirtRule.tipo === "Polo"
-  const effectiveShirtGender = needsGender ? genero : "Unisex"
-  const hasAnySize = Boolean(tallaPlayera || tallaCalzado)
-
-  const triggerDeliver = (
-    articulo: "Playera" | "Calzado",
-    talla: string,
-    cantidad: number,
-    motivo: UniformDeliveryMotivo,
-  ) => {
-    const ciclo = resolveDeliveryCycle(entitlement, motivo, articulo)
-    onRequestDeliver({
-      employeeId: employee.id,
-      employeeNumero: employee.numero,
-      employeeNombre: employee.nombre,
-      articulo,
-      tipo: articulo === "Playera" ? shirtRule.tipo : "",
-      color: articulo === "Playera" ? shirtRule.color : "",
-      genero: articulo === "Playera" ? (effectiveShirtGender ?? "Hombre") : "Unisex",
-      talla,
-      cantidad,
-      motivo,
-      ciclo,
-    })
-  }
-
-  const hireDateLabel = formatHireDate(employee.fecha_ingreso)
-
+} = props
+  const { persistedLocker, lockerDraft, setLockerDraft, playeraDraft, setPlayeraDraft, calzadoDraft, setCalzadoDraft, savingField, commitLocker, commitSizes, handleGenderChange, needsGender, effectiveShirtGender, triggerDeliver, hasAnySize, hireDateLabel } = useFilaEmpleado(props)
   return (
     <div className="space-y-2 border-b px-3 py-2.5 last:border-b-0">
       <div className="flex items-start justify-between gap-2">
@@ -1146,30 +1046,16 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
           </TabsList>
 
           {subTab === "personal" ? (
-            <>
-              <div className="hidden md:contents">
-                <FilterBar
-                  fields={filterFields}
-                  value={filters}
-                  onChange={next => {
-                    setFilters(next)
-                    setPersonalPage(1)
-                  }}
-                />
-              </div>
-              <SectionNavMobileAction>
-                <div className="md:hidden">
-                  <FilterBar
-                    fields={filterFields}
-                    value={filters}
-                    onChange={next => {
-                      setFilters(next)
-                      setPersonalPage(1)
-                    }}
-                  />
-                </div>
-              </SectionNavMobileAction>
-            </>
+            <SectionNavFiltros>
+              <FilterBar
+                fields={filterFields}
+                value={filters}
+                onChange={next => {
+                  setFilters(next)
+                  setPersonalPage(1)
+                }}
+              />
+            </SectionNavFiltros>
           ) : canEdit ? (
             <form
               onSubmit={e => {
@@ -1220,7 +1106,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                   const deptRule = resolveShirtRule(group.department, departmentRules)
                   return (
                     <div key={group.department}>
-                      <div className="flex items-center justify-between gap-2 border-y bg-muted/50 px-3 py-1.5 first:border-t-0">
+                      <div className="flex items-center justify-between gap-2 border-y bg-muted/50 px-3 py-2 first:border-t-0">
                         <span className="truncate text-eyebrow uppercase text-foreground">
                           {nombrePropio(group.department)}
                           <span className="ml-1.5 font-normal normal-case text-muted-foreground">
@@ -1311,15 +1197,15 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                 <caption className="sr-only">Distribución de lockers y tallas por departamento</caption>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead scope="col" className="text-eyebrow uppercase">Empleado</TableHead>
-                    <TableHead scope="col" className="hidden w-52 text-eyebrow uppercase lg:table-cell">Puesto</TableHead>
-                    <TableHead scope="col" className="hidden w-28 px-2 text-eyebrow uppercase xl:table-cell">Ingreso</TableHead>
-                    <TableHead scope="col" className="w-28 px-2 text-eyebrow uppercase">Locker</TableHead>
-                    <TableHead scope="col" className="w-24 px-2 text-eyebrow uppercase">Corte</TableHead>
-                    <TableHead scope="col" className="w-18 px-2 text-eyebrow uppercase">Playera</TableHead>
-                    <TableHead scope="col" className="w-18 px-2 text-eyebrow uppercase">Calzado</TableHead>
+                    <TableHead scope="col">Empleado</TableHead>
+                    <TableHead scope="col" className="hidden w-52 lg:table-cell">Puesto</TableHead>
+                    <TableHead scope="col" className="hidden w-28 px-2 xl:table-cell">Ingreso</TableHead>
+                    <TableHead scope="col" className="w-28 px-2">Locker</TableHead>
+                    <TableHead scope="col" className="w-24 px-2">Corte</TableHead>
+                    <TableHead scope="col" className="w-18 px-2">Playera</TableHead>
+                    <TableHead scope="col" className="w-18 px-2">Calzado</TableHead>
                     {canEdit && (
-                      <TableHead scope="col" className="w-14 px-2 text-right text-eyebrow uppercase">
+                      <TableHead scope="col" className="w-14 px-2 text-right">
                         <span className="sr-only">Entregar</span>
                       </TableHead>
                     )}
@@ -1332,7 +1218,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                     return (
                       <Fragment key={group.department}>
                         <TableRow className="bg-muted/50 hover:bg-muted/50">
-                          <TableCell colSpan={groupColSpan} className="py-1.5">
+                          <TableCell colSpan={groupColSpan} className="py-2">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-eyebrow uppercase text-foreground">
                                 {nombrePropio(group.department)}
@@ -1500,10 +1386,10 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                 <caption className="sr-only">Lockers disponibles</caption>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead scope="col" className="w-24 text-eyebrow uppercase">Locker</TableHead>
-                    <TableHead scope="col" className="w-32 text-eyebrow uppercase">Estado</TableHead>
-                    <TableHead scope="col" className="text-eyebrow uppercase">Asignar rápido a empleado sin locker</TableHead>
-                    {canEdit && <TableHead scope="col" className="w-24 text-right text-eyebrow uppercase">Acción</TableHead>}
+                    <TableHead scope="col" className="w-24">Locker</TableHead>
+                    <TableHead scope="col" className="w-32">Estado</TableHead>
+                    <TableHead scope="col">Asignar rápido a empleado sin locker</TableHead>
+                    {canEdit && <TableHead scope="col" className="w-24 text-right">Acción</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1521,11 +1407,11 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                     const isBusy = busyLocker === locker.numero
                     return (
                       <TableRow key={locker.numero}>
-                        <TableCell className="py-1.5 text-label-sm tabular-nums">{locker.numero}</TableCell>
-                        <TableCell className="py-1.5">
+                        <TableCell className="text-label-sm tabular-nums">{locker.numero}</TableCell>
+                        <TableCell>
                           <Badge variant="info" size="sm">Disponible</Badge>
                         </TableCell>
-                        <TableCell className="py-1.5">
+                        <TableCell>
                           {canEdit ? (
                             <Select
                               disabled={isBusy || employeesWithoutLocker.length === 0}

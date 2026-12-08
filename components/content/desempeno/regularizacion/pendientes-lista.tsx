@@ -1,5 +1,6 @@
 "use client"
 
+import { EmployeeCell } from "@/components/ui/employee-cell"
 import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
@@ -59,8 +60,8 @@ export function PendientesLista({ items, onSelect }: {
             const tipo = tipoEvaluacion(item)
             return <TableRow key={`${item.numero}:${item.periodo}:${item.hito_nuevo_ingreso ?? "planta"}`} className="cursor-pointer" onClick={() => onSelect(item)}>
               <TableCell>
-                <span className="block truncate text-label-sm text-foreground">{nombrePropio(item.nombre)}</span>
-                <span className="block truncate text-body-sm tabular-nums text-muted-foreground">#{item.numero} · {item.periodo}<span className="md:hidden"> · {tipo}</span></span>
+                <EmployeeCell numero={item.numero} nombre={item.nombre} />
+                <span className="block truncate text-body-sm tabular-nums text-muted-foreground">{item.periodo}<span className="md:hidden"> · {tipo}</span></span>
               </TableCell>
               <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{tipo}</TableCell>
               <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground sm:table-cell">

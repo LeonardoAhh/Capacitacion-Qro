@@ -39,7 +39,7 @@ export interface PendingEvaluationRow {
  */
 const COLUMNS: PendingColumn[] = [
   { label: "Empleado" },
-  { label: "Evaluación", className: "hidden w-28 md:table-cell" },
+  { label: "Evaluación", className: "hidden w-32 md:table-cell" },
   { label: "Departamento", className: "hidden w-44 lg:table-cell" },
   { label: "Estado", className: "w-44" },
   { label: "Límite", className: "hidden w-28 sm:table-cell" },

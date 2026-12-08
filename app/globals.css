@@ -799,9 +799,9 @@ body {
         padding: env(safe-area-inset-top, 0px) 0 0 0;
     }
 
-    /* Bandeja hundida en escritorio: borde fino, radio de tarjeta y sombra interior sobre el panel
-       (barra lateral y header); las tarjetas resaltan dentro de ella. */
-    .workspace-shell[data-layout="app"]:not([data-framed="true"]):not([data-desktop-header="none"]) .workspace-sidebar-inner {
+    /* Bandeja hundida en escritorio (también para el evaluador): borde fino, radio de tarjeta y sombra
+       interior sobre el panel (barra lateral y header); las tarjetas resaltan dentro de ella. */
+    .workspace-shell[data-layout="app"]:not([data-framed="true"]) .workspace-sidebar-inner {
         border-right-width: 0;
     }
 
@@ -809,7 +809,7 @@ body {
         border-bottom-width: 0;
     }
 
-    .workspace-shell[data-layout="app"]:not([data-framed="true"]):not([data-desktop-header="none"]) .workspace-stage {
+    .workspace-shell[data-layout="app"]:not([data-framed="true"]) .workspace-stage {
         margin: 0 var(--workspace-stage-gap) var(--workspace-stage-gap) 0;
         border: 1px solid hsl(var(--border));
         border-radius: var(--radius-card);
@@ -817,8 +817,13 @@ body {
         box-shadow: var(--workspace-tray-shadow);
     }
 
-    .workspace-shell[data-layout="app"]:not([data-framed="true"]):not([data-desktop-header="none"]):has(.workspace-sidebar[data-collapsed="true"]) .workspace-stage {
+    .workspace-shell[data-layout="app"]:not([data-framed="true"]):has(.workspace-sidebar[data-collapsed="true"]) .workspace-stage {
         margin-left: var(--workspace-stage-gap);
+    }
+
+    /* Evaluador: sin header en escritorio, la bandeja también se separa del borde superior. */
+    .workspace-shell[data-layout="app"]:not([data-framed="true"])[data-desktop-header="none"] .workspace-stage {
+        margin-top: var(--workspace-stage-gap);
     }
 
     /* Pantallas de transición y selección de espacio a pantalla completa sin marco ni margen exterior. */
@@ -1308,7 +1313,7 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 /* ─── Cuadrícula de puntos ──────────────────────────────
-   Fondo de login, pantallas fuera del workspace y panel de contenido (DotGrid).
+   Fondo de login, pantallas fuera del workspace y panel de contenido.
    Gris del borde del tema; `local` hace que los puntos se desplacen con el contenido. */
 @utility dot-grid {
     background-image: radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px);

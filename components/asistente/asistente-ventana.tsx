@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { CircleAlert, RotateCcw } from "lucide-react"
+import { BadgeAlert, RotateCcw } from "lucide-react"
 import { SidePanel } from "@/components/ui/side-panel"
 import { cn } from "@/lib/utils"
 import { AccionMensaje } from "./asistente-acciones"
@@ -38,7 +38,7 @@ export function AsistenteVentana({
   // Un fallo es una línea discreta sobre el campo: ícono pequeño, la frase y Reintentar.
   const aviso = error && (
     <div role="alert" className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 pt-2 text-body-sm text-foreground">
-      <CircleAlert aria-hidden="true" className="size-3.5 shrink-0 text-destructive" />
+      <BadgeAlert aria-hidden="true" className="size-3.5 shrink-0 text-destructive" />
       <span className="min-w-0">{error}</span>
       {onReintentar && (
         <AccionMensaje onClick={onReintentar} className="-ml-0.5 text-foreground">

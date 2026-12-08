@@ -9,15 +9,3 @@ export const TURNOS = [
   "4",
   "Mixto"
 ]
-
-//ACTUALIZADO
-export const ESCOLARIDAD = [
-  "PRIMARIA",
-  "SECUNDARIA",
-  "PREPARATORIA",
-  "TECNICO",
-  "LICENCIATURA",
-  "INGENIERIA",
-  "MAESTRIA",
-  "DOCTORADO"
-]

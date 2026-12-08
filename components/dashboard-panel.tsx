@@ -1,6 +1,5 @@
 "use client"
 
-import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { BadgeAlert, ChevronLeft, ChevronRight, Maximize2, Minimize2, RotateCw } from "lucide-react"
@@ -8,36 +7,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
-import { ALL_DEPARTMENTS } from "@/lib/constants/filters"
 import { cn } from "@/lib/utils"
 import { Pista } from "@/components/ui/tooltip"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export const CHART_TOOLTIP_CLASS =
   "min-w-48 ui-floating-surface bg-popover p-3 text-body-sm tabular-nums text-popover-foreground"
-
-/** Puntos de las gráficas de líneas: rellenos; huecos en series secundarias (punteadas). */
-export const chartDot = (color: string, outline = false) => outline
-  ? { r: 4, fill: "hsl(var(--card))", stroke: color, strokeWidth: 2 }
-  : { r: 4, fill: color, strokeWidth: 0 }
-
-export const chartActiveDot = (color: string) => ({ r: 6, fill: color, strokeWidth: 2, stroke: "hsl(var(--card))" })
-
-interface ChartPointProps { cx?: number; cy?: number; index?: number; payload?: unknown }
-
-/** Punto con color propio por dato (p. ej. cumple / bajo meta); `active` es el del cursor. */
-export function chartPointDot<T>(colorOf: (payload: T) => string, active = false) {
-  return function ChartPoint({ cx, cy, index, payload }: ChartPointProps) {
-    if (cx == null || cy == null || payload == null) return <g key={`point-${index}`} />
-    const color = colorOf(payload as T)
-    return active
-      ? <circle key={`point-${index}`} cx={cx} cy={cy} r={6} fill={color} stroke="hsl(var(--card))" strokeWidth={2} />
-      : <circle key={`point-${index}`} cx={cx} cy={cy} r={4} fill={color} />
-  }
-}
-
-/** Guía vertical del tooltip en gráficas de líneas. */
-export const CHART_LINE_CURSOR = { stroke: "hsl(var(--border))" }
 
 export interface PanelStat {
   /** Color de la serie en la gráfica (cuadro de la leyenda); sin él, la cifra va sola. */
@@ -112,37 +87,6 @@ export function PanelPager({ label, children, previousLabel, nextLabel, onPrevio
         <ChevronRight aria-hidden="true" />
       </Button>
     </nav>
-  )
-}
-
-/**
- * Recorre los departamentos con ‹ ›. La primera opción es "Departamentos" (sin filtro),
- * como el resto de filtros de la app; `getValue` decide si el valor es el id o el nombre.
- */
-export function DepartmentPager<T extends { id: string; name: string }>({ departments, value, onChange, getValue }: {
-  departments: T[]
-  value: string
-  onChange: (value: string) => void
-  getValue?: (department: T) => string
-}) {
-  const options = [
-    { value: ALL_DEPARTMENTS, name: "Departamentos" },
-    ...departments.map(department => ({ value: getValue ? getValue(department) : department.id, name: nombrePropio(department.name) })),
-  ]
-  const index = Math.max(0, options.findIndex(option => option.value === value))
-  const previous = options[index - 1]
-  const next = options[index + 1]
-  return (
-    <PanelPager
-      label="Departamento"
-      previousLabel={previous ? `Anterior: ${previous.name}` : "Sin departamento anterior"}
-      nextLabel={next ? `Siguiente: ${next.name}` : "Sin departamento siguiente"}
-      onPrevious={previous ? () => onChange(previous.value) : undefined}
-      onNext={next ? () => onChange(next.value) : undefined}
-      className="w-40"
-    >
-      {options[index].name}
-    </PanelPager>
   )
 }
 

@@ -444,7 +444,7 @@ export default function CumpleanosContent() {
               {periods.filter((period) => period.entries.length > 0).map((period) => (
                 <Fragment key={period.key}>
                   <TableRow className="bg-muted/50 hover:bg-muted/50">
-                    <TableCell colSpan={visibleColCount} className="py-1.5">
+                    <TableCell colSpan={visibleColCount} className="py-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-eyebrow uppercase text-foreground">{period.label}</span>
                         <span className="text-body-sm tabular-nums text-muted-foreground">{period.entries.length}</span>
@@ -470,7 +470,7 @@ export default function CumpleanosContent() {
                             />
                           </TableCell>
                         )}
-                        <TableCell className="py-1.5">
+                        <TableCell>
                           <EmployeeCell numero={entry.numero} nombre={entry.nombre} />
                           <span className="block truncate text-body-sm text-muted-foreground sm:hidden">
                             {hasBirthday
@@ -481,10 +481,10 @@ export default function CumpleanosContent() {
                             {entry.email || "Sin correo registrado"}
                           </span>
                         </TableCell>
-                        <TableCell className="hidden truncate py-1.5 text-body-sm text-muted-foreground md:table-cell">
+                        <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">
                           {entry.email || "Sin correo registrado"}
                         </TableCell>
-                        <TableCell className="hidden py-1.5 sm:table-cell">
+                        <TableCell className="hidden sm:table-cell">
                           <span className={cn("block truncate text-body-sm", hasBirthday ? "text-foreground" : "text-muted-foreground")}>
                             {fecha}
                           </span>
@@ -492,10 +492,10 @@ export default function CumpleanosContent() {
                             <span className="block truncate text-body-sm tabular-nums text-muted-foreground lg:hidden">{entry.edad} años</span>
                           )}
                         </TableCell>
-                        <TableCell className="hidden whitespace-nowrap py-1.5 text-body-sm tabular-nums text-muted-foreground lg:table-cell">
+                        <TableCell className="hidden whitespace-nowrap text-body-sm tabular-nums text-muted-foreground lg:table-cell">
                           {hasBirthday ? `${entry.edad} años` : "-"}
                         </TableCell>
-                        <TableCell className="hidden py-1.5 md:table-cell">
+                        <TableCell className="hidden md:table-cell">
                           {!hasBirthday ? (
                             <Badge variant="warning" size="sm">Sin cumpleaños</Badge>
                           ) : entry.yaEnviado ? (

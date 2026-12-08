@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { KanbanCard } from "@/components/content/kanban-card"
 import type { KanbanEstado, KanbanMiembro, KanbanTarjeta } from "@/lib/kanban"
+import { EmptyState } from "@/components/ui/empty-state"
 
 /** Tarjetas por página en cada columna; cada columna pagina por su cuenta. */
 const TARJETAS_POR_PAGINA = 5
@@ -21,11 +22,7 @@ interface KanbanColumnProps {
 }
 
 function KanbanColumnEmpty() {
-  return (
-    <div className="flex min-h-24 items-center justify-center rounded-md border border-dashed border-border p-4 text-center">
-      <p className="text-body-sm text-muted-foreground">Sin tarjetas</p>
-    </div>
-  )
+  return <EmptyState size="sm" title="Sin tarjetas" className="min-h-24 justify-center" />
 }
 
 /** Columna del tablero: encabezado con conteo, lista de tarjetas y zona para soltar. */

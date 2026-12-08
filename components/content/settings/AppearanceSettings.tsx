@@ -22,7 +22,6 @@ import {
   type ContrastMode,
   type DarkPreset,
   type Density,
-  type FontFamily,
   type FontSize,
   type LightPreset,
   type ThemeMode,

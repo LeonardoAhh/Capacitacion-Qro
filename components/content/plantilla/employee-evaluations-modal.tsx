@@ -185,6 +185,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
   useEffect(() => {
     ensureCacheAuthReset()
     let active = true
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga de datos al abrir; sin número, cargar solo deja la lista vacía.
     cargar(false).catch(cause => {
       if (active) {
         setEstado({
@@ -244,6 +245,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
   useEffect(() => {
     if (!showPrintDialog || !printData || loadingEval) return
     if (bloqueadoImpresion) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- la evaluación llega después de pedir imprimir; solo entonces se sabe si falta capturar compromisos.
       setShowPrintDialog(false)
       notify.error("Captura compromisos antes de imprimir", {
         description: `La calificación es menor a ${UMBRAL_CALIFICACION_APROBATORIA}%. Edita la evaluación para agregarlos.`,

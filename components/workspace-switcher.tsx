@@ -7,12 +7,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { AppMark } from "@/components/app-transition"
@@ -20,7 +14,6 @@ import { cn } from "@/lib/utils"
 import { APP_NAME, COMPANY_NAME } from "@/lib/constants/company"
 import { WORKSPACE_OPTIONS, type WorkspaceId } from "@/lib/navigation"
 import { useRole } from "@/lib/hooks/useRole"
-import { SIDEBAR_MENU_ITEM, SIDEBAR_MENU_ROW } from "@/components/sidebar-density"
 
 export const WORKSPACE_ICON = { training: GraduationCap, safety: HardHat } satisfies Record<WorkspaceId, unknown>
 
@@ -174,7 +167,7 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
                 onChanged?.()
               }}
               className={cn(
-                "min-h-11 gap-2 rounded-md px-2.5 text-body-sm md:min-h-8",
+                "min-h-(--control-height) gap-2 rounded-md px-2.5 text-body-sm md:min-h-(--control-height-sm)",
                 active
                   ? "bg-muted font-medium text-foreground focus:bg-muted"
                   : "font-normal text-muted-foreground hover:text-foreground focus:text-foreground",
@@ -189,54 +182,5 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
         })}
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
-
-interface WorkspaceMenuSubProps {
-  workspace: WorkspaceId
-  onWorkspaceChange: (workspace: WorkspaceId) => void
-  /** Tras cambiar (p. ej. cerrar el menú móvil). */
-  onChanged?: () => void
-  /** Estilo de la fila, el mismo que las demás opciones del menú de cuenta. */
-  triggerClassName?: string
-  /** Estilo de cada espacio dentro del submenú. */
-  itemClassName?: string
-  /** Si se da, una línea debajo (solo cuando el submenú se muestra). */
-  separatorClassName?: string
-}
-
-/** Submenú "Espacio de trabajo" dentro del menú de cuenta. Los espacios que el rol no tiene se ven deshabilitados. */
-export function WorkspaceMenuSub({ workspace, onWorkspaceChange, onChanged, triggerClassName, itemClassName, separatorClassName }: WorkspaceMenuSubProps) {
-  const { workspaces } = useRole()
-  // Sin espacios de trabajo (evaluador) no hay nada que cambiar.
-  if (workspaces.length === 0) return null
-
-  return (
-    <>
-    <DropdownMenuSub>
-      <DropdownMenuSubTrigger className={triggerClassName ?? SIDEBAR_MENU_ITEM}>
-        <span className="flex-1">Espacio de trabajo</span>
-      </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent sideOffset={4}>
-        <DropdownMenuRadioGroup
-          value={workspace}
-          onValueChange={(value) => {
-            const next = WORKSPACE_OPTIONS.find((option) => option.id === value)
-            if (!next || next.id === workspace) return
-            onWorkspaceChange(next.id)
-            onChanged?.()
-          }}
-        >
-          {WORKSPACE_OPTIONS.map((option) => (
-            <DropdownMenuRadioItem key={option.id} value={option.id}
-              disabled={!workspaces.includes(option.id)} className={itemClassName ?? SIDEBAR_MENU_ROW}>
-              {option.label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuSubContent>
-    </DropdownMenuSub>
-    {separatorClassName && <DropdownMenuSeparator className={separatorClassName} />}
-    </>
   )
 }

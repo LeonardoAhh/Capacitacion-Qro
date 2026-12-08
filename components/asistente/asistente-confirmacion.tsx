@@ -183,7 +183,7 @@ export function ConfirmacionRecordatorio({ propuesta }: { propuesta: AsistenteRe
   return (
     <TarjetaConfirmacion icono={CalendarClock} titulo={titulo} estado={estado} error={error} guardadoLabel="Creada en Kanban"
       onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
-      <p className="break-words text-body-sm font-semibold text-foreground">{propuesta.titulo}</p>
+      <p className="break-words text-label-sm text-foreground">{propuesta.titulo}</p>
       {propuesta.descripcion && <p className="break-words text-body-sm text-muted-foreground">{propuesta.descripcion}</p>}
       <p className="text-body-sm text-muted-foreground">
         {propuesta.fecha_limite ? `Vence ${formatoFecha(propuesta.fecha_limite)}` : "Sin fecha límite"}

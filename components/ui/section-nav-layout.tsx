@@ -56,10 +56,23 @@ function useActiveRow(list: HTMLUListElement | null, value: string) {
 const SectionNavMobileSlotContext = createContext<HTMLDivElement | null>(null)
 
 /** Coloca una acción compacta (p. ej. botón Filtros en móvil) en la misma fila del select de apartado. */
-export function SectionNavMobileAction({ children }: { children: ReactNode }) {
+function SectionNavMobileAction({ children }: { children: ReactNode }) {
   const slot = useContext(SectionNavMobileSlotContext)
   if (!slot) return null
   return createPortal(children, slot)
+}
+
+/**
+ * Filtros de un apartado: en línea desde md y, en el teléfono, en el renglón del select de
+ * apartado (allí FilterBar ya es su botón corto "Filtros").
+ */
+export function SectionNavFiltros({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <div className="hidden md:contents">{children}</div>
+      <SectionNavMobileAction><div className="md:hidden">{children}</div></SectionNavMobileAction>
+    </>
+  )
 }
 
 /**

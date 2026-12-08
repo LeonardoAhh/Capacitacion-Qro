@@ -41,7 +41,7 @@ export function AsistenteInicio({
   const [todos, setTodos] = useState(false)
   const visibles = pendientes && !todos ? pendientes.slice(0, PENDIENTES_VISIBLES) : pendientes ?? []
   const ocultos = (pendientes?.length ?? 0) - visibles.length
-  const FILA = "flex min-h-10 w-full items-center gap-3 px-3 py-1.5 text-left transition-colors duration-(--motion-fast-duration) hover:bg-muted/50 disabled:opacity-50"
+  const FILA = "flex min-h-(--menu-item-height) w-full items-center gap-3 px-3 py-1.5 text-left transition-colors duration-(--motion-fast-duration) hover:bg-muted/50 disabled:opacity-50"
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
@@ -57,11 +57,11 @@ export function AsistenteInicio({
           <h4 id="asistente-pendientes" className="text-eyebrow uppercase text-muted-foreground">Pendientes de hoy</h4>
           {pendientes === null ? (
             <div role="status" aria-label="Consultando pendientes" className="space-y-2">
-              <Skeleton aria-hidden="true" className="h-10 w-full rounded-md" />
-              <Skeleton aria-hidden="true" className="h-10 w-full rounded-md" />
+              <Skeleton aria-hidden="true" className="h-(--menu-item-height) w-full rounded-md" />
+              <Skeleton aria-hidden="true" className="h-(--menu-item-height) w-full rounded-md" />
             </div>
           ) : pendientes.length === 0 ? (
-            <p className="flex min-h-10 items-center gap-2 rounded-md border px-3 text-body-sm text-foreground">
+            <p className="flex min-h-(--menu-item-height) items-center gap-2 rounded-md border px-3 text-body-sm text-foreground">
               <BadgeCheck className="size-4 shrink-0 text-success" aria-hidden="true" />
               Todo al día, sin vencimientos urgentes.
             </p>

@@ -24,12 +24,12 @@ function LoadingSkeleton() {
   return (
     <div role="status" aria-label="Cargando lockers y uniformes" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Skeleton className="h-9 w-64 rounded-md" />
-        <Skeleton className="h-9 w-40 rounded-md" />
+        <Skeleton className="h-(--control-height-sm) w-64 rounded-md" />
+        <Skeleton className="h-(--control-height-sm) w-40 rounded-md" />
       </div>
       <Card className="space-y-2 p-4">
         {Array.from({ length: 8 }).map((_, i) => (
-          <Skeleton key={i} className="h-9 w-full rounded-md" />
+          <Skeleton key={i} className="h-(--control-height) w-full rounded-md" />
         ))}
       </Card>
     </div>
@@ -45,10 +45,10 @@ export function LockersUniformesPage() {
   const [error, setError] = useState("")
 
   const refresh = useCallback(async () => {
-    setError("")
     try {
       const next = await loadLockersWorkspaceData()
       setData(next)
+      setError("")
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo cargar la información de lockers y uniformes.")
     } finally {
@@ -57,7 +57,8 @@ export function LockersUniformesPage() {
   }, [])
 
   useEffect(() => {
-    refresh()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- refresh solo cambia el estado después del await; el análisis no lo distingue.
+    void refresh()
   }, [refresh])
 
   return (

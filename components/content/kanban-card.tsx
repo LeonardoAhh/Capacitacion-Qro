@@ -37,7 +37,7 @@ export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
       {/* Casi todas son actividades: solo el recordatorio lleva marca, una campana antes del título. */}
       <button type="button" onClick={() => ver(tarjeta)}
         className={cn(
-          "line-clamp-2 break-words rounded-sm pr-6 text-left text-label-sm font-semibold",
+          "line-clamp-2 break-words rounded-sm pr-6 text-left text-label-sm",
           concluida ? "text-muted-foreground" : "text-foreground",
         )}>
         {tarjeta.tipo === "recordatorio" && (

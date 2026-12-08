@@ -163,7 +163,7 @@ export default function GeneradorExamenContent() {
 
   // ── Pantalla de búsqueda / configuración ────────────────────────────────
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Paso 1: buscar empleado (en la línea de las pestañas) */}
       <TabsToolbar>
         <HeaderSearch

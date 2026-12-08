@@ -351,7 +351,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
 
   // Mismo encabezado que el asistente: en el teléfono cerrar va a la izquierda.
   const cerrar = (
-    <Pista texto="Cerrar avisos"><Button type="button" variant="ghost" size="sm" className="relative touch-target h-8 w-8 px-0 text-muted-foreground"
+    <Pista texto="Cerrar avisos"><Button type="button" variant="ghost" size="icon-sm" className="text-muted-foreground"
       aria-label="Cerrar avisos" onClick={() => cambiarAbierto(false)}>
       <X className="size-4" aria-hidden="true" />
     </Button></Pista>

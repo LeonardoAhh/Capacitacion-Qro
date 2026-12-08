@@ -25,7 +25,7 @@ import { HeaderSearch } from "@/components/ui/header-search"
 import { Input } from "@/components/ui/input"
 import { RemovedTableRow } from "@/components/ui/removed-item"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
-import { SectionNavMobileAction } from "@/components/ui/section-nav-layout"
+import { SectionNavFiltros } from "@/components/ui/section-nav-layout"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { FirmaImagen } from "@/components/ui/signature-pad"
 import { Spinner } from "@/components/ui/spinner"
@@ -124,7 +124,8 @@ interface StockInlineRowProps {
   onDelete: (id: string) => Promise<void>
 }
 
-function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProps) {
+/** Borradores y guardado de un renglón de stock: lo comparten la fila de escritorio y la ficha de teléfono. */
+function useRenglonStock({ row, onUpdate }: Pick<StockInlineRowProps, "row" | "onUpdate">) {
   const [qtyDraft, setQtyDraft] = useState(String(row.cantidad))
   const [minDraft, setMinDraft] = useState(String(row.minimo))
   const [saving, setSaving] = useState(false)
@@ -181,18 +182,24 @@ function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProp
     .filter(Boolean)
     .join(" · ")
 
+
+  return { qtyDraft, setQtyDraft, minDraft, setMinDraft, saving, commitPatch, commitQty, commitMin, stepQty, status, variantDetail }
+}
+
+function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProps) {
+  const { qtyDraft, setQtyDraft, minDraft, setMinDraft, saving, commitQty, commitMin, stepQty, status, variantDetail } = useRenglonStock({ row, onUpdate })
   return (
     <TableRow>
-      <TableCell className="py-1.5">
+      <TableCell>
         <span className="block truncate text-label-sm text-foreground">{row.articulo}</span>
         {variantDetail && (
           <span className="block truncate text-body-sm text-muted-foreground">{variantDetail}</span>
         )}
       </TableCell>
-      <TableCell className="px-2 py-1.5">
+      <TableCell className="px-2">
         <Badge variant="outline" size="sm" className="tabular-nums">{row.talla}</Badge>
       </TableCell>
-      <TableCell className="px-2 py-1.5">
+      <TableCell className="px-2">
         <div className="flex items-center gap-1">
           {canEdit && (
             <Button
@@ -241,7 +248,7 @@ function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProp
           {saving && <Spinner className="size-3.5 text-muted-foreground" label="Guardando stock" />}
         </div>
       </TableCell>
-      <TableCell className="px-2 py-1.5">
+      <TableCell className="px-2">
         <Input
           type="number"
           min={0}
@@ -261,7 +268,7 @@ function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProp
           className="w-14 px-1.5 text-center tabular-nums md:h-(--control-height-sm)"
         />
       </TableCell>
-      <TableCell className="px-2 py-1.5">
+      <TableCell className="px-2">
         {status === "agotado" ? (
           <Badge variant="destructive" size="sm">Agotado</Badge>
         ) : status === "bajo" ? (
@@ -292,42 +299,7 @@ function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProp
 }
 
 function StockMobileItem({ row, canEdit, onUpdate, onDelete }: StockInlineRowProps) {
-  const [qtyDraft, setQtyDraft] = useState(String(row.cantidad))
-  const [minDraft, setMinDraft] = useState(String(row.minimo))
-  const [saving, setSaving] = useState(false)
-
-  const [prevPersisted, setPrevPersisted] = useState({ cantidad: row.cantidad, minimo: row.minimo })
-  if (prevPersisted.cantidad !== row.cantidad || prevPersisted.minimo !== row.minimo) {
-    setPrevPersisted({ cantidad: row.cantidad, minimo: row.minimo })
-    setQtyDraft(String(row.cantidad))
-    setMinDraft(String(row.minimo))
-  }
-
-  const commitPatch = async (patch: { cantidad?: number; minimo?: number }) => {
-    setSaving(true)
-    try {
-      await onUpdate(row.id, patch)
-    } catch (err) {
-      setQtyDraft(String(row.cantidad))
-      setMinDraft(String(row.minimo))
-      notify.error(err instanceof Error ? err.message : "No se pudo actualizar el stock.")
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const stepQty = (delta: number) => {
-    const next = Math.max(0, row.cantidad + delta)
-    if (next === row.cantidad) return
-    setQtyDraft(String(next))
-    commitPatch({ cantidad: next })
-  }
-
-  const status = stockStatusOf(row)
-  const variantDetail = [row.tipo, row.color, row.genero !== "Unisex" ? row.genero : ""]
-    .filter(Boolean)
-    .join(" · ")
-
+  const { qtyDraft, setQtyDraft, minDraft, setMinDraft, saving, commitPatch, stepQty, status, variantDetail } = useRenglonStock({ row, onUpdate })
   return (
     <div className="space-y-2 border-b px-3 py-2.5 last:border-b-0">
       <div className="flex items-start justify-between gap-2">
@@ -1038,82 +1010,40 @@ export function UniformStockTab({
           </TabsList>
 
           {subTab === "existencias" && (
-            <>
-              <div className="hidden md:contents">
-                <FilterBar
-                  fields={filterFields}
-                  value={filters}
-                  onChange={next => {
-                    setFilters(next)
-                    setPage(1)
-                  }}
-                />
-              </div>
-              <SectionNavMobileAction>
-                <div className="md:hidden">
-                  <FilterBar
-                    fields={filterFields}
-                    value={filters}
-                    onChange={next => {
-                      setFilters(next)
-                      setPage(1)
-                    }}
-                  />
-                </div>
-              </SectionNavMobileAction>
-            </>
+            <SectionNavFiltros>
+              <FilterBar
+                fields={filterFields}
+                value={filters}
+                onChange={next => {
+                  setFilters(next)
+                  setPage(1)
+                }}
+              />
+            </SectionNavFiltros>
           )}
           {subTab === "pendientes" && (
-            <>
-              <div className="hidden md:contents">
-                <FilterBar
-                  fields={pendingFilterFields}
-                  value={pendingFilters}
-                  onChange={next => {
-                    setPendingFilters(next)
-                    setPendingPage(1)
-                  }}
-                />
-              </div>
-              <SectionNavMobileAction>
-                <div className="md:hidden">
-                  <FilterBar
-                    fields={pendingFilterFields}
-                    value={pendingFilters}
-                    onChange={next => {
-                      setPendingFilters(next)
-                      setPendingPage(1)
-                    }}
-                  />
-                </div>
-              </SectionNavMobileAction>
-            </>
+            <SectionNavFiltros>
+              <FilterBar
+                fields={pendingFilterFields}
+                value={pendingFilters}
+                onChange={next => {
+                  setPendingFilters(next)
+                  setPendingPage(1)
+                }}
+              />
+            </SectionNavFiltros>
           )}
           {subTab === "entregas" && (
-            <>
-              <div className="hidden md:contents">
-                <FilterBar
-                  fields={deliveryFilterFields}
-                  value={deliveryFilters}
-                  onChange={next => {
-                    setDeliveryFilters(next)
-                    setDeliveryPage(1)
-                  }}
-                />
-              </div>
-              <SectionNavMobileAction>
-                <div className="md:hidden">
-                  <FilterBar
-                    fields={deliveryFilterFields}
-                    value={deliveryFilters}
-                    onChange={next => {
-                      setDeliveryFilters(next)
-                      setDeliveryPage(1)
-                    }}
-                  />
-                </div>
-              </SectionNavMobileAction>
-            </>
+            <SectionNavFiltros>
+              <FilterBar
+                fields={deliveryFilterFields}
+                value={deliveryFilters}
+                onChange={next => {
+                  setDeliveryFilters(next)
+                  setDeliveryPage(1)
+                }}
+              />
+            </SectionNavFiltros>
           )}
           <div className="ml-auto flex items-center">
             <Button
@@ -1322,7 +1252,7 @@ export function UniformStockTab({
           <div className="md:hidden">
             {groupedStock.map(group => (
               <div key={group.articulo}>
-                <div className="flex items-center justify-between gap-2 border-y bg-muted/50 px-3 py-1.5 first:border-t-0">
+                <div className="flex items-center justify-between gap-2 border-y bg-muted/50 px-3 py-2 first:border-t-0">
                   <span className="truncate text-eyebrow uppercase text-foreground">{group.articulo}</span>
                   <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">
                     {group.totalPiezas} pzs
@@ -1348,13 +1278,13 @@ export function UniformStockTab({
             <caption className="sr-only">Stock de uniformes</caption>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className="text-eyebrow uppercase">Artículo</TableHead>
-                <TableHead scope="col" className="w-16 px-2 text-eyebrow uppercase">Talla</TableHead>
-                <TableHead scope="col" className="w-36 px-2 text-eyebrow uppercase">Existencia</TableHead>
-                <TableHead scope="col" className="w-20 px-2 text-eyebrow uppercase">Stock</TableHead>
-                <TableHead scope="col" className="w-28 px-2 text-eyebrow uppercase">Estado</TableHead>
+                <TableHead scope="col">Artículo</TableHead>
+                <TableHead scope="col" className="w-16 px-2">Talla</TableHead>
+                <TableHead scope="col" className="w-36 px-2">Existencia</TableHead>
+                <TableHead scope="col" className="w-20 px-2">Stock</TableHead>
+                <TableHead scope="col" className="w-28 px-2">Estado</TableHead>
                 {canEdit && (
-                  <TableHead scope="col" className="w-12 px-1 text-right text-eyebrow uppercase">
+                  <TableHead scope="col" className="w-12 px-1 text-right">
                     <span className="sr-only">Eliminar</span>
                   </TableHead>
                 )}
@@ -1364,7 +1294,7 @@ export function UniformStockTab({
               {groupedStock.map(group => (
                 <Fragment key={group.articulo}>
                   <TableRow className="bg-muted/50 hover:bg-muted/50">
-                    <TableCell colSpan={canEdit ? 6 : 5} className="py-1.5">
+                    <TableCell colSpan={canEdit ? 6 : 5} className="py-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-eyebrow uppercase text-foreground">{group.articulo}</span>
                         <span className="text-body-sm tabular-nums text-muted-foreground">
@@ -1573,15 +1503,15 @@ export function UniformStockTab({
                 <caption className="sr-only">Entregas pendientes de uniformes por 30 días y aniversario</caption>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead scope="col" className="text-eyebrow uppercase">Empleado</TableHead>
-                    <TableHead scope="col" className="hidden w-44 px-2 text-eyebrow uppercase xl:table-cell">Departamento</TableHead>
-                    <TableHead scope="col" className="w-40 px-2 text-eyebrow uppercase lg:w-48">Ciclo</TableHead>
-                    <TableHead scope="col" className="w-20 px-2 text-eyebrow uppercase lg:w-24">Playera</TableHead>
-                    <TableHead scope="col" className="w-20 px-2 text-eyebrow uppercase lg:w-24">Calzado</TableHead>
-                    <TableHead scope="col" className="w-32 px-2 text-eyebrow uppercase">Última</TableHead>
-                    <TableHead scope="col" className="hidden w-28 px-2 text-eyebrow uppercase lg:table-cell">Estado</TableHead>
+                    <TableHead scope="col">Empleado</TableHead>
+                    <TableHead scope="col" className="hidden w-44 px-2 xl:table-cell">Departamento</TableHead>
+                    <TableHead scope="col" className="w-40 px-2 lg:w-48">Ciclo</TableHead>
+                    <TableHead scope="col" className="w-20 px-2 lg:w-24">Playera</TableHead>
+                    <TableHead scope="col" className="w-20 px-2 lg:w-24">Calzado</TableHead>
+                    <TableHead scope="col" className="w-32 px-2">Última</TableHead>
+                    <TableHead scope="col" className="hidden w-28 px-2 lg:table-cell">Estado</TableHead>
                     {canEdit && (
-                      <TableHead scope="col" className="w-12 px-1 text-right text-eyebrow uppercase">
+                      <TableHead scope="col" className="w-12 px-1 text-right">
                         <span className="sr-only">Entregar</span>
                       </TableHead>
                     )}
@@ -1612,17 +1542,17 @@ export function UniformStockTab({
 
                     return (
                       <TableRow key={emp.id}>
-                        <TableCell className="py-1.5">
+                        <TableCell>
                           <EmployeeCell
                             numero={emp.numero}
                             nombre={emp.nombre}
                             hidden={[{ text: emp.departamento ? nombrePropio(emp.departamento) : null, from: "xl" }]}
                           />
                         </TableCell>
-                        <TableCell className="hidden truncate px-2 py-1.5 text-body-sm text-muted-foreground xl:table-cell">
+                        <TableCell className="hidden truncate px-2 text-body-sm text-muted-foreground xl:table-cell">
                           {emp.departamento ? nombrePropio(emp.departamento) : "-"}
                         </TableCell>
-                        <TableCell className="px-2 py-1.5">
+                        <TableCell className="px-2">
                           <span className="block truncate text-body-sm text-foreground">{entitlement.cycleLabel}</span>
                           {entitlement.dueDate && (
                             <span className="block text-body-sm tabular-nums text-muted-foreground">
@@ -1630,15 +1560,15 @@ export function UniformStockTab({
                             </span>
                           )}
                         </TableCell>
-                        <TableCell className="px-2 py-1.5 text-body-sm tabular-nums text-foreground">
+                        <TableCell className="px-2 text-body-sm tabular-nums text-foreground">
                           {entitlement.shirtUsed}/{SHIRT_QUOTA}
                           {playera ? <span className="text-muted-foreground"> · {playera}</span> : null}
                         </TableCell>
-                        <TableCell className="px-2 py-1.5 text-body-sm tabular-nums text-foreground">
+                        <TableCell className="px-2 text-body-sm tabular-nums text-foreground">
                           {entitlement.shoeUsed}/{SHOE_QUOTA}
                           {calzado ? <span className="text-muted-foreground"> · {calzado}</span> : null}
                         </TableCell>
-                        <TableCell className="px-2 py-1.5">
+                        <TableCell className="px-2">
                           <LastDeliveryDateInput
                             employeeId={emp.id}
                             employeeName={emp.nombre}
@@ -1647,7 +1577,7 @@ export function UniformStockTab({
                             onSave={handleSaveLastDeliveryDate}
                           />
                         </TableCell>
-                        <TableCell className="hidden px-2 py-1.5 lg:table-cell">
+                        <TableCell className="hidden px-2 lg:table-cell">
                           {entitlement.status === "pendiente" ? (
                             <Badge variant="warning" size="sm">Pendiente</Badge>
                           ) : entitlement.status === "proximo" ? (
@@ -1848,13 +1778,13 @@ export function UniformStockTab({
                 <caption className="sr-only">Historial de entregas de uniformes</caption>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead scope="col" className="text-eyebrow uppercase">Empleado</TableHead>
-                    <TableHead scope="col" className="w-40 px-2 text-eyebrow uppercase">Entregado</TableHead>
-                    <TableHead scope="col" className="hidden w-32 px-2 text-eyebrow uppercase lg:table-cell">Motivo</TableHead>
-                    <TableHead scope="col" className="w-32 px-2 text-eyebrow uppercase">Última entrega</TableHead>
-                    <TableHead scope="col" className="w-24 px-2 text-eyebrow uppercase">Firma</TableHead>
+                    <TableHead scope="col">Empleado</TableHead>
+                    <TableHead scope="col" className="w-40 px-2">Entregado</TableHead>
+                    <TableHead scope="col" className="hidden w-32 px-2 lg:table-cell">Motivo</TableHead>
+                    <TableHead scope="col" className="w-36 px-2">Última entrega</TableHead>
+                    <TableHead scope="col" className="w-24 px-2">Firma</TableHead>
                     {canEdit && (
-                      <TableHead scope="col" className="w-12 px-1 text-right text-eyebrow uppercase">
+                      <TableHead scope="col" className="w-12 px-1 text-right">
                         <span className="sr-only">Anular</span>
                       </TableHead>
                     )}
@@ -1878,18 +1808,18 @@ export function UniformStockTab({
                       .join(" · ")
                     return (
                       <TableRow key={group.key}>
-                        <TableCell className="py-1.5">
+                        <TableCell>
                           <EmployeeCell numero={group.employeeNumero} nombre={group.employeeNombre} />
                         </TableCell>
-                        <TableCell className="truncate px-2 py-1.5 text-body-sm tabular-nums text-foreground">
+                        <TableCell className="truncate px-2 text-body-sm tabular-nums text-foreground">
                           {summary}
                         </TableCell>
-                        <TableCell className="hidden px-2 py-1.5 lg:table-cell">
+                        <TableCell className="hidden px-2 lg:table-cell">
                           <Badge variant={motivoBadgeVariant(group.motivo)} size="sm">
                             {MOTIVO_LABELS[group.motivo]}
                           </Badge>
                         </TableCell>
-                        <TableCell className="whitespace-nowrap px-2 py-1.5 text-body-sm tabular-nums text-muted-foreground">
+                        <TableCell className="whitespace-nowrap px-2 text-body-sm tabular-nums text-muted-foreground">
                           {formatIsoDateShort(
                             (group.employeeId ? sizeByEmployee.get(group.employeeId)?.ultima_entrega : null) ??
                               group.latestDeliveredAt,

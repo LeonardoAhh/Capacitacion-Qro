@@ -1,23 +1,17 @@
 "use client"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import { useEffect, useId, useMemo, useRef, useState } from "react"
-import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
-import { Check, ChevronsUpDown, Download, Search, Users } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useId, useMemo, useState } from "react"
+import { Download, Users } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Combobox } from "@/components/ui/combobox"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { isoATexto } from "@/lib/fechas"
 import type { Course, Employee, EmployeeCourse } from "@/lib/hooks"
-import { normalizeCourseName } from "@/lib/hooks/useCapacitacion"
 import { descargarExcelIt, fechasDelCurso, filasIt, registrosDelCurso } from "@/lib/capacitacion/reportes-oficiales"
 import { notify } from "@/lib/notify"
-import { cn } from "@/lib/utils"
-import { selectTriggerClasses } from "@/components/ui/select"
-import { Pista } from "@/components/ui/tooltip"
 
 const CODIGOS_STORAGE_KEY = "cap:it-codigos-curso"
 
@@ -62,39 +56,16 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
   const [selectedCourseId, setSelectedCourseId] = useState("")
   const [codCurso, setCodCurso] = useState("")
   const [selectedDate, setSelectedDate] = useState("")
-  const [pickerOpen, setPickerOpen] = useState(false)
-  const [courseSearch, setCourseSearch] = useState("")
   const [isExporting, setIsExporting] = useState(false)
-  const searchRef = useRef<HTMLInputElement>(null)
-  const listId = useId()
   const codeFieldId = useId()
   const dateFieldId = useId()
 
-  useAlCambiar(open, (abierto) => {
-    if (!abierto) {
-      setPickerOpen(false)
-      setCourseSearch("")
-    }
-  })
-
-  useEffect(() => {
-    if (!pickerOpen) return
-    const frame = requestAnimationFrame(() => searchRef.current?.focus())
-    return () => cancelAnimationFrame(frame)
-  }, [pickerOpen])
-
-  const sortedCourses = useMemo(
-    () => [...courses].sort((a, b) => a.name.localeCompare(b.name, "es-MX")),
+  const courseOptions = useMemo(
+    () => [...courses]
+      .sort((a, b) => a.name.localeCompare(b.name, "es-MX"))
+      .map(course => ({ value: course.id, label: nombrePropio(course.name) })),
     [courses],
   )
-
-  const visibleCourses = useMemo(() => {
-    const query = normalizeCourseName(courseSearch)
-    const matching = query
-      ? sortedCourses.filter(course => normalizeCourseName(course.name).includes(query))
-      : sortedCourses
-    return matching.slice(0, 50)
-  }, [courseSearch, sortedCourses])
 
   const selectedCourse = useMemo(() => courses.find(c => c.id === selectedCourseId) ?? null, [courses, selectedCourseId])
 
@@ -130,8 +101,6 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
     setSelectedCourseId(courseId)
     setCodCurso(leerCodigosGuardados()[courseId] ?? "")
     setSelectedDate("")
-    setPickerOpen(false)
-    setCourseSearch("")
   }
 
   const handleExport = async () => {
@@ -164,85 +133,18 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
       <ModalBody className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="it-course-picker">Curso</Label>
-          <Popover
+          <Combobox
+            id="it-course-picker"
             modal
-            open={pickerOpen}
-            onOpenChange={nextOpen => {
-              setPickerOpen(nextOpen)
-              if (!nextOpen) setCourseSearch("")
-            }}
-          >
-            <PopoverTrigger asChild>
-              <Button
-                id="it-course-picker"
-                type="button"
-                variant="outline"
-                role="combobox"
-                aria-expanded={pickerOpen}
-                aria-controls={listId}
-                disabled={isExporting}
-                className={selectTriggerClasses()}
-              >
-                <span className={cn("min-w-0 truncate text-left", !selectedCourse && "text-muted-foreground")}>
-                  {selectedCourse?.name || "Selecciona un curso…"}
-                </span>
-                <ChevronsUpDown className="ml-2 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="start"
-              side="bottom"
-              className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] overflow-hidden p-0"
-            >
-              <div className="relative border-b border-border/60 p-2">
-                <Search className="pointer-events-none absolute left-5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <Input
-                  ref={searchRef}
-                  value={courseSearch}
-                  onChange={event => setCourseSearch(event.target.value)}
-                  onKeyDown={event => {
-                    if (event.key === "Enter" && visibleCourses.length > 0) {
-                      event.preventDefault()
-                      pickCourse(visibleCourses[0].id)
-                    }
-                  }}
-                  aria-label="Buscar curso"
-                  placeholder="Buscar curso…"
-                  className="h-(--control-height-sm) pl-9"
-                />
-              </div>
-              <div id={listId} role="listbox" className="max-h-60 overflow-y-auto overscroll-contain p-1">
-                {visibleCourses.length === 0 ? (
-                  <p className="px-3 py-6 text-center text-body-sm text-muted-foreground">No se encontraron cursos.</p>
-                ) : (
-                  visibleCourses.map(course => {
-                    const isSelected = selectedCourseId === course.id
-                    return (
-                      <Pista texto={nombrePropio(course.name)} key={course.id}><button
-                       
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        onClick={() => pickCourse(course.id)}
-                        className="flex min-h-(--menu-item-height) w-full min-w-0 cursor-pointer items-center gap-2 rounded-sm px-2.5 text-left text-body-md transition-colors hover:bg-accent focus-visible:bg-accent"
-                      >
-                        <Check
-                          className={cn("size-4 shrink-0 text-primary-text", isSelected ? "opacity-100" : "opacity-0")}
-                          aria-hidden="true"
-                        />
-                        <span className="min-w-0 flex-1 truncate">{nombrePropio(course.name)}</span>
-                      </button></Pista>
-                    )
-                  })
-                )}
-                {sortedCourses.length > visibleCourses.length && !courseSearch && (
-                  <p className="px-3 py-2 text-center text-body-sm text-muted-foreground">
-                    Escribe para buscar en los {sortedCourses.length.toLocaleString("es-MX")} cursos.
-                  </p>
-                )}
-              </div>
-            </PopoverContent>
-          </Popover>
+            options={courseOptions}
+            value={selectedCourseId || null}
+            onSelect={pickCourse}
+            disabled={isExporting}
+            placeholder="Selecciona un curso…"
+            searchLabel="Buscar curso"
+            searchPlaceholder="Buscar curso…"
+            emptyLabel="No se encontraron cursos."
+          />
         </div>
 
         {selectedCourse && (

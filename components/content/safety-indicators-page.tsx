@@ -181,10 +181,7 @@ function MesTooltip({ punto }: { punto: PuntoMes }) {
 function AccidentesPanel({ accidentes }: { accidentes: Accidente[] }) {
   const hoy = hoyISO()
   const anioActual = hoy.slice(0, 4)
-  const anios = useMemo(
-    () => [...new Set([anioActual, ...accidentes.map(accidente => accidente.fecha.slice(0, 4))])].sort((a, b) => Number(b) - Number(a)),
-    [accidentes, anioActual],
-  )
+  const anios = [...new Set([anioActual, ...accidentes.map(accidente => accidente.fecha.slice(0, 4))])].sort((a, b) => Number(b) - Number(a))
   const [anio, setAnio] = useState(anioActual)
 
   const puntos: PuntoMes[] = MESES.map((nombre, index) => {

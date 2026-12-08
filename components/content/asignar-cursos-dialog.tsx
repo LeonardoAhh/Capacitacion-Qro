@@ -18,7 +18,7 @@ type Paso = "puesto" | "cursos"
 
 /** Lista con su propio scroll: el modal no crece con cientos de puestos o cursos. */
 const LISTA = "max-h-80 overflow-y-auto overscroll-contain rounded-md border"
-const FILA = "flex min-h-10 w-full min-w-0 items-center gap-3 px-3 py-2 text-left text-body-md transition-colors"
+const FILA = "flex min-h-(--menu-item-height) w-full min-w-0 items-center gap-3 px-3 py-2 text-left text-body-md transition-colors"
 
 /** Sin acentos ni mayúsculas, para buscar "almacen" y encontrar "ALMACÉN". */
 const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("es-MX")
@@ -26,7 +26,7 @@ const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{Diacrit
 function ListaCargando() {
   return (
     <div role="status" aria-label="Cargando" className="space-y-2">
-      {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} aria-hidden="true" className="h-10 w-full" />)}
+      {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} aria-hidden="true" className="h-(--menu-item-height) w-full" />)}
     </div>
   )
 }

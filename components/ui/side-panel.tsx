@@ -4,7 +4,6 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, motion, type Transition } from "framer-motion"
 import { useAppReducedMotion } from "@/components/app-transition"
-import { DETAIL_SIDE_QUERY } from "@/components/ui/side-detail-panel"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { MOTION, SPRINGS } from "@/lib/motion"
 import { congelarMain } from "@/lib/congelar-main"
@@ -14,14 +13,14 @@ import { ultimoCambio, useLugarPanel } from "@/lib/panel-derecho"
 const ANCHO: Transition = { duration: MOTION.base, ease: MOTION.easeOut }
 
 /** Desde lg el panel cabe junto a main; debajo, la página quedaría demasiado angosta. */
-export const SIDE_PANEL_QUERY = DETAIL_SIDE_QUERY
+export const SIDE_PANEL_QUERY = "(min-width: 64rem)"
 
 /**
  * Panel derecho del workspace (asistente y avisos). Dos formas con el mismo contenido:
  * - Escritorio (lg): panel a la derecha con el aspecto de la barra lateral. Se monta en el lugar
  *   que registra Dashboard (lib/panel-derecho) y angosta main en lugar de taparlo. El encabezado
- *   mide lo mismo que el header y no lleva línea; el cuerpo lleva la línea arriba y a la izquierda,
- *   como main, así la del header sigue de corrido.
+ *   mide lo mismo que el header y no lleva línea; el cuerpo es una bandeja hundida igual a main
+ *   (borde, radio de tarjeta, sombra interior y el mismo margen con la orilla).
  * - Teléfono y tablet: hoja a pantalla completa sobre el header: el encabezado sobre el fondo y el
  *   cuerpo en una hoja color tarjeta con las esquinas de arriba redondeadas. Mide lo visible de la
  *   pantalla, así un campo de texto queda sobre el teclado.
@@ -104,7 +103,7 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
       >
         <div ref={internoRef} className="flex h-full min-h-0 w-(--assistant-panel-width) flex-col">
           <div className="flex h-(--workspace-header-height) shrink-0 items-center px-3 [&>*]:flex-1">{encabezado}</div>
-          <div className="flex min-h-0 flex-1 flex-col border-t border-l border-border">{children}</div>
+          <div className="mr-(--workspace-stage-gap) mb-(--workspace-stage-gap) flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--radius-card) border border-border bg-(--workspace-tray) text-foreground shadow-(--workspace-tray-shadow)">{children}</div>
         </div>
       </motion.aside>}
       </AnimatePresence>,

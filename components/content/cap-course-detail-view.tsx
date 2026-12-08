@@ -107,7 +107,7 @@ export function CapCourseDetailView({
                 <TableHead scope="col">Empleado</TableHead>
                 <TableHead scope="col" className="hidden md:table-cell">Puesto</TableHead>
                 <TableHead scope="col" className="hidden w-28 sm:table-cell">Fecha</TableHead>
-                <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Calificación</TableHead>
+                <TableHead scope="col" className="hidden w-36 text-right sm:table-cell">Calificación</TableHead>
                 <TableHead scope="col" className="w-36">Estado</TableHead>
               </TableRow>
             </TableHeader>
@@ -117,7 +117,7 @@ export function CapCourseDetailView({
                   <TableCell><Skeleton className="h-4 w-48 max-w-full" /></TableCell>
                   <TableCell className="hidden md:table-cell"><Skeleton className="h-3.5 w-36 max-w-full" /></TableCell>
                   <TableCell className="hidden w-28 sm:table-cell"><Skeleton className="h-3.5 w-20" /></TableCell>
-                  <TableCell className="hidden w-28 sm:table-cell"><Skeleton className="ml-auto h-3.5 w-8" /></TableCell>
+                  <TableCell className="hidden w-36 sm:table-cell"><Skeleton className="ml-auto h-3.5 w-8" /></TableCell>
                   <TableCell className="w-28"><Skeleton className="h-6 w-20 rounded-md" /></TableCell>
                 </TableRow>
               ))}
@@ -137,7 +137,7 @@ export function CapCourseDetailView({
                 <TableHead scope="col">Empleado</TableHead>
                 <TableHead scope="col" className="hidden md:table-cell">Puesto</TableHead>
                 <TableHead scope="col" className="hidden w-28 sm:table-cell">Fecha</TableHead>
-                <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Calificación</TableHead>
+                <TableHead scope="col" className="hidden w-36 text-right sm:table-cell">Calificación</TableHead>
                 <TableHead scope="col" className="w-36" aria-sort={tableAriaSort(ordenEstado)}>
                   <TableSortButton direction={ordenEstado} onClick={cambiarOrdenEstado}
                     title={ordenEstado === null ? "Pendientes primero" : ordenEstado === "asc" ? "Aprobados primero" : "Quitar orden"}>

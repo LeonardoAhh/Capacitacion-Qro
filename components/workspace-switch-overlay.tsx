@@ -119,11 +119,6 @@ export function WorkspaceSwitchProvider({ children }: { children: ReactNode }) {
   )
 }
 
-/** true mientras la capa "Entrando a…" cubre la pantalla (p. ej. para esperar antes de una bienvenida). */
-export function useWorkspaceSwitchActive() {
-  return useContext(WorkspaceSwitchActiveContext)
-}
-
 /** Muestra la transición hacia un espacio; ejecuta `onCovered` al cubrir la pantalla y se oculta al llegar a `path`. */
 export function useWorkspaceSwitch() {
   const start = useContext(WorkspaceSwitchContext)

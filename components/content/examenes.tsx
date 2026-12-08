@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { TabsToolbar } from "@/components/ui/tabs-toolbar"
-import { FILTER_ALL } from "@/components/ui/filter-menu"
 import {
   FilterBar,
   SINGLE_FILTER_OPERATORS,
@@ -27,6 +26,8 @@ import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional
 import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
+
+const FILTER_ALL = "all"
 
 function examenFilterFields(departamentos: string[]): FilterFieldDef[] {
   return [
@@ -192,7 +193,7 @@ export default function ExamenesContent({
               <TableRow className="hover:bg-transparent">
                 <TableHead scope="col">Pregunta</TableHead>
                 <TableHead scope="col" className="hidden w-44 md:table-cell">Departamento</TableHead>
-                <TableHead scope="col" className="w-24 text-center">Respuesta</TableHead>
+                <TableHead scope="col" className="w-28 text-center">Respuesta</TableHead>
                 <TableHead className="w-24 px-1"><span className="sr-only">Acciones</span></TableHead>
               </TableRow>
             </TableHeader>

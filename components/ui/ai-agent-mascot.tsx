@@ -14,14 +14,6 @@ import { cn } from "@/lib/utils"
 
 export type FrogMascotState = "idle" | "thinking" | "working" | "done" | "limit"
 
-export const FROG_MASCOT_STATES: readonly { id: FrogMascotState; label: string }[] = [
-  { id: "idle", label: "En espera" },
-  { id: "thinking", label: "Pensando" },
-  { id: "working", label: "Respondiendo" },
-  { id: "done", label: "Listo" },
-  { id: "limit", label: "Límite" },
-]
-
 const DEFAULT_STATUS: Record<FrogMascotState, string | null> = {
   idle: null,
   thinking: "Pensando…",
@@ -780,8 +772,9 @@ export function FrogMascot({
 
   const labels = { ...DEFAULT_STATUS, ...statusLabels }
   const status = labels[state] ?? null
-  const shownStatus = useRef(status)
-  if (status) shownStatus.current = status
+  // El último texto se queda mientras la píldora se cierra, para que no se vacíe antes de tiempo.
+  const [shownStatus, setShownStatus] = useState(status)
+  if (status && status !== shownStatus) setShownStatus(status)
   const shimmer = state === "thinking" || state === "working"
   const wrap: CSSProperties = { width: size, maxWidth: "100%" }
 
@@ -823,7 +816,7 @@ export function FrogMascot({
                   shimmer && "frog-mascot-shimmer",
                 )}
               >
-                {shownStatus.current}
+                {shownStatus}
               </span>
             </div>
           </div>

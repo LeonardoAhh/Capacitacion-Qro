@@ -122,16 +122,6 @@ export function Dato({ icon: Icon, label, value, className }: { icon: LucideIcon
   )
 }
 
-/** "Con evidencia" / "Sin evidencia" de cumplimiento (lista y detalle). */
-export function CompletionEvidenceBadge({ finding }: { finding: FindingPreview }) {
-  const hasEvidence = finding.completionEvidencePaths.length > 0
-  return (
-    <Badge variant="outline" size="sm" icon={Paperclip} className={cn(!hasEvidence && "border-dashed text-muted-foreground")}>
-      {hasEvidence ? "Con evidencia" : "Sin evidencia"}
-    </Badge>
-  )
-}
-
 interface FindingActionsMenuProps {
   finding: FindingPreview
   /** Ficha del hallazgo: editar y borrar en un solo modal. */

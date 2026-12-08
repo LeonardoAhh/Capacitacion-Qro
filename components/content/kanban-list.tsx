@@ -12,6 +12,8 @@ import {
   useKanbanAcciones,
 } from "@/components/content/kanban-meta"
 import { etiquetaEstado, type KanbanMiembro, type KanbanTarjeta } from "@/lib/kanban"
+import { EmptyState } from "@/components/ui/empty-state"
+import { SquareKanban } from "lucide-react"
 
 interface KanbanListProps {
   /** Ya ordenadas (por columna y dentro de cada columna). */
@@ -29,9 +31,9 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
   const { rows, page, total, setPage } = usePaginacion(tarjetas, pageSize)
   if (tarjetas.length === 0) {
     return (
-      <Card className="border-dashed px-4 py-10 text-center shadow-none">
-        <p className="text-body-md text-muted-foreground">Sin tarjetas en el tablero.</p>
-      </Card>
+      <EmptyState icon={<SquareKanban className="size-6 text-muted-foreground" aria-hidden="true" />}>
+        Sin tarjetas en el tablero.
+      </EmptyState>
     )
   }
 

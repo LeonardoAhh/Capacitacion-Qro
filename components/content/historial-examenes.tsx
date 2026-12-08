@@ -1,6 +1,7 @@
 "use client"
 import { EmptyState } from "@/components/ui/empty-state"
 
+import { EmployeeCell } from "@/components/ui/employee-cell"
 import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useState } from "react"
@@ -64,7 +65,7 @@ export default function HistorialExamenesContent() {
                 <TableHead scope="col" className="hidden w-44 md:table-cell">Folio</TableHead>
                 <TableHead scope="col" className="w-28">Categoría</TableHead>
                 <TableHead scope="col" className="hidden w-44 lg:table-cell">Fecha</TableHead>
-                <TableHead scope="col" className="hidden w-24 text-right sm:table-cell">Preguntas</TableHead>
+                <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Preguntas</TableHead>
                 <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Eliminar</span></TableHead>
               </TableRow>
             </TableHeader>
@@ -78,7 +79,7 @@ export default function HistorialExamenesContent() {
                   <TableCell className="hidden w-44 md:table-cell"><Skeleton className="h-3.5 w-32" /></TableCell>
                   <TableCell className="w-28"><Skeleton className="h-3.5 w-20" /></TableCell>
                   <TableCell className="hidden w-44 lg:table-cell"><Skeleton className="h-3.5 w-32" /></TableCell>
-                  <TableCell className="hidden w-24 sm:table-cell"><Skeleton className="ml-auto h-3.5 w-8" /></TableCell>
+                  <TableCell className="hidden w-28 sm:table-cell"><Skeleton className="ml-auto h-3.5 w-8" /></TableCell>
                   <TableCell className="w-14 px-1 text-center"><Skeleton className="mx-auto size-4 rounded-sm" /></TableCell>
                 </TableRow>
               ))}
@@ -100,7 +101,7 @@ export default function HistorialExamenesContent() {
                 <TableHead scope="col" className="hidden w-44 md:table-cell">Folio</TableHead>
                 <TableHead scope="col" className="w-28">Categoría</TableHead>
                 <TableHead scope="col" className="hidden w-44 lg:table-cell">Fecha</TableHead>
-                <TableHead scope="col" className="hidden w-24 text-right sm:table-cell">Preguntas</TableHead>
+                <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Preguntas</TableHead>
                 <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Eliminar</span></TableHead>
               </TableRow>
             </TableHeader>
@@ -118,13 +119,11 @@ export default function HistorialExamenesContent() {
                     <TableCell>
                       {/* El enlace da acceso con teclado; toda la fila también abre la hoja. */}
                       <Link href={href} onClick={event => event.stopPropagation()}
-                        className="block truncate rounded-sm text-label-sm text-foreground">
-                        {nombre}
+                        className="block min-w-0 rounded-sm">
+                        <EmployeeCell numero={ex.empleado?.numero ?? null} nombre={nombre} />
                       </Link>
                       <span className="block truncate text-body-sm text-muted-foreground md:hidden">{folio}</span>
-                      <span className="hidden truncate text-body-sm text-muted-foreground md:block">
-                        #{ex.empleado?.numero ?? "—"} · {nombrePropio(ex.departamento)}
-                      </span>
+                      <span className="hidden truncate text-body-sm text-muted-foreground md:block">{nombrePropio(ex.departamento)}</span>
                     </TableCell>
                     <TableCell className="hidden truncate text-body-sm tabular-nums text-foreground md:table-cell">{folio}</TableCell>
                     <TableCell className="text-body-sm text-foreground">Categoría {ex.categoria_destino}</TableCell>

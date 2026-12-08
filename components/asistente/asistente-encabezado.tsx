@@ -12,8 +12,8 @@ function BotonEncabezado({ label, onClick, children }: { label: string; onClick:
     <Pista texto={label}><Button
       type="button"
       variant="ghost"
-      size="sm"
-      className="relative touch-target h-8 w-8 px-0 text-muted-foreground"
+      size="icon-sm"
+      className="text-muted-foreground"
       aria-label={label}
       onClick={onClick}
     >

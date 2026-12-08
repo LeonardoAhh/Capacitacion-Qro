@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Megaphone as MegaphoneIcon } from "lucide"
 import { ChartColumn, ClipboardPenLine, FileClock, FileText, HardHat, HeartPulse, LayoutDashboard, Megaphone, Monitor, Palette, PanelLeft, Search, Tags, UserPlus, UsersRound, X, type LucideIcon } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
+import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
 import { Button } from "@/components/ui/button"
 import { CompactPager } from "@/components/ui/compact-pager"
 import { DialogClose, DialogHeader } from "@/components/ui/dialog"
@@ -16,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { NovedadAsistente } from "@/components/asistente/novedad-asistente"
 import { NovedadMejoras } from "@/components/asistente/novedad-mejoras"
 import { NovedadFirma } from "@/components/asistente/novedad-firma"
+import { NovedadCierre } from "@/components/asistente/novedad-cierre"
 import { NovedadAsistenteFunciones } from "@/components/asistente/novedad-asistente-funciones"
 import { abrirAsistente, abrirChangelog, CHANGELOG, cerrarChangelog, type Novedad, type SeccionNovedad } from "@/lib/changelog"
 import { useChangelog } from "@/lib/hooks/useChangelog"
@@ -59,7 +61,7 @@ export function PuntoNuevo() {
   return <span className="absolute -right-0.5 -top-0.5 size-2 rounded-sm bg-primary" aria-hidden="true" />
 }
 
-/** Renglón "Novedades" de la barra lateral (menú móvil y movimiento reducido). */
+/** Renglón "Novedades" de la barra lateral con globo flotante de la ranita cuando hay un aviso nuevo. */
 export function ChangelogButton({ triggerClassName, iconBoxClassName, iconClassName, onOpen }: {
   /** Mismo estilo que los renglones de la navegación. */
   triggerClassName: string
@@ -68,23 +70,56 @@ export function ChangelogButton({ triggerClassName, iconBoxClassName, iconClassN
   /** Al abrir (cierra el menú móvil). */
   onOpen?: () => void
 }) {
-  const { nuevo } = useChangelog()
+  const { nuevo, abierto } = useChangelog()
+  const reduced = useAppReducedMotion()
+  const handleOpen = () => {
+    onOpen?.()
+    abrirChangelog()
+  }
+
   return (
-    <button
-      type="button"
-      className={triggerClassName}
-      aria-label={nuevo ? "Novedades, hay cambios nuevos" : "Novedades"}
-      onClick={() => {
-        onOpen?.()
-        abrirChangelog()
-      }}
-    >
-      <span className={cn("relative grid shrink-0 place-items-center rounded-md text-muted-foreground", iconBoxClassName)}>
-        <Megaphone className={iconClassName} aria-hidden="true" />
-        {nuevo && <PuntoNuevo />}
-      </span>
-      <span className="truncate">Novedades</span>
-    </button>
+    <div className="relative w-full">
+      <AnimatePresence>
+        {nuevo && !abierto && (
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: 4 }}
+            transition={{ duration: reduced ? 0 : 0.2 }}
+            className="absolute bottom-full left-0 right-0 z-30 mb-2"
+          >
+            <button
+              type="button"
+              onClick={handleOpen}
+              className="group ui-floating-surface relative flex w-full items-center gap-2.5 px-2.5 py-2 text-left transition-colors hover:bg-muted"
+            >
+              <FrogMascotLazy state="idle" tamano="chica" showTag={false} className="pointer-events-none shrink-0" />
+              <span className="min-w-0 flex-1 space-y-0.5">
+                <span className="block text-body-sm font-medium leading-tight text-foreground">Hay algo importante</span>
+                <span className="block text-body-sm leading-tight text-muted-foreground">Toca para leerlo</span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-1.5 left-5 size-2.5 rotate-45 border-b border-r border-border bg-card transition-colors group-hover:bg-muted"
+              />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <button
+        type="button"
+        className={triggerClassName}
+        aria-label={nuevo ? "Novedades, hay un aviso importante sin leer" : "Novedades"}
+        onClick={handleOpen}
+      >
+        <span className={cn("relative grid shrink-0 place-items-center rounded-md text-muted-foreground", iconBoxClassName)}>
+          <Megaphone className={iconClassName} aria-hidden="true" />
+          {nuevo && <PuntoNuevo />}
+        </span>
+        <span className="truncate">Novedades</span>
+      </button>
+    </div>
   )
 }
 
@@ -185,7 +220,9 @@ export function Changelog() {
               // Presentación interactiva: mismo alto que las demás para que el modal no salte al paginar.
               // En el teléfono todo el cuerpo se desplaza (no cabe en un alto fijo); desde sm, alto fijo.
               <div className="min-h-0 flex-1 overflow-y-auto bg-card sm:h-[21rem] sm:flex-none sm:overflow-visible">
-                {novedad.interactiva === "firma" ? (
+                {novedad.interactiva === "cierre" ? (
+                  <NovedadCierre />
+                ) : novedad.interactiva === "firma" ? (
                   <NovedadFirma onProbar={consulta => {
                     cerrarChangelog()
                     abrirAsistente(consulta)

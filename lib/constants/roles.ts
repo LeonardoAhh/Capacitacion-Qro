@@ -83,10 +83,6 @@ export const ROLE_POLICIES: Record<AppRole, RolePolicy> = {
   },
 }
 
-export const ROLE_LABELS: Record<AppRole, string> = Object.fromEntries(
-  APP_ROLES.map(role => [role, ROLE_POLICIES[role].label]),
-) as Record<AppRole, string>
-
 /**
  * Rol desconocido o vacío: el más acotado (evaluador). Antes caía en admin, que era de
  * solo lectura; ahora admin tiene todos los permisos.

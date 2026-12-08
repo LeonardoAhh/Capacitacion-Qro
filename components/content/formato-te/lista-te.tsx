@@ -46,19 +46,19 @@ export function ListaTE({ filas, onQuitar }: ListaTEProps) {
     // @container: las columnas se muestran según el ancho de la lista (a media pantalla junto a la
     // vista previa o completa), no según la pantalla.
     <Card asChild className="@container overflow-hidden"><section aria-labelledby="te-hoja">
-      <header className="flex min-h-12 items-center justify-between gap-3 border-b py-1 pl-(--card-padding) pr-2">
+      <header className="flex min-h-(--table-head-height) items-center justify-between gap-3 border-b py-1 pl-(--card-padding) pr-2">
         <h2 id="te-hoja" className="text-label-sm text-foreground">Hoja {actual}</h2>
         <CompactPager label="Hojas del formato" page={actual} totalPages={hojas.length} onPageChange={setPagina} />
       </header>
       <Table className="table-fixed">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead scope="col" className="w-20">No. Emp</TableHead>
+            <TableHead scope="col" className="w-24">No. Emp</TableHead>
             <TableHead scope="col">Empleado</TableHead>
             <TableHead scope="col" className="hidden w-28 @4xl:table-cell">Fecha</TableHead>
             <TableHead scope="col" className="hidden w-32 @2xl:table-cell">Ordinaria</TableHead>
-            <TableHead scope="col" className="w-32">Extraordinaria</TableHead>
-            <TableHead scope="col" className="w-16 text-right">Horas</TableHead>
+            <TableHead scope="col" className="w-36">Extraordinaria</TableHead>
+            <TableHead scope="col" className="w-20 text-right">Horas</TableHead>
             <TableHead className="w-14 px-1"><span className="sr-only">Quitar</span></TableHead>
           </TableRow>
         </TableHeader>
