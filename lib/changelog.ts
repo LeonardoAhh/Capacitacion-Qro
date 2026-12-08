@@ -42,8 +42,8 @@ export interface Novedad {
 
 export const CHANGELOG: readonly Novedad[] = [
   {
-    id: "2026-12-10",
-    fecha: "2026-12-10",
+    id: "2026-12-09",
+    fecha: "2026-12-09",
     titulo: "Nuestro sistema está completo",
     interactiva: "cierre",
     cambios: [
