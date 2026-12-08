@@ -25,7 +25,7 @@ function MuestraBotones() {
 function MuestraLado() {
   return (
     <div className="flex h-20 overflow-hidden rounded-md border bg-card text-body-sm">
-      <div className="dot-grid flex flex-1 items-center justify-center text-muted-foreground">Tu página</div>
+      <div className="flex flex-1 items-center justify-center bg-background text-muted-foreground">Tu página</div>
       <div className="w-2/5 space-y-1.5 border-l bg-muted/40 p-2.5">
         <p className="text-label-sm text-foreground">Avisos</p>
         <p className="truncate text-muted-foreground">2 contratos por vencer</p>

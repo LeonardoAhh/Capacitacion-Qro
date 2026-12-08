@@ -84,10 +84,7 @@ export function computeUniformEntitlement(
 
   const manualDate = manualLastDelivery ? parseIsoDateLocal(manualLastDelivery) : null
   const manualIso = manualDate ? manualLastDelivery!.slice(0, 10) : null
-  const lastDeliveryIso =
-    latestAutoIso && manualIso
-      ? (latestAutoIso >= manualIso ? latestAutoIso : manualIso)
-      : (latestAutoIso ?? manualIso)
+  const lastDeliveryIso = manualIso ?? latestAutoIso
 
   if (!hireDate) {
     return {

@@ -36,6 +36,8 @@ export interface NavLeaf {
   label: string
   href: string
   icon: LucideIcon
+  /** Si se define, solo aparece en esta sección para estos roles (evita duplicar rutas de otro espacio). */
+  onlyRoles?: readonly string[]
 }
 
 export interface NavSection {
@@ -99,6 +101,7 @@ export const NAV_SECTIONS: NavSection[] = [
     collapsible: true,
     items: [
       { label: "Plantilla", href: "/plantilla", icon: UsersRound },
+      { label: "Lockers y Uniformes", href: SAFETY_LOCKERS_PATH, icon: Shirt, onlyRoles: ["auxiliar"] },
       { label: "Categorías", href: "/promociones", icon: Tags },
       { label: "Exámenes", href: "/examenes", icon: ClipboardPenLine },
       { label: "DNC", href: "/dnc", icon: FileSearch },

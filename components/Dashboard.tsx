@@ -157,14 +157,12 @@ export default function Dashboard({ content, headerTitle, headerParents, fullWid
             quickActions={<QuickActions workspace={workspace} />}
             fullWidth={fullWidth}
           />
-          {/* Área de contenido con scroll propio en escritorio; la cuadrícula de puntos va en main y se desplaza con el contenido. */}
-          {/* Área de contenido con scroll propio en escritorio (dot-grid se conserva en globals.css para uso futuro). */}
           <div className="workspace-stage relative isolate">
             <main
               ref={mainRef}
               id={MAIN_CONTENT_ID}
               tabIndex={-1}
-              className="workspace-main dot-grid min-w-0 flex-1 safe-left safe-right"
+              className="workspace-main min-w-0 flex-1 safe-left safe-right"
             >
               {/* Un solo margen inferior: el del contenido, o el área segura del teléfono si es mayor. */}
               <WorkspaceContainer

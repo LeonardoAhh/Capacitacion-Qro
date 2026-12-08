@@ -1,6 +1,8 @@
 import { supabase } from "@/lib/supabase/client"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { clavePuesto } from "@/lib/catalogos/organizacion"
+import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
 
 export interface LockerEmployee {
   id: string
@@ -18,10 +20,28 @@ export interface LockerRow {
   updated_at: string
 }
 
+export type UniformGender = "Hombre" | "Mujer" | "Unisex"
+export type EmployeeGender = "Hombre" | "Mujer"
+export type ShirtType = "Polo" | "Cuello redondo"
+export type UniformStockPool = "ingreso" | "renovacion" | "venta_desgaste"
+
+export const STOCK_POOL_LABELS: Record<UniformStockPool, string> = {
+  ingreso: "Nuevo ingreso",
+  renovacion: "Aniversario",
+  venta_desgaste: "Ventas / Desgaste",
+}
+
+export function poolForMotivo(motivo: UniformDeliveryMotivo): UniformStockPool {
+  if (motivo === "ingreso") return "ingreso"
+  if (motivo === "renovacion") return "renovacion"
+  return "venta_desgaste"
+}
+
 export interface EmployeeUniformSize {
   employee_id: string
   talla_playera: string | null
   talla_calzado: string | null
+  genero: EmployeeGender | null
   locker_no_aplica: boolean
   ultima_entrega: string | null
   updated_at: string
@@ -29,11 +49,21 @@ export interface EmployeeUniformSize {
 
 export interface UniformStockRow {
   id: string
+  inventario: UniformStockPool
   articulo: string
+  tipo: string
+  color: string
+  genero: UniformGender
   talla: string
   cantidad: number
   minimo: number
   updated_at: string
+}
+
+export interface UniformDepartmentRule {
+  departamento_key: string
+  tipo_playera: ShirtType
+  color_playera: string
 }
 
 export type UniformDeliveryMotivo = "ingreso" | "renovacion" | "desgaste" | "venta"
@@ -44,6 +74,9 @@ export interface UniformDeliveryRow {
   employee_numero: string | null
   employee_nombre: string
   articulo: string
+  tipo: string
+  color: string
+  genero: string
   talla: string
   cantidad: number
   motivo: UniformDeliveryMotivo
@@ -58,6 +91,7 @@ export interface LockersWorkspaceData {
   sizes: EmployeeUniformSize[]
   stock: UniformStockRow[]
   deliveries: UniformDeliveryRow[]
+  departmentRules: UniformDepartmentRule[]
 }
 
 const EMPTY_MARKERS = new Set(["", "-", "--", "NINGUNO", "NINGUNA", "SIN LOCKER"])
@@ -151,6 +185,73 @@ export function parseDisplayDateToIso(raw: string): { iso: string | null; error?
   return { iso: `${match[3]}-${match[2]}-${match[1]}` }
 }
 
+export function normalizeDepartmentKey(raw: string | null | undefined): string {
+  if (!raw) return ""
+  return raw
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toUpperCase()
+}
+
+export function resolveShirtRule(
+  departamento: string | null | undefined,
+  rules: readonly UniformDepartmentRule[],
+  puesto?: string | null,
+  tipoPorPuesto?: Record<string, TipoDesempeno>,
+  cycleKind?: "ingreso" | "renovacion",
+): { tipo: ShirtType; color: string } {
+  const key = normalizeDepartmentKey(departamento)
+  const exact = rules.find(r => r.departamento_key === key)
+  const fallback = rules.find(r => r.departamento_key === "DEFAULT")
+  const baseTipo: ShirtType = exact?.tipo_playera ?? fallback?.tipo_playera ?? "Polo"
+  const color = exact?.color_playera ?? fallback?.color_playera ?? "Azul rey"
+
+  // Cuello redondo solo aplica a nuevos ingresos; renovaciones y puestos administrativos/jefatura usan Polo.
+  if (cycleKind && cycleKind !== "ingreso") {
+    return { tipo: "Polo", color }
+  }
+  if (puesto && tipoPorPuesto) {
+    const tipoPuesto = tipoPorPuesto[clavePuesto(puesto)]
+    if (tipoPuesto === "administrativo" || tipoPuesto === "jefe") {
+      return { tipo: "Polo", color }
+    }
+  }
+
+  return { tipo: baseTipo, color }
+}
+
+export function uniformSkuKey(
+  inventario: UniformStockPool,
+  articulo: string,
+  talla: string,
+  tipo = "",
+  color = "",
+  genero: string = "Unisex",
+): string {
+  return [inventario, articulo, tipo, color, genero, talla]
+    .map(v => v.trim().toLowerCase())
+    .join("::")
+}
+
+export function formatVariantLabel(parts: {
+  articulo?: string
+  tipo?: string
+  color?: string
+  genero?: string
+  talla?: string
+}): string {
+  const tokens = [
+    parts.articulo,
+    parts.tipo,
+    parts.color,
+    parts.genero && parts.genero !== "Unisex" ? parts.genero : "",
+    parts.talla,
+  ].filter((v): v is string => Boolean(v && v.trim()))
+  return tokens.join(" ")
+}
+
 export function compareNumericText(a: string, b: string): number {
   return a.localeCompare(b, "es", { numeric: true, sensitivity: "base" })
 }
@@ -161,7 +262,7 @@ async function currentUserId(): Promise<string | null> {
 }
 
 export async function loadLockersWorkspaceData(): Promise<LockersWorkspaceData> {
-  const [employees, lockers, sizes, stock, deliveries] = await Promise.all([
+  const [employees, lockers, sizes, stock, deliveries, departmentRules] = await Promise.all([
     fetchAllRows<LockerEmployee>(
       "employees",
       "id, numero, nombre, departamento, puesto, area, fecha_ingreso",
@@ -174,21 +275,31 @@ export async function loadLockersWorkspaceData(): Promise<LockersWorkspaceData> 
     ),
     fetchAllRows<EmployeeUniformSize>(
       "employee_uniform_sizes",
-      "employee_id, talla_playera, talla_calzado, locker_no_aplica, ultima_entrega, updated_at",
+      "employee_id, talla_playera, talla_calzado, genero, locker_no_aplica, ultima_entrega, updated_at",
     ),
     fetchAllRows<UniformStockRow>(
       "uniform_stock",
-      "id, articulo, talla, cantidad, minimo, updated_at",
-      query => query.order("articulo", { ascending: true }).order("talla", { ascending: true }),
+      "id, inventario, articulo, tipo, color, genero, talla, cantidad, minimo, updated_at",
+      query => query
+        .order("inventario", { ascending: true })
+        .order("articulo", { ascending: true })
+        .order("tipo", { ascending: true })
+        .order("color", { ascending: true })
+        .order("genero", { ascending: true })
+        .order("talla", { ascending: true }),
     ),
     fetchAllRows<UniformDeliveryRow>(
       "uniform_deliveries",
-      "id, employee_id, employee_numero, employee_nombre, articulo, talla, cantidad, motivo, ciclo, firma, delivered_at",
+      "id, employee_id, employee_numero, employee_nombre, articulo, tipo, color, genero, talla, cantidad, motivo, ciclo, firma, delivered_at",
       query => query.order("delivered_at", { ascending: false }),
+    ),
+    fetchAllRows<UniformDepartmentRule>(
+      "uniform_department_rules",
+      "departamento_key, tipo_playera, color_playera",
     ),
   ])
 
-  return { employees, lockers, sizes, stock, deliveries }
+  return { employees, lockers, sizes, stock, deliveries, departmentRules }
 }
 
 export async function assignEmployeeLocker(
@@ -290,6 +401,7 @@ export async function saveEmployeeUniformSizes(
   employeeId: string,
   tallaPlayera: string | null,
   tallaCalzado: string | null,
+  genero?: EmployeeGender | null,
 ): Promise<EmployeeUniformSize> {
   const checkedShirt = validateShirtSize(tallaPlayera)
   if (checkedShirt.error) throw new Error(checkedShirt.error)
@@ -298,22 +410,43 @@ export async function saveEmployeeUniformSizes(
 
   const userId = await currentUserId()
   const now = new Date().toISOString()
-  const payload = {
+  const payload: Record<string, unknown> = {
     employee_id: employeeId,
     talla_playera: checkedShirt.value,
     talla_calzado: checkedShoe.value,
     updated_at: now,
     updated_by: userId,
   }
+  if (genero !== undefined) payload.genero = genero
 
   const { data, error } = await supabase
     .from("employee_uniform_sizes")
     .upsert(payload, { onConflict: "employee_id" })
-    .select("employee_id, talla_playera, talla_calzado, locker_no_aplica, ultima_entrega, updated_at")
+    .select("employee_id, talla_playera, talla_calzado, genero, locker_no_aplica, ultima_entrega, updated_at")
     .single()
 
   if (error) throw new Error(describeSupabaseError(error, "No se pudieron guardar las tallas."))
   return data as EmployeeUniformSize
+}
+
+export async function saveEmployeeGender(
+  employeeId: string,
+  genero: EmployeeGender | null,
+): Promise<void> {
+  const userId = await currentUserId()
+  const now = new Date().toISOString()
+  const { error } = await supabase
+    .from("employee_uniform_sizes")
+    .upsert(
+      {
+        employee_id: employeeId,
+        genero,
+        updated_at: now,
+        updated_by: userId,
+      },
+      { onConflict: "employee_id" },
+    )
+  if (error) throw new Error(describeSupabaseError(error, "No se pudo guardar el corte."))
 }
 
 export async function saveEmployeeLastDeliveryDate(
@@ -336,36 +469,67 @@ export async function saveEmployeeLastDeliveryDate(
   if (error) throw new Error(describeSupabaseError(error, "No se pudo guardar la fecha de última entrega."))
 }
 
-export async function createUniformStockItem(
-  articulo: string,
-  talla: string,
-  cantidad: number,
-  minimo: number,
-): Promise<UniformStockRow> {
-  const cleanArticulo = articulo.trim()
-  const cleanTalla = talla.trim().toUpperCase()
-  if (!cleanArticulo) throw new Error("Escribe el nombre del artículo.")
-  if (!cleanTalla) throw new Error("Escribe la talla.")
-  if (!Number.isInteger(cantidad) || cantidad < 0) throw new Error("La existencia debe ser un número entero mayor o igual a 0.")
-  if (!Number.isInteger(minimo) || minimo < 0) throw new Error("El stock debe ser un número entero mayor o igual a 0.")
+export async function createUniformStockItem(params: {
+  inventario: UniformStockPool
+  articulo: string
+  tipo: string
+  color: string
+  genero: UniformGender
+  talla: string
+  cantidad: number
+  minimo: number
+}): Promise<UniformStockRow> {
+  const rawArt = params.articulo.trim().toLowerCase()
+  const cleanArticulo = rawArt === "playera" ? "Playera" : rawArt === "calzado" ? "Calzado" : ""
+  if (!cleanArticulo) throw new Error('Solo se permite "Playera" o "Calzado".')
+
+  const isCalzado = cleanArticulo === "Calzado"
+  const cleanTipo = isCalzado ? "" : params.tipo.trim()
+  const cleanColor = isCalzado ? "" : params.color.trim()
+  const cleanGenero: UniformGender =
+    isCalzado || cleanTipo === "Cuello redondo" ? "Unisex" : params.genero
+
+  if (!isCalzado && cleanTipo !== "Polo" && cleanTipo !== "Cuello redondo") {
+    throw new Error('Selecciona el tipo de playera ("Polo" o "Cuello redondo").')
+  }
+  if (!isCalzado && !cleanColor) {
+    throw new Error("Selecciona el color de la playera.")
+  }
+
+  const sizeCheck = isCalzado ? validateShoeSize(params.talla) : validateShirtSize(params.talla)
+  if (sizeCheck.error || !sizeCheck.value) {
+    throw new Error(sizeCheck.error ?? "Escribe una talla válida.")
+  }
+  const cleanTalla = sizeCheck.value
+
+  if (!Number.isInteger(params.cantidad) || params.cantidad < 0) throw new Error("La existencia debe ser un número entero mayor o igual a 0.")
+  if (!Number.isInteger(params.minimo) || params.minimo < 0) throw new Error("El stock debe ser un número entero mayor o igual a 0.")
 
   const userId = await currentUserId()
   const now = new Date().toISOString()
   const { data, error } = await supabase
     .from("uniform_stock")
     .insert({
+      inventario: params.inventario,
       articulo: cleanArticulo,
+      tipo: cleanTipo,
+      color: cleanColor,
+      genero: cleanGenero,
       talla: cleanTalla,
-      cantidad,
-      minimo,
+      cantidad: params.cantidad,
+      minimo: params.minimo,
       updated_at: now,
       updated_by: userId,
     })
-    .select("id, articulo, talla, cantidad, minimo, updated_at")
+    .select("id, inventario, articulo, tipo, color, genero, talla, cantidad, minimo, updated_at")
     .single()
 
   if (error) {
-    if (error.code === "23505") throw new Error(`Ya existe ${cleanArticulo} en talla ${cleanTalla}.`)
+    if (error.code === "23505") {
+      throw new Error(
+        `Ya existe ${formatVariantLabel({ articulo: cleanArticulo, tipo: cleanTipo, color: cleanColor, genero: cleanGenero, talla: cleanTalla })} en ${STOCK_POOL_LABELS[params.inventario]}.`,
+      )
+    }
     throw new Error(describeSupabaseError(error, "No se pudo agregar al stock."))
   }
   return data as UniformStockRow
@@ -381,7 +545,7 @@ export async function updateUniformStockItem(
     .from("uniform_stock")
     .update({ ...patch, updated_at: now, updated_by: userId })
     .eq("id", id)
-    .select("id, articulo, talla, cantidad, minimo, updated_at")
+    .select("id, inventario, articulo, tipo, color, genero, talla, cantidad, minimo, updated_at")
     .single()
 
   if (error) throw new Error(describeSupabaseError(error, "No se pudo actualizar el stock."))
@@ -401,6 +565,7 @@ export async function deliverUniformItem(
   motivo: UniformDeliveryMotivo = "renovacion",
   ciclo: string | null = null,
   firma: string | null = null,
+  variant: { tipo?: string; color?: string; genero?: UniformGender } = {},
 ): Promise<number> {
   const { data, error } = await supabase.rpc("deliver_uniform_item", {
     p_employee_id: employeeId,
@@ -410,6 +575,9 @@ export async function deliverUniformItem(
     p_motivo: motivo,
     p_ciclo: ciclo,
     p_firma: firma,
+    p_tipo: variant.tipo ?? "",
+    p_color: variant.color ?? "",
+    p_genero: variant.genero ?? "Unisex",
   })
   if (error) throw new Error(describeSupabaseError(error, "No se pudo registrar la entrega."))
   return typeof data === "number" ? data : 0

@@ -1,5 +1,5 @@
 import { SETTINGS_PATH, type WorkspaceId } from "@/lib/navigation"
-import { OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_LOCKERS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 
 /**
@@ -31,6 +31,8 @@ export interface RolePolicy {
   canCapturePlantilla: boolean
   /** Crea, edita y borra hallazgos de Seguridad e Higiene y su evidencia. */
   canManageSafety: boolean
+  /** Consulta y opera Lockers y Uniformes (tallas, stock, entregas con firma). */
+  canManageLockers: boolean
   /** Ve las evaluaciones de toda la empresa y la captura tardía. */
   supervisesEvaluations: boolean
   /** En /plantilla solo ve la pestaña de empleados. */
@@ -47,37 +49,37 @@ export const ROLE_POLICIES: Record<AppRole, RolePolicy> = {
   dev: {
     label: "Desarrollador", workspaces: ["training", "safety"],
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
-    canManageSafety: true, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
+    canManageSafety: true, canManageLockers: true, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
   // Igual que dev en Capacitación, sin las herramientas de desarrollador (Configuración avanzada y
   // asignaciones de evaluadores), que son solo del rol dev.
   analista: {
     label: "Analista", workspaces: TRAINING,
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
-    canManageSafety: false, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
+    canManageSafety: false, canManageLockers: false, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
   // Los mismos poderes que dev (ambos espacios y edición completa).
   admin: {
     label: "Administrador", workspaces: ["training", "safety"],
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
-    canManageSafety: true, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
+    canManageSafety: true, canManageLockers: true, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
   auxiliar: {
     label: "Auxiliar", workspaces: TRAINING, home: "/plantilla",
-    routes: ["/plantilla", "/plantilla/empleado/*"],
+    routes: ["/plantilla", "/plantilla/empleado/*", SAFETY_LOCKERS_PATH],
     canEdit: false, readOnly: true, canEvaluate: false, canCapturePlantilla: true,
-    canManageSafety: false, supervisesEvaluations: false, employeesOnly: true, canViewEmployeeAccidents: false,
+    canManageSafety: false, canManageLockers: true, supervisesEvaluations: false, employeesOnly: true, canViewEmployeeAccidents: false,
   },
   ehs: {
     label: "EHS", workspaces: SAFETY,
     canEdit: false, readOnly: false, canEvaluate: false, canCapturePlantilla: false,
-    canManageSafety: true, supervisesEvaluations: false, employeesOnly: false, canViewEmployeeAccidents: false,
+    canManageSafety: true, canManageLockers: true, supervisesEvaluations: false, employeesOnly: false, canViewEmployeeAccidents: false,
   },
   evaluador: {
     label: "Evaluador", workspaces: [], home: "/desempeno",
     routes: [DESEMPENO.routes.home, `${DESEMPENO.routes.pending}/*`],
     canEdit: false, readOnly: true, canEvaluate: true, canCapturePlantilla: false,
-    canManageSafety: false, supervisesEvaluations: false, employeesOnly: false, canViewEmployeeAccidents: false,
+    canManageSafety: false, canManageLockers: false, supervisesEvaluations: false, employeesOnly: false, canViewEmployeeAccidents: false,
   },
 }
 

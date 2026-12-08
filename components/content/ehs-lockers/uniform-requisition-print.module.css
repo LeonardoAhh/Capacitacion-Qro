@@ -1,0 +1,406 @@
+/* ===================================================
+   FORMATO: REQUISICIÓN DE COMPRA (RG-PRO-003 Rev. 0)
+   Hoja 1: Requisición completa en tamaño carta, B&N.
+   Hoja 2 (opcional): Anexo con detalle de tallas.
+   =================================================== */
+
+.printRoot {
+  --pr-text: #000000;
+  --pr-muted: #222222;
+  --pr-border: #000000;
+  --pr-bg: #ffffff;
+  --pr-tint: #ffffff;
+
+  width: 100%;
+  max-width: 8.5in;
+  margin: 0 auto;
+  padding: 0;
+  background: var(--pr-bg);
+  color: var(--pr-text);
+  font-size: 9.5pt;
+  line-height: 1.25;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sheet {
+  min-height: 10.95in;
+  display: flex;
+  flex-direction: column;
+  padding: 0.35in 0.42in;
+  box-sizing: border-box;
+}
+
+.annexSheet {
+  min-height: 10.95in;
+  display: flex;
+  flex-direction: column;
+  padding: 0.35in 0.42in;
+  box-sizing: border-box;
+  page-break-before: always;
+  break-before: page;
+}
+
+/* ── Encabezado ── */
+.headerGrid {
+  display: grid;
+  grid-template-columns: 140px 1fr 140px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.logo {
+  max-height: 44px;
+  width: auto;
+  filter: grayscale(100%) contrast(1.2);
+}
+
+.title {
+  margin: 0;
+  text-align: center;
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.metaRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.folioTable {
+  border-collapse: collapse;
+  font-size: 8.5pt;
+}
+
+.folioTable td {
+  border: 1px solid var(--pr-border);
+  padding: 2px 10px;
+  text-align: center;
+  background: var(--pr-tint);
+}
+
+.folioLabel {
+  font-weight: 700;
+  min-width: 96px;
+}
+
+.folioPart {
+  min-width: 52px;
+  font-weight: 600;
+}
+
+.dateRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 9pt;
+}
+
+.inlineLine {
+  display: inline-block;
+  border-bottom: 1px solid var(--pr-border);
+  padding: 0 10px 1px;
+  min-width: 110px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.inlineLineWide {
+  display: inline-block;
+  border-bottom: 1px solid var(--pr-border);
+  padding: 0 8px 1px;
+  min-width: 160px;
+}
+
+.deptRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 9pt;
+}
+
+.deptLabel {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.deptValue {
+  flex: 1;
+  border-bottom: 1px solid var(--pr-border);
+  padding: 0 12px 1px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ── Cajas con banda de título (Razón Social, Motivo, Cotizaciones) ── */
+.sectionBox {
+  border: 1px solid var(--pr-border);
+  margin-bottom: 7px;
+}
+
+.sectionHeader {
+  border-bottom: 1px solid var(--pr-border);
+  text-align: center;
+  font-weight: 700;
+  font-size: 9pt;
+  padding: 2px 6px;
+  text-transform: uppercase;
+  background: var(--pr-tint);
+}
+
+.razonGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 6px 16px;
+  gap: 12px;
+  align-items: center;
+}
+
+.checkOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 9pt;
+}
+
+.checkBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 14px;
+  border: 1px solid var(--pr-border);
+  font-size: 8.5pt;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ── Tabla de partidas ── */
+.itemsTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 7px;
+  font-size: 8.5pt;
+}
+
+.itemsTable th,
+.itemsTable td {
+  border: 1px solid var(--pr-border);
+  padding: 3px 5px;
+  vertical-align: middle;
+}
+
+.itemsTable th {
+  text-align: center;
+  font-weight: 700;
+  background: var(--pr-tint);
+}
+
+.colPartida { width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+.colCant { width: 60px; text-align: center; font-variant-numeric: tabular-nums; }
+.colUnidad { width: 64px; text-align: center; }
+.colClave { width: 64px; text-align: center; }
+.colDesc { text-align: center; }
+.colProv { width: 130px; text-align: center; font-weight: 700; text-transform: uppercase; }
+
+.descMain {
+  font-weight: 400;
+}
+
+.descCost {
+  margin-top: 1px;
+  font-size: 8pt;
+  color: var(--pr-muted);
+}
+
+.emptyRow td {
+  height: 15px;
+  padding: 0;
+}
+
+/* ── Motivo de la solicitud ── */
+.motivoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 10px;
+  padding: 6px 10px;
+}
+
+.otroLine {
+  flex: 1;
+  border-bottom: 1px solid var(--pr-border);
+  min-width: 60px;
+  padding: 0 4px;
+  font-size: 8.5pt;
+}
+
+.footnote {
+  font-size: 7.5pt;
+  margin: -4px 0 6px;
+}
+
+/* ── Observaciones ── */
+.obsLabel {
+  font-weight: 700;
+  font-size: 8.5pt;
+  margin-bottom: 2px;
+}
+
+.obsBox {
+  border: 1px solid var(--pr-border);
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: 8.5pt;
+  margin-bottom: 7px;
+  white-space: pre-wrap;
+}
+
+/* ── Totales y condiciones de pago ── */
+.totalsTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 7px;
+  font-size: 8.5pt;
+}
+
+.totalsTable td {
+  border-top: 1px solid var(--pr-border);
+  border-bottom: 1px solid var(--pr-border);
+  padding: 2px 6px;
+}
+
+.payTerms {
+  font-weight: 700;
+  width: 64%;
+  vertical-align: middle;
+}
+
+.totLabel {
+  border-left: 1px solid var(--pr-border);
+  border-right: 1px solid var(--pr-border);
+  font-weight: 700;
+  text-align: right;
+  width: 14%;
+  white-space: nowrap;
+}
+
+.totAmount {
+  border-right: 1px solid var(--pr-border);
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  width: 15%;
+  white-space: nowrap;
+}
+
+.totCurrency {
+  text-align: center;
+  font-weight: 600;
+  width: 7%;
+}
+
+/* ── Cotizaciones ── */
+.quoteIntro {
+  font-size: 8pt;
+  padding: 4px 10px 3px;
+}
+
+.quoteWrap {
+  padding: 0 10px 6px;
+}
+
+.quoteTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8pt;
+}
+
+.quoteTable th,
+.quoteTable td {
+  border: 1px solid var(--pr-border);
+  padding: 2px 6px;
+  text-align: center;
+  height: 16px;
+}
+
+.quoteTable th {
+  font-weight: 600;
+  background: var(--pr-tint);
+}
+
+/* ── Firmas y pie ── */
+.signatures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin-top: 32px;
+  text-align: center;
+  font-size: 8pt;
+}
+
+.sigLine {
+  border-top: 1px solid var(--pr-border);
+  padding-top: 3px;
+}
+
+.sigRole {
+  font-size: 7.5pt;
+  color: var(--pr-muted);
+}
+
+.footerCode {
+  display: flex;
+  justify-content: flex-end;
+  gap: 18px;
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 8pt;
+  font-weight: 700;
+}
+
+/* ── Hoja 2: Anexo de tallas ── */
+.annexMeta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8.5pt;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--pr-border);
+  padding-bottom: 4px;
+}
+
+.annexTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.5pt;
+}
+
+.annexTable th,
+.annexTable td {
+  border: 1px solid var(--pr-border);
+  padding: 3px 6px;
+  text-align: left;
+}
+
+.annexTable th {
+  background: var(--pr-tint);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 8pt;
+}
+
+.annexNum {
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.annexTotalRow td {
+  font-weight: 700;
+  background: var(--pr-tint);
+}

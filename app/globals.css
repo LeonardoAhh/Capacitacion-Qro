@@ -139,9 +139,9 @@
         /* Aire entre el header y el contenido: igual al margen lateral del contenedor (16 / 24 / 32px). */
         --workspace-content-padding-y: 1rem;
         /* Elevación nivel 2 — Floating (design.md) y velo de modales. */
-        --floating-shadow: 0 2px 2px hsl(0 0% 0% / 0.04), 0 8px 16px -4px hsl(0 0% 0% / 0.06);
+        --floating-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.8), 0 1px 2px hsl(0 0% 0% / 0.05), 0 10px 24px -6px hsl(0 0% 0% / 0.08);
         /* Cards y filas que se pueden pulsar, al pasar el mouse: se elevan un poco más. */
-        --floating-shadow-hover: 0 4px 6px hsl(0 0% 0% / 0.05), 0 14px 28px -8px hsl(0 0% 0% / 0.12);
+        --floating-shadow-hover: inset 0 1px 0 hsl(0 0% 100% / 0.9), 0 4px 8px hsl(0 0% 0% / 0.06), 0 18px 34px -10px hsl(0 0% 0% / 0.14);
         /* Campo del asistente: elevación que cabe en los 16px de margen de su ventana (que recorta).
            Alcance máximo hacia abajo: 12px en reposo y 14px con foco. */
         --composer-shadow: 0 1px 2px hsl(0 0% 0% / 0.04), 0 4px 12px -4px hsl(0 0% 0% / 0.08);
@@ -294,8 +294,8 @@
          * Elevación en oscuro: la sombra del tema claro (negro al 4–6%) no se ve sobre un fondo casi
          * negro. Aquí la sombra es más fuerte y lleva un brillo de 1px arriba, como luz sobre el borde.
          */
-        --floating-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.05), 0 2px 4px hsl(0 0% 0% / 0.4), 0 10px 24px -6px hsl(0 0% 0% / 0.55);
-        --floating-shadow-hover: inset 0 1px 0 hsl(0 0% 100% / 0.07), 0 4px 8px hsl(0 0% 0% / 0.45), 0 16px 36px -8px hsl(0 0% 0% / 0.65);
+        --floating-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.07), 0 2px 6px hsl(0 0% 0% / 0.45), 0 14px 32px -8px hsl(0 0% 0% / 0.62);
+        --floating-shadow-hover: inset 0 1px 0 hsl(0 0% 100% / 0.1), 0 6px 12px hsl(0 0% 0% / 0.5), 0 20px 42px -10px hsl(0 0% 0% / 0.72);
         --composer-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.04), 0 1px 2px hsl(0 0% 0% / 0.35), 0 4px 12px -4px hsl(0 0% 0% / 0.5);
         --composer-shadow-focus: inset 0 1px 0 hsl(0 0% 100% / 0.06), 0 2px 4px hsl(0 0% 0% / 0.4), 0 6px 16px -8px hsl(0 0% 0% / 0.6);
 
@@ -759,11 +759,8 @@ body {
         padding: env(safe-area-inset-top, 0px) 0 0 0;
     }
 
-    /*
-     * Unión curva entre barra lateral y header: en lugar de dos líneas que se cruzan en ángulo recto,
-     * una sola línea en "L" invertida. Corre bajo el header y dobla con 12px hacia abajo por el borde
-     * del contenido. Sin márgenes ni panel. El evaluador (sin header) conserva la línea de la barra.
-     */
+    /* Escenario elevado del workspace en escritorio: marco limpio de 12px con borde y sombra floating
+       sobre el fondo neutro de sidebar/header (sin patrón de puntos). */
     .workspace-shell[data-layout="app"]:not([data-framed="true"]):not([data-desktop-header="none"]) .workspace-sidebar-inner {
         border-right-width: 0;
     }
@@ -773,9 +770,15 @@ body {
     }
 
     .workspace-shell[data-layout="app"]:not([data-framed="true"]):not([data-desktop-header="none"]) .workspace-stage {
-        border-top: 1px solid hsl(var(--border));
-        border-left: 1px solid hsl(var(--border));
-        border-top-left-radius: 0.75rem;
+        margin: 0 0.75rem 0.75rem 0;
+        border: 1px solid hsl(var(--border));
+        border-radius: 0.75rem;
+        background-color: hsl(var(--background));
+        box-shadow: var(--floating-shadow);
+    }
+
+    .workspace-shell[data-layout="app"]:not([data-framed="true"]):not([data-desktop-header="none"]):has(.workspace-sidebar[data-collapsed="true"]) .workspace-stage {
+        margin-left: 0.75rem;
     }
 
     /* Pantallas de transición y selección de espacio a pantalla completa sin marco ni margen exterior. */

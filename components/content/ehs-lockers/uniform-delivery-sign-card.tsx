@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SignaturePad } from "@/components/ui/signature-pad"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import type { UniformDeliveryMotivo } from "./lockers-data"
+import { formatVariantLabel, type UniformDeliveryMotivo, type UniformGender } from "./lockers-data"
 import { MOTIVO_LABELS } from "./uniform-entitlement"
 
 export interface PendingUniformDelivery {
@@ -14,6 +14,9 @@ export interface PendingUniformDelivery {
   employeeNumero: string | null
   employeeNombre: string
   articulo: "Playera" | "Calzado"
+  tipo: string
+  color: string
+  genero: UniformGender
   talla: string
   cantidad: number
   motivo: UniformDeliveryMotivo
@@ -67,7 +70,7 @@ export function UniformDeliverySignCard({
             {employeeDisplay}
           </p>
           <p className="text-body-sm tabular-nums text-muted-foreground">
-            Recibe {pending.cantidad} {pending.articulo} talla {pending.talla}
+            Recibe {pending.cantidad} {formatVariantLabel(pending)}
           </p>
         </div>
 

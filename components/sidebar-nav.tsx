@@ -109,12 +109,14 @@ export function SidebarNav({
   onNavigate?: () => void
   workspace: WorkspaceId
 }) {
-  const { canAccess } = useRole()
+  const { role, canAccess } = useRole()
 
   const { flat, groups, activeHref, activeGroup } = useMemo(() => {
     const sections: VisibleSection[] = getWorkspaceNavSections(workspace)
       .map((section) => {
-        const items = section.items.filter((leaf) => canAccess(leaf.href))
+        const items = section.items.filter(
+          (leaf) => canAccess(leaf.href) && (!leaf.onlyRoles || leaf.onlyRoles.includes(role)),
+        )
         return {
           label: section.label,
           collapsible: section.collapsible === true,
@@ -132,7 +134,7 @@ export function SidebarNav({
       activeHref: active?.href,
       activeGroup: active && sections.find((section) => section.collapsible && section.items.includes(active))?.label,
     }
-  }, [workspace, canAccess, pathname])
+  }, [workspace, canAccess, role, pathname])
 
   // Acordeón: un grupo abierto a la vez; el de la página actual se abre al llegar a ella.
   const [openGroup, setOpenGroup] = useOpenNavGroup(activeGroup)

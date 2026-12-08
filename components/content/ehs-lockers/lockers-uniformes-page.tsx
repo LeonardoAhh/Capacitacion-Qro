@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { useRole } from "@/lib/hooks/useRole"
 import { loadLockersWorkspaceData, type LockersWorkspaceData } from "./lockers-data"
 import { LockersTab } from "./lockers-tab"
@@ -36,7 +37,8 @@ function LoadingSkeleton() {
 }
 
 export function LockersUniformesPage() {
-  const { canManageSafety: canEdit } = useRole()
+  const { canManageLockers: canEdit } = useRole()
+  const { catalogo } = useCatalogoOrganizacional()
   const [section, setSection] = useState<LockersSection>("lockers")
   const [data, setData] = useState<LockersWorkspaceData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -86,6 +88,8 @@ export function LockersUniformesPage() {
             sizes={data.sizes}
             stock={data.stock}
             deliveries={data.deliveries}
+            departmentRules={data.departmentRules}
+            tipoPorPuesto={catalogo.tipoPorPuesto}
             canEdit={canEdit}
             onRefresh={refresh}
           />
@@ -95,6 +99,8 @@ export function LockersUniformesPage() {
             sizes={data.sizes}
             stock={data.stock}
             deliveries={data.deliveries}
+            departmentRules={data.departmentRules}
+            tipoPorPuesto={catalogo.tipoPorPuesto}
             canEdit={canEdit}
             onRefresh={refresh}
           />

@@ -90,20 +90,24 @@ function MuestraLockers() {
   )
 }
 
-/** Vista compacta de dotación de uniformes (30 días / aniversario con firma). */
+/** Vista compacta de dotación de uniformes (3 inventarios, firma y requisición). */
 function MuestraUniformes() {
   return (
     <div className="space-y-1.5 rounded-md border bg-card px-3 py-2">
       <div className="flex items-center justify-between gap-2 text-body-sm">
-        <span className="tabular-nums text-foreground">Nuevo ingreso (30 días) · 3 playeras, 1 calzado</span>
+        <span className="tabular-nums text-foreground">Nuevo ingreso (30 días) · Cuello redondo</span>
         <Badge variant="warning" size="sm">Pendiente</Badge>
       </div>
       <div className="flex items-center justify-between gap-2 border-t pt-1.5 text-body-sm text-muted-foreground">
-        <span>Cambio por desgaste descuenta cupo; venta solo stock.</span>
+        <span>Aniversario · Polo H/M (3 playeras, 1 calzado)</span>
         <span className="inline-flex shrink-0 items-center gap-1 text-success">
           <BadgeCheck className="size-3.5" aria-hidden="true" />
           Con firma
         </span>
+      </div>
+      <div className="flex items-center justify-between gap-2 border-t pt-1.5 text-body-sm text-muted-foreground">
+        <span>Requisición RG-PRO-003 con anexo de tallas</span>
+        <Badge variant="secondary" size="sm">Carta B/N</Badge>
       </div>
     </div>
   )
@@ -155,7 +159,7 @@ const TEMAS: readonly TemaConversado[] = [
     icon: Shirt,
     titulo: "Stock y entregas",
     pregunta: "¿Cómo funcionan las entregas de uniformes?",
-    respuesta: "Lleva existencias por talla, ve pendientes a 30 días o aniversario y pide firma en pantalla al entregar para descontar el stock.",
+    respuesta: "Lleva 3 inventarios (nuevo ingreso, aniversario y ventas/desgaste), registra entregas con firma en pantalla y genera la requisición RG-PRO-003 en carta con detalle de tallas.",
     entrega: <MuestraUniformes />,
   },
 ]

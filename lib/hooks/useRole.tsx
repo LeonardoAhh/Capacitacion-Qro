@@ -18,6 +18,7 @@ export type RoleContextType = {
   canEvaluate: boolean
   canCapturePlantilla: boolean
   canManageSafety: boolean
+  canManageLockers: boolean
   supervisesEvaluations: boolean
   employeesOnly: boolean
   canViewEmployeeAccidents: boolean
@@ -39,6 +40,7 @@ function permissions(role: AppRole, signedIn: boolean) {
     canEvaluate: signedIn && policy.canEvaluate,
     canCapturePlantilla: signedIn && policy.canCapturePlantilla,
     canManageSafety: signedIn && policy.canManageSafety,
+    canManageLockers: signedIn && policy.canManageLockers,
     supervisesEvaluations: signedIn && policy.supervisesEvaluations,
     employeesOnly: policy.employeesOnly,
     canViewEmployeeAccidents: signedIn && policy.canViewEmployeeAccidents,

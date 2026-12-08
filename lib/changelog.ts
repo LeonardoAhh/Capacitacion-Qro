@@ -52,7 +52,7 @@ export const CHANGELOG: readonly Novedad[] = [
       { seccion: "General", texto: "Recursos Humanos firma después en Cumplimiento y la evaluación cuenta como recibida." },
       { seccion: "General", texto: "Imprimir sigue igual. Si la evaluación se firmó en pantalla, el formato impreso sale con las firmas." },
       { seccion: "General", texto: "Nuevo módulo Lockers y Uniformes en Seguridad e Higiene: asigna lockers, tallas y marca No aplica directo en la tabla; al dar de baja a alguien, su locker queda disponible solo." },
-      { seccion: "General", texto: "Stock de uniformes por talla, entregas pendientes a 30 días y aniversario (3 playeras y 1 calzado), cambio por desgaste o venta, todo con firma en pantalla." },
+      { seccion: "General", texto: "Stock de uniformes en 3 inventarios (nuevo ingreso, aniversario y ventas/desgaste), entregas pendientes con firma en pantalla y requisición RG-PRO-003 en carta con anexo de tallas." },
     ],
   },
   {

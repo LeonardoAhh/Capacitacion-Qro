@@ -172,7 +172,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
   // vuelve el campo real, del mismo ancho, en su lugar.
   const campo = (
     <button ref={toggleRef} type="button" onClick={openSearch} aria-label={label} aria-keyshortcuts="Control+K Meta+K" aria-expanded={open}
-      className="header-search flex h-(--control-height-sm) items-center gap-2 rounded-md border border-input bg-card px-3 text-left text-body-md text-muted-foreground transition-colors hover:border-muted-foreground md:text-body-sm">
+      className="header-search flex h-(--control-height-sm) items-center gap-2 rounded-md border border-border bg-background px-3 text-left text-body-md text-muted-foreground transition-colors hover:border-muted-foreground hover:bg-muted hover:text-foreground md:text-body-sm">
       <Search className="size-4 shrink-0" aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate">{props.placeholder ?? "Buscar…"}</span>
       <Kbd>{teclaMod} K</Kbd>
@@ -187,6 +187,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
         }}>
         {/* Compacto: mismo alto y texto que el campo a la vista, para que al cambiar no se mueva nada. */}
         <SearchInput {...props} size="sm" label={label} value={value} onValueChange={onValueChange} autoFocus={open}
+          className="[&_input]:border-border [&_input]:bg-background [&_input]:hover:border-muted-foreground [&_input]:focus:border-muted-foreground"
           onKeyDown={event => {
             if (event.key !== "Escape") return
             event.preventDefault()
