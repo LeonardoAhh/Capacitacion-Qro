@@ -37,9 +37,8 @@ export interface ApiResponse<T> {
 }
 
 // ─── Caché compartida ────────────────────────────────────────────────────────
-// Cada página monta su propio Dashboard (barra lateral, menú de cuenta…). Sin
-// caché, cada navegación volvía a consultar el perfil y el avatar. Ahora se
-// consulta una vez por usuario y todas las instancias leen el mismo dato.
+// Barra lateral, menú de cuenta y otras partes leen el perfil por separado: se
+// consulta una vez por usuario y todas leen el mismo dato.
 
 interface ProfileEntry {
   profile: UserProfile | null

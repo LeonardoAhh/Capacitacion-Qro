@@ -7,8 +7,8 @@ import { useSyncExternalStore } from "react"
  * y solo uno está abierto a la vez. Guarda:
  * - la clave del panel abierto, para que el botón del header y el panel se entiendan aunque vivan
  *   en lugares distintos (el asistente está en el layout para conservar la conversación);
- * - el lugar a la derecha del workspace donde se monta el panel en escritorio. Cada página monta
- *   su propio Dashboard, así que se usa el último que se registró.
+ * - el lugar a la derecha del workspace donde se monta el panel en escritorio (lo registra
+ *   WorkspaceShell; se usa el último que se registró).
  */
 const lugares: HTMLElement[] = []
 let abierto: string | null = null

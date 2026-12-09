@@ -1,27 +1,8 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode, useCallback, useMemo, ViewTransition } from "react"
-import { usePathname, useRouter } from "next/navigation"
-import Sidebar, { useSidebar } from "@/components/sidebar"
-import { InstallPrompt } from "@/components/install-prompt"
-import { Changelog } from "@/components/changelog"
-import { useMarcarPaginaLista } from "@/lib/asistente/disponible"
-import { registrarLugarPanel } from "@/lib/panel-derecho"
-import Header, { type HeaderCrumb } from "@/components/header"
-import { useRole, useUser } from "@/lib/hooks"
-import { homeFor } from "@/lib/constants/roles"
-import { WorkspaceContainer } from "@/components/ui/workspace-container"
-import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
-import { AppTransition } from "@/components/app-transition"
-import { useActiveWorkspace } from "@/lib/hooks/useActiveWorkspace"
-import { LOGIN_PATH, MAIN_CONTENT_ID, WORKSPACE_OPTIONS, type WorkspaceId } from "@/lib/navigation"
-import { useSignOut } from "@/components/signout-overlay"
-import { useWorkspaceSwitch } from "@/components/workspace-switch-overlay"
-import { HeaderSearchSlot } from "@/components/ui/header-search"
-import { HeaderTrailContext, type HeaderTrailSetter, type TrailLevel } from "@/components/ui/header-trail"
-import { QuickActions } from "@/components/quick-actions"
-import { notify } from "@/lib/notify"
-import { confirmUnsavedChanges } from "@/lib/unsaved-changes"
+import { useContext, useLayoutEffect, type ReactNode, ViewTransition } from "react"
+import type { HeaderCrumb } from "@/components/header"
+import { ConfigPaginaContext } from "@/components/workspace-shell"
 import { cn } from "@/lib/utils"
 
 interface DashboardProps {
@@ -34,159 +15,27 @@ interface DashboardProps {
   fillHeight?: boolean
 }
 
+/**
+ * Contenido de una página del espacio de trabajo. El marco (barra lateral, header y main) es
+ * WorkspaceShell, en el layout de (workspace): aquí solo se le dice el título, la ruta, el ancho y el
+ * alto que pide esta página, antes de pintar.
+ */
 export default function Dashboard({ content, headerTitle, headerParents, fullWidth = false, fillHeight = false }: DashboardProps) {
-  const pathname = usePathname()
-  const router = useRouter()
-  // En escritorio el scroll ocurre en <main>; en móvil, en la ventana (las líneas lo siguen por defecto).
-  const mainRef = useRef<HTMLElement>(null)
-  // Lugar del header para la búsqueda de la página (HeaderSearch).
-  const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null)
-  // Niveles que la página suma a la ruta del header (apartado activo, detalle abierto).
-  const [trail, setTrail] = useState<Record<number, TrailLevel>>({})
-  const setTrailLevel = useCallback<HeaderTrailSetter>((nivel, valor) => {
-    setTrail(actual => {
-      if (!valor && !(nivel in actual)) return actual
-      const siguiente = { ...actual }
-      if (valor) siguiente[nivel] = valor
-      else delete siguiente[nivel]
-      return siguiente
-    })
-  }, [])
-  const trailOrdenado = useMemo(() => Object.entries(trail).sort(([a], [b]) => Number(a) - Number(b)).map(([, nivel]) => nivel), [trail])
-  const desktop = useMediaQuery(DESKTOP_QUERY)
-  const { user, loading: userLoading } = useUser()
-  const { signingOut } = useSignOut()
-  const { role, workspaces, canAccess, isEvaluador, loading: roleLoading } = useRole()
-  const {
-    showMobileSidebar,
-    setShowMobileSidebar,
-    openMobileSidebar,
-    isSidebarCollapsed,
-    toggleSidebar,
-    isSidebarReady,
-  } = useSidebar({ allowToggle: !isEvaluador })
-  const [storedWorkspace, setWorkspace] = useActiveWorkspace()
-  // Un espacio guardado que el rol ya no tiene cae en su primero permitido (o Capacitación si no elige espacio).
-  const workspace = storedWorkspace && !workspaces.includes(storedWorkspace)
-    ? workspaces[0] ?? "training"
-    : storedWorkspace
-  const allowed = canAccess(pathname ?? "")
-  const showWorkspaceSwitch = useWorkspaceSwitch()
+  const configurar = useContext(ConfigPaginaContext)
+  if (!configurar) throw new Error("Dashboard va dentro del layout de (workspace)")
+  const clave = JSON.stringify(headerParents ?? null)
 
-  const handleWorkspaceChange = async (nextWorkspace: WorkspaceId) => {
-    if (nextWorkspace === workspace || !workspaces.includes(nextWorkspace)) return
-    try {
-      if (!(await confirmUnsavedChanges())) return
-    } catch (error) {
-      console.error("Could not confirm unsaved changes before switching workspace:", error)
-      notify.error("No se pudo revisar si hay cambios sin guardar")
-      return
-    }
-    const targetPath = homeFor(role, nextWorkspace, { mobile: !desktop })
-    const label = WORKSPACE_OPTIONS.find(option => option.id === nextWorkspace)?.label ?? ""
-    if (pathname !== targetPath) router.prefetch(targetPath)
-    // La capa cubre primero la pantalla; el cambio de barra lateral y de ruta ocurre ya tapado.
-    showWorkspaceSwitch(label, targetPath, () => {
-      setWorkspace(nextWorkspace)
-      if (pathname !== targetPath) router.push(targetPath)
-    })
-  }
-
-  // Cada rol solo abre sus rutas (lib/constants/roles); durante el cierre de sesión no redirige al inicio del rol por defecto.
-  useEffect(() => {
-    if (roleLoading || userLoading || signingOut) return
-    if (!user) {
-      router.replace(LOGIN_PATH)
-      return
-    }
-    if (!allowed) {
-      router.replace(homeFor(role, workspace ?? undefined, { mobile: !desktop }))
-    }
-  }, [allowed, desktop, role, roleLoading, router, signingOut, user, userLoading, workspace])
-
-  // Header y barra lateral se muestran ya con el rol resuelto: no necesitan revisar la carga.
-  // El espacio de trabajo solo falta al hidratar; al navegar entre páginas ya está.
-  const cargando = roleLoading || userLoading || !user || !workspace || !allowed
-  // El asistente aparece solo con la página ya cargada (nunca en pantallas de carga ni al cerrar sesión).
-  useMarcarPaginaLista(!cargando && !signingOut)
-  if (cargando) return <AppTransition message="Cargando espacio de trabajo…" />
+  useLayoutEffect(() => {
+    configurar({ headerTitle, headerParents: clave === "null" ? undefined : JSON.parse(clave), fullWidth, fillHeight })
+  }, [configurar, headerTitle, clave, fullWidth, fillHeight])
 
   return (
-    // La barra de estado la reserva el header en móvil y el contenedor en escritorio (globals.css).
-    // Un solo panel enmarcado (.workspace-panel) envuelve barra lateral, header y main.
-    <div className="workspace-shell bg-background" data-layout="app" data-desktop-header={isEvaluador ? "none" : undefined}>
-      {/* Skip link accesible */}
-      <a
-        href={`#${MAIN_CONTENT_ID}`}
-        className="sr-only transition-colors focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-(--z-capa)
-                   focus:rounded-md focus:border focus:border-border focus:bg-card focus:px-4 focus:py-3
-                   focus:text-body-md focus:font-medium"
-      >
-        Saltar al contenido
-      </a>
-
-      {/* Solo dentro del workspace: en el login no se invita a instalar ni se anuncian novedades. */}
-      <InstallPrompt waitForChangelog />
-      <Changelog />
-
-      <div className="workspace-panel">
-        <Sidebar
-          showMobileSidebar={showMobileSidebar}
-          setShowMobileSidebar={setShowMobileSidebar}
-          // El evaluador no tiene header en escritorio (sin control para mostrarla): su barra siempre se ve.
-          isCollapsed={isSidebarCollapsed && !isEvaluador}
-          isReady={isSidebarReady}
-          workspace={workspace}
-          onWorkspaceChange={handleWorkspaceChange}
-          showStatus={isEvaluador}
-          showNovedades
-        />
-
-        <div className="workspace-frame">
-          <Header
-            title={headerTitle}
-            parents={headerParents}
-            trail={trailOrdenado}
-            showMobileSidebar={showMobileSidebar}
-            onOpenSidebar={openMobileSidebar}
-            sidebarCollapsed={isSidebarCollapsed}
-            onToggleSidebar={toggleSidebar}
-            mobileOnly={isEvaluador}
-            searchSlotRef={setSearchSlot}
-            quickActions={<QuickActions workspace={workspace} />}
-            fullWidth={fullWidth}
-          />
-          <div className="workspace-stage relative isolate">
-            <main
-              ref={mainRef}
-              id={MAIN_CONTENT_ID}
-              tabIndex={-1}
-              className="workspace-main min-w-0 flex-1 safe-left safe-right"
-            >
-              {/* Un solo margen inferior: el del contenido, o el área segura del teléfono si es mayor. */}
-              <WorkspaceContainer
-                fullWidth={fullWidth}
-                className={cn(
-                  "pt-(--workspace-content-padding-y) pb-[max(var(--workspace-content-padding-y),env(safe-area-inset-bottom,0px))]",
-                  fillHeight && "lg:flex lg:h-full lg:flex-col",
-                )}
-              >
-                {/* Al cambiar de página, la anterior se desvanece rápido (pagina-sale, globals.css) mientras
-                    la nueva sube y aparece (page-enter): un fundido cruzado. Header y barra no se mueven. */}
-                <ViewTransition enter="none" exit="pagina-sale" default="none">
-                  <div className={cn("page-enter min-w-0 space-y-6 dense:space-y-4", fillHeight && "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col")}>
-                    <HeaderTrailContext.Provider value={setTrailLevel}>
-                      <HeaderSearchSlot.Provider value={searchSlot}>{content}</HeaderSearchSlot.Provider>
-                    </HeaderTrailContext.Provider>
-                  </div>
-                </ViewTransition>
-              </WorkspaceContainer>
-            </main>
-          </div>
-        </div>
-        {/* Lugar del panel derecho en escritorio (asistente y avisos, SidePanel): angosta main. */}
-        <div ref={registrarLugarPanel} className="contents" />
+    // Al cambiar de página, la anterior se desvanece rápido (pagina-sale, globals.css) mientras la
+    // nueva sube y aparece (page-enter): un fundido cruzado. Header y barra no se mueven.
+    <ViewTransition enter="none" exit="pagina-sale" default="none">
+      <div className={cn("page-enter min-w-0 space-y-6 dense:space-y-4", fillHeight && "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col")}>
+        {content}
       </div>
-    </div>
+    </ViewTransition>
   )
 }

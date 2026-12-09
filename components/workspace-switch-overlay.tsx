@@ -33,7 +33,7 @@ function normalizePath(path: string | null): string {
  * Transición al cambiar de espacio de trabajo (Capacitación ⇄ Seguridad e Higiene): la misma
  * capa de carga de la app con "Entrando a …" cubre primero la pantalla, luego ejecuta el cambio
  * de barra lateral y de ruta ya tapado, y se retira con fundido al llegar al inicio del espacio.
- * Vive en el layout porque cada página monta su propio Dashboard.
+ * Vive en el layout raíz: cubre también el paso de un espacio a otro y las pantallas de carga.
  */
 export function WorkspaceSwitchProvider({ children }: { children: ReactNode }) {
   const [destino, setDestino] = useState<Destino | null>(null)

@@ -1,12 +1,15 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
+import { useAppReducedMotion } from "@/components/app-transition"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Pista } from "@/components/ui/tooltip"
 import { useRole } from "@/lib/hooks/useRole"
 import { useUser } from "@/lib/hooks/useUser"
 import { supabase } from "@/lib/supabase/client"
 import { CONECTADO_MS } from "@/lib/version-app"
+import { SPRINGS } from "@/lib/motion"
 
 interface Conectado { user_id: string; nombre: string; avatar_url: string | null }
 
@@ -27,6 +30,7 @@ export function SidebarConectados() {
   const userId = useUser().user?.id
   const [conectados, setConectados] = useState<Conectado[]>([])
   const esDev = role === "dev"
+  const reducido = useAppReducedMotion()
 
   useEffect(() => {
     if (!esDev) return
@@ -52,30 +56,44 @@ export function SidebarConectados() {
   if (!esDev || !otros.length) return null
   const ocultos = otros.slice(VISIBLES)
 
+  // Solo entran o salen quienes se conectan o desconectan con la barra a la vista; la primera
+  // carga aparece sin animar.
+  const animar = {
+    layout: "position" as const,
+    initial: { opacity: 0, scale: 0.6 },
+    animate: { opacity: 1, scale: 1 },
+    exit: { opacity: 0, scale: 0.6 },
+    transition: reducido ? { duration: 0 } : SPRINGS.chip,
+  }
+
   return (
-    <div className="flex shrink-0 items-center gap-2 px-5 pb-2">
-      <h2 className="text-eyebrow uppercase text-muted-foreground">
-        Conectados <span className="tabular-nums">· {otros.length}</span>
-      </h2>
+    // Avatares primero y la fila al revés: si la etiqueta no cabe junto a ellos, baja a una segunda
+    // línea que el alto fijo oculta, y los avatares siempre se ven.
+    <div className="mb-2 flex h-7 shrink-0 flex-row-reverse flex-wrap items-center justify-end gap-x-2 overflow-hidden px-5">
       <ul className="flex items-center -space-x-1.5">
+        <AnimatePresence initial={false}>
         {otros.slice(0, VISIBLES).map(c => (
-          <li key={c.user_id}>
+          <motion.li key={c.user_id} {...animar}>
             <Pista texto={c.nombre}><Avatar className="size-6 ring-2 ring-sidebar">
               {c.avatar_url && <AvatarImage src={c.avatar_url} alt="" className="object-cover" />}
               <AvatarFallback aria-hidden="true" className={AVATAR}>{iniciales(c.nombre)}</AvatarFallback>
               <span className="sr-only">{c.nombre}</span>
             </Avatar></Pista>
-          </li>
+          </motion.li>
         ))}
         {ocultos.length > 0 && (
-          <li>
+          <motion.li key="mas" {...animar}>
             <Pista texto={ocultos.map(c => c.nombre).join(", ")}><span className={AVATAR}>
               <span aria-hidden="true">+{ocultos.length}</span>
               <span className="sr-only">También conectados: {ocultos.map(c => c.nombre).join(", ")}</span>
             </span></Pista>
-          </li>
+          </motion.li>
         )}
+        </AnimatePresence>
       </ul>
+      <h2 className="whitespace-nowrap text-eyebrow uppercase text-muted-foreground">
+        Conectados <span className="tabular-nums">· {otros.length}</span>
+      </h2>
     </div>
   )
 }
