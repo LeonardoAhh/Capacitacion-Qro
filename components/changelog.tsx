@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { NovedadAsistente } from "@/components/asistente/novedad-asistente"
 import { NovedadMejoras } from "@/components/asistente/novedad-mejoras"
 import { NovedadFirma } from "@/components/asistente/novedad-firma"
+import { NovedadReclutamiento } from "@/components/asistente/novedad-reclutamiento"
 import { NovedadCierre } from "@/components/asistente/novedad-cierre"
 import { NovedadAsistenteFunciones } from "@/components/asistente/novedad-asistente-funciones"
 import { abrirAsistente, abrirChangelog, CHANGELOG, cerrarChangelog, type Novedad, type SeccionNovedad } from "@/lib/changelog"
@@ -225,6 +226,11 @@ export function Changelog() {
                   <NovedadCierre />
                 ) : novedad.interactiva === "firma" ? (
                   <NovedadFirma onProbar={consulta => {
+                    cerrarChangelog()
+                    abrirAsistente(consulta)
+                  }} />
+                ) : novedad.interactiva === "reclutamiento" ? (
+                  <NovedadReclutamiento onProbar={consulta => {
                     cerrarChangelog()
                     abrirAsistente(consulta)
                   }} />

@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { BadgeCheck, CalendarPlus, EllipsisVertical, Trash2, X } from "lucide-react"
+import { CalendarPlus, EllipsisVertical } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -101,7 +101,7 @@ export function AusenciasPage() {
           <Table className="table-fixed">
             <caption className="sr-only">Solicitudes de ausencia</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Solicitante</TableHead>
                 <TableHead scope="col" className="hidden w-28 sm:table-cell">Tipo</TableHead>
                 <TableHead scope="col" className="w-48">Fechas</TableHead>
@@ -123,11 +123,11 @@ export function AusenciasPage() {
                       {ausencia.requiere_excepcion && <span className="block truncate text-body-sm text-warning-deep">Excepción de anticipación</span>}
                     </TableCell>
                     <TableCell className="hidden text-body-sm sm:table-cell">{etiquetaTipo(ausencia.tipo)}</TableCell>
-                    <TableCell className="text-body-sm tabular-nums">
+                    <TableCell className="text-body-sm">
                       {formatFechaCorta(ausencia.inicio)}{ausencia.fin !== ausencia.inicio && ` – ${formatFechaCorta(ausencia.fin)}`}
                       <span className="block md:hidden"><Badge variant={estado.tono} size="sm">{estado.label}</Badge></span>
                     </TableCell>
-                    <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground lg:table-cell">{formatFechaCorta(ausencia.solicitada_en.slice(0, 10))}</TableCell>
+                    <TableCell className="hidden text-body-sm text-muted-foreground lg:table-cell">{formatFechaCorta(ausencia.solicitada_en.slice(0, 10))}</TableCell>
                     <TableCell className="hidden md:table-cell"><Badge variant={estado.tono} size="sm">{estado.label}</Badge></TableCell>
                     <TableCell className="px-1 py-0 text-center">
                       {(puedeEliminar || (esDev && pendiente)) && (
@@ -141,15 +141,15 @@ export function AusenciasPage() {
                           <DropdownMenuContent align="end">
                             {esDev && pendiente && <>
                               <DropdownMenuItem onSelect={() => void accion(ausencia, () => revisarAusencia(ausencia.id, "autorizada"), "Solicitud autorizada")}>
-                                <BadgeCheck aria-hidden="true" />Autorizar
+                                Autorizar
                               </DropdownMenuItem>
                               <DropdownMenuItem onSelect={() => void accion(ausencia, () => revisarAusencia(ausencia.id, "rechazada"), "Solicitud rechazada")}>
-                                <X aria-hidden="true" />Rechazar
+                                Rechazar
                               </DropdownMenuItem>
                             </>}
                             {puedeEliminar && (
-                              <DropdownMenuItem className="text-destructive" onSelect={() => void eliminar(ausencia)}>
-                                <Trash2 aria-hidden="true" />Eliminar
+                              <DropdownMenuItem destructive onSelect={() => void eliminar(ausencia)}>
+                                Eliminar
                               </DropdownMenuItem>
                             )}
                           </DropdownMenuContent>

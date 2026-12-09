@@ -67,7 +67,7 @@ export function VacantesPage() {
             <Table className="table-fixed">
               <caption className="sr-only">Vacantes por puesto y área</caption>
               <TableHeader>
-                <TableRow className="hover:bg-transparent">
+                <TableRow>
                   <TableHead scope="col">Puesto</TableHead>
                   <TableHead scope="col" className="hidden lg:table-cell">Área</TableHead>
                   <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Ocupados</TableHead>
@@ -85,9 +85,9 @@ export function VacantesPage() {
                         <span className="block truncate text-body-sm text-muted-foreground lg:hidden">{ubicacion}</span>
                       </TableCell>
                       <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{ubicacion}</TableCell>
-                      <TableCell className="hidden text-right tabular-nums sm:table-cell">{v.ocupados} de {v.autorizados + v.respaldo}</TableCell>
-                      <TableCell className="text-right tabular-nums"><Faltan n={v.faltanPlantilla} tono="text-destructive" /></TableCell>
-                      <TableCell className="text-right tabular-nums"><Faltan n={v.faltanRespaldo} tono="text-warning-deep" /></TableCell>
+                      <TableCell className="hidden text-right sm:table-cell">{v.ocupados} de {v.autorizados + v.respaldo}</TableCell>
+                      <TableCell className="text-right"><Faltan n={v.faltanPlantilla} tono="text-destructive" /></TableCell>
+                      <TableCell className="text-right"><Faltan n={v.faltanRespaldo} tono="text-warning-deep" /></TableCell>
                     </TableRow>
                   )
                 })}

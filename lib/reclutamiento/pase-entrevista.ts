@@ -3,6 +3,7 @@
  * rys. Es un documento para compartir: colores y tamaños fijos (papel blanco, tinta negra), fuera
  * de los tokens de pantalla, igual que los formatos impresos. Solo en el navegador.
  */
+import { COMPANY_CITY, COMPANY_NAME, COMPANY_PARK, COMPANY_STREET } from "@/lib/constants/company"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 
 export interface DatosPase {
@@ -16,14 +17,14 @@ export interface DatosPase {
 
 const PASE = {
   titulo: "Pase de entrevista",
-  empresa: "VIÑOPLASTIC",
+  empresa: COMPANY_NAME.toLocaleUpperCase("es-MX"),
   candidato: "Candidato(a)",
   puesto: "Puesto",
   fecha: "Fecha",
   reclutador: "Acude con",
   ubicacion: "Ubicación",
-  lugar: "Parque Industrial Querétaro",
-  domicilio: "Av. La Montaña 98, Santa Rosa Jáuregui, Qro.",
+  lugar: COMPANY_PARK,
+  domicilio: `${COMPANY_STREET}, ${COMPANY_CITY}`,
   identificacion: "Presenta tu INE original en caseta de vigilancia",
   acceso: "Válido para un solo acceso · Personal e intransferible",
 } as const

@@ -71,7 +71,7 @@ function Bloque({ bloque }: { bloque: BloqueMarkdown }) {
         <div className={cn("overflow-hidden rounded-md border", corteTabla(bloque.encabezados.length).tabla)}>
           <Table className="text-body-sm">
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 {bloque.encabezados.map((encabezado, col) => (
                   <TableHead key={col} scope="col" className={cn(bloque.numericas[col] && "text-right")}>
                     {enLinea(encabezado)}

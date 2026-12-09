@@ -3,6 +3,10 @@
  * validación del JSON pegado, totales del mes, resumen por día y comparativa.
  */
 
+import type { ReglaFestivo } from "@/lib/reclutamiento/parametros"
+import { CATEGORY_META } from "@/lib/constants/incidencias"
+import type { IncidenciaCategory } from "@/lib/hooks/useIncidencias"
+
 export interface ReporteFila {
   mes: string
   numero_empleado: string
@@ -29,25 +33,6 @@ export interface ReporteResumen {
 
 export type ReporteTotales = Omit<ReporteResumen, "id" | "created_at">
 
-export const INCIDENCIAS: Record<string, string> = {
-  "-": "No contratado",
-  A: "Asistencia",
-  F: "Falta injustificada",
-  DF: "Día festivo",
-  FJ: "Falta justificada",
-  S: "Sanción",
-  P: "Permiso",
-  CT: "Cambio de turno",
-  I: "Incapacidad",
-  V: "Vacaciones",
-  TXT: "Tiempo por tiempo",
-  D: "Descanso",
-  PH: "Permiso por horas",
-  X: "Sin incidencia",
-}
-
-/** Meta de ausentismo (%): arriba es alerta y arriba del doble, crítico. */
-export const META_AUSENTISMO = 2.5
 
 const SIN_INCIDENCIA = new Set(["-", "X", "A", "D", "DF", "B"])
 /** Ausencias que cuentan para el % diario del calendario. */
@@ -56,26 +41,20 @@ const AUSENCIA_DEL_DIA = new Set(["F", "P", "I"])
 const AUSENTISMO_MES = new Set(["F", "FJ", "S", "P", "I"])
 
 export const esIncidencia = (codigo: string | undefined) => !!codigo && !SIN_INCIDENCIA.has(codigo)
-export const nombreIncidencia = (codigo: string) => INCIDENCIAS[codigo] ?? codigo
 
 export type TonoAusentismo = "success" | "warning" | "destructive"
-export function tonoAusentismo(pct: number): TonoAusentismo {
-  if (pct > META_AUSENTISMO * 2) return "destructive"
-  if (pct > META_AUSENTISMO) return "warning"
+/** Ausentismo contra la meta (parametros_reclutamiento.meta_ausentismo): arriba alerta, arriba del doble crítico. */
+export function tonoAusentismo(pct: number, meta: number): TonoAusentismo {
+  if (pct > meta * 2) return "destructive"
+  if (pct > meta) return "warning"
   return "success"
 }
 
-/** Tono del % de incidencias de un área en un día. */
-export function tonoArea(pct: number): TonoAusentismo {
-  if (pct > 15) return "destructive"
-  if (pct > 5) return "warning"
+/** Tono del % de incidencias de un área en un día (area_alerta y area_critica). */
+export function tonoArea(pct: number, umbrales: { area_alerta: number; area_critica: number }): TonoAusentismo {
+  if (pct > umbrales.area_critica) return "destructive"
+  if (pct > umbrales.area_alerta) return "warning"
   return "success"
-}
-
-export function tonoIncidencia(codigo: string): "destructive" | "warning" | "info" {
-  if (codigo === "F" || codigo === "S" || codigo === "I") return "destructive"
-  if (codigo === "V") return "info"
-  return "warning"
 }
 
 const redondear = (valor: number) => Math.round(valor * 100) / 100
@@ -92,29 +71,18 @@ export function formatMes(mes: string) {
   return `${MESES[Number(numero) - 1] ?? numero} ${anio}`
 }
 
-type ReglaFestivo = { label: string; month: number } & ({ day: number } | { weekday: number; occurrence: number })
-const FESTIVOS: readonly ReglaFestivo[] = [
-  { label: "Año Nuevo", month: 0, day: 1 },
-  { label: "Día de la Constitución", month: 1, weekday: 1, occurrence: 1 },
-  { label: "Natalicio de Benito Juárez", month: 2, weekday: 1, occurrence: 3 },
-  { label: "Día del Trabajo", month: 4, day: 1 },
-  { label: "Día de las Madres", month: 4, day: 10 },
-  { label: "Independencia", month: 8, day: 16 },
-  { label: "Revolución", month: 10, weekday: 1, occurrence: 3 },
-  { label: "Navidad", month: 11, day: 25 },
-]
 
-/** Festivos del año por "MM-DD". */
-export function festivosDelAnio(anio: number): Record<string, string> {
+/** Festivos del año por "MM-DD", con las reglas de parametros_reclutamiento.festivos (mes 1-12). */
+export function festivosDelAnio(anio: number, reglas: readonly ReglaFestivo[]): Record<string, string> {
   const festivos: Record<string, string> = {}
-  for (const regla of FESTIVOS) {
+  for (const regla of reglas) {
     let dia: number
-    if ("day" in regla) dia = regla.day
+    if ("dia" in regla) dia = regla.dia
     else {
-      const primero = new Date(anio, regla.month, 1).getDay()
-      dia = 1 + ((regla.weekday - primero + 7) % 7) + (regla.occurrence - 1) * 7
+      const primero = new Date(anio, regla.mes - 1, 1).getDay()
+      dia = 1 + ((regla.dia_semana - primero + 7) % 7) + (regla.ocurrencia - 1) * 7
     }
-    festivos[`${String(regla.month + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`] = regla.label
+    festivos[`${String(regla.mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`] = regla.label
   }
   return festivos
 }
@@ -324,4 +292,22 @@ export function trimestres(resumenes: ReporteResumen[]): Trimestre[] {
     .map(({ anio, trimestre, ausentismo, disponibles }) => ({
       anio, trimestre, pctAusentismo: disponibles ? redondear((ausentismo / disponibles) * 100) : 0,
     }))
+}
+
+/**
+ * Totales del mes por empleado y categoría de Incidencias (lib/constants/incidencias, por su
+ * código), para llenar la tabla incidencias al guardar el reporte. Solo códigos del catálogo.
+ */
+export function incidenciasDelMes(filas: ReporteFila[]): Map<string, Map<IncidenciaCategory, number>> {
+  const porCodigo = new Map(Object.entries(CATEGORY_META).map(([categoria, meta]) => [meta.codigo, categoria as IncidenciaCategory]))
+  const porEmpleado = new Map<string, Map<IncidenciaCategory, number>>()
+  for (const fila of filas) {
+    const totales = porEmpleado.get(fila.numero_empleado) ?? new Map<IncidenciaCategory, number>()
+    for (const codigo of Object.values(fila.days)) {
+      const categoria = porCodigo.get(codigo)
+      if (categoria) totales.set(categoria, (totales.get(categoria) ?? 0) + 1)
+    }
+    porEmpleado.set(fila.numero_empleado, totales)
+  }
+  return porEmpleado
 }

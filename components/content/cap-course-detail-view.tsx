@@ -103,7 +103,7 @@ export function CapCourseDetailView({
         <Card className="overflow-hidden">
           <Table aria-label={`Cargando empleados asignados a ${nombrePropio(course.name)}`} aria-busy="true" className="table-fixed">
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Empleado</TableHead>
                 <TableHead scope="col" className="hidden md:table-cell">Puesto</TableHead>
                 <TableHead scope="col" className="hidden w-28 sm:table-cell">Fecha</TableHead>
@@ -133,7 +133,7 @@ export function CapCourseDetailView({
           <Table className="table-fixed">
             <caption className="sr-only">Empleados asignados a {nombrePropio(course.name)}</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Empleado</TableHead>
                 <TableHead scope="col" className="hidden md:table-cell">Puesto</TableHead>
                 <TableHead scope="col" className="hidden w-28 sm:table-cell">Fecha</TableHead>

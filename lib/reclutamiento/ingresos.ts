@@ -2,6 +2,7 @@
  * Ingresos de la semana (Reclutamiento › Rutas): formatos impresos de credencial y contratos y la
  * asignación de ruta de quienes ingresan, como /forms de rys. Sin React ni Supabase.
  */
+import { COMPANY_CITY, COMPANY_LEGAL_NAME, COMPANY_PARK, COMPANY_PHONES, COMPANY_STREET } from "@/lib/constants/company"
 import { deISO, inicioSemana, semanaIso, sumarDias } from "@/lib/fechas"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { llave, turnoDe, type CatalogoRutas } from "./rutas"
@@ -21,9 +22,9 @@ export const COLUMNAS_INGRESO = "numero, nombre, puesto, fecha_ingreso, turno, c
 
 /** Textos fijos de los formatos impresos, tal como en rys. */
 export const FORMATOS_INGRESO = {
-  empresa: "Viñoplastic Inyección SA de CV",
-  lugar: "Santa Rosa Jáuregui, Qro.",
-  domicilio: "Av. La Montaña N.98 Parque Industrial Querétaro, Tel: 55-63-26-5881 y 2-40-95-39 Ext. 300",
+  empresa: COMPANY_LEGAL_NAME,
+  lugar: COMPANY_CITY,
+  domicilio: `${COMPANY_STREET}, ${COMPANY_PARK}, Tel: ${COMPANY_PHONES}`,
   credencial: {
     titulo: "RESPONSIVA DE ENTREGA DE CREDENCIAL DE TABAJADOR",
     introduccion: "Por medio de la presente carta responsiva, en virtud de que ingreso a laborar a esta empresa Viñoplastic Inyección S.A DE C.V declaro que asumo la responsabilidad del resguardo y uso adecuado de mi credencial como trabajador de esta empresa:",

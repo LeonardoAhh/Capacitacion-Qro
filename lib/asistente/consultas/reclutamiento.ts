@@ -196,10 +196,18 @@ const consultarCandidatos: ToolDefinition = {
   },
   allowed: role => canAccessRoute(role, RECRUITMENT_CANDIDATES_PATH),
   execute: async (args, ctx) => {
-    const [candidatos, reclutadores] = await Promise.all([
+    const [candidatos, reclutadores, parametros] = await Promise.all([
       leerTodas<Candidato>(ctx.supabase, "candidatos", COLUMNAS_CANDIDATO),
       leerTodas<{ id: string; nombre: string; nombre_corto: string; en_metricas: boolean }>(ctx.supabase, "reclutadores", "id, nombre, nombre_corto, en_metricas"),
+      leerTodas<{ clave: string; valor: unknown }>(ctx.supabase, "parametros_reclutamiento", "clave, valor"),
     ])
+    // Meta y fuente de Pauta desde parametros_reclutamiento, igual que la pantalla de Indicadores.
+    const parametro = (clave: string) => parametros.find(p => p.clave === clave)?.valor
+    const pauta = {
+      meta_pauta: Number(parametro("meta_pauta")),
+      meta_pauta_reclutador: Number(parametro("meta_pauta_reclutador")),
+      fuente_pauta: String(parametro("fuente_pauta") ?? ""),
+    }
     agregarAccion(ctx, "Abrir Candidatos", RECRUITMENT_CANDIDATES_PATH)
     agregarAccion(ctx, "Abrir Indicadores", RECRUITMENT_METRICS_PATH)
     const hoy = fechaHoyIso()
@@ -223,10 +231,10 @@ const consultarCandidatos: ToolDefinition = {
       metricas_del_mes: {
         mes,
         por_reclutador: resumenPorReclutador(candidatos, reclutadores, mes).map(({ id: _id, ...r }) => r),
-        pauta_por_semana: semanasPauta(candidatos, mes, null),
+        pauta_por_semana: semanasPauta(candidatos, mes, null, pauta),
       },
       resumen_whatsapp: resumenCandidatos(candidatos, nombreReclutador, hoy),
-      nota: "Si piden el resumen o algo para copiar o mandar, entrega resumen_whatsapp tal cual dentro de un bloque ```mensaje```. Las métricas del mes cuentan candidatos por fecha de entrevista; Pauta usa semanas de miércoles a martes con meta de 14 contrataciones (7 por reclutador). El pase de entrevista se genera como imagen en la ficha del candidato.",
+      nota: `Si piden el resumen o algo para copiar o mandar, entrega resumen_whatsapp tal cual dentro de un bloque \`\`\`mensaje\`\`\`. Las métricas del mes cuentan candidatos por fecha de entrevista; Pauta usa semanas de miércoles a martes con meta de ${pauta.meta_pauta} contrataciones (${pauta.meta_pauta_reclutador} por reclutador). El pase de entrevista se genera como imagen en la ficha del candidato.`,
     }
   },
 }

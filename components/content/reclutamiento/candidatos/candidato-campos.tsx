@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { departamentoEn } from "@/lib/catalogos/organizacion"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
-import { ETAPAS, FUENTES, type DatosCandidato, type Etapa } from "@/lib/reclutamiento/candidatos"
+import { ETAPAS, type DatosCandidato, type Etapa } from "@/lib/reclutamiento/candidatos"
+import { useParametrosReclutamiento } from "@/lib/reclutamiento/parametros"
 import { useReclutadores } from "@/lib/reclutamiento/reclutadores"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 
@@ -20,6 +21,8 @@ const conActual = (opciones: readonly string[], actual: string | null) => actual
  * catálogo de cp; el reclutador, del catálogo de Reclutamiento (activos, más el que ya tenga).
  */
 export function CandidatoCampos({ datos, onChange }: { datos: DatosCandidato; onChange: (datos: DatosCandidato) => void }) {
+  // Fuentes de candidatos: parametros_reclutamiento.fuentes.
+  const { parametros } = useParametrosReclutamiento()
   const id = useId()
   const set = (cambios: Partial<DatosCandidato>) => onChange({ ...datos, ...cambios })
   const { catalogo, loading } = useCatalogoOrganizacional()
@@ -67,7 +70,7 @@ export function CandidatoCampos({ datos, onChange }: { datos: DatosCandidato; on
         lista("reclutador", datos.reclutador_id,
           (reclutadores ?? []).filter(r => r.activo || r.id === datos.reclutador_id).map(r => ({ value: r.id, label: nombrePropio(r.nombre) })),
           reclutador_id => set({ reclutador_id }), !reclutadores))}
-      {campo("fuente", "Fuente", lista("fuente", datos.fuente, conActual(FUENTES, datos.fuente).map(f => ({ value: f, label: f })), fuente => set({ fuente })))}
+      {campo("fuente", "Fuente", lista("fuente", datos.fuente, conActual(parametros?.fuentes ?? [], datos.fuente).map(f => ({ value: f, label: f })), fuente => set({ fuente }), !parametros))}
       {campo("aplicacion", "Fecha de contacto",
         <DateTextInput id={`${id}-aplicacion`} value={datos.fecha_aplicacion} onValueChange={fecha_aplicacion => set({ fecha_aplicacion })} className="min-w-0" />)}
       {campo("cita", "Fecha de entrevista",

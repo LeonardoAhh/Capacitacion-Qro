@@ -33,16 +33,20 @@ export interface ModalHeaderProps {
  * Reserva el carril de la barra de scroll (scrollbar-gutter: stable, igual que main): el contenido
  * no se recorre cuando aparece la barra.
  * `className` acomoda el contenido (p. ej. "space-y-4"); `bodyClassName` cambia el contenedor con
- * scroll (p. ej. otro relleno).
+ * scroll (p. ej. otro relleno, de al menos 4px por el margen de anillos de foco).
+ * `flush`: contenido de borde a borde (una tabla): sin relleno y sin ese margen, que sin relleno
+ * desbordaría y sacaría la barra de scroll aunque todo quepa; tampoco reserva el carril de la
+ * barra, que dejaría una franja vacía junto a la tabla.
  */
-export function ModalBody({ className, bodyClassName, children }: {
+export function ModalBody({ className, bodyClassName, flush = false, children }: {
   className?: string
   bodyClassName?: string
+  flush?: boolean
   children: React.ReactNode
 }) {
   return (
-    <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-(--card-padding) [scrollbar-gutter:stable]", bodyClassName)}>
-      <AutoHeight className={className}>{children}</AutoHeight>
+    <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-(--card-padding) [scrollbar-gutter:stable]", flush && "p-0 [scrollbar-gutter:auto]", bodyClassName)}>
+      <AutoHeight className={className} ringMargin={!flush}>{children}</AutoHeight>
     </div>
   )
 }

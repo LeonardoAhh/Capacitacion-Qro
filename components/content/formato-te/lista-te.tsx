@@ -52,7 +52,7 @@ export function ListaTE({ filas, onQuitar }: ListaTEProps) {
       </header>
       <Table className="table-fixed">
         <TableHeader>
-          <TableRow className="hover:bg-transparent">
+          <TableRow>
             <TableHead scope="col" className="w-24">No. Emp</TableHead>
             <TableHead scope="col">Empleado</TableHead>
             <TableHead scope="col" className="hidden w-28 @4xl:table-cell">Fecha</TableHead>

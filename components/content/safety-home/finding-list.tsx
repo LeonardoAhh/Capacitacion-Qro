@@ -124,7 +124,7 @@ export function FindingList({ findings, selectedId, narrow, onSelect, canEdit, o
     <Card ref={tableCardRef} className="min-w-0 overflow-hidden">
       <Table className="table-fixed">
         <TableHeader>
-          <TableRow className="hover:bg-transparent">
+          <TableRow>
             <TableHead className={col.status} aria-sort={tableAriaSort(directionOf("status"))}>
               <TableSortButton direction={directionOf("status")} onClick={() => toggleSort("status")} title={sortTitle("estatus y plazo", directionOf("status"))}>
                 Estatus · Plazo

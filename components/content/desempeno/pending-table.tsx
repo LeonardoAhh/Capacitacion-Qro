@@ -22,7 +22,7 @@ export function PendingTable({ caption, columns, children, footer, cardRef }: { 
     <Table className="table-fixed">
       <caption className="sr-only">{caption}</caption>
       <TableHeader>
-        <TableRow className="hover:bg-transparent">
+        <TableRow>
           {columns.map(({ label, className, srOnly, sort }) => <TableHead key={label} scope="col" className={cn(className)}
             aria-sort={sort ? tableAriaSort(sort.direction) : undefined}>
             {srOnly ? <span className="sr-only">{label}</span>

@@ -1,6 +1,6 @@
 "use client"
 
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Progress } from "@/components/ui/progress"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -36,13 +36,23 @@ export function RutaDetalle({ ruta, empleados, catalogo, onAbrirDia }: {
   return (
     <>
       <TabsContent value="ocupacion" className="mt-0">
-      <Card>
-        <CardContent className="space-y-4 pt-(--card-padding)">
-          {turnos.length === 0
-            ? <EmptyState>Nadie tiene asignada esta ruta.</EmptyState>
-            : <ul className="space-y-3">{turnos.map(turno => <FilaTurno key={turno.turno} turno={turno} />)}</ul>}
-        </CardContent>
-      </Card>
+      {turnos.length === 0 ? <EmptyState>Nadie tiene asignada esta ruta.</EmptyState> : (
+        <Card className="min-w-0 overflow-hidden">
+          <Table>
+            <caption className="sr-only">Ocupación de {ruta.nombre} por turno contra los asientos del camión</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col" className="w-28">Turno</TableHead>
+                <TableHead scope="col">Ocupación</TableHead>
+                <TableHead scope="col" className="w-32 text-right">Empleados</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {turnos.map(turno => <FilaTurno key={turno.turno} turno={turno} />)}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
       </TabsContent>
 
       <TabsContent value="dias" className="mt-0">
@@ -50,7 +60,7 @@ export function RutaDetalle({ ruta, empleados, catalogo, onAbrirDia }: {
         <Table>
           <caption className="sr-only">Empleados de {ruta.nombre} por día, según los días que trabaja cada turno; elige un día para ver la lista</caption>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow>
               <TableHead scope="col">Día</TableHead>
               <TableHead scope="col" className="w-32 text-right">Empleados</TableHead>
             </TableRow>
@@ -69,7 +79,7 @@ export function RutaDetalle({ ruta, empleados, catalogo, onAbrirDia }: {
                   } : undefined}
                   className={cn(abrir && "focus-inset")}>
                   <TableCell className="text-label-sm text-foreground">{NOMBRE_DIA[dia]}</TableCell>
-                  <TableCell className={cn("text-right tabular-nums", total ? "text-foreground" : "text-muted-foreground")}>{total || "-"}</TableCell>
+                  <TableCell className={cn("text-right", total ? "text-foreground" : "text-muted-foreground")}>{total || "-"}</TableCell>
                 </TableRow>
               )
             })}
@@ -79,14 +89,12 @@ export function RutaDetalle({ ruta, empleados, catalogo, onAbrirDia }: {
       </TabsContent>
 
       <TabsContent value="itinerario" className="mt-0">
+      {ruta.itinerario.length === 0 ? <EmptyState>Esta ruta no tiene itinerario registrado.</EmptyState> : (
       <Card className="min-w-0 overflow-hidden">
-        {ruta.itinerario.length === 0 ? (
-          <CardContent className="pt-(--card-padding)"><EmptyState>Esta ruta no tiene itinerario registrado.</EmptyState></CardContent>
-        ) : (
           <Table>
             <caption className="sr-only">Itinerario oficial de {ruta.nombre}: paradas con la hora de cada turno</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col" className="w-12">#</TableHead>
                 <TableHead scope="col">Parada</TableHead>
                 {turnosItinerario.map(turno => (
@@ -97,20 +105,20 @@ export function RutaDetalle({ ruta, empleados, catalogo, onAbrirDia }: {
             <TableBody>
               {ruta.itinerario.map(parada => (
                 <TableRow key={parada.orden}>
-                  <TableCell className="tabular-nums text-muted-foreground">{parada.orden}</TableCell>
+                  <TableCell className="text-muted-foreground">{parada.orden}</TableCell>
                   <TableCell>
                     <span className="block text-label-sm text-foreground">{nombrePropio(parada.colonia)}</span>
                     <span className="block text-body-sm text-muted-foreground">{parada.referencia}</span>
                   </TableCell>
                   {turnosItinerario.map(turno => (
-                    <TableCell key={turno} className="text-right tabular-nums">{parada.horarios[turno] ?? <span className="text-muted-foreground">-</span>}</TableCell>
+                    <TableCell key={turno} className="text-right">{parada.horarios[turno] ?? <span className="text-muted-foreground">-</span>}</TableCell>
                   ))}
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        )}
       </Card>
+      )}
       </TabsContent>
     </>
   )
@@ -122,12 +130,14 @@ function FilaTurno({ turno }: { turno: TurnoRuta }) {
   const pct = capacidad ? Math.min((empleados / capacidad) * 100, 100) : 0
 
   return (
-    <li className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-3">
-      <span className="text-label-sm text-foreground">Turno {turno.turno}</span>
-      <Progress value={capacidad ? pct : 0} aria-label={`Turno ${turno.turno}: ${empleados}${capacidad !== null ? ` de ${capacidad}` : ""} empleados`} />
-      <span className={cn("text-right tabular-nums", excede ? "text-destructive" : "text-foreground")}>
+    <TableRow>
+      <TableCell className="text-label-sm text-foreground">Turno {turno.turno}</TableCell>
+      <TableCell>
+        <Progress value={capacidad ? pct : 0} aria-label={`Turno ${turno.turno}: ${empleados}${capacidad !== null ? ` de ${capacidad}` : ""} empleados`} />
+      </TableCell>
+      <TableCell className={cn("text-right", excede ? "text-destructive" : "text-foreground")}>
         {capacidad !== null ? `${empleados} / ${capacidad}` : empleados}
-      </span>
-    </li>
+      </TableCell>
+    </TableRow>
   )
 }

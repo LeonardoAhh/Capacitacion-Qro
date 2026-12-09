@@ -62,7 +62,7 @@ export default function SircePage() {
           <Table className="table-fixed">
             <caption className="sr-only">Vista previa de columnas para exportación SIRCE</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col" className="w-44">CURP</TableHead>
                 <TableHead scope="col">Colaborador</TableHead>
                 <TableHead scope="col" className="hidden w-64 md:table-cell">Curso</TableHead>

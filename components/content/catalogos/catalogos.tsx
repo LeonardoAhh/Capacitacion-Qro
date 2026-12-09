@@ -2,7 +2,7 @@
 import { EmptyState } from "@/components/ui/empty-state"
 
 import { useCallback, useEffect, useState } from "react"
-import { Building2, EllipsisVertical, Pencil, Scale, UserSearch, Users } from "lucide-react"
+import { Building2, EllipsisVertical, Pencil, Scale, SlidersHorizontal, UserSearch, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -21,14 +21,16 @@ import { BotonNuevo } from "./catalogo-partes"
 import { SkeletonList } from "@/components/ui/skeleton"
 import { PlantillaAutorizadaTab } from "./plantilla-autorizada-tab"
 import { ReclutadoresTab } from "./reclutadores-tab"
+import { ParametrosTab } from "./parametros-tab"
 
-type Apartado = "departamentos" | "evaluadores" | "plantilla" | "reclutadores"
+type Apartado = "departamentos" | "evaluadores" | "plantilla" | "reclutadores" | "parametros"
 
 const SECCIONES: readonly SectionNavItem<Apartado>[] = [
   { id: "departamentos", label: "Departamentos", icon: Building2 },
   { id: "evaluadores", label: "Evaluadores", icon: Users },
   { id: "plantilla", label: "Plantilla autorizada", icon: Scale },
   { id: "reclutadores", label: "Reclutadores", icon: UserSearch },
+  { id: "parametros", label: "Parámetros de reclutamiento", icon: SlidersHorizontal },
 ]
 
 const NOTE = "text-body-md text-muted-foreground"
@@ -78,8 +80,10 @@ export default function Catalogos() {
           <EvaluadoresTab catalogo={catalogo} onCambio={cargar} />
         ) : apartado === "plantilla" ? (
           <PlantillaAutorizadaTab catalogo={catalogo} />
-        ) : (
+        ) : apartado === "reclutadores" ? (
           <ReclutadoresTab />
+        ) : (
+          <ParametrosTab />
         )}
       </SectionNavLayout>
     </TabsToolbarProvider>
@@ -128,7 +132,7 @@ function DepartamentosTab({ catalogo, onCambio }: { catalogo: CatalogoAdmin | nu
             <Table className="table-fixed">
               <caption className="sr-only">Departamentos con sus áreas y jefes</caption>
               <TableHeader>
-                <TableRow className="hover:bg-transparent">
+                <TableRow>
                   <TableHead scope="col">Departamento</TableHead>
                   <TableHead scope="col" className="hidden md:table-cell">Áreas</TableHead>
                   <TableHead scope="col" className="hidden w-64 sm:table-cell">Jefes</TableHead>
@@ -182,7 +186,7 @@ function EvaluadoresTab({ catalogo, onCambio }: { catalogo: CatalogoAdmin | null
             <Table className="table-fixed">
               <caption className="sr-only">Grupos de evaluadores, en el orden en que se ofrecen al evaluar</caption>
               <TableHeader>
-                <TableRow className="hover:bg-transparent">
+                <TableRow>
                   <TableHead scope="col">Grupo</TableHead>
                   <TableHead scope="col" className="hidden w-56 sm:table-cell">Evalúa a</TableHead>
                   <TableHead scope="col" className="hidden md:table-cell">Evaluadores</TableHead>

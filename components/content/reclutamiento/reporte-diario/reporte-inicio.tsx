@@ -113,7 +113,7 @@ export function ReporteInicio({ resumenes, errorLista, onReintentar, onCargar, o
         <Table>
           <caption className="sr-only">Reportes guardados; elige un mes para abrirlo</caption>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow>
               <TableHead scope="col">Reporte guardado</TableHead>
               <TableHead scope="col" className="hidden text-right sm:table-cell">Incidencias</TableHead>
               <TableHead scope="col" className="w-28 text-right">Ausentismo</TableHead>
@@ -132,8 +132,8 @@ export function ReporteInicio({ resumenes, errorLista, onReintentar, onCargar, o
                     abrir()
                   }}>
                   <TableCell className="text-label-sm text-foreground">{formatMes(resumen.mes)}</TableCell>
-                  <TableCell className="hidden text-right tabular-nums sm:table-cell">{resumen.total_incidencias}</TableCell>
-                  <TableCell className="text-right tabular-nums">{resumen.pct_ausentismo.toFixed(2)}%</TableCell>
+                  <TableCell className="hidden text-right sm:table-cell">{resumen.total_incidencias}</TableCell>
+                  <TableCell className="text-right">{resumen.pct_ausentismo.toFixed(2)}%</TableCell>
                   <TableCell className="px-1 py-0 text-center" onClick={event => event.stopPropagation()}>
                     <Pista texto={`Eliminar reporte de ${formatMes(resumen.mes)}`}>
                       <Button type="button" variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive"

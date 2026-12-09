@@ -99,7 +99,7 @@ export function RutasPage() {
               <Table className="table-fixed">
                 <caption className="sr-only">Empleados encontrados y su ruta</caption>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent">
+                  <TableRow>
                     <TableHead scope="col">Empleado</TableHead>
                     <TableHead scope="col" className="hidden sm:table-cell">Ruta</TableHead>
                     <TableHead scope="col" className="hidden md:table-cell">Parada</TableHead>
@@ -112,7 +112,7 @@ export function RutasPage() {
                       <TableCell><EmployeeCell numero={e.numero} nombre={e.nombre} hidden={[{ text: e.ruta, from: "sm" }, { text: e.parada, from: "md" }]} /></TableCell>
                       <TableCell className="hidden truncate text-body-sm text-muted-foreground sm:table-cell">{e.ruta}</TableCell>
                       <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{nombrePropio(e.parada) ?? "-"}</TableCell>
-                      <TableCell className="text-right tabular-nums">{turnoDe(e, datos.catalogo)}</TableCell>
+                      <TableCell className="text-right">{turnoDe(e, datos.catalogo)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

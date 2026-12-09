@@ -1,5 +1,6 @@
 "use client"
 
+import { useParametrosReclutamiento } from "@/lib/reclutamiento/parametros"
 import { useMemo, useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -15,9 +16,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { TablePagination } from "@/components/ui/table-pagination"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import {
-  areasDelDia, nombreIncidencia, tonoArea, tonoIncidencia,
+  areasDelDia, tonoArea,
   type AreaDelDia, type PlantillaDelReporte, type ReporteFila,
 } from "@/lib/reclutamiento/reporte-diario"
+import { categoriaPorCodigo } from "@/lib/constants/incidencias"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { cn } from "@/lib/utils"
 
@@ -46,6 +48,8 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
     [filas, dia, plantilla],
   )
   const [abierta, setAbierta] = useState<AreaDelDia | null>(null)
+  // Umbrales de alerta por área: parametros_reclutamiento.
+  const { parametros } = useParametrosReclutamiento()
   const [page, setPage] = useState(1)
   const [cardRef, rowsPerPage] = useFilasQueCaben(PAGE_SIZE)
   const [prevDia, setPrevDia] = useState(dia)
@@ -99,7 +103,7 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
         <Table className="table-fixed">
           <caption className="sr-only">Asistencia por área del {titulo}; elige un área con incidencias para ver a sus empleados</caption>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow>
               <TableHead scope="col">Área</TableHead>
               <TableHead scope="col" className="hidden w-28 text-right md:table-cell">Autorizados</TableHead>
               <TableHead scope="col" className="hidden w-24 text-right lg:table-cell">Respaldo</TableHead>
@@ -127,17 +131,17 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
                   } : undefined}
                   className={cn(conIncidencia && "focus-inset")}
                 >
-                  <TableCell className="py-2">
+                  <TableCell>
                     <span className="block truncate text-label-sm text-foreground">{nombrePropio(area.area)}</span>
                     {area.departamento && <span className="block truncate text-body-sm text-muted-foreground">{nombrePropio(area.departamento)}</span>}
                   </TableCell>
-                  <TableCell className="hidden py-2 text-right tabular-nums md:table-cell">{area.autorizados || "-"}</TableCell>
-                  <TableCell className="hidden py-2 text-right tabular-nums lg:table-cell">{area.respaldo || "-"}</TableCell>
-                  <TableCell className="py-2 text-right tabular-nums">{area.activos}</TableCell>
-                  <TableCell className="hidden py-2 text-right tabular-nums sm:table-cell">{area.activos - conIncidencia}</TableCell>
-                  <TableCell className="py-2 text-right">
+                  <TableCell className="hidden text-right md:table-cell">{area.autorizados || "-"}</TableCell>
+                  <TableCell className="hidden text-right lg:table-cell">{area.respaldo || "-"}</TableCell>
+                  <TableCell className="text-right">{area.activos}</TableCell>
+                  <TableCell className="hidden text-right sm:table-cell">{area.activos - conIncidencia}</TableCell>
+                  <TableCell className="text-right">
                     {conIncidencia
-                      ? <Badge variant={tonoArea(pct)} size="sm" className="tabular-nums">{conIncidencia} · {pct.toFixed(0)}%</Badge>
+                      ? <Badge variant={parametros ? tonoArea(pct, parametros) : "outline"} size="sm">{conIncidencia} · {pct.toFixed(0)}%</Badge>
                       : <span className="text-muted-foreground">-</span>}
                   </TableCell>
                 </TableRow>
@@ -167,13 +171,13 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
           subtitle={titulo}
           onClose={() => setAbierta(null)}
         />
-        <ModalBody>
+        {/* La tabla va directo en el modal, de borde a borde: el modal ya es la superficie (una sombra por pila). */}
+        <ModalBody flush={Boolean(abierta?.conIncidencia.length)}>
           {abierta && (abierta.conIncidencia.length ? (
-            <Card className="overflow-hidden">
               <Table className="table-fixed">
                 <caption className="sr-only">Empleados con incidencia</caption>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent">
+                  <TableRow>
                     <TableHead scope="col">Empleado</TableHead>
                     <TableHead scope="col" className="hidden sm:table-cell">Puesto</TableHead>
                     <TableHead scope="col" className="hidden w-24 md:table-cell">Turno</TableHead>
@@ -183,27 +187,30 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
                 <TableBody>
                   {abierta.conIncidencia.map(fila => (
                     <TableRow key={fila.numero_empleado}>
-                      <TableCell className="py-1.5">
+                      <TableCell>
                         <EmployeeCell
                           numero={fila.numero_empleado}
                           nombre={fila.nombre}
                           hidden={[{ text: fila.puesto, from: "sm" }, { text: fila.turno, from: "md" }]}
                         />
                       </TableCell>
-                      <TableCell className="hidden truncate py-1.5 text-body-sm text-muted-foreground sm:table-cell">
+                      <TableCell className="hidden truncate text-body-sm text-muted-foreground sm:table-cell">
                         {nombrePropio(fila.puesto) || "-"}
                       </TableCell>
-                      <TableCell className="hidden py-1.5 text-body-sm text-muted-foreground md:table-cell">
+                      <TableCell className="hidden text-body-sm text-muted-foreground md:table-cell">
                         {fila.turno || "-"}
                       </TableCell>
-                      <TableCell className="py-1.5 text-right">
-                        <Badge variant={tonoIncidencia(fila.codigo)} size="sm">{nombreIncidencia(fila.codigo)}</Badge>
+                      <TableCell className="text-right">
+                        {(() => {
+                          // Mismo catálogo y color que Incidencias en Plantilla.
+                          const categoria = categoriaPorCodigo(fila.codigo)
+                          return <span className={cn("text-label-sm", categoria?.color ?? "text-muted-foreground")}>{categoria?.shortLabel ?? fila.codigo}</span>
+                        })()}
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
-            </Card>
           ) : (
             <EmptyState title="Sin incidencias en esta área." />
           ))}

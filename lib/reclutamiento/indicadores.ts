@@ -6,8 +6,6 @@
 import { deISO, inicioSemana, semanaIso } from "@/lib/fechas"
 import type { Reclutador } from "@/lib/reclutamiento/reclutadores"
 
-/** Retención desde la que el resultado es favorable (%), como en rys. */
-export const RETENCION_FAVORABLE = 70
 export const SIN_RECLUTADOR = "sin-reclutador"
 
 /** Un ingreso: empleado vigente o dado de baja (entonces trae fecha de baja). */
@@ -131,6 +129,16 @@ export function calcularIndicadores(ingresos: Ingreso[], reclutadores: Reclutado
     retencion: porcentaje(delMes.length - bajas.length, delMes.length),
     bajas,
   }
+}
+
+/**
+ * Eficiencia de una baja, como en rys: días que duró contra la meta de permanencia, con tope de
+ * 100%; el tono sale de los cortes eficiencia_alta y eficiencia_media.
+ */
+export function eficienciaDeBaja(dias: number, p: { eficiencia_meta_dias: number; eficiencia_alta: number; eficiencia_media: number }) {
+  const valor = Math.min(Math.round((dias / p.eficiencia_meta_dias) * 100), 100)
+  const tono = valor >= p.eficiencia_alta ? "success" : valor >= p.eficiencia_media ? "warning" : "destructive"
+  return { valor, tono } as const
 }
 
 export function mesAnterior(mes: string): string {

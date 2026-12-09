@@ -18,18 +18,6 @@ export const ESTADO_AUSENCIA: Record<EstadoAusencia, { label: string; tono: "war
   rechazada: { label: "Rechazada", tono: "destructive" },
 }
 
-/** Días naturales de anticipación para vacaciones; con menos, la solicitud es una excepción. */
-export const DIAS_ANTICIPACION = 14
-
-/** Política que se muestra al solicitar (textos de rys). */
-export const POLITICA_AUSENCIAS = [
-  `Solicita vacaciones con al menos ${DIAS_ANTICIPACION} días naturales de anticipación.`,
-  "El primer periodo vacacional debe ser de al menos 6 días continuos.",
-  "No se permiten fechas pasadas ni canjear faltas por vacaciones.",
-  "Con menos anticipación necesitas autorización del jefe de área, buen desempeño y ninguna falta injustificada en los últimos 30 días.",
-  "Antes de ausentarte, deja tus pendientes y el estatus de procesos, vacantes y entrevistas.",
-] as const
-
 export interface Ausencia {
   id: string
   solicitante_id: string
@@ -58,7 +46,8 @@ export function validarAusencia(borrador: BorradorAusencia, hoy: string): string
   return null
 }
 
-export const requiereExcepcion = (borrador: BorradorAusencia, hoy: string) =>
-  borrador.tipo === "vacaciones" && Boolean(borrador.inicio) && borrador.inicio < sumarDias(hoy, DIAS_ANTICIPACION)
+/** Vacaciones con menos de `dias` de anticipación (parametros_reclutamiento.dias_anticipacion). */
+export const requiereExcepcion = (borrador: BorradorAusencia, hoy: string, dias: number) =>
+  borrador.tipo === "vacaciones" && Boolean(borrador.inicio) && borrador.inicio < sumarDias(hoy, dias)
 
 export const etiquetaTipo = (tipo: TipoAusencia) => TIPOS_AUSENCIA.find(t => t.value === tipo)?.label ?? tipo

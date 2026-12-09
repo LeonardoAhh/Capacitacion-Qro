@@ -56,7 +56,7 @@ export function AccidentesEmpleado({ numeroEmpleado }: { numeroEmpleado: string 
           <Table className="table-fixed">
             <caption className="sr-only">Accidentes de #{numeroEmpleado}</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col" className="w-28">Fecha</TableHead>
                 <TableHead scope="col">Descripción</TableHead>
                 <TableHead scope="col" className="hidden w-28 sm:table-cell">Severidad</TableHead>

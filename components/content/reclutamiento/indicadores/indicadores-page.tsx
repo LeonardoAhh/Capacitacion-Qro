@@ -17,7 +17,8 @@ import { formatFechaCorta, hoyISO } from "@/lib/fechas"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { cargarIndicadores } from "@/lib/reclutamiento/indicadores-datos"
-import { calcularIndicadores, RETENCION_FAVORABLE, SIN_RECLUTADOR, type Ingreso, type Meta } from "@/lib/reclutamiento/indicadores"
+import { calcularIndicadores, eficienciaDeBaja, SIN_RECLUTADOR, type Ingreso, type Meta } from "@/lib/reclutamiento/indicadores"
+import { useParametrosReclutamiento, type ParametrosReclutamiento } from "@/lib/reclutamiento/parametros"
 import { formatMes } from "@/lib/reclutamiento/reporte-diario"
 import type { Reclutador } from "@/lib/reclutamiento/reclutadores"
 import { cn } from "@/lib/utils"
@@ -63,6 +64,8 @@ export function IndicadoresPage() {
   const [error, setError] = useState<string | null>(null)
   const [apartado, setApartado] = useState<Apartado>("contrataciones")
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
+  // Metas de Pauta y retención favorable: parametros_reclutamiento.
+  const { parametros, error: errorParametros } = useParametrosReclutamiento()
   // Candidatos de todos los meses: se cargan una vez y cada apartado filtra el mes.
   const [candidatos, setCandidatos] = useState<Candidato[] | null>(null)
   const [errorCandidatos, setErrorCandidatos] = useState<string | null>(null)
@@ -127,7 +130,11 @@ export function IndicadoresPage() {
     <TabsToolbarProvider value={toolbar}>
       <SectionNavLayout label="Apartados de indicadores" items={APARTADOS} value={apartado} onValueChange={setApartado}>
         <TabsBar slotRef={setToolbar}>{filtrosBarra}</TabsBar>
-        {enCandidatos ? (
+        {errorParametros ? (
+          <ErrorState fullScreen={false} title="No se pudieron cargar los parámetros" description={errorParametros} />
+        ) : !parametros ? (
+          <SkeletonList label="Cargando indicadores" />
+        ) : enCandidatos ? (
           errorCandidatos ? (
             <ErrorState fullScreen={false} title="No se pudieron cargar los candidatos" description={errorCandidatos} primaryAction={{ label: "Reintentar", onClick: () => void cargarDeCandidatos() }} />
           ) : !candidatos || !datos ? (
@@ -136,7 +143,7 @@ export function IndicadoresPage() {
             <CandidatosPorReclutador candidatos={candidatos} reclutadores={datos.reclutadores} mes={mes} soloReclutador={soloReclutador} />
           ) : (
             <PautaSemanal candidatos={candidatos} mes={mes} soloReclutador={soloReclutador}
-              nombreReclutador={datos.reclutadores.find(r => r.id === soloReclutador)?.nombre ?? null} />
+              nombreReclutador={datos.reclutadores.find(r => r.id === soloReclutador)?.nombre ?? null} parametros={parametros} />
           )
         ) : error ? (
           <ErrorState fullScreen={false} title="No se pudieron cargar los indicadores" description={error} primaryAction={{ label: "Reintentar", onClick: () => void cargar() }} />
@@ -147,9 +154,9 @@ export function IndicadoresPage() {
         ) : apartado === "contrataciones" ? (
           <Contrataciones ind={ind} mes={mes} soloReclutador={soloReclutador} />
         ) : apartado === "retencion" ? (
-          <Retencion ind={ind} />
+          <Retencion ind={ind} favorable={parametros.retencion_favorable} />
         ) : (
-          <Bajas ind={ind} mes={mes} />
+          <Bajas ind={ind} mes={mes} parametros={parametros} />
         )}
       </SectionNavLayout>
     </TabsToolbarProvider>
@@ -182,7 +189,7 @@ function Contrataciones({ ind, mes, soloReclutador }: { ind: Calculo; mes: strin
         <Table>
           <caption className="sr-only">Contrataciones de {formatMes(mes)} por reclutador y semana</caption>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow>
               <TableHead scope="col">Reclutador</TableHead>
               {ind.semanas.map(s => <TableHead key={s.semana} scope="col" className="text-right">Sem {s.semana}</TableHead>)}
               <TableHead scope="col" className="w-24 text-right">Total</TableHead>
@@ -194,20 +201,20 @@ function Contrataciones({ ind, mes, soloReclutador }: { ind: Calculo; mes: strin
                 <TableCell className="text-label-sm text-foreground">{nombrePropio(r.nombre)}</TableCell>
                 {ind.semanas.map(s => {
                   const valor = s.porReclutador[r.id] ?? 0
-                  return <TableCell key={s.semana} className={cn("text-right tabular-nums", valor ? tonoMeta(valor, metaSemanal) : "text-muted-foreground")}>{valor || "-"}</TableCell>
+                  return <TableCell key={s.semana} className={cn("text-right", valor ? tonoMeta(valor, metaSemanal) : "text-muted-foreground")}>{valor || "-"}</TableCell>
                 })}
-                <TableCell className={cn("text-right tabular-nums", r.id === SIN_RECLUTADOR ? "text-foreground" : tonoMeta(r.ingresos, metaMensual))}>{r.ingresos}</TableCell>
+                <TableCell className={cn("text-right", r.id === SIN_RECLUTADOR ? "text-foreground" : tonoMeta(r.ingresos, metaMensual))}>{r.ingresos}</TableCell>
               </TableRow>
             ))}
           </TableBody>
           {!soloReclutador && ind.reclutadores.length > 1 && (
             <TableFooter>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="row" className="text-label-sm text-foreground">Total semanal</TableHead>
                 {ind.semanas.map(s => (
-                  <TableCell key={s.semana} className={cn("text-right tabular-nums", tonoMeta(s.total, metaSemanal != null ? metaSemanal * conMeta : null))}>{s.total}</TableCell>
+                  <TableCell key={s.semana} className={cn("text-right", tonoMeta(s.total, metaSemanal != null ? metaSemanal * conMeta : null))}>{s.total}</TableCell>
                 ))}
-                <TableCell className={cn("text-right tabular-nums", tonoMeta(ind.totalIngresos, metaMensual !== undefined ? metaMensual * conMeta : null))}>{ind.totalIngresos}</TableCell>
+                <TableCell className={cn("text-right", tonoMeta(ind.totalIngresos, metaMensual !== undefined ? metaMensual * conMeta : null))}>{ind.totalIngresos}</TableCell>
               </TableRow>
             </TableFooter>
           )}
@@ -217,14 +224,14 @@ function Contrataciones({ ind, mes, soloReclutador }: { ind: Calculo; mes: strin
   )
 }
 
-function Retencion({ ind }: { ind: Calculo }) {
+function Retencion({ ind, favorable }: { ind: Calculo; favorable: number }) {
   return (
     <div className="space-y-4">
       <SummaryStrip items={[
         { label: "Contrataciones", value: ind.totalIngresos, detail: "Ingresaron en el mes" },
         { label: "Bajas", value: ind.totalBajas, detail: "De quienes ingresaron en el mes" },
         { label: "Siguen activos", value: ind.retencion ?? 0, detail: "% de los que ingresaron",
-          tone: ind.retencion === null ? undefined : ind.retencion >= RETENCION_FAVORABLE ? "text-success" : "text-warning-deep" },
+          tone: ind.retencion === null ? undefined : ind.retencion >= favorable ? "text-success" : "text-warning-deep" },
         { label: "Permanencia", value: ind.diasPromedio, detail: "Días promedio antes de la baja" },
       ]} />
 
@@ -232,7 +239,7 @@ function Retencion({ ind }: { ind: Calculo }) {
         <Table>
           <caption className="sr-only">Contrataciones, bajas y retención por reclutador</caption>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow>
               <TableHead scope="col">Reclutador</TableHead>
               <TableHead scope="col" className="hidden w-32 text-right sm:table-cell">Contrataciones</TableHead>
               <TableHead scope="col" className="w-20 text-right">Bajas</TableHead>
@@ -244,16 +251,16 @@ function Retencion({ ind }: { ind: Calculo }) {
             {ind.reclutadores.map(r => (
               <TableRow key={r.id}>
                 <TableCell className="text-label-sm text-foreground">{nombrePropio(r.nombre)}</TableCell>
-                <TableCell className="hidden text-right tabular-nums sm:table-cell">{r.ingresos}</TableCell>
-                <TableCell className="text-right tabular-nums">{r.bajas}</TableCell>
+                <TableCell className="hidden text-right sm:table-cell">{r.ingresos}</TableCell>
+                <TableCell className="text-right">{r.bajas}</TableCell>
                 <TableCell className="text-right">
                   {r.retencion === null ? "-" : (
-                    <Badge variant={r.retencion >= RETENCION_FAVORABLE ? "success" : "warning"} size="sm" className="tabular-nums">
-                      {r.retencion}% · {r.retencion >= RETENCION_FAVORABLE ? "Favorable" : "Atención"}
+                    <Badge variant={r.retencion >= favorable ? "success" : "warning"} size="sm">
+                      {r.retencion}% · {r.retencion >= favorable ? "Favorable" : "Atención"}
                     </Badge>
                   )}
                 </TableCell>
-                <TableCell className="hidden text-right tabular-nums md:table-cell">{r.bajas ? r.diasPromedio : "-"}</TableCell>
+                <TableCell className="hidden text-right md:table-cell">{r.bajas ? r.diasPromedio : "-"}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -263,7 +270,7 @@ function Retencion({ ind }: { ind: Calculo }) {
   )
 }
 
-function Bajas({ ind, mes }: { ind: Calculo; mes: string }) {
+function Bajas({ ind, mes, parametros }: { ind: Calculo; mes: string; parametros: ParametrosReclutamiento }) {
   if (ind.bajas.length === 0) {
     return <EmptyState title="Sin bajas" description={`Nadie de quienes ingresaron en ${formatMes(mes)} se ha dado de baja.`} />
   }
@@ -272,12 +279,13 @@ function Bajas({ ind, mes }: { ind: Calculo; mes: string }) {
       <Table className="table-fixed">
         <caption className="sr-only">Bajas de quienes ingresaron en {formatMes(mes)}</caption>
         <TableHeader>
-          <TableRow className="hover:bg-transparent">
+          <TableRow>
             <TableHead scope="col">Empleado</TableHead>
             <TableHead scope="col" className="hidden w-36 sm:table-cell">Reclutador</TableHead>
             <TableHead scope="col" className="hidden w-32 md:table-cell">Ingreso</TableHead>
             <TableHead scope="col" className="w-32">Baja</TableHead>
             <TableHead scope="col" className="w-20 text-right">Días</TableHead>
+            <TableHead scope="col" className="w-32 text-right">Eficiencia</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -285,9 +293,15 @@ function Bajas({ ind, mes }: { ind: Calculo; mes: string }) {
             <TableRow key={`${b.numero ?? b.nombre}-${index}`}>
               <TableCell><EmployeeCell numero={b.numero} nombre={b.nombre} hidden={[{ text: b.reclutador, from: "sm" }]} /></TableCell>
               <TableCell className="hidden truncate text-body-sm text-muted-foreground sm:table-cell">{nombrePropio(b.reclutador)}</TableCell>
-              <TableCell className="hidden text-body-sm tabular-nums md:table-cell">{formatFechaCorta(b.fecha_ingreso)}</TableCell>
-              <TableCell className="text-body-sm tabular-nums">{formatFechaCorta(b.fecha_baja!)}</TableCell>
-              <TableCell className="text-right tabular-nums">{b.dias}</TableCell>
+              <TableCell className="hidden text-body-sm md:table-cell">{formatFechaCorta(b.fecha_ingreso)}</TableCell>
+              <TableCell className="text-body-sm">{formatFechaCorta(b.fecha_baja!)}</TableCell>
+              <TableCell className="text-right">{b.dias}</TableCell>
+              <TableCell className="text-right">
+                {(() => {
+                  const eficiencia = eficienciaDeBaja(b.dias, parametros)
+                  return <Badge variant={eficiencia.tono} size="sm">{eficiencia.valor}%</Badge>
+                })()}
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>

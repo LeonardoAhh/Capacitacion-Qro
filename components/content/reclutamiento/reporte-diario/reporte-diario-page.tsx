@@ -100,12 +100,13 @@ export function ReporteDiarioPage() {
     setGuardando(true)
     try {
       await guardarReporte(totalesDelMes(delMes, mes), delMes)
-      notify.success(`Reporte de ${formatMes(mes)} guardado`)
-      await recargarLista()
+      notify.success(`Reporte de ${formatMes(mes)} guardado`, { description: "Las incidencias de Plantilla de este mes ya se actualizaron." })
     } catch (error) {
       console.error("No se pudo guardar el reporte:", error)
-      notify.error("No se pudo guardar el reporte")
+      notify.error(error instanceof Error && error.message ? error.message : "No se pudo guardar el reporte")
     } finally {
+      // Aunque fallen las incidencias, el reporte pudo quedar guardado.
+      await recargarLista()
       setGuardando(false)
     }
   }

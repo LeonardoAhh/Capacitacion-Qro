@@ -128,7 +128,7 @@ export function PlantillaAutorizadaTab({ catalogo }: { catalogo: CatalogoAdmin |
             <Table className="table-fixed">
               <caption className="sr-only">Plantilla autorizada por área y puesto</caption>
               <TableHeader>
-                <TableRow className="hover:bg-transparent">
+                <TableRow>
                   <TableHead scope="col">Puesto</TableHead>
                   <TableHead scope="col" className="hidden lg:table-cell">Área</TableHead>
                   <TableHead scope="col" className="w-28 text-right">Autorizados</TableHead>
@@ -226,9 +226,7 @@ function DetallePuestoPanel({ fila, navigation, onClose }: {
           </div>
 
           {fila.personas.length === 0 ? (
-            <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-body-sm text-muted-foreground">
-              Nadie ocupa este puesto en esta área.
-            </p>
+            <EmptyState>Nadie ocupa este puesto en esta área.</EmptyState>
           ) : (
             <ul aria-label="Personas en este puesto" className="divide-y divide-border rounded-md border border-border">
               {fila.personas.map(persona => {
@@ -305,10 +303,10 @@ function FilaPlantilla({ fila, selected, onVerPersonas, onGuardar, onQuitar }: {
         </button>
       </TableCell>
       <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{ubicacion}</TableCell>
-      <TableCell className="py-1 text-right">{campo(autorizados, setAutorizados, "Autorizados")}</TableCell>
-      <TableCell className="py-1 text-right">{campo(respaldo, setRespaldo, "Respaldo")}</TableCell>
-      <TableCell className="hidden text-right tabular-nums text-foreground sm:table-cell">{fila.ocupados}</TableCell>
-      <TableCell className={`hidden whitespace-nowrap text-right tabular-nums md:table-cell ${dif?.tono ?? "text-muted-foreground"}`}>
+      <TableCell className="py-0 text-right">{campo(autorizados, setAutorizados, "Autorizados")}</TableCell>
+      <TableCell className="py-0 text-right">{campo(respaldo, setRespaldo, "Respaldo")}</TableCell>
+      <TableCell className="hidden text-right text-foreground sm:table-cell">{fila.ocupados}</TableCell>
+      <TableCell className={`hidden whitespace-nowrap text-right md:table-cell ${dif?.tono ?? "text-muted-foreground"}`}>
         {dif?.texto ?? "-"}
       </TableCell>
       <TableCell className="px-1 py-0 text-center">

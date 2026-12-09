@@ -41,7 +41,7 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
     <Card ref={tablaRef} className="overflow-hidden">
       <Table aria-label="Tarjetas" className="min-w-[48rem] [&_td]:px-3 [&_td]:py-2 [&_th]:h-(--table-head-height) [&_th]:px-3 [&_th]:text-body-sm">
         <TableHeader>
-          <TableRow className="hover:bg-transparent">
+          <TableRow>
             <TableHead scope="col">Tarjeta</TableHead>
             <TableHead scope="col" className="w-32">Tipo</TableHead>
             <TableHead scope="col" className="w-32">Estado</TableHead>

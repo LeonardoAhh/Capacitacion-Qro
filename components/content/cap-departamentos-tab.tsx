@@ -88,7 +88,7 @@ export function CapDepartamentosTab({ departments, positions, employees, loading
               <Table className="table-fixed">
                 <caption className="sr-only">Departamentos; abre uno para ver sus puestos</caption>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent">
+                  <TableRow>
                     <TableHead scope="col">Departamento</TableHead>
                     <TableHead scope="col" className="w-24 text-right">Puestos</TableHead>
                     <TableHead scope="col" className="w-28 text-right">Empleados</TableHead>
@@ -147,7 +147,7 @@ function DepartamentoDetalle({ grupo, onBack }: { grupo: Grupo; onBack: () => vo
           <Table className="table-fixed">
             <caption className="sr-only">Puestos de {nombrePropio(departamento.name)} y sus empleados</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Puesto</TableHead>
                 <TableHead scope="col" className="w-28 text-right">Empleados</TableHead>
               </TableRow>

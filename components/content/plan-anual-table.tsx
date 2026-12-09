@@ -22,14 +22,14 @@ export function PlanAnualTable({ cursos, onOpen, onMetrics, onView, canEdit, rem
     <Table aria-label={cursos.length ? "Cursos del mes" : "Cursos del mes, sin registros"}
       className="min-w-max [&_td]:px-3 [&_td]:py-1 [&_th]:h-(--control-height-sm) [&_th]:px-3">
       <TableHeader>
-        <TableRow className="hover:bg-transparent">
+        <TableRow>
           <TableHead rowSpan={2} scope="col" className="w-2/5">Nombre del curso</TableHead>
           <TableHead rowSpan={2} scope="col">Área que solicita</TableHead>
           <TableHead rowSpan={2} scope="col">Aplica para</TableHead>
           <TableHead colSpan={2} scope="colgroup" className="text-center">Tipo de curso</TableHead>
           <TableHead rowSpan={2} scope="col" className="text-right">Acciones</TableHead>
         </TableRow>
-        <TableRow className="hover:bg-transparent">
+        <TableRow>
           <TableHead scope="col" className="text-center">Interno</TableHead>
           <TableHead scope="col" className="text-center">Externo</TableHead>
         </TableRow>

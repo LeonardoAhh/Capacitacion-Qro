@@ -48,7 +48,7 @@ export function PendientesLista({ items, onSelect }: {
       <Table className="table-fixed">
         <caption className="sr-only">Evaluaciones vencidas</caption>
         <TableHeader>
-          <TableRow className="hover:bg-transparent">
+          <TableRow>
             <TableHead scope="col">Empleado</TableHead>
             <TableHead scope="col" className="hidden w-40 md:table-cell">Evaluación</TableHead>
             <TableHead scope="col" className="hidden w-32 sm:table-cell">Venció</TableHead>

@@ -60,7 +60,7 @@ export default function HistorialExamenesContent() {
         <Card className="overflow-hidden">
           <Table aria-label="Cargando exámenes" aria-busy="true" className="table-fixed">
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Empleado</TableHead>
                 <TableHead scope="col" className="hidden w-44 md:table-cell">Folio</TableHead>
                 <TableHead scope="col" className="w-28">Categoría</TableHead>
@@ -96,7 +96,7 @@ export default function HistorialExamenesContent() {
           <Table className="table-fixed">
             <caption className="sr-only">Exámenes generados</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Empleado</TableHead>
                 <TableHead scope="col" className="hidden w-44 md:table-cell">Folio</TableHead>
                 <TableHead scope="col" className="w-28">Categoría</TableHead>

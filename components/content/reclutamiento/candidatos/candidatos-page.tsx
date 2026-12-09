@@ -142,7 +142,7 @@ export function CandidatosPage() {
           <Table className="table-fixed">
             <caption className="sr-only">Candidatos</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Candidato</TableHead>
                 <TableHead scope="col" className="hidden lg:table-cell">Área</TableHead>
                 <TableHead scope="col" className="hidden w-32 sm:table-cell">Entrevista</TableHead>
@@ -164,7 +164,7 @@ export function CandidatosPage() {
                       <span className="block truncate text-body-sm text-muted-foreground">{nombrePropio(c.puesto)}</span>
                     </TableCell>
                     <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{c.area ? nombrePropio(c.area) : "-"}</TableCell>
-                    <TableCell className="hidden text-body-sm tabular-nums sm:table-cell">{c.fecha_cita ? formatFechaCorta(c.fecha_cita) : "-"}</TableCell>
+                    <TableCell className="hidden text-body-sm sm:table-cell">{c.fecha_cita ? formatFechaCorta(c.fecha_cita) : "-"}</TableCell>
                     <TableCell className="hidden truncate text-body-sm md:table-cell">{nombreReclutador(c.reclutador_id)}</TableCell>
                     <TableCell><Badge variant={etapa.variant} size="sm">{etapa.label}</Badge></TableCell>
                   </TableRow>

@@ -5,7 +5,8 @@ import { EmptyState } from "@/components/ui/empty-state"
 import { SummaryStrip } from "@/components/ui/summary-strip"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatFechaCorta } from "@/lib/fechas"
-import { META_PAUTA, META_PAUTA_RECLUTADOR, resumenPorReclutador, semanasPauta, type Candidato } from "@/lib/reclutamiento/candidatos"
+import { resumenPorReclutador, semanasPauta, type Candidato } from "@/lib/reclutamiento/candidatos"
+import type { ParametrosReclutamiento } from "@/lib/reclutamiento/parametros"
 import { formatMes } from "@/lib/reclutamiento/reporte-diario"
 import type { Reclutador } from "@/lib/reclutamiento/reclutadores"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
@@ -37,7 +38,7 @@ export function CandidatosPorReclutador({ candidatos, reclutadores, mes, soloRec
         <Table>
           <caption className="sr-only">Candidatos de {formatMes(mes)} por reclutador</caption>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow>
               <TableHead scope="col">Reclutador</TableHead>
               <TableHead scope="col" className="w-28 text-right">Candidatos</TableHead>
               <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">En proceso</TableHead>
@@ -51,12 +52,12 @@ export function CandidatosPorReclutador({ candidatos, reclutadores, mes, soloRec
             {filas.map(r => (
               <TableRow key={r.id}>
                 <TableCell className="text-label-sm text-foreground">{nombrePropio(r.nombre)}</TableCell>
-                <TableCell className="text-right tabular-nums">{r.total}</TableCell>
-                <TableCell className="hidden text-right tabular-nums sm:table-cell">{r.citados}</TableCell>
-                <TableCell className="text-right tabular-nums">{r.contratados} <span className="text-muted-foreground">· {pct(r.contratados, r.total)}</span></TableCell>
-                <TableCell className="hidden text-right tabular-nums md:table-cell">{r.rechazados}</TableCell>
-                <TableCell className="hidden text-right tabular-nums md:table-cell">{r.no_asistio}</TableCell>
-                <TableCell className="hidden text-right tabular-nums lg:table-cell">{r.asistencia}%</TableCell>
+                <TableCell className="text-right">{r.total}</TableCell>
+                <TableCell className="hidden text-right sm:table-cell">{r.citados}</TableCell>
+                <TableCell className="text-right">{r.contratados} <span className="text-muted-foreground">· {pct(r.contratados, r.total)}</span></TableCell>
+                <TableCell className="hidden text-right md:table-cell">{r.rechazados}</TableCell>
+                <TableCell className="hidden text-right md:table-cell">{r.no_asistio}</TableCell>
+                <TableCell className="hidden text-right lg:table-cell">{r.asistencia}%</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -68,16 +69,17 @@ export function CandidatosPorReclutador({ candidatos, reclutadores, mes, soloRec
 
 /**
  * Pauta por semana (miércoles a martes) que empieza en el mes: candidatos de Pauta citados y cuántos
- * se contrataron contra la meta (14 en total; 7 con un reclutador elegido), como en rys.
+ * se contrataron contra la meta de parametros_reclutamiento (del equipo, o la del reclutador elegido).
  */
-export function PautaSemanal({ candidatos, mes, soloReclutador, nombreReclutador }: {
+export function PautaSemanal({ candidatos, mes, soloReclutador, nombreReclutador, parametros }: {
   candidatos: readonly Candidato[]
   mes: string
   soloReclutador: string | null
   nombreReclutador: string | null
+  parametros: ParametrosReclutamiento
 }) {
-  const semanas = semanasPauta(candidatos, mes, soloReclutador)
-  const meta = soloReclutador ? META_PAUTA_RECLUTADOR : META_PAUTA
+  const semanas = semanasPauta(candidatos, mes, soloReclutador, parametros)
+  const meta = soloReclutador ? parametros.meta_pauta_reclutador : parametros.meta_pauta
   const citados = semanas.reduce((s, w) => s + w.candidatos, 0)
   const contratados = semanas.reduce((s, w) => s + w.contratados, 0)
   const enMeta = semanas.filter(w => w.contratados >= meta).length
@@ -95,7 +97,7 @@ export function PautaSemanal({ candidatos, mes, soloReclutador, nombreReclutador
         <Table>
           <caption className="sr-only">Pauta por semana de {formatMes(mes)}</caption>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow>
               <TableHead scope="col">Semana</TableHead>
               <TableHead scope="col" className="w-28 text-right">Candidatos</TableHead>
               <TableHead scope="col" className="w-28 text-right">Contratados</TableHead>
@@ -109,9 +111,9 @@ export function PautaSemanal({ candidatos, mes, soloReclutador, nombreReclutador
                   <span className="block text-label-sm text-foreground">Semana {w.semana}</span>
                   <span className="block text-body-sm tabular-nums text-muted-foreground">{formatFechaCorta(w.inicio)} – {formatFechaCorta(w.fin)}</span>
                 </TableCell>
-                <TableCell className="text-right tabular-nums">{w.candidatos}</TableCell>
-                <TableCell className="text-right tabular-nums">{w.contratados}</TableCell>
-                <TableCell className={cn("text-right tabular-nums", w.contratados >= meta ? "text-success" : "text-warning-deep")}>{w.cumplimiento}%</TableCell>
+                <TableCell className="text-right">{w.candidatos}</TableCell>
+                <TableCell className="text-right">{w.contratados}</TableCell>
+                <TableCell className={cn("text-right", w.contratados >= meta ? "text-success" : "text-warning-deep")}>{w.cumplimiento}%</TableCell>
               </TableRow>
             ))}
           </TableBody>

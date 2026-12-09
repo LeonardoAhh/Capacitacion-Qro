@@ -36,7 +36,7 @@ function CoursesTableSkeleton({ rows = PAGE_SIZE }: { rows?: number }) {
     <Card className="overflow-hidden">
       <Table aria-label="Cargando cursos" aria-busy="true" className="table-fixed">
         <TableHeader>
-          <TableRow className="hover:bg-transparent">
+          <TableRow>
             <TableHead scope="col">Curso</TableHead>
             <TableHead scope="col" className="hidden w-40 sm:table-cell">Tipo</TableHead>
             <TableHead scope="col" className="hidden w-24 text-right md:table-cell">Duración</TableHead>
@@ -130,7 +130,7 @@ export function CapCoursesTab({
               <Table className="table-fixed">
                 <caption className="sr-only">Cursos; abre uno para ver su detalle</caption>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent">
+                  <TableRow>
                     <TableHead scope="col">Curso</TableHead>
                     <TableHead scope="col" className="hidden w-40 sm:table-cell">Tipo</TableHead>
                     <TableHead scope="col" className="hidden w-24 text-right md:table-cell">Duración</TableHead>

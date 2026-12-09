@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
-import { Briefcase, Building2, BookOpen, BookUp, ClipboardList, FileUp, MessageSquareShare } from "lucide-react"
+import { Briefcase, Building2, BookOpen, BookUp, ClipboardList, MessageSquareShare } from "lucide-react"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { useCapacitacion, useNuevoIngreso, useRole } from "@/lib/hooks"
 import { EMPLEADO_CREADO_EVENT } from "@/lib/hooks/useNuevoIngreso"
@@ -30,11 +30,10 @@ import { CapHistorialTab } from "@/components/content/cap-historial-tab"
 import { IngresoAcciones } from "@/components/content/plantilla/ingreso-acciones"
 import { IngresosSharePage } from "@/components/content/IngresosSharePage"
 import { CargarCursosPage } from "@/components/content/cargar-cursos-page"
-import { IncidenciasBulkImport } from "@/components/content/incidencias-bulk-import"
 import { PLANTILLA_PATH } from "@/components/content/plantilla-paths"
 
 const TAB_STORAGE_KEY = "plantilla:tab"
-type PlantillaTab = "historial" | "cursos" | "departamentos" | "puestos" | "cargar-cursos" | "incidencias" | "compartir-pendientes"
+type PlantillaTab = "historial" | "cursos" | "departamentos" | "puestos" | "cargar-cursos" | "compartir-pendientes"
 
 const SECCIONES: readonly SectionNavItem<PlantillaTab>[] = [
   { id: "historial", label: "Empleados", icon: ClipboardList },
@@ -42,11 +41,10 @@ const SECCIONES: readonly SectionNavItem<PlantillaTab>[] = [
   { id: "departamentos", label: "Departamentos", icon: Building2 },
   { id: "puestos", label: "Puestos", icon: Briefcase },
   { id: "cargar-cursos", label: "Cargar cursos", icon: BookUp },
-  { id: "incidencias", label: "Incidencias", icon: FileUp },
   { id: "compartir-pendientes", label: "Pendientes", icon: MessageSquareShare },
 ]
 /** Apartados que solo ve quien edita. */
-const SOLO_EDICION: readonly PlantillaTab[] = ["cargar-cursos", "incidencias", "compartir-pendientes"]
+const SOLO_EDICION: readonly PlantillaTab[] = ["cargar-cursos", "compartir-pendientes"]
 
 function isPlantillaTab(value: string | null): value is PlantillaTab {
   return SECCIONES.some(seccion => seccion.id === value)
@@ -245,10 +243,6 @@ export default function CapacitacionContent() {
   const ingresosPorNumero = useMemo(
     () => new Map(ingresos.flatMap(ingreso => ingreso.numero ? [[ingreso.numero, ingreso] as const] : [])),
     [ingresos],
-  )
-  const employeeNames = useMemo(
-    () => Object.fromEntries(employees.flatMap(emp => emp.numero ? [[emp.numero, emp.nombre]] : [])),
-    [employees],
   )
 
   const loadPositionData = useCallback((refresh = false) => {
@@ -517,11 +511,6 @@ export default function CapacitacionContent() {
             // Sin catálogo aún (recién abierto el apartado): carga, no una lista vacía.
             loading={loadingEmployees || loadingCourses || !coursesReady}
             onSaved={invalidateCoursesTabData} />
-        ) : currentTab === "incidencias" ? (
-          <IncidenciasBulkImport
-            employeeNames={employeeNames}
-            loadingEmployees={loadingEmployees}
-          />
         ) : currentTab === "departamentos" ? (
           <CapDepartamentosTab departments={departments} positions={positions} employees={employees}
             loading={loadingPositions || loadingEmployees} />

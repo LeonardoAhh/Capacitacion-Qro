@@ -46,7 +46,7 @@ export function RutaDia({ ruta, dia, empleados, catalogo, onBack }: {
         <Table>
           <caption className="sr-only">Ocupación de cada camión el {NOMBRE_DIA[dia].toLowerCase()}</caption>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow>
               <TableHead scope="col">Camión</TableHead>
               <TableHead scope="col">Turnos que viajan</TableHead>
               <TableHead scope="col" className="w-32 text-right">Ocupación</TableHead>
@@ -61,7 +61,7 @@ export function RutaDia({ ruta, dia, empleados, catalogo, onBack }: {
                   <TableCell className="text-body-sm text-muted-foreground">
                     {viaje.turnos.map(t => `Turno ${t.turno}: ${t.empleados}`).join(" · ")}
                   </TableCell>
-                  <TableCell className={cn("text-right tabular-nums", viaje.capacidad !== null && total > viaje.capacidad ? "text-destructive" : "text-foreground")}>
+                  <TableCell className={cn("text-right", viaje.capacidad !== null && total > viaje.capacidad ? "text-destructive" : "text-foreground")}>
                     {viaje.capacidad !== null ? `${total} / ${viaje.capacidad}` : total}
                   </TableCell>
                 </TableRow>
@@ -75,7 +75,7 @@ export function RutaDia({ ruta, dia, empleados, catalogo, onBack }: {
         <Table className="table-fixed">
           <caption className="sr-only">Empleados de {ruta.nombre} que viajan el {NOMBRE_DIA[dia].toLowerCase()}</caption>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow>
               <TableHead scope="col">Empleado</TableHead>
               <TableHead scope="col" className="hidden md:table-cell">Área</TableHead>
               <TableHead scope="col" className="hidden sm:table-cell">Parada</TableHead>
@@ -91,7 +91,7 @@ export function RutaDia({ ruta, dia, empleados, catalogo, onBack }: {
                 </TableCell>
                 <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{nombrePropio(empleado.area) ?? "-"}</TableCell>
                 <TableCell className="hidden truncate text-body-sm text-muted-foreground sm:table-cell">{nombrePropio(empleado.parada) ?? "-"}</TableCell>
-                <TableCell className="text-right tabular-nums">{turnoDe(empleado, catalogo)}</TableCell>
+                <TableCell className="text-right">{turnoDe(empleado, catalogo)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

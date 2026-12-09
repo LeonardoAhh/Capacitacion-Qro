@@ -446,7 +446,7 @@ export function ObjectivesCatalog() {
           <Table className="table-fixed">
             <caption className="sr-only">Objetivos SMART por puesto ({anio})</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Puesto</TableHead>
                 <TableHead scope="col" className="hidden w-56 sm:table-cell">Departamento</TableHead>
                 <TableHead scope="col" className="hidden w-36 md:table-cell">Tipo</TableHead>

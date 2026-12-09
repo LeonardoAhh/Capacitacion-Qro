@@ -188,7 +188,7 @@ export default function ReglasExamenContent() {
         <Card className="overflow-hidden">
           <Table aria-label="Cargando reglas" aria-busy="true" className="min-w-176 table-fixed">
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Departamento</TableHead>
                 {TRANSICION_ORDEN.map(t => (
                   <TableHead key={t} scope="col" className="w-44">{TRANSICION_LABEL[t]}</TableHead>
@@ -220,7 +220,7 @@ export default function ReglasExamenContent() {
           <Table className="min-w-176 table-fixed">
             <caption className="sr-only">Reglas de preguntas aleatorias por departamento y transición</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Departamento</TableHead>
                 {TRANSICION_ORDEN.map(t => (
                   <TableHead key={t} scope="col" className="w-44">

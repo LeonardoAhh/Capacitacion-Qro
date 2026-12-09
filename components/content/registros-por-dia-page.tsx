@@ -89,7 +89,7 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
           <Table className="table-fixed">
             <caption className="sr-only">{capitalize(config.plural)} de #{numeroEmpleado} por día</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Día</TableHead>
                 <TableHead scope="col" className="w-32 text-right">Cantidad</TableHead>
                 {config.conMinutos && <TableHead scope="col" className="w-32 text-right">Minutos</TableHead>}

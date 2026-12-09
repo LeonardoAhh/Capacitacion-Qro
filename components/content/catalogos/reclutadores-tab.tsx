@@ -70,7 +70,7 @@ export function ReclutadoresTab() {
           <Table className="table-fixed">
             <caption className="sr-only">Reclutadores</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Nombre</TableHead>
                 <TableHead scope="col" className="hidden w-36 sm:table-cell">Nombre corto</TableHead>
                 <TableHead scope="col" className="hidden lg:table-cell">En el pase</TableHead>

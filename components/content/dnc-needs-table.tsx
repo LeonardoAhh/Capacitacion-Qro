@@ -76,7 +76,7 @@ function DncColGroup({ canEdit }: { canEdit: boolean }) {
 function DncTableHeader({ canEdit }: { canEdit: boolean }) {
   return (
     <TableHeader>
-      <TableRow className="hover:bg-transparent">
+      <TableRow>
         {TEXT_COLUMNS.map((column, index) => (
           <TableHead key={column.key} scope="col" className={cn("whitespace-normal", index === 0 && PINNED_START)}>
             {column.label}

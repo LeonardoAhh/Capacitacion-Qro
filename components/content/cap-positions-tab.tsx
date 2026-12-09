@@ -125,7 +125,7 @@ export function CapPositionsTab({
           <Table className="table-fixed">
             <caption className="sr-only">Puestos; abre uno para ver sus cursos</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Puesto</TableHead>
                 <TableHead scope="col" className="hidden w-56 sm:table-cell">Departamento</TableHead>
                 {!isReadOnly && <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>}

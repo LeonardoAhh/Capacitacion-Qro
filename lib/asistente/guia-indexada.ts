@@ -98,12 +98,12 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
     titulo: "Plantilla, contratos y carga de cursos (/plantilla)",
     rutas: ["/plantilla"],
     claves: ["plantilla", "empleados", "cursos", "departamentos", "puestos", "cargar", "rafaga", "contrato", "prueba", "indeterminado", "ficha", "eliminar", "incidencias"],
-    contenido: `- Plantilla (/plantilla): apartados Empleados, Cursos (?seccion=cursos), Departamentos (?seccion=departamentos), Puestos (?seccion=puestos), Cargar cursos (?seccion=cargar-cursos), Incidencias (?seccion=incidencias) y Pendientes (?seccion=compartir-pendientes).
+    contenido: `- Plantilla (/plantilla): apartados Empleados, Cursos (?seccion=cursos), Departamentos (?seccion=departamentos), Puestos (?seccion=puestos), Cargar cursos (?seccion=cargar-cursos) y Pendientes (?seccion=compartir-pendientes).
 - Empleados muestra "Ingreso" ("Nuevo ingreso" o "Atención" si venció una evaluación o el RG-REC-048) y "Fin de contrato" (90 días en contrato a prueba o "Indeterminado").
-- Al abrir un empleado se edita con autoguardado su ficha, contrato, cursos e incidencias; "Eliminar" está al pie.
+- Al abrir un empleado se edita con autoguardado su ficha, contrato y cursos (las incidencias solo se consultan); "Eliminar" está al pie.
 - Puestos: autoguarda nombre y cursos requeridos; renombrar actualiza empleados sin perder historial. No se elimina si tiene empleados o está en DNC.
 - Cargar cursos: captura en ráfaga fijando curso, fecha y calificación e ingresando números de 4 dígitos.
-- Incidencias: captura mensual o importación masiva en 2 pasos (pegar y revisar); los ceros no se guardan.`,
+- Incidencias: se llenan solas al guardar el mes en Reclutamiento › Reporte diario (para los empleados del reporte). En los Registros de cada empleado solo se consultan; no se editan a mano.`,
   },
   {
     id: "categorias-examenes",

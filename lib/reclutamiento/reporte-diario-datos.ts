@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase/client"
+import type { IncidenciaCategory } from "@/lib/hooks/useIncidencias"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
-import { leerReporte, type PlantillaDelReporte, type ReporteFila, type ReporteResumen, type ReporteTotales } from "@/lib/reclutamiento/reporte-diario"
+import { incidenciasDelMes, leerReporte, type PlantillaDelReporte, type ReporteFila, type ReporteResumen, type ReporteTotales } from "@/lib/reclutamiento/reporte-diario"
 
 const COLUMNAS_RESUMEN = "id, mes, total_empleados, total_incidencias, tasa_asistencia, dias_disponibles, total_ausentismo, pct_ausentismo, created_at"
 
@@ -20,12 +21,54 @@ export async function cargarReporte(mes: string): Promise<ReporteFila[] | null> 
   return leerReporte(Array.isArray(data.data) ? data.data : []).filas
 }
 
-/** Guarda o reemplaza el reporte del mes. */
+/** Guarda o reemplaza el reporte del mes y, con él, las incidencias del mes de cada empleado. */
 export async function guardarReporte(totales: ReporteTotales, filas: ReporteFila[]) {
   const { error } = await supabase
     .from("reportes_diarios")
     .upsert({ ...totales, data: filas, updated_at: new Date().toISOString() }, { onConflict: "mes" })
   if (error) throw error
+  try {
+    await sincronizarIncidencias(filas, totales.mes)
+  } catch (err) {
+    // El reporte ya quedó; guardar otra vez recalcula todo el mes sin duplicar.
+    console.error("No se pudieron actualizar las incidencias:", err)
+    throw new Error("El reporte se guardó, pero no las incidencias de Plantilla. Guarda otra vez para reintentar.")
+  }
+}
+
+const LOTE = 500
+
+/**
+ * Lleva los totales del reporte a la tabla incidencias (la que usan Desempeño, Recontratación y los
+ * Registros del empleado), solo para los empleados del reporte. Un total mayor que 0 se guarda sin
+ * tocar la nota; un 0 se borra, salvo que el renglón tenga nota (queda en 0 con su nota, como en la
+ * captura manual). Volver a guardar el mes recalcula todo, sin duplicar.
+ */
+async function sincronizarIncidencias(filas: ReporteFila[], mes: string) {
+  const totales = incidenciasDelMes(filas)
+  const conValor = [...totales].flatMap(([numero_empleado, categorias]) =>
+    [...categorias].map(([categoria, valor]) => ({ numero_empleado, mes, categoria, valor })))
+  for (let inicio = 0; inicio < conValor.length; inicio += LOTE) {
+    const { error } = await supabase.from("incidencias")
+      .upsert(conValor.slice(inicio, inicio + LOTE), { onConflict: "numero_empleado,mes,categoria" })
+    if (error) throw error
+  }
+
+  // Lo guardado antes que el reporte ya no trae: se borra o, si tiene nota, queda en 0.
+  const guardadas = await fetchAllRows<{ id: string; numero_empleado: string; categoria: string; notas: string | null }>((from, to) =>
+    supabase.from("incidencias").select("id, numero_empleado, categoria, notas").eq("mes", mes).range(from, to))
+  const sobran = guardadas.filter(fila => totales.has(fila.numero_empleado)
+    && !totales.get(fila.numero_empleado)!.has(fila.categoria as IncidenciaCategory))
+  const borrar = sobran.filter(fila => !fila.notas?.trim()).map(fila => fila.id)
+  const enCero = sobran.filter(fila => fila.notas?.trim()).map(fila => fila.id)
+  for (let inicio = 0; inicio < borrar.length; inicio += LOTE) {
+    const { error } = await supabase.from("incidencias").delete().in("id", borrar.slice(inicio, inicio + LOTE))
+    if (error) throw error
+  }
+  for (let inicio = 0; inicio < enCero.length; inicio += LOTE) {
+    const { error } = await supabase.from("incidencias").update({ valor: 0 }).in("id", enCero.slice(inicio, inicio + LOTE))
+    if (error) throw error
+  }
 }
 
 export async function borrarReporte(id: string) {

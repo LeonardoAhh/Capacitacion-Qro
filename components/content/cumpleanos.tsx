@@ -421,7 +421,7 @@ export default function CumpleanosContent() {
               {canEdit && <col className="w-12" />}
             </colgroup>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 {canEdit && (
                   <TableHead className="px-1 text-center">
                     <Checkbox

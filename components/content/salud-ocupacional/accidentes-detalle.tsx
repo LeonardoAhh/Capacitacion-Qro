@@ -67,7 +67,7 @@ export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onB
           <Table className="table-fixed">
             <caption className="sr-only">Accidentes del {titulo}; elige uno para ver su detalle</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 {/* Móvil: solo el colaborador (el relato está en su detalle). Desde sm, proporcional:
                     el nombre completo cabe y «¿Qué ocurrió?» toma el resto. */}
                 <TableHead scope="col" className="sm:w-1/2 xl:w-1/3">Colaborador</TableHead>

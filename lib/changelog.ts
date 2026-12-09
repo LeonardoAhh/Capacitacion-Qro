@@ -38,7 +38,7 @@ export interface Novedad {
   titulo: string
   cambios: { seccion: SeccionNovedad; texto: string }[]
   /** Presentación interactiva en lugar de la lista (los `cambios` quedan como texto de respaldo). */
-  interactiva?: "asistente" | "asistente-funciones" | "mejoras" | "firma" | "cierre"
+  interactiva?: "asistente" | "asistente-funciones" | "mejoras" | "firma" | "cierre" | "reclutamiento"
 }
 
 export const CHANGELOG: readonly Novedad[] = [
@@ -57,6 +57,7 @@ export const CHANGELOG: readonly Novedad[] = [
     id: "2026-12-09-2",
     fecha: "2026-12-09",
     titulo: "Reclutamiento, ahora aquí",
+    interactiva: "reclutamiento",
     cambios: [
       { seccion: "Reclutamiento", texto: "Nuevo espacio de Reclutamiento: candidatos, vacantes, rutas, ausencias, indicadores y reporte diario en un solo lugar." },
       { seccion: "Reclutamiento", texto: "Candidatos: registra a cada persona, sigue en qué etapa va y comparte su pase de entrevista como imagen." },

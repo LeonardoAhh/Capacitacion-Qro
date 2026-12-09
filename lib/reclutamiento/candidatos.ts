@@ -24,8 +24,6 @@ export const etapaDe = (etapa: Etapa) =>
 /** En proceso: citados que aún no se contratan ni se descartan. */
 export const ETAPAS_ACTIVAS: ReadonlySet<Etapa> = new Set<Etapa>(["entrevista", "entrega_documentos", "faltan_documentos", "feedback_pendiente"])
 
-export const FUENTES = ["LinkedIn", "Indeed", "OCC", "Computrabajo", "Referido", "Facebook", "Pauta", "Volanteo", "Lona"] as const
-export const FUENTE_PAUTA = "Pauta"
 
 export interface Candidato {
   id: string
@@ -143,9 +141,6 @@ export function resumenCandidatos(candidatos: readonly Candidato[], nombreReclut
 
 // ─── Métricas (Indicadores) ───────────────────────────────────────
 
-/** Contrataciones por semana de Pauta que se esperan, como en rys: 14 en total y 7 por reclutador. */
-export const META_PAUTA = 14
-export const META_PAUTA_RECLUTADOR = 7
 
 /** Fecha que cuenta para el mes: la de la entrevista (o la de contacto si no tiene). */
 const fechaDe = (c: Candidato) => c.fecha_cita ?? c.fecha_aplicacion
@@ -198,9 +193,12 @@ export interface SemanaPauta {
  * Semanas de Pauta que empiezan en el mes, con candidatos de Pauta citados esa semana y cuántos se
  * contrataron. Con reclutador, solo los suyos y su meta individual.
  */
-export function semanasPauta(candidatos: readonly Candidato[], mes: string, reclutadorId: string | null): SemanaPauta[] {
-  const meta = reclutadorId ? META_PAUTA_RECLUTADOR : META_PAUTA
-  const dePauta = candidatos.filter(c => c.fuente?.toLocaleUpperCase("es-MX") === FUENTE_PAUTA.toLocaleUpperCase("es-MX")
+export function semanasPauta(
+  candidatos: readonly Candidato[], mes: string, reclutadorId: string | null,
+  pauta: { meta_pauta: number; meta_pauta_reclutador: number; fuente_pauta: string },
+): SemanaPauta[] {
+  const meta = reclutadorId ? pauta.meta_pauta_reclutador : pauta.meta_pauta
+  const dePauta = candidatos.filter(c => c.fuente?.toLocaleUpperCase("es-MX") === pauta.fuente_pauta.toLocaleUpperCase("es-MX")
     && c.fecha_cita && (!reclutadorId || c.reclutador_id === reclutadorId))
   const semanas: SemanaPauta[] = []
   // Del 1 al 7 siempre hay un miércoles: el primero del mes.

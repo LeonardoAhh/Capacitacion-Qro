@@ -1277,7 +1277,7 @@ export function UniformStockTab({
           >
             <caption className="sr-only">Stock de uniformes</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Artículo</TableHead>
                 <TableHead scope="col" className="w-16 px-2">Talla</TableHead>
                 <TableHead scope="col" className="w-36 px-2">Existencia</TableHead>
@@ -1502,7 +1502,7 @@ export function UniformStockTab({
               >
                 <caption className="sr-only">Entregas pendientes de uniformes por 30 días y aniversario</caption>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent">
+                  <TableRow>
                     <TableHead scope="col">Empleado</TableHead>
                     <TableHead scope="col" className="hidden w-44 px-2 xl:table-cell">Departamento</TableHead>
                     <TableHead scope="col" className="w-40 px-2 lg:w-48">Ciclo</TableHead>
@@ -1777,7 +1777,7 @@ export function UniformStockTab({
               >
                 <caption className="sr-only">Historial de entregas de uniformes</caption>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent">
+                  <TableRow>
                     <TableHead scope="col">Empleado</TableHead>
                     <TableHead scope="col" className="w-40 px-2">Entregado</TableHead>
                     <TableHead scope="col" className="hidden w-32 px-2 lg:table-cell">Motivo</TableHead>

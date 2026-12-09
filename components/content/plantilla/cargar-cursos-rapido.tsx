@@ -378,7 +378,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
           <Card className="@container overflow-hidden">
             <Table className="table-fixed">
               <TableHeader>
-                <TableRow className="hover:bg-transparent">
+                <TableRow>
                   <TableHead scope="col" className="w-24">No. Emp</TableHead>
                   <TableHead scope="col">Empleado</TableHead>
                   <TableHead scope="col" className="hidden @2xl:table-cell">Curso</TableHead>

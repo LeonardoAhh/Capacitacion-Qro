@@ -3531,7 +3531,7 @@ const ACCIONES_AUTOMATICAS_POR_TOOL: Readonly<Record<string, { label: string; hr
   consultar_hallazgos: { label: "Abrir Safe Walk", href: SAFETY_HOME_PATH },
   resumen_kanban: { label: "Abrir Kanban", href: TRAINING_WORKSPACE_PATH },
   consultar_kanban: { label: "Abrir Kanban", href: TRAINING_WORKSPACE_PATH },
-  resumen_incidencias: { label: "Ver Incidencias", href: "/plantilla?seccion=incidencias" },
+  resumen_incidencias: { label: "Abrir Plantilla", href: "/plantilla" },
   resumen_registros: { label: "Abrir Plantilla", href: "/plantilla" },
   proximos_cumpleanos: { label: "Abrir Cumpleaños", href: "/cumpleanos" },
   resumen_dnc_plan: { label: "Abrir Plan Anual", href: "/plan-anual" },

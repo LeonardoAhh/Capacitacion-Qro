@@ -11,8 +11,9 @@ import { hoyISO } from "@/lib/fechas"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { notify } from "@/lib/notify"
 import { solicitarAusencia } from "@/lib/reclutamiento/ausencias-datos"
+import { useParametrosReclutamiento } from "@/lib/reclutamiento/parametros"
 import {
-  DIAS_ANTICIPACION, POLITICA_AUSENCIAS, TIPOS_AUSENCIA, requiereExcepcion, validarAusencia,
+  TIPOS_AUSENCIA, requiereExcepcion, validarAusencia,
   type BorradorAusencia, type TipoAusencia,
 } from "@/lib/reclutamiento/ausencias"
 
@@ -30,6 +31,7 @@ export function SolicitarAusenciaDialog({ open, onClose, onEnviada }: {
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const hoy = hoyISO()
+  const { parametros } = useParametrosReclutamiento()
 
   useAlCambiar(open, abierto => {
     if (!abierto) return
@@ -76,22 +78,27 @@ export function SolicitarAusenciaDialog({ open, onClose, onEnviada }: {
           </div>
         </div>
 
-        {requiereExcepcion(borrador, hoy) && (
-          <Alert variant="warning">
+        {parametros && requiereExcepcion(borrador, hoy, parametros.dias_anticipacion) && (
+          <Alert variant="warning" role="status">
             <BadgeAlert className="size-4" aria-hidden="true" />
             <AlertDescription className="text-body-sm">
-              Faltan menos de {DIAS_ANTICIPACION} días: se enviará como excepción de anticipación.
+              Faltan menos de {parametros.dias_anticipacion} días: se enviará como excepción de anticipación.
             </AlertDescription>
           </Alert>
         )}
         {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
 
-        <section aria-labelledby={`${id}-politica`} className="space-y-1.5">
-          <h3 id={`${id}-politica`} className="text-label-sm text-foreground">Antes de solicitar</h3>
-          <ul className="list-disc space-y-1 pl-4 text-body-sm text-muted-foreground">
-            {POLITICA_AUSENCIAS.map(texto => <li key={texto}>{texto}</li>)}
-          </ul>
-        </section>
+        {parametros && (
+          <section aria-labelledby={`${id}-politica`} className="space-y-1.5">
+            <h3 id={`${id}-politica`} className="text-label-sm text-foreground">Antes de solicitar</h3>
+            <ul className="list-disc space-y-1 pl-4 text-body-sm text-muted-foreground">
+              {parametros.politica_ausencias.map(texto => {
+                const linea = texto.replaceAll("{dias}", String(parametros.dias_anticipacion))
+                return <li key={linea}>{linea}</li>
+              })}
+            </ul>
+          </section>
+        )}
       </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={() => void enviar()} confirmLabel="Enviar solicitud" saving={enviando} />
     </ResponsiveShell>

@@ -1196,7 +1196,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
               >
                 <caption className="sr-only">Distribución de lockers y tallas por departamento</caption>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent">
+                  <TableRow>
                     <TableHead scope="col">Empleado</TableHead>
                     <TableHead scope="col" className="hidden w-52 lg:table-cell">Puesto</TableHead>
                     <TableHead scope="col" className="hidden w-28 px-2 xl:table-cell">Ingreso</TableHead>
@@ -1385,7 +1385,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
               >
                 <caption className="sr-only">Lockers disponibles</caption>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent">
+                  <TableRow>
                     <TableHead scope="col" className="w-24">Locker</TableHead>
                     <TableHead scope="col" className="w-32">Estado</TableHead>
                     <TableHead scope="col">Asignar rápido a empleado sin locker</TableHead>

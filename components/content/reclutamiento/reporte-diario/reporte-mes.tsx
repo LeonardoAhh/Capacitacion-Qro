@@ -1,5 +1,6 @@
 "use client"
 
+import { useParametrosReclutamiento } from "@/lib/reclutamiento/parametros"
 import { useMemo, useState } from "react"
 import { Flag, Save, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -34,6 +35,8 @@ export function ReporteMes({ mes, filas, cargando, plantilla, errorPlantilla, gu
   onCerrar: () => void
 }) {
   const [seleccionado, setSeleccionado] = useState("")
+  // Meta de ausentismo y festivos: parametros_reclutamiento.
+  const { parametros } = useParametrosReclutamiento()
   const dias = useMemo(() => resumenPorDia(filas, mes), [filas, mes])
   const totales = useMemo(() => totalesDelMes(filas, mes), [filas, mes])
   const picos = useMemo(
@@ -45,16 +48,17 @@ export function ReporteMes({ mes, filas, cargando, plantilla, errorPlantilla, gu
     : picos.area === SIN_AREA ? SIN_AREA : nombrePropio(picos.area)
 
   const eventos = useMemo<CalendarEvent[]>(() => {
-    const festivos = festivosDelAnio(Number(mes.slice(0, 4)))
+    if (!parametros) return []
+    const festivos = festivosDelAnio(Number(mes.slice(0, 4)), parametros.festivos)
     return dias.flatMap(({ dia, incidencias, pctAusentismo }) => {
       const fecha = `${mes}-${dia}`
       const festivo = festivos[fecha.slice(5)]
       return [
-        ...(incidencias ? [{ id: `i-${dia}`, date: fecha, title: incidencias === 1 ? "1 incidencia" : `${incidencias} incidencias`, tone: PUNTO_AUSENTISMO[tonoAusentismo(pctAusentismo ?? 0)] }] : []),
+        ...(incidencias ? [{ id: `i-${dia}`, date: fecha, title: incidencias === 1 ? "1 incidencia" : `${incidencias} incidencias`, tone: PUNTO_AUSENTISMO[tonoAusentismo(pctAusentismo ?? 0, parametros.meta_ausentismo)] }] : []),
         ...(festivo ? [{ id: `f-${dia}`, date: fecha, title: festivo, icon: Flag, tone: "text-info" }] : []),
       ]
     })
-  }, [dias, mes])
+  }, [dias, mes, parametros])
 
   const conDatos = new Set(dias.filter(dia => dia.pctAusentismo !== undefined || dia.incidencias).map(dia => dia.dia))
   const hayFilas = filas.length > 0
@@ -63,7 +67,7 @@ export function ReporteMes({ mes, filas, cargando, plantilla, errorPlantilla, gu
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
       {hayFilas || cargando ? (
         <div className="shrink-0">
-          <SummaryStrip loading={cargando || (!plantilla && !errorPlantilla)} items={[
+          <SummaryStrip loading={cargando || !parametros || (!plantilla && !errorPlantilla)} items={[
             { label: "Empleados", value: totales.total_empleados, detail: `en ${formatMes(mes)}` },
             { label: "Incidencias", value: totales.total_incidencias, detail: `${totales.pct_ausentismo.toFixed(2)}% de ausentismo`, tone: totales.total_incidencias ? "text-warning-deep" : undefined },
             { label: "Día pico", value: picos.incidenciasDia, detail: picos.dia ? `${DIA_SEMANA.format(deISO(`${mes}-${picos.dia}`))} ${Number(picos.dia)}` : "Sin incidencias" },

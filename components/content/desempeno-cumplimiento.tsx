@@ -291,7 +291,7 @@ export default function DesempenoCumplimientoContent() {
               <Table className="table-fixed">
                 <caption className="sr-only">Cumplimiento de {nombrePropio(active.departamento)}</caption>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent">
+                  <TableRow>
                     <TableHead scope="col">Empleado</TableHead>
                     <TableHead scope="col" className="hidden w-56 @3xl:table-cell">Puesto</TableHead>
                     <TableHead scope="col" className="hidden w-36 @4xl:table-cell">Ingreso</TableHead>

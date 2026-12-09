@@ -28,8 +28,8 @@ export type {
   CourseProgress,
   EmployeeProgress,
 } from './useCapacitacion'
-export { useIncidencias, INCIDENCIA_CATEGORIES, parseIncidenciasJSON, formatMes } from './useIncidencias'
-export type { IncidenciaRecord, IncidenciaInsert, IncidenciaCategory, IncidenciaMensual } from './useIncidencias'
+export { useIncidencias, INCIDENCIA_CATEGORIES, formatMes } from './useIncidencias'
+export type { IncidenciaRecord, IncidenciaCategory } from './useIncidencias'
 export { usePromociones } from './usePromociones'
 export { usePromocionesImport } from './usePromocionesImport'
 export { useCumplimientoDesempeno } from './useCumplimientoDesempeno'

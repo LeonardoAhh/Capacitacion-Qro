@@ -111,7 +111,7 @@ export function IngresosSemana({ catalogo }: { catalogo: CatalogoRutas }) {
         <Table className="table-fixed">
           <caption className="sr-only">Ingresos de la {etiquetaSemana(lunes)}</caption>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow>
               <TableHead scope="col" className="w-10">
                 <Checkbox checked={todos} onCheckedChange={() => setExcluidos(todos ? new Set(delaSemana.map(clave)) : new Set())}
                   aria-label={todos ? "Quitar a todos de la impresión" : "Incluir a todos en la impresión"} />
@@ -137,8 +137,8 @@ export function IngresosSemana({ catalogo }: { catalogo: CatalogoRutas }) {
                       aria-label={`Incluir a ${nombrePropio(e.nombre)} en la impresión`} />
                   </TableCell>
                   <TableCell><EmployeeCell numero={e.numero} nombre={e.nombre} hidden={[{ text: e.puesto, from: "sm" }]} /></TableCell>
-                  <TableCell className="hidden text-body-sm tabular-nums sm:table-cell">{formatFechaCorta(e.fecha_ingreso)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{turno || falta("-")}</TableCell>
+                  <TableCell className="hidden text-body-sm sm:table-cell">{formatFechaCorta(e.fecha_ingreso)}</TableCell>
+                  <TableCell className="text-right">{turno || falta("-")}</TableCell>
                   <TableCell className="hidden truncate text-body-sm md:table-cell">{ruta}</TableCell>
                   <TableCell className="hidden truncate text-body-sm lg:table-cell">{parada}</TableCell>
                 </TableRow>

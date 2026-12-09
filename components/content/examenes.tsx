@@ -190,7 +190,7 @@ export default function ExamenesContent({
           <Table className="table-fixed">
             <caption className="sr-only">Banco de preguntas</caption>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
+              <TableRow>
                 <TableHead scope="col">Pregunta</TableHead>
                 <TableHead scope="col" className="hidden w-44 md:table-cell">Departamento</TableHead>
                 <TableHead scope="col" className="w-28 text-center">Respuesta</TableHead>

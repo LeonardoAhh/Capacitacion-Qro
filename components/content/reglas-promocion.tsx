@@ -151,7 +151,7 @@ export default function ReglasPromocionContent() {
           <Card ref={tablaRef} className="hidden overflow-x-auto md:block">
             <Table className="[&_td]:px-3 [&_td]:py-2 [&_th]:h-(--table-head-height) [&_th]:px-3 [&_th]:text-body-sm">
               <TableHeader>
-                <TableRow className="hover:bg-transparent">
+                <TableRow>
                   <TableHead scope="col">Puesto</TableHead>
                   <TableHead scope="col">Promoción a</TableHead>
                   {CRITERIOS.map(criterio => <TableHead key={criterio.label} scope="col" className="w-24 text-right">{criterio.label}</TableHead>)}

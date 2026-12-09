@@ -187,7 +187,7 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
             <Table className="table-fixed">
               <caption className="sr-only">Actas administrativas de #{numeroEmpleado}</caption>
               <TableHeader>
-                <TableRow className="hover:bg-transparent">
+                <TableRow>
                   <TableHead scope="col">Descripción</TableHead>
                   <TableHead scope="col" className="hidden w-28 sm:table-cell">Fecha</TableHead>
                   <TableHead scope="col" className="hidden w-28 sm:table-cell">Revisión</TableHead>
