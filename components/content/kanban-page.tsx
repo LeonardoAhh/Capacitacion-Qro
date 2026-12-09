@@ -6,23 +6,27 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { BadgeAlert, List, Plus, RotateCw, SquareKanban } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { KanbanCardDialog } from "@/components/content/kanban-card-dialog"
 import { KanbanColumn } from "@/components/content/kanban-column"
 import { KanbanCardRecord } from "@/components/content/kanban-card-record"
 import { KanbanList } from "@/components/content/kanban-list"
-import { KanbanAccionesProvider, type KanbanAcciones } from "@/components/content/kanban-meta"
+import { KanbanAccionesProvider, KanbanAvatar, type KanbanAcciones } from "@/components/content/kanban-meta"
 import { KanbanNotaDialog, type KanbanNotaConfig } from "@/components/content/kanban-nota-dialog"
 import { useKanban, type CambiosTarjeta } from "@/lib/hooks/useKanban"
 import { useUser } from "@/lib/hooks/useUser"
 import { notify } from "@/lib/notify"
 import {
   enProgresoDe, esConcluidaAntigua, KANBAN_COLUMNAS, leerNuevaTarjeta, LIMITE_EN_PROGRESO,
-  ordenarTarjetas, PARAM_TARJETA,
-  type DatosTarjeta, type KanbanEstado, type KanbanTarjeta, type TarjetaDesde,
+  ordenarTarjetas, PARAM_TARJETA, TIPOS_POR_TABLERO,
+  type DatosTarjeta, type KanbanEstado, type KanbanMiembro, type KanbanTablero, type KanbanTarjeta, type TarjetaDesde,
 } from "@/lib/kanban"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { fetchAllRows } from "@/lib/supabase/fetchAll"
+import { leerPlantillaOcupada } from "@/lib/catalogos/plantilla-autorizada"
+import { coberturaDe } from "@/lib/reclutamiento/vacantes"
 import { Pista } from "@/components/ui/tooltip"
 
 type Vista = "tablero" | "lista"
@@ -79,10 +83,77 @@ function KanbanEnlaces({ listo, onAbrir, onNueva }: {
   return null
 }
 
-export default function KanbanPage() {
+const SECCION = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
+
+/** Faltantes por puesto de la plantilla autorizada (id → cuántos faltan), para las vacantes del tablero. */
+function useFaltantesVacantes(activo: boolean): ReadonlyMap<string, number> | undefined {
+  const [faltantes, setFaltantes] = useState<ReadonlyMap<string, number>>()
+  useEffect(() => {
+    if (!activo) return
+    let vigente = true
+    leerPlantillaOcupada((tabla, columnas) => fetchAllRows(tabla, columnas))
+      .then(filas => { if (vigente) setFaltantes(new Map(filas.map(fila => [fila.id, coberturaDe(fila).total]))) })
+      // Sin la plantilla, las vacantes se ven igual, solo sin el faltante.
+      .catch(error => console.error("No se pudo leer la plantilla para las vacantes:", error))
+    return () => { vigente = false }
+  }, [activo])
+  return faltantes
+}
+
+/**
+ * Responsabilidades (tablero de Reclutamiento): no avanzan de columna; quedan siempre a la vista,
+ * las propias primero. Se abren en su ficha como cualquier tarjeta.
+ */
+function Responsabilidades({ tarjetas, miembros, userId, onAbrir }: {
+  tarjetas: KanbanTarjeta[]
+  miembros: Map<string, KanbanMiembro>
+  userId: string | null
+  onAbrir: (id: string) => void
+}) {
+  if (!tarjetas.length) return null
+  const ordenadas = [...tarjetas].sort((a, b) =>
+    Number(b.responsable_id === userId) - Number(a.responsable_id === userId)
+    || (miembros.get(a.responsable_id ?? "")?.nombre ?? "").localeCompare(miembros.get(b.responsable_id ?? "")?.nombre ?? "", "es")
+    || a.titulo.localeCompare(b.titulo, "es"))
+  return (
+    <section aria-labelledby="kanban-responsabilidades" className="space-y-2">
+      <h2 id="kanban-responsabilidades" className={SECCION}>Responsabilidades <span className="tabular-nums">{tarjetas.length}</span></h2>
+      <ul className="grid gap-2 @lg:grid-cols-2 @4xl:grid-cols-4">
+        {ordenadas.map(tarjeta => {
+          const responsable = tarjeta.responsable_id ? miembros.get(tarjeta.responsable_id) : null
+          return (
+            <li key={tarjeta.id}>
+              <Card asChild interactive>
+              <button type="button" onClick={() => onAbrir(tarjeta.id)}
+                className="flex w-full min-w-0 items-center gap-3 px-3 py-2.5 text-left">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-label-sm text-foreground">{tarjeta.titulo}</span>
+                  <span className="block truncate text-body-sm text-muted-foreground">{responsable?.nombre ?? "Sin responsable"}</span>
+                </span>
+                {responsable && <KanbanAvatar miembro={responsable} />}
+              </button>
+              </Card>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+/**
+ * Kanban de un tablero: el general (/kanban) o el de Reclutamiento (Reclutamiento › Kanban),
+ * con las mismas columnas, tarjetas y ficha. En Reclutamiento las responsabilidades van aparte.
+ */
+export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTablero }) {
   const {
-    tarjetas, miembros, loading, error, recargar, crear, actualizar, mover, eliminar, quitar,
-  } = useKanban()
+    tarjetas: todas, miembros, loading, error, recargar, crear, actualizar, mover, eliminar, quitar,
+  } = useKanban(tablero)
+  const tipos = TIPOS_POR_TABLERO[tablero]
+  // Las responsabilidades no van en columnas: tienen su propia franja.
+  const responsabilidades = useMemo(() => todas.filter(tarjeta => tarjeta.tipo === "responsabilidad"), [todas])
+  const faltantes = useFaltantesVacantes(tablero === "reclutamiento")
+  const tarjetas = useMemo(() => todas.filter(tarjeta => tarjeta.tipo !== "responsabilidad"), [todas])
   const userId = useUser().user?.id ?? null
   // La vista guardada se lee al hidratar; la que se elija después manda.
   const guardada = useLecturaNavegador(leerVista, null)
@@ -118,7 +189,7 @@ export default function KanbanPage() {
   }, [tarjetas, verAnteriores])
   // La lista sigue el orden de las columnas y, dentro de cada estado, el mismo orden del tablero.
   const enLista = useMemo(() => porColumna.flatMap(columna => columna.tarjetas), [porColumna])
-  const detalle = detalleId ? tarjetas.find(tarjeta => tarjeta.id === detalleId) ?? null : null
+  const detalle = detalleId ? todas.find(tarjeta => tarjeta.id === detalleId) ?? null : null
 
   // Estables para el efecto de KanbanEnlaces.
   const abrirDesdeEnlace = useCallback((id: string) => setDetalleId(id), [setDetalleId])
@@ -241,6 +312,7 @@ export default function KanbanPage() {
     desbloquear: tarjeta => void cambiar(tarjeta, { bloqueo_motivo: null }, "Tarjeta desbloqueada"),
     removingId,
     quitar: terminarBorrado,
+    faltantes,
   }
 
   return (
@@ -286,6 +358,7 @@ export default function KanbanPage() {
           </div>
         ) : (
           <>
+            <Responsabilidades tarjetas={responsabilidades} miembros={miembrosPorId} userId={userId} onAbrir={setDetalleId} />
             {vista === "lista" ? (
               <div className="grid gap-2">
                 <KanbanList tarjetas={enLista} miembros={miembrosPorId} />
@@ -308,11 +381,11 @@ export default function KanbanPage() {
 
         {dialog && (
           <KanbanCardDialog key={dialog.tarjeta?.id ?? `nueva-${dialog.estado}`} tarjeta={dialog.tarjeta}
-            estadoInicial={dialog.estado} base={dialog.base} miembros={miembros}
+            estadoInicial={dialog.estado} base={dialog.base} miembros={miembros} tipos={tipos}
             onClose={() => setDialog(null)} onSave={handleSave} />
         )}
         {!dialog && (
-          <KanbanCardRecord key={detalle?.id ?? "sin-ficha"} tarjeta={detalle} miembros={miembros} miembrosPorId={miembrosPorId}
+          <KanbanCardRecord key={detalle?.id ?? "sin-ficha"} tarjeta={detalle} miembros={miembros} miembrosPorId={miembrosPorId} tipos={tipos}
             onClose={() => setDetalleId(null)}
             onSave={saveFromFicha}
             onDelete={deleteFromFicha} />

@@ -8,7 +8,7 @@ import { useCapacitacion, useNuevoIngreso, useRole } from "@/lib/hooks"
 import { EMPLEADO_CREADO_EVENT } from "@/lib/hooks/useNuevoIngreso"
 import { PUESTO_CURSOS_EVENT } from "@/lib/hooks/useCapacitacion"
 import type { Department, Position, Course, PositionCourse, Employee, EmployeeCourse, NuevoIngreso } from "@/lib/hooks"
-import type { TransporteEmpleado } from "@/lib/hooks/useCapacitacion"
+import type { BajaEmpleado, TransporteEmpleado } from "@/lib/hooks/useCapacitacion"
 import { notify } from "@/lib/notify"
 import { supabase } from "@/lib/supabase/client"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
@@ -446,7 +446,7 @@ export default function CapacitacionContent() {
   }, [invalidateCoursesTabData, updateEmployee, ingresosPorNumero, fetchIngresos])
 
   /** Borrado real desde la ficha; la confirmación (escribir ELIMINAR) y el aviso final los pone la ficha. */
-  const deleteFromFicha = useCallback(async (emp: Employee, baja: { fecha: string; motivo: string }) => {
+  const deleteFromFicha = useCallback(async (emp: Employee, baja: BajaEmpleado) => {
     const result = await deleteEmployee(emp.id, baja)
     if (!result.success) {
       notify.error(result.error ?? 'No se pudo eliminar')

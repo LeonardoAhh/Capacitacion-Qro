@@ -5,7 +5,7 @@
  * (page titles). Add new routes here once — every consumer updates itself.
  */
 import type { LucideIcon } from "lucide-react"
-import { OCCUPATIONAL_HEALTH_PATH, RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_LEAVE_PATH, RECRUITMENT_METRICS_PATH, RECRUITMENT_REPORT_COMPARISON_PATH, RECRUITMENT_REPORT_PATH, RECRUITMENT_TRANSPORT_PATH, RECRUITMENT_VACANCIES_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_LOCKERS_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { OCCUPATIONAL_HEALTH_PATH, RECRUITMENT_ACTIVITIES_PATH, RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_DEPARTURE_REASONS_PATH, RECRUITMENT_LEAVE_PATH, RECRUITMENT_METRICS_PATH, RECRUITMENT_PAY_SCALE_PATH, RECRUITMENT_REPORT_COMPARISON_PATH, RECRUITMENT_REPORT_PATH, RECRUITMENT_TRANSPORT_PATH, RECRUITMENT_VACANCIES_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_LOCKERS_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { FORMATO_TE_PATH } from "@/lib/formato-te"
 import {
@@ -18,6 +18,8 @@ import {
   CalendarDays,
   CalendarOff,
   ClipboardList,
+  BadgeDollarSign,
+  UserMinus,
   UserSearch,
   ClipboardPenLine,
   FileClock,
@@ -150,11 +152,14 @@ export const RECRUITMENT_NAV_SECTIONS: NavSection[] = [
     label: "Reclutamiento",
     items: [
       { label: "Candidatos", href: RECRUITMENT_CANDIDATES_PATH, icon: UserSearch },
-      { label: "Rutas", href: RECRUITMENT_TRANSPORT_PATH, icon: Bus },
-      { label: "Ausencias", href: RECRUITMENT_LEAVE_PATH, icon: CalendarOff },
-      { label: "Vacantes", href: RECRUITMENT_VACANCIES_PATH, icon: ClipboardList },
       { label: "Indicadores", href: RECRUITMENT_METRICS_PATH, icon: ChartNoAxesCombined },
+      { label: "Kanban", href: RECRUITMENT_ACTIVITIES_PATH, icon: SquareKanban },
+      { label: "Motivos de baja", href: RECRUITMENT_DEPARTURE_REASONS_PATH, icon: UserMinus },
       { label: "Reporte diario", href: RECRUITMENT_REPORT_PATH, icon: NotebookText },
+      { label: "Rutas", href: RECRUITMENT_TRANSPORT_PATH, icon: Bus },
+      { label: "Tabulador", href: RECRUITMENT_PAY_SCALE_PATH, icon: BadgeDollarSign },
+      { label: "Vacaciones y permisos", href: RECRUITMENT_LEAVE_PATH, icon: CalendarOff },
+      { label: "Vacantes", href: RECRUITMENT_VACANCIES_PATH, icon: ClipboardList },
     ],
   },
 ]
@@ -181,9 +186,12 @@ const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   [SAFETY_REPORTS_PATH]: "Reportes",
   [SAFETY_WALK_CAPTURE_PATH]: "Recorrido",
   [RECRUITMENT_TRANSPORT_PATH]: "Rutas",
-  [RECRUITMENT_LEAVE_PATH]: "Ausencias",
+  [RECRUITMENT_LEAVE_PATH]: "Vacaciones y permisos",
+  [RECRUITMENT_ACTIVITIES_PATH]: "Kanban",
   [RECRUITMENT_CANDIDATES_PATH]: "Candidatos",
   [RECRUITMENT_VACANCIES_PATH]: "Vacantes",
+  [RECRUITMENT_PAY_SCALE_PATH]: "Tabulador",
+  [RECRUITMENT_DEPARTURE_REASONS_PATH]: "Motivos de baja",
   [RECRUITMENT_METRICS_PATH]: "Indicadores del reclutador",
   [RECRUITMENT_REPORT_PATH]: "Reporte diario",
   [RECRUITMENT_REPORT_COMPARISON_PATH]: "Comparativa de reportes",

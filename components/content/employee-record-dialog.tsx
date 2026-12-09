@@ -21,6 +21,9 @@ import { OPCIONES_IMPRESION_INICIALES, RESPUESTAS_FORMATO, textoFormato, type Op
 import { EmployeeEditFields, employeeToForm, PASOS_EMPLEADO, type EditEmployeeForm, type PasoEmpleado } from "./employee-edit-fields"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
+import type { BajaEmpleado } from "@/lib/hooks/useCapacitacion"
+import { porTipo, useMotivosBaja } from "@/lib/reclutamiento/motivos-baja"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SIN_TRANSPORTE } from "@/lib/reclutamiento/rutas"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { SeguimientoIngresoFields, type SeguimientoValue } from "./plantilla/seguimiento-ingreso-fields"
@@ -54,7 +57,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
   onSave: (employee: Employee, form: EditEmployeeForm) => Promise<boolean>
   onSaveSeguimiento: (ingreso: NuevoIngreso, value: SeguimientoValue) => Promise<boolean>
   /** Da de baja y elimina al empleado; devuelve false si falló (y ya avisó el error). */
-  onDelete: (employee: Employee, baja: { fecha: string; motivo: string }) => Promise<boolean>
+  onDelete: (employee: Employee, baja: BajaEmpleado) => Promise<boolean>
 }) {
   const { catalogo } = useCatalogoOrganizacional()
   const [form, setForm] = useState<EditEmployeeForm | null>(() => employee && employeeToForm(employee, catalogo))
@@ -63,7 +66,8 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
   const [printOptions, setPrintOptions] = useState<OpcionesImpresion>(OPCIONES_IMPRESION_INICIALES)
   const [documento, setDocumento] = useState<RecontratacionPrintData | null>(null)
   const [preparandoImpresion, setPreparandoImpresion] = useState(false)
-  const [baja, setBaja] = useState({ fecha: hoyISO(), motivo: "" })
+  const [baja, setBaja] = useState<BajaEmpleado>({ fecha: hoyISO(), motivo: "", motivoId: "" })
+  const motivosBaja = useMotivosBaja()
   // Paso que se edita; se conserva al pasar con ‹ › a otro empleado (p. ej. asignar rutas en fila).
   const [paso, setPaso] = useState<PasoEmpleado>(1)
   useAlCambiar(open, abierto => { if (abierto) setPaso(1) })
@@ -86,7 +90,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
       setSeguimiento(seguimientoDe(ingreso))
       setMissingName(false)
       setPrintOptions(OPCIONES_IMPRESION_INICIALES)
-      setBaja({ fecha: hoyISO(), motivo: "" })
+      setBaja({ fecha: hoyISO(), motivo: "", motivoId: "" })
       setDocumento(null)
       setPreparandoImpresion(false)
       autosave.reset()
@@ -280,10 +284,24 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
                   <Label htmlFor="baja-fecha">Fecha de baja</Label>
                   <DateTextInput id="baja-fecha" value={baja.fecha} onValueChange={fecha => setBaja(actual => ({ ...actual, fecha }))} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="baja-motivo">Motivo (opcional)</Label>
-                  <Input id="baja-motivo" value={baja.motivo} maxLength={200} onChange={event => setBaja(actual => ({ ...actual, motivo: event.target.value }))} />
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="baja-tipo-motivo">Motivo de baja</Label>
+                  <Select value={baja.motivoId} onValueChange={motivoId => setBaja(actual => ({ ...actual, motivoId }))}>
+                    <SelectTrigger id="baja-tipo-motivo" loading={!motivosBaja}><SelectValue placeholder="Selecciona" /></SelectTrigger>
+                    <SelectContent className="max-h-72">
+                      {porTipo((motivosBaja ?? []).filter(m => m.activo)).map(([tipo, motivos]) => (
+                        <SelectGroup key={tipo}>
+                          <SelectLabel>{tipo}</SelectLabel>
+                          {motivos.map(m => <SelectItem key={m.id} value={m.id}>{m.motivo}</SelectItem>)}
+                        </SelectGroup>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="baja-motivo">Detalle (opcional)</Label>
+                <Input id="baja-motivo" value={baja.motivo} maxLength={200} onChange={event => setBaja(actual => ({ ...actual, motivo: event.target.value }))} />
               </div>
             </div>
           ),
@@ -291,6 +309,10 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
           onConfirm: () => {
             if (!baja.fecha) {
               notify.error("Escribe la fecha de baja")
+              return Promise.resolve(false)
+            }
+            if (!baja.motivoId) {
+              notify.error("Elige el motivo de la baja")
               return Promise.resolve(false)
             }
             // Lo que faltaba guardar ya no aplica: el empleado se va.

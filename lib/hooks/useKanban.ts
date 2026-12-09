@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import {
-  KANBAN_COLUMNS_SELECT, type DatosTarjeta, type KanbanEstado, type KanbanMiembro, type KanbanTarjeta,
+  KANBAN_COLUMNS_SELECT, type DatosTarjeta, type KanbanEstado, type KanbanMiembro, type KanbanTablero, type KanbanTarjeta,
 } from "@/lib/kanban"
 
 const TABLA = "kanban_tarjetas"
@@ -21,9 +21,10 @@ function upsert<T extends { id: string }>(list: T[], tarjeta: T): T[] {
 /**
  * Tablero compartido: carga inicial, integrantes y cambios en tiempo real de
  * cualquier persona del equipo. Las mutaciones actualizan el estado con la fila
- * que devuelve la base de datos (incluye autoría y fechas de cambio).
+ * que devuelve la base de datos (incluye autoría y fechas de cambio). Cada tablero
+ * (el general o el de Reclutamiento) solo ve y crea sus propias tarjetas.
  */
-export function useKanban() {
+export function useKanban(tablero: KanbanTablero = "general") {
   const [tarjetas, setTarjetas] = useState<KanbanTarjeta[]>([])
   const [miembros, setMiembros] = useState<KanbanMiembro[]>([])
   const [loading, setLoading] = useState(true)
@@ -46,8 +47,8 @@ export function useKanban() {
   const leer = useCallback(async () => {
     const currentRequest = ++requestIdRef.current
     const [tarjetasResult, miembrosResult] = await Promise.all([
-      supabase.from(TABLA).select(KANBAN_COLUMNS_SELECT).order("created_at"),
-      supabase.rpc("kanban_miembros"),
+      supabase.from(TABLA).select(KANBAN_COLUMNS_SELECT).eq("tablero", tablero).order("created_at"),
+      supabase.rpc("kanban_miembros", { p_tablero: tablero }),
     ])
     if (!mountedRef.current || currentRequest !== requestIdRef.current) return
     const fallo = tarjetasResult.error ?? miembrosResult.error
@@ -59,7 +60,7 @@ export function useKanban() {
         .sort((left, right) => left.nombre.localeCompare(right.nombre, "es")))
     }
     setLoading(false)
-  }, [])
+  }, [tablero])
 
   const cargar = useCallback(() => {
     setLoading(true)
@@ -76,6 +77,8 @@ export function useKanban() {
       .channel(`kanban_tarjetas_${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: TABLA }, payload => {
         if (!active) return
+        // Los borrados solo traen el id; si no es de este tablero, el filtro de abajo no encuentra nada.
+        if (payload.eventType !== "DELETE" && (payload.new as KanbanTarjeta).tablero !== tablero) return
         if (payload.eventType === "DELETE") {
           const id = (payload.old as { id?: string }).id
           // El borrado propio lo quita `quitar` al terminar la animación de su tarjeta.
@@ -90,13 +93,13 @@ export function useKanban() {
       active = false
       void supabase.removeChannel(channel)
     }
-  }, [leer])
+  }, [leer, tablero])
 
   const crear = useCallback(async (datos: DatosTarjeta) => {
-    const { data, error: dbError } = await supabase.from(TABLA).insert(datos).select(KANBAN_COLUMNS_SELECT).single()
+    const { data, error: dbError } = await supabase.from(TABLA).insert({ ...datos, tablero }).select(KANBAN_COLUMNS_SELECT).single()
     if (dbError) throw new Error(describeSupabaseError(dbError, "No se pudo crear la tarjeta"))
     setTarjetas(current => upsert(current, data as unknown as KanbanTarjeta))
-  }, [])
+  }, [tablero])
 
   const actualizar = useCallback(async (id: string, datos: CambiosTarjeta) => {
     const { data, error: dbError } = await supabase.from(TABLA).update(datos).eq("id", id)

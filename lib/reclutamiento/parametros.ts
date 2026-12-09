@@ -33,7 +33,7 @@ export interface DefinicionParametro {
   clave: ClaveParametro
   nombre: string
   /** Dónde se usa, para la columna de la tabla y agrupar. */
-  uso: "Reporte diario" | "Indicadores" | "Ausencias" | "Candidatos"
+  uso: "Reporte diario" | "Indicadores" | "Vacaciones y permisos" | "Candidatos"
   descripcion: string
   tipo: TipoParametro
 }
@@ -60,9 +60,9 @@ export const DEFINICIONES: readonly DefinicionParametro[] = [
     descripcion: "Contrataciones de Pauta por semana que se esperan del equipo." },
   { clave: "meta_pauta_reclutador", nombre: "Meta de Pauta por reclutador", uso: "Indicadores", tipo: "numero",
     descripcion: "Contrataciones de Pauta por semana que se esperan de cada reclutador." },
-  { clave: "dias_anticipacion", nombre: "Anticipación de vacaciones", uso: "Ausencias", tipo: "dias",
+  { clave: "dias_anticipacion", nombre: "Anticipación de vacaciones", uso: "Vacaciones y permisos", tipo: "dias",
     descripcion: "Con menos días, la solicitud se envía como excepción de anticipación." },
-  { clave: "politica_ausencias", nombre: "Política de ausencias", uso: "Ausencias", tipo: "lista",
+  { clave: "politica_ausencias", nombre: "Política de ausencias", uso: "Vacaciones y permisos", tipo: "lista",
     descripcion: "Se lee al solicitar. {dias} se cambia por los días de anticipación." },
   { clave: "fuentes", nombre: "Fuentes de candidatos", uso: "Candidatos", tipo: "lista",
     descripcion: "Opciones de Fuente al registrar un candidato." },

@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react"
 import {
-  BellRing, CalendarDays, CircleSlash, EllipsisVertical, Flag, ListTodo, Pencil,
+  BellRing, BriefcaseBusiness, CalendarDays, CircleSlash, EllipsisVertical, Flag, ListChecks, ListTodo, Pencil,
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -29,6 +29,8 @@ export const COLOR_PRIORIDAD: Record<KanbanPrioridad, string> = {
 const TIPO_ICON: Record<KanbanTipo, typeof ListTodo> = {
   actividad: ListTodo,
   recordatorio: BellRing,
+  vacante: BriefcaseBusiness,
+  responsabilidad: ListChecks,
 }
 
 export function KanbanTipoLabel({ tipo }: { tipo: KanbanTipo }) {
@@ -134,6 +136,8 @@ export interface KanbanAcciones {
   /** Tarjeta recién eliminada: muestra el aviso y cae antes de salir del tablero. */
   removingId: string | null
   quitar: (id: string) => void
+  /** Tablero de Reclutamiento: cuántos faltan hoy en el puesto de cada vacante (por plantilla_id). */
+  faltantes?: ReadonlyMap<string, number>
 }
 
 const KanbanAccionesContext = createContext<KanbanAcciones | null>(null)

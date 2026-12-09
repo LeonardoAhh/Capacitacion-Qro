@@ -1,6 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ErrorState } from "@/components/ui/error-state"
@@ -9,7 +11,10 @@ import { SummaryStrip } from "@/components/ui/summary-strip"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { TabsBar, TabsToolbarProvider } from "@/components/ui/tabs-toolbar"
 import { leerPlantillaOcupada, type PlantillaOcupada } from "@/lib/catalogos/plantilla-autorizada"
-import { calcularVacantes } from "@/lib/reclutamiento/vacantes"
+import { calcularVacantes, type Vacante } from "@/lib/reclutamiento/vacantes"
+import { cargarAsignaciones, type VacanteAsignada } from "@/lib/reclutamiento/asignar-vacante"
+import { PARAM_TARJETA, RUTA_TABLERO, type KanbanMiembro } from "@/lib/kanban"
+import { AsignarVacanteDialog } from "./asignar-vacante-dialog"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
@@ -21,16 +26,25 @@ function Faltan({ n, tono }: { n: number; tono: string }) {
 
 /**
  * Vacantes (Reclutamiento): puestos donde faltan personas contra la plantilla autorizada de
- * Catálogos. Los empleados cubren primero la plantilla y lo que sobra, el respaldo.
+ * Catálogos. Los empleados cubren primero la plantilla y lo que sobra, el respaldo. Cada puesto se
+ * asigna a una persona: crea su tarjeta Vacante en Reclutamiento › Kanban.
  */
 export function VacantesPage() {
   const [filas, setFilas] = useState<PlantillaOcupada[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
+  const [asignacion, setAsignacion] = useState<{ asignadas: VacanteAsignada[]; miembros: KanbanMiembro[] } | null>(null)
+  const [asignando, setAsignando] = useState<Vacante | null>(null)
 
   const cargar = useCallback(async () => {
     try {
-      setFilas(await leerPlantillaOcupada((tabla, columnas) => fetchAllRows(tabla, columnas)))
+      const [plantilla, asignaciones] = await Promise.all([
+        leerPlantillaOcupada((tabla, columnas) => fetchAllRows(tabla, columnas)),
+        // Sin el tablero, las vacantes se ven igual, solo sin asignar.
+        cargarAsignaciones().catch(err => { console.error("No se pudieron leer las asignaciones:", err); return null }),
+      ])
+      setFilas(plantilla)
+      setAsignacion(asignaciones)
       setError(null)
     } catch (err) {
       setError(describeSupabaseError(err, "No se pudieron cargar las vacantes"))
@@ -43,6 +57,8 @@ export function VacantesPage() {
   const vacantes = useMemo(() => filas && calcularVacantes(filas), [filas])
   const plantilla = vacantes?.reduce((suma, v) => suma + v.faltanPlantilla, 0) ?? 0
   const respaldo = vacantes?.reduce((suma, v) => suma + v.faltanRespaldo, 0) ?? 0
+  const asignadaDe = new Map((asignacion?.asignadas ?? []).map(a => [a.plantilla_id, a]))
+  const nombreDe = new Map((asignacion?.miembros ?? []).map(m => [m.user_id, m.nombre]))
 
   return (
     <TabsToolbarProvider value={toolbar}>
@@ -73,6 +89,7 @@ export function VacantesPage() {
                   <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Ocupados</TableHead>
                   <TableHead scope="col" className="w-24 text-right">Plantilla</TableHead>
                   <TableHead scope="col" className="w-24 text-right">Respaldo</TableHead>
+                  {asignacion && <TableHead scope="col" className="w-40">Asignada a</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -88,6 +105,24 @@ export function VacantesPage() {
                       <TableCell className="hidden text-right sm:table-cell">{v.ocupados} de {v.autorizados + v.respaldo}</TableCell>
                       <TableCell className="text-right"><Faltan n={v.faltanPlantilla} tono="text-destructive" /></TableCell>
                       <TableCell className="text-right"><Faltan n={v.faltanRespaldo} tono="text-warning-deep" /></TableCell>
+                      {asignacion && (
+                        <TableCell className="py-1">
+                          {(() => {
+                            const tarjeta = asignadaDe.get(v.id)
+                            return tarjeta ? (
+                              <Link href={`${RUTA_TABLERO.reclutamiento}?${PARAM_TARJETA}=${tarjeta.id}`}
+                                className="block truncate rounded-sm text-body-sm text-primary-text underline-offset-4 hover:underline">
+                                {(tarjeta.responsable_id && nombreDe.get(tarjeta.responsable_id)) || "Sin responsable"}
+                              </Link>
+                            ) : (
+                              <Button type="button" variant="outline" size="sm" onClick={() => setAsignando(v)}
+                                aria-label={`Asignar ${nombrePropio(v.puesto)} de ${nombrePropio(v.area.name)}`}>
+                                Asignar
+                              </Button>
+                            )
+                          })()}
+                        </TableCell>
+                      )}
                     </TableRow>
                   )
                 })}
@@ -95,6 +130,9 @@ export function VacantesPage() {
             </Table>
           </Card>
         </div>
+      )}
+      {asignacion && (
+        <AsignarVacanteDialog vacante={asignando} miembros={asignacion.miembros} onClose={() => setAsignando(null)} onAsignada={cargar} />
       )}
     </TabsToolbarProvider>
   )

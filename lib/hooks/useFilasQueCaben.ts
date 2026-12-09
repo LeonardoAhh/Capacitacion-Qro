@@ -12,7 +12,8 @@ const MINIMO_FILAS = 5
  * llenen la pantalla sin hacer scroll: más filas en pantallas altas, menos en laptops.
  * Devuelve el ref para la tarjeta que contiene la tabla y su paginación, y las filas.
  * Se mide con la fila más alta de la página: con filas de alto variable puede sobrar un poco, nunca
- * desbordarse. Se recalcula al cambiar el tamaño de la ventana, la barra lateral o la densidad.
+ * desbordarse. Se recalcula al cambiar el tamaño de la ventana, la barra lateral, la densidad o lo
+ * que va arriba de la tabla (p. ej. una gráfica que termina de acomodarse y la empuja hacia abajo).
  * En el teléfono la página completa hace scroll: ahí se usa `respaldo`, el número fijo de siempre.
  */
 export function useFilasQueCaben(respaldo: number) {
@@ -46,6 +47,8 @@ export function useFilasQueCaben(respaldo: number) {
     const observer = new ResizeObserver(medir)
     observer.observe(main)
     observer.observe(tabla)
+    // Si algo arriba de la tabla cambia de alto, la tabla se mueve sin cambiar de tamaño.
+    if (main.firstElementChild) observer.observe(main.firstElementChild)
     escritorio.addEventListener("change", medir)
     return () => {
       observer.disconnect()

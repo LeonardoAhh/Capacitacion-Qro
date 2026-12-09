@@ -9,6 +9,7 @@ import { LogOut, Monitor, Moon, Settings, Sun, X, type LucideIcon } from "lucide
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
 import { SidebarUpdateCard } from "@/components/sidebar-update-card"
+import { SidebarConectados } from "@/components/sidebar-conectados"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import { congelarMain } from "@/lib/congelar-main"
@@ -308,6 +309,7 @@ export default function Sidebar({
             />
             <SidebarNav pathname={pathname} onNavigate={closeMobile} workspace={workspace} />
             <SidebarUpdateCard />
+            <SidebarConectados />
             {showNovedades && (
               <div className="flex shrink-0 items-center gap-1 px-3 pb-2">
                 <ChangelogButton onOpen={closeMobile}
@@ -357,6 +359,7 @@ export default function Sidebar({
         </div>
         <SidebarNav pathname={pathname} workspace={workspace} />
         <SidebarUpdateCard />
+        <SidebarConectados />
         {showNovedades && (
           <div className="flex shrink-0 items-center gap-1 px-3 pb-2">
             <ChangelogButton

@@ -23,7 +23,7 @@ import { EvaluationNoticeRows } from "@/components/evaluation-notice-rows"
 import { notify } from "@/lib/notify"
 import { confirmUnsavedChanges, hasUnsavedChanges } from "@/lib/unsaved-changes"
 import { cn } from "@/lib/utils"
-import { formatHace, hoyISO, PARAM_TARJETA, textoAviso } from "@/lib/kanban"
+import { enlaceTarjeta, formatHace, hoyISO, textoAviso } from "@/lib/kanban"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { RECRUITMENT_LEAVE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { useAusenciasAvisos } from "@/lib/reclutamiento/use-ausencias-avisos"
@@ -333,7 +333,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
             <ul className="divide-y divide-border">
               {porVencer.map(tarjeta => (
                 <li key={tarjeta.id}>
-                  <button type="button" className={ITEM} onClick={() => abrirRuta(`/kanban?${PARAM_TARJETA}=${tarjeta.id}`)}>
+                  <button type="button" className={ITEM} onClick={() => abrirRuta(enlaceTarjeta(tarjeta.id, tarjeta.tablero))}>
                     <CalendarDays className="size-4 shrink-0 text-warning-deep" aria-hidden="true" />
                     <Pista texto={tarjeta.titulo}><span className="grid min-w-0 flex-1">
                       <span className="truncate text-label-sm text-foreground">{tarjeta.titulo}</span>
@@ -348,7 +348,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
                 <li key={aviso.id}>
                   <button type="button" className={ITEM} onClick={() => {
                     abrirRuta(
-                      aviso.tarjeta_id ? `/kanban?${PARAM_TARJETA}=${aviso.tarjeta_id}` : "/kanban",
+                      aviso.tarjeta_id ? enlaceTarjeta(aviso.tarjeta_id, aviso.kanban_tarjetas?.tablero) : "/kanban",
                       () => { if (!aviso.leido) marcar([aviso.id]) },
                     )
                   }}>

@@ -15,7 +15,7 @@ import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/respo
 import { ModalViews } from "@/components/ui/modal-views"
 import { cn } from "@/lib/utils"
 import {
-  KANBAN_COLUMNAS, limpiarAlEscribir, normalizarTarjeta, normalizarTexto, KANBAN_PRIORIDADES, KANBAN_REPETICIONES, KANBAN_TIPOS, MAX_COLABORADORES, MAX_DESCRIPCION, MAX_TITULO, validarContenido, validarTarjeta,
+  KANBAN_COLUMNAS, limpiarAlEscribir, normalizarTarjeta, normalizarTexto, KANBAN_PRIORIDADES, KANBAN_REPETICIONES, KANBAN_TIPOS, MAX_COLABORADORES, TIPOS_POR_TABLERO, MAX_DESCRIPCION, MAX_TITULO, validarContenido, validarTarjeta,
   type DatosTarjeta, type KanbanEstado, type KanbanMiembro, type KanbanPrioridad, type KanbanRepeticion, type KanbanTarjeta, type KanbanTipo,
 } from "@/lib/kanban"
 import { describeSupabaseError } from "@/lib/supabase/errors"
@@ -27,6 +27,8 @@ interface KanbanCardDialogProps {
   /** Datos de partida para una tarjeta nueva (desde otro módulo). */
   base?: DatosTarjeta | null
   miembros: KanbanMiembro[]
+  /** Tipos que se pueden elegir (los del tablero). */
+  tipos?: readonly KanbanTipo[]
   onClose: () => void
   onSave: (datos: DatosTarjeta) => Promise<void>
 }
@@ -92,15 +94,24 @@ function ColaboradoresField({ miembros, responsableId, value, onChange }: Colabo
 
 type ActualizarTarjeta = <K extends keyof DatosTarjeta>(field: K, value: DatosTarjeta[K]) => void
 
-/** Contenido de la tarjeta: tipo, título y descripción. Lo comparten el alta y la ficha. */
-export function KanbanContenidoFields({ form, update, invalid }: { form: DatosTarjeta; update: ActualizarTarjeta; invalid: boolean }) {
+/**
+ * Contenido de la tarjeta: tipo, título y descripción. Lo comparten el alta y la ficha. Una vacante
+ * no cambia de tipo: va ligada a su puesto de la plantilla.
+ */
+export function KanbanContenidoFields({ form, update, invalid, tipos = TIPOS_POR_TABLERO.general }: {
+  form: DatosTarjeta
+  update: ActualizarTarjeta
+  invalid: boolean
+  tipos?: readonly KanbanTipo[]
+}) {
+  const opciones = KANBAN_TIPOS.filter(opcion => form.tipo === "vacante" ? opcion.tipo === "vacante" : tipos.includes(opcion.tipo))
   return (
     <>
       <div role="group" aria-labelledby="kanban-tipo-label" className="grid gap-2">
         <p id="kanban-tipo-label" className="text-label-sm text-foreground">Tipo</p>
         <RadioGroup value={form.tipo} onValueChange={value => update("tipo", value as KanbanTipo)}
           aria-labelledby="kanban-tipo-label" className="grid grid-cols-2 gap-2">
-          {KANBAN_TIPOS.map(opcion => (
+          {opciones.map(opcion => (
             <label key={opcion.tipo} htmlFor={`kanban-tipo-${opcion.tipo}`}
               className="flex min-h-(--control-height) cursor-pointer items-center gap-3 rounded-md border border-border px-3 text-body-md text-foreground transition-colors hover:bg-muted has-[[data-state=checked]]:border-primary">
               <RadioGroupItem id={`kanban-tipo-${opcion.tipo}`} value={opcion.tipo} />
@@ -139,7 +150,8 @@ export function KanbanSeguimientoFields({ form, update, miembros, invalid }: {
   return (
     <div className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className={FIELD}>
+        {/* Una responsabilidad no avanza de columna: no tiene estado que elegir. */}
+        {form.tipo !== "responsabilidad" && <div className={FIELD}>
           <Label htmlFor="kanban-estado">Estado</Label>
           <Select value={form.estado} onValueChange={value => update("estado", value as KanbanEstado)}>
             <SelectTrigger id="kanban-estado"><SelectValue /></SelectTrigger>
@@ -147,7 +159,7 @@ export function KanbanSeguimientoFields({ form, update, miembros, invalid }: {
               {KANBAN_COLUMNAS.map(columna => <SelectItem key={columna.estado} value={columna.estado}>{columna.label}</SelectItem>)}
             </SelectContent>
           </Select>
-        </div>
+        </div>}
         <div className={FIELD}>
           <Label htmlFor="kanban-prioridad">Prioridad</Label>
           <Select value={form.prioridad} onValueChange={value => update("prioridad", value as KanbanPrioridad)}>
@@ -209,7 +221,7 @@ export function KanbanSeguimientoFields({ form, update, miembros, invalid }: {
   )
 }
 
-export function KanbanCardDialog({ tarjeta, estadoInicial, base = null, miembros, onClose, onSave }: KanbanCardDialogProps) {
+export function KanbanCardDialog({ tarjeta, estadoInicial, base = null, miembros, tipos, onClose, onSave }: KanbanCardDialogProps) {
   const [form, setForm] = useState<DatosTarjeta>(base ?? {
     tipo: tarjeta?.tipo ?? "actividad",
     estado: tarjeta?.estado ?? estadoInicial,
@@ -283,7 +295,7 @@ export function KanbanCardDialog({ tarjeta, estadoInicial, base = null, miembros
           {step === 1 ? (
             <div className="grid gap-4">
 
-              <KanbanContenidoFields form={form} update={update} invalid={Boolean(error) && step === 1} />
+              <KanbanContenidoFields form={form} update={update} invalid={Boolean(error) && step === 1} tipos={tipos} />
             </div>
           ) : (
             <KanbanSeguimientoFields form={form} update={update} miembros={miembros} invalid={Boolean(error) && step === 2} />

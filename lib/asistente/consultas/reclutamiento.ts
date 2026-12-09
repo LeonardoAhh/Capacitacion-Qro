@@ -3,13 +3,14 @@ import "server-only"
 import { canAccessRoute } from "@/lib/constants/roles"
 import { leerPlantillaOcupada, llave, sinNivel } from "@/lib/catalogos/plantilla-autorizada"
 import { calcularVacantes, coberturaDe, reporteVacantes } from "@/lib/reclutamiento/vacantes"
+import { COLUMNAS_TABULADOR, coincide, PESOS, TIPOS_TABULADOR, type PuestoTabulador } from "@/lib/reclutamiento/tabulador"
 import { COLUMNAS_INGRESO, reporteAsignacionRuta, turnoIngreso, usaTransporte, type EmpleadoIngreso } from "@/lib/reclutamiento/ingresos"
 import { inicioSemana, sumarDias } from "@/lib/fechas"
 import {
   buscarCandidatos, COLUMNAS_CANDIDATO, enGrupo, ETAPAS_ACTIVAS, etapaDe, resumenCandidatos, resumenPorReclutador, semanasPauta,
   type Candidato,
 } from "@/lib/reclutamiento/candidatos"
-import { RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_METRICS_PATH, RECRUITMENT_TRANSPORT_PATH, RECRUITMENT_VACANCIES_PATH } from "@/lib/workspace-paths"
+import { RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_METRICS_PATH, RECRUITMENT_PAY_SCALE_PATH, RECRUITMENT_TRANSPORT_PATH, RECRUITMENT_VACANCIES_PATH } from "@/lib/workspace-paths"
 import { agregarAccion, fechaHoyIso, leerTodas, normalizar, type ToolDefinition } from "./base"
 
 /**
@@ -239,4 +240,44 @@ const consultarCandidatos: ToolDefinition = {
   },
 }
 
-export const herramientasReclutamiento: readonly ToolDefinition[] = [consultarVacantes, coberturaPuesto, consultarIngresosRuta, consultarCandidatos]
+const MAX_TABULADOR = 40
+
+const consultarTabulador: ToolDefinition = {
+  declaration: {
+    name: "consultar_tabulador",
+    description:
+      "Tabulador de sueldos (Reclutamiento › Tabulador): sueldo diario y mensual de un puesto por área, sindicalizado o no sindicalizado, del año más reciente (u otro). Úsala cuando pregunten cuánto gana un puesto, su sueldo o salario, o qué puestos de un área están en el tabulador.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        consulta: { type: "STRING", description: "Opcional: puesto o área (ej. \"operador de máquina\", \"almacén\")." },
+        tipo: { type: "STRING", description: "Opcional: \"sindicalizado\" o \"no_sindicalizado\"." },
+        anio: { type: "NUMBER", description: "Opcional: año del tabulador; por defecto el más reciente." },
+      },
+    },
+  },
+  allowed: role => canAccessRoute(role, RECRUITMENT_PAY_SCALE_PATH),
+  execute: async (args, ctx) => {
+    const todos = await leerTodas<PuestoTabulador>(ctx.supabase, "tabulador_sueldos", COLUMNAS_TABULADOR)
+    agregarAccion(ctx, "Abrir Tabulador", RECRUITMENT_PAY_SCALE_PATH)
+    const anios = [...new Set(todos.map(p => p.anio))].sort((a, b) => b - a)
+    if (!anios.length) return { error: "El tabulador aún no tiene puestos." }
+    const anio = typeof args.anio === "number" && anios.includes(args.anio) ? args.anio : anios[0]
+    const tipo = args.tipo === "sindicalizado" || args.tipo === "no_sindicalizado" ? args.tipo : null
+    const consulta = typeof args.consulta === "string" ? args.consulta : ""
+    const encontrados = todos.filter(p => p.anio === anio && (!tipo || p.tipo === tipo) && (!consulta.trim() || coincide(p, consulta)))
+      .sort((a, b) => a.area.localeCompare(b.area, "es") || b.sueldo_diario - a.sueldo_diario)
+    return {
+      anio, anios_disponibles: anios,
+      total: encontrados.length,
+      puestos: encontrados.slice(0, MAX_TABULADOR).map(p => ({
+        puesto: p.puesto, area: p.area, tipo: TIPOS_TABULADOR.find(t => t.value === p.tipo)?.label ?? p.tipo,
+        sueldo_diario: PESOS.format(p.sueldo_diario), sueldo_mensual: PESOS.format(p.sueldo_mensual),
+      })),
+      puestos_sin_mostrar: Math.max(0, encontrados.length - MAX_TABULADOR),
+      nota: "Montos tal como los da RH. Si el mismo puesto aparece en varias áreas o en ambos tipos, menciona cada uno.",
+    }
+  },
+}
+
+export const herramientasReclutamiento: readonly ToolDefinition[] = [consultarVacantes, consultarTabulador, coberturaPuesto, consultarIngresosRuta, consultarCandidatos]

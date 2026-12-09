@@ -1,6 +1,6 @@
 "use client"
 
-import { BellRing } from "lucide-react"
+import { BellRing, BriefcaseBusiness } from "lucide-react"
 import { RemovedCard } from "@/components/ui/removed-item"
 import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
@@ -16,7 +16,9 @@ interface KanbanCardProps {
 
 /** Tarjeta compacta: título (con campana si es recordatorio), bloqueo, descripción en una línea, fechas, prioridad alta y personas. Arrastrable entre columnas. */
 export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
-  const { ver, removingId, quitar } = useKanbanAcciones()
+  const { ver, removingId, quitar, faltantes } = useKanbanAcciones()
+  // Vacante: lo que falta hoy en su puesto, leído de la plantilla (no se guarda en la tarjeta).
+  const faltan = tarjeta.tipo === "vacante" && tarjeta.plantilla_id ? faltantes?.get(tarjeta.plantilla_id) : undefined
   const concluida = tarjeta.estado === "concluido"
   if (tarjeta.id === removingId) return <RemovedCard label="Tarjeta eliminada" onDone={() => quitar(tarjeta.id)} />
 
@@ -43,10 +45,19 @@ export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
         {tarjeta.tipo === "recordatorio" && (
           <><BellRing className="mr-1.5 inline size-3.5 -translate-y-px text-muted-foreground" aria-hidden="true" /><span className="sr-only">Recordatorio: </span></>
         )}
+        {tarjeta.tipo === "vacante" && (
+          <><BriefcaseBusiness className="mr-1.5 inline size-3.5 -translate-y-px text-muted-foreground" aria-hidden="true" /><span className="sr-only">Vacante: </span></>
+        )}
         {tarjeta.titulo}
       </button>
 
       {!concluida && <KanbanBloqueo tarjeta={tarjeta} />}
+
+      {faltan !== undefined && (
+        <p className={cn("text-body-sm", faltan > 0 ? "text-warning-deep" : "text-success")}>
+          {faltan > 0 ? `Faltan ${faltan} en el puesto` : "Puesto cubierto"}
+        </p>
+      )}
 
       {tarjeta.descripcion && (
         <p className="line-clamp-1 break-words text-body-sm text-muted-foreground">{tarjeta.descripcion}</p>

@@ -1,11 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
-import { participa, PARAM_TARJETA, sumarDias, type KanbanTarjeta } from "@/lib/kanban"
+import { enlaceTarjeta, participa, RUTA_TABLERO, sumarDias, type KanbanTarjeta } from "@/lib/kanban"
 import { claimDigest, releaseDigest, type DigestResult, type PushConfig, sendPush, type PushSubscriptionRow } from "@/lib/push/send"
 import { loadServerRows } from "@/lib/supabase/server-pagination"
 import { rolesWithRoute } from "@/lib/constants/roles"
 import { TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 
-type TarjetaVence = Pick<KanbanTarjeta, "id" | "titulo" | "fecha_limite" | "responsable_id" | "colaboradores">
+type TarjetaVence = Pick<KanbanTarjeta, "id" | "tablero" | "titulo" | "fecha_limite" | "responsable_id" | "colaboradores">
 
 /** Texto breve: una tarjeta se nombra; varias se cuentan. */
 function mensaje(propias: TarjetaVence[], hoy: string) {
@@ -16,13 +16,14 @@ function mensaje(propias: TarjetaVence[], hoy: string) {
     return {
       title: deHoy ? "Vence hoy" : "Vence mañana",
       body: tarjeta.titulo,
-      url: `/kanban?${PARAM_TARJETA}=${encodeURIComponent(tarjeta.id)}`,
+      url: enlaceTarjeta(tarjeta.id, tarjeta.tablero),
     }
   }
   return {
     title: "Tarjetas por vencer",
     body: [deHoy && `${deHoy} hoy`, deManana && `${deManana} mañana`].filter(Boolean).join(" · "),
-    url: "/kanban",
+    // Todas del mismo tablero: ese; mezcladas, el general.
+    url: RUTA_TABLERO[propias.every(tarjeta => tarjeta.tablero === propias[0].tablero) ? propias[0].tablero : "general"],
   }
 }
 
@@ -37,7 +38,7 @@ export async function enviarVencimientosKanban(
     loadServerRows<{ user_id: string }>((from, to) => db.from("profiles")
       .select("user_id").in("role", rolesWithRoute(TRAINING_WORKSPACE_PATH)).order("user_id").range(from, to)),
     loadServerRows<TarjetaVence>((from, to) => db.from("kanban_tarjetas")
-      .select("id,titulo,fecha_limite,responsable_id,colaboradores")
+      .select("id,tablero,titulo,fecha_limite,responsable_id,colaboradores")
       .neq("estado", "concluido").gte("fecha_limite", hoy).lte("fecha_limite", sumarDias(hoy, 1))
       .order("fecha_limite").order("id").range(from, to)),
   ])

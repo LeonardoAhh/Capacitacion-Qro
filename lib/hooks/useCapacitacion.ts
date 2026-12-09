@@ -155,6 +155,15 @@ export interface PositionCourse {
 // Interfaces – historial
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Datos de la baja al eliminar de Plantilla: fecha, motivo del catálogo y detalle libre. */
+export interface BajaEmpleado {
+  fecha: string
+  /** Detalle libre (opcional). */
+  motivo: string
+  /** Motivo del catálogo motivos_baja. */
+  motivoId: string
+}
+
 /** Ruta del empleado; se captura en Plantilla y la usa Reclutamiento › Rutas. */
 export interface TransporteEmpleado {
   ruta?: string | null
@@ -854,13 +863,14 @@ export function useCapacitacion() {
    */
   const deleteEmployee = async (
     employeeId: string,
-    baja: { fecha: string; motivo: string },
+    baja: BajaEmpleado,
   ): Promise<{ success: boolean; error?: string }> => {
     try {
       const { error } = await supabase.rpc('dar_de_baja_empleado', {
         p_employee_id: employeeId,
         p_fecha_baja: baja.fecha,
         p_motivo: baja.motivo,
+        p_motivo_baja_id: baja.motivoId,
       })
       if (error) throw error
       return { success: true }

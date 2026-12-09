@@ -1,0 +1,163 @@
+"use client"
+
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { CopyPlus } from "lucide-react"
+import { BotonNuevo } from "@/components/content/catalogos/catalogo-partes"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { EmptyState } from "@/components/ui/empty-state"
+import { ErrorState } from "@/components/ui/error-state"
+import { HeaderSearch } from "@/components/ui/header-search"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { SkeletonList } from "@/components/ui/skeleton"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { TabsBar, TabsToolbar, TabsToolbarProvider } from "@/components/ui/tabs-toolbar"
+import { useRole } from "@/lib/hooks"
+import { notify } from "@/lib/notify"
+import { cargarTabulador, copiarTabulador } from "@/lib/reclutamiento/tabulador-datos"
+import { coincide, PESOS, porArea, TIPOS_TABULADOR, type PuestoTabulador, type TipoTabulador } from "@/lib/reclutamiento/tabulador"
+import { describeSupabaseError } from "@/lib/supabase/errors"
+import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { cn } from "@/lib/utils"
+import { TabuladorPuestoDialog } from "./tabulador-puesto-dialog"
+
+const SECCION = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
+
+/**
+ * Tabulador de sueldos (Reclutamiento), como /overview/tabulador de rys: sindicalizado y no
+ * sindicalizado, puestos por área con sueldo diario y mensual del año elegido. Dev agrega, edita,
+ * quita y copia el tabulador al año siguiente para actualizarlo.
+ */
+export function TabuladorPage() {
+  const { role } = useRole()
+  const puedeEditar = role === "dev"
+  const [puestos, setPuestos] = useState<PuestoTabulador[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [tipo, setTipo] = useState<TipoTabulador>("sindicalizado")
+  const [anioElegido, setAnioElegido] = useState<number | null>(null)
+  const [busqueda, setBusqueda] = useState("")
+  const [editando, setEditando] = useState<PuestoTabulador | "nuevo" | null>(null)
+  const [copiando, setCopiando] = useState(false)
+  const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
+
+  const cargar = useCallback(async () => {
+    try {
+      setPuestos(await cargarTabulador())
+      setError(null)
+    } catch (err) {
+      setError(describeSupabaseError(err, "No se pudo cargar el tabulador"))
+    }
+  }, [])
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- cargar solo cambia el estado después de un await; el análisis no lo distingue.
+  useEffect(() => { void cargar() }, [cargar])
+
+  const anios = useMemo(() => [...new Set((puestos ?? []).map(p => p.anio))].sort((a, b) => b - a), [puestos])
+  // Por defecto, el año más reciente.
+  const anio = anioElegido !== null && anios.includes(anioElegido) ? anioElegido : anios[0] ?? new Date().getFullYear()
+  const delAnio = (puestos ?? []).filter(p => p.anio === anio)
+  const conteo = (t: TipoTabulador) => delAnio.filter(p => p.tipo === t).length
+  const grupos = porArea(delAnio.filter(p => p.tipo === tipo && (!busqueda.trim() || coincide(p, busqueda))))
+  const areas = useMemo(() => [...new Set((puestos ?? []).map(p => p.area))].sort((a, b) => a.localeCompare(b, "es")), [puestos])
+
+  async function copiarAlSiguiente() {
+    const ok = await notify.confirm({
+      title: `Copiar el tabulador a ${anio + 1}`,
+      description: `Se copian los ${delAnio.length} puestos de ${anio} a ${anio + 1} para que ahí actualices los sueldos. ${anio} no cambia.`,
+      confirmLabel: "Copiar",
+      size: "xs",
+    })
+    if (!ok || !puestos) return
+    setCopiando(true)
+    const fallo = await copiarTabulador(puestos, anio)
+    setCopiando(false)
+    if (fallo) { notify.error(fallo); return }
+    notify.success(`Tabulador ${anio + 1} listo para actualizar`)
+    await cargar()
+    setAnioElegido(anio + 1)
+  }
+
+  return (
+    <TabsToolbarProvider value={toolbar}>
+      <Tabs value={tipo} onValueChange={valor => setTipo(valor as TipoTabulador)}>
+        <TabsBar slotRef={setToolbar}>
+          <TabsList aria-label="Tipo de tabulador">
+            {TIPOS_TABULADOR.map(t => (
+              <TabsTrigger key={t.value} value={t.value}>
+                {t.label}{puestos && <span className="tabular-nums text-muted-foreground"> · {conteo(t.value)}</span>}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </TabsBar>
+      </Tabs>
+      <TabsToolbar>
+        <HeaderSearch label="Buscar en el tabulador" placeholder="Buscar puesto o área…" value={busqueda} onValueChange={setBusqueda} />
+        {anios.length > 0 && (
+          <Select value={String(anio)} onValueChange={valor => setAnioElegido(Number(valor))}>
+            <SelectTrigger size="sm" aria-label="Año del tabulador" className="w-auto"><SelectValue /></SelectTrigger>
+            <SelectContent>{anios.map(a => <SelectItem key={a} value={String(a)}>{a}</SelectItem>)}</SelectContent>
+          </Select>
+        )}
+        {puedeEditar && delAnio.length > 0 && !anios.includes(anio + 1) && (
+          <Button size="sm" variant="outline" className="touch-target" disabled={copiando} onClick={() => void copiarAlSiguiente()}
+            aria-label={`Copiar el tabulador a ${anio + 1}`}>
+            <CopyPlus aria-hidden="true" /><span className="hidden @3xl:inline">Copiar a {anio + 1}</span>
+          </Button>
+        )}
+        {puedeEditar && <BotonNuevo label="Agregar puesto" onClick={() => setEditando("nuevo")} />}
+      </TabsToolbar>
+
+      {error ? (
+        <ErrorState fullScreen={false} title="No se pudo cargar el tabulador" description={error} primaryAction={{ label: "Reintentar", onClick: () => void cargar() }} />
+      ) : !puestos ? (
+        <SkeletonList label="Cargando tabulador" />
+      ) : grupos.length === 0 ? (
+        <EmptyState>{busqueda.trim() ? "Ningún puesto coincide con la búsqueda." : `Aún no hay puestos en el tabulador ${anio}.`}</EmptyState>
+      ) : (
+        <div className="space-y-6 dense:space-y-4">
+          {grupos.map(([area, lista], indice) => (
+            <section key={area} aria-labelledby={`tabulador-area-${indice}`} className="space-y-2">
+              <h2 id={`tabulador-area-${indice}`} className={SECCION}>
+                {nombrePropio(area)} <span className="tabular-nums">{lista.length}</span>
+              </h2>
+              <Card className="min-w-0 overflow-hidden">
+                <Table className="table-fixed">
+                  <caption className="sr-only">Sueldos {anio} de {nombrePropio(area)}</caption>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead scope="col">Puesto</TableHead>
+                      <TableHead scope="col" className="w-32 text-right sm:w-40">Diario</TableHead>
+                      <TableHead scope="col" className="w-32 text-right sm:w-40">Mensual</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {lista.map(p => (
+                      <TableRow key={p.id} className={cn(puedeEditar && "cursor-pointer")} onClick={puedeEditar ? () => setEditando(p) : undefined}>
+                        <TableCell>
+                          {puedeEditar ? (
+                            <button type="button" onClick={event => { event.stopPropagation(); setEditando(p) }}
+                              className="block w-full truncate rounded-sm text-left text-label-sm text-foreground">
+                              {nombrePropio(p.puesto)}
+                            </button>
+                          ) : <span className="block truncate text-label-sm text-foreground">{nombrePropio(p.puesto)}</span>}
+                        </TableCell>
+                        <TableCell className="text-right text-body-sm tabular-nums text-muted-foreground">{PESOS.format(p.sueldo_diario)}</TableCell>
+                        <TableCell className="text-right tabular-nums text-foreground">{PESOS.format(p.sueldo_mensual)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Card>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {puedeEditar && (
+        <TabuladorPuestoDialog puesto={editando} anio={anio} tipo={tipo} areas={areas}
+          onClose={() => setEditando(null)} onGuardado={cargar} />
+      )}
+    </TabsToolbarProvider>
+  )
+}

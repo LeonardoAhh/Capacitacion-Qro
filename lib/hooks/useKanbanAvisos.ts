@@ -10,7 +10,7 @@ import {
 
 const TABLA = "kanban_avisos"
 
-export type TarjetaPorVencer = Pick<KanbanTarjeta, "id" | "titulo" | "estado" | "prioridad" | "fecha_limite" | "created_at">
+export type TarjetaPorVencer = Pick<KanbanTarjeta, "id" | "tablero" | "titulo" | "estado" | "prioridad" | "fecha_limite" | "created_at">
 
 /**
  * Avisos de la persona (RLS: solo los suyos) y sus tarjetas que vencen hoy o mañana.
@@ -41,7 +41,7 @@ export function useKanbanAvisos(userId: string | null, activo: boolean, onNuevo?
     const hoy = hoyISO()
     const [avisosResult, tarjetasResult] = await Promise.all([
       supabase.from(TABLA).select(KANBAN_AVISOS_SELECT).order("created_at", { ascending: false }).limit(LIMITE_AVISOS),
-      supabase.from("kanban_tarjetas").select("id,titulo,estado,prioridad,fecha_limite,created_at")
+      supabase.from("kanban_tarjetas").select("id,tablero,titulo,estado,prioridad,fecha_limite,created_at")
         .neq("estado", "concluido").gte("fecha_limite", hoy).lte("fecha_limite", sumarDias(hoy, 1))
         .or(`responsable_id.eq.${userId},colaboradores.cs.{${userId}}`),
     ])
@@ -90,6 +90,8 @@ export function useKanbanAvisos(userId: string | null, activo: boolean, onNuevo?
         const aviso = payload.new as KanbanAviso
         setAvisos(current => [aviso, ...current.filter(item => item.id !== aviso.id)].slice(0, LIMITE_AVISOS))
         onNuevoRef.current?.(aviso)
+        // El aviso en vivo no trae el tablero de su tarjeta: se vuelve a leer para que abra donde vive.
+        void cargar()
       })
       .subscribe()
 

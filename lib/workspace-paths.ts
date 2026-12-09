@@ -23,6 +23,12 @@ export const RECRUITMENT_TRANSPORT_PATH = `${RECRUITMENT_HOME_PATH}/rutas`
 export const RECRUITMENT_LEAVE_PATH = `${RECRUITMENT_HOME_PATH}/ausencias`
 /** Indicadores del reclutador (Reclutamiento). */
 export const RECRUITMENT_METRICS_PATH = `${RECRUITMENT_HOME_PATH}/indicadores`
+/** Tablero Kanban de Reclutamiento: vacantes asignadas, responsabilidades y actividades. */
+export const RECRUITMENT_ACTIVITIES_PATH = `${RECRUITMENT_HOME_PATH}/actividades`
+/** Motivos de baja: gráfica, distribución por tipo y motivo de cada baja (Reclutamiento). */
+export const RECRUITMENT_DEPARTURE_REASONS_PATH = `${RECRUITMENT_HOME_PATH}/motivos-baja`
+/** Tabulador de sueldos (Reclutamiento). */
+export const RECRUITMENT_PAY_SCALE_PATH = `${RECRUITMENT_HOME_PATH}/tabulador`
 /** Candidatos en proceso y su contratación (Reclutamiento). */
 export const RECRUITMENT_CANDIDATES_PATH = `${RECRUITMENT_HOME_PATH}/candidatos`
 /** Vacantes contra la plantilla autorizada (Reclutamiento). */

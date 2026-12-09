@@ -3,7 +3,7 @@ import Dashboard from "@/components/Dashboard"
 import { AusenciasPage } from "@/components/content/reclutamiento/ausencias/ausencias-page"
 
 export const metadata: Metadata = {
-  title: "Ausencias",
+  title: "Vacaciones y permisos",
   description: "Solicitudes de vacaciones y permisos del equipo de Reclutamiento.",
 }
 

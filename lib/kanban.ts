@@ -1,4 +1,5 @@
 import { formatFechaCorta, hoyISO, inicioSemana, sumarDias } from "@/lib/fechas"
+import { RECRUITMENT_ACTIVITIES_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 
 // Fechas compartidas con los calendarios; se reexportan para quien ya las importa de aquí.
 export { formatFechaCorta, hoyISO, inicioSemana, sumarDias }
@@ -9,13 +10,19 @@ export { formatFechaCorta, hoyISO, inicioSemana, sumarDias }
  */
 
 export type KanbanEstado = "por_hacer" | "pendiente" | "en_progreso" | "concluido"
-export type KanbanTipo = "actividad" | "recordatorio"
+/** "general": el Kanban de siempre (/kanban); "reclutamiento": Reclutamiento › Kanban. */
+export type KanbanTablero = "general" | "reclutamiento"
+/** Vacante y responsabilidad solo existen en el tablero de Reclutamiento. */
+export type KanbanTipo = "actividad" | "recordatorio" | "vacante" | "responsabilidad"
 export type KanbanPrioridad = "alta" | "media" | "baja"
 export type KanbanRepeticion = "ninguna" | "semanal" | "mensual"
 
 export interface KanbanTarjeta {
   id: string
+  tablero: KanbanTablero
   tipo: KanbanTipo
+  /** Vacante: el puesto y área de la plantilla autorizada que cubre. */
+  plantilla_id: string | null
   estado: KanbanEstado
   prioridad: KanbanPrioridad
   titulo: string
@@ -41,6 +48,7 @@ export interface KanbanTarjeta {
 
 export type DatosTarjeta = Pick<KanbanTarjeta,
   "tipo" | "estado" | "prioridad" | "titulo" | "descripcion" | "fecha_inicio" | "fecha_limite" | "responsable_id" | "repeticion" | "colaboradores">
+  & Partial<Pick<KanbanTarjeta, "plantilla_id">>
 
 export interface KanbanMiembro {
   user_id: string
@@ -50,7 +58,7 @@ export interface KanbanMiembro {
 }
 
 export const KANBAN_COLUMNS_SELECT =
-  "id,tipo,estado,prioridad,titulo,descripcion,fecha_inicio,fecha_limite,responsable_id,repeticion,concluido_at,bloqueo_motivo,colaboradores,creado_por,actualizado_por,created_at,updated_at"
+  "id,tablero,tipo,plantilla_id,estado,prioridad,titulo,descripcion,fecha_inicio,fecha_limite,responsable_id,repeticion,concluido_at,bloqueo_motivo,colaboradores,creado_por,actualizado_por,created_at,updated_at"
 
 
 export const KANBAN_COLUMNAS: { estado: KanbanEstado; label: string }[] = [
@@ -63,7 +71,24 @@ export const KANBAN_COLUMNAS: { estado: KanbanEstado; label: string }[] = [
 export const KANBAN_TIPOS: { tipo: KanbanTipo; label: string; plural: string }[] = [
   { tipo: "actividad", label: "Actividad", plural: "Actividades" },
   { tipo: "recordatorio", label: "Recordatorio", plural: "Recordatorios" },
+  { tipo: "vacante", label: "Vacante", plural: "Vacantes" },
+  { tipo: "responsabilidad", label: "Responsabilidad", plural: "Responsabilidades" },
 ]
+
+/** Tipos que se eligen al crear una tarjeta en cada tablero (las vacantes se asignan desde Vacantes). */
+export const TIPOS_POR_TABLERO: Record<KanbanTablero, readonly KanbanTipo[]> = {
+  general: ["actividad", "recordatorio"],
+  reclutamiento: ["actividad", "recordatorio", "responsabilidad"],
+}
+
+/** Enlace que abre la ficha de una tarjeta en su tablero. */
+export const enlaceTarjeta = (id: string, tablero: KanbanTablero = "general") => `${RUTA_TABLERO[tablero]}?${PARAM_TARJETA}=${id}`
+
+/** Página de cada tablero. */
+export const RUTA_TABLERO: Record<KanbanTablero, string> = {
+  general: TRAINING_WORKSPACE_PATH,
+  reclutamiento: RECRUITMENT_ACTIVITIES_PATH,
+}
 
 /** Orden de lista: de mayor a menor prioridad. */
 export const KANBAN_PRIORIDADES: { prioridad: KanbanPrioridad; label: string }[] = [
@@ -240,6 +265,8 @@ export type KanbanAvisoTipo = "asignada" | "colaborador" | "apoyo_tomado" | "com
 export interface KanbanAviso {
   id: string
   tarjeta_id: string | null
+  /** Tablero de la tarjeta, para abrirla donde vive (null si ya se borró). */
+  kanban_tarjetas: { tablero: KanbanTablero } | null
   tipo: KanbanAvisoTipo
   titulo: string
   actor_nombre: string | null
@@ -247,7 +274,7 @@ export interface KanbanAviso {
   created_at: string
 }
 
-export const KANBAN_AVISOS_SELECT = "id,tarjeta_id,tipo,titulo,actor_nombre,leido,created_at"
+export const KANBAN_AVISOS_SELECT = "id,tarjeta_id,tipo,titulo,actor_nombre,leido,created_at,kanban_tarjetas(tablero)"
 /** Avisos recientes que se muestran en la campana. */
 export const LIMITE_AVISOS = 30
 

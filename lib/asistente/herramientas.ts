@@ -13,6 +13,9 @@ import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
 import { SAFETY_REPORTS_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import type { TipoExportacionAsistente, TipoIncidenciaAsistente } from "./conocimiento"
 import { recuperarGuiaRelevante } from "./guia-indexada"
+
+/** Tablero de una tarjeta como lo ve el usuario. */
+const nombreTablero = (tablero: string | null) => tablero === "reclutamiento" ? "Reclutamiento › Kanban" : "Kanban"
 import {
   agregarAccion,
   APROBADO_MIN,
@@ -848,6 +851,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
     allowed: role => canAccessRoute(role, TRAINING_WORKSPACE_PATH),
     execute: async (_args, { supabase, userId }) => {
       const rows = await leerTodas<{
+        tablero: string | null
         titulo: string | null
         estado: string | null
         prioridad: string | null
@@ -857,14 +861,14 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
       }>(
         supabase,
         "kanban_tarjetas",
-        "titulo, estado, prioridad, fecha_limite, responsable_id, colaboradores",
+        "tablero, titulo, estado, prioridad, fecha_limite, responsable_id, colaboradores",
         table => table
-          .select("titulo, estado, prioridad, fecha_limite, responsable_id, colaboradores")
+          .select("tablero, titulo, estado, prioridad, fecha_limite, responsable_id, colaboradores")
           .neq("estado", "concluido"),
       )
 
       const porEstado = new Map<string, number>()
-      const mias: { titulo: string; estado: string; fecha_limite: string | null; prioridad: string | null }[] = []
+      const mias: { titulo: string; tablero: string; estado: string; fecha_limite: string | null; prioridad: string | null }[] = []
 
       for (const row of rows) {
         const estado = row.estado?.trim() || "sin_estado"
@@ -873,6 +877,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         if (esMia && mias.length < 10) {
           mias.push({
             titulo: row.titulo?.trim() || "Sin título",
+            tablero: nombreTablero(row.tablero),
             estado,
             fecha_limite: row.fecha_limite,
             prioridad: row.prioridad,
@@ -1657,6 +1662,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
       const hoyIso = fechaHoyIso()
 
       const rows = await leerTodas<{
+        tablero: string | null
         tipo: string | null
         titulo: string | null
         descripcion: string | null
@@ -1666,11 +1672,12 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         fecha_limite: string | null
         responsable_id: string | null
         colaboradores: string[] | null
-      }>(supabase, "kanban_tarjetas", "tipo, titulo, descripcion, estado, prioridad, fecha_inicio, fecha_limite, responsable_id, colaboradores")
+      }>(supabase, "kanban_tarjetas", "tablero, tipo, titulo, descripcion, estado, prioridad, fecha_inicio, fecha_limite, responsable_id, colaboradores")
 
       const lista = rows
         .map(r => ({
           titulo: r.titulo,
+          tablero: nombreTablero(r.tablero),
           tipo: r.tipo,
           estado: r.estado,
           prioridad: r.prioridad,

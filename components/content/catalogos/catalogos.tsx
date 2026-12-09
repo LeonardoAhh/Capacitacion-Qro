@@ -2,7 +2,7 @@
 import { EmptyState } from "@/components/ui/empty-state"
 
 import { useCallback, useEffect, useState } from "react"
-import { Building2, EllipsisVertical, Pencil, Scale, SlidersHorizontal, UserSearch, Users } from "lucide-react"
+import { Building2, EllipsisVertical, Pencil, Scale, SlidersHorizontal, UserMinus, UserSearch, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -21,15 +21,17 @@ import { BotonNuevo } from "./catalogo-partes"
 import { SkeletonList } from "@/components/ui/skeleton"
 import { PlantillaAutorizadaTab } from "./plantilla-autorizada-tab"
 import { ReclutadoresTab } from "./reclutadores-tab"
+import { MotivosBajaTab } from "./motivos-baja-tab"
 import { ParametrosTab } from "./parametros-tab"
 
-type Apartado = "departamentos" | "evaluadores" | "plantilla" | "reclutadores" | "parametros"
+type Apartado = "departamentos" | "evaluadores" | "plantilla" | "reclutadores" | "motivos-baja" | "parametros"
 
 const SECCIONES: readonly SectionNavItem<Apartado>[] = [
   { id: "departamentos", label: "Departamentos", icon: Building2 },
   { id: "evaluadores", label: "Evaluadores", icon: Users },
   { id: "plantilla", label: "Plantilla autorizada", icon: Scale },
   { id: "reclutadores", label: "Reclutadores", icon: UserSearch },
+  { id: "motivos-baja", label: "Motivos de baja", icon: UserMinus },
   { id: "parametros", label: "Parámetros de reclutamiento", icon: SlidersHorizontal },
 ]
 
@@ -82,6 +84,8 @@ export default function Catalogos() {
           <PlantillaAutorizadaTab catalogo={catalogo} />
         ) : apartado === "reclutadores" ? (
           <ReclutadoresTab />
+        ) : apartado === "motivos-baja" ? (
+          <MotivosBajaTab />
         ) : (
           <ParametrosTab />
         )}

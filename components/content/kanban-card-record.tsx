@@ -9,7 +9,7 @@ import { SaveStatus } from "@/components/ui/save-status"
 import { useAutosave } from "@/lib/hooks/useAutosave"
 import {
   etiquetaEstado, etiquetaPrioridad, etiquetaTipo, KANBAN_REPETICIONES, normalizarTarjeta, validarTarjeta,
-  type DatosTarjeta, type KanbanMiembro, type KanbanTarjeta,
+  type DatosTarjeta, type KanbanMiembro, type KanbanTarjeta, type KanbanTipo,
 } from "@/lib/kanban"
 import { COLOR_PRIORIDAD, KanbanBloqueo, KanbanFechas } from "./kanban-meta"
 import { KanbanContenidoFields, KanbanSeguimientoFields } from "./kanban-card-dialog"
@@ -33,10 +33,12 @@ const formDe = (tarjeta: KanbanTarjeta): DatosTarjeta => ({
  * la izquierda.
  */
 export function KanbanCardRecord({
-  tarjeta, miembros, miembrosPorId, onClose, onSave, onDelete,
+  tarjeta, miembros, miembrosPorId, tipos, onClose, onSave, onDelete,
 }: {
   tarjeta: KanbanTarjeta | null
   miembros: KanbanMiembro[]
+  /** Tipos que se pueden elegir (los del tablero). */
+  tipos?: readonly KanbanTipo[]
   miembrosPorId: Map<string, KanbanMiembro>
   onClose: () => void
   /** Guarda sin aviso de éxito; devuelve false si falló (y ya avisó el error). */
@@ -123,7 +125,7 @@ export function KanbanCardRecord({
         <div className="grid gap-5">
           {avisos}
           <div className="grid gap-4">
-            <KanbanContenidoFields form={form} update={update} invalid={Boolean(falta)} />
+            <KanbanContenidoFields form={form} update={update} invalid={Boolean(falta)} tipos={tipos} />
           </div>
           <KanbanSeguimientoFields form={form} update={update} miembros={miembros} invalid={Boolean(falta)} />
         </div>
