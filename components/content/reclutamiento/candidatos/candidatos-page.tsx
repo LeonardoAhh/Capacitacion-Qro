@@ -147,7 +147,8 @@ export function CandidatosPage() {
                 <TableHead scope="col" className="hidden lg:table-cell">Área</TableHead>
                 <TableHead scope="col" className="hidden w-32 sm:table-cell">Entrevista</TableHead>
                 <TableHead scope="col" className="hidden w-36 md:table-cell">Reclutador</TableHead>
-                <TableHead scope="col" className="w-48">Etapa</TableHead>
+                {/* Ancho para el badge más largo ("Entrega de documentos" con ícono): los badges no se cortan. */}
+                <TableHead scope="col" className="w-56">Etapa</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
