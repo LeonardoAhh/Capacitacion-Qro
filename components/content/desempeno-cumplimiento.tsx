@@ -3,7 +3,7 @@ import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
-import { BadgeCheck, BadgeAlert, CircleDot, Clock3, FileText, PenLine } from "lucide-react"
+import { BadgeCheck, BadgeAlert, CircleDot, Clock, Clock3, FileText, MapPin, PenLine } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { EmployeeCell } from "@/components/ui/employee-cell"
@@ -25,7 +25,7 @@ import { estaFirmada, guardarFirmas, useFirmasDe, type FirmasPorRol } from "@/li
 import { notify } from "@/lib/notify"
 import { FirmarDialog } from "@/components/content/desempeno/firmar-dialog"
 import { useCumplimientoDesempeno, type EmpleadoCumplimiento } from "@/lib/hooks/useCumplimientoDesempeno"
-import { type PeriodoModo } from "@/lib/catalogo"
+import { TURNOS, type PeriodoModo } from "@/lib/catalogo"
 import { periodoAEvaluar } from "@/lib/desempeno/periodo-empleado"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { getVentanaEntrega } from "@/lib/desempeno/ventana-entrega"
@@ -36,7 +36,7 @@ type EstadoFiltro = "pendiente" | "entregada" | "no_aplica"
 const estadoFiltro = (employee: EmpleadoCumplimiento): EstadoFiltro =>
   employee.estatus === "auto" || employee.estatus === "manual" ? "entregada" : employee.estatus
 
-const FILTER_FIELDS: FilterFieldDef[] = [{
+const CAMPO_ESTADO: FilterFieldDef = {
   id: "estado",
   label: "Estado",
   icon: <CircleDot aria-hidden="true" />,
@@ -46,7 +46,19 @@ const FILTER_FIELDS: FilterFieldDef[] = [{
     { value: "pendiente", label: "Pendientes" },
     { value: "no_aplica", label: "No aplica" },
   ],
-}]
+}
+
+const CAMPO_TURNO: FilterFieldDef = {
+  id: "turno",
+  label: "Turno",
+  icon: <Clock aria-hidden="true" />,
+  operators: DEFAULT_FILTER_OPERATORS,
+  options: TURNOS.map(turno => ({ value: turno, label: turno })),
+}
+
+/** Valor de cada filtro en una persona. */
+const valorFiltro = (employee: EmpleadoCumplimiento, field: string) =>
+  field === "estado" ? estadoFiltro(employee) : field === "area" ? employee.area : field === "turno" ? employee.turno : null
 
 const PAGE_SIZE = 10
 /** Orden "asc" del estado: pendientes, entregas manuales, guardadas y al final las que no aplican. */
@@ -137,10 +149,23 @@ export default function DesempenoCumplimientoContent() {
       empleados: group.empleados.filter((employee) => {
         const matchesQuery = !query || [employee.nombre, employee.numero, employee.puesto, employee.area]
           .some((value) => value?.toLocaleLowerCase("es-MX").includes(query))
-        return matchesQuery && matchesFilterTokens(filters, (field) => field === "estado" ? estadoFiltro(employee) : null)
+        return matchesQuery && matchesFilterTokens(filters, (field) => valorFiltro(employee, field))
       }),
     })).filter((group) => group.empleados.length > 0)
   }, [deptGroups, search, filters])
+
+  // Áreas de las personas del periodo (las de todo el catálogo dejarían opciones sin nadie).
+  const filterFields = useMemo<FilterFieldDef[]>(() => {
+    const areas = [...new Set(deptGroups.flatMap(group => group.empleados.flatMap(e => e.area ? [e.area] : [])))]
+      .sort((a, b) => a.localeCompare(b, "es"))
+    return [CAMPO_ESTADO, {
+      id: "area",
+      label: "Área",
+      icon: <MapPin aria-hidden="true" />,
+      operators: DEFAULT_FILTER_OPERATORS,
+      options: areas.map(area => ({ value: area, label: nombrePropio(area) })),
+    }, CAMPO_TURNO]
+  }, [deptGroups])
 
   // Departamento elegido; si los filtros lo dejan vacío, el primero con resultados.
   const active = visibleGroups.find((group) => group.departamento === departamento) ?? visibleGroups[0] ?? null
@@ -190,7 +215,7 @@ export default function DesempenoCumplimientoContent() {
           <HeaderSearch value={search} onValueChange={setSearch} label="Buscar por nombre, número, puesto o área" placeholder="Buscar persona…" />
           {/* Teléfono y tablet: filtros y departamento en una fila (en tablet, junto a la modalidad); en escritorio la lista va abajo. */}
           <div className="flex min-w-0 items-center gap-2 md:max-lg:flex-1 lg:block">
-            <FilterBar fields={FILTER_FIELDS} value={filters} onChange={setFilters} aria-label="Filtros de cumplimiento" />
+            <FilterBar fields={filterFields} value={filters} onChange={setFilters} aria-label="Filtros de cumplimiento" />
             {active && (
               <Select value={active.departamento} onValueChange={setDepartamento}>
                 <SelectTrigger aria-label="Departamento" size="sm" className="min-w-0 flex-1 lg:hidden"><SelectValue /></SelectTrigger>

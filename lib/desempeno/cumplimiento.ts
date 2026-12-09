@@ -16,6 +16,7 @@ export interface EmpleadoCumplimiento {
   puesto: string | null
   departamento: string | null
   area: string | null
+  turno: string | null
   fechaIngreso: string | null
   origen: OrigenEmpleado
   estatus: EstatusEntrega
@@ -66,6 +67,7 @@ export interface EmpleadoCumplimientoRow {
   puesto: string | null
   departamento: string | null
   area: string | null
+  turno: string | null
   fecha_ingreso: string | null
 }
 
@@ -90,7 +92,7 @@ export interface EntregaCumplimientoRow {
   fisico_entregado: boolean
 }
 
-export const COLUMNAS_EMPLEADO_CUMPLIMIENTO = "id, numero, nombre, puesto, departamento, area, fecha_ingreso"
+export const COLUMNAS_EMPLEADO_CUMPLIMIENTO = "id, numero, nombre, puesto, departamento, area, turno, fecha_ingreso"
 export const COLUMNAS_NUEVO_INGRESO_CUMPLIMIENTO = `${COLUMNAS_EMPLEADO_CUMPLIMIENTO}, tipo_contrato`
 export const COLUMNAS_EVALUACION_CUMPLIMIENTO = "id, numero_empleado, periodo, calificacion_final, evaluador_nombre"
 export const COLUMNAS_ENTREGA_CUMPLIMIENTO = "id, numero_empleado, entregada, fecha_entrega, notas, fisico_entregado"
@@ -181,6 +183,7 @@ export function calcularCumplimiento({ periodo, empleados, nuevosIngresos, evalu
       puesto: emp.puesto,
       departamento: emp.departamento,
       area: emp.area,
+      turno: emp.turno,
       fechaIngreso: emp.fecha_ingreso,
       origen,
       estatus,
