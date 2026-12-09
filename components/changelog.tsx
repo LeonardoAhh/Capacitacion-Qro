@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { AnimatePresence, motion } from "framer-motion"
 import { Megaphone as MegaphoneIcon } from "lucide"
-import { ChartColumn, ClipboardPenLine, FileClock, FileText, HardHat, HeartPulse, LayoutDashboard, Megaphone, Monitor, Palette, PanelLeft, Search, Tags, UserPlus, UsersRound, X, type LucideIcon } from "lucide-react"
+import { ChartColumn, ClipboardPenLine, FileClock, FileText, HardHat, HeartPulse, LayoutDashboard, Megaphone, Monitor, Palette, PanelLeft, Search, Tags, UserPlus, UserSearch, UsersRound, X, type LucideIcon } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
 import { Button } from "@/components/ui/button"
@@ -39,6 +39,7 @@ const ICONO_SECCION: Record<SeccionNovedad, LucideIcon> = {
   Indicators: ChartColumn,
   Reports: FileText,
   "Formato TE": FileClock,
+  Reclutamiento: UserSearch,
   Menú: PanelLeft,
   Diseño: Palette,
   General: Monitor,

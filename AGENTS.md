@@ -130,7 +130,7 @@ css
 --gradient-ship-end:       #f9cb28;
 3.2 Tipografía
 Token	Size	Weight	Line Height	Letter Spacing	Uso
-heading-xl	32px	600	40px	-0.48px	Titular del login y de selección de espacio en pantalla grande, números de indicador
+heading-xl	32px	600	40px	-0.48px	Titular del login en pantalla grande, números de indicador
 heading-lg	24px	600	32px	-0.24px	Titular del login en móvil, títulos grandes, números de resumen
 heading-md	20px	600	28px	0	Títulos de página y de tarjeta
 label-sm	15px	500	22px	0	Labels fuertes, nav emphasis

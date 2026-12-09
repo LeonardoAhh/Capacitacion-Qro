@@ -35,7 +35,7 @@ export function AppMark({ className }: { className: string }) {
 }
 
 /**
- * Pantalla de carga entre login, selección de espacio y workspace. El fondo
+ * Pantalla de carga entre login y workspace. El fondo
  * queda fijo para dar continuidad; solo el mensaje entra y, con `leaving`,
  * sale antes de navegar. Como capa (cerrar sesión) aparece y se va con fundido.
  */

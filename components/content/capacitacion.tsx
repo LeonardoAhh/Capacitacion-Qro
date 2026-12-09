@@ -8,6 +8,7 @@ import { useCapacitacion, useNuevoIngreso, useRole } from "@/lib/hooks"
 import { EMPLEADO_CREADO_EVENT } from "@/lib/hooks/useNuevoIngreso"
 import { PUESTO_CURSOS_EVENT } from "@/lib/hooks/useCapacitacion"
 import type { Department, Position, Course, PositionCourse, Employee, EmployeeCourse, NuevoIngreso } from "@/lib/hooks"
+import type { TransporteEmpleado } from "@/lib/hooks/useCapacitacion"
 import { notify } from "@/lib/notify"
 import { supabase } from "@/lib/supabase/client"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
@@ -15,7 +16,7 @@ import { fetchAllRows } from "@/lib/supabase/fetchAll"
 import { EmployeeRecordDialog } from "@/components/content/employee-record-dialog"
 import { CapMatrizModal } from "@/components/content/cap-matriz-modal"
 import { EmployeeEvaluationsModal } from "@/components/content/plantilla/employee-evaluations-modal"
-import type { EditEmployeeForm } from "@/components/content/employee-edit-fields"
+import { transporteDe, type EditEmployeeForm } from "@/components/content/employee-edit-fields"
 import type { SeguimientoValue } from "@/components/content/plantilla/seguimiento-ingreso-fields"
 import { CapNewPositionDialog } from "@/components/content/cap-new-position-dialog"
 import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
@@ -434,6 +435,8 @@ export default function CapacitacionContent() {
       area: form.area || null, turno: form.turno || null,
       fecha_ingreso: form.fecha_ingreso || null, jefe_directo: form.jefe_directo || null,
       fecha_nacimiento: form.fecha_nacimiento || null, email: form.email.trim() || null,
+      reclutador_id: form.reclutador_id || null,
+      ...transporteDe(form),
     }
     const result = await updateEmployee(emp.id, changes)
     if (!result.success) {
@@ -449,8 +452,8 @@ export default function CapacitacionContent() {
   }, [invalidateCoursesTabData, updateEmployee, ingresosPorNumero, fetchIngresos])
 
   /** Borrado real desde la ficha; la confirmación (escribir ELIMINAR) y el aviso final los pone la ficha. */
-  const deleteFromFicha = useCallback(async (emp: Employee) => {
-    const result = await deleteEmployee(emp.id, emp.numero)
+  const deleteFromFicha = useCallback(async (emp: Employee, baja: { fecha: string; motivo: string }) => {
+    const result = await deleteEmployee(emp.id, baja)
     if (!result.success) {
       notify.error(result.error ?? 'No se pudo eliminar')
       return false
@@ -470,8 +473,8 @@ export default function CapacitacionContent() {
   }, [updateRecord])
 
   /** Alta única: Plantilla y seguimiento de ingreso (lib/hooks/useNuevoIngreso). */
-  const handleCreateIngreso = useCallback(async (data: Omit<NuevoIngreso, "id" | "created_at" | "updated_at">) => {
-    return (await createRecord(data)).success
+  const handleCreateIngreso = useCallback(async (data: Omit<NuevoIngreso, "id" | "created_at" | "updated_at">, transporte: TransporteEmpleado) => {
+    return (await createRecord(data, transporte)).success
   }, [createRecord])
 
   // La tabla se recarga con cualquier alta, también la de las acciones rápidas del header.

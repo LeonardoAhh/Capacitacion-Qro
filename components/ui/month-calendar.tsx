@@ -77,8 +77,13 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
   const gridRef = useRef<HTMLDivElement>(null)
   const porDia = new Map<string, CalendarEvent[]>()
   for (const event of events) porDia.set(event.date, [...(porDia.get(event.date) ?? []), event])
-  // El día enfocable es el seleccionado si está en el mes visible; si no, el primero del mes.
-  const enfocable = inicioMes(selected) === mesVisible ? selected : mesVisible
+  // El día enfocable es el seleccionado si está en el mes visible; si no, hoy (si cae en el mes) o el día 1.
+  const enfocable =
+    selected && inicioMes(selected) === mesVisible
+      ? selected
+      : inicioMes(hoy) === mesVisible
+        ? hoy
+        : mesVisible
 
   function moverA(date: string) {
     onSelect(date)
@@ -150,7 +155,9 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
                     className={cn(
                       "flex h-11 w-full min-w-0 flex-col items-center gap-0.5 overflow-hidden p-1 text-left transition-colors duration-(--motion-fast-duration) sm:h-14 md:gap-1 md:p-1.5",
                       // Solo marcadores: alto fijo y compacto, número a la izquierda y marcadores a la derecha.
-                      markersOnly ? "md:h-20 xl:h-24 md:flex-row md:items-start md:justify-between" : "md:h-full md:items-stretch",
+                      markersOnly
+                        ? "md:h-20 xl:h-24 md:flex-row md:items-start md:justify-between"
+                        : "md:h-full md:min-h-20 md:items-stretch lg:min-h-16",
                       fueraDeMes ? "bg-muted" : dayClassName?.(date),
                       "hover:bg-muted/60 focus-inset",
                       elegido && "ring-2 ring-inset ring-primary",
@@ -173,9 +180,22 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
                     {/* Desde md: títulos, con el resto resumido. */}
                     {!markersOnly && delDia.length > 0 && (
                       <span aria-hidden="true" className="hidden min-h-0 min-w-0 gap-1 md:grid">
-                        {delDia.slice(0, EVENTOS_VISIBLES).map(event => (
-                          <span key={event.id} className="truncate rounded-md border border-border bg-card px-1.5 py-0.5 text-body-sm text-primary-text">{event.title}</span>
-                        ))}
+                        {delDia.slice(0, EVENTOS_VISIBLES).map(event => {
+                          const hasDot = Boolean(event.tone && event.tone.startsWith("bg-"))
+                          return (
+                            <span
+                              key={event.id}
+                              className="flex min-w-0 items-center gap-1.5 rounded-md border border-border bg-card px-1.5 py-0.5 text-body-sm text-foreground"
+                            >
+                              {event.icon ? (
+                                <event.icon className={cn("size-3.5 shrink-0", !hasDot && event.tone ? event.tone : "text-primary-text")} />
+                              ) : hasDot ? (
+                                <span className={cn("size-2 shrink-0 rounded-xs", event.tone)} />
+                              ) : null}
+                              <span className="truncate">{event.title}</span>
+                            </span>
+                          )
+                        })}
                         {delDia.length > EVENTOS_VISIBLES && (
                           <span className="px-1.5 text-body-sm text-muted-foreground">+{delDia.length - EVENTOS_VISIBLES} más</span>
                         )}

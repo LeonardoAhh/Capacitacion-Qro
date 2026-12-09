@@ -1,13 +1,14 @@
 "use client"
 
 import { useCallback, useSyncExternalStore } from "react"
-import { WORKSPACE_STORAGE_KEY, type WorkspaceId } from "@/lib/navigation"
+import { WORKSPACE_OPTIONS, WORKSPACE_STORAGE_KEY, type WorkspaceId } from "@/lib/navigation"
 
 const CHANGE_EVENT = "workspace-change"
 
 function readWorkspace(): WorkspaceId {
   try {
-    return window.localStorage.getItem(WORKSPACE_STORAGE_KEY) === "safety" ? "safety" : "training"
+    const saved = window.localStorage.getItem(WORKSPACE_STORAGE_KEY)
+    return WORKSPACE_OPTIONS.find(option => option.id === saved)?.id ?? "training"
   } catch {
     return "training"
   }

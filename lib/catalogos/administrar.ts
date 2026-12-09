@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabase/client"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { invalidarCatalogoOrganizacional } from "./organizacion-base"
+import { leerPlantillaOcupada, llave, sinNivel, type PlantillaOcupada } from "./plantilla-autorizada"
 
 /**
  * Altas, cambios y bajas de los catálogos de la organización (página Catálogos, solo dev).
@@ -213,4 +214,42 @@ export function actualizarPuestoEvaluador(id: string, puesto: string): Promise<R
 
 export function quitarEvaluador(id: string): Promise<Resultado> {
   return escribir(() => supabase.from("evaluators").delete().eq("id", id), "No se pudo quitar al evaluador")
+}
+
+// ─── Plantilla autorizada ────────────────────────────────────────
+
+/** Puesto sin nivel ("OPERADOR DE MÁQUINA" para A, B, C y D), por departamento. */
+export interface PuestoBase { department_id: string; name: string }
+export type PlantillaAdmin = PlantillaOcupada
+
+/** Renglones de plantilla autorizada con cuántos empleados ocupan hoy cada puesto en su área. */
+export async function cargarPlantillaAutorizada(): Promise<{ filas: PlantillaAdmin[]; puestos: PuestoBase[] }> {
+  const [filas, puestos] = await Promise.all([
+    leerPlantillaOcupada((tabla, columnas) => fetchAllRows(tabla, columnas)),
+    fetchAllRows<{ name: string; department_id: string }>("positions", "name, department_id"),
+  ])
+  const bases = new Map<string, PuestoBase>()
+  for (const puesto of puestos) {
+    const name = sinNivel(puesto.name)
+    bases.set(`${puesto.department_id}|${llave(name)}`, { department_id: puesto.department_id, name })
+  }
+
+  return {
+    puestos: [...bases.values()].sort((a, b) => a.name.localeCompare(b.name, "es")),
+    filas: filas.sort((a, b) => a.puesto.localeCompare(b.puesto, "es") || a.area.name.localeCompare(b.area.name, "es") || a.departamento.localeCompare(b.departamento, "es")),
+  }
+}
+
+export function agregarPlantilla(areaId: string, puesto: string, cantidades: { autorizados: number; respaldo: number }): Promise<Resultado> {
+  return escribir(() => supabase.from("plantilla_autorizada").insert({ area_id: areaId, puesto, ...cantidades }),
+    "No se pudo agregar el puesto", "Ese puesto ya está en el área")
+}
+
+export function actualizarPlantilla(id: string, cantidades: { autorizados: number; respaldo: number }): Promise<Resultado> {
+  return escribir(() => supabase.from("plantilla_autorizada").update(cantidades).eq("id", id), "No se pudo guardar la cantidad")
+}
+
+/** Quita el puesto de la plantilla del área; el puesto sigue en el catálogo. */
+export function quitarPlantilla(id: string): Promise<Resultado> {
+  return escribir(() => supabase.from("plantilla_autorizada").delete().eq("id", id), "No se pudo quitar el puesto")
 }

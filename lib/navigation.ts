@@ -5,21 +5,26 @@
  * (page titles). Add new routes here once — every consumer updates itself.
  */
 import type { LucideIcon } from "lucide-react"
-import { OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_LOCKERS_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH, WORKSPACE_SELECTION_PATH } from "@/lib/workspace-paths"
+import { OCCUPATIONAL_HEALTH_PATH, RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_LEAVE_PATH, RECRUITMENT_METRICS_PATH, RECRUITMENT_REPORT_COMPARISON_PATH, RECRUITMENT_REPORT_PATH, RECRUITMENT_TRANSPORT_PATH, RECRUITMENT_VACANCIES_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_LOCKERS_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { FORMATO_TE_PATH } from "@/lib/formato-te"
 import {
   BadgeCheck,
+  Bus,
   Camera,
   Cake,
   ChartColumn,
+  ChartNoAxesCombined,
   CalendarDays,
+  CalendarOff,
   ClipboardList,
+  UserSearch,
   ClipboardPenLine,
   FileClock,
   FileSearch,
   FileSpreadsheet,
   FileText,
+  NotebookText,
   HeartPulse,
   LayoutDashboard,
   Printer,
@@ -48,18 +53,17 @@ export interface NavSection {
   collapsible?: boolean
 }
 
-export type WorkspaceId = "training" | "safety"
+export type WorkspaceId = "training" | "safety" | "recruitment"
 
 export const WORKSPACE_OPTIONS: ReadonlyArray<{ id: WorkspaceId; label: string }> = [
   { id: "training", label: "Capacitación" },
   { id: "safety", label: "Seguridad e Higiene" },
+  { id: "recruitment", label: "Reclutamiento" },
 ]
 
 export const WORKSPACE_STORAGE_KEY = "workspace-active"
 
 export const HOME_PATH = "/inicio"
-/** Selección posterior al login; los roles sin espacio de trabajo (evaluador) van a su inicio. */
-export const POST_LOGIN_PATH = WORKSPACE_SELECTION_PATH
 export const LOGIN_PATH = "/login"
 export const ASSIGNMENTS_PATH = "/asignaciones"
 export const CATALOGOS_PATH = "/catalogos"
@@ -141,8 +145,28 @@ export const SAFETY_NAV_SECTIONS: NavSection[] = [
   },
 ]
 
+export const RECRUITMENT_NAV_SECTIONS: NavSection[] = [
+  {
+    label: "Reclutamiento",
+    items: [
+      { label: "Candidatos", href: RECRUITMENT_CANDIDATES_PATH, icon: UserSearch },
+      { label: "Rutas", href: RECRUITMENT_TRANSPORT_PATH, icon: Bus },
+      { label: "Ausencias", href: RECRUITMENT_LEAVE_PATH, icon: CalendarOff },
+      { label: "Vacantes", href: RECRUITMENT_VACANCIES_PATH, icon: ClipboardList },
+      { label: "Indicadores", href: RECRUITMENT_METRICS_PATH, icon: ChartNoAxesCombined },
+      { label: "Reporte diario", href: RECRUITMENT_REPORT_PATH, icon: NotebookText },
+    ],
+  },
+]
+
+const WORKSPACE_NAV: Record<WorkspaceId, NavSection[]> = {
+  training: NAV_SECTIONS,
+  safety: SAFETY_NAV_SECTIONS,
+  recruitment: RECRUITMENT_NAV_SECTIONS,
+}
+
 export function getWorkspaceNavSections(workspace: WorkspaceId): NavSection[] {
-  return workspace === "safety" ? SAFETY_NAV_SECTIONS : NAV_SECTIONS
+  return WORKSPACE_NAV[workspace]
 }
 
 /**
@@ -156,6 +180,13 @@ const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   [SAFETY_LOCKERS_PATH]: "Lockers y Uniformes",
   [SAFETY_REPORTS_PATH]: "Reportes",
   [SAFETY_WALK_CAPTURE_PATH]: "Recorrido",
+  [RECRUITMENT_TRANSPORT_PATH]: "Rutas",
+  [RECRUITMENT_LEAVE_PATH]: "Ausencias",
+  [RECRUITMENT_CANDIDATES_PATH]: "Candidatos",
+  [RECRUITMENT_VACANCIES_PATH]: "Vacantes",
+  [RECRUITMENT_METRICS_PATH]: "Indicadores del reclutador",
+  [RECRUITMENT_REPORT_PATH]: "Reporte diario",
+  [RECRUITMENT_REPORT_COMPARISON_PATH]: "Comparativa de reportes",
   "/dnc": "Reporte de identificación y detección de necesidades de formación",
   "/plan-anual": "Plan Anual",
   "/promociones": "Categorías",

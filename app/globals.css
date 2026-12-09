@@ -826,7 +826,7 @@ body {
         margin-top: var(--workspace-stage-gap);
     }
 
-    /* Pantallas de transición y selección de espacio a pantalla completa sin marco ni margen exterior. */
+    /* Pantallas de transición y login a pantalla completa sin marco ni margen exterior. */
     .workspace-shell[data-layout="full"] {
         padding: 0;
     }

@@ -24,6 +24,7 @@ export type SeccionNovedad =
   | "Indicators"
   | "Reports"
   | "Formato TE"
+  | "Reclutamiento"
   | "Menú"
   | "Diseño"
   | "General"
@@ -50,6 +51,19 @@ export const CHANGELOG: readonly Novedad[] = [
       { seccion: "General", texto: "Terminé de construir y ajustar el sistema para ViñoPlastic Inyección, S.A. de C.V. Después de 548 días de trabajo, hoy funciona bien en celular, tablet y computadora, abre rápido y tiene el diseño final que preparé para ustedes." },
       { seccion: "General", texto: "Este camino tuvo muchos retos y cambios; me confirmó que cualquier objetivo se puede lograr con disciplina y ganas de superarse." },
       { seccion: "General", texto: "Disfruten este proyecto hecho con pasión, dedicación y cariño. Diseñado por LAHH." },
+    ],
+  },
+  {
+    id: "2026-12-09-2",
+    fecha: "2026-12-09",
+    titulo: "Reclutamiento, ahora aquí",
+    cambios: [
+      { seccion: "Reclutamiento", texto: "Nuevo espacio de Reclutamiento: candidatos, vacantes, rutas, ausencias, indicadores y reporte diario en un solo lugar." },
+      { seccion: "Reclutamiento", texto: "Candidatos: registra a cada persona, sigue en qué etapa va y comparte su pase de entrevista como imagen." },
+      { seccion: "Reclutamiento", texto: "Vacantes: ve qué puestos necesitan gente y cuántos faltan." },
+      { seccion: "Reclutamiento", texto: "Rutas: los ingresos de cada semana con su ruta y parada, y las hojas de credencial y entrega de contratos listas para imprimir." },
+      { seccion: "Plantilla", texto: "El alta y la ficha del empleado van por pasos e incluyen su ruta, parada y horario. Ahora también puedes filtrar por área y puesto." },
+      { seccion: "General", texto: "Pregúntale al asistente cómo va un puesto: autorizados, vacantes, quién está por ingresar y qué candidatos hay. También te prepara los mensajes para WhatsApp." },
     ],
   },
   {

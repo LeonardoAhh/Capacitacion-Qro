@@ -1,0 +1,215 @@
+"use client"
+
+import { useMemo, useState } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { EmployeeCell } from "@/components/ui/employee-cell"
+import { EmptyState } from "@/components/ui/empty-state"
+import { useHeaderTrail } from "@/components/ui/header-trail"
+import { formatDiaCompleto } from "@/components/ui/month-calendar"
+import { SkeletonList } from "@/components/ui/skeleton"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { TablePagination } from "@/components/ui/table-pagination"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
+import {
+  areasDelDia, nombreIncidencia, tonoArea, tonoIncidencia,
+  type AreaDelDia, type PlantillaDelReporte, type ReporteFila,
+} from "@/lib/reclutamiento/reporte-diario"
+import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { cn } from "@/lib/utils"
+
+const PAGE_SIZE = 12
+
+/**
+ * Detalle de un día: se une al breadcrumb del header (Reporte diario / Mes / Día) y muestra
+ * las áreas de cp con su plantilla autorizada, paginadas al alto de main. Cada empleado del reporte
+ * cuenta en el área que tiene en Plantilla. Clic en un área con incidencias abre sus empleados.
+ */
+export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasConDatos, onCambiarDia, onBack }: {
+  mes: string
+  dia: string
+  filas: ReporteFila[]
+  /** null mientras carga. */
+  plantilla: PlantillaDelReporte | null
+  errorPlantilla: boolean
+  /** Días del mes con registros, en orden, para ir al anterior o al siguiente. */
+  diasConDatos: string[]
+  onCambiarDia: (dia: string) => void
+  onBack: () => void
+}) {
+  // Si la plantilla no carga, todos quedan en "Sin área en Plantilla" y se avisa arriba de la tabla.
+  const areas = useMemo(
+    () => areasDelDia(filas, dia, plantilla ?? { areas: [], areaPorEmpleado: new Map() }),
+    [filas, dia, plantilla],
+  )
+  const [abierta, setAbierta] = useState<AreaDelDia | null>(null)
+  const [page, setPage] = useState(1)
+  const [cardRef, rowsPerPage] = useFilasQueCaben(PAGE_SIZE)
+  const [prevDia, setPrevDia] = useState(dia)
+
+  if (prevDia !== dia) {
+    setPrevDia(dia)
+    setPage(1)
+  }
+
+  const indice = diasConDatos.indexOf(dia)
+  const anterior = indice > 0 ? diasConDatos[indice - 1] : null
+  const siguiente = indice >= 0 && indice < diasConDatos.length - 1 ? diasConDatos[indice + 1] : null
+  const titulo = formatDiaCompleto(`${mes}-${dia}`)
+  const incidencias = areas.reduce((total, area) => total + area.conIncidencia.length, 0)
+
+  useHeaderTrail(2, [{ label: titulo }], onBack)
+
+  const totalPages = Math.max(1, Math.ceil(areas.length / rowsPerPage))
+  const safePage = Math.min(page, totalPages)
+  const pageAreas = useMemo(() => {
+    const start = (safePage - 1) * rowsPerPage
+    return areas.slice(start, start + rowsPerPage)
+  }, [areas, rowsPerPage, safePage])
+
+  return (
+    <section aria-labelledby="reporte-dia-title" className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
+      <h2 id="reporte-dia-title" className="sr-only">{titulo}</h2>
+
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-body-sm text-muted-foreground">
+          {incidencias === 1 ? "1 incidencia" : `${incidencias} incidencias`} en {areas.filter(area => area.activos).length} áreas
+        </p>
+        <div className="flex items-center gap-1">
+          <Button type="button" variant="ghost" size="icon-sm" aria-label="Día anterior" disabled={!anterior} onClick={() => anterior && onCambiarDia(anterior)}>
+            <ChevronLeft aria-hidden="true" />
+          </Button>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label="Día siguiente" disabled={!siguiente} onClick={() => siguiente && onCambiarDia(siguiente)}>
+            <ChevronRight aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+
+      {errorPlantilla && (
+        <EmptyState size="sm" title="No se pudo cargar la plantilla autorizada." description="Las áreas se muestran sin autorizados." />
+      )}
+
+      {!plantilla && !errorPlantilla ? (
+        <SkeletonList label="Cargando plantilla autorizada" />
+      ) : (
+      <Card ref={cardRef} className="min-w-0 overflow-hidden">
+        <Table className="table-fixed">
+          <caption className="sr-only">Asistencia por área del {titulo}; elige un área con incidencias para ver a sus empleados</caption>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead scope="col">Área</TableHead>
+              <TableHead scope="col" className="hidden w-28 text-right md:table-cell">Autorizados</TableHead>
+              <TableHead scope="col" className="hidden w-24 text-right lg:table-cell">Respaldo</TableHead>
+              <TableHead scope="col" className="w-24 text-right">Activos</TableHead>
+              <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Asistencia</TableHead>
+              <TableHead scope="col" className="w-36 text-right">Incidencias</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {pageAreas.map(area => {
+              const conIncidencia = area.conIncidencia.length
+              const pct = area.activos ? (conIncidencia / area.activos) * 100 : 0
+              return (
+                <TableRow
+                  key={`${area.departamento}|${area.area}`}
+                  tabIndex={conIncidencia ? 0 : undefined}
+                  role={conIncidencia ? "button" : undefined}
+                  aria-label={conIncidencia ? `Ver ${conIncidencia} incidencias de ${nombrePropio(area.area)}` : undefined}
+                  onClick={conIncidencia ? () => setAbierta(area) : undefined}
+                  onKeyDown={conIncidencia ? (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault()
+                      setAbierta(area)
+                    }
+                  } : undefined}
+                  className={cn(conIncidencia && "focus-inset")}
+                >
+                  <TableCell className="py-2">
+                    <span className="block truncate text-label-sm text-foreground">{nombrePropio(area.area)}</span>
+                    {area.departamento && <span className="block truncate text-body-sm text-muted-foreground">{nombrePropio(area.departamento)}</span>}
+                  </TableCell>
+                  <TableCell className="hidden py-2 text-right tabular-nums md:table-cell">{area.autorizados || "-"}</TableCell>
+                  <TableCell className="hidden py-2 text-right tabular-nums lg:table-cell">{area.respaldo || "-"}</TableCell>
+                  <TableCell className="py-2 text-right tabular-nums">{area.activos}</TableCell>
+                  <TableCell className="hidden py-2 text-right tabular-nums sm:table-cell">{area.activos - conIncidencia}</TableCell>
+                  <TableCell className="py-2 text-right">
+                    {conIncidencia
+                      ? <Badge variant={tonoArea(pct)} size="sm" className="tabular-nums">{conIncidencia} · {pct.toFixed(0)}%</Badge>
+                      : <span className="text-muted-foreground">-</span>}
+                  </TableCell>
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
+        <TablePagination
+          page={safePage}
+          pageSize={rowsPerPage}
+          total={areas.length}
+          onPageChange={setPage}
+          label="Paginación de áreas del día"
+        />
+      </Card>
+      )}
+
+      <ResponsiveShell
+        open={abierta !== null}
+        onClose={() => setAbierta(null)}
+        size="lg"
+        title={abierta ? nombrePropio(abierta.area) : "Incidencias del área"}
+        description={titulo}
+      >
+        <ModalHeader
+          title={abierta ? nombrePropio(abierta.area) : ""}
+          subtitle={titulo}
+          onClose={() => setAbierta(null)}
+        />
+        <ModalBody>
+          {abierta && (abierta.conIncidencia.length ? (
+            <Card className="overflow-hidden">
+              <Table className="table-fixed">
+                <caption className="sr-only">Empleados con incidencia</caption>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead scope="col">Empleado</TableHead>
+                    <TableHead scope="col" className="hidden sm:table-cell">Puesto</TableHead>
+                    <TableHead scope="col" className="hidden w-24 md:table-cell">Turno</TableHead>
+                    <TableHead scope="col" className="w-40 text-right">Incidencia</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {abierta.conIncidencia.map(fila => (
+                    <TableRow key={fila.numero_empleado}>
+                      <TableCell className="py-1.5">
+                        <EmployeeCell
+                          numero={fila.numero_empleado}
+                          nombre={fila.nombre}
+                          hidden={[{ text: fila.puesto, from: "sm" }, { text: fila.turno, from: "md" }]}
+                        />
+                      </TableCell>
+                      <TableCell className="hidden truncate py-1.5 text-body-sm text-muted-foreground sm:table-cell">
+                        {nombrePropio(fila.puesto) || "-"}
+                      </TableCell>
+                      <TableCell className="hidden py-1.5 text-body-sm text-muted-foreground md:table-cell">
+                        {fila.turno || "-"}
+                      </TableCell>
+                      <TableCell className="py-1.5 text-right">
+                        <Badge variant={tonoIncidencia(fila.codigo)} size="sm">{nombreIncidencia(fila.codigo)}</Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Card>
+          ) : (
+            <EmptyState title="Sin incidencias en esta área." />
+          ))}
+        </ModalBody>
+        <ModalFooter onCancel={() => setAbierta(null)} cancelLabel="Cerrar" />
+      </ResponsiveShell>
+    </section>
+  )
+}

@@ -1,4 +1,3 @@
-export const WORKSPACE_SELECTION_PATH = "/workspace"
 export const TRAINING_WORKSPACE_PATH = "/kanban"
 export const SAFETY_HOME_PATH = "/ehs"
 /** Espacio de Seguridad e Higiene: se registra en SAFETY_ROUTES (lib/constants/roles). */
@@ -13,3 +12,18 @@ export const SAFETY_INBOX_PATH = `${SAFETY_HOME_PATH}?seccion=fotos`
 export const SAFETY_REPORTS_PATH = "/ehs/reportes"
 /** Administración de lockers, tallas y stock de uniformes (Seguridad e Higiene). */
 export const SAFETY_LOCKERS_PATH = "/ehs/lockers"
+/** Espacio de Reclutamiento: se registra en RECRUITMENT_ROUTES (lib/constants/roles). */
+export const RECRUITMENT_HOME_PATH = "/reclutamiento"
+/** Reporte diario de asistencia (Reclutamiento) y su comparativa mensual. */
+export const RECRUITMENT_REPORT_PATH = `${RECRUITMENT_HOME_PATH}/reporte`
+export const RECRUITMENT_REPORT_COMPARISON_PATH = `${RECRUITMENT_REPORT_PATH}/comparativa`
+/** Rutas de transporte: inicio del espacio de Reclutamiento. */
+export const RECRUITMENT_TRANSPORT_PATH = `${RECRUITMENT_HOME_PATH}/rutas`
+/** Solicitudes de vacaciones y permisos (Reclutamiento). */
+export const RECRUITMENT_LEAVE_PATH = `${RECRUITMENT_HOME_PATH}/ausencias`
+/** Indicadores del reclutador (Reclutamiento). */
+export const RECRUITMENT_METRICS_PATH = `${RECRUITMENT_HOME_PATH}/indicadores`
+/** Candidatos en proceso y su contratación (Reclutamiento). */
+export const RECRUITMENT_CANDIDATES_PATH = `${RECRUITMENT_HOME_PATH}/candidatos`
+/** Vacantes contra la plantilla autorizada (Reclutamiento). */
+export const RECRUITMENT_VACANCIES_PATH = `${RECRUITMENT_HOME_PATH}/vacantes`

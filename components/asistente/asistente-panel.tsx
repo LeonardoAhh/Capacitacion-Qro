@@ -14,7 +14,6 @@ import { useProfile, useRole, useUser } from "@/lib/hooks"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { abrirPanel, alternarPanel, cerrarPanel, usePanelAbierto } from "@/lib/panel-derecho"
 import { LOGIN_PATH } from "@/lib/navigation"
-import { WORKSPACE_SELECTION_PATH } from "@/lib/workspace-paths"
 import { AsistenteComposer } from "./asistente-composer"
 import { AsistenteConversaciones } from "./asistente-conversaciones"
 import { AsistenteEncabezado } from "./asistente-encabezado"
@@ -25,7 +24,7 @@ import { AsistenteVentana } from "./asistente-ventana"
 import { useConversacion } from "./use-conversacion"
 
 const NOMBRE_ASISTENTE = "다리오"
-const HIDDEN_ROUTES = [LOGIN_PATH, WORKSPACE_SELECTION_PATH, "/guia-evaluador"]
+const HIDDEN_ROUTES = [LOGIN_PATH, "/guia-evaluador"]
 /** Sin pulso a tiempo, el inicio sale sin la sección de pendientes. */
 const ESPERA_PULSO_MS = 4000
 const PANEL = "asistente"

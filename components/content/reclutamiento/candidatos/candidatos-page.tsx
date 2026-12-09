@@ -1,0 +1,183 @@
+"use client"
+
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { UserPlus } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { EmptyState } from "@/components/ui/empty-state"
+import { ErrorState } from "@/components/ui/error-state"
+import { HeaderSearch } from "@/components/ui/header-search"
+import { SkeletonList } from "@/components/ui/skeleton"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { TablePagination } from "@/components/ui/table-pagination"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { TabsBar, TabsToolbar, TabsToolbarProvider } from "@/components/ui/tabs-toolbar"
+import { formatFechaCorta } from "@/lib/fechas"
+import { useRole } from "@/lib/hooks"
+import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
+import { notify } from "@/lib/notify"
+import { borrarCandidato, cargarCandidatos, contratarCandidato, guardarCandidato } from "@/lib/reclutamiento/candidatos-datos"
+import { buscarCandidatos, enGrupo, etapaDe, type Candidato, type DatosCandidato, type Grupo } from "@/lib/reclutamiento/candidatos"
+import { useReclutadores } from "@/lib/reclutamiento/reclutadores"
+import { describeSupabaseError } from "@/lib/supabase/errors"
+import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { CandidatoRecord } from "./candidato-record"
+import { NuevoCandidatoDialog } from "./nuevo-candidato-dialog"
+
+const GRUPOS: { value: Grupo; label: string }[] = [
+  { value: "activos", label: "En proceso" },
+  { value: "contratados", label: "Contratados" },
+  { value: "todos", label: "Todos" },
+]
+const PAGE_SIZE = 10
+
+/**
+ * Candidatos (Reclutamiento): quién está en proceso, en qué etapa y con qué cita, como /candidates
+ * de rys. La ficha se edita en su lugar; Contratar lo vincula con su empleado. El resumen para
+ * WhatsApp lo da el asistente.
+ */
+export function CandidatosPage() {
+  const { role } = useRole()
+  const reclutadores = useReclutadores()
+  const [candidatos, setCandidatos] = useState<Candidato[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [grupo, setGrupo] = useState<Grupo>("activos")
+  const [busqueda, setBusqueda] = useState("")
+  const [page, setPage] = useState(1)
+  const [abiertoId, setAbiertoId] = useState<string | null>(null)
+  const [agregando, setAgregando] = useState(false)
+  const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
+
+  const cargar = useCallback(async () => {
+    try {
+      setCandidatos(await cargarCandidatos())
+      setError(null)
+    } catch (err) {
+      setError(describeSupabaseError(err, "No se pudieron cargar los candidatos"))
+    }
+  }, [])
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- cargar solo cambia el estado después de un await; el análisis no lo distingue.
+  useEffect(() => { void cargar() }, [cargar])
+
+  const nombreReclutador = useCallback((id: string | null) => {
+    const r = id ? reclutadores?.find(r => r.id === id) : null
+    return r ? nombrePropio(r.nombre_corto) : "Sin asignar"
+  }, [reclutadores])
+
+  const lista = useMemo(() => candidatos ?? [], [candidatos])
+  const conteo = (g: Grupo) => lista.filter(c => enGrupo(c, g)).length
+  const filtrados = buscarCandidatos(lista.filter(c => enGrupo(c, grupo)), busqueda)
+  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const totalPages = Math.max(1, Math.ceil(filtrados.length / pageSize))
+  const currentPage = Math.min(page, totalPages)
+  const visibles = filtrados.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  const abierto = lista.find(c => c.id === abiertoId) ?? null
+
+  const reemplazar = (candidato: Candidato) =>
+    setCandidatos(actual => actual && (actual.some(c => c.id === candidato.id) ? actual.map(c => c.id === candidato.id ? candidato : c) : [candidato, ...actual]))
+
+  async function guardar(candidato: Candidato, datos: DatosCandidato) {
+    try {
+      reemplazar(await guardarCandidato(candidato.id, datos))
+      return true
+    } catch (err) {
+      notify.error(describeSupabaseError(err, "No se pudo guardar el candidato"))
+      return false
+    }
+  }
+
+  async function contratar(candidato: Candidato, numero: string) {
+    try {
+      reemplazar(await contratarCandidato(candidato.id, numero))
+      notify.success("Candidato contratado")
+      setAbiertoId(null)
+      return true
+    } catch (err) {
+      notify.error(describeSupabaseError(err, "No se pudo contratar al candidato"))
+      return false
+    }
+  }
+
+  async function borrar(candidato: Candidato) {
+    try {
+      await borrarCandidato(candidato.id)
+      setCandidatos(actual => actual && actual.filter(c => c.id !== candidato.id))
+      return true
+    } catch (err) {
+      notify.error(describeSupabaseError(err, "No se pudo eliminar el candidato"))
+      return false
+    }
+  }
+
+  return (
+    <TabsToolbarProvider value={toolbar}>
+      <Tabs value={grupo} onValueChange={valor => { setGrupo(valor as Grupo); setPage(1) }}>
+        <TabsBar slotRef={setToolbar}>
+          <TabsList aria-label="Candidatos por etapa">
+            {GRUPOS.map(g => (
+              <TabsTrigger key={g.value} value={g.value}>
+                {g.label}{candidatos && <span className="tabular-nums text-muted-foreground"> · {conteo(g.value)}</span>}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </TabsBar>
+      </Tabs>
+      <TabsToolbar>
+        <HeaderSearch label="Buscar candidatos" placeholder="Buscar nombre, puesto o teléfono…" value={busqueda} onValueChange={valor => { setBusqueda(valor); setPage(1) }} />
+        <Button size="sm" className="touch-target" onClick={() => setAgregando(true)} aria-label="Nuevo candidato">
+          <UserPlus aria-hidden="true" /><span className="hidden @3xl:inline">Nuevo candidato</span>
+        </Button>
+      </TabsToolbar>
+
+      {error ? (
+        <ErrorState fullScreen={false} title="No se pudieron cargar los candidatos" description={error} primaryAction={{ label: "Reintentar", onClick: () => void cargar() }} />
+      ) : !candidatos ? (
+        <SkeletonList label="Cargando candidatos" />
+      ) : filtrados.length === 0 ? (
+        <EmptyState>{busqueda.trim() ? "Ningún candidato coincide con la búsqueda." : grupo === "activos" ? "No hay candidatos en proceso." : "Aún no hay candidatos."}</EmptyState>
+      ) : (
+        <Card ref={tablaRef} className="min-w-0 overflow-hidden">
+          <Table className="table-fixed">
+            <caption className="sr-only">Candidatos</caption>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead scope="col">Candidato</TableHead>
+                <TableHead scope="col" className="hidden lg:table-cell">Área</TableHead>
+                <TableHead scope="col" className="hidden w-32 sm:table-cell">Entrevista</TableHead>
+                <TableHead scope="col" className="hidden w-36 md:table-cell">Reclutador</TableHead>
+                <TableHead scope="col" className="w-48">Etapa</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visibles.map(c => {
+                const etapa = etapaDe(c.etapa)
+                return (
+                  <TableRow key={c.id} className="cursor-pointer" onClick={() => setAbiertoId(c.id)}>
+                    <TableCell>
+                      <button type="button" onClick={event => { event.stopPropagation(); setAbiertoId(c.id) }}
+                        className="block w-full truncate rounded-sm text-left text-label-sm text-foreground">
+                        {nombrePropio(c.nombre)}
+                      </button>
+                      <span className="block truncate text-body-sm text-muted-foreground">{nombrePropio(c.puesto)}</span>
+                    </TableCell>
+                    <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{c.area ? nombrePropio(c.area) : "-"}</TableCell>
+                    <TableCell className="hidden text-body-sm tabular-nums sm:table-cell">{c.fecha_cita ? formatFechaCorta(c.fecha_cita) : "-"}</TableCell>
+                    <TableCell className="hidden truncate text-body-sm md:table-cell">{nombreReclutador(c.reclutador_id)}</TableCell>
+                    <TableCell><Badge variant={etapa.variant} size="sm">{etapa.label}</Badge></TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
+          <TablePagination page={currentPage} pageSize={pageSize} total={filtrados.length} onPageChange={setPage} label="Paginación de candidatos" />
+        </Card>
+      )}
+
+      <NuevoCandidatoDialog open={agregando} candidatos={lista} onClose={() => setAgregando(false)} onCreado={reemplazar} />
+      <CandidatoRecord candidato={abierto} candidatos={lista} reclutadores={reclutadores ?? []} open={abierto !== null}
+        onClose={() => setAbiertoId(null)} onSave={guardar} onContratar={contratar} onDelete={role === "dev" ? borrar : undefined} />
+    </TabsToolbarProvider>
+  )
+}

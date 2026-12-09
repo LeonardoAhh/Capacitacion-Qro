@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 const REGLA = "hsl(var(--border)) 0 1px, transparent 1px 2rem"
 
 /**
- * Fondo de las pantallas fuera del workspace (login, carga, selección de espacio, mantenimiento,
+ * Fondo de las pantallas fuera del workspace (login, carga, mantenimiento,
  * errores y la guía pública). Identidad Planta: una hoja de plano de ingeniería, con marco fino,
  * regla en los bordes superior e izquierdo y un cajetín abajo a la derecha. Todo en el color del
  * borde, estático y decorativo; en el teléfono solo queda el marco.

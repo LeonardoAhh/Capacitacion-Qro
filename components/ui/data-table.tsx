@@ -34,9 +34,12 @@ import { cn } from "@/lib/utils"
 interface DataTableColumnMeta {
   /** Nombre en el menú Columnas. */
   label?: string
-  /** Ancho fijo en rem. Sin él, la columna toma el espacio que queda (p. ej. Empleado). */
+  /**
+   * Ancho en rem: el mínimo de la columna y su parte del espacio que sobra (crece en proporción con
+   * las demás, así nada se corta mientras haya lugar).
+   */
   width?: number
-  /** Ancho mínimo en rem de la columna sin `width`; desde md la tabla hace scroll antes de aplastarla. */
+  /** Lo mismo para la columna de identidad (p. ej. Empleado), que declara este en lugar de `width`. */
   minWidth?: number
   /**
    * En celular solo se ven las columnas fijas (`enableHiding: false`) y las que llevan `mobile`;
@@ -152,7 +155,15 @@ export function DataTable<T extends RowData>({ table, caption, rowOverride, load
   const visibles = table.getVisibleLeafColumns()
   const colSpan = visibles.length
   // Desde md la tabla no baja de la suma de sus columnas visibles: si no caben, hace scroll horizontal.
-  const minRem = visibles.reduce((total, column) => total + (column.columnDef.meta?.width ?? column.columnDef.meta?.minWidth ?? 0), 0)
+  const remDe = (column: (typeof visibles)[number]) => column.columnDef.meta?.width ?? column.columnDef.meta?.minWidth ?? 0
+  const minRem = visibles.reduce((total, column) => total + remDe(column), 0)
+  // Desde md, con espacio de sobra, cada columna crece en proporción a su ancho (no solo la de
+  // identidad), así ocultar columnas no deja las demás cortadas junto a un nombre enorme. En celular
+  // hay columnas ocultas que no cuentan: las de ancho fijo lo conservan y la de identidad toma el resto.
+  const anchoDe = (column: (typeof visibles)[number]): CSSProperties | undefined => remDe(column) && minRem ? {
+    "--col-pct": `${(remDe(column) / minRem) * 100}%`,
+    ...(column.columnDef.meta?.width ? { "--col-rem": `${column.columnDef.meta.width}rem` } : {}),
+  } as CSSProperties : undefined
   const soloDesdeMd = (column: (typeof visibles)[number]) =>
     column.getCanHide() && !column.columnDef.meta?.mobile ? "hidden md:table-cell" : undefined
 
@@ -166,8 +177,9 @@ export function DataTable<T extends RowData>({ table, caption, rowOverride, load
             <TableRow key={group.id} className="hover:bg-transparent">
               {group.headers.map(header => (
                 <TableHead key={header.id} scope="col"
-                  className={cn(soloDesdeMd(header.column), header.column.columnDef.meta?.headClassName)}
-                  style={header.column.columnDef.meta?.width ? { width: `${header.column.columnDef.meta.width}rem` } : undefined}>
+                  className={cn(soloDesdeMd(header.column), header.column.columnDef.meta?.width && "w-(--col-rem)",
+                    remDe(header.column) > 0 && "md:w-(--col-pct)", header.column.columnDef.meta?.headClassName)}
+                  style={anchoDe(header.column)}>
                   {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                 </TableHead>
               ))}

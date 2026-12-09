@@ -1,5 +1,5 @@
 import { SETTINGS_PATH, type WorkspaceId } from "@/lib/navigation"
-import { OCCUPATIONAL_HEALTH_PATH, SAFETY_HOME_PATH, SAFETY_LOCKERS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { OCCUPATIONAL_HEALTH_PATH, RECRUITMENT_HOME_PATH, RECRUITMENT_TRANSPORT_PATH, SAFETY_HOME_PATH, SAFETY_LOCKERS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 
 /**
@@ -13,7 +13,7 @@ export type AppRole = (typeof APP_ROLES)[number]
 
 export interface RolePolicy {
   label: string
-  /** Espacios de trabajo que puede abrir; vacío = no pasa por /workspace. */
+  /** Espacios de trabajo que puede abrir (el primero es su inicio); vacío = va a su `home` fijo. */
   workspaces: readonly WorkspaceId[]
   /**
    * Rutas permitidas. "/ruta" es exacta y "/ruta/*" incluye la ruta y lo que
@@ -45,22 +45,22 @@ const TRAINING = ["training"] as const
 const SAFETY = ["safety"] as const
 
 export const ROLE_POLICIES: Record<AppRole, RolePolicy> = {
-  // Acceso completo a ambos espacios.
+  // Acceso completo a todos los espacios.
   dev: {
-    label: "Desarrollador", workspaces: ["training", "safety"],
+    label: "Desarrollador", workspaces: ["training", "safety", "recruitment"],
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
     canManageSafety: true, canManageLockers: true, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
   // Igual que dev en Capacitación, sin las herramientas de desarrollador (Configuración avanzada y
   // asignaciones de evaluadores), que son solo del rol dev.
   analista: {
-    label: "Analista", workspaces: TRAINING,
+    label: "Analista", workspaces: ["training", "recruitment"],
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
     canManageSafety: false, canManageLockers: false, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
-  // Los mismos poderes que dev (ambos espacios y edición completa).
+  // Los mismos poderes que dev (todos los espacios y edición completa).
   admin: {
-    label: "Administrador", workspaces: ["training", "safety"],
+    label: "Administrador", workspaces: ["training", "safety", "recruitment"],
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
     canManageSafety: true, canManageLockers: true, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
@@ -93,8 +93,9 @@ export function toAppRole(value: unknown): AppRole {
   return APP_ROLES.includes(value as AppRole) ? value as AppRole : FALLBACK_ROLE
 }
 
-/** Rutas del espacio de Seguridad e Higiene; el resto pertenece a Capacitación. */
+/** Rutas de Seguridad e Higiene y de Reclutamiento; el resto pertenece a Capacitación. */
 const SAFETY_ROUTES = [SAFETY_HOME_PATH, OCCUPATIONAL_HEALTH_PATH, SAFETY_WALK_CAPTURE_PATH]
+const RECRUITMENT_ROUTES = [RECRUITMENT_HOME_PATH]
 
 function matchesRoute(path: string, rule: string): boolean {
   if (!rule.endsWith("/*")) return path === rule
@@ -103,7 +104,9 @@ function matchesRoute(path: string, rule: string): boolean {
 }
 
 export function workspaceForRoute(path: string): WorkspaceId {
-  return SAFETY_ROUTES.some(route => matchesRoute(path, `${route}/*`)) ? "safety" : "training"
+  if (SAFETY_ROUTES.some(route => matchesRoute(path, `${route}/*`))) return "safety"
+  if (RECRUITMENT_ROUTES.some(route => matchesRoute(path, `${route}/*`))) return "recruitment"
+  return "training"
 }
 
 export function canAccessRoute(role: AppRole, path: string): boolean {
@@ -124,6 +127,7 @@ export function homeFor(
   if (workspace === "safety") {
     return options?.mobile && policy.canManageSafety ? SAFETY_WALK_CAPTURE_PATH : SAFETY_HOME_PATH
   }
+  if (workspace === "recruitment") return RECRUITMENT_TRANSPORT_PATH
   return TRAINING_WORKSPACE_PATH
 }
 

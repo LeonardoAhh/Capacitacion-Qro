@@ -1,12 +1,7 @@
-import type { Metadata } from "next"
-import { WorkspaceSelection } from "@/components/workspace-selection"
-import { WORKSPACE_SELECTION } from "@/lib/workspace/presentation"
+import { redirect } from "next/navigation"
 
-export const metadata: Metadata = {
-  title: WORKSPACE_SELECTION.pageTitle,
-  description: WORKSPACE_SELECTION.pageDescription,
-}
-
-export default function WorkspacePage() {
-  return <WorkspaceSelection />
+// Ruta anterior de la elección de espacio: los accesos guardados (favoritos, PWA) pasan por la
+// entrada, que lleva directo al último espacio usado.
+export default function LegacyWorkspacePage() {
+  redirect("/auth/redirect")
 }

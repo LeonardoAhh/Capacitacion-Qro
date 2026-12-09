@@ -11,6 +11,10 @@ import { departamentoEn, TURNOS } from "@/lib/catalogo"
 import type { CatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import type { Employee } from "@/lib/hooks"
+import type { TransporteEmpleado } from "@/lib/hooks/useCapacitacion"
+import { useReclutadores } from "@/lib/reclutamiento/reclutadores"
+import { SIN_TRANSPORTE } from "@/lib/reclutamiento/rutas"
+import { etiquetaClave, useCatalogoTransporte } from "@/lib/reclutamiento/transporte-catalogo"
 
 /** Jefe de área del departamento según el catálogo (el primero); vacío si no tiene. */
 function jefeDeDepartamento(catalogo: CatalogoOrganizacional, departamento: string): string {
@@ -28,7 +32,18 @@ export interface EditEmployeeForm {
   jefe_directo: string
   fecha_nacimiento: string
   email: string
+  /** Quién lo reclutó; vacío = sin asignar. */
+  reclutador_id: string
+  /** Transporte (Reclutamiento › Rutas): vacío = sin asignar; "N/A" = no usa transporte. */
+  ruta: string
+  /** Parada del itinerario (referencia) y su colonia. */
+  parada: string
+  colonia: string
+  /** Clave de horario de RH: de ella salen el turno del camión y los días que viaja. */
+  clave_horario: string
 }
+
+const SIN_RECLUTADOR = "ninguno"
 
 /**
  * El jefe directo no se captura: sale del departamento. Si el departamento no tiene jefe en el
@@ -46,7 +61,17 @@ export function employeeToForm(employee: Employee, catalogo: CatalogoOrganizacio
     jefe_directo: jefeDeDepartamento(catalogo, departamento) || (employee.jefe_directo ?? ""),
     fecha_nacimiento: employee.fecha_nacimiento ?? "",
     email: employee.email ?? "",
+    reclutador_id: employee.reclutador_id ?? "",
+    ruta: employee.ruta ?? "",
+    parada: employee.parada ?? "",
+    colonia: employee.colonia ?? "",
+    clave_horario: employee.clave_horario ?? "",
   }
+}
+
+/** Ruta del formulario lista para guardar en Plantilla (vacío = null). */
+export function transporteDe(form: EditEmployeeForm): Required<TransporteEmpleado> {
+  return { ruta: form.ruta || null, parada: form.parada || null, colonia: form.colonia || null, clave_horario: form.clave_horario || null }
 }
 
 /** Formulario vacío para el alta: ingreso hoy, el resto por elegir. */
@@ -61,17 +86,36 @@ export function emptyEmployeeForm(fechaIngreso: string): EditEmployeeForm {
     jefe_directo: "",
     fecha_nacimiento: "",
     email: "",
+    reclutador_id: "",
+    ruta: "",
+    parada: "",
+    colonia: "",
+    clave_horario: "",
   }
 }
 
-/** Faltantes del alta, en el orden del formulario; vacío si está completo. */
-export function missingEmployeeFields(form: EditEmployeeForm): string[] {
-  const faltan: [string, string][] = [
-    [form.nombre.trim(), "el nombre"], [form.departamento, "el departamento"], [form.area, "el área"],
-    [form.puesto, "el puesto"], [form.turno, "el turno"], [form.fecha_ingreso.trim(), "la fecha de ingreso"],
-    [form.fecha_nacimiento.trim(), "la fecha de nacimiento"], [form.email.trim(), "el correo"],
-  ]
-  return faltan.filter(([valor]) => !valor).map(([, nombre]) => nombre)
+export type PasoEmpleado = 1 | 2 | 3
+
+/** Pasos del alta y de la ficha en edición, con los mismos campos en cada uno. */
+export const PASOS_EMPLEADO: readonly { paso: PasoEmpleado; label: string }[] = [
+  { paso: 1, label: "Datos personales" },
+  { paso: 2, label: "Puesto" },
+  { paso: 3, label: "Transporte" },
+]
+
+/** Primer faltante del paso en el alta, o null si está completo. */
+export function faltaEnPaso(form: EditEmployeeForm, paso: PasoEmpleado): string | null {
+  const faltan: [string, string][] = paso === 1
+    ? [[form.nombre.trim(), "el nombre"], [form.fecha_ingreso.trim(), "la fecha de ingreso"],
+      [form.fecha_nacimiento.trim(), "la fecha de nacimiento"], [form.email.trim(), "el correo"]]
+    : paso === 2
+      ? [[form.departamento, "el departamento"], [form.area, "el área"], [form.puesto, "el puesto"], [form.turno, "el turno"]]
+      : [[form.ruta, "la ruta (o No usa transporte)"],
+        ...(form.ruta && form.ruta !== SIN_TRANSPORTE ? [[form.clave_horario, "la clave de horario"], [form.parada, "la parada"]] as [string, string][] : [])]
+  const falta = faltan.find(([valor]) => !valor)
+  if (falta) return `Falta ${falta[1]}`
+  if (paso === 1 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return "El correo no es válido"
+  return null
 }
 
 function FieldLabel({ htmlFor, required, children }: { htmlFor: string; required?: boolean; children: ReactNode }) {
@@ -84,14 +128,16 @@ function FieldLabel({ htmlFor, required, children }: { htmlFor: string; required
 }
 
 /**
- * Campos del empleado, compartidos por la ficha y el alta. El jefe directo sale del departamento.
- * En la ficha el número va en el encabezado; el alta lo pasa en `numberField` y entonces la fecha de
- * ingreso sube junto a él. `required` marca todo lo que el alta exige (en la ficha, solo el nombre).
- * El alta no muestra el jefe directo (`showJefe={false}`): se asigna igual, por el departamento.
+ * Campos del empleado de un paso (datos personales, puesto o transporte), compartidos por la ficha y
+ * el alta, en dos columnas. El jefe directo sale del departamento. En la ficha el número va en el
+ * encabezado; el alta lo pasa en `numberField` junto a la fecha de ingreso. `required` marca todo lo
+ * que el alta exige (en la ficha, solo el nombre). El alta no muestra el jefe directo
+ * (`showJefe={false}`): se asigna igual, por el departamento.
  */
-export function EmployeeEditFields({ form, onChange, numberField, required = false, showJefe = true }: {
+export function EmployeeEditFields({ form, onChange, paso, numberField, required = false, showJefe = true }: {
   form: EditEmployeeForm
   onChange: (form: EditEmployeeForm) => void
+  paso: PasoEmpleado
   numberField?: ReactNode
   required?: boolean
   showJefe?: boolean
@@ -112,16 +158,40 @@ export function EmployeeEditFields({ form, onChange, numberField, required = fal
       <DateTextInput id={`${fieldId}-fecha`} value={form.fecha_ingreso} onValueChange={fecha_ingreso => set({ fecha_ingreso })} className="min-w-0" />
     </div>
   )
+  const nacimiento = (
+    <div className="min-w-0 space-y-2">
+      <FieldLabel htmlFor={`${fieldId}-nacimiento`} required={required}>Fecha de nacimiento</FieldLabel>
+      <DateTextInput id={`${fieldId}-nacimiento`} required={required} value={form.fecha_nacimiento} onValueChange={fecha_nacimiento => set({ fecha_nacimiento })} className="min-w-0" />
+    </div>
+  )
+  const correo = (
+    <div className="min-w-0 space-y-2">
+      <FieldLabel htmlFor={`${fieldId}-email`} required={required}>Correo</FieldLabel>
+      <Input id={`${fieldId}-email`} type="email" required={required} maxLength={254} autoComplete="off" value={form.email} onChange={event => set({ email: event.target.value })} />
+    </div>
+  )
+
+  if (paso === 3) {
+    return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"><TransporteFields id={fieldId} form={form} set={set} required={required} /></div>
+  }
+
+  if (paso === 1) {
+    return (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {numberField && <>{numberField}{fecha}</>}
+        <div className="min-w-0 space-y-2 sm:col-span-2">
+          <FieldLabel htmlFor={`${fieldId}-nombre`} required>Nombre completo</FieldLabel>
+          <PersonNameInput id={`${fieldId}-nombre`} value={form.nombre} onValueChange={nombre => set({ nombre })} required />
+        </div>
+        {!numberField && fecha}
+        {nacimiento}
+        {correo}
+      </div>
+    )
+  }
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {numberField && <>{numberField}{fecha}</>}
-
-      <div className="min-w-0 space-y-2 sm:col-span-2">
-        <FieldLabel htmlFor={`${fieldId}-nombre`} required>Nombre completo</FieldLabel>
-        <PersonNameInput id={`${fieldId}-nombre`} value={form.nombre} onValueChange={nombre => set({ nombre })} required />
-      </div>
-
       <div className="min-w-0 space-y-2">
         <FieldLabel htmlFor={`${fieldId}-departamento`} required={required}>Departamento</FieldLabel>
         <Select value={form.departamento} onValueChange={departamento => set({ departamento, area: "", puesto: "", jefe_directo: jefeDeDepartamento(catalogo, departamento) })}>
@@ -140,7 +210,6 @@ export function EmployeeEditFields({ form, onChange, numberField, required = fal
           </SelectContent>
         </Select>
       </div>
-
       <div className="min-w-0 space-y-2">
         <FieldLabel htmlFor={`${fieldId}-puesto`} required={required}>Puesto</FieldLabel>
         <Select value={form.puesto} onValueChange={puesto => set({ puesto })} disabled={!loading && puestos.length === 0}>
@@ -159,7 +228,7 @@ export function EmployeeEditFields({ form, onChange, numberField, required = fal
           </SelectContent>
         </Select>
       </div>
-
+      <ReclutadorField id={`${fieldId}-reclutador`} value={form.reclutador_id} onChange={reclutador_id => set({ reclutador_id })} />
       {showJefe && (
         <div className="min-w-0 space-y-2">
           {/* Automático según el departamento: no se elige, así no hay errores de captura. */}
@@ -168,16 +237,94 @@ export function EmployeeEditFields({ form, onChange, numberField, required = fal
           <p id={`${fieldId}-jefe-ayuda`} className="sr-only">Se asigna según el departamento.</p>
         </div>
       )}
-      {!numberField && fecha}
-
-      <div className="min-w-0 space-y-2">
-        <FieldLabel htmlFor={`${fieldId}-nacimiento`} required={required}>Fecha de nacimiento</FieldLabel>
-        <DateTextInput id={`${fieldId}-nacimiento`} required={required} value={form.fecha_nacimiento} onValueChange={fecha_nacimiento => set({ fecha_nacimiento })} className="min-w-0" />
-      </div>
-      <div className="min-w-0 space-y-2">
-        <FieldLabel htmlFor={`${fieldId}-email`} required={required}>Correo</FieldLabel>
-        <Input id={`${fieldId}-email`} type="email" required={required} maxLength={254} autoComplete="off" value={form.email} onChange={event => set({ email: event.target.value })} />
-      </div>
     </div>
+  )
+}
+
+/** Reclutador que lo contrató (indicadores de Reclutamiento). Solo activos, más el que ya tenga. */
+function ReclutadorField({ id, value, onChange }: { id: string; value: string; onChange: (value: string) => void }) {
+  const reclutadores = useReclutadores()
+  const opciones = (reclutadores ?? []).filter(r => r.activo || r.id === value)
+  return (
+    <div className="min-w-0 space-y-2">
+      <Label htmlFor={id}>Reclutador</Label>
+      <Select value={value || SIN_RECLUTADOR} onValueChange={elegido => onChange(elegido === SIN_RECLUTADOR ? "" : elegido)}>
+        <SelectTrigger id={id} loading={!reclutadores}><SelectValue placeholder="Selecciona" /></SelectTrigger>
+        <SelectContent className="max-h-60">
+          <SelectItem value={SIN_RECLUTADOR}>Sin asignar</SelectItem>
+          {opciones.map(r => <SelectItem key={r.id} value={r.id}>{nombrePropio(r.nombre)}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
+
+const SIN_ASIGNAR = "sin-asignar"
+
+/**
+ * Transporte (Reclutamiento › Rutas): ruta, parada del itinerario de esa ruta y clave de horario.
+ * Lo que ya tenía el empleado se muestra aunque no esté en el catálogo, para no dejarlo en blanco.
+ */
+function TransporteFields({ id, form, set, required }: { id: string; form: EditEmployeeForm; set: (patch: Partial<EditEmployeeForm>) => void; required: boolean }) {
+  const catalogo = useCatalogoTransporte()
+  const usaTransporte = Boolean(form.ruta) && form.ruta !== SIN_TRANSPORTE
+  const ruta = catalogo?.rutas.find(r => r.nombre === form.ruta)
+  const clave = (p: { colonia: string; referencia: string }) => `${p.colonia}|${p.referencia}`
+  const actual = form.parada ? clave({ colonia: form.colonia, referencia: form.parada }) : SIN_ASIGNAR
+  // Paradas de la ruta (sin repetir) y, si no está entre ellas, la que ya tenía.
+  const paradas = [...new Map([
+    ...(form.parada ? [[actual, { colonia: form.colonia, referencia: form.parada }] as const] : []),
+    ...(ruta?.paradas ?? []).map(p => [clave(p), p] as const),
+  ]).entries()]
+  const rutas = catalogo?.rutas.map(r => r.nombre) ?? []
+  const claves = catalogo?.claves ?? []
+
+  return (
+    <>
+      <div className="min-w-0 space-y-2">
+        <FieldLabel htmlFor={`${id}-ruta`} required={required}>Ruta</FieldLabel>
+        <Select value={form.ruta || SIN_ASIGNAR}
+          onValueChange={elegida => set({ ruta: elegida === SIN_ASIGNAR ? "" : elegida, parada: "", colonia: "" })}>
+          <SelectTrigger id={`${id}-ruta`} loading={!catalogo}><SelectValue placeholder="Selecciona" /></SelectTrigger>
+          <SelectContent className="max-h-60">
+            <SelectItem value={SIN_ASIGNAR}>Sin asignar</SelectItem>
+            <SelectItem value={SIN_TRANSPORTE}>No usa transporte</SelectItem>
+            {(form.ruta && form.ruta !== SIN_TRANSPORTE && !rutas.includes(form.ruta) ? [form.ruta, ...rutas] : rutas)
+              .map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="min-w-0 space-y-2">
+        <FieldLabel htmlFor={`${id}-clave`} required={required && usaTransporte}>Clave de horario</FieldLabel>
+        <Select value={form.clave_horario || SIN_ASIGNAR} onValueChange={clave => set({ clave_horario: clave === SIN_ASIGNAR ? "" : clave })}>
+          <SelectTrigger id={`${id}-clave`} loading={!catalogo}><SelectValue placeholder="Selecciona" /></SelectTrigger>
+          <SelectContent className="max-h-60">
+            <SelectItem value={SIN_ASIGNAR}>Sin asignar</SelectItem>
+            {form.clave_horario && !claves.some(c => c.clave === form.clave_horario) && (
+              <SelectItem value={form.clave_horario}>{form.clave_horario}</SelectItem>
+            )}
+            {claves.map(c => <SelectItem key={c.clave} value={c.clave}>{etiquetaClave(c)}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="min-w-0 space-y-2 sm:col-span-2">
+        <FieldLabel htmlFor={`${id}-parada`} required={required && usaTransporte}>Parada</FieldLabel>
+        <Select value={actual} disabled={!usaTransporte}
+          onValueChange={elegida => {
+            const parada = paradas.find(([valor]) => valor === elegida)?.[1]
+            set({ parada: parada?.referencia ?? "", colonia: parada?.colonia ?? "" })
+          }}>
+          <SelectTrigger id={`${id}-parada`} loading={!catalogo}><SelectValue placeholder={usaTransporte ? "Selecciona" : "Elige primero la ruta"} /></SelectTrigger>
+          <SelectContent className="max-h-60">
+            <SelectItem value={SIN_ASIGNAR}>Sin asignar</SelectItem>
+            {paradas.map(([valor, p]) => (
+              <SelectItem key={valor} value={valor}>
+                {[p.colonia && nombrePropio(p.colonia), p.referencia].filter(Boolean).join(" · ")}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </>
   )
 }

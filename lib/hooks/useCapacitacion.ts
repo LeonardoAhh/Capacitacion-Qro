@@ -155,6 +155,14 @@ export interface PositionCourse {
 // Interfaces – historial
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Ruta del empleado; se captura en Plantilla y la usa Reclutamiento › Rutas. */
+export interface TransporteEmpleado {
+  ruta?: string | null
+  parada?: string | null
+  colonia?: string | null
+  clave_horario?: string | null
+}
+
 export interface Employee {
   id: string
   numero: string | null
@@ -168,6 +176,13 @@ export interface Employee {
   evaluacion_desempeno: string | null
   fecha_nacimiento?: string | null
   email?: string | null
+  /** Quién lo reclutó (catálogo reclutadores). */
+  reclutador_id?: string | null
+  /** Transporte (Reclutamiento › Rutas): "N/A" = no usa transporte. */
+  ruta?: string | null
+  parada?: string | null
+  colonia?: string | null
+  clave_horario?: string | null
   created_at: string
 }
 
@@ -832,37 +847,25 @@ export function useCapacitacion() {
 
   // ── Borrar empleado de todo el sistema ───────────────────────────────────
 
+  /**
+   * Baja del empleado: guarda la baja (para los indicadores de Reclutamiento) y borra su seguimiento
+   * de promoción, el de ingreso y al empleado, todo en una sola operación (dar_de_baja_empleado).
+   * Sus cursos se conservan sin vínculo (employee_id en NULL) para los indicadores.
+   */
   const deleteEmployee = async (
     employeeId: string,
-    numero: string | null
+    baja: { fecha: string; motivo: string },
   ): Promise<{ success: boolean; error?: string }> => {
     try {
-      // 1. datos_promocion (linked by numero, no FK cascade)
-      if (numero) {
-        const { error: dpErr } = await supabase
-          .from('datos_promocion')
-          .delete()
-          .eq('numero', numero)
-        if (dpErr) throw new Error(dpErr.message)
-
-        // 2. nuevo_ingreso (linked by numero, no FK cascade)
-        const { error: niErr } = await supabase
-          .from('nuevo_ingreso')
-          .delete()
-          .eq('numero', numero)
-        if (niErr) throw new Error(niErr.message)
-      }
-
-      // 3. employees: sus cursos se conservan sin vínculo (employee_id en NULL) para los indicadores
-      const { error: empErr } = await supabase
-        .from('employees')
-        .delete()
-        .eq('id', employeeId)
-      if (empErr) throw new Error(empErr.message)
-
+      const { error } = await supabase.rpc('dar_de_baja_empleado', {
+        p_employee_id: employeeId,
+        p_fecha_baja: baja.fecha,
+        p_motivo: baja.motivo,
+      })
+      if (error) throw error
       return { success: true }
     } catch (err) {
-      const msg = describeSupabaseError(err, 'No se pudo borrar el empleado')
+      const msg = describeSupabaseError(err, 'No se pudo dar de baja al empleado')
       return { success: false, error: msg }
     }
   }
@@ -893,7 +896,8 @@ export function useCapacitacion() {
       jefe_directo: string | null
       fecha_nacimiento?: string | null
       email?: string | null
-    }
+      reclutador_id?: string | null
+    } & TransporteEmpleado
   ): Promise<{ success: boolean; error?: string; aviso?: string }> => {
     try {
       const { data: actualizado, error } = await supabase

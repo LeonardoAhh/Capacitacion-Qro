@@ -216,7 +216,7 @@ export function QuickActions({ workspace }: { workspace: WorkspaceId }) {
           open={dialogo === "nuevo-empleado"}
           saving={saving}
           onClose={() => setDialogo(null)}
-          onCreate={async data => (await createRecord(data)).success}
+          onCreate={async (data, transporte) => (await createRecord(data, transporte)).success}
         />
       )}
 

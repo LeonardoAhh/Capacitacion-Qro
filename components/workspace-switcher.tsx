@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ArrowRightLeft, GraduationCap, HardHat } from "lucide-react"
+import { ArrowRightLeft, GraduationCap, HardHat, UserSearch } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,10 +15,11 @@ import { APP_NAME, COMPANY_NAME } from "@/lib/constants/company"
 import { WORKSPACE_OPTIONS, type WorkspaceId } from "@/lib/navigation"
 import { useRole } from "@/lib/hooks/useRole"
 
-export const WORKSPACE_ICON = { training: GraduationCap, safety: HardHat } satisfies Record<WorkspaceId, unknown>
+const WORKSPACE_ICON = { training: GraduationCap, safety: HardHat, recruitment: UserSearch } satisfies Record<WorkspaceId, unknown>
 
 function workspaceLabel(workspace: WorkspaceId) {
-  return workspace === "safety" ? "Seguridad e Higiene" : APP_NAME
+  if (workspace === "training") return APP_NAME
+  return WORKSPACE_OPTIONS.find(option => option.id === workspace)?.label ?? APP_NAME
 }
 
 interface WorkspaceBrandProps {

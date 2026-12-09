@@ -6,6 +6,10 @@ import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { CalendarCheck, Printer } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
+import { DateTextInput } from "@/components/ui/date-text-input"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { hoyISO } from "@/lib/fechas"
 import { ChoiceToggle } from "@/components/ui/choice-toggle"
 import { RecordDialog, type RecordDialogNavigation, type RecordDialogSection } from "@/components/ui/record-dialog"
 import { SaveStatus } from "@/components/ui/save-status"
@@ -14,7 +18,10 @@ import { combineAutosaveStatus, useAutosave } from "@/lib/hooks/useAutosave"
 import { buildRecontratacionData } from "@/lib/hooks/useRecontratacion"
 import { notify } from "@/lib/notify"
 import { OPCIONES_IMPRESION_INICIALES, RESPUESTAS_FORMATO, textoFormato, type OpcionesImpresion } from "@/lib/recontratacion-impresion"
-import { EmployeeEditFields, employeeToForm, type EditEmployeeForm } from "./employee-edit-fields"
+import { EmployeeEditFields, employeeToForm, PASOS_EMPLEADO, type EditEmployeeForm, type PasoEmpleado } from "./employee-edit-fields"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
+import { SIN_TRANSPORTE } from "@/lib/reclutamiento/rutas"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { SeguimientoIngresoFields, type SeguimientoValue } from "./plantilla/seguimiento-ingreso-fields"
 import RecontratacionPrint, { type RecontratacionPrintData } from "./recontratacion-print"
@@ -31,7 +38,8 @@ async function imagenesListas(root: HTMLElement) {
  * Ficha del empleado (RecordDialog): ver, editar, seguimiento, imprimir formato y eliminar en un
  * solo modal. Quien edita cambia los campos directamente y se guardan solos tras una pausa; quien
  * solo consulta ve los datos. Si es nuevo ingreso, el pie abre Seguimiento e Imprimir formato
- * dentro del mismo modal. Borrar elimina de verdad tras escribir ELIMINAR.
+ * dentro del mismo modal. Borrar pide la fecha de baja (se guarda para los indicadores de
+ * Reclutamiento) y elimina de verdad tras escribir ELIMINAR.
  */
 export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigation, onClose, onSave, onSaveSeguimiento, onDelete }: {
   employee: Employee | null
@@ -45,8 +53,8 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
   /** Guardan sin notificación de éxito; el estado se ve en el encabezado. */
   onSave: (employee: Employee, form: EditEmployeeForm) => Promise<boolean>
   onSaveSeguimiento: (ingreso: NuevoIngreso, value: SeguimientoValue) => Promise<boolean>
-  /** Elimina al empleado; devuelve false si falló (y ya avisó el error). */
-  onDelete: (employee: Employee) => Promise<boolean>
+  /** Da de baja y elimina al empleado; devuelve false si falló (y ya avisó el error). */
+  onDelete: (employee: Employee, baja: { fecha: string; motivo: string }) => Promise<boolean>
 }) {
   const { catalogo } = useCatalogoOrganizacional()
   const [form, setForm] = useState<EditEmployeeForm | null>(() => employee && employeeToForm(employee, catalogo))
@@ -55,6 +63,10 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
   const [printOptions, setPrintOptions] = useState<OpcionesImpresion>(OPCIONES_IMPRESION_INICIALES)
   const [documento, setDocumento] = useState<RecontratacionPrintData | null>(null)
   const [preparandoImpresion, setPreparandoImpresion] = useState(false)
+  const [baja, setBaja] = useState({ fecha: hoyISO(), motivo: "" })
+  // Paso que se edita; se conserva al pasar con ‹ › a otro empleado (p. ej. asignar rutas en fila).
+  const [paso, setPaso] = useState<PasoEmpleado>(1)
+  useAlCambiar(open, abierto => { if (abierto) setPaso(1) })
   const hojaRef = useRef<HTMLDivElement>(null)
 
   const autosave = useAutosave<{ employee: Employee; form: EditEmployeeForm }>(
@@ -74,6 +86,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
       setSeguimiento(seguimientoDe(ingreso))
       setMissingName(false)
       setPrintOptions(OPCIONES_IMPRESION_INICIALES)
+      setBaja({ fecha: hoyISO(), motivo: "" })
       setDocumento(null)
       setPreparandoImpresion(false)
       autosave.reset()
@@ -234,23 +247,56 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
             <RecordField inline label="Área">{employee.area}</RecordField>
             <RecordField inline label="Puesto">{employee.puesto}</RecordField>
             <RecordField inline label="Turno">{employee.turno}</RecordField>
+            <RecordField inline label="Ruta">{employee.ruta === SIN_TRANSPORTE ? "No usa transporte" : employee.ruta}</RecordField>
+            {employee.ruta !== SIN_TRANSPORTE && (
+              <RecordField inline label="Parada">{[employee.colonia && nombrePropio(employee.colonia), employee.parada].filter(Boolean).join(" · ") || null}</RecordField>
+            )}
             <RecordField inline label="Jefe directo">{employee.jefe_directo}</RecordField>
             <RecordField inline label="Fecha de ingreso">{employee.fecha_ingreso ? formatDate(employee.fecha_ingreso) : null}</RecordField>
           </dl>
         )}
-        detail={canEdit && form ? <EmployeeEditFields form={form} onChange={change} /> : undefined}
+        detail={canEdit && form ? (
+          <Tabs value={String(paso)} onValueChange={valor => setPaso(Number(valor) as PasoEmpleado)} className="grid gap-4">
+            <TabsList aria-label="Pasos de la ficha">
+              {PASOS_EMPLEADO.map(p => <TabsTrigger key={p.paso} value={String(p.paso)}>{p.paso}. {p.label}</TabsTrigger>)}
+            </TabsList>
+            {PASOS_EMPLEADO.map(p => (
+              <TabsContent key={p.paso} value={String(p.paso)} className="mt-0">
+                <EmployeeEditFields form={form} onChange={change} paso={p.paso} />
+              </TabsContent>
+            ))}
+          </Tabs>
+        ) : undefined}
         sections={sections}
         previewSections={previewSections}
         remove={canEdit ? {
           title: "¿Eliminar empleado?",
           // El número es lo que identifica al empleado en la ficha (y es corto); el nombre solo si no tiene número.
-          description: <p>Se eliminará {employee.numero ? `al empleado ${employee.numero}` : `a ${nombrePropio(employee.nombre)}`}{ingreso ? " con su seguimiento de ingreso" : ""}. No se puede deshacer.</p>,
+          description: (
+            <div className="space-y-4">
+              <p>Se dará de baja {employee.numero ? `al empleado ${employee.numero}` : `a ${nombrePropio(employee.nombre)}`}{ingreso ? " con su seguimiento de ingreso" : ""}. No se puede deshacer.</p>
+              <div className="grid gap-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                <div className="space-y-2">
+                  <Label htmlFor="baja-fecha">Fecha de baja</Label>
+                  <DateTextInput id="baja-fecha" value={baja.fecha} onValueChange={fecha => setBaja(actual => ({ ...actual, fecha }))} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="baja-motivo">Motivo (opcional)</Label>
+                  <Input id="baja-motivo" value={baja.motivo} maxLength={200} onChange={event => setBaja(actual => ({ ...actual, motivo: event.target.value }))} />
+                </div>
+              </div>
+            </div>
+          ),
           confirmText: "ELIMINAR",
           onConfirm: () => {
+            if (!baja.fecha) {
+              notify.error("Escribe la fecha de baja")
+              return Promise.resolve(false)
+            }
             // Lo que faltaba guardar ya no aplica: el empleado se va.
             autosave.reset()
             autosaveSeguimiento.reset()
-            return onDelete(employee)
+            return onDelete(employee, baja)
           },
         } : undefined}
       />

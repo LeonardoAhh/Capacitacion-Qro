@@ -8,30 +8,35 @@ import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/respo
 import { fechasDeIngreso } from "@/lib/hooks/useNuevoIngreso"
 import type { NuevoIngreso } from "@/lib/hooks"
 import { hoyISO } from "@/lib/fechas"
-import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { numeroEmpleadoEnUso } from "@/lib/validations/numero-empleado-en-uso"
-import { EmployeeEditFields, emptyEmployeeForm, missingEmployeeFields, type EditEmployeeForm } from "./employee-edit-fields"
+import { EmployeeEditFields, emptyEmployeeForm, faltaEnPaso, PASOS_EMPLEADO, transporteDe, type EditEmployeeForm, type PasoEmpleado } from "./employee-edit-fields"
+import type { TransporteEmpleado } from "@/lib/hooks/useCapacitacion"
 
 export interface CreateEmployeeDialogProps {
   open: boolean
   saving: boolean
   onClose: () => void
   /** Guarda en Plantilla y crea su seguimiento de ingreso; `true` si se registró. */
-  onCreate: (data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>) => Promise<boolean>
+  /** `transporte` solo va a Plantilla (el seguimiento de ingreso no lo guarda). */
+  onCreate: (data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>, transporte: TransporteEmpleado) => Promise<boolean>
 }
 
 /**
- * Alta de empleado con los mismos campos y ancho que su ficha (EmployeeEditFields, `md`); además
- * pide el número. Al no existir aún el registro, guarda con Guardar en lugar de autoguardado.
- * Si el número ya está en Plantilla, la confirmación entra deslizándose en el mismo modal
- * (como Eliminar en la ficha), sin abrir otro.
- * Tras guardar, el modal sigue abierto para capturar al siguiente: se limpia todo salvo la fecha de
- * ingreso (un grupo suele entrar el mismo día) y el foco vuelve al número. Se cierra a mano.
+ * Alta de empleado en tres pasos (datos personales, puesto y transporte), con los mismos campos y
+ * ancho que su ficha (EmployeeEditFields, `md`); además pide el número. Cada paso se valida al
+ * continuar y se guarda con Guardar en el último. El número se revisa al terminar el primero: si
+ * ya está en Plantilla, la confirmación entra deslizándose en el mismo modal antes de seguir.
+ * Tras guardar, el modal vuelve al primer paso para capturar al siguiente: se limpia todo salvo la
+ * fecha de ingreso (un grupo suele entrar el mismo día) y el foco vuelve al número. Se cierra a mano.
  */
 export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: CreateEmployeeDialogProps) {
   const [numero, setNumero] = useState("")
   const [form, setForm] = useState<EditEmployeeForm>(() => emptyEmployeeForm(hoyISO()))
+  const [paso, setPaso] = useState<PasoEmpleado>(1)
+  // 1: avanza (entra desde la derecha); -1: regresa.
+  const [direccion, setDireccion] = useState(1)
+  const [error, setError] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
   // Número repetido: el campo queda marcado hasta que se cambie.
   const [numeroRepetido, setNumeroRepetido] = useState(false)
@@ -40,56 +45,67 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
   // Con al menos un alta en esta apertura, el botón secundario dice Cerrar en lugar de Cancelar.
   const [registrados, setRegistrados] = useState(0)
 
-  // Cada apertura empieza en blanco, con el ingreso en hoy.
+  // Cada apertura empieza en blanco, en el primer paso y con el ingreso en hoy.
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open) {
       setNumero("")
       setForm(emptyEmployeeForm(hoyISO()))
+      setPaso(1)
+      setError(null)
       setNumeroRepetido(false)
       setEnPlantilla(null)
       setRegistrados(0)
     }
   }
 
-  const volverAlFormulario = () => {
-    setEnPlantilla(null)
-    setNumeroRepetido(true)
+  const irA = (siguiente: PasoEmpleado) => {
+    setError(null)
+    setDireccion(siguiente > paso ? 1 : -1)
+    setPaso(siguiente)
   }
 
-  const handleCreate = async () => {
-    const faltan = [...(numero.trim() ? [] : ["el número de empleado"]), ...missingEmployeeFields(form)]
-    if (faltan.length) { notify.error(`Falta ${faltan[0]}`); return }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) { notify.error("El correo no es válido"); return }
+  const cambiar = (siguiente: EditEmployeeForm) => {
+    setForm(siguiente)
+    setError(null)
+  }
 
+  /** Paso 1: datos completos y número libre; si ya está en Plantilla, pide confirmar. */
+  const continuarDatos = async () => {
+    const falta = !numero.trim() ? "Falta el número de empleado" : faltaEnPaso(form, 1)
+    if (falta) { setError(falta); return }
     setChecking(true)
-    let ocupadoEnPlantilla: string | null = null
     try {
       const ocupadoPor = await numeroEmpleadoEnUso('nuevo_ingreso', numero.trim())
       if (ocupadoPor) {
         setNumeroRepetido(true)
-        notify.error(`El número ${numero.trim()} ya está registrado`, { description: ocupadoPor })
+        setError(`El número ${numero.trim()} ya está registrado: ${ocupadoPor}`)
         return
       }
-      ocupadoEnPlantilla = await numeroEmpleadoEnUso('employees', numero.trim())
-    } catch (error) {
-      notify.error(describeSupabaseError(error, 'No se pudo revisar el número'))
-      return
+      const ocupadoEnPlantilla = await numeroEmpleadoEnUso('employees', numero.trim())
+      if (ocupadoEnPlantilla) {
+        setDireccion(1)
+        setEnPlantilla(ocupadoEnPlantilla)
+        return
+      }
+      irA(2)
+    } catch (err) {
+      setError(describeSupabaseError(err, 'No se pudo revisar el número'))
     } finally {
       setChecking(false)
     }
-
-    // Ya en Plantilla: el alta solo agregaría su seguimiento y le pediría las evaluaciones de
-    // nuevo ingreso. Se confirma para no hacerlo por error con un número equivocado.
-    if (ocupadoEnPlantilla) {
-      setEnPlantilla(ocupadoEnPlantilla)
-      return
-    }
-    await registrar()
   }
 
-  const registrar = async () => {
+  const continuarPuesto = () => {
+    const falta = faltaEnPaso(form, 2)
+    if (falta) { setError(falta); return }
+    irA(3)
+  }
+
+  const guardar = async () => {
+    const falta = faltaEnPaso(form, 3)
+    if (falta) { setError(falta); return }
     const fi = form.fecha_ingreso
     const registrado = await onCreate({
       numero: numero.trim(),
@@ -110,22 +126,26 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
       rg_rec_048: 'Pendiente',
       fecha_nacimiento: form.fecha_nacimiento || null,
       email: form.email.trim() || null,
+      reclutador_id: form.reclutador_id || null,
       cumple_enviado_year: null,
-    })
+    }, transporteDe(form))
     if (!registrado) return
     setRegistrados(total => total + 1)
     setNumero("")
     setForm(emptyEmployeeForm(fi))
     setNumeroRepetido(false)
-    setEnPlantilla(null)
+    setDireccion(-1)
+    setPaso(1)
     requestAnimationFrame(() => document.getElementById("nuevo-empleado-numero")?.focus())
   }
 
   return (
     <ResponsiveShell open={open} onClose={onClose} size="md" title="Nuevo empleado">
-      <ModalHeader title={enPlantilla ? "Ya está en Plantilla" : "Nuevo empleado"} onClose={onClose} />
+      <ModalHeader title={enPlantilla ? "Ya está en Plantilla" : "Nuevo empleado"}
+        subtitle={enPlantilla ? undefined : PASOS_EMPLEADO[paso - 1].label}
+        step={enPlantilla ? undefined : { current: paso, total: PASOS_EMPLEADO.length }} onClose={onClose} />
 
-      <ModalViews view={enPlantilla ? "confirmar" : "formulario"} direction={enPlantilla ? 1 : -1} focusOnEnter={Boolean(enPlantilla)}>
+      <ModalViews view={enPlantilla ? "confirmar" : `paso-${paso}`} direction={direccion} focusOnEnter={Boolean(enPlantilla)}>
         {enPlantilla ? (
           <p className="text-body-md text-muted-foreground">
             El número <span className="tabular-nums text-foreground">{numero.trim()}</span> es de{" "}
@@ -133,39 +153,42 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
             piden sus evaluaciones de desempeño de nuevo ingreso.
           </p>
         ) : (
-          <EmployeeEditFields
-            form={form}
-            onChange={setForm}
-            required
-            showJefe={false}
-            numberField={
-              <div className="min-w-0 space-y-2">
-                <Label htmlFor="nuevo-empleado-numero">
-                  Número de empleado<span aria-hidden="true" className="text-destructive"> *</span><span className="sr-only"> (obligatorio)</span>
-                </Label>
-                <EmployeeNumberInput id="nuevo-empleado-numero" required aria-invalid={numeroRepetido || undefined} value={numero}
-                  onValueChange={value => { setNumero(value); setNumeroRepetido(false) }} />
-              </div>
-            }
-          />
+          <div className="grid gap-4">
+            <EmployeeEditFields
+              form={form}
+              onChange={cambiar}
+              paso={paso}
+              required
+              showJefe={false}
+              numberField={
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="nuevo-empleado-numero">
+                    Número de empleado<span aria-hidden="true" className="text-destructive"> *</span><span className="sr-only"> (obligatorio)</span>
+                  </Label>
+                  <EmployeeNumberInput id="nuevo-empleado-numero" required aria-invalid={numeroRepetido || undefined} value={numero}
+                    onValueChange={value => { setNumero(value); setNumeroRepetido(false); setError(null) }} />
+                </div>
+              }
+            />
+            {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+          </div>
         )}
       </ModalViews>
 
       {enPlantilla ? (
         <ModalFooter
-          onCancel={volverAlFormulario}
+          onCancel={() => { setDireccion(-1); setEnPlantilla(null); setNumeroRepetido(true) }}
           cancelLabel="Atrás"
-          onConfirm={() => void registrar()}
-          confirmLabel="Registrar como nuevo ingreso"
-          saving={saving}
+          onConfirm={() => { setEnPlantilla(null); irA(2) }}
+          confirmLabel="Continuar como nuevo ingreso"
         />
       ) : (
         <ModalFooter
-          onCancel={onClose}
-          cancelLabel={registrados ? "Cerrar" : undefined}
-          onConfirm={handleCreate}
-          saving={saving || checking}
-          confirmDisabled={!numero.trim() || !form.nombre.trim()}
+          onCancel={paso === 1 ? onClose : () => irA((paso - 1) as PasoEmpleado)}
+          cancelLabel={paso > 1 ? "Atrás" : registrados ? "Cerrar" : undefined}
+          onConfirm={paso === 1 ? () => void continuarDatos() : paso === 2 ? continuarPuesto : () => void guardar()}
+          confirmLabel={paso === 3 ? "Guardar" : "Continuar"}
+          saving={paso === 3 ? saving : checking}
         />
       )}
     </ResponsiveShell>

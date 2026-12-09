@@ -35,6 +35,7 @@ import { herramientasAnalisisAvanzado } from "./consultas/analisis-avanzado"
 import { explicarPersona } from "./consultas/explicar-persona"
 import { revisarDatos } from "./consultas/revisar-datos"
 import { herramientasLockersUniformes } from "./consultas/lockers-uniformes"
+import { herramientasReclutamiento } from "./consultas/reclutamiento"
 
 export type { GeminiFunctionDeclaration, GeminiSchemaProperty, ToolContext } from "./consultas/base"
 
@@ -3508,6 +3509,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
   ...herramientasPlaneacionCapacitacion,
   ...herramientasAnalisisAvanzado,
   ...herramientasLockersUniformes,
+  ...herramientasReclutamiento,
 ]
 
 const ACCIONES_AUTOMATICAS_POR_TOOL: Readonly<Record<string, { label: string; href: string }>> = {

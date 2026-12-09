@@ -13,4 +13,13 @@ function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>)
   )
 }
 
-export { Skeleton }
+/** Renglones de una lista o tabla que carga; `label` dice qué se está cargando. */
+function SkeletonList({ label, rows = 6, className }: { label: string; rows?: number; className?: string }) {
+  return (
+    <div role="status" aria-label={label} className={cn("space-y-2", className)}>
+      {Array.from({ length: rows }, (_, index) => <Skeleton key={index} className="h-(--control-height) w-full" />)}
+    </div>
+  )
+}
+
+export { Skeleton, SkeletonList }

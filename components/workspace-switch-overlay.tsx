@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { AnimatePresence } from "framer-motion"
 import { APP_TRANSITION_EXIT_MS, AppTransition, useAppReducedMotion } from "@/components/app-transition"
 import { useSignOut } from "@/components/signout-overlay"
-import { LOGIN_PATH, POST_LOGIN_PATH } from "@/lib/navigation"
+import { LOGIN_PATH } from "@/lib/navigation"
 
 /** Tiempo mínimo en pantalla: evita un parpadeo cuando la página nueva carga al instante. */
 const MIN_VISIBLE_MS = 450
@@ -54,7 +54,7 @@ export function WorkspaceSwitchProvider({ children }: { children: ReactNode }) {
   // Si empieza el cierre de sesión o una redirección de acceso, libera la capa al instante (en el render).
   const current = normalizePath(pathname)
   const salidaForzada = signingOut || current === LOGIN_PATH
-  if (destino && (salidaForzada || (destino.committed && current === POST_LOGIN_PATH))) {
+  if (destino && salidaForzada) {
     setDestino(null)
   }
   // Y cancela el cambio que aún no cubría la pantalla, para que no navegue después.

@@ -4,6 +4,7 @@ import { notify } from '@/lib/notify'
 import { describeSupabaseError } from '@/lib/supabase/errors'
 import { estadoVentanaEvaluacion, type HitoNuevoIngreso } from '@/lib/desempeno/hitos-nuevo-ingreso'
 import { numeroEmpleadoEnUso } from '@/lib/validations/numero-empleado-en-uso'
+import type { TransporteEmpleado } from '@/lib/hooks/useCapacitacion'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Interfaces
@@ -37,6 +38,8 @@ export interface NuevoIngreso {
   // Datos personales adicionales
   fecha_nacimiento: string | null      // YYYY-MM-DD
   email: string | null                 // correo personal del colaborador
+  /** Quién lo reclutó; pasa a Plantilla en el alta. */
+  reclutador_id?: string | null
   cumple_enviado_year: number | null   // año del último envío de felicitación
   created_at: string
   updated_at: string
@@ -203,6 +206,8 @@ export function useNuevoIngreso() {
    */
   const createRecord = async (
     data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>,
+    /** Solo existe en Plantilla (el seguimiento no la guarda). */
+    transporte: TransporteEmpleado = {},
   ): Promise<{ success: boolean; error?: string }> => {
     setSaving(true)
     let ingresoId: string | null = null
@@ -224,6 +229,8 @@ export function useNuevoIngreso() {
           jefe_directo: data.jefe_area,
           fecha_nacimiento: data.fecha_nacimiento,
           email: data.email,
+          reclutador_id: data.reclutador_id ?? null,
+          ...transporte,
           evaluacion_desempeno: null,
         }])
         if (plantillaError) throw plantillaError

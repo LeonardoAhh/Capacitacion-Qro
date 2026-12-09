@@ -3,7 +3,7 @@
 import { Spinner } from "@/components/ui/spinner"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
-import { BadgeAlert, Bell, BellOff, Cake, CalendarDays, FileClock, HardHat, RotateCw, X } from "lucide-react"
+import { BadgeAlert, BadgeCheck, Bell, BellOff, Cake, CalendarDays, CalendarOff, FileClock, HardHat, RotateCw, X } from "lucide-react"
 import type { PendienteDia } from "@/app/api/asistente/pulso/route"
 import { usePulsoAsistente } from "@/lib/asistente/use-pulso-asistente"
 import { SAFETY_HOME_PATH } from "@/lib/navigation"
@@ -25,7 +25,10 @@ import { confirmUnsavedChanges, hasUnsavedChanges } from "@/lib/unsaved-changes"
 import { cn } from "@/lib/utils"
 import { formatHace, hoyISO, PARAM_TARJETA, textoAviso } from "@/lib/kanban"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
-import { TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { RECRUITMENT_LEAVE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { useAusenciasAvisos } from "@/lib/reclutamiento/use-ausencias-avisos"
+import { ESTADO_AUSENCIA, etiquetaTipo } from "@/lib/reclutamiento/ausencias"
+import { formatFechaCorta } from "@/lib/fechas"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { SIDEBAR_ICON, SIDEBAR_ICON_BOX, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_BASE, SIDEBAR_ROW_IDLE } from "@/components/sidebar-density"
 import { Pista } from "@/components/ui/tooltip"
@@ -50,7 +53,7 @@ const VENCIMIENTOS: Partial<Record<PendienteDia["id"], { href: string; icon: typ
 export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } = {}) {
   const router = useRouter()
   const { user } = useUser()
-  const { canAccess, isEvaluador, loading } = useRole()
+  const { canAccess, isEvaluador, loading, role } = useRole()
   const lateral = useMediaQuery(SIDE_PANEL_QUERY)
   // Clave por instancia: el evaluador tiene la campana en la barra y en el menú del teléfono, y
   // solo la que se tocó muestra el panel.
@@ -63,7 +66,8 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
   // Contratos, hallazgos y cumpleaños: el pulso ya los cuenta según lo que el rol puede ver.
   const vencimientosActivos = conSesion && !isEvaluador
     && (canAccess("/plantilla") || canAccess(SAFETY_HOME_PATH) || canAccess("/cumpleanos"))
-  const activo = kanbanActivo || evaluacionesActivas || vencimientosActivos
+  const ausenciasActivas = conSesion && canAccess(RECRUITMENT_LEAVE_PATH)
+  const activo = kanbanActivo || evaluacionesActivas || vencimientosActivos || ausenciasActivas
   const [markingAll, setMarkingAll] = useState(false)
   const [retrying, setRetrying] = useState(false)
   // Al abrir, el foco va a la lista y no a la primera fila (evita que aparezca marcada).
@@ -79,6 +83,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
     usePendingEvals(undefined, evaluacionesActivas, { silent: true })
 
   const pulso = usePulsoAsistente(user?.id, vencimientosActivos)
+  const ausencias = useAusenciasAvisos(user?.id ?? null, role === "dev", ausenciasActivas)
 
   if (!activo) return null
 
@@ -90,11 +95,14 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
   // Contratos y hallazgos cuentan uno por tipo (no por registro), para no llenar el contador.
   const pendientes = sinLeer.length + porVencer.length + totalVencidas
     + vencimientos.filter(pendiente => pendiente.tono === "alerta").length
+    // Ausencias por autorizar cuentan una vez, como los vencimientos; cada resultado nuevo, uno.
+    + (ausencias.porAutorizar > 0 ? 1 : 0) + ausencias.resueltas.length
+  const hayAusencias = ausencias.porAutorizar > 0 || ausencias.resueltas.length > 0
   const hayEvaluaciones = totalVencidas + totalProximas > 0
   const hayKanban = porVencer.length > 0 || avisos.length > 0
   const cargandoKanban = kanbanActivo && kanbanLoading && !hayKanban
   const cargandoEvaluaciones = evaluacionesActivas && evalLoading && !hayEvaluaciones
-  const errores = [kanbanActivo ? kanbanError : null, evaluacionesActivas ? evalError : null]
+  const errores = [kanbanActivo ? kanbanError : null, evaluacionesActivas ? evalError : null, ausenciasActivas ? ausencias.error : null]
     .filter((mensaje): mensaje is string => Boolean(mensaje))
   const errorMensaje = errores.length > 0 ? [...new Set(errores)].join(" ") : null
   const desactivandoPush = push.state === "deactivating"
@@ -109,6 +117,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
     // Las fechas cambian con el día: al abrir se actualiza lo que vence.
     if (kanbanActivo) void recargar()
     if (evaluacionesActivas) void recargarEvaluaciones()
+    if (ausenciasActivas) void ausencias.cargar()
   }
 
   // Como el asistente: en escritorio el panel sigue abierto junto a la página nueva.
@@ -145,6 +154,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
     const tareas: Promise<unknown>[] = []
     if (kanbanActivo) tareas.push(recargar())
     if (evaluacionesActivas) tareas.push(recargarEvaluaciones())
+    if (ausenciasActivas) tareas.push(ausencias.cargar())
     void Promise.allSettled(tareas).finally(() => setRetrying(false))
   }
 
@@ -281,8 +291,43 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
         </section>
       )}
 
+      {hayAusencias && (
+        <section aria-labelledby="avisos-ausencias" className={cn("pb-1", (hayEvaluaciones || cargandoEvaluaciones || hayVencimientos) && "border-t border-border")}>
+          <h3 id="avisos-ausencias" className={SECCION}>Ausencias</h3>
+          <ul className="divide-y divide-border">
+            {ausencias.porAutorizar > 0 && (
+              <li>
+                <button type="button" className={ITEM} onClick={() => abrirRuta(RECRUITMENT_LEAVE_PATH)}>
+                  <CalendarOff className="size-4 shrink-0 text-warning-deep" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate text-label-sm text-foreground">
+                    <span className="tabular-nums">{ausencias.porAutorizar}</span> {ausencias.porAutorizar === 1 ? "solicitud por autorizar" : "solicitudes por autorizar"}
+                  </span>
+                </button>
+              </li>
+            )}
+            {ausencias.resueltas.map(ausencia => {
+              const autorizada = ausencia.estado === "autorizada"
+              const Icono = autorizada ? BadgeCheck : BadgeAlert
+              return (
+                <li key={ausencia.id}>
+                  <button type="button" className={ITEM} onClick={() => abrirRuta(RECRUITMENT_LEAVE_PATH)}>
+                    <Icono className={cn("size-4 shrink-0", autorizada ? "text-success" : "text-destructive")} aria-hidden="true" />
+                    <span className="grid min-w-0 flex-1">
+                      <span className="truncate text-label-sm text-foreground">{etiquetaTipo(ausencia.tipo)}: {ESTADO_AUSENCIA[ausencia.estado].label.toLowerCase()}</span>
+                      <span className="truncate text-body-sm tabular-nums text-muted-foreground">
+                        {formatFechaCorta(ausencia.inicio)}{ausencia.fin !== ausencia.inicio && ` – ${formatFechaCorta(ausencia.fin)}`}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
       {(hayKanban || cargandoKanban) && (
-        <section aria-labelledby="avisos-kanban" className={cn("pb-1", (hayEvaluaciones || cargandoEvaluaciones || hayVencimientos) && "border-t border-border")}>
+        <section aria-labelledby="avisos-kanban" className={cn("pb-1", (hayEvaluaciones || cargandoEvaluaciones || hayVencimientos || hayAusencias) && "border-t border-border")}>
           <h3 id="avisos-kanban" className={SECCION}>Kanban</h3>
           {hayKanban ? (
             <ul className="divide-y divide-border">
@@ -335,7 +380,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
         </section>
       )}
 
-      {!hayKanban && !hayEvaluaciones && !hayVencimientos && !errorMensaje && !cargandoKanban && !cargandoEvaluaciones && (
+      {!hayKanban && !hayEvaluaciones && !hayVencimientos && !hayAusencias && !errorMensaje && !cargandoKanban && !cargandoEvaluaciones && (
         <div className="flex flex-col items-center gap-2 px-3 py-8 text-center">
           <Bell className="size-5 text-muted-foreground" aria-hidden="true" />
           <p className="text-body-sm text-muted-foreground">Sin avisos por ahora.</p>

@@ -40,9 +40,9 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   {
     id: "espacios",
     titulo: "Espacios de trabajo y barra lateral",
-    rutas: ["/workspace", "/inicio", "/ehs"],
+    rutas: ["/inicio", "/ehs", "/reclutamiento"],
     claves: ["espacio", "capacitacion", "seguridad", "higiene", "barra", "lateral", "menu", "seccion"],
-    contenido: `- Capacitación y Seguridad e Higiene son dos espacios; se cambia entre ellos desde la barra lateral.
+    contenido: `- Capacitación, Seguridad e Higiene y Reclutamiento son espacios de trabajo. Al iniciar sesión se entra directo al último que usaste (si tu rol lo tiene); se cambia entre ellos con el selector de espacio de la barra lateral, solo a los que permite tu rol.
 - La barra lateral muestra arriba Inicio y Kanban, y debajo secciones colapsables (Desempeño, Capacitación, Motivacional, Herramientas). Ctrl+B oculta o muestra la barra.`,
   },
   {

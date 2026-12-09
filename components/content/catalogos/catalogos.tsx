@@ -2,13 +2,12 @@
 import { EmptyState } from "@/components/ui/empty-state"
 
 import { useCallback, useEffect, useState } from "react"
-import { Building2, EllipsisVertical, Pencil, Plus, Users } from "lucide-react"
+import { Building2, EllipsisVertical, Pencil, Scale, UserSearch, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { TabsBar, TabsToolbar, TabsToolbarProvider } from "@/components/ui/tabs-toolbar"
 import { ErrorState } from "@/components/ui/error-state"
@@ -18,12 +17,18 @@ import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { DepartamentoDialog } from "./departamento-dialog"
 import { GrupoDialog } from "./grupo-dialog"
+import { BotonNuevo } from "./catalogo-partes"
+import { SkeletonList } from "@/components/ui/skeleton"
+import { PlantillaAutorizadaTab } from "./plantilla-autorizada-tab"
+import { ReclutadoresTab } from "./reclutadores-tab"
 
-type Apartado = "departamentos" | "evaluadores"
+type Apartado = "departamentos" | "evaluadores" | "plantilla" | "reclutadores"
 
 const SECCIONES: readonly SectionNavItem<Apartado>[] = [
   { id: "departamentos", label: "Departamentos", icon: Building2 },
   { id: "evaluadores", label: "Evaluadores", icon: Users },
+  { id: "plantilla", label: "Plantilla autorizada", icon: Scale },
+  { id: "reclutadores", label: "Reclutadores", icon: UserSearch },
 ]
 
 const NOTE = "text-body-md text-muted-foreground"
@@ -32,8 +37,9 @@ const NOTE = "text-body-md text-muted-foreground"
 const lista = (nombres: string[]) => nombres.length ? nombres.map(nombrePropio).join(", ") : "—"
 
 /**
- * Catálogos de la organización (solo dev): departamentos con sus áreas y jefes, y grupos de
- * evaluadores. Lo que se guarda aquí lo leen Plantilla, Desempeño, DNC, Exámenes y Seguridad.
+ * Catálogos de la organización (solo dev): departamentos con sus áreas y jefes, grupos de
+ * evaluadores, plantilla autorizada por área y puesto, y reclutadores. Lo que se guarda aquí lo leen
+ * Plantilla, Desempeño, DNC, Exámenes, Seguridad y Reclutamiento.
  */
 export default function Catalogos() {
   const { role, loading: checking } = useRole()
@@ -68,19 +74,15 @@ export default function Catalogos() {
           <ErrorState title="No se pudo cargar el catálogo" description={error} primaryAction={{ label: "Reintentar", onClick: () => void cargar() }} />
         ) : apartado === "departamentos" ? (
           <DepartamentosTab catalogo={catalogo} onCambio={cargar} />
-        ) : (
+        ) : apartado === "evaluadores" ? (
           <EvaluadoresTab catalogo={catalogo} onCambio={cargar} />
+        ) : apartado === "plantilla" ? (
+          <PlantillaAutorizadaTab catalogo={catalogo} />
+        ) : (
+          <ReclutadoresTab />
         )}
       </SectionNavLayout>
     </TabsToolbarProvider>
-  )
-}
-
-function Cargando({ label }: { label: string }) {
-  return (
-    <div className="space-y-2" role="status" aria-label={label}>
-      {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
-    </div>
   )
 }
 
@@ -102,15 +104,6 @@ function MenuFila({ nombre, onEditar }: { nombre: string; onEditar: () => void }
   )
 }
 
-function BotonNuevo({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <Button size="sm" className="touch-target" onClick={onClick} aria-label={label}>
-      <Plus aria-hidden="true" />
-      <span className="hidden @3xl:inline">{label}</span>
-    </Button>
-  )
-}
-
 function DepartamentosTab({ catalogo, onCambio }: { catalogo: CatalogoAdmin | null; onCambio: () => Promise<void> }) {
   const [busqueda, setBusqueda] = useState("")
   // id del departamento abierto; "nuevo" para el alta. Se lee del catálogo para ver lo último guardado.
@@ -129,7 +122,7 @@ function DepartamentosTab({ catalogo, onCambio }: { catalogo: CatalogoAdmin | nu
         <BotonNuevo label="Nuevo departamento" onClick={() => setAbierto("nuevo")} />
       </TabsToolbar>
 
-      {!catalogo ? <Cargando label="Cargando departamentos" />
+      {!catalogo ? <SkeletonList label="Cargando departamentos" />
         : filtrados.length === 0 ? <EmptyState>{departamentos.length === 0 ? "Aún no hay departamentos." : "No se encontraron departamentos con esa búsqueda."}</EmptyState>
         : <Card className="overflow-hidden">
             <Table className="table-fixed">
@@ -183,7 +176,7 @@ function EvaluadoresTab({ catalogo, onCambio }: { catalogo: CatalogoAdmin | null
         <BotonNuevo label="Nuevo grupo" onClick={() => setAbierto("nuevo")} />
       </TabsToolbar>
 
-      {!catalogo ? <Cargando label="Cargando grupos de evaluadores" />
+      {!catalogo ? <SkeletonList label="Cargando grupos de evaluadores" />
         : filtrados.length === 0 ? <EmptyState>{grupos.length === 0 ? "Aún no hay grupos de evaluadores." : "No se encontraron grupos con esa búsqueda."}</EmptyState>
         : <Card className="overflow-hidden">
             <Table className="table-fixed">

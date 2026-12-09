@@ -4,7 +4,9 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useMemo, type ReactNode } from "react"
 import Link from "next/link"
 import {
+  Briefcase,
   Building2,
+  LayoutList,
   Clock,
   EllipsisVertical,
   FolderOpen,
@@ -48,7 +50,7 @@ const INGRESO_OPTIONS = [
 
 const COMPROMISOS_OPTION = { value: "compromisos", label: "Con compromisos" } as const
 
-function buildEmployeeFilterFields(departamentos: string[], includeCommitments: boolean): FilterFieldDef[] {
+function buildEmployeeFilterFields(departamentos: string[], areas: string[], puestos: string[], includeCommitments: boolean): FilterFieldDef[] {
   return [
     {
       id: "departamento",
@@ -56,6 +58,20 @@ function buildEmployeeFilterFields(departamentos: string[], includeCommitments: 
       icon: <Building2 aria-hidden="true" />,
       operators: DEFAULT_FILTER_OPERATORS,
       options: departamentos.map((d) => ({ value: d, label: nombrePropio(d) })),
+    },
+    {
+      id: "area",
+      label: "Área",
+      icon: <LayoutList aria-hidden="true" />,
+      operators: DEFAULT_FILTER_OPERATORS,
+      options: areas.map((a) => ({ value: a, label: nombrePropio(a) })),
+    },
+    {
+      id: "puesto",
+      label: "Puesto",
+      icon: <Briefcase aria-hidden="true" />,
+      operators: DEFAULT_FILTER_OPERATORS,
+      options: puestos.map((p) => ({ value: p, label: nombrePropio(p) })),
     },
     {
       id: "turno",
@@ -137,9 +153,15 @@ export function CapHistorialTab({
   const { canAccess } = useRole()
   const includeCommitments = compromisosNumeros !== undefined
   const { catalogo } = useCatalogoOrganizacional()
+  // Áreas y puestos que hoy tiene algún empleado: el filtro no ofrece opciones que no traen a nadie.
+  const { areas, puestos } = useMemo(() => {
+    const distintos = (valores: (string | null)[]) =>
+      [...new Set(valores.filter((v): v is string => Boolean(v)))].sort((a, b) => a.localeCompare(b, "es"))
+    return { areas: distintos(employees.map(e => e.area)), puestos: distintos(employees.map(e => e.puesto)) }
+  }, [employees])
   const filterFields = useMemo(
-    () => buildEmployeeFilterFields(Object.keys(catalogo.jerarquia), includeCommitments),
-    [catalogo, includeCommitments],
+    () => buildEmployeeFilterFields(Object.keys(catalogo.jerarquia), areas, puestos, includeCommitments),
+    [catalogo, areas, puestos, includeCommitments],
   )
   const [empSearch, setEmpSearch] = useState("")
   // Llegada desde enlace con filtro (?filtro=...): abre con ese filtro aplicado.
@@ -175,12 +197,15 @@ export function CapHistorialTab({
           !e.nombre.toLowerCase().includes(query) &&
           !(e.numero ?? "").toLowerCase().includes(query) &&
           !(e.departamento ?? "").toLowerCase().includes(query) &&
+          !(e.area ?? "").toLowerCase().includes(query) &&
           !(e.puesto ?? "").toLowerCase().includes(query)
         ) {
           return false
         }
         return matchesFilterTokens(filters, (fieldId) => {
           if (fieldId === "departamento") return e.departamento ?? ""
+          if (fieldId === "area") return e.area ?? ""
+          if (fieldId === "puesto") return e.puesto ?? ""
           if (fieldId === "turno") return e.turno ?? ""
           if (fieldId === "ingreso") {
             const tags: string[] = []
@@ -215,12 +240,13 @@ export function CapHistorialTab({
       meta: { minWidth: 16 },
       cell: ({ row, table }) => {
         const emp = row.original
-        // En celular, debajo del nombre: puesto y departamento, si la persona no los ocultó.
+        // En celular, debajo del nombre: puesto, departamento y área, si la persona no los ocultó.
         const visible = (id: string) => table.getColumn(id)?.getIsVisible() ?? false
         return (
           <EmployeeCell numero={emp.numero} nombre={emp.nombre} hidden={[
             ...(visible("puesto") ? [{ text: emp.puesto, from: "md" as const }] : []),
             ...(visible("departamento") ? [{ text: emp.departamento, from: "md" as const }] : []),
+            ...(visible("area") ? [{ text: emp.area, from: "md" as const }] : []),
           ]} />
         )
       },
@@ -236,6 +262,12 @@ export function CapHistorialTab({
       header: "Departamento",
       meta: { label: "Departamento", width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
       cell: ({ row }) => nombrePropio(row.original.departamento) ?? "-",
+    }),
+    column.display({
+      id: "area",
+      header: "Área",
+      meta: { label: "Área", width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
+      cell: ({ row }) => nombrePropio(row.original.area) ?? "-",
     }),
     column.display({
       id: "ingreso",
