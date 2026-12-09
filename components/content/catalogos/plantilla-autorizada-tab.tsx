@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card"
 import { Combobox } from "@/components/ui/combobox"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ErrorState } from "@/components/ui/error-state"
+import { FloatingDetailPanel, type FloatingDetailNavigation } from "@/components/ui/floating-detail-panel"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -23,6 +24,8 @@ import {
   actualizarPlantilla, agregarPlantilla, cargarPlantillaAutorizada, quitarPlantilla,
   type CatalogoAdmin, type PlantillaAdmin, type PuestoBase, type Resultado,
 } from "@/lib/catalogos/administrar"
+import { llave } from "@/lib/catalogos/plantilla-autorizada"
+import { coberturaDe } from "@/lib/reclutamiento/vacantes"
 import { BotonNuevo } from "./catalogo-partes"
 import { SkeletonList } from "@/components/ui/skeleton"
 
@@ -32,6 +35,19 @@ const PAGE_SIZE = 10
 
 /** Entero de 0 en adelante; cualquier otra cosa es null. */
 const cantidad = (texto: string) => /^\d+$/.test(texto.trim()) ? Number(texto.trim()) : null
+
+/**
+ * Diferencia contra autorizados + respaldo, con la regla de Vacantes: los ocupados cubren primero
+ * la plantilla y lo que sobra, el respaldo. Solo hay "de más" al pasar de los dos juntos.
+ */
+function diferencia(fila: PlantillaAdmin): { texto: string; tono: string } | null {
+  const { faltanPlantilla, faltanRespaldo } = coberturaDe(fila)
+  if (faltanPlantilla > 0) return { texto: `Faltan ${faltanPlantilla}`, tono: "text-destructive" }
+  if (faltanRespaldo > 0) return { texto: `${faltanRespaldo === 1 ? "Falta" : "Faltan"} ${faltanRespaldo} de respaldo`, tono: "text-warning-deep" }
+  const sobran = fila.ocupados - fila.autorizados - fila.respaldo
+  if (sobran > 0) return { texto: `${sobran} de más`, tono: "text-muted-foreground" }
+  return null
+}
 
 function avisar(r: Resultado): boolean {
   if (!r.success) notify.error(r.error)
@@ -48,6 +64,7 @@ export function PlantillaAutorizadaTab({ catalogo }: { catalogo: CatalogoAdmin |
   const [error, setError] = useState<string | null>(null)
   const [busqueda, setBusqueda] = useState("")
   const [agregando, setAgregando] = useState(false)
+  const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null)
   const [page, setPage] = useState(1)
 
   const cargar = useCallback(async () => {
@@ -69,6 +86,8 @@ export function PlantillaAutorizadaTab({ catalogo }: { catalogo: CatalogoAdmin |
   const totalPages = Math.max(1, Math.ceil(filtradas.length / pageSize))
   const currentPage = Math.min(page, totalPages)
   const visibles = filtradas.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  const indiceSeleccionado = filtradas.findIndex(f => f.id === seleccionadoId)
+  const seleccionado = indiceSeleccionado >= 0 ? filtradas[indiceSeleccionado] : null
 
   async function guardar(fila: PlantillaAdmin, cambios: Cantidades) {
     if (cambios.autorizados === fila.autorizados && cambios.respaldo === fila.respaldo) return true
@@ -85,7 +104,10 @@ export function PlantillaAutorizadaTab({ catalogo }: { catalogo: CatalogoAdmin |
       size: "xs",
       tone: "destructive",
     })
-    if (ok && avisar(await quitarPlantilla(fila.id))) await cargar()
+    if (ok && avisar(await quitarPlantilla(fila.id))) {
+      if (seleccionadoId === fila.id) setSeleccionadoId(null)
+      await cargar()
+    }
   }
 
   if (error) return <ErrorState fullScreen={false} title="No se pudo cargar la plantilla autorizada" description={error} primaryAction={{ label: "Reintentar", onClick: () => void cargar() }} />
@@ -112,12 +134,21 @@ export function PlantillaAutorizadaTab({ catalogo }: { catalogo: CatalogoAdmin |
                   <TableHead scope="col" className="w-28 text-right">Autorizados</TableHead>
                   <TableHead scope="col" className="w-28 text-right">Respaldo</TableHead>
                   <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Ocupados</TableHead>
-                  <TableHead scope="col" className="hidden w-32 text-right md:table-cell">Diferencia</TableHead>
+                  <TableHead scope="col" className="hidden w-44 text-right md:table-cell">Diferencia</TableHead>
                   <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {visibles.map(fila => <FilaPlantilla key={fila.id} fila={fila} onGuardar={guardar} onQuitar={() => void quitar(fila)} />)}
+                {visibles.map(fila => (
+                  <FilaPlantilla
+                    key={fila.id}
+                    fila={fila}
+                    selected={fila.id === seleccionado?.id}
+                    onVerPersonas={() => setSeleccionadoId(fila.id)}
+                    onGuardar={guardar}
+                    onQuitar={() => void quitar(fila)}
+                  />
+                ))}
               </TableBody>
             </Table>
             <TablePagination page={currentPage} pageSize={pageSize} total={filtradas.length} onPageChange={setPage} label="Paginación de la plantilla autorizada" />
@@ -127,12 +158,106 @@ export function PlantillaAutorizadaTab({ catalogo }: { catalogo: CatalogoAdmin |
 
       <AgregarPuestoDialog open={agregando} catalogo={catalogo} puestos={datos?.puestos ?? []} filas={filas}
         onClose={() => setAgregando(false)} onAgregado={cargar} />
+
+      {seleccionado && (
+        <DetallePuestoPanel
+          fila={seleccionado}
+          navigation={{
+            index: indiceSeleccionado + 1,
+            total: filtradas.length,
+            onPrevious: () => setSeleccionadoId(filtradas[indiceSeleccionado - 1].id),
+            onNext: () => setSeleccionadoId(filtradas[indiceSeleccionado + 1].id),
+          }}
+          onClose={() => setSeleccionadoId(null)}
+        />
+      )}
     </div>
   )
 }
 
-function FilaPlantilla({ fila, onGuardar, onQuitar }: {
+function DetallePuestoPanel({ fila, navigation, onClose }: {
   fila: PlantillaAdmin
+  navigation: FloatingDetailNavigation
+  onClose: () => void
+}) {
+  const tituloPersonasId = useId()
+  const puesto = nombrePropio(fila.puesto)
+  const ubicacion = `${nombrePropio(fila.departamento)} › ${nombrePropio(fila.area.name)}`
+  const dif = diferencia(fila)
+
+  return (
+    <FloatingDetailPanel
+      title={puesto}
+      description={`Personas en el puesto ${puesto} de ${ubicacion}`}
+      onClose={onClose}
+      navigation={navigation}
+      header={
+        <div className="grid gap-1">
+          <p className="truncate text-body-sm text-muted-foreground">{ubicacion}</p>
+          <h2 className="break-words text-heading-md text-foreground">{puesto}</h2>
+        </div>
+      }
+    >
+      <div className="space-y-6 px-(--card-padding) pb-(--card-padding)">
+        <dl className="grid grid-cols-3 gap-3 border-y border-border py-4 sm:gap-4">
+          <div className="grid min-w-0 content-start gap-1">
+            <dt className="text-eyebrow uppercase text-muted-foreground">Autorizados</dt>
+            <dd className="text-label-sm tabular-nums text-foreground">{fila.autorizados}</dd>
+          </div>
+          <div className="grid min-w-0 content-start gap-1">
+            <dt className="text-eyebrow uppercase text-muted-foreground">Respaldo</dt>
+            <dd className="text-label-sm tabular-nums text-foreground">{fila.respaldo}</dd>
+          </div>
+          <div className="grid min-w-0 content-start gap-1">
+            <dt className="text-eyebrow uppercase text-muted-foreground">Ocupados</dt>
+            <dd className="grid gap-0.5 text-label-sm tabular-nums text-foreground">
+              <span>{fila.ocupados}</span>
+              {dif && <span className={`text-body-sm font-normal ${dif.tono}`}>{dif.texto}</span>}
+            </dd>
+          </div>
+        </dl>
+
+        <section className="space-y-3" aria-labelledby={tituloPersonasId}>
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 id={tituloPersonasId} className="text-eyebrow uppercase text-muted-foreground">Personas en este puesto</h3>
+            <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">
+              {fila.personas.length === 1 ? "1 persona" : `${fila.personas.length} personas`}
+            </span>
+          </div>
+
+          {fila.personas.length === 0 ? (
+            <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-body-sm text-muted-foreground">
+              Nadie ocupa este puesto en esta área.
+            </p>
+          ) : (
+            <ul aria-label="Personas en este puesto" className="divide-y divide-border rounded-md border border-border">
+              {fila.personas.map(persona => {
+                const detalle = [
+                  persona.numero ? `#${persona.numero}` : null,
+                  persona.puesto && llave(persona.puesto) !== llave(fila.puesto) ? nombrePropio(persona.puesto) : null,
+                  persona.turno ? nombrePropio(persona.turno) : null,
+                ].filter(Boolean).join(" · ")
+                return (
+                  <li key={persona.id} className="flex min-h-(--control-height) items-center px-3 py-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-label-sm text-foreground">{nombrePropio(persona.nombre)}</p>
+                      {detalle && <p className="truncate text-body-sm tabular-nums text-muted-foreground">{detalle}</p>}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
+    </FloatingDetailPanel>
+  )
+}
+
+function FilaPlantilla({ fila, selected, onVerPersonas, onGuardar, onQuitar }: {
+  fila: PlantillaAdmin
+  selected: boolean
+  onVerPersonas: () => void
   onGuardar: (fila: PlantillaAdmin, cambios: Cantidades) => Promise<boolean>
   onQuitar: () => void
 }) {
@@ -142,7 +267,7 @@ function FilaPlantilla({ fila, onGuardar, onQuitar }: {
   useAlCambiar(fila.respaldo, valor => setRespaldo(String(valor)))
   const puesto = nombrePropio(fila.puesto)
   const ubicacion = `${nombrePropio(fila.departamento)} › ${nombrePropio(fila.area.name)}`
-  const faltan = fila.autorizados - fila.ocupados
+  const dif = diferencia(fila)
 
   const guardar = async () => {
     const a = cantidad(autorizados)
@@ -167,17 +292,24 @@ function FilaPlantilla({ fila, onGuardar, onQuitar }: {
   )
 
   return (
-    <TableRow>
+    <TableRow data-state={selected ? "selected" : undefined}>
       <TableCell>
-        <span className="block truncate text-label-sm text-foreground">{puesto}</span>
-        <span className="block truncate text-body-sm text-muted-foreground lg:hidden">{ubicacion}</span>
+        <button
+          type="button"
+          aria-current={selected || undefined}
+          onClick={onVerPersonas}
+          className="group flex min-h-(--control-height) w-full min-w-0 flex-col justify-center rounded-sm text-left md:min-h-(--control-height-sm)"
+        >
+          <span className="block truncate text-label-sm text-foreground underline-offset-4 group-hover:underline">{puesto}</span>
+          <span className="block truncate text-body-sm text-muted-foreground lg:hidden">{ubicacion}</span>
+        </button>
       </TableCell>
       <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{ubicacion}</TableCell>
       <TableCell className="py-1 text-right">{campo(autorizados, setAutorizados, "Autorizados")}</TableCell>
       <TableCell className="py-1 text-right">{campo(respaldo, setRespaldo, "Respaldo")}</TableCell>
       <TableCell className="hidden text-right tabular-nums text-foreground sm:table-cell">{fila.ocupados}</TableCell>
-      <TableCell className={`hidden whitespace-nowrap text-right tabular-nums md:table-cell ${faltan > 0 ? "text-warning-deep" : "text-muted-foreground"}`}>
-        {faltan > 0 ? `Faltan ${faltan}` : faltan < 0 ? `${-faltan} de más` : "-"}
+      <TableCell className={`hidden whitespace-nowrap text-right tabular-nums md:table-cell ${dif?.tono ?? "text-muted-foreground"}`}>
+        {dif?.texto ?? "-"}
       </TableCell>
       <TableCell className="px-1 py-0 text-center">
         <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive"
