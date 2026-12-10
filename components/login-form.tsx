@@ -165,7 +165,8 @@ export default function LoginForm({ titleAs = "h1" }: { titleAs?: "h1" | "h2" })
 
       // Wait for card exit transition before routing to role destination.
       redirectTimerRef.current = window.setTimeout(
-        () => router.push("/auth/redirect"),
+        // ?acceso: es un inicio de sesión real y se registra (post-login-loading.tsx).
+        () => router.push("/auth/redirect?acceso=1"),
         reducedMotion ? 0 : APP_TRANSITION_EXIT_MS
       )
     } catch (err) {

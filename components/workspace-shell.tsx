@@ -96,7 +96,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       if (!(await confirmUnsavedChanges())) return
     } catch (error) {
       console.error("Could not confirm unsaved changes before switching workspace:", error)
-      notify.error("No se pudo revisar si hay cambios sin guardar")
+      notify.error("No se pudieron revisar los cambios")
       return
     }
     const targetPath = homeFor(role, nextWorkspace, { mobile: !desktop })

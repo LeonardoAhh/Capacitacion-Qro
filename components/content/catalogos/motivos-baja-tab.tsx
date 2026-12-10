@@ -18,6 +18,7 @@ import { notify } from "@/lib/notify"
 import { cargarMotivosBaja, guardarMotivoBaja, porTipo, type DatosMotivoBaja, type MotivoBaja } from "@/lib/reclutamiento/motivos-baja"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { BotonNuevo } from "./catalogo-partes"
+import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 
 const SECCION = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
 
@@ -26,14 +27,14 @@ const SECCION = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-for
  * No se borran: desactivar los quita de la lista y las bajas ya registradas los conservan.
  */
 export function MotivosBajaTab() {
-  const [motivos, setMotivos] = useState<MotivoBaja[] | null>(null)
+  const [motivos, setMotivos] = useState<MotivoBaja[] | null>(() => recordado("motivos"))
   const [error, setError] = useState<string | null>(null)
-  const [busqueda, setBusqueda] = useState("")
+  const [busqueda, setBusqueda] = useRecordado("motivos.busqueda", "")
   const [editando, setEditando] = useState<MotivoBaja | "nuevo" | null>(null)
 
   const cargar = useCallback(async () => {
     try {
-      setMotivos(await cargarMotivosBaja())
+      setMotivos(recordar("motivos", await cargarMotivosBaja()))
       setError(null)
     } catch (err) {
       setError(describeSupabaseError(err, "No se pudo cargar el catálogo de motivos"))

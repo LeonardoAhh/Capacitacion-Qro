@@ -20,6 +20,7 @@ import {
   type ClaveParametro, type DefinicionParametro, type ParametrosReclutamiento, type ReglaFestivo,
 } from "@/lib/reclutamiento/parametros"
 import type { DiaMes } from "@/lib/temporada-navidad"
+import { recordado, recordar } from "@/lib/reclutamiento/memoria"
 
 const MES = new Intl.DateTimeFormat("es-MX", { month: "long", timeZone: "UTC" })
 const DIA_SEMANA = new Intl.DateTimeFormat("es-MX", { weekday: "long", timeZone: "UTC" })
@@ -48,13 +49,13 @@ function valorLegible(def: DefinicionParametro, p: ParametrosReclutamiento): str
  * y las metas de Capacitación, Seguridad y Kanban, que antes estaban escritos en el código. Clic en un renglón abre su editor; se guarda uno a la vez.
  */
 export function ParametrosTab() {
-  const [parametros, setParametros] = useState<ParametrosReclutamiento | null>(null)
+  const [parametros, setParametros] = useState<ParametrosReclutamiento | null>(() => recordado("parametros"))
   const [error, setError] = useState<string | null>(null)
   const [editando, setEditando] = useState<DefinicionParametro | null>(null)
 
   const cargar = useCallback(async () => {
     try {
-      setParametros(await cargarParametrosReclutamiento())
+      setParametros(recordar("parametros", await cargarParametrosReclutamiento()))
       setError(null)
     } catch (err) {
       setError(describeSupabaseError(err, "No se pudieron cargar los parámetros"))

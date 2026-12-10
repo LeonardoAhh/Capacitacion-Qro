@@ -8,7 +8,7 @@ import { PRINT_FONT_FAMILY, registerPrintFont } from "@/lib/print-font"
  */
 async function descargarReporteOficial(spec: AsistenteExportacion): Promise<void> {
   const lunes = String(spec.params.lunes ?? "")
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(lunes)) throw new Error("No se reconoció la semana del reporte.")
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lunes)) throw new Error("No se reconoció la semana")
 
   if (spec.report === "accidentes_oficial") {
     const [{ cargarAccidentes }, { crearReporteAccidentes, nombreArchivoAccidentes }] = await Promise.all([
@@ -47,7 +47,7 @@ async function descargarReporteCapacitacion(spec: AsistenteExportacion): Promise
       import("@/lib/promociones/utils"),
     ])
     const lista = ordenarPorCategoria(await loadPromociones())
-    if (lista.length === 0) throw new Error("No hay registros de Categorías para descargar.")
+    if (lista.length === 0) throw new Error("No hay categorías para descargar")
     const meta = { filtros: { busqueda: "", estado: "todos" } }
     if (spec.format === "excel") await exportPromocionesExcel(lista, meta)
     else await exportPromocionesPDF(lista, meta)
@@ -86,7 +86,7 @@ async function descargarReporteCapacitacion(spec: AsistenteExportacion): Promise
 
   const fecha = String(spec.params.fecha ?? "")
   const filas = oficiales.filasIt(oficiales.registrosDelCurso(curso, empCourses), employees, fecha)
-  if (filas.length === 0) throw new Error("No hay registros de ese curso en esa fecha.")
+  if (filas.length === 0) throw new Error("Ese curso no tiene registros ese día")
   await oficiales.descargarExcelIt(filas, String(spec.params.codigo ?? ""), curso.name)
 }
 

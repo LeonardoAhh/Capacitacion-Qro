@@ -114,6 +114,17 @@ export function ToastCard({ toast, effect, placement, paused, reducedMotion, onH
   // Con materialize la tarjeta entra y sale por tramado; si no, por transparencia.
   const visible = placement.index < 3 && (materialize || (mounted && !gone))
   const textVisible = cardReady && !toast.leaving
+  // Solo en desarrollo: un título que no cabe en una línea o una descripción de más de dos se
+  // recortarían; se avisa para acortar el texto donde se llama a notify.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" || !textVisible) return
+    const el = contentRef.current
+    const titulo = el?.querySelector<HTMLElement>(".toast-titulo")
+    const descripcion = el?.querySelector<HTMLElement>(".toast-descripcion")
+    if (titulo && titulo.scrollWidth > titulo.clientWidth) console.warn(`Toast: el título no cabe en una línea: "${toast.title}"`)
+    if (descripcion && descripcion.scrollHeight > descripcion.clientHeight + 1) console.warn(`Toast: la descripción pasa de dos líneas: "${toast.description}"`)
+  }, [textVisible, toast.title, toast.description])
+
   const inlineAction = Boolean(toast.action && !toast.description)
   const actionButton = toast.action ? (
     <Button
@@ -162,7 +173,8 @@ export function ToastCard({ toast, effect, placement, paused, reducedMotion, onH
         <span className="flex h-[1lh] items-center text-label-sm">
           <ToastMark toneClass={toneClass} loading={toast.kind === "loading"} reducedMotion={reducedMotion} />
         </span>
-        {/* Máximo dos líneas: el título solo, o una de título y una de descripción. */}
+        {/* Título en una línea y descripción en dos como máximo: el texto se escribe para caber
+            (24rem en escritorio, ~248px en un celular de 360px). En desarrollo, avisa si no cabe. */}
         <div className={cn("flex min-w-0 flex-1 flex-col items-start", !inlineAction && "pr-6")}>
           <DitherText
             text={toast.title}
@@ -170,12 +182,12 @@ export function ToastCard({ toast, effect, placement, paused, reducedMotion, onH
             reducedMotion={reducedMotion}
             toneClass={toneClass}
             className="text-label-sm text-foreground"
-            textClassName={cn("[overflow-wrap:anywhere]", toast.description ? "line-clamp-1" : "line-clamp-2")}
+            textClassName="toast-titulo truncate"
             onHidden={() => setHiddenAt(toast.version)}
           />
           {/* Solo el título lleva el efecto; la descripción aparece suave cuando el título ya se ve. */}
           {toast.description && textVisible && (
-            <p key={toast.description} className="toast-text-enter mt-0.5 line-clamp-1 text-body-sm text-muted-foreground [overflow-wrap:anywhere]">
+            <p key={toast.description} className="toast-descripcion toast-text-enter mt-0.5 line-clamp-2 text-body-sm text-muted-foreground [overflow-wrap:anywhere]">
               {toast.description}
             </p>
           )}

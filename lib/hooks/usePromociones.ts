@@ -363,7 +363,7 @@ export function usePromociones() {
       if (mountedRef.current) {
         setError(describeSupabaseError(err, "No se pudieron cargar los datos"))
       }
-      notify.error("No se pudieron cargar las promociones")
+      notify.error("No se cargaron las promociones")
     } finally {
       if (mountedRef.current) setLoading(false)
     }
@@ -418,7 +418,7 @@ export function usePromociones() {
         throw new Error(dpErr.message)
       }
     }
-    notify.success(`Empleado promovido a ${nuevoPuesto}`)
+    notify.success("Empleado promovido", { description: nuevoPuesto })
     await recargar()
   }, [recargar])
 

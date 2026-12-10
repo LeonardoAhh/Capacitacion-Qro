@@ -91,7 +91,7 @@ These, blended together, form the hero's multi-stop mesh.
 ## Typography
 
 ### Font Family
-The system uses **Sofia Sans** for UI, prose, labels, and code (base font, `lib/fonts.ts`); **Manrope** is the alternative in Settings › Appearance (loaded only when chosen), plus System. The same base font is reused by application error surfaces. Printable formats and generated PDFs use locally bundled **Inter**, which is no longer an on-screen option.
+The system uses **Sofia Sans** for UI, prose, labels, and code (base font, `lib/fonts.ts`); **Bricolage Grotesque** (at 88% width, so it measures like Sofia Sans) is the alternative in Settings › Appearance (loaded only when chosen), plus System. The same base font is reused by application error surfaces. Printable formats and generated PDFs use locally bundled **Inter**, which is no longer an on-screen option.
 
 ### Hierarchy
 

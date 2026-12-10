@@ -18,7 +18,7 @@ export async function aplicarActasDelPeriodo(data: DesempenoData): Promise<Desem
 
   const meses = mesesDePeriodo(data.periodo)
   if (meses.length === 0) {
-    throw new Error(`No se puede determinar el rango de fechas del periodo "${data.periodo}".`)
+    throw new Error("Periodo no reconocido")
   }
 
   const fechaInicio = `${meses[0]}-01`
@@ -50,7 +50,7 @@ export async function aplicarIncumplimientosReglamentoDelPeriodo(data: Desempeno
 
   const meses = mesesDePeriodo(data.periodo)
   if (meses.length === 0) {
-    throw new Error(`No se puede determinar el rango de fechas del periodo "${data.periodo}".`)
+    throw new Error("Periodo no reconocido")
   }
 
   const { data: registros, error } = await supabase

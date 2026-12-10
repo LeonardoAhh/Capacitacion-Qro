@@ -48,7 +48,8 @@ export function SidebarConectados() {
       })).sort((a, b) => a.nombre.localeCompare(b.nombre, "es")))
     }
     void leer()
-    const intervalo = window.setInterval(() => void leer(), RELEER_MS)
+    // Con la pestaña oculta no lee: nadie ve la lista.
+    const intervalo = window.setInterval(() => { if (!document.hidden) void leer() }, RELEER_MS)
     return () => { vigente = false; window.clearInterval(intervalo) }
   }, [esDev])
 

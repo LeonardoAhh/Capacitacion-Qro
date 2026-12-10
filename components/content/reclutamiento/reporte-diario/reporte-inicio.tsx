@@ -17,6 +17,7 @@ import { JsonImportError, JsonPasteStep } from "@/components/content/plantilla/j
 import { formatMes, leerReporte, type ReporteFila, type ReporteResumen } from "@/lib/reclutamiento/reporte-diario"
 import { RECRUITMENT_REPORT_COMPARISON_PATH } from "@/lib/workspace-paths"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
+import { useRecordado } from "@/lib/reclutamiento/memoria"
 
 const ERRORES_VISIBLES = 8
 const PAGE_SIZE = 10
@@ -40,7 +41,7 @@ export function ReporteInicio({ resumenes, errorLista, onReintentar, onCargar, o
   const [errores, setErrores] = useState<string[]>([])
   const [pagina, setPagina] = useState(1)
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
-  const [apartado, setApartado] = useState<Apartado>("guardados")
+  const [apartado, setApartado] = useRecordado<Apartado>("reporte.apartado", "guardados")
   const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
   const totalPaginas = Math.max(1, Math.ceil((resumenes?.length ?? 0) / pageSize))
   const paginaActual = Math.min(pagina, totalPaginas)

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase/client"
 import { leerMetas, type Metas } from "@/lib/metas"
 import type { DiaMes } from "@/lib/temporada-navidad"
+import { recordado, recordar } from "@/lib/reclutamiento/memoria"
 
 /** Regla de un día festivo: fecha fija o "n-ésimo día de la semana del mes". */
 export type ReglaFestivo = { label: string; mes: number } & ({ dia: number } | { dia_semana: number; ocurrencia: number })
@@ -136,7 +137,7 @@ export function validarParametro<C extends ClaveParametro>(clave: C, valor: Para
 export async function guardarParametro<C extends ClaveParametro>(clave: C, valor: ParametrosReclutamiento[C]): Promise<void> {
   const { data, error } = await supabase.from("parametros_reclutamiento").update({ valor }).eq("clave", clave).select("clave")
   if (error) throw error
-  if (!data?.length) throw new Error("Tu cuenta no puede editar los parámetros")
+  if (!data?.length) throw new Error("No puedes editar los parámetros")
   enCurso = null
   metasEnCurso = null
 }
@@ -175,12 +176,12 @@ export function cargarMetas(): Promise<Metas> {
 
 /** Parámetros de Reclutamiento; null mientras cargan. Si fallan, `error` dice por qué. */
 export function useParametrosReclutamiento() {
-  const [parametros, setParametros] = useState<ParametrosReclutamiento | null>(null)
+  const [parametros, setParametros] = useState<ParametrosReclutamiento | null>(() => recordado("parametros"))
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     let activo = true
     cargarParametrosReclutamiento()
-      .then(valores => { if (activo) setParametros(valores) })
+      .then(valores => { if (activo) setParametros(recordar("parametros", valores)) })
       .catch(err => {
         console.error("No se pudieron cargar los parámetros de Reclutamiento:", err)
         if (activo) setError(err instanceof Error ? err.message : "No se pudieron cargar los parámetros de Reclutamiento")

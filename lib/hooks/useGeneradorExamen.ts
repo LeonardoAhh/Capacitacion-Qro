@@ -171,7 +171,7 @@ export function useGeneradorExamen() {
         const todas = data ?? []
         if (todas.length === 0) {
           setError(`No hay preguntas cargadas para el departamento ${empleado.departamento ?? "desconocido"}.`)
-          notify.warning(`Sin preguntas para ${empleado.departamento ?? "este departamento"}`)
+          notify.warning("Departamento sin preguntas", { description: empleado.departamento ?? undefined })
           return
         }
 

@@ -185,7 +185,7 @@ export async function cerrarHallazgoConCapturas(findingId: string, capturas: Pic
   if (actual.status === "Cerrado") throw new Error("Ese hallazgo ya está cerrado.")
   const existentes = actual.completion_evidence_paths as string[]
   if (existentes.length + capturas.length > maxEvidencias) {
-    throw new Error(`El hallazgo ya tiene ${existentes.length} evidencias; el máximo es ${maxEvidencias}.`)
+    throw new Error(`Máximo ${maxEvidencias} evidencias por hallazgo`)
   }
   const { data, error } = await supabase.from("safety_findings")
     .update({ completion_evidence_paths: [...existentes, ...capturas.map(captura => captura.ruta)], status: "Cerrado" })

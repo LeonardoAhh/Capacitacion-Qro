@@ -247,7 +247,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
     if (bloqueadoImpresion) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- la evaluación llega después de pedir imprimir; solo entonces se sabe si falta capturar compromisos.
       setShowPrintDialog(false)
-      notify.error("Captura compromisos antes de imprimir", {
+      notify.error("Faltan los compromisos", {
         description: `La calificación es menor a ${UMBRAL_CALIFICACION_APROBATORIA}%. Edita la evaluación para agregarlos.`,
       })
     }

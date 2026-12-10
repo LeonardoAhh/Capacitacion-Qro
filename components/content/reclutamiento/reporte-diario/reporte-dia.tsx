@@ -22,6 +22,7 @@ import {
 import { categoriaPorCodigo } from "@/lib/constants/incidencias"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { cn } from "@/lib/utils"
+import { useRecordado } from "@/lib/reclutamiento/memoria"
 
 const PAGE_SIZE = 12
 
@@ -50,9 +51,10 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
   const [abierta, setAbierta] = useState<AreaDelDia | null>(null)
   // Umbrales de alerta por área: parametros_reclutamiento.
   const { parametros } = useParametrosReclutamiento()
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useRecordado("reporte-dia.page", 1)
   const [cardRef, rowsPerPage] = useFilasQueCaben(PAGE_SIZE)
-  const [prevDia, setPrevDia] = useState(dia)
+  // Recordado: al volver al mismo día se queda la página; otro día empieza en la primera.
+  const [prevDia, setPrevDia] = useRecordado("reporte-dia.dia", dia)
 
   if (prevDia !== dia) {
     setPrevDia(dia)

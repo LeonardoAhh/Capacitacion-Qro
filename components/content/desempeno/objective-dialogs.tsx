@@ -294,9 +294,9 @@ export function PrepareYearDialog({
       const { puestosCopiados, objetivosCopiados } = await prepararAnioMasivo(origenNum, destinoNum)
       onPrepared(destinoNum)
       if (puestosCopiados === 0) {
-        notify.info(`Todos los puestos de ${origenNum} ya tenían objetivos en ${destinoNum}`)
+        notify.info("Nada que copiar", { description: `Todos los puestos ya tenían objetivos en ${destinoNum}` })
       } else {
-        notify.success(`Copiados ${objetivosCopiados} objetivos en ${puestosCopiados} puestos para ${destinoNum}`)
+        notify.success(`Objetivos copiados a ${destinoNum}`, { description: `${objetivosCopiados} objetivos en ${puestosCopiados} puestos` })
       }
       onClose()
     } catch (cause) {
@@ -410,7 +410,7 @@ export function ApplySiblingsDialog({
     setSaving(true)
     try {
       const n = await aplicarObjetivosAHermanos(puestoOrigen.id, seleccionados, anio)
-      notify.success(`Objetivos de ${anio} aplicados a ${n} ${n === 1 ? "puesto" : "puestos"}`)
+      notify.success(`Objetivos de ${anio} aplicados`, { description: `Se aplicaron a ${n} ${n === 1 ? "puesto" : "puestos"}` })
       onClose()
     } catch (cause) {
       notify.error(describeSupabaseError(cause, "No se pudieron aplicar los objetivos"))

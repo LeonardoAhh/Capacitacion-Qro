@@ -35,7 +35,7 @@ export function CapReportPreviewDialog({
       onClose()
     } catch (error) {
       console.error("Error al generar reporte general:", error)
-      notify.error("No se pudo descargar el reporte general")
+      notify.error("No se pudo descargar el reporte")
     } finally {
       setIsDownloading(false)
     }

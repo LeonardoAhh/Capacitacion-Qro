@@ -21,6 +21,7 @@ import { guardarReclutador, listarReclutadoresAdmin, type DatosReclutador, type 
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { BotonNuevo } from "./catalogo-partes"
+import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 
 const NUEVO: DatosReclutador = { nombre: "", nombre_corto: "", nombre_pase: null, en_metricas: true, activo: true }
 
@@ -30,15 +31,15 @@ const NUEVO: DatosReclutador = { nombre: "", nombre_corto: "", nombre_pase: null
  * las listas y conserva su historial.
  */
 export function ReclutadoresTab() {
-  const [reclutadores, setReclutadores] = useState<ReclutadorAdmin[] | null>(null)
+  const [reclutadores, setReclutadores] = useState<ReclutadorAdmin[] | null>(() => recordado("reclutadores"))
   const [error, setError] = useState<string | null>(null)
-  const [busqueda, setBusqueda] = useState("")
+  const [busqueda, setBusqueda] = useRecordado("reclutadores.busqueda", "")
   // null = cerrado; "nuevo" = alta; o el reclutador que se edita.
   const [editando, setEditando] = useState<ReclutadorAdmin | "nuevo" | null>(null)
 
   const cargar = useCallback(async () => {
     try {
-      setReclutadores(await listarReclutadoresAdmin())
+      setReclutadores(recordar("reclutadores", await listarReclutadoresAdmin()))
       setError(null)
     } catch (err) {
       setError(describeSupabaseError(err, "No se pudieron cargar los reclutadores"))

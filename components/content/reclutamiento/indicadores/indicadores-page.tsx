@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils"
 import type { Candidato } from "@/lib/reclutamiento/candidatos"
 import { cargarCandidatos } from "@/lib/reclutamiento/candidatos-datos"
 import { CandidatosPorReclutador, PautaSemanal } from "./candidatos-indicadores"
+import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 
 type Apartado = "contrataciones" | "retencion" | "bajas" | "candidatos" | "pauta"
 
@@ -58,23 +59,24 @@ const tonoMeta = (valor: number, meta: number | null | undefined) =>
 export function IndicadoresPage() {
   const hoy = hoyISO()
   const meses = useMemo(() => ultimosMeses(hoy), [hoy])
-  const [mes, setMes] = useState(meses[0])
-  const [filtros, setFiltros] = useState<Filter[]>([])
-  const [datos, setDatos] = useState<{ ingresos: Ingreso[]; reclutadores: Reclutador[]; metas: Meta[] } | null>(null)
+  const [mes, setMes] = useRecordado("indicadores.mes", meses[0])
+  const [filtros, setFiltros] = useRecordado<Filter[]>("indicadores.filtros", [])
+  const [datos, setDatos] = useState<{ ingresos: Ingreso[]; reclutadores: Reclutador[]; metas: Meta[] } | null>(() => recordado(`indicadores:${mes}`))
   const [error, setError] = useState<string | null>(null)
-  const [apartado, setApartado] = useState<Apartado>("contrataciones")
+  const [apartado, setApartado] = useRecordado<Apartado>("indicadores.apartado", "contrataciones")
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
   // Metas de Pauta y retención favorable: parametros_reclutamiento.
   const { parametros, error: errorParametros } = useParametrosReclutamiento()
   // Candidatos de todos los meses: se cargan una vez y cada apartado filtra el mes.
-  const [candidatos, setCandidatos] = useState<Candidato[] | null>(null)
+  const [candidatos, setCandidatos] = useState<Candidato[] | null>(() => recordado("candidatos"))
   const [errorCandidatos, setErrorCandidatos] = useState<string | null>(null)
   const enCandidatos = apartado === "candidatos" || apartado === "pauta"
 
   const cargar = useCallback(async () => {
-    setDatos(null)
+    // Otro mes: lo último leído de ese mes, o el esqueleto si es la primera vez.
+    setDatos(recordado(`indicadores:${mes}`))
     try {
-      setDatos(await cargarIndicadores(mes))
+      setDatos(recordar(`indicadores:${mes}`, await cargarIndicadores(mes)))
       setError(null)
     } catch (err) {
       setError(describeSupabaseError(err, "No se pudieron cargar los indicadores"))
@@ -86,7 +88,7 @@ export function IndicadoresPage() {
 
   const cargarDeCandidatos = useCallback(async () => {
     try {
-      setCandidatos(await cargarCandidatos())
+      setCandidatos(recordar("candidatos", await cargarCandidatos()))
       setErrorCandidatos(null)
     } catch (err) {
       setErrorCandidatos(describeSupabaseError(err, "No se pudieron cargar los candidatos"))

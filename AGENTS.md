@@ -22,11 +22,11 @@ Next.js (App Router) + React + TypeScript
 
 Tailwind CSS con tokens mapeados en tailwind.config.ts / globals.css vía CSS variables
 
-Sofia Sans (SIL Open Font License) es la fuente base; Manrope (SIL OFL) es la alternativa de Ajustes › Apariencia y solo se descarga si se elige. Ambas se cargan con next/font/google en lib/fonts.ts, que las descarga al compilar y las sirve desde la app
+Sofia Sans (SIL Open Font License) es la fuente base; Bricolage Grotesque (SIL OFL, al 88% de ancho para medir como Sofia Sans) es la alternativa de Ajustes › Apariencia y solo se descarga si se elige. Ambas se cargan con next/font/google en lib/fonts.ts, que las descarga al compilar y las sirve desde la app
 
 Pesos en pantalla: texto normal 400, labels 500 y títulos 600 (énfasis dentro de texto: font-semibold; nunca font-bold). El 700 se carga solo para las negritas de los formatos impresos.
 
-Inter autohospedada (SIL Open Font License) se reserva para formatos imprimibles y PDF; la interfaz usa Sofia Sans (o Manrope si se elige).
+Inter autohospedada (SIL Open Font License) se reserva para formatos imprimibles y PDF; la interfaz usa Sofia Sans (o Bricolage Grotesque si se elige).
 
 Componentes UI tipo shadcn/ui permitidos, pero re-estilizados con los tokens de este archivo
 
@@ -149,7 +149,7 @@ Body siempre 400, sin tracking.
 
 No existe peso 300 ni 800/900, ni itálicas. No los uses.
 
-Sofia Sans es la familia tipográfica de la interfaz, incluido el código (Manrope como opción). Los formatos imprimibles y PDF usan Inter.
+Sofia Sans es la familia tipográfica de la interfaz, incluido el código (Bricolage Grotesque como opción). Los formatos imprimibles y PDF usan Inter.
 
 3.3 Espaciado
 Base 4px. Escala: 4 · 8 · 12 · 16 · 24 · 32 · 40 · 64 · 96 · 128.
@@ -310,7 +310,7 @@ No añadas un segundo sistema decorativo. Excepción aprobada: login y selecció
 
 No agregues tracking negativo a textos menores de 24px.
 
-No declares ni cargues familias tipográficas distintas de Sofia Sans y Manrope (opción de Ajustes) en la interfaz; los formatos imprimibles y PDF usan Inter.
+No declares ni cargues familias tipográficas distintas de Sofia Sans y Bricolage Grotesque (opción de Ajustes) en la interfaz; los formatos imprimibles y PDF usan Inter.
 
 No introduzcas pesos tipográficos nuevos (light/black/italic).
 
@@ -371,7 +371,7 @@ Checklist rápida — el agente debe verificarla:
 □ ¿Los botones usan el shape correcto según contexto (pill vs 6px)?
 □ ¿Las superficies de contenido usan la primitiva Card (hairline + sombra floating) y no divs armados a mano?
 □ ¿Los headings usan Sofia Sans 600 y los tokens de la escala (sin tamaños escritos a mano)?
-□ ¿Los textos, etiquetas y código usan Sofia Sans (o Manrope si se eligió)?
+□ ¿Los textos, etiquetas y código usan Sofia Sans (o Bricolage Grotesque si se eligió)?
 □ ¿Marketing reserva el color para el hero y las ilustraciones, y el workspace usa solo la paleta activa?
 □ ¿Los controles interactivos tienen ≥44px de hit area?
 □ ¿El focus es visible y sale de la regla única de globals.css (--ring, sin clases propias)?

@@ -50,7 +50,7 @@ export function useEvaluatorAssignments(enabled: boolean) {
         setAccounts(next)
         setSelectedUserId(current => next.some(account => account.user_id === current) ? current : next[0]?.user_id ?? "")
       })
-      .catch(() => { if (active) notify.error("No se pudieron cargar las cuentas evaluadoras") })
+      .catch(() => { if (active) notify.error("No se cargaron los evaluadores") })
       .finally(() => { if (active) setLoadingAccounts(false) })
     return () => { active = false }
   }, [enabled])
@@ -102,7 +102,7 @@ export function useEvaluatorAssignments(enabled: boolean) {
         setAssignedNumbers(numbers)
         setAssignedEmployees(employees)
       })
-      .catch(() => { if (active) notify.error("No se pudieron cargar las personas asignadas") })
+      .catch(() => { if (active) notify.error("No se cargaron las asignaciones") })
       .finally(() => { if (active) setLoadingAssignments(false) })
     return () => { active = false }
   }, [selectedUserId, enabled])

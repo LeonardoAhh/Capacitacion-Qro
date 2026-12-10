@@ -141,7 +141,7 @@ export async function updateFinding(finding: FindingPreview): Promise<void> {
  */
 export async function setFindingStatus(finding: FindingPreview, status: FindingStatus): Promise<void> {
   if (status === "Cerrado" && finding.completionEvidencePaths.length === 0) {
-    throw new Error("Adjunta la evidencia de cumplimiento antes de cerrar el hallazgo.")
+    throw new Error("Adjunta la evidencia para cerrar")
   }
   const { data, error } = await supabase.from("safety_findings")
     .update({ status }).eq("id", finding.id).select("id").single()
@@ -187,7 +187,7 @@ export async function replaceFindingEvidence(finding: FindingPreview, targetPath
     if (readError) throw readError
     const existingPaths: string[] = current.evidence_paths ?? []
     const index = existingPaths.indexOf(targetPath)
-    if (index < 0) throw new Error("La fotografía ya no existe en el hallazgo")
+    if (index < 0) throw new Error("La fotografía ya no existe")
     const newPath = await subirEvidencia(`${userData.user.id}/${finding.id}/${crypto.randomUUID()}`, file, subidos)
     const nextPaths = existingPaths.map((p, i) => (i === index ? newPath : p))
     const { data, error } = await supabase.from("safety_findings")
@@ -230,7 +230,7 @@ export async function addCompletionEvidence(finding: FindingPreview, files: File
     const existingPaths = current.completion_evidence_paths
     // Con la primera evidencia, un hallazgo Abierto pasa solo a En seguimiento; los demás estados no cambian.
     const status: FindingStatus = current.status === "Abierto" ? "En seguimiento" : current.status
-    if (existingPaths.length + files.length > MAX_FINDING_IMAGES) throw new Error("Demasiadas evidencias de cumplimiento")
+    if (existingPaths.length + files.length > MAX_FINDING_IMAGES) throw new Error("Demasiadas evidencias")
     for (const file of files) {
       paths.push(await subirEvidencia(`${userData.user.id}/${finding.id}/completion/${crypto.randomUUID()}`, file, subidos))
     }
@@ -271,7 +271,7 @@ export async function createFinding(
   if (!input.areas.length || !input.responsibles.length) throw new Error("Falta departamento o responsable")
   const total = files.length + existingPaths.length
   if (total < 1 || total > MAX_FINDING_IMAGES) throw new Error("Cantidad de imágenes no válida")
-  if (!files.every(isFindingImageFile)) throw new Error("Solo se permiten imágenes del hallazgo")
+  if (!files.every(isFindingImageFile)) throw new Error("Solo se permiten imágenes")
   const { data: userData, error: userError } = await supabase.auth.getUser()
   if (userError || !userData.user) throw userError ?? new Error("Inicia sesión para crear hallazgos.")
   const findingId = crypto.randomUUID()

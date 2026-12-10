@@ -28,6 +28,7 @@ import { llave } from "@/lib/catalogos/plantilla-autorizada"
 import { coberturaDe } from "@/lib/reclutamiento/vacantes"
 import { BotonNuevo } from "./catalogo-partes"
 import { SkeletonList } from "@/components/ui/skeleton"
+import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 
 type Cantidades = { autorizados: number; respaldo: number }
 
@@ -60,16 +61,16 @@ function avisar(r: Resultado): boolean {
  * del campo. Áreas se crean en Departamentos y puestos en Plantilla › Puestos.
  */
 export function PlantillaAutorizadaTab({ catalogo }: { catalogo: CatalogoAdmin | null }) {
-  const [datos, setDatos] = useState<{ filas: PlantillaAdmin[]; puestos: PuestoBase[] } | null>(null)
+  const [datos, setDatos] = useState<{ filas: PlantillaAdmin[]; puestos: PuestoBase[] } | null>(() => recordado("plantilla-autorizada"))
   const [error, setError] = useState<string | null>(null)
-  const [busqueda, setBusqueda] = useState("")
+  const [busqueda, setBusqueda] = useRecordado("plantilla-autorizada.busqueda", "")
   const [agregando, setAgregando] = useState(false)
   const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null)
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useRecordado("plantilla-autorizada.page", 1)
 
   const cargar = useCallback(async () => {
     try {
-      setDatos(await cargarPlantillaAutorizada())
+      setDatos(recordar("plantilla-autorizada", await cargarPlantillaAutorizada()))
       setError(null)
     } catch (err) {
       setError(describeSupabaseError(err, "No se pudo cargar la plantilla autorizada"))
@@ -271,7 +272,7 @@ function FilaPlantilla({ fila, selected, onVerPersonas, onGuardar, onQuitar }: {
     const a = cantidad(autorizados)
     const r = cantidad(respaldo)
     if (a === null || r === null) {
-      notify.error("Escribe un número entero de 0 en adelante")
+      notify.error("Cantidad no válida", { description: "Escribe un número entero de 0 en adelante" })
       setAutorizados(String(fila.autorizados))
       setRespaldo(String(fila.respaldo))
       return
@@ -355,7 +356,7 @@ function AgregarPuestoDialog({ open, catalogo, puestos, filas, onClose, onAgrega
     const a = cantidad(autorizados)
     const r = cantidad(respaldo)
     if (!areaId || !puestoId) { notify.error("Elige el área y el puesto"); return }
-    if (a === null || r === null) { notify.error("Escribe un número entero de 0 en adelante"); return }
+    if (a === null || r === null) { notify.error("Cantidad no válida", { description: "Escribe un número entero de 0 en adelante" }); return }
     setGuardando(true)
     const ok = avisar(await agregarPlantilla(areaId, puestoId, { autorizados: a, respaldo: r }))
     setGuardando(false)

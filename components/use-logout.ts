@@ -22,7 +22,7 @@ export function useLogout() {
       if (!(await confirmUnsavedChanges())) return
     } catch (error) {
       console.error("Could not confirm unsaved changes before sign out:", error)
-      notify.error("No se pudo revisar si hay cambios sin guardar")
+      notify.error("No se pudieron revisar los cambios")
       return
     }
 

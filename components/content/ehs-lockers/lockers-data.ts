@@ -328,17 +328,8 @@ export async function assignEmployeeLocker(
       .maybeSingle()
 
     if (checkErr) throw new Error(describeSupabaseError(checkErr, "No se pudo verificar el locker."))
-    if (existing?.employee_id && existing.employee_id !== employeeId) {
-      const { data: holder } = await supabase
-        .from("employees")
-        .select("numero, nombre")
-        .eq("id", existing.employee_id)
-        .maybeSingle()
-      const holderLabel = holder
-        ? `${holder.numero ? `${holder.numero} · ` : ""}${holder.nombre}`
-        : "otro empleado"
-      throw new Error(`El locker ${numero} ya está ocupado por ${holderLabel}.`)
-    }
+    // Quién lo ocupa se ve en la tabla; el aviso solo cabe en una línea.
+    if (existing?.employee_id && existing.employee_id !== employeeId) throw new Error(`El locker ${numero} ya está ocupado`)
   }
 
   // Libera el locker anterior del empleado (si tenía otro distinto) para respetar UNIQUE(employee_id).
@@ -377,7 +368,7 @@ export async function assignEmployeeLocker(
 export async function addAvailableLocker(rawLocker: string): Promise<LockerRow> {
   const checked = validateLockerNumber(rawLocker)
   if (checked.error) throw new Error(checked.error)
-  if (!checked.value || checked.noAplica) throw new Error(`Escribe un número de locker del ${LOCKER_MIN} al ${LOCKER_MAX}.`)
+  if (!checked.value || checked.noAplica) throw new Error(`Usa un locker del ${LOCKER_MIN} al ${LOCKER_MAX}`)
   const numero = checked.value
 
   const userId = await currentUserId()
@@ -498,7 +489,7 @@ export async function createUniformStockItem(params: {
     isCalzado || cleanTipo === "Cuello redondo" ? "Unisex" : params.genero
 
   if (!isCalzado && cleanTipo !== "Polo" && cleanTipo !== "Cuello redondo") {
-    throw new Error('Selecciona el tipo de playera ("Polo" o "Cuello redondo").')
+    throw new Error('Elige el tipo de playera')
   }
   if (!isCalzado && !cleanColor) {
     throw new Error("Selecciona el color de la playera.")
@@ -510,8 +501,8 @@ export async function createUniformStockItem(params: {
   }
   const cleanTalla = sizeCheck.value
 
-  if (!Number.isInteger(params.cantidad) || params.cantidad < 0) throw new Error("La existencia debe ser un número entero mayor o igual a 0.")
-  if (!Number.isInteger(params.minimo) || params.minimo < 0) throw new Error("El stock debe ser un número entero mayor o igual a 0.")
+  if (!Number.isInteger(params.cantidad) || params.cantidad < 0) throw new Error("La existencia debe ser 0 o más")
+  if (!Number.isInteger(params.minimo) || params.minimo < 0) throw new Error("El stock debe ser 0 o más")
 
   const userId = await currentUserId()
   const now = new Date().toISOString()

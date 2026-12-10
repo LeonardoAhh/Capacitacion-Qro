@@ -18,6 +18,7 @@ import { AsignarVacanteDialog } from "./asignar-vacante-dialog"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { recordado, recordar } from "@/lib/reclutamiento/memoria"
 
 /** Cantidad en su color o un guion si no falta nadie. */
 function Faltan({ n, tono }: { n: number; tono: string }) {
@@ -30,10 +31,10 @@ function Faltan({ n, tono }: { n: number; tono: string }) {
  * asigna a una persona: crea su tarjeta Vacante en Reclutamiento › Kanban.
  */
 export function VacantesPage() {
-  const [filas, setFilas] = useState<PlantillaOcupada[] | null>(null)
+  const [filas, setFilas] = useState<PlantillaOcupada[] | null>(() => recordado("vacantes"))
   const [error, setError] = useState<string | null>(null)
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
-  const [asignacion, setAsignacion] = useState<{ asignadas: VacanteAsignada[]; miembros: KanbanMiembro[] } | null>(null)
+  const [asignacion, setAsignacion] = useState<{ asignadas: VacanteAsignada[]; miembros: KanbanMiembro[] } | null>(() => recordado("vacantes:asignacion"))
   const [asignando, setAsignando] = useState<Vacante | null>(null)
 
   const cargar = useCallback(async () => {
@@ -43,8 +44,8 @@ export function VacantesPage() {
         // Sin el tablero, las vacantes se ven igual, solo sin asignar.
         cargarAsignaciones().catch(err => { console.error("No se pudieron leer las asignaciones:", err); return null }),
       ])
-      setFilas(plantilla)
-      setAsignacion(asignaciones)
+      setFilas(recordar("vacantes", plantilla))
+      setAsignacion(recordar("vacantes:asignacion", asignaciones))
       setError(null)
     } catch (err) {
       setError(describeSupabaseError(err, "No se pudieron cargar las vacantes"))

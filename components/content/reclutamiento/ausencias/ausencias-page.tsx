@@ -20,6 +20,7 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { eliminarAusencia, listarAusencias, marcarAusenciasVistas, revisarAusencia } from "@/lib/reclutamiento/ausencias-datos"
 import { ESTADO_AUSENCIA, etiquetaTipo, type Ausencia } from "@/lib/reclutamiento/ausencias"
 import { SolicitarAusenciaDialog } from "./solicitar-ausencia-dialog"
+import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 
 const PAGE_SIZE = 10
 
@@ -32,8 +33,8 @@ export function AusenciasPage() {
   const { role } = useRole()
   const esDev = role === "dev"
   const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
-  const [page, setPage] = useState(1)
-  const [datos, setDatos] = useState<{ filas: Ausencia[]; total: number } | null>(null)
+  const [page, setPage] = useRecordado("ausencias.page", 1)
+  const [datos, setDatos] = useState<{ filas: Ausencia[]; total: number } | null>(() => recordado(`ausencias:${page}`))
   const [error, setError] = useState<string | null>(null)
   const [solicitando, setSolicitando] = useState(false)
   const [ocupada, setOcupada] = useState<string | null>(null)
@@ -41,7 +42,7 @@ export function AusenciasPage() {
 
   const cargar = useCallback(async () => {
     try {
-      setDatos(await listarAusencias(page, pageSize))
+      setDatos(recordar(`ausencias:${page}`, await listarAusencias(page, pageSize)))
       setError(null)
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudieron cargar las solicitudes")
@@ -60,7 +61,8 @@ export function AusenciasPage() {
       notify.success(exito)
       await cargar()
     } catch (err) {
-      notify.error(err instanceof Error ? err.message : "No se pudo completar la acción")
+      // El motivo (mensaje de la base) puede ser largo: va en la descripción.
+      notify.error("No se pudo completar la acción", { description: err instanceof Error ? err.message : undefined })
     } finally {
       setOcupada(null)
     }

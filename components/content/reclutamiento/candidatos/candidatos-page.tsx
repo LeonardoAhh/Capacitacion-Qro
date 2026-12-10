@@ -24,6 +24,7 @@ import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { CandidatoRecord } from "./candidato-record"
 import { NuevoCandidatoDialog } from "./nuevo-candidato-dialog"
+import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 
 const GRUPOS: { value: Grupo; label: string }[] = [
   { value: "activos", label: "En proceso" },
@@ -40,18 +41,18 @@ const PAGE_SIZE = 10
 export function CandidatosPage() {
   const { role } = useRole()
   const reclutadores = useReclutadores()
-  const [candidatos, setCandidatos] = useState<Candidato[] | null>(null)
+  const [candidatos, setCandidatos] = useState<Candidato[] | null>(() => recordado("candidatos"))
   const [error, setError] = useState<string | null>(null)
-  const [grupo, setGrupo] = useState<Grupo>("activos")
-  const [busqueda, setBusqueda] = useState("")
-  const [page, setPage] = useState(1)
+  const [grupo, setGrupo] = useRecordado<Grupo>("candidatos.grupo", "activos")
+  const [busqueda, setBusqueda] = useRecordado("candidatos.busqueda", "")
+  const [page, setPage] = useRecordado("candidatos.page", 1)
   const [abiertoId, setAbiertoId] = useState<string | null>(null)
   const [agregando, setAgregando] = useState(false)
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
 
   const cargar = useCallback(async () => {
     try {
-      setCandidatos(await cargarCandidatos())
+      setCandidatos(recordar("candidatos", await cargarCandidatos()))
       setError(null)
     } catch (err) {
       setError(describeSupabaseError(err, "No se pudieron cargar los candidatos"))
@@ -143,6 +144,7 @@ export function CandidatosPage() {
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">Candidato</TableHead>
+                <TableHead scope="col" className="hidden sm:table-cell">Puesto</TableHead>
                 <TableHead scope="col" className="hidden lg:table-cell">Área</TableHead>
                 <TableHead scope="col" className="hidden w-32 sm:table-cell">Entrevista</TableHead>
                 <TableHead scope="col" className="hidden w-36 md:table-cell">Reclutador</TableHead>
@@ -160,8 +162,10 @@ export function CandidatosPage() {
                         className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
                         {nombrePropio(c.nombre)}
                       </button>
-                      <span className="block truncate text-body-sm text-muted-foreground">{nombrePropio(c.puesto)}</span>
+                      {/* En celular no cabe la columna Puesto: va debajo del nombre. */}
+                      <span className="block truncate text-body-sm text-muted-foreground sm:hidden">{nombrePropio(c.puesto)}</span>
                     </TableCell>
+                    <TableCell className="hidden truncate text-body-sm text-muted-foreground sm:table-cell">{nombrePropio(c.puesto)}</TableCell>
                     <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{c.area ? nombrePropio(c.area) : "-"}</TableCell>
                     <TableCell className="hidden text-body-sm sm:table-cell">{c.fecha_cita ? formatFechaCorta(c.fecha_cita) : "-"}</TableCell>
                     <TableCell className="hidden truncate text-body-sm md:table-cell">{nombreReclutador(c.reclutador_id)}</TableCell>

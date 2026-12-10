@@ -145,7 +145,7 @@ export function useSemestralPendientes(periodo: string, filterDepartamentos?: st
       setTotalPendientes(pendientes)
     } catch (err) {
       console.error("useSemestralPendientes:", err)
-      notify.error("No se pudieron cargar las evaluaciones semestrales")
+      notify.error("No se cargaron las evaluaciones")
     } finally {
       setLoading(false)
     }

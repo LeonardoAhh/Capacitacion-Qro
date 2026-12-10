@@ -180,7 +180,7 @@ export function ObjectivesCatalog() {
     setCloning(true)
     try {
       const copiados = await copiarObjetivosDeAnio(selectedPuesto.id, resolucion.anioFuente, anio)
-      notify.success(`Copiados ${copiados} objetivos de ${resolucion.anioFuente} a ${anio}`)
+      notify.success(`Objetivos copiados a ${anio}`, { description: `${copiados} objetivos de ${resolucion.anioFuente}` })
     } catch (cause) {
       notify.error(describeSupabaseError(cause, "No se pudieron copiar los objetivos"))
     } finally {

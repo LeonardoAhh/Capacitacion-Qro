@@ -12,6 +12,7 @@ import { SummaryStrip } from "@/components/ui/summary-strip"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { listarReportes } from "@/lib/reclutamiento/reporte-diario-datos"
 import { formatMes, tonoAusentismo, trimestres, type ReporteResumen } from "@/lib/reclutamiento/reporte-diario"
+import { recordado, recordar } from "@/lib/reclutamiento/memoria"
 
 // Tokens de estado de design.md: el ámbar se lee en --warning-deep.
 const TEXTO_AUSENTISMO = { success: "text-success", warning: "text-warning-deep", destructive: "text-destructive" } as const
@@ -31,12 +32,12 @@ function Tendencia({ diferencia }: { diferencia: number }) {
 
 /** Comparativa de los meses guardados: ausentismo por trimestre y detalle mensual. */
 export function ReporteComparativa() {
-  const [resumenes, setResumenes] = useState<ReporteResumen[] | null>(null)
+  const [resumenes, setResumenes] = useState<ReporteResumen[] | null>(() => recordado("reportes"))
   const [error, setError] = useState(false)
 
   const cargar = useCallback(async () => {
     try {
-      setResumenes(await listarReportes())
+      setResumenes(recordar("reportes", await listarReportes()))
       setError(false)
     } catch (err) {
       console.error("No se pudieron cargar los reportes diarios:", err)

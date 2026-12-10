@@ -380,8 +380,10 @@
     }
 
     /* Familias tipográficas opcionales (Ajustes › Apariencia). Sofia Sans es el valor base. */
-    :root[data-font="manrope"] {
-        --font-ui: var(--font-manrope), system-ui, sans-serif;
+    /* Al 88% de ancho Bricolage Grotesque mide 2% menos que Sofia Sans: los textos ajustados a esta caben igual. */
+    :root[data-font="bricolage"] {
+        --font-ui: var(--font-bricolage), system-ui, sans-serif;
+        font-stretch: 88%;
     }
     :root[data-font="system"] {
         --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -2179,5 +2181,46 @@ input[type="color"]::-webkit-color-swatch {
 @media (prefers-reduced-motion: reduce) {
     :root .nieve {
         display: none !important;
+    }
+}
+
+/* Guirnalda: cada adorno se mece desde su amarre, desfasado del vecino; al pasar el mouse se sacude.
+   transform-box: view-box hace que --ox/--oy sean coordenadas del viewBox del SVG. */
+.guirnalda-adorno,
+.guirnalda-sacude {
+    transform-box: view-box;
+    transform-origin: var(--ox) var(--oy);
+}
+
+.guirnalda-adorno {
+    animation: adorno-mece calc(3.2s + var(--i) * 0.35s) ease-in-out calc(var(--i) * -0.9s) infinite alternate;
+}
+
+.guirnalda-adorno:hover .guirnalda-sacude {
+    animation: adorno-sacude 0.9s ease-out;
+}
+
+@keyframes adorno-mece {
+    from { rotate: -3deg; }
+    to { rotate: 3deg; }
+}
+
+@keyframes adorno-sacude {
+    0%, 100% { rotate: 0deg; }
+    20% { rotate: 14deg; }
+    40% { rotate: -10deg; }
+    60% { rotate: 6deg; }
+    80% { rotate: -3deg; }
+}
+
+:root.reduce-motion .guirnalda-adorno,
+:root.reduce-motion .guirnalda-sacude {
+    animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guirnalda-adorno,
+    .guirnalda-sacude {
+        animation: none !important;
     }
 }

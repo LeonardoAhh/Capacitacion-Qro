@@ -21,6 +21,7 @@ import { RutaDetalle, VISTAS_RUTA } from "./ruta-detalle"
 type VistaRuta = (typeof VISTAS_RUTA)[number]["id"]
 import { RutaDia } from "./ruta-dia"
 import { APARTADO_INGRESOS, IngresosSemana } from "./ingresos-semana"
+import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 
 /**
  * Rutas de transporte: cada ruta con su ocupación por turno, empleados por día e itinerario, y el
@@ -28,17 +29,17 @@ import { APARTADO_INGRESOS, IngresosSemana } from "./ingresos-semana"
  * empleado en cualquier ruta. La ruta de cada empleado se captura en su ficha de Plantilla.
  */
 export function RutasPage() {
-  const [datos, setDatos] = useState<DatosRutas | null>(null)
+  const [datos, setDatos] = useState<DatosRutas | null>(() => recordado("rutas"))
   const [error, setError] = useState<string | null>(null)
-  const [rutaId, setRutaId] = useState("")
-  const [dia, setDia] = useState<number | null>(null)
-  const [vista, setVista] = useState<VistaRuta>("ocupacion")
-  const [busqueda, setBusqueda] = useState("")
+  const [rutaId, setRutaId] = useRecordado("rutas.ruta", "")
+  const [dia, setDia] = useRecordado<number | null>("rutas.dia", null)
+  const [vista, setVista] = useRecordado<VistaRuta>("rutas.vista", "ocupacion")
+  const [busqueda, setBusqueda] = useRecordado("rutas.busqueda", "")
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
 
   const cargar = useCallback(async () => {
     try {
-      setDatos(await cargarRutas())
+      setDatos(recordar("rutas", await cargarRutas()))
       setError(null)
     } catch (err) {
       setError(describeSupabaseError(err, "No se pudieron cargar las rutas"))

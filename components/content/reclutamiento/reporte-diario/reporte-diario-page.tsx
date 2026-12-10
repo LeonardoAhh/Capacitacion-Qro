@@ -8,18 +8,19 @@ import { formatMes, resumenPorDia, totalesDelMes, type PlantillaDelReporte, type
 import { ReporteDia } from "./reporte-dia"
 import { ReporteInicio } from "./reporte-inicio"
 import { ReporteMes } from "./reporte-mes"
+import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 
 /**
  * Reporte diario de asistencia: se pega el JSON del mes (o se abre uno guardado), se revisa
  * en el calendario y se guarda. Un día abre el detalle por área.
  */
 export function ReporteDiarioPage() {
-  const [resumenes, setResumenes] = useState<ReporteResumen[] | null>(null)
+  const [resumenes, setResumenes] = useState<ReporteResumen[] | null>(() => recordado("reportes"))
   const [errorLista, setErrorLista] = useState(false)
   // Filas de todos los meses abiertos o cargados en esta visita.
-  const [filas, setFilas] = useState<ReporteFila[]>([])
-  const [mes, setMes] = useState("")
-  const [dia, setDia] = useState<string | null>(null)
+  const [filas, setFilas] = useRecordado<ReporteFila[]>("reporte.filas", [])
+  const [mes, setMes] = useRecordado("reporte.mes", "")
+  const [dia, setDia] = useRecordado<string | null>("reporte.dia", null)
   const [cargandoMes, setCargandoMes] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const solicitudRef = useRef(0)
@@ -29,13 +30,13 @@ export function ReporteDiarioPage() {
     setCargandoMes(false)
     setMes("")
     setDia(null)
-  }, [])
+  }, [setDia, setMes])
 
   useHeaderTrail(1, mes ? [{ label: formatMes(mes) }] : [], mes ? cerrarMes : undefined)
 
   const recargarLista = useCallback(async () => {
     try {
-      setResumenes(await listarReportes())
+      setResumenes(recordar("reportes", await listarReportes()))
       setErrorLista(false)
     } catch (error) {
       console.error("No se pudieron cargar los reportes diarios:", error)
@@ -47,12 +48,12 @@ export function ReporteDiarioPage() {
   useEffect(() => { void recargarLista() }, [recargarLista])
 
   // Plantilla autorizada y área de cada empleado en cp: la usan el resumen del mes y el detalle del día.
-  const [plantilla, setPlantilla] = useState<PlantillaDelReporte | null>(null)
+  const [plantilla, setPlantilla] = useState<PlantillaDelReporte | null>(() => recordado("plantilla-reporte"))
   const [errorPlantilla, setErrorPlantilla] = useState(false)
   useEffect(() => {
     let activo = true
     cargarPlantillaDelReporte()
-      .then(datos => { if (activo) setPlantilla(datos) })
+      .then(datos => { if (activo) setPlantilla(recordar("plantilla-reporte", datos)) })
       .catch(error => {
         console.error("No se pudo cargar la plantilla autorizada:", error)
         if (activo) setErrorPlantilla(true)
@@ -82,7 +83,7 @@ export function ReporteDiarioPage() {
     } catch (error) {
       if (solicitudRef.current !== idSolicitud) return
       console.error("No se pudo cargar el reporte:", error)
-      notify.error(`No se pudo cargar el reporte de ${formatMes(nuevo)}`)
+      notify.error("No se pudo cargar el reporte", { description: formatMes(nuevo) })
     } finally {
       if (solicitudRef.current === idSolicitud) setCargandoMes(false)
     }
@@ -93,17 +94,23 @@ export function ReporteDiarioPage() {
     setFilas(actuales => [...actuales.filter(fila => !meses.includes(fila.mes)), ...nuevas])
     setMes(meses[0])
     setDia(null)
-    notify.success(meses.length === 1 ? `Reporte de ${formatMes(meses[0])} listo para revisar` : `Reporte de ${meses.length} meses listo para revisar`)
+    notify.success(meses.length === 1 ? "Reporte listo para revisar" : "Reportes listos para revisar", {
+      description: meses.length === 1 ? formatMes(meses[0]) : `${meses.length} meses`,
+    })
   }
 
   async function guardar() {
     setGuardando(true)
     try {
       await guardarReporte(totalesDelMes(delMes, mes), delMes)
-      notify.success(`Reporte de ${formatMes(mes)} guardado`, { description: "Las incidencias de Plantilla de este mes ya se actualizaron." })
+      notify.success("Reporte guardado", { description: `${formatMes(mes)}: las incidencias de Plantilla ya se actualizaron.` })
     } catch (error) {
       console.error("No se pudo guardar el reporte:", error)
-      notify.error(error instanceof Error && error.message ? error.message : "No se pudo guardar el reporte")
+      if (error instanceof Error && error.cause === "incidencias") {
+        notify.error(error.message, { description: "Guarda otra vez para actualizar las incidencias de Plantilla." })
+      } else {
+        notify.error("No se pudo guardar el reporte")
+      }
     } finally {
       // Aunque fallen las incidencias, el reporte pudo quedar guardado.
       await recargarLista()

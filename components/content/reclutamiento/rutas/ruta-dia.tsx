@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { Card } from "@/components/ui/card"
 import { EmployeeCell } from "@/components/ui/employee-cell"
 import { useHeaderTrail } from "@/components/ui/header-trail"
@@ -13,6 +13,7 @@ import {
   type CatalogoRutas, type EmpleadoRuta, type Ruta,
 } from "@/lib/reclutamiento/rutas"
 import { cn } from "@/lib/utils"
+import { useRecordado } from "@/lib/reclutamiento/memoria"
 
 const PAGE_SIZE = 12
 
@@ -30,7 +31,8 @@ export function RutaDia({ ruta, dia, empleados, catalogo, onBack }: {
     [empleados, dia, catalogo],
   )
   const viajes = viajesDelDia(ruta, delDia, dia, catalogo)
-  const [page, setPage] = useState(1)
+  // Por ruta y día: otro día empieza en la primera página.
+  const [page, setPage] = useRecordado(`ruta-dia.page:${ruta.id}:${dia}`, 1)
   const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
   const totalPages = Math.max(1, Math.ceil(delDia.length / pageSize))
   const currentPage = Math.min(page, totalPages)

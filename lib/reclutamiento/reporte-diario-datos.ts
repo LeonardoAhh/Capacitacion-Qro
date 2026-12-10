@@ -32,7 +32,8 @@ export async function guardarReporte(totales: ReporteTotales, filas: ReporteFila
   } catch (err) {
     // El reporte ya quedó; guardar otra vez recalcula todo el mes sin duplicar.
     console.error("No se pudieron actualizar las incidencias:", err)
-    throw new Error("El reporte se guardó, pero no las incidencias de Plantilla. Guarda otra vez para reintentar.")
+    // cause "incidencias": la página lo explica en la descripción del aviso.
+    throw new Error("El reporte se guardó sin incidencias", { cause: "incidencias" })
   }
 }
 

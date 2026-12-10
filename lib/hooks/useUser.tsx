@@ -18,21 +18,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let isMounted = true
 
-    // Obtener usuario inicial
-    const getInitialUser = async () => {
-      try {
-        const { data: { user } } = await supabase.auth.getUser()
-        if (isMounted) setUser(user)
-      } catch {
-        // La ruta publica puede mostrarse sin respuesta de autenticacion.
-      } finally {
-        if (isMounted) setLoading(false)
-      }
-    }
-
-    getInitialUser()
-
-    // Escuchar cambios de autenticación
+    // El primer evento (INITIAL_SESSION) trae la sesión guardada sin ir al servidor; getUser
+    // consultaba a Supabase en cada carga y retrasaba el rol. El proxy ya verificó la sesión.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         if (isMounted) {

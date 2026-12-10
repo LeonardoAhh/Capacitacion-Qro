@@ -185,7 +185,7 @@ export function useHistorialExamenes() {
       setExamenes(filtrarExamenes(list, term))
     } catch (e: unknown) {
       setError(describeSupabaseError(e, "No se pudo cargar el historial"))
-      notify.error("No se pudo cargar el historial de exámenes")
+      notify.error("No se pudo cargar el historial")
     } finally {
       setLoading(false)
     }

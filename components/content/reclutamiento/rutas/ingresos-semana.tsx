@@ -19,6 +19,7 @@ import type { CatalogoRutas } from "@/lib/reclutamiento/rutas"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { FormatosIngresoPrint, type FormatoIngreso } from "./formatos-ingreso-print"
+import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 
 /** Apartado de Rutas con los ingresos de la semana (no es una ruta del catálogo). */
 export const APARTADO_INGRESOS = "ingresos"
@@ -35,15 +36,15 @@ const clave = (e: EmpleadoIngreso) => e.numero ?? e.nombre
  */
 export function IngresosSemana({ catalogo }: { catalogo: CatalogoRutas }) {
   const hoy = hoyISO()
-  const [empleados, setEmpleados] = useState<EmpleadoIngreso[] | null>(null)
+  const [lunes, setLunes] = useRecordado("ingresos.lunes", inicioSemana(hoy))
+  const [empleados, setEmpleados] = useState<EmpleadoIngreso[] | null>(() => recordado("ingresos"))
   const [error, setError] = useState<string | null>(null)
-  const [lunes, setLunes] = useState(() => inicioSemana(hoy))
   const [excluidos, setExcluidos] = useState<ReadonlySet<string>>(new Set())
   const [imprimiendo, setImprimiendo] = useState<FormatoIngreso | null>(null)
 
   const cargar = useCallback(async () => {
     try {
-      setEmpleados(await cargarIngresos(sumarDias(hoy, -DIAS_HISTORIAL)))
+      setEmpleados(recordar("ingresos", await cargarIngresos(sumarDias(hoy, -DIAS_HISTORIAL))))
       setError(null)
     } catch (err) {
       setError(describeSupabaseError(err, "No se pudieron cargar los ingresos"))

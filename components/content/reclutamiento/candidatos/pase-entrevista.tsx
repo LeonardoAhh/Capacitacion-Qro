@@ -61,7 +61,7 @@ export function PaseEntrevista({ candidato, reclutador }: { candidato: Candidato
       await navigator.clipboard.write([new ClipboardItem({ "image/png": imagen.blob })])
       notify.success("Pase copiado")
     } catch {
-      notify.error("Este navegador no permite copiar imágenes; descárgalo.")
+      notify.error("No se pudo copiar el pase", { description: "Este navegador no copia imágenes; descárgalo" })
     }
   }
 

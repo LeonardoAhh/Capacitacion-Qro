@@ -129,7 +129,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
     }
     if (!isFromCaptures && step === 2) {
       if (!departments.length || !responsibles.length || !dateIso) {
-        notify.error("Falta departamento, responsable o fecha")
+        notify.error("Faltan datos del hallazgo", { description: "Departamento, responsable y fecha" })
         return
       }
       if (!isFindingDateValid(dateIso)) {
@@ -149,7 +149,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
       return
     }
     if (!departments.length || !responsibles.length || !dateIso) {
-      notify.error("Falta departamento, responsable o fecha")
+      notify.error("Faltan datos del hallazgo", { description: "Departamento, responsable y fecha" })
       return
     }
     if (!isFindingDateValid(dateIso)) {

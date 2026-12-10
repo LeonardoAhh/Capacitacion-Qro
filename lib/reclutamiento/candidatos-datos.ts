@@ -43,7 +43,7 @@ export async function contratarCandidato(id: string, numero: string): Promise<Ca
 export async function borrarCandidato(id: string) {
   const { data, error } = await supabase.from("candidatos").delete().eq("id", id).select("id")
   if (error) throw error
-  if (!data?.length) throw new Error("Tu cuenta no puede eliminar candidatos.")
+  if (!data?.length) throw new Error("No puedes eliminar candidatos")
 }
 
 /** Cómo aparece el reclutador en el pase de entrevista (null si no se ha capturado). */

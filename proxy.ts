@@ -6,8 +6,8 @@ const PUBLIC_ROUTES = ['/login', '/guia-evaluador', '/manifest.webmanifest', '/s
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Webhook de Supabase y cron de Vercel: llegan sin sesión y cada ruta valida su secreto.
-  if (pathname === '/api/kanban/push' || pathname === '/api/push/diario') return NextResponse.next()
+  // Cada ruta de /api valida su propia sesión o secreto (webhook de Supabase, crons de Vercel).
+  if (pathname.startsWith('/api/')) return NextResponse.next()
 
   // Rutas públicas — dejar pasar siempre
   if (PUBLIC_ROUTES.some(r => pathname.startsWith(r))) {
@@ -31,11 +31,13 @@ export async function proxy(request: NextRequest) {
     },
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  // getClaims verifica la firma del token aquí mismo; solo consulta a Supabase si el proyecto firma
+  // con la llave antigua (HS256). getUser consultaba en cada página y cada precarga.
+  const { data } = await supabase.auth.getClaims()
 
   // Sin sesión → redirigir a login
-  if (!user) {
-    // Tras iniciar sesión siempre se pasa por /workspace, sin volver a la ruta original.
+  if (!data?.claims) {
+    // Tras iniciar sesión se pasa por /auth/redirect, sin volver a la ruta original.
     return NextResponse.redirect(new URL('/login', request.url))
   }
 

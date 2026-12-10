@@ -960,7 +960,8 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
       )
       await onRefresh()
       notify.success(
-        `${MOTIVO_LABELS[pendingDelivery.motivo]}: ${pendingDelivery.cantidad} ${formatVariantLabel(pendingDelivery)}. Quedan ${remaining} en stock.`,
+        "Entrega registrada",
+        { description: `${MOTIVO_LABELS[pendingDelivery.motivo]}: ${pendingDelivery.cantidad} ${formatVariantLabel(pendingDelivery)}. Quedan ${remaining}.` },
       )
       setPendingDelivery(null)
     } catch (err) {

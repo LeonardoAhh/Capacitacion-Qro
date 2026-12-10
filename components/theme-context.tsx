@@ -101,7 +101,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.style.removeProperty("--ring")
 
     const storedContrast = localStorage.getItem(THEME_STORAGE_KEYS.contrast)
-    const storedFontFamily = localStorage.getItem(THEME_STORAGE_KEYS.fontFamily)
+    // Quien eligió Manrope (ya no está) pasa a Bricolage Grotesque, la opción que la reemplaza.
+    const fontFamilyGuardada = localStorage.getItem(THEME_STORAGE_KEYS.fontFamily)
+    const storedFontFamily = fontFamilyGuardada === "manrope" ? "bricolage" : fontFamilyGuardada
     const storedFontSize = localStorage.getItem(THEME_STORAGE_KEYS.fontSize)
     const storedDensity = localStorage.getItem(THEME_STORAGE_KEYS.density)
     const storedReducedMotion = localStorage.getItem(THEME_STORAGE_KEYS.reducedMotion)

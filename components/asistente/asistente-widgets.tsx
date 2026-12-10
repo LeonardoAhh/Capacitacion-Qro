@@ -95,7 +95,7 @@ function BotonExportar({ spec }: { spec: AsistenteExportacion }) {
       window.setTimeout(() => setEstado("idle"), 2500)
     } catch (causa) {
       setEstado("error")
-      // El motivo en palabras (p. ej. "No hay registros de ese curso en esa fecha.").
+      // El motivo en palabras (p. ej. "Ese curso no tiene registros ese día").
       notify.error(causa instanceof Error && causa.message ? causa.message : "No se pudo preparar la descarga.")
       window.setTimeout(() => setEstado("idle"), 3000)
     }

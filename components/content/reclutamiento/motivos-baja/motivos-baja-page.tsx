@@ -23,6 +23,7 @@ import {
 } from "@/lib/reclutamiento/motivos-baja"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { cn } from "@/lib/utils"
+import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 
 const SECCION = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
 const PAGE_SIZE = 10
@@ -42,16 +43,16 @@ const etiquetaMes = (mes: string) => `${MESES[Number(mes.slice(5, 7)) - 1]?.slic
  * el catálogo se mantiene en Catálogos.
  */
 export function MotivosBajaPage() {
-  const [datos, setDatos] = useState<{ bajas: BajaConMotivo[]; motivos: MotivoBaja[] } | null>(null)
+  const [datos, setDatos] = useState<{ bajas: BajaConMotivo[]; motivos: MotivoBaja[] } | null>(() => recordado("motivos-baja"))
   const [error, setError] = useState<string | null>(null)
-  const [filtros, setFiltros] = useState<Filter[]>([])
-  const [page, setPage] = useState(1)
+  const [filtros, setFiltros] = useRecordado<Filter[]>("motivos-baja.filtros", [])
+  const [page, setPage] = useRecordado("motivos-baja.page", 1)
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
 
   const cargar = useCallback(async () => {
     try {
       const [bajas, motivos] = await Promise.all([cargarBajasConMotivo(), cargarMotivosBaja()])
-      setDatos({ bajas, motivos })
+      setDatos(recordar("motivos-baja", { bajas, motivos }))
       setError(null)
     } catch (err) {
       setError(describeSupabaseError(err, "No se pudieron cargar las bajas"))

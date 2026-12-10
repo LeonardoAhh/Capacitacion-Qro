@@ -21,6 +21,7 @@ import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { cn } from "@/lib/utils"
 import { TabuladorPuestoDialog } from "./tabulador-puesto-dialog"
+import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 
 const SECCION = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
 
@@ -32,18 +33,18 @@ const SECCION = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-for
 export function TabuladorPage() {
   const { role } = useRole()
   const puedeEditar = role === "dev"
-  const [puestos, setPuestos] = useState<PuestoTabulador[] | null>(null)
+  const [puestos, setPuestos] = useState<PuestoTabulador[] | null>(() => recordado("tabulador"))
   const [error, setError] = useState<string | null>(null)
   const [tipo, setTipo] = useState<TipoTabulador>("sindicalizado")
-  const [anioElegido, setAnioElegido] = useState<number | null>(null)
-  const [busqueda, setBusqueda] = useState("")
+  const [anioElegido, setAnioElegido] = useRecordado<number | null>("tabulador.anio", null)
+  const [busqueda, setBusqueda] = useRecordado("tabulador.busqueda", "")
   const [editando, setEditando] = useState<PuestoTabulador | "nuevo" | null>(null)
   const [copiando, setCopiando] = useState(false)
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
 
   const cargar = useCallback(async () => {
     try {
-      setPuestos(await cargarTabulador())
+      setPuestos(recordar("tabulador", await cargarTabulador()))
       setError(null)
     } catch (err) {
       setError(describeSupabaseError(err, "No se pudo cargar el tabulador"))

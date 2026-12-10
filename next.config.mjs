@@ -58,10 +58,10 @@ const nextConfig = {
 
   async redirects() {
     return [
-      // La raíz no tiene página: lleva al selector de espacio de trabajo (sin sesión, el proxy manda a /login).
+      // La raíz no tiene página: la entrada lleva al último espacio usado (sin sesión, el proxy manda a /login).
       {
         source: "/",
-        destination: "/workspace",
+        destination: "/auth/redirect",
         permanent: false,
       },
       {

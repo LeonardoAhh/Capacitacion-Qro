@@ -33,7 +33,7 @@ export function usePromocionesImport(onDatosActualizados?: () => void) {
         const raw = ev.target?.result
         if (typeof raw !== "string") throw new Error("No se pudo leer el archivo")
         const parsed = JSON.parse(raw)
-        if (!Array.isArray(parsed)) throw new Error("El archivo no tiene el formato esperado")
+        if (!Array.isArray(parsed)) throw new Error("Formato de archivo no válido")
         setReglasPreview(parsed as ReglaPromocionJSON[])
         setCargaResult(null)
       } catch (err: unknown) {
@@ -53,7 +53,7 @@ export function usePromocionesImport(onDatosActualizados?: () => void) {
         const raw = ev.target?.result
         if (typeof raw !== "string") throw new Error("No se pudo leer el archivo")
         const parsed = JSON.parse(raw)
-        if (!Array.isArray(parsed)) throw new Error("El archivo no tiene el formato esperado")
+        if (!Array.isArray(parsed)) throw new Error("Formato de archivo no válido")
         setDatosPreview(parsed as DatosPromocionJSON[])
         setDatosResult(null)
       } catch (err: unknown) {

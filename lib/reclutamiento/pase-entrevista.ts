@@ -163,7 +163,7 @@ function cuerpo(ctx: CanvasRenderingContext2D, datos: DatosPase): number {
 
 function contexto(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const ctx = canvas.getContext("2d")
-  if (!ctx) throw new Error("No fue posible generar la imagen del pase.")
+  if (!ctx) throw new Error("No se pudo generar el pase")
   ctx.scale(ESCALA, ESCALA)
   ctx.textBaseline = "top"
   return ctx

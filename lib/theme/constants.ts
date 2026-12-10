@@ -11,7 +11,7 @@ export type FontSize = "small" | "medium" | "large"
 /** auto: compacta solo en escritorio con poca altura (globals.css, variante `dense`). */
 export type Density = "auto" | "compact"
 export type ContrastMode = "default" | "strong"
-export type FontFamily = "sofia" | "manrope" | "system"
+export type FontFamily = "sofia" | "bricolage" | "system"
 export type LightPreset = "graphite" | "warm" | "slate"
 export type DarkPreset = "graphite" | "vesper" | "obsidian"
 export type AccentTone = "blue" | "indigo" | "violet" | "teal" | "amber" | "graphite" | "navidad"
@@ -25,7 +25,7 @@ export function isContrastMode(value: string | null): value is ContrastMode {
 }
 
 export function isFontFamily(value: string | null): value is FontFamily {
-  return value === "sofia" || value === "manrope" || value === "system"
+  return value === "sofia" || value === "bricolage" || value === "system"
 }
 
 export function isLightPreset(value: string | null): value is LightPreset {
@@ -62,7 +62,7 @@ export const CONTRAST_LABELS: Record<ContrastMode, string> = {
 
 export const FONT_FAMILY_LABELS: Record<FontFamily, string> = {
   sofia: "Sofia Sans",
-  manrope: "Manrope",
+  bricolage: "Bricolage Grotesque",
   system: "Sistema",
 }
 
@@ -189,7 +189,7 @@ export function buildThemeBootstrapScript(): string {
   d.style.removeProperty("--ring");
   if(localStorage.getItem(k.contrast)==="strong")d.classList.add("contrast-strong");
   var ff=localStorage.getItem(k.fontFamily);
-  if(ff==="manrope"||ff==="system")d.setAttribute("data-font",ff);
+  if(ff==="manrope")ff="bricolage";if(ff==="bricolage"||ff==="system")d.setAttribute("data-font",ff);
   var f=localStorage.getItem(k.fontSize);
   if(f&&fs[f])d.style.setProperty("--font-base-size",fs[f]);
   var dc=${densityClasses};

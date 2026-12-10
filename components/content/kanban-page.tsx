@@ -217,7 +217,7 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
     const quien = responsableId === userId ? "Ya tienes" : `${miembrosPorId.get(responsableId)?.nombre ?? "Esta persona"} ya tiene`
     cargarMetas()
       .then(({ limite_en_progreso: limite }) => {
-        if (actuales >= limite) notify.warning(`${quien} ${actuales} en progreso`, { description: `Se sugiere un máximo de ${limite}` })
+        if (actuales >= limite) notify.warning("Muchas tarjetas en progreso", { description: `${quien} ${actuales}; se sugiere un máximo de ${limite}` })
       })
       .catch(err => console.error("No se pudo leer el límite en progreso:", err))
   }

@@ -71,7 +71,7 @@ async function updateServer(method: "POST" | "DELETE", subscription: PushSubscri
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(method === "POST" ? payload : { endpoint: subscription.endpoint }),
   })
-  if (!response.ok) throw new Error("No se pudo guardar la configuración de notificaciones")
+  if (!response.ok) throw new Error("No se guardaron las notificaciones")
 }
 
 /**
@@ -116,15 +116,15 @@ export async function syncKanbanPush(userId: string): Promise<KanbanPushState> {
 
 /** Pide permiso (si hace falta) y activa este dispositivo. Debe llamarse desde un toque o clic. */
 export async function activateKanbanPush(userId: string) {
-  if (!canUseKanbanPush()) throw new Error("Las notificaciones no están disponibles en este navegador.")
+  if (!canUseKanbanPush()) throw new Error("Sin notificaciones en este navegador")
   const permission = Notification.permission === "default"
     ? await Notification.requestPermission()
     : Notification.permission
-  if (permission !== "granted") throw new Error("Permite las notificaciones en la configuración del navegador.")
+  if (permission !== "granted") throw new Error("Permite las notificaciones")
 
   const before = await navigator.serviceWorker.getRegistration("/").then(registration => registration?.pushManager.getSubscription())
   const subscription = await currentSubscription(true)
-  if (!subscription) throw new Error("No se pudieron activar las notificaciones")
+  if (!subscription) throw new Error("No se activaron las notificaciones")
   try {
     await updateServer("POST", subscription)
   } catch (error) {

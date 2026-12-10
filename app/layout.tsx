@@ -1,7 +1,7 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
 import "@/app/globals.css"
-import fontSans, { fontManrope } from "@/lib/fonts"
+import fontSans, { fontBricolage } from "@/lib/fonts"
 import { ThemeProvider } from "@/components/theme-context"
 import { PWARegister } from "@/components/pwa-register"
 import { ActivityReporter } from "@/components/activity-reporter"
@@ -77,7 +77,7 @@ const THEME_BOOTSTRAP_SCRIPT = buildThemeBootstrapScript()
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // Las variables de las fuentes van en <html>: la opción de Ajustes (:root[data-font]) las usa ahí.
-    <html lang="es" suppressHydrationWarning className={`${fontSans.variable} ${fontManrope.variable}`}>
+    <html lang="es" suppressHydrationWarning className={`${fontSans.variable} ${fontBricolage.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SIDEBAR_BOOTSTRAP_SCRIPT }} />

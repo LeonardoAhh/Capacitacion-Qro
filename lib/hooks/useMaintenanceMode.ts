@@ -109,7 +109,8 @@ export function useMaintenanceMode() {
         )
         .subscribe()
 
-      poll = window.setInterval(fetchState, 30_000)
+      // Con la pestaña oculta no lee; al volver, el evento focus lo pone al día.
+      poll = window.setInterval(() => { if (!document.hidden) void fetchState() }, 30_000)
     }
 
     void initialize()

@@ -49,7 +49,7 @@ export function calcularAsistenciaPorcentaje(incidencias: IncidenciaParaEvaluaci
 export function calcularPermisosPorcentaje(incidencias: IncidenciaParaEvaluacion[], periodo: string): number {
   const meses = mesesDePeriodo(periodo)
   if (meses.length === 0) {
-    throw new Error(`No se puede determinar el rango de fechas del periodo "${periodo}".`)
+    throw new Error("Periodo no reconocido")
   }
 
   return meses.every((mes) => incidencias
