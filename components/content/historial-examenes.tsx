@@ -119,7 +119,7 @@ export default function HistorialExamenesContent() {
                     <TableCell>
                       {/* El enlace da acceso con teclado; toda la fila también abre la hoja. */}
                       <Link href={href} onClick={event => event.stopPropagation()}
-                        className="block min-w-0 rounded-sm">
+                        className="block min-w-0 rounded-md">
                         <EmployeeCell numero={ex.empleado?.numero ?? null} nombre={nombre} />
                       </Link>
                       <span className="block truncate text-body-sm text-muted-foreground md:hidden">{folio}</span>

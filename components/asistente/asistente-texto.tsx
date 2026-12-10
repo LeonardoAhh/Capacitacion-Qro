@@ -13,7 +13,7 @@ function enLinea(texto: string): ReactNode[] {
       return <strong key={index} className="font-semibold text-foreground">{parte.slice(2, -2)}</strong>
     }
     if (parte.startsWith("`") && parte.endsWith("`") && parte.length > 2) {
-      return <code key={index} className="rounded-sm bg-muted px-1 py-0.5 text-body-sm text-foreground">{parte.slice(1, -1)}</code>
+      return <code key={index} className="rounded-md bg-muted px-1 py-0.5 text-body-sm text-foreground">{parte.slice(1, -1)}</code>
     }
     return <Fragment key={index}>{parte}</Fragment>
   })
@@ -121,7 +121,7 @@ function Bloque({ bloque }: { bloque: BloqueMarkdown }) {
 /** Respuesta del asistente con su formato: párrafos, títulos, listas, tablas y mensajes para copiar. */
 export function AsistenteTexto({ texto, enCurso = false }: { texto: string; enCurso?: boolean }) {
   return (
-    <div className="space-y-2 text-body-md leading-relaxed text-foreground">
+    <div className="space-y-2 text-body-md text-foreground">
       {analizarMarkdown(enCurso ? textoEstable(texto) : texto).map((bloque, i) => <Bloque key={i} bloque={bloque} />)}
     </div>
   )

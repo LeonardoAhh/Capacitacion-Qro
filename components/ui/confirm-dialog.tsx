@@ -98,7 +98,7 @@ export function ConfirmationDialog({
           // Etiqueta con su alto de línea: el contorno de foco del campo no la toca.
           <div className="mt-4 grid gap-2">
             <Label htmlFor="confirm-required-text" className="text-body-sm leading-(--text-body-sm--line-height) font-normal text-muted-foreground">
-              Escribe <span className="rounded-sm bg-muted px-1 font-medium text-foreground select-all">{requireInputText}</span> para confirmar
+              Escribe <span className="rounded-md bg-muted px-1 font-medium text-foreground select-all">{requireInputText}</span> para confirmar
             </Label>
             <Input
               ref={inputRef}

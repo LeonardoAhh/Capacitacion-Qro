@@ -1,6 +1,7 @@
 import type { Course, Position, PositionCourse, Employee, EmployeeCourse } from "@/lib/hooks"
 import { getLatestEmployeeCourseAttempts, normalizeCourseName } from "@/lib/hooks/useCapacitacion"
 import { supabase } from "@/lib/supabase/client"
+import { isPassingCourseGrade } from "@/lib/capacitacion/utils"
 
 type FilaRow = {
   'Número empleado': string
@@ -101,7 +102,7 @@ export async function downloadExcelReport({
       })
 
       const tomado = match ? 'Sí' : 'No'
-      const aprobado = match?.calificacion != null && match.calificacion >= 7 ? 'Sí' : 'No'
+      const aprobado = match?.calificacion != null && isPassingCourseGrade(match.calificacion) ? 'Sí' : 'No'
       const reprobado = match?.calificacion != null && match.calificacion < 7 ? 'Sí' : 'No'
       const calificacion = match?.calificacion != null ? String(match.calificacion) : ''
       const fechaAplicacion = match?.fecha_aplicacion ? match.fecha_aplicacion.split('-').reverse().join('/') : ''
@@ -143,7 +144,7 @@ export async function downloadExcelReport({
       processedCourseNorms.add(ecNorm)
 
       const tomado = 'Sí' // Si está en el historial (myEmpCourses), por definición ya lo tomó
-      const aprobado = ec.calificacion != null && ec.calificacion >= 7 ? 'Sí' : 'No'
+      const aprobado = ec.calificacion != null && isPassingCourseGrade(ec.calificacion) ? 'Sí' : 'No'
       const reprobado = ec.calificacion != null && ec.calificacion < 7 ? 'Sí' : 'No'
       const calificacion = ec.calificacion != null ? String(ec.calificacion) : ''
       const fechaAplicacion = ec.fecha_aplicacion ? ec.fecha_aplicacion.split('-').reverse().join('/') : ''

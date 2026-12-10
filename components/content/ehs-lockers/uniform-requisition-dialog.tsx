@@ -8,7 +8,8 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { ChoiceToggle } from "@/components/ui/choice-toggle"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalViews } from "@/components/ui/modal-views"
+import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import {
   Select,
   SelectContent,
@@ -19,6 +20,7 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import {
   compareNumericText,
   poolForMotivo,
@@ -88,6 +90,8 @@ export interface UniformRequisitionDialogProps {
   tipoPorPuesto: Record<string, TipoDesempeno>
 }
 
+const PASOS = ["Stock y partidas", "Datos de la requisición"] as const
+
 const MOTIVO_OPTIONS: readonly { id: RequisitionMotivo; label: string }[] = [
   { id: "desgaste_normal", label: "Desgaste normal" },
   { id: "consumo_normal", label: "Consumo normal" },
@@ -156,6 +160,7 @@ function nextLineId(): string {
 
 function buildRequisitionSuggestions(
   source: RequisitionSource,
+  pool: UniformStockPool,
   employees: LockerEmployee[],
   sizes: EmployeeUniformSize[],
   stock: UniformStockRow[],
@@ -173,7 +178,7 @@ function buildRequisitionSuggestions(
   if (source === "stock_minimo") {
     for (const row of stock) {
       const deficit = row.minimo - row.cantidad
-      if (deficit <= 0) continue
+      if (row.inventario !== pool || deficit <= 0) continue
       const key = uniformSkuKey(row.inventario, row.articulo, row.talla, row.tipo, row.color, row.genero)
       const prev = breakdownMap.get(key)
       if (prev) {
@@ -216,9 +221,8 @@ function buildRequisitionSuggestions(
         deliveriesByEmployee.get(emp.id) ?? [],
         size?.ultima_entrega ?? null,
       )
-      if (entitlement.status !== "pendiente") continue
-
-      const pool = poolForMotivo(entitlement.cycleKind)
+      // Una requisición por stock: solo cuenta a quien le toca del stock elegido.
+      if (entitlement.status !== "pendiente" || poolForMotivo(entitlement.cycleKind) !== pool) continue
       const shirtRule = resolveShirtRule(
         emp.departamento,
         departmentRules,
@@ -288,8 +292,6 @@ function buildRequisitionSuggestions(
   }
 
   const breakdown = Array.from(breakdownMap.values()).sort((a, b) => {
-    const byPool = a.inventario.localeCompare(b.inventario, "es")
-    if (byPool !== 0) return byPool
     const byArt = a.articulo.localeCompare(b.articulo, "es")
     if (byArt !== 0) return byArt
     const byTipo = a.tipo.localeCompare(b.tipo, "es")
@@ -374,6 +376,7 @@ interface PrintDocumentProps {
   quote: QuoteEntry
   incluirAnexo: boolean
   source: RequisitionSource
+  pool: UniformStockPool
   breakdown: SizeBreakdownRow[]
 }
 
@@ -397,6 +400,7 @@ function UniformRequisitionPrint({
   quote,
   incluirAnexo,
   source,
+  pool,
   breakdown,
 }: PrintDocumentProps) {
   const filledLines = lines.filter(l => l.descripcion.trim() || parsePositiveNumber(l.cantidad) > 0)
@@ -538,7 +542,10 @@ function UniformRequisitionPrint({
         <div className={styles.footnote}>* Anexar orden de compra y/o autorización del cliente.</div>
 
         <div className={styles.obsLabel}>Observaciones:</div>
-        <div className={styles.obsBox}>{observaciones}</div>
+        <div className={styles.obsBox}>
+          Stock: {STOCK_POOL_LABELS[pool]}
+          {observaciones && <><br />{observaciones}</>}
+        </div>
 
         <table className={styles.totalsTable}>
           <tbody>
@@ -634,6 +641,9 @@ function UniformRequisitionPrint({
               {source === "pendientes" ? "Entregas pendientes (descontando existencias)" : "Faltante vs stock mínimo"}
             </span>
             <span>
+              <strong>Stock:</strong> {STOCK_POOL_LABELS[pool]}
+            </span>
+            <span>
               <strong>Fecha:</strong> {fechaLabel}
             </span>
           </div>
@@ -641,7 +651,6 @@ function UniformRequisitionPrint({
           <table className={styles.annexTable}>
             <thead>
               <tr>
-                <th>Inventario</th>
                 <th>Artículo</th>
                 <th>Tipo</th>
                 <th>Color</th>
@@ -653,7 +662,6 @@ function UniformRequisitionPrint({
             <tbody>
               {breakdown.map((row, idx) => (
                 <tr key={`${row.inventario}-${row.articulo}-${row.tipo}-${row.color}-${row.genero}-${row.talla}-${idx}`}>
-                  <td>{STOCK_POOL_LABELS[row.inventario]}</td>
                   <td>{row.articulo}</td>
                   <td>{row.tipo || "—"}</td>
                   <td>{row.color || "—"}</td>
@@ -663,7 +671,7 @@ function UniformRequisitionPrint({
                 </tr>
               ))}
               <tr className={styles.annexTotalRow}>
-                <td colSpan={6}>Total piezas / pares</td>
+                <td colSpan={5}>Total piezas / pares</td>
                 <td className={styles.annexNum}>{totalAnnexQty}</td>
               </tr>
             </tbody>
@@ -690,11 +698,21 @@ export function UniformRequisitionDialog({
   tipoPorPuesto,
 }: UniformRequisitionDialogProps) {
   const [source, setSource] = useState<RequisitionSource>("pendientes")
+  const [pool, setPool] = useState<UniformStockPool>("ingreso")
+  const [paso, setPaso] = useState<1 | 2>(1)
+  const [direccion, setDireccion] = useState(1)
+  const irA = (siguiente: 1 | 2) => {
+    setDireccion(siguiente > paso ? 1 : -1)
+    setPaso(siguiente)
+  }
+  // Cada apertura empieza en el primer paso; lo capturado se conserva como antes.
+  useAlCambiar(open, abierto => { if (abierto) { setDireccion(1); setPaso(1) } })
 
   const initialSuggestion = useMemo(
     () =>
       buildRequisitionSuggestions(
         source,
+        pool,
         employees,
         sizes,
         stock,
@@ -702,7 +720,7 @@ export function UniformRequisitionDialog({
         departmentRules,
         tipoPorPuesto,
       ),
-    [source, employees, sizes, stock, deliveries, departmentRules, tipoPorPuesto],
+    [source, pool, employees, sizes, stock, deliveries, departmentRules, tipoPorPuesto],
   )
 
   const [folioNumero, setFolioNumero] = useState(() => readNextFolio())
@@ -716,18 +734,17 @@ export function UniformRequisitionDialog({
   const [quote, setQuote] = useState<QuoteEntry>({ numero: "", fecha: "", proveedor: "" })
   const [incluirAnexo, setIncluirAnexo] = useState(true)
 
+  const recalcularCon = (nextSource: RequisitionSource, nextPool: UniformStockPool) =>
+    buildRequisitionSuggestions(nextSource, nextPool, employees, sizes, stock, deliveries, departmentRules, tipoPorPuesto).lines
+
+  const handlePoolChange = (next: UniformStockPool) => {
+    setPool(next)
+    setLines(recalcularCon(source, next))
+  }
+
   const handleSourceChange = (next: RequisitionSource) => {
     setSource(next)
-    const computed = buildRequisitionSuggestions(
-      next,
-      employees,
-      sizes,
-      stock,
-      deliveries,
-      departmentRules,
-      tipoPorPuesto,
-    )
-    setLines(computed.lines)
+    setLines(recalcularCon(next, pool))
     setMotivos(new Set([next === "stock_minimo" ? "stock" : "desgaste_normal"]))
   }
 
@@ -790,289 +807,306 @@ export function UniformRequisitionDialog({
       >
         <ModalHeader
           title="Requisición de compra"
-          subtitle="RG-PRO-003 Rev. 0 · Tamaño carta, blanco y negro"
+          subtitle={PASOS[paso - 1]}
+          step={{ current: paso, total: PASOS.length }}
           onClose={onClose}
         />
 
-        <ModalBody className="space-y-5">
-          {/* Origen y datos generales */}
-          <div className="grid gap-4 md:grid-cols-2">
-            <ChoiceToggle
-              id="req-source"
-              label="Calcular partidas desde"
-              value={source}
-              onChange={handleSourceChange}
-              options={[
-                { value: "pendientes", label: "Pendientes (sin stock)" },
-                { value: "stock_minimo", label: "Faltante vs mínimo" },
-              ]}
-            />
-            <ChoiceToggle
-              id="req-razon"
-              label="Razón social"
-              value={razonSocial}
-              onChange={setRazonSocial}
-              options={[
-                { value: "vinoplastic", label: "Viñoplastic Inyección" },
-                { value: "jose_vinolas", label: "José Viñolas Arquerons" },
-              ]}
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="req-folio" className="text-body-sm text-muted-foreground">
-                Folio (QRO · SEH)
-              </Label>
-              <Input
-                id="req-folio"
-                inputMode="numeric"
-                value={folioNumero}
-                onChange={e => setFolioNumero(e.target.value.replace(/[^\d]/g, ""))}
-                placeholder="135"
-                className="tabular-nums md:h-(--control-height-sm)"
+        <ModalViews view={`paso-${paso}`} direction={direccion} focusOnEnter={false}>
+          {paso === 1 ? (
+            <div className="space-y-5">
+              {/* Una requisición por stock, sin mezclarlos. */}
+              <ChoiceToggle
+                id="req-pool"
+                label="Stock"
+                value={pool}
+                onChange={handlePoolChange}
+                options={(Object.keys(STOCK_POOL_LABELS) as UniformStockPool[]).map(value => ({ value, label: STOCK_POOL_LABELS[value] }))}
               />
-            </div>
-            <div className="flex flex-col gap-1 sm:col-span-2">
-              <Label htmlFor="req-proveedor" className="text-body-sm text-muted-foreground">
-                Proveedor
-              </Label>
-              <Input
-                id="req-proveedor"
-                value={proveedor}
-                onChange={e => setProveedor(e.target.value)}
-                placeholder="UNIFORMES MATICES"
-                className="md:h-(--control-height-sm)"
+              <ChoiceToggle
+                id="req-source"
+                label="Calcular partidas desde"
+                value={source}
+                onChange={handleSourceChange}
+                options={[
+                  { value: "pendientes", label: "Pendientes (sin stock)" },
+                  { value: "stock_minimo", label: "Faltante vs mínimo" },
+                ]}
               />
-            </div>
-          </div>
 
-          {/* Partidas */}
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-label-sm text-foreground">Partidas</p>
-                {source === "pendientes" && initialSuggestion.skippedIncomplete > 0 && (
-                  <p className="text-body-sm text-muted-foreground">
-                    {initialSuggestion.skippedIncomplete} empleado(s) pendiente(s) sin talla o corte capturado no se sumaron.
-                  </p>
+              {/* Partidas */}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-label-sm text-foreground">Partidas</p>
+                    {source === "pendientes" && initialSuggestion.skippedIncomplete > 0 && (
+                      <p className="text-body-sm text-muted-foreground">
+                        {initialSuggestion.skippedIncomplete} empleado(s) pendiente(s) sin talla o corte capturado no se sumaron.
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button type="button" variant="ghost" size="sm" onClick={handleRecalculate}>
+                      <RotateCcw className="size-4" aria-hidden="true" />
+                      Recalcular
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={addLine}>
+                      <Plus className="size-4" aria-hidden="true" />
+                      Agregar partida
+                    </Button>
+                  </div>
+                </div>
+
+                {lines.length === 0 ? (
+                  <div className="rounded-md border border-dashed border-border px-4 py-5 text-center text-body-sm text-muted-foreground">
+                    Sin faltantes automáticos para este origen. Usa &quot;Agregar partida&quot; para capturar una solicitud manual.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {lines.map((line, index) => (
+                      <div
+                        key={line.id}
+                        className="grid grid-cols-12 items-center gap-2 rounded-md border border-border bg-card p-2"
+                      >
+                        <span className="col-span-2 text-body-sm tabular-nums text-muted-foreground sm:col-span-1">
+                          #{index + 1}
+                        </span>
+                        <Input
+                          inputMode="numeric"
+                          value={line.cantidad}
+                          onChange={e => updateLine(line.id, { cantidad: e.target.value.replace(/[^\d]/g, "") })}
+                          placeholder="Cant."
+                          aria-label={`Cantidad partida ${index + 1}`}
+                          className="col-span-4 px-2 text-center tabular-nums sm:col-span-1 md:h-(--control-height-sm)"
+                        />
+                        <div className="col-span-6 sm:col-span-2">
+                          <Select
+                            value={line.unidad}
+                            onValueChange={v => updateLine(line.id, { unidad: v as "pza" | "par" })}
+                          >
+                            <SelectTrigger size="sm" aria-label={`Unidad partida ${index + 1}`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pza">pza</SelectItem>
+                              <SelectItem value="par">par</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <Input
+                          value={line.descripcion}
+                          onChange={e => updateLine(line.id, { descripcion: e.target.value })}
+                          placeholder="Descripción de la partida…"
+                          aria-label={`Descripción partida ${index + 1}`}
+                          className="col-span-12 sm:col-span-5 md:h-(--control-height-sm)"
+                        />
+                        <Input
+                          inputMode="decimal"
+                          value={line.costoUnitario}
+                          onChange={e => updateLine(line.id, { costoUnitario: e.target.value.replace(/[^\d.]/g, "") })}
+                          placeholder="$ unitario"
+                          aria-label={`Costo unitario partida ${index + 1}`}
+                          className="col-span-10 px-2 text-right tabular-nums sm:col-span-2 md:h-(--control-height-sm)"
+                        />
+                        <div className="col-span-2 flex justify-end sm:col-span-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Quitar partida ${index + 1}`}
+                            onClick={() => removeLine(line.id)}
+                            className="w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="size-4" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {subtotal > 0 && (
+                  <div className="flex flex-wrap items-center justify-end gap-4 rounded-md border border-border bg-muted/50 px-3 py-2 text-body-sm tabular-nums">
+                    <span className="text-muted-foreground">
+                      Subtotal: <span className="font-medium text-foreground">{CURRENCY_FORMAT.format(subtotal)}</span>
+                    </span>
+                    <span className="text-muted-foreground">
+                      IVA 16%: <span className="font-medium text-foreground">{CURRENCY_FORMAT.format(iva)}</span>
+                    </span>
+                    <span className="text-foreground">
+                      Total: <span className="font-semibold">{CURRENCY_FORMAT.format(total)} MXN</span>
+                    </span>
+                  </div>
                 )}
               </div>
-              <div className="flex items-center gap-2">
-                <Button type="button" variant="ghost" size="sm" onClick={handleRecalculate}>
-                  <RotateCcw className="size-4" aria-hidden="true" />
-                  Recalcular
-                </Button>
-                <Button type="button" variant="outline" size="sm" onClick={addLine}>
-                  <Plus className="size-4" aria-hidden="true" />
-                  Agregar partida
-                </Button>
-              </div>
             </div>
+          ) : (
+            <div className="space-y-5">
+              <ChoiceToggle
+                id="req-razon"
+                label="Razón social"
+                value={razonSocial}
+                onChange={setRazonSocial}
+                options={[
+                  { value: "vinoplastic", label: "Viñoplastic Inyección" },
+                  { value: "jose_vinolas", label: "José Viñolas Arquerons" },
+                ]}
+              />
 
-            {lines.length === 0 ? (
-              <div className="rounded-md border border-dashed border-border px-4 py-5 text-center text-body-sm text-muted-foreground">
-                Sin faltantes automáticos para este origen. Usa &quot;Agregar partida&quot; para capturar una solicitud manual.
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="req-folio" className="text-body-sm text-muted-foreground">
+                    Folio (QRO · SEH)
+                  </Label>
+                  <Input
+                    id="req-folio"
+                    inputMode="numeric"
+                    value={folioNumero}
+                    onChange={e => setFolioNumero(e.target.value.replace(/[^\d]/g, ""))}
+                    placeholder="135"
+                    className="tabular-nums md:h-(--control-height-sm)"
+                  />
+                </div>
+                <div className="flex flex-col gap-1 sm:col-span-2">
+                  <Label htmlFor="req-proveedor" className="text-body-sm text-muted-foreground">
+                    Proveedor
+                  </Label>
+                  <Input
+                    id="req-proveedor"
+                    value={proveedor}
+                    onChange={e => setProveedor(e.target.value)}
+                    placeholder="UNIFORMES MATICES"
+                    className="md:h-(--control-height-sm)"
+                  />
+                </div>
               </div>
-            ) : (
+
+              {/* Motivo de la solicitud */}
               <div className="space-y-2">
-                {lines.map((line, index) => (
-                  <div
-                    key={line.id}
-                    className="grid grid-cols-12 items-center gap-2 rounded-md border border-border bg-card p-2"
-                  >
-                    <span className="col-span-2 text-body-sm tabular-nums text-muted-foreground sm:col-span-1">
-                      #{index + 1}
-                    </span>
-                    <Input
-                      inputMode="numeric"
-                      value={line.cantidad}
-                      onChange={e => updateLine(line.id, { cantidad: e.target.value.replace(/[^\d]/g, "") })}
-                      placeholder="Cant."
-                      aria-label={`Cantidad partida ${index + 1}`}
-                      className="col-span-4 px-2 text-center tabular-nums sm:col-span-1 md:h-(--control-height-sm)"
-                    />
-                    <div className="col-span-6 sm:col-span-2">
-                      <Select
-                        value={line.unidad}
-                        onValueChange={v => updateLine(line.id, { unidad: v as "pza" | "par" })}
+                <p className="text-label-sm text-foreground">Motivo de la solicitud</p>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {MOTIVO_OPTIONS.map(opt => {
+                    const checked = motivos.has(opt.id)
+                    return (
+                      <label
+                        key={opt.id}
+                        className="flex cursor-pointer items-center gap-2 text-body-sm text-foreground"
                       >
-                        <SelectTrigger size="sm" aria-label={`Unidad partida ${index + 1}`}>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="pza">pza</SelectItem>
-                          <SelectItem value="par">par</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <Input
-                      value={line.descripcion}
-                      onChange={e => updateLine(line.id, { descripcion: e.target.value })}
-                      placeholder="Descripción de la partida…"
-                      aria-label={`Descripción partida ${index + 1}`}
-                      className="col-span-12 sm:col-span-5 md:h-(--control-height-sm)"
-                    />
-                    <Input
-                      inputMode="decimal"
-                      value={line.costoUnitario}
-                      onChange={e => updateLine(line.id, { costoUnitario: e.target.value.replace(/[^\d.]/g, "") })}
-                      placeholder="$ unitario"
-                      aria-label={`Costo unitario partida ${index + 1}`}
-                      className="col-span-10 px-2 text-right tabular-nums sm:col-span-2 md:h-(--control-height-sm)"
-                    />
-                    <div className="col-span-2 flex justify-end sm:col-span-1">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        aria-label={`Quitar partida ${index + 1}`}
-                        onClick={() => removeLine(line.id)}
-                        className="w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 className="size-4" aria-hidden="true" />
-                      </Button>
-                    </div>
+                        <Checkbox checked={checked} onCheckedChange={() => toggleMotivo(opt.id)} />
+                        <span>{opt.label}</span>
+                      </label>
+                    )
+                  })}
+                </div>
+                {motivos.has("otro") && (
+                  <Input
+                    value={motivoOtro}
+                    onChange={e => setMotivoOtro(e.target.value)}
+                    placeholder="Especifica otro motivo…"
+                    className="max-w-sm md:h-(--control-height-sm)"
+                  />
+                )}
+              </div>
+
+              {/* Observaciones y condiciones de pago */}
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="req-obs" className="text-body-sm text-muted-foreground">
+                    Observaciones
+                  </Label>
+                  <Textarea
+                    id="req-obs"
+                    rows={2}
+                    value={observaciones}
+                    onChange={e => setObservaciones(e.target.value)}
+                    placeholder="Se anexa detalle de tallas"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="req-pago" className="text-body-sm text-muted-foreground">
+                    Condiciones de pago
+                  </Label>
+                  <Textarea
+                    id="req-pago"
+                    rows={2}
+                    value={condicionesPago}
+                    onChange={e => setCondicionesPago(e.target.value)}
+                    placeholder="Ej. 50% anticipo y 50% contra entrega"
+                  />
+                </div>
+              </div>
+
+              {/* Cotización opcional + Anexo de tallas */}
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="req-cot-num" className="text-body-sm text-muted-foreground">
+                    No. Cotización (opcional)
+                  </Label>
+                  <Input
+                    id="req-cot-num"
+                    value={quote.numero}
+                    onChange={e => setQuote(prev => ({ ...prev, numero: e.target.value }))}
+                    placeholder="COT-001"
+                    className="md:h-(--control-height-sm)"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="req-cot-fecha" className="text-body-sm text-muted-foreground">
+                    Fecha cotización
+                  </Label>
+                  <Input
+                    id="req-cot-fecha"
+                    value={quote.fecha}
+                    onChange={e => setQuote(prev => ({ ...prev, fecha: e.target.value }))}
+                    placeholder="dd/mm/aaaa"
+                    className="tabular-nums md:h-(--control-height-sm)"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="req-cot-prov" className="text-body-sm text-muted-foreground">
+                    Proveedor cotización
+                  </Label>
+                  <Input
+                    id="req-cot-prov"
+                    value={quote.proveedor}
+                    onChange={e => setQuote(prev => ({ ...prev, proveedor: e.target.value }))}
+                    placeholder={proveedor || "UNIFORMES MATICES"}
+                    className="md:h-(--control-height-sm)"
+                  />
+                </div>
+              </div>
+
+              {initialSuggestion.breakdown.length > 0 && (
+                <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-muted/40 px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="text-label-sm text-foreground">Incluir hoja 2: Detalle de tallas</p>
+                    <p className="text-body-sm text-muted-foreground">
+                      {initialSuggestion.breakdown.length} variante(s) desglosadas por color, corte y talla.
+                    </p>
                   </div>
-                ))}
-              </div>
-            )}
-
-            {subtotal > 0 && (
-              <div className="flex flex-wrap items-center justify-end gap-4 rounded-md border border-border bg-muted/50 px-3 py-2 text-body-sm tabular-nums">
-                <span className="text-muted-foreground">
-                  Subtotal: <span className="font-medium text-foreground">{CURRENCY_FORMAT.format(subtotal)}</span>
-                </span>
-                <span className="text-muted-foreground">
-                  IVA 16%: <span className="font-medium text-foreground">{CURRENCY_FORMAT.format(iva)}</span>
-                </span>
-                <span className="text-foreground">
-                  Total: <span className="font-semibold">{CURRENCY_FORMAT.format(total)} MXN</span>
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Motivo de la solicitud */}
-          <div className="space-y-2">
-            <p className="text-label-sm text-foreground">Motivo de la solicitud</p>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-              {MOTIVO_OPTIONS.map(opt => {
-                const checked = motivos.has(opt.id)
-                return (
-                  <label
-                    key={opt.id}
-                    className="flex cursor-pointer items-center gap-2 text-body-sm text-foreground"
-                  >
-                    <Checkbox checked={checked} onCheckedChange={() => toggleMotivo(opt.id)} />
-                    <span>{opt.label}</span>
-                  </label>
-                )
-              })}
-            </div>
-            {motivos.has("otro") && (
-              <Input
-                value={motivoOtro}
-                onChange={e => setMotivoOtro(e.target.value)}
-                placeholder="Especifica otro motivo…"
-                className="max-w-sm md:h-(--control-height-sm)"
-              />
-            )}
-          </div>
-
-          {/* Observaciones y condiciones de pago */}
-          <div className="grid gap-3 md:grid-cols-2">
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="req-obs" className="text-body-sm text-muted-foreground">
-                Observaciones
-              </Label>
-              <Textarea
-                id="req-obs"
-                rows={2}
-                value={observaciones}
-                onChange={e => setObservaciones(e.target.value)}
-                placeholder="Se anexa detalle de tallas"
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="req-pago" className="text-body-sm text-muted-foreground">
-                Condiciones de pago
-              </Label>
-              <Textarea
-                id="req-pago"
-                rows={2}
-                value={condicionesPago}
-                onChange={e => setCondicionesPago(e.target.value)}
-                placeholder="Ej. 50% anticipo y 50% contra entrega"
-              />
-            </div>
-          </div>
-
-          {/* Cotización opcional + Anexo de tallas */}
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="req-cot-num" className="text-body-sm text-muted-foreground">
-                No. Cotización (opcional)
-              </Label>
-              <Input
-                id="req-cot-num"
-                value={quote.numero}
-                onChange={e => setQuote(prev => ({ ...prev, numero: e.target.value }))}
-                placeholder="COT-001"
-                className="md:h-(--control-height-sm)"
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="req-cot-fecha" className="text-body-sm text-muted-foreground">
-                Fecha cotización
-              </Label>
-              <Input
-                id="req-cot-fecha"
-                value={quote.fecha}
-                onChange={e => setQuote(prev => ({ ...prev, fecha: e.target.value }))}
-                placeholder="dd/mm/aaaa"
-                className="tabular-nums md:h-(--control-height-sm)"
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="req-cot-prov" className="text-body-sm text-muted-foreground">
-                Proveedor cotización
-              </Label>
-              <Input
-                id="req-cot-prov"
-                value={quote.proveedor}
-                onChange={e => setQuote(prev => ({ ...prev, proveedor: e.target.value }))}
-                placeholder={proveedor || "UNIFORMES MATICES"}
-                className="md:h-(--control-height-sm)"
-              />
-            </div>
-          </div>
-
-          {initialSuggestion.breakdown.length > 0 && (
-            <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-muted/40 px-3 py-2">
-              <div className="min-w-0">
-                <p className="text-label-sm text-foreground">Incluir hoja 2: Detalle de tallas</p>
-                <p className="text-body-sm text-muted-foreground">
-                  {initialSuggestion.breakdown.length} variante(s) desglosadas por color, corte y talla.
-                </p>
-              </div>
-              <Switch
-                checked={incluirAnexo}
-                onCheckedChange={setIncluirAnexo}
-                aria-label="Incluir hoja 2 con detalle de tallas"
-              />
+                  <Switch
+                    checked={incluirAnexo}
+                    onCheckedChange={setIncluirAnexo}
+                    aria-label="Incluir hoja 2 con detalle de tallas"
+                  />
+                </div>
+              )}
             </div>
           )}
-        </ModalBody>
+        </ModalViews>
 
-        <ModalFooter
-          onCancel={onClose}
-          cancelLabel="Cancelar"
-          onConfirm={handlePrint}
-          confirmLabel="Imprimir / Guardar PDF"
-          confirmIcon={<Printer className="size-4" aria-hidden="true" />}
-          confirmDisabled={!hasPrintableLines}
-        />
+        {paso === 1 ? (
+          <ModalFooter onCancel={onClose} onConfirm={() => irA(2)} confirmLabel="Continuar" confirmDisabled={!hasPrintableLines} />
+        ) : (
+          <ModalFooter
+            onCancel={() => irA(1)}
+            cancelLabel="Atrás"
+            onConfirm={handlePrint}
+            confirmLabel="Imprimir / Guardar PDF"
+            confirmIcon={<Printer className="size-4" aria-hidden="true" />}
+            confirmDisabled={!hasPrintableLines}
+          />
+        )}
       </ResponsiveShell>
 
       {open &&
@@ -1098,6 +1132,7 @@ export function UniformRequisitionDialog({
             quote={quote}
             incluirAnexo={incluirAnexo}
             source={source}
+            pool={pool}
             breakdown={initialSuggestion.breakdown}
           />,
           document.body,

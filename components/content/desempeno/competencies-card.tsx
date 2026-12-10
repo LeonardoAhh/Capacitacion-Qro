@@ -20,7 +20,7 @@ export function CompetenciesCard({
       <SectionTitle>{`${DESEMPENO.sections.competencias} (${EVALUATION_WEIGHTS.competencias * 100}%)`}</SectionTitle>
       <p className={evaluationStyles.description}>{DESEMPENO.descriptions.competencias}</p>
   </CardHeader>
-    <CardContent className="p-(--card-padding) pt-0">
+    <CardContent>
       <div className="overflow-x-auto">
         <Table>
           <caption className="sr-only">Evaluación de Competencias Blandas</caption>

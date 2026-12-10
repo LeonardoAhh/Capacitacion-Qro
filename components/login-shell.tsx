@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { APP_TRANSITION_EASE, useAppReducedMotion } from "@/components/app-transition"
 import LoginForm from "@/components/login-form"
@@ -10,6 +10,11 @@ import { BrandSplash } from "@/components/brand-splash"
 import { Card } from "@/components/ui/card"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { LOGIN, loginStyles } from "@/lib/login/presentation"
+import { Nieve } from "@/components/navidad"
+import { hoyISO } from "@/lib/fechas"
+import { supabase } from "@/lib/supabase/client"
+import { enTemporada, leerTemporadaNavidad } from "@/lib/temporada-navidad"
+import { cn } from "@/lib/utils"
 
 /**
  * Móvil: la presentación y, al tocar Acceder, el formulario en su lugar.
@@ -19,6 +24,15 @@ export default function LoginShell() {
   const [showForm, setShowForm] = useState(false)
   const reducedMotion = useAppReducedMotion()
   const split = useMediaQuery(DESKTOP_QUERY)
+  // En las fechas de Catálogos › Parámetros el acceso se ve navideño para todos; si no se pueden leer, se ve normal.
+  const [navidad, setNavidad] = useState(false)
+  useEffect(() => {
+    let activo = true
+    leerTemporadaNavidad(supabase)
+      .then(({ inicio, fin }) => { if (activo) setNavidad(enTemporada(hoyISO(), inicio, fin)) })
+      .catch(err => console.error("No se pudo leer la temporada navideña:", err))
+    return () => { activo = false }
+  }, [])
   const motionProps = {
     className: "h-full min-w-0",
     initial: { opacity: 0, y: 8 },
@@ -28,8 +42,9 @@ export default function LoginShell() {
   }
 
   return (
-    <main data-layout="full" className="workspace-shell overflow-x-hidden bg-card text-foreground md:overflow-hidden">
+    <main data-layout="full" className={cn("workspace-shell overflow-x-hidden bg-card text-foreground md:overflow-hidden", navidad && "temporada-navidad")}>
       <WorkspaceBackdrop className="md:h-full md:min-h-0 md:overflow-hidden">
+        <Nieve className="absolute inset-0 -z-10" />
         <div className={loginStyles.split}>
           {/* En móvil una vista a la vez (wait); divididas, las dos conviven. */}
           <AnimatePresence mode={split ? "sync" : "wait"}>

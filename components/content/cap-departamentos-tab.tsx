@@ -100,7 +100,7 @@ export function CapDepartamentosTab({ departments, positions, employees, loading
                       <TableCell>
                         <button type="button" onClick={event => { event.stopPropagation(); setAbiertoId(departamento.id) }}
                           aria-label={`Ver puestos de ${nombrePropio(departamento.name)}`}
-                          className="block w-full truncate rounded-sm text-left text-label-sm text-foreground">
+                          className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
                           {nombrePropio(departamento.name)}
                         </button>
                       </TableCell>

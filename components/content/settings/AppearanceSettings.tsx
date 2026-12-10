@@ -42,7 +42,7 @@ const THEME_MODES: { value: ThemeMode; icon: typeof Monitor }[] = [
 ]
 
 const CONTRAST_MODES: ContrastMode[] = ["default", "strong"]
-const ACCENT_ORDER: AccentTone[] = ["blue", "indigo", "violet", "teal", "amber", "graphite"]
+const ACCENT_ORDER: AccentTone[] = ["blue", "indigo", "violet", "teal", "amber", "graphite", "navidad"]
 
 const LIGHT_PRESET_SWATCH: Record<LightPreset, string> = {
   graphite: "swatch-light-graphite",
@@ -63,6 +63,7 @@ const LIGHT_ACCENT_SWATCH: Record<AccentTone, string> = {
   teal: "swatch-accent-light-teal",
   amber: "swatch-accent-light-amber",
   graphite: "swatch-accent-light-graphite",
+  navidad: "swatch-accent-light-navidad",
 }
 
 const DARK_ACCENT_SWATCH: Record<AccentTone, string> = {
@@ -72,6 +73,7 @@ const DARK_ACCENT_SWATCH: Record<AccentTone, string> = {
   teal: "swatch-accent-dark-teal",
   amber: "swatch-accent-dark-amber",
   graphite: "swatch-accent-dark-graphite",
+  navidad: "swatch-accent-dark-navidad",
 }
 
 function AccentPicker({

@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase/client"
+import { leerMetas, type Metas } from "@/lib/metas"
+import type { DiaMes } from "@/lib/temporada-navidad"
 
 /** Regla de un día festivo: fecha fija o "n-ésimo día de la semana del mes". */
 export type ReglaFestivo = { label: string; mes: number } & ({ dia: number } | { dia_semana: number; ocurrencia: number })
 
-/** Metas, umbrales y listas de Reclutamiento (tabla parametros_reclutamiento). */
-export interface ParametrosReclutamiento {
+/** Metas, umbrales y listas de Reclutamiento, más las metas de los otros tableros (tabla parametros_reclutamiento). */
+export interface ParametrosReclutamiento extends Metas {
   meta_ausentismo: number
   area_alerta: number
   area_critica: number
@@ -22,18 +24,20 @@ export interface ParametrosReclutamiento {
   eficiencia_meta_dias: number
   eficiencia_alta: number
   eficiencia_media: number
+  navidad_inicio: DiaMes
+  navidad_fin: DiaMes
 }
 
 export type ClaveParametro = keyof ParametrosReclutamiento
 
 /** Cómo se edita cada valor en Catálogos › Parámetros. */
-export type TipoParametro = "porcentaje" | "dias" | "numero" | "fuente" | "lista" | "festivos"
+export type TipoParametro = "porcentaje" | "dias" | "numero" | "fuente" | "lista" | "festivos" | "dia_mes"
 
 export interface DefinicionParametro {
   clave: ClaveParametro
   nombre: string
   /** Dónde se usa, para la columna de la tabla y agrupar. */
-  uso: "Reporte diario" | "Indicadores" | "Vacaciones y permisos" | "Candidatos"
+  uso: "Reporte diario" | "Indicadores" | "Vacaciones y permisos" | "Candidatos" | "Capacitación" | "Seguridad" | "Kanban" | "Acceso"
   descripcion: string
   tipo: TipoParametro
 }
@@ -68,6 +72,20 @@ export const DEFINICIONES: readonly DefinicionParametro[] = [
     descripcion: "Opciones de Fuente al registrar un candidato." },
   { clave: "fuente_pauta", nombre: "Fuente que cuenta como Pauta", uso: "Candidatos", tipo: "fuente",
     descripcion: "Los candidatos de esta fuente cuentan para la meta de Pauta." },
+  { clave: "meta_capacitacion", nombre: "Meta de cumplimiento", uso: "Capacitación", tipo: "porcentaje",
+    descripcion: "% de cursos aprobados que se espera de cada departamento; desde aquí sale en verde." },
+  { clave: "alerta_capacitacion", nombre: "Alerta de cumplimiento", uso: "Capacitación", tipo: "porcentaje",
+    descripcion: "Debajo de la meta, desde este % sale en ámbar; abajo, en rojo." },
+  { clave: "meta_rg", nombre: "Meta de RG", uso: "Capacitación", tipo: "porcentaje",
+    descripcion: "% de cumplimiento de RG por trimestre; desde aquí sale en verde." },
+  { clave: "meta_incidentes_mes", nombre: "Meta de accidentes", uso: "Seguridad", tipo: "numero",
+    descripcion: "Accidentes al mes como máximo." },
+  { clave: "limite_en_progreso", nombre: "Límite en progreso", uso: "Kanban", tipo: "numero",
+    descripcion: "Tarjetas en progreso por persona; desde aquí se sugiere cerrar alguna." },
+  { clave: "navidad_inicio", nombre: "Inicio de temporada navideña", uso: "Acceso", tipo: "dia_mes",
+    descripcion: "Desde este día la pantalla de acceso se ve navideña para todos." },
+  { clave: "navidad_fin", nombre: "Fin de temporada navideña", uso: "Acceso", tipo: "dia_mes",
+    descripcion: "Último día navideño de la pantalla de acceso; puede ser del año siguiente." },
 ]
 
 const CLAVES: readonly ClaveParametro[] = DEFINICIONES.map(d => d.clave)
@@ -85,10 +103,12 @@ export function validarParametro<C extends ClaveParametro>(clave: C, valor: Para
     if (def.tipo === "porcentaje" && n > 100) return "El porcentaje no puede pasar de 100"
     if (def.tipo !== "porcentaje" && !Number.isInteger(n)) return "Escribe un número entero"
     if (def.tipo === "dias" && n === 0) return "Escribe al menos 1 día"
+    if ((clave === "meta_incidentes_mes" || clave === "limite_en_progreso") && n === 0) return "Escribe al menos 1"
   }
   const con = { ...actuales, [clave]: valor }
   if (con.area_alerta >= con.area_critica) return "La alerta por área debe ser menor que el crítico"
   if (con.eficiencia_media >= con.eficiencia_alta) return "La eficiencia regular debe ser menor que la buena"
+  if (con.alerta_capacitacion >= con.meta_capacitacion) return "La alerta de cumplimiento debe ser menor que la meta"
   if (def.tipo === "lista") {
     const lista = valor as string[]
     if (lista.length === 0) return "Agrega al menos un renglón"
@@ -96,6 +116,12 @@ export function validarParametro<C extends ClaveParametro>(clave: C, valor: Para
   }
   if (!con.fuentes.some(f => f.toLocaleUpperCase("es-MX") === con.fuente_pauta.toLocaleUpperCase("es-MX"))) {
     return clave === "fuentes" ? `La lista debe incluir "${con.fuente_pauta}", la fuente de Pauta` : "Elige una de las fuentes de candidatos"
+  }
+  if (def.tipo === "dia_mes") {
+    const { mes, dia } = valor as DiaMes
+    // 2024 fue bisiesto: así el 29 de febrero también es válido.
+    const ultimo = new Date(Date.UTC(2024, mes, 0)).getUTCDate()
+    if (!Number.isInteger(dia) || dia < 1 || dia > ultimo) return `El día debe ser de 1 a ${ultimo}`
   }
   if (def.tipo === "festivos") {
     for (const regla of valor as ReglaFestivo[]) {
@@ -112,6 +138,7 @@ export async function guardarParametro<C extends ClaveParametro>(clave: C, valor
   if (error) throw error
   if (!data?.length) throw new Error("Tu cuenta no puede editar los parámetros")
   enCurso = null
+  metasEnCurso = null
 }
 
 // Una lectura por sesión del navegador: cambian poco.
@@ -133,6 +160,17 @@ export function cargarParametrosReclutamiento(): Promise<ParametrosReclutamiento
     return Object.fromEntries(CLAVES.map(clave => [clave, valores.get(clave)])) as unknown as ParametrosReclutamiento
   })()
   return enCurso
+}
+
+let metasEnCurso: Promise<Metas> | null = null
+
+/** Metas de los tableros, para cualquier cuenta; una lectura por sesión del navegador. */
+export function cargarMetas(): Promise<Metas> {
+  metasEnCurso ??= leerMetas(supabase).catch(err => {
+    metasEnCurso = null
+    throw err
+  })
+  return metasEnCurso
 }
 
 /** Parámetros de Reclutamiento; null mientras cargan. Si fallan, `error` dice por qué. */

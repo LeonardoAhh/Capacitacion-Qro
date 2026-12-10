@@ -111,7 +111,7 @@ export function VacantesPage() {
                             const tarjeta = asignadaDe.get(v.id)
                             return tarjeta ? (
                               <Link href={`${RUTA_TABLERO.reclutamiento}?${PARAM_TARJETA}=${tarjeta.id}`}
-                                className="block truncate rounded-sm text-body-sm text-primary-text underline-offset-4 hover:underline">
+                                className="block truncate rounded-md text-body-sm text-primary-text underline-offset-4 hover:underline">
                                 {(tarjeta.responsable_id && nombreDe.get(tarjeta.responsable_id)) || "Sin responsable"}
                               </Link>
                             ) : (

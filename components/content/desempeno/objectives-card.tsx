@@ -20,7 +20,7 @@ export function ObjectivesCard({
       <SectionTitle>{`${DESEMPENO.sections.objetivos} (${EVALUATION_WEIGHTS.objetivos * 100}%)`}</SectionTitle>
       <p className={evaluationStyles.description}>{DESEMPENO.descriptions.objetivos}</p>
     </CardHeader>
-    <CardContent className="p-(--card-padding) pt-0">
+    <CardContent>
       <div className="overflow-x-auto">
         <Table>
           <caption className="sr-only">Evaluación de Objetivos SMART</caption>

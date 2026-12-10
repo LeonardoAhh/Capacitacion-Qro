@@ -1,5 +1,6 @@
 import type { Course, Employee, EmployeeCourse } from "@/lib/hooks"
 import { getLatestEmployeeCourseAttempts, normalizeCourseName } from "@/lib/hooks/useCapacitacion"
+import { isPassingCourseGrade } from "@/lib/capacitacion/utils"
 
 /**
  * Auditoría de curso y Formato IT: qué filas llevan y cómo se escribe su Excel. Lo usan sus ventanas
@@ -30,7 +31,7 @@ export interface FilaAuditoria {
 }
 
 const estadoCurso = (calificacion: number | null): FilaAuditoria["estado"] =>
-  calificacion == null ? "pendiente" : calificacion >= 7 ? "aprobado" : "reprobado"
+  calificacion == null ? "pendiente" : isPassingCourseGrade(calificacion) ? "aprobado" : "reprobado"
 
 /** Una fila por empleado con el intento más reciente del curso, por nombre. */
 export function filasAuditoria(curso: Course, { employees, empCourses }: Datos): FilaAuditoria[] {

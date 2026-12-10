@@ -135,7 +135,7 @@ function TableSortButton({ direction, onClick, title, children, className }: {
   return (
     <Pista texto={title}>
       <button type="button" onClick={onClick}
-        className={cn("-mx-1 inline-flex items-center gap-1 rounded-sm px-1 uppercase transition-colors hover:text-foreground", direction && "text-foreground", className)}>
+        className={cn("-mx-1 inline-flex items-center gap-1 rounded-md px-1 uppercase transition-colors hover:text-foreground", direction && "text-foreground", className)}>
         {children}
         <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       </button>

@@ -82,7 +82,7 @@ const SelectContent = React.forwardRef<
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       className={cn(
-        "relative z-50 max-h-[min(24rem,var(--radix-select-content-available-height))] min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-hidden ui-pop ui-floating-surface bg-popover text-body-md text-popover-foreground",
+        "relative z-50 max-h-[min(24rem,var(--radix-select-content-available-height))] min-w-32 max-w-[calc(100vw-1rem)] overflow-hidden ui-pop ui-floating-surface bg-popover text-body-md text-popover-foreground",
         matchTriggerWidth && "w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1rem)]",
         className
       )}

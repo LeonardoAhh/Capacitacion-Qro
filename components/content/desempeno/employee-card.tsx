@@ -29,7 +29,7 @@ export function EmployeeCard({
   return <Card className="@container">
       <CardHeader className="space-y-3 p-(--card-padding)">
         <details className="group text-body-sm text-muted-foreground">
-          <summary className="w-fit cursor-pointer rounded-sm font-medium text-foreground">Instrucciones</summary>
+          <summary className="w-fit cursor-pointer rounded-md font-medium text-foreground">Instrucciones</summary>
           <p className="mt-1">{DESEMPENO.instructions}</p>
         </details>
 
@@ -45,7 +45,7 @@ export function EmployeeCard({
         </div>
       </CardHeader>
 
-      <CardContent className="grid grid-cols-1 gap-x-6 gap-y-4 p-(--card-padding) pt-0 @lg:grid-cols-2">
+      <CardContent className="grid grid-cols-1 gap-x-6 gap-y-4 @lg:grid-cols-2">
         <FieldValue label={DESEMPENO.fields.employeeNumber}>
           <span className="font-medium tabular-nums">{data.numero_empleado || "Sin dato"}</span>
         </FieldValue>

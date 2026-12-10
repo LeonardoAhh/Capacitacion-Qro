@@ -622,7 +622,7 @@ export default function CumpleanosContent() {
                   sandbox=""
                   scrolling="no"
                   srcDoc={birthdayEmailHtml({ nombre: sampleName, fechaNacimiento: sampleBirth, logoSrc })}
-                  className="block h-[42rem] w-full border-0 bg-white sm:h-[41rem]"
+                  className="block h-168 w-full border-0 bg-white sm:h-164"
                 />
               </div>
             </ModalBody>

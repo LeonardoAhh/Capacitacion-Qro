@@ -10,14 +10,14 @@ import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelError } 
 import { ALL_DEPARTMENTS } from "@/lib/constants/filters"
 import { useCumplimientoShared } from "@/components/dashboard-cumplimiento-context"
 import {
-  colorPct, cumplimientoPorPuesto, textColorPct, META,
+  colorPct, cumplimientoPorPuesto, textColorPct,
   COLORS_CUMPLIMIENTO as COLORS, type DeptCumplimiento,
 } from "@/lib/hooks/useCumplimiento"
 import { cn } from "@/lib/utils"
 
 const formatInt = (value: number) => value.toLocaleString("es-MX")
 
-function BarTooltip({ datum: d }: { datum: DeptCumplimiento }) {
+function BarTooltip({ datum: d, meta, alerta }: { datum: DeptCumplimiento; meta: number; alerta: number }) {
   return (
     <div className={CHART_TOOLTIP_CLASS}>
       <p className="mb-1.5 truncate text-label-sm text-foreground">{nombrePropio(d.departamento)}</p>
@@ -37,7 +37,7 @@ function BarTooltip({ datum: d }: { datum: DeptCumplimiento }) {
         ))}
         <div className="mt-1 flex justify-between gap-4 border-t pt-1">
           <span>Cumplimiento</span>
-          <span className={cn("font-semibold", textColorPct(d.pct))}>{d.pct}%</span>
+          <span className={cn("font-semibold", textColorPct(d.pct, meta, alerta))}>{d.pct}%</span>
         </div>
       </div>
     </div>
@@ -48,7 +48,7 @@ export default function DashboardCumplimiento() {
   const {
     loading, error, departments, deptData, sourceData,
     totalAsignados, totalAprobados,
-    cargar,
+    meta, alerta, cargar,
   } = useCumplimientoShared()
 
   const [deptFilter, setDeptFilter] = useState<string>(ALL_DEPARTMENTS)
@@ -115,9 +115,8 @@ export default function DashboardCumplimiento() {
           ) : chartData.length > 0 && (
             <DeptPctLineChart
               data={chartData}
-              meta={META}
-              ticks={[0, 25, 50, 80, 100]}
-              colorOf={colorPct}
+              meta={meta}
+              colorOf={pct => colorPct(pct, meta, alerta)}
               metaLabel
               header={{
                 // Título y cifra en la franja gris; el detalle de cada punto va en el tooltip.
@@ -133,7 +132,7 @@ export default function DashboardCumplimiento() {
                   return `${pct}%`
                 },
               }}
-              renderTooltip={datum => <BarTooltip datum={datum} />}
+              renderTooltip={datum => <BarTooltip datum={datum} meta={meta} alerta={alerta} />}
               ariaLabel={byPosition
                 ? `Cumplimiento por puesto en ${nombrePropio(deptFilter)}: ${pctGeneral}% en ${chartData.length} puestos`
                 : `Cumplimiento por departamento: ${pctGeneral}% en ${chartData.length} departamentos`}

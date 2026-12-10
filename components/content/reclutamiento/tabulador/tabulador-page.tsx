@@ -57,7 +57,6 @@ export function TabuladorPage() {
   // Por defecto, el año más reciente.
   const anio = anioElegido !== null && anios.includes(anioElegido) ? anioElegido : anios[0] ?? new Date().getFullYear()
   const delAnio = (puestos ?? []).filter(p => p.anio === anio)
-  const conteo = (t: TipoTabulador) => delAnio.filter(p => p.tipo === t).length
   const grupos = porArea(delAnio.filter(p => p.tipo === tipo && (!busqueda.trim() || coincide(p, busqueda))))
   const areas = useMemo(() => [...new Set((puestos ?? []).map(p => p.area))].sort((a, b) => a.localeCompare(b, "es")), [puestos])
 
@@ -85,7 +84,7 @@ export function TabuladorPage() {
           <TabsList aria-label="Tipo de tabulador">
             {TIPOS_TABULADOR.map(t => (
               <TabsTrigger key={t.value} value={t.value}>
-                {t.label}{puestos && <span className="tabular-nums text-muted-foreground"> · {conteo(t.value)}</span>}
+                {t.label}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -137,7 +136,7 @@ export function TabuladorPage() {
                         <TableCell>
                           {puedeEditar ? (
                             <button type="button" onClick={event => { event.stopPropagation(); setEditando(p) }}
-                              className="block w-full truncate rounded-sm text-left text-label-sm text-foreground">
+                              className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
                               {nombrePropio(p.puesto)}
                             </button>
                           ) : <span className="block truncate text-label-sm text-foreground">{nombrePropio(p.puesto)}</span>}

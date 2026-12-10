@@ -121,7 +121,7 @@ export function AsistenteComposer({
     <div className="safe-bottom-content shrink-0 pt-2">
       {/* Borde de campo (3:1), fondo de tarjeta y elevación propia (--composer-shadow) que no se sale
           de la ventana; al escribir sube 1px y la sombra crece (focus-group, globals.css). */}
-      <div className="focus-group flex items-end gap-1.5 rounded-2xl border border-input bg-card py-2 pl-3.5 pr-2 shadow-(--composer-shadow) transition-[border-color,box-shadow,transform] duration-(--motion-base-duration) ease-(--motion-ease-spring) hover:border-muted-foreground motion-reduce:transition-none">
+      <div className="focus-group flex items-end gap-1.5 rounded-(--radius-panel) border border-input bg-card py-2 pl-3.5 pr-2 shadow-(--composer-shadow) transition-[border-color,box-shadow,transform] duration-(--motion-base-duration) ease-(--motion-ease-spring) hover:border-muted-foreground motion-reduce:transition-none">
         <textarea
           ref={textareaRef}
           rows={1}

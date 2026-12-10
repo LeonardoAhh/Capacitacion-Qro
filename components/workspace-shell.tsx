@@ -11,6 +11,7 @@ import Header, { type HeaderCrumb } from "@/components/header"
 import { useRole, useUser } from "@/lib/hooks"
 import { homeFor } from "@/lib/constants/roles"
 import { WorkspaceContainer } from "@/components/ui/workspace-container"
+import { Nieve } from "@/components/navidad"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { AppTransition } from "@/components/app-transition"
 import { useActiveWorkspace } from "@/lib/hooks/useActiveWorkspace"
@@ -173,6 +174,8 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
             fullWidth={fullWidth}
           />
           <div className="workspace-stage relative isolate">
+            {/* Detrás de todo lo de main: en móvil fija a la pantalla, que es la que hace scroll. */}
+            <Nieve className="fixed inset-0 -z-10 md:absolute" />
             <main
               ref={mainRef}
               id={MAIN_CONTENT_ID}

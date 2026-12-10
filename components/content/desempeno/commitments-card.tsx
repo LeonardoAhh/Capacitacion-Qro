@@ -18,7 +18,7 @@ export function CommitmentsCard({
       <SectionTitle>{DESEMPENO.sections.compromisos}</SectionTitle>
       <p className={evaluationStyles.description}>{DESEMPENO.descriptions.compromisos}</p>
   </CardHeader>
-    <CardContent className="space-y-3 p-(--card-padding) pt-0">
+    <CardContent className="space-y-3">
       <FieldValue label={DESEMPENO.fields.commitments}>
         <p className="whitespace-pre-line">{data.compromisos || "Sin compromisos"}</p>
     </FieldValue>

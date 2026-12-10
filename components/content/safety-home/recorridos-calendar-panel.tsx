@@ -237,11 +237,11 @@ export function RecorridosCalendarPanel({ hallazgos, capturas }: {
                           : "border-primary bg-card text-foreground hover:bg-accent",
                       )}
                     >
-                      <span className="text-label-sm tabular-nums leading-none">{numero}</span>
+                      <span className="text-label-sm tabular-nums">{numero}</span>
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "text-body-sm tabular-nums leading-none",
+                          "text-body-sm tabular-nums",
                           seleccionado ? "text-primary-foreground/90" : "text-muted-foreground",
                         )}
                       >

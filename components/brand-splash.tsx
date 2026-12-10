@@ -31,21 +31,29 @@ export function BrandSplash() {
     if (document.documentElement.getAttribute(BRAND_SPLASH_ATTR) === BRAND_SPLASH_SEEN) return
     let cancelled = false
     let timer: number | undefined
+    let frame = 0
     const hide = () => {
       if (!cancelled) setVisible(false)
     }
-    // Se mide desde el final real del armado (las animaciones CSS corren desde el primer pintado,
-    // antes de hidratar), así la espera no depende de cuánto tarde en cargar la página.
-    const armado = ref.current?.getAnimations({ subtree: true }).map(a => a.finished) ?? []
-    Promise.all(armado)
-      .catch(() => undefined)
-      .then(() => {
-        if (!cancelled) timer = window.setTimeout(hide, reducedMotion ? SPLASH_REDUCED_MS : SPLASH_HOLD_MS)
-      })
+    // El armado espera en pausa (globals.css) hasta que la página ya hidrató y pintó un cuadro: el SVG
+    // se anima en el hilo principal y, si arrancara mientras carga el JavaScript, su reloj seguiría
+    // corriendo sin pintar y el logo aparecería ya armado o a medias justo antes de irse.
+    frame = window.requestAnimationFrame(() => {
+      const raiz = ref.current
+      if (cancelled || !raiz) return
+      raiz.setAttribute("data-armando", "")
+      const armado = raiz.getAnimations({ subtree: true }).map(a => a.finished)
+      Promise.all(armado)
+        .catch(() => undefined)
+        .then(() => {
+          if (!cancelled) timer = window.setTimeout(hide, reducedMotion ? SPLASH_REDUCED_MS : SPLASH_HOLD_MS)
+        })
+    })
     window.addEventListener("pointerdown", hide, { once: true })
     window.addEventListener("keydown", hide, { once: true })
     return () => {
       cancelled = true
+      window.cancelAnimationFrame(frame)
       window.clearTimeout(timer)
       window.removeEventListener("pointerdown", hide)
       window.removeEventListener("keydown", hide)

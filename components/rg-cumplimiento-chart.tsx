@@ -7,15 +7,15 @@ import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/fil
 import { DeptPctLineChart } from "@/components/dept-pct-line-chart"
 import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelChartSkeleton, PanelError } from "@/components/dashboard-panel"
 import {
-  useRgCumplimiento, QUARTERS, META_RG as META,
+  useRgCumplimiento, QUARTERS,
   colorPctRg as colorPct, type DeptDataRg as DeptData, type QuarterId,
 } from "@/lib/hooks/useRgCumplimiento"
 import { cn } from "@/lib/utils"
 
 const formatInt = (value: number) => value.toLocaleString("es-MX")
 
-function CustomTooltip({ datum: d }: { datum: DeptData }) {
-  const cumple = d.pct >= META
+function CustomTooltip({ datum: d, meta }: { datum: DeptData; meta: number }) {
+  const cumple = d.pct >= meta
   return (
     <div className={CHART_TOOLTIP_CLASS}>
       <p className="mb-1.5 truncate text-label-sm text-foreground">{nombrePropio(d.departamento)}</p>
@@ -33,7 +33,7 @@ function CustomTooltip({ datum: d }: { datum: DeptData }) {
           <span className={cn("font-semibold", cumple ? "text-chart-1-deep" : "text-destructive")}>{d.pct}%</span>
         </div>
         <p className={cn("pt-0.5", cumple ? "text-chart-1-deep" : "text-destructive")}>
-          {cumple ? `Cumple meta (≥ ${META}%)` : `Bajo meta (< ${META}%)`}
+          {cumple ? `Cumple meta (≥ ${meta}%)` : `Bajo meta (< ${meta}%)`}
         </p>
       </div>
     </div>
@@ -43,7 +43,7 @@ function CustomTooltip({ datum: d }: { datum: DeptData }) {
 export default function RgCumplimientoChart() {
   const {
     loading, error, quarter, setQuarter, año, setAño,
-    chartData, totalGeneral, pctGeneral,
+    chartData, totalGeneral, pctGeneral, meta,
     añosDisponibles, cargar,
   } = useRgCumplimiento()
 
@@ -105,9 +105,8 @@ export default function RgCumplimientoChart() {
           ) : (
             <DeptPctLineChart
               data={chartData}
-              meta={META}
-              ticks={[0, 25, 50, 70, 100]}
-              colorOf={colorPct}
+              meta={meta}
+              colorOf={pct => colorPct(pct, meta)}
               metaLabel
               header={{
                 // Título y cifra en la franja gris; el detalle de cada punto va en el tooltip.
@@ -123,7 +122,7 @@ export default function RgCumplimientoChart() {
                   )
                 },
               }}
-              renderTooltip={datum => <CustomTooltip datum={datum} />}
+              renderTooltip={datum => <CustomTooltip datum={datum} meta={meta} />}
               ariaLabel={`Cumplimiento RG-REC-048: ${pctGeneral}% en ${chartData.length} departamentos`}
               expanded={expanded}
             />

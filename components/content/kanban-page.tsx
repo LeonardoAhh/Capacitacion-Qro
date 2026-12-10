@@ -19,7 +19,7 @@ import { useKanban, type CambiosTarjeta } from "@/lib/hooks/useKanban"
 import { useUser } from "@/lib/hooks/useUser"
 import { notify } from "@/lib/notify"
 import {
-  enProgresoDe, esConcluidaAntigua, KANBAN_COLUMNAS, leerNuevaTarjeta, LIMITE_EN_PROGRESO,
+  enProgresoDe, esConcluidaAntigua, KANBAN_COLUMNAS, leerNuevaTarjeta,
   ordenarTarjetas, PARAM_TARJETA, TIPOS_POR_TABLERO,
   type DatosTarjeta, type KanbanEstado, type KanbanMiembro, type KanbanTablero, type KanbanTarjeta, type TarjetaDesde,
 } from "@/lib/kanban"
@@ -27,6 +27,7 @@ import { describeSupabaseError } from "@/lib/supabase/errors"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
 import { leerPlantillaOcupada } from "@/lib/catalogos/plantilla-autorizada"
 import { coberturaDe } from "@/lib/reclutamiento/vacantes"
+import { cargarMetas } from "@/lib/reclutamiento/parametros"
 import { Pista } from "@/components/ui/tooltip"
 
 type Vista = "tablero" | "lista"
@@ -213,9 +214,12 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
   function avisarLimite(responsableId: string | null, excluirId?: string) {
     if (!responsableId) return
     const actuales = enProgresoDe(tarjetas, responsableId, excluirId)
-    if (actuales < LIMITE_EN_PROGRESO) return
     const quien = responsableId === userId ? "Ya tienes" : `${miembrosPorId.get(responsableId)?.nombre ?? "Esta persona"} ya tiene`
-    notify.warning(`${quien} ${actuales} en progreso`, { description: `Se sugiere un máximo de ${LIMITE_EN_PROGRESO}` })
+    cargarMetas()
+      .then(({ limite_en_progreso: limite }) => {
+        if (actuales >= limite) notify.warning(`${quien} ${actuales} en progreso`, { description: `Se sugiere un máximo de ${limite}` })
+      })
+      .catch(err => console.error("No se pudo leer el límite en progreso:", err))
   }
 
   /** Cambio rápido desde el menú, con aviso de éxito o error. */

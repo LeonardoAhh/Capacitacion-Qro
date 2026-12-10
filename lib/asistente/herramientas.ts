@@ -13,6 +13,8 @@ import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
 import { SAFETY_REPORTS_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import type { TipoExportacionAsistente, TipoIncidenciaAsistente } from "./conocimiento"
 import { recuperarGuiaRelevante } from "./guia-indexada"
+import { leerMetas } from "@/lib/metas"
+import { UMBRAL_CALIFICACION_APROBATORIA } from "@/lib/types/desempeno"
 
 /** Tablero de una tarjeta como lo ve el usuario. */
 const nombreTablero = (tablero: string | null) => tablero === "reclutamiento" ? "Reclutamiento › Kanban" : "Kanban"
@@ -42,7 +44,6 @@ import { herramientasReclutamiento } from "./consultas/reclutamiento"
 
 export type { GeminiFunctionDeclaration, GeminiSchemaProperty, ToolContext } from "./consultas/base"
 
-const META_CAPACITACION = 80
 
 const PLAZO_DIAS: Record<string, number> = { "correccion inmediata": 0, "1 semana": 7, "15 dias": 15 }
 
@@ -140,7 +141,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
     declaration: {
       name: "resumen_capacitacion",
       description:
-        "Calcula en vivo el cumplimiento de cursos requeridos (aprobados, reprobados, pendientes y porcentaje vs meta 80%). Puede filtrarse por departamento.",
+        "Calcula en vivo el cumplimiento de cursos requeridos (aprobados, reprobados, pendientes y porcentaje vs meta). Puede filtrarse por departamento.",
       parameters: {
         type: "OBJECT",
         properties: {
@@ -153,6 +154,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
     },
     allowed: role => canAccessRoute(role, HOME_PATH),
     execute: async (args, { supabase }) => {
+      const { meta_capacitacion: metaCapacitacion } = await leerMetas(supabase)
       const depFiltro = typeof args.departamento === "string" ? args.departamento.trim() : ""
       const [depts, positions, posCourses, employees, empCourses] = await Promise.all([
         leerTodas<{ id: string; name: string }>(supabase, "departments", "id, name"),
@@ -241,7 +243,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
 
       return {
         alcance: targetDept ? targetDept.name : "Global",
-        meta_porcentaje: META_CAPACITACION,
+        meta_porcentaje: metaCapacitacion,
         porcentaje: pct,
         asignados,
         aprobados,
@@ -2731,6 +2733,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
     },
     allowed: role => canAccessRoute(role, HOME_PATH) || canAccessRoute(role, "/plantilla"),
     execute: async (args, ctx) => {
+      const { meta_capacitacion: metaCapacitacion } = await leerMetas(ctx.supabase)
       const { supabase, role } = ctx
       const anio = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : new Date().getFullYear()
       const hoyIso = fechaHoyIso()
@@ -2907,20 +2910,20 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         .map(s => {
           const cumplimiento = s.asignados > 0 ? Math.round((s.aprobados / s.asignados) * 100) : 100
           const promedioEval = s.evalCount > 0 ? Number((s.evalSuma / s.evalCount).toFixed(1)) : null
-          const brechaMeta = Math.max(0, META_CAPACITACION - cumplimiento)
+          const brechaMeta = Math.max(0, metaCapacitacion - cumplimiento)
           const puntajeUrgencia =
             brechaMeta * 1.4 +
             Math.min(s.pendientes, 60) * 0.6 +
             s.dnc * 3 +
             s.evalsIngresoVencidas * 4 +
             s.hallazgosVencidos * 5 +
-            (promedioEval !== null && promedioEval < 80 ? (80 - promedioEval) * 0.8 : 0)
+            (promedioEval !== null && promedioEval < UMBRAL_CALIFICACION_APROBATORIA ? (UMBRAL_CALIFICACION_APROBATORIA - promedioEval) * 0.8 : 0)
 
           const motivos: string[] = []
-          if (s.asignados > 0 && cumplimiento < META_CAPACITACION) motivos.push(`Cumplimiento en ${cumplimiento}% (${s.pendientes} cursos por aprobar)`)
+          if (s.asignados > 0 && cumplimiento < metaCapacitacion) motivos.push(`Cumplimiento en ${cumplimiento}% (${s.pendientes} cursos por aprobar)`)
           if (s.dnc > 0) motivos.push(`${s.dnc} necesidades detectadas en DNC ${anio}`)
           if (s.evalsIngresoVencidas > 0) motivos.push(`${s.evalsIngresoVencidas} evaluaciones de nuevo ingreso vencidas`)
-          if (promedioEval !== null && promedioEval < 80) motivos.push(`Promedio de desempeño de ${promedioEval}`)
+          if (promedioEval !== null && promedioEval < UMBRAL_CALIFICACION_APROBATORIA) motivos.push(`Promedio de desempeño de ${promedioEval}`)
           if (s.hallazgosVencidos > 0) motivos.push(`${s.hallazgosVencidos} hallazgos de seguridad vencidos`)
           if (s.retardos >= 10) motivos.push(`${s.retardos} retardos acumulados`)
 
@@ -2944,7 +2947,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         ctx.widgets.chart = {
           title: "Cumplimiento de capacitación por departamento",
           unit: "%",
-          target: META_CAPACITACION,
+          target: metaCapacitacion,
           items: conCursos.map(r => ({ label: r.departamento, value: r.cumplimiento_cursos_pct })),
         }
       }
@@ -2954,7 +2957,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
 
       return {
         anio,
-        meta_capacitacion_pct: META_CAPACITACION,
+        meta_capacitacion_pct: metaCapacitacion,
         prioridades: ranking.slice(0, 8),
       }
     },

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { cargarMetas } from "@/lib/reclutamiento/parametros"
 
 interface RegistroRaw {
   fecha_vencimiento_rg: string | null
@@ -16,8 +17,6 @@ export interface DeptDataRg {
   entregados: number
   pct: number
 }
-
-export const META_RG = 70
 
 export type QuarterId = "Q1" | "Q2" | "Q3" | "Q4"
 
@@ -40,8 +39,8 @@ export function currentYear(): string {
   return String(new Date().getFullYear())
 }
 
-export function colorPctRg(pct: number): string {
-  if (pct >= META_RG) return "hsl(var(--success))"
+export function colorPctRg(pct: number, meta: number): string {
+  if (pct >= meta) return "hsl(var(--success))"
   return "hsl(var(--destructive))"
 }
 
@@ -49,6 +48,7 @@ export function useRgCumplimiento() {
   const [registros, setRegistros] = useState<RegistroRaw[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [meta, setMeta] = useState(0)
   const [quarter, setQuarter] = useState<QuarterId>(currentQuarter())
   const [año, setAño] = useState(currentYear())
   const requestIdRef = useRef(0)
@@ -63,16 +63,20 @@ export function useRgCumplimiento() {
   const leer = useCallback(() => {
     const currentRequest = ++requestIdRef.current
     // Promise.resolve: el constructor de Supabase solo trae `then`.
-    return Promise.resolve(
-      supabase
-        .from("nuevo_ingreso")
-        .select("fecha_vencimiento_rg, departamento, rg_rec_048")
-        .not("fecha_vencimiento_rg", "is", null),
-    )
-      .then(({ data, error: queryError }) => {
+    return Promise.all([
+      Promise.resolve(
+        supabase
+          .from("nuevo_ingreso")
+          .select("fecha_vencimiento_rg, departamento, rg_rec_048")
+          .not("fecha_vencimiento_rg", "is", null),
+      ),
+      cargarMetas(),
+    ])
+      .then(([{ data, error: queryError }, metas]) => {
         if (queryError) throw queryError
         if (!mountedRef.current || currentRequest !== requestIdRef.current) return
         setRegistros((data ?? []) as RegistroRaw[])
+        setMeta(metas.meta_rg)
       })
       .catch((err: unknown) => {
         if (!mountedRef.current || currentRequest !== requestIdRef.current) return
@@ -131,7 +135,7 @@ export function useRgCumplimiento() {
 
   return {
     loading, error, quarter, setQuarter, año, setAño,
-    chartData, totalGeneral, pctGeneral,
+    chartData, totalGeneral, pctGeneral, meta,
     añosDisponibles, cargar,
   }
 }

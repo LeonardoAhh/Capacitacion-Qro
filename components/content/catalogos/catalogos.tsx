@@ -32,7 +32,7 @@ const SECCIONES: readonly SectionNavItem<Apartado>[] = [
   { id: "plantilla", label: "Plantilla autorizada", icon: Scale },
   { id: "reclutadores", label: "Reclutadores", icon: UserSearch },
   { id: "motivos-baja", label: "Motivos de baja", icon: UserMinus },
-  { id: "parametros", label: "Parámetros de reclutamiento", icon: SlidersHorizontal },
+  { id: "parametros", label: "Parámetros", icon: SlidersHorizontal },
 ]
 
 const NOTE = "text-body-md text-muted-foreground"

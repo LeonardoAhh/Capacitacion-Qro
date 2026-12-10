@@ -14,8 +14,8 @@ import {
   sumarDiasIso,
   type ToolDefinition,
 } from "./base"
+import { leerMetas } from "@/lib/metas"
 
-const META_CAPACITACION = 80
 const PLAZO_DIAS: Record<string, number> = { "correccion inmediata": 0, "1 semana": 7, "15 dias": 15 }
 
 const fechaLimiteHallazgo = (fecha: string | null, plazo: string | null): string | null => {
@@ -473,6 +473,7 @@ export const herramientasAnalisisAvanzado: readonly ToolDefinition[] = [
     },
     allowed: role => canAccessRoute(role, "/plantilla") || canAccessRoute(role, HOME_PATH),
     execute: async (args, ctx) => {
+      const { meta_capacitacion: metaCapacitacion } = await leerMetas(ctx.supabase)
       const { supabase, role } = ctx
       const rawDeps = Array.isArray(args.departamentos)
         ? args.departamentos.filter((d): d is string => typeof d === "string" && d.trim().length > 0).slice(0, 4)
@@ -616,7 +617,7 @@ export const herramientasAnalisisAvanzado: readonly ToolDefinition[] = [
       ctx.widgets.chart = {
         title: "Cumplimiento de capacitación",
         unit: "%",
-        target: META_CAPACITACION,
+        target: metaCapacitacion,
         items: comparativo.map(c => ({ label: c.departamento, value: c.cumplimiento_cursos_pct })),
       }
       agregarAccion(ctx, "Ver tablero de Inicio", HOME_PATH)

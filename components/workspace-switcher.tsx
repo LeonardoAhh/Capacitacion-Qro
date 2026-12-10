@@ -81,8 +81,8 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
     <>
       <AppMark className="size-6 shrink-0" />
       <span className="flex min-w-0 flex-1 flex-col text-left">
-        <span className="truncate text-label-sm leading-tight text-foreground">{title}</span>
-        <span className="truncate text-body-sm leading-tight text-muted-foreground">{subtitle}</span>
+        <span className="truncate text-label-sm text-foreground">{title}</span>
+        <span className="truncate text-body-sm text-muted-foreground">{subtitle}</span>
       </span>
     </>
   )

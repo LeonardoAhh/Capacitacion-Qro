@@ -337,7 +337,7 @@ function OptionList({
           <button
             type="button"
             onClick={onRetry}
-            className="mt-1 rounded-sm px-1.5 py-0.5 text-body-sm font-medium text-primary-text underline underline-offset-2"
+            className="mt-1 rounded-md px-1.5 py-0.5 text-body-sm font-medium text-primary-text underline underline-offset-2"
           >
             Reintentar
           </button>

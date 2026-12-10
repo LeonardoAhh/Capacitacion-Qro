@@ -53,7 +53,7 @@ function FindingDetail({
         <div className={cn(
           "relative overflow-hidden bg-muted",
           columnas
-            ? "aspect-[16/10] w-full border-b border-border md:aspect-auto md:min-h-80 md:flex-1 md:rounded-md md:border lg:min-h-[26rem]"
+            ? "aspect-[16/10] w-full border-b border-border md:aspect-auto md:min-h-80 md:flex-1 md:rounded-md md:border lg:min-h-104"
             : "border-b border-border",
         )}>
           {finding.src ? (

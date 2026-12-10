@@ -33,7 +33,7 @@ export function AsistentePregunta({ texto, onEditar }: { texto: string; onEditar
 
   if (editando && onEditar) {
     return (
-      <div className="focus-group w-full max-w-[85%] rounded-2xl border border-input bg-card p-2 shadow-(--composer-shadow) transition-[border-color,box-shadow,transform] duration-(--motion-base-duration) ease-(--motion-ease-spring) motion-reduce:transition-none">
+      <div className="focus-group w-full max-w-[85%] rounded-(--radius-panel) border border-input bg-card p-2 shadow-(--composer-shadow) transition-[border-color,box-shadow,transform] duration-(--motion-base-duration) ease-(--motion-ease-spring) motion-reduce:transition-none">
         <textarea
           ref={areaRef}
           value={borrador}
@@ -52,7 +52,7 @@ export function AsistentePregunta({ texto, onEditar }: { texto: string; onEditar
             }
           }}
           aria-label="Editar tu pregunta"
-          className="block w-full resize-none border-0 bg-transparent px-1.5 py-1 text-body-lg leading-relaxed text-foreground md:text-body-md"
+          className="block w-full resize-none border-0 bg-transparent px-1.5 py-1 text-body-lg text-foreground md:text-body-md"
         />
         <div className="flex justify-end gap-1.5 pt-1">
           <Button type="button" size="sm" variant="ghost" onClick={cancelar}>Cancelar</Button>
@@ -66,7 +66,7 @@ export function AsistentePregunta({ texto, onEditar }: { texto: string; onEditar
   // línea); en pantallas táctiles, sin hover, queda visible debajo.
   return (
     <div className="flex w-full flex-col items-end gap-1 [@media(hover:hover)]:flex-row-reverse [@media(hover:hover)]:items-center">
-      <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-muted px-3.5 py-2 text-body-md leading-relaxed text-foreground">
+      <div className="max-w-[85%] rounded-(--radius-panel) rounded-br-(--radius-control) bg-muted px-3.5 py-2 text-body-md text-foreground">
         <p className="whitespace-pre-wrap break-words">{texto}</p>
       </div>
       {onEditar && (

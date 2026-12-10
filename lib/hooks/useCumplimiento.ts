@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
 import { cargarCursosTomados, type CursoTomado } from "@/lib/capacitacion/cursos-tomados"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { APROBADO_MIN } from "@/lib/capacitacion/utils"
+import { cargarMetas } from "@/lib/reclutamiento/parametros"
 
 export interface DeptCumplimiento {
   departamento: string
@@ -91,18 +93,16 @@ export function cumplimientoPorPuesto(sourceData: ComplianceSourceData | null, d
     .sort((a, b) => b.pct - a.pct)
 }
 
-export const META = 80
-const APROBADO_MIN = 7
 
-export function colorPct(pct: number): string {
-  if (pct >= META) return "hsl(var(--success))"
-  if (pct >= 50) return "hsl(var(--warning))"
+export function colorPct(pct: number, meta: number, alerta: number): string {
+  if (pct >= meta) return "hsl(var(--success))"
+  if (pct >= alerta) return "hsl(var(--warning))"
   return "hsl(var(--destructive))"
 }
 
-export function textColorPct(pct: number): string {
-  if (pct >= META) return "text-success"
-  if (pct >= 50) return "text-warning-deep"
+export function textColorPct(pct: number, meta: number, alerta: number): string {
+  if (pct >= meta) return "text-success"
+  if (pct >= alerta) return "text-warning-deep"
   return "text-destructive"
 }
 
@@ -122,6 +122,8 @@ export function useCumplimiento() {
   const [totalEmpleadosConPuesto, setTotalEmpleadosConPuesto] = useState(0)
   const [deptData, setDeptData] = useState<DeptCumplimiento[]>([])
   const [sourceData, setSourceData] = useState<ComplianceSourceData | null>(null)
+  const [meta, setMeta] = useState(0)
+  const [alerta, setAlerta] = useState(0)
   const requestIdRef = useRef(0)
   const mountedRef = useRef(true)
 
@@ -140,9 +142,12 @@ export function useCumplimiento() {
       fetchAllRows<EmployeeRow>("employees", "id, nombre, puesto, departamento, fecha_ingreso"),
       // Descarga compartida con Cursos impartidos y Horas; aquí solo los de la plantilla actual.
       cargarCursosTomados().then(filas => filas.filter((fila): fila is CursoTomado & EmployeeCourseRow => Boolean(fila.employee_id))),
+      cargarMetas(),
     ])
-      .then(([depts, positions, posCourses, employees, empCourses]) => {
+      .then(([depts, positions, posCourses, employees, empCourses, metas]) => {
         if (!mountedRef.current || currentRequest !== requestIdRef.current) return
+        setMeta(metas.meta_capacitacion)
+        setAlerta(metas.alerta_capacitacion)
         setDepartments(depts.sort((a, b) => a.name.localeCompare(b.name)))
 
         const deptNameToId = new Map<string, string>()
@@ -241,6 +246,6 @@ export function useCumplimiento() {
     loading, error, departments, deptData,
     totalAsignados, totalAprobados,
     totalEmpleados, totalEmpleadosConPuesto,
-    sourceData, cargar,
+    sourceData, meta, alerta, cargar,
   }
 }

@@ -139,7 +139,7 @@ export function CapPositionsTab({
                   <TableRow key={pos.id} className="cursor-pointer" onClick={() => { abrirPuesto(); router.push(href) }}>
                     <TableCell>
                       <Link href={href} onClick={event => { event.stopPropagation(); abrirPuesto() }} aria-label={`Ver cursos de ${nombrePropio(pos.name)}`}
-                        className="block truncate rounded-sm text-label-sm text-foreground">
+                        className="block truncate rounded-md text-label-sm text-foreground">
                         {nombrePropio(pos.name)}
                       </Link>
                       {dept && <span className="block truncate text-body-sm text-muted-foreground sm:hidden">{dept}</span>}

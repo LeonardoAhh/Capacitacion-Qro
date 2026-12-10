@@ -146,7 +146,7 @@ export function AsistenteScrollArea({
             whileHover={reduced ? undefined : { y: -2 }}
             whileTap={reduced ? undefined : { scale: 0.92 }}
             transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 30 }}
-            className="touch-target absolute bottom-3 left-1/2 z-10 -ml-4.5 grid size-9 place-items-center rounded-full border bg-card text-foreground shadow-(--floating-shadow) hover:shadow-(--floating-shadow-hover)"
+            className="touch-target absolute bottom-3 left-1/2 z-10 -ml-4.5 grid size-9 place-items-center rounded-md border bg-card text-foreground shadow-(--floating-shadow) hover:shadow-(--floating-shadow-hover)"
           >
             <AnimatePresence mode="wait" initial={false}>
               {respondiendo ? (

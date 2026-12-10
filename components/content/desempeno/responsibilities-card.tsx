@@ -20,7 +20,7 @@ export function ResponsibilitiesCard({
       <SectionTitle>{`${DESEMPENO.sections.cumplimiento} (${EVALUATION_WEIGHTS.cumplimiento * 100}%)`}</SectionTitle>
       <p className={evaluationStyles.description}>{DESEMPENO.descriptions.cumplimiento}</p>
     </CardHeader>
-    <CardContent className="p-(--card-padding) pt-0">
+    <CardContent>
       <div className="overflow-x-auto">
         <Table>
           <caption className="sr-only">Evaluación de Cumplimiento de Responsabilidades</caption>

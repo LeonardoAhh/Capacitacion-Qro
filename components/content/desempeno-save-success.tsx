@@ -44,8 +44,8 @@ export function DesempenoSaveSuccess({ visible, nombre, calificacion, onPrint, o
           <p className="break-words text-body-md text-muted-foreground">{nombre ? `${nombrePropio(nombre)} · ` : ""}{calificacion !== undefined ? `${calificacion}% · ${approved ? "Resultado aprobatorio" : "Requiere seguimiento"}` : "Lista para imprimir"}</p>
           {firmada && <Badge variant="success" size="sm" icon={PenLine} className="mt-2">Firmada en pantalla</Badge>}
           {firmada
-            ? onUnsign && <button type="button" onClick={onUnsign} className="mt-2 block rounded-sm text-label-sm text-foreground underline-offset-4 hover:underline">Quitar firmas para corregir</button>
-            : onEdit && <button type="button" onClick={onEdit} className="mt-2 rounded-sm text-label-sm text-foreground underline-offset-4 hover:underline">Corregir datos</button>}
+            ? onUnsign && <button type="button" onClick={onUnsign} className="mt-2 block rounded-md text-label-sm text-foreground underline-offset-4 hover:underline">Quitar firmas para corregir</button>
+            : onEdit && <button type="button" onClick={onEdit} className="mt-2 rounded-md text-label-sm text-foreground underline-offset-4 hover:underline">Corregir datos</button>}
         </div>
       </div>
       <div className="grid grid-cols-1 gap-2 sm:flex sm:shrink-0">

@@ -96,9 +96,9 @@ export function ChangelogButton({ triggerClassName, iconBoxClassName, iconClassN
               className="group ui-floating-surface relative flex w-full items-center gap-2.5 px-2.5 py-2 text-left transition-colors hover:bg-muted"
             >
               <FrogMascotLazy state="idle" tamano="chica" showTag={false} className="pointer-events-none shrink-0" />
-              <span className="min-w-0 flex-1 space-y-0.5">
-                <span className="block text-body-sm font-medium leading-tight text-foreground">Hay algo importante</span>
-                <span className="block text-body-sm leading-tight text-muted-foreground">Toca para leerlo</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-body-sm font-medium text-foreground">Hay algo importante</span>
+                <span className="block text-body-sm text-muted-foreground">Toca para leerlo</span>
               </span>
               <span
                 aria-hidden="true"
@@ -221,7 +221,7 @@ export function Changelog() {
             {novedad.interactiva ? (
               // Presentación interactiva: mismo alto que las demás para que el modal no salte al paginar.
               // En el teléfono todo el cuerpo se desplaza (no cabe en un alto fijo); desde sm, alto fijo.
-              <div className="min-h-0 flex-1 overflow-y-auto bg-card sm:h-[21rem] sm:flex-none sm:overflow-visible">
+              <div className="min-h-0 flex-1 overflow-y-auto bg-card sm:h-84 sm:flex-none sm:overflow-visible">
                 {novedad.interactiva === "cierre" ? (
                   <NovedadCierre />
                 ) : novedad.interactiva === "firma" ? (
@@ -252,7 +252,7 @@ export function Changelog() {
                 )}
               </div>
             ) : (
-            <div className="grid min-h-0 flex-1 grid-cols-1 bg-card sm:h-[21rem] sm:flex-none sm:grid-cols-[12.5rem_minmax(0,1fr)]">
+            <div className="grid min-h-0 flex-1 grid-cols-1 bg-card sm:h-84 sm:flex-none sm:grid-cols-[--spacing(50)_minmax(0,1fr)]">
               <div className="border-b border-border px-4 py-3 sm:border-b-0 sm:border-r sm:px-3 sm:py-4">
                 <Select
                   value={seccionActiva?.[0] ?? ""}
@@ -294,7 +294,7 @@ export function Changelog() {
                 </nav>
               </div>
 
-              <div className="min-h-[15rem] overflow-y-auto px-4 py-4 sm:min-h-0 sm:px-6">
+              <div className="min-h-60 overflow-y-auto px-4 py-4 sm:min-h-0 sm:px-6">
                 {seccionActiva && (
                   <section
                     key={`${novedad.id}-${seccionActiva[0]}`}

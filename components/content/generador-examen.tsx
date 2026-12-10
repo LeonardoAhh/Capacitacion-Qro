@@ -228,7 +228,7 @@ export default function GeneradorExamenContent() {
       {empleadoSeleccionado && (
         <>
           <Card className="border-primary">
-            <CardContent className="flex items-center gap-3 p-6">
+            <CardContent className="flex items-center gap-3 p-(--card-padding)">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card">
                 <User aria-hidden="true" className="size-4.5 text-primary-text" />
               </div>

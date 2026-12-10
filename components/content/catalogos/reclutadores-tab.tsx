@@ -83,7 +83,7 @@ export function ReclutadoresTab() {
                 <TableRow key={r.id} className="cursor-pointer" onClick={() => setEditando(r)}>
                   <TableCell>
                     <button type="button" onClick={event => { event.stopPropagation(); setEditando(r) }}
-                      className="block w-full truncate rounded-sm text-left text-label-sm text-foreground">
+                      className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
                       {nombrePropio(r.nombre)}
                     </button>
                     <span className="block truncate text-body-sm text-muted-foreground sm:hidden">{r.nombre_corto}</span>

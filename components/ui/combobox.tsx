@@ -152,7 +152,7 @@ export function Combobox({
                 <Pista key={option.value} texto={option.label}><li id={`${listId}-${index}`} role="option" aria-selected={option.value === value}
                   onMouseDown={event => event.preventDefault()}
                   onMouseEnter={() => setActivo(index)} onClick={() => elegir(option)}
-                  className={cn("flex min-h-(--control-height) cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5", index === activo && "bg-muted")}>
+                  className={cn("flex min-h-(--control-height) cursor-pointer items-center gap-2 rounded-md px-2 py-1.5", index === activo && "bg-muted")}>
                   <span className="grid min-w-0 flex-1 gap-0.5">
                     <span className="truncate text-body-md text-foreground">{option.content ?? option.label}</span>
                     {option.description && <span className="truncate text-body-sm text-muted-foreground">{option.description}</span>}

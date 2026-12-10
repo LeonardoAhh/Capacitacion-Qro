@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils"
 import { congelarMain } from "@/lib/congelar-main"
 import { DESKTOP_NAV_ID, isActiveRoute, MOBILE_NAV_ID, SETTINGS_PATH, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
 import { WorkspaceBrand } from "@/components/workspace-switcher"
+import { Guirnalda } from "@/components/navidad"
 import { ChangelogButton } from "@/components/changelog"
 import { SidebarNav } from "@/components/sidebar-nav"
 import { KanbanAvisos } from "@/components/kanban-avisos"
@@ -316,6 +317,7 @@ export default function Sidebar({
                   triggerClassName={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)} iconBoxClassName={SIDEBAR_ICON_BOX} iconClassName={SIDEBAR_ICON} />
               </div>
             )}
+            <Guirnalda className="shrink-0 px-3 pb-2" />
             <div className="safe-bottom-content mx-3 shrink-0 border-t border-sidebar-border pt-2">
               {isEvaluador ? (
                 <SidebarEvaluadorFooter
@@ -366,6 +368,7 @@ export default function Sidebar({
               triggerClassName={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)} iconBoxClassName={SIDEBAR_ICON_BOX} iconClassName={SIDEBAR_ICON} />
           </div>
         )}
+        <Guirnalda className="shrink-0 px-3 pb-2" />
         <div className="mx-3 shrink-0 border-t border-sidebar-border py-2">
           {isEvaluador ? (
             <SidebarEvaluadorFooter

@@ -19,6 +19,7 @@ import {
   DEFINICIONES, cargarParametrosReclutamiento, guardarParametro, validarParametro,
   type ClaveParametro, type DefinicionParametro, type ParametrosReclutamiento, type ReglaFestivo,
 } from "@/lib/reclutamiento/parametros"
+import type { DiaMes } from "@/lib/temporada-navidad"
 
 const MES = new Intl.DateTimeFormat("es-MX", { month: "long", timeZone: "UTC" })
 const DIA_SEMANA = new Intl.DateTimeFormat("es-MX", { weekday: "long", timeZone: "UTC" })
@@ -38,12 +39,13 @@ function valorLegible(def: DefinicionParametro, p: ParametrosReclutamiento): str
   if (def.tipo === "dias") return `${valor} ${valor === 1 ? "día" : "días"}`
   if (def.tipo === "lista") return `${(valor as string[]).length} ${def.clave === "fuentes" ? "fuentes" : "textos"}`
   if (def.tipo === "festivos") return `${(valor as ReglaFestivo[]).length} festivos`
+  if (def.tipo === "dia_mes") return `${(valor as DiaMes).dia} de ${MES.format(Date.UTC(2026, (valor as DiaMes).mes - 1, 1))}`
   return String(valor)
 }
 
 /**
- * Parámetros de Reclutamiento (solo dev): metas, umbrales de color, fuentes, política y festivos
- * que antes estaban escritos en el código. Clic en un renglón abre su editor; se guarda uno a la vez.
+ * Parámetros (solo dev): metas, umbrales de color, fuentes, política y festivos de Reclutamiento,
+ * y las metas de Capacitación, Seguridad y Kanban, que antes estaban escritos en el código. Clic en un renglón abre su editor; se guarda uno a la vez.
  */
 export function ParametrosTab() {
   const [parametros, setParametros] = useState<ParametrosReclutamiento | null>(null)
@@ -69,7 +71,7 @@ export function ParametrosTab() {
     <>
       <Card className="min-w-0 overflow-hidden">
         <Table className="table-fixed">
-          <caption className="sr-only">Parámetros de Reclutamiento; elige uno para editarlo</caption>
+          <caption className="sr-only">Parámetros; elige uno para editarlo</caption>
           <TableHeader>
             <TableRow>
               <TableHead scope="col">Parámetro</TableHead>
@@ -82,7 +84,7 @@ export function ParametrosTab() {
               <TableRow key={def.clave} className="cursor-pointer" onClick={() => setEditando(def)}>
                 <TableCell>
                   <button type="button" onClick={event => { event.stopPropagation(); setEditando(def) }}
-                    className="block w-full truncate rounded-sm text-left text-label-sm text-foreground">
+                    className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
                     {def.nombre}
                   </button>
                   <span className="block truncate text-body-sm text-muted-foreground">{def.descripcion}</span>
@@ -101,18 +103,20 @@ export function ParametrosTab() {
 }
 
 /** Borrador del editor: números como texto (se escriben a medias), listas como renglones. */
-type Borrador = string | ReglaFestivo[]
+type Borrador = string | ReglaFestivo[] | DiaMes
 
 function aBorrador(def: DefinicionParametro, p: ParametrosReclutamiento): Borrador {
   const valor = p[def.clave]
   if (def.tipo === "lista") return (valor as string[]).join("\n")
   if (def.tipo === "festivos") return (valor as ReglaFestivo[]).map(regla => ({ ...regla }))
+  if (def.tipo === "dia_mes") return { ...(valor as DiaMes) }
   return String(valor)
 }
 
 function deBorrador(def: DefinicionParametro, borrador: Borrador): ParametrosReclutamiento[ClaveParametro] {
   if (def.tipo === "lista") return (borrador as string).split("\n").map(t => t.trim()).filter(Boolean)
   if (def.tipo === "festivos") return (borrador as ReglaFestivo[]).map(regla => ({ ...regla, label: regla.label.trim() }))
+  if (def.tipo === "dia_mes") return borrador as DiaMes
   if (def.tipo === "fuente") return borrador as string
   return (borrador as string).trim() === "" ? Number.NaN : Number(borrador)
 }
@@ -189,6 +193,24 @@ function ParametroDialog({ def, parametros, onClose, onGuardado }: {
           </div>
         )}
         {def?.tipo === "festivos" && Array.isArray(borrador) && <EditorFestivos reglas={borrador} onChange={cambiar} />}
+        {def?.tipo === "dia_mes" && typeof borrador === "object" && !Array.isArray(borrador) && (
+          <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
+            <div className="space-y-2">
+              <Label htmlFor={campoId}>Mes</Label>
+              <Select value={String(borrador.mes)} onValueChange={mes => cambiar({ ...borrador, mes: Number(mes) })}>
+                <SelectTrigger id={campoId}><SelectValue /></SelectTrigger>
+                <SelectContent className="max-h-60">{MESES.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={`${campoId}-dia`}>Día</Label>
+              <Input id={`${campoId}-dia`} type="number" min={1} max={31} inputMode="numeric" value={String(borrador.dia)}
+                aria-invalid={Boolean(problema) || undefined}
+                onChange={event => cambiar({ ...borrador, dia: Number(event.target.value) })}
+                onKeyDown={event => { if (event.key === "Enter") void guardar() }} />
+            </div>
+          </div>
+        )}
         {problema && <p role="alert" className="text-body-sm text-destructive">{problema}</p>}
       </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} saving={guardando} />

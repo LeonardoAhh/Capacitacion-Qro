@@ -164,7 +164,7 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
               {/* El botón da acceso con teclado; toda la fila también responde al clic. */}
               <button type="button" aria-haspopup="dialog" aria-label={`Ver evaluaciones de ${nombrePropio(item.nombre)}`}
                 onClick={event => { event.stopPropagation(); onSelectId(item.dbId); }}
-                className="block w-full min-w-0 rounded-sm text-left">
+                className="block w-full min-w-0 rounded-md text-left">
                 <EmployeeCell numero={item.numero} nombre={item.nombre} hidden={[
                   { text: proxima && `Límite ${formatDate(proxima.entry.fecha)}`, from: "sm" },
                   { text: proxima?.entry.periodo, from: "md" },

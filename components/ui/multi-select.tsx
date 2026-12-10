@@ -70,7 +70,7 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
             <>
               <span
                 aria-hidden="true"
-                className="shrink-0 rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-body-sm font-medium leading-none tabular-nums text-foreground"
+                className="shrink-0 rounded-md border border-border bg-secondary px-1.5 py-0.5 text-body-sm font-medium tabular-nums text-foreground"
               >
                 +{selected.length - 1}
               </span>
@@ -86,7 +86,7 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
         </DropdownMenuTrigger></Pista>
         <DropdownMenuContent
           align="start"
-          className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-[var(--radix-dropdown-menu-trigger-width)] min-w-[8rem]"
+          className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-[var(--radix-dropdown-menu-trigger-width)] min-w-32"
         >
           {options.length === 0 ? (
             <p className="px-2 py-2 text-body-sm text-muted-foreground">{emptyLabel}</p>

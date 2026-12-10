@@ -56,6 +56,7 @@ Chart and sidebar semantic colors are defined as theme tokens in `app/globals.cs
 ### Brand & Accent
 - **Ink** (`{colors.primary}` / `{colors.ink}` — #171717): the brand's defining near-black. Headings, primary CTA fill, logo, and the darkest text tier. Paired with `{colors.on-primary}` (white).
 - **Vercel Blue** (`{colors.link}` — #0070f3): the link and accent blue — inline links and pricing highlights. It is also the workspace `--primary`: actions and selected states (focus rings use the neutral `--ring`, muted-foreground). Darker press tone `{colors.link-deep}` (#0761d1), pale wash `{colors.link-soft}` (#d3e5ff).
+- **Navidad accent** (Apariencia, `data-light-accent` / `data-dark-accent="navidad"`): cranberry red `hsl(345 70% 38%)` light (7.4:1 with white) and `hsl(345 85% 78%)` dark, darker and pinker than `--destructive` so delete actions stay recognizable. Choosing it also shows the seasonal ornaments (`components/navidad.tsx`): snow behind main's content (never over cards; hidden with reduced motion), a line-drawn garland at the foot of the sidebar (boot, candy cane, gift, bauble, wrapped candy, ink lines with `--primary` details) and a hat on the frog. The login shows snow and garland for everyone between the dates in Catálogos › Parámetros (`.temporada-navidad`). State colors, charts, prints and the logo never change with the season.
 - **Violet** (`{colors.violet}` — #7928ca), **Cyan** (`{colors.cyan}` — #50e3c2), **Pink** (`{colors.pink}` — #ff0080), **Magenta** (`{colors.magenta}` — #eb367f): the chromatic accent family, used sparingly for illustration accents and as mesh-gradient stops, never as chrome fills.
 
 ### Surface
@@ -189,7 +190,8 @@ The hero **mesh gradient** is a soft multi-stop bloom of the brand accent colors
 | Token | Value | Use |
 |---|---|---|
 | `{rounded.none}` | 0px | Full-bleed bands, dividers |
-| `{rounded.sm}` | 6px | Nav / app buttons, inputs |
+| `{rounded.xs}` | 4px | Marks of 16px or less only (`rounded-sm`): legend dots and swatches, progress bars, checkboxes, count badges, the typing cursor. Anything clickable or with text (links, chips, inline code, menu options) takes `{rounded.sm}` |
+| `{rounded.sm}` | 6px | Nav / app buttons, inputs | (`rounded-md`) and clickable text, chips and inline code |
 | `{rounded.md}` | 10px | Cards, panels and code blocks (`rounded-xl`, `--radius-xl` and `--radius-card` in globals.css; Planta tightens the 12px default for a machined look) |
 | `{rounded.lg}` | 16px | Pricing cards, larger panels |
 | `{rounded.pill-category}` | 64px | Category-tab pills (AI Apps / Web Apps) |
@@ -417,7 +419,7 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 - Each reply ends in one footer row (`asistente-pie.tsx`): its links and downloads first, then how many sources it checked and how long it took ("1 fuente · 4s", expands to the list), Copiar and, on the last reply, Regenerar (also after a stopped reply); the group wraps as a whole and always sits in the same place. While a reply is being worked on, the live step with its spinner sits on top instead. With a mouse, Editar appears beside your last question on hover or keyboard focus; on touch screens it stays visible under it (Enter sends, Escape cancels without closing the chat) and replaces the answer that followed.
 - Turns read in pairs: a question sits close to its answer (12px) and farther from the previous turn (24px, 20px dense).
 - While a reply streams, an unclosed message block or a table still arriving is held back until complete, so nothing changes shape in front of the reader. Table quantities of 4 digits or more get thousands separators (1,240), except in key columns (No., año, clave).
-- The composer is treated like any field: `border-input`, card fill, hover `border-muted-foreground` and the single app focus outline. No translucent fills: the chart sits on the hairline only and its target line is `muted-foreground`.
+- The composer is treated like any field: `border-input`, card fill, hover `border-muted-foreground` and the single app focus outline. Composer and question bubbles take `{rounded.lg}` (`--radius-panel`, 16px) as larger panels; the bubble's corner toward the sender is `--radius-control` (6px). No translucent fills: the chart sits on the hairline only and its target line is `muted-foreground`.
 - The composer stays writable while a reply arrives; only sending is blocked and the button stops the reply. An error keeps the question in the thread and shows one quiet line above the composer (small `text-destructive` icon, a short sentence, Reintentar), never a boxed alert. Error copy is plain and short ("No pude responder ahora.", "Sin conexión. Revisa tu internet."): no status codes, service names or configuration; those go to the server logs.
 - The thread follows a reply only while the reader is at the end; scrolling up leaves them there with an "Ir al final" button. A new or edited question brings the thread back to the end.
 

@@ -10,6 +10,7 @@ import { hoyISO } from "@/lib/fechas"
 import { useRole } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { cargarMetas } from "@/lib/reclutamiento/parametros"
 import {
   actualizarAccidente, cargarAccidentes, crearAccidente, eliminarAccidente, enRacha, marcadorAccidente, pendientesSeguimiento, racha, resumenMes, TONO_RACHA,
   type Accidente, type DatosAccidente,
@@ -38,6 +39,7 @@ export function SaludOcupacionalPage() {
   const [accidentes, setAccidentes] = useState<Accidente[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState("")
+  const [meta, setMeta] = useState(0)
 
   const recargar = useCallback(async () => {
     setLoading(true)
@@ -54,8 +56,8 @@ export function SaludOcupacionalPage() {
 
   useEffect(() => {
     let active = true
-    cargarAccidentes()
-      .then(rows => { if (active) { setAccidentes(rows); setLoadError("") } })
+    Promise.all([cargarAccidentes(), cargarMetas()])
+      .then(([rows, metas]) => { if (active) { setAccidentes(rows); setMeta(metas.meta_incidentes_mes); setLoadError("") } })
       .catch(err => { if (active) setLoadError(describeSupabaseError(err, "No se pudieron cargar los accidentes")) })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
@@ -64,7 +66,7 @@ export function SaludOcupacionalPage() {
   const listo = !loading && !loadError
 
   const rachaActual = useMemo(() => racha(accidentes, hoy), [accidentes, hoy])
-  const resumen = useMemo(() => resumenMes(accidentes, month), [accidentes, month])
+  const resumen = useMemo(() => resumenMes(accidentes, month, meta), [accidentes, month, meta])
   const pendientes = useMemo(() => pendientesSeguimiento(accidentes), [accidentes])
   const marcadores = useMemo<CalendarEvent[]>(() => accidentes.map(accidente => {
     const { icon, text } = marcadorAccidente(accidente)

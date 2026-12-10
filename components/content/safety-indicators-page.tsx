@@ -15,7 +15,8 @@ import { RecorridosCalendarPanel } from "@/components/content/safety-home/recorr
 import { hoyISO } from "@/lib/fechas"
 import { MESES } from "@/lib/plan-anual"
 import { listarResumenCapturas, type CapturaResumen } from "@/lib/recorrido/bandeja"
-import { cargarAccidentes, META_INCIDENTES_MES, racha, type Accidente } from "@/lib/salud-ocupacional"
+import { cargarAccidentes, racha, type Accidente } from "@/lib/salud-ocupacional"
+import { cargarMetas } from "@/lib/reclutamiento/parametros"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { cn } from "@/lib/utils"
 
@@ -167,18 +168,18 @@ const ACCIDENTES_SERIES: readonly LineSeries<PuntoMes>[] = [
   },
 ]
 
-function MesTooltip({ punto }: { punto: PuntoMes }) {
+function MesTooltip({ punto, meta }: { punto: PuntoMes; meta: number }) {
   return (
     <div className={CHART_TOOLTIP_CLASS}>
       <p className="mb-1 text-label-sm text-foreground">{punto.nombre}</p>
       <p className="text-muted-foreground">
-        {punto.accidentes === 1 ? "1 accidente" : `${punto.accidentes} accidentes`} · meta {META_INCIDENTES_MES}
+        {punto.accidentes === 1 ? "1 accidente" : `${punto.accidentes} accidentes`} · meta {meta}
       </p>
     </div>
   )
 }
 
-function AccidentesPanel({ accidentes }: { accidentes: Accidente[] }) {
+function AccidentesPanel({ accidentes, meta }: { accidentes: Accidente[]; meta: number }) {
   const hoy = hoyISO()
   const anioActual = hoy.slice(0, 4)
   const anios = [...new Set([anioActual, ...accidentes.map(accidente => accidente.fecha.slice(0, 4))])].sort((a, b) => Number(b) - Number(a))
@@ -189,7 +190,7 @@ function AccidentesPanel({ accidentes }: { accidentes: Accidente[] }) {
     return { mes, nombre, accidentes: accidentes.filter(accidente => accidente.fecha.startsWith(mes)).length }
   })
   const totalAnio = puntos.reduce((sum, punto) => sum + punto.accidentes, 0)
-  const mesesSobreMeta = puntos.filter(punto => punto.accidentes > META_INCIDENTES_MES).length
+  const mesesSobreMeta = puntos.filter(punto => punto.accidentes > meta).length
   const rachaActual = racha(accidentes, hoy).actual
 
   const filterFields: FilterFieldDef[] = [
@@ -229,9 +230,9 @@ function AccidentesPanel({ accidentes }: { accidentes: Accidente[] }) {
             data={puntos}
             series={ACCIDENTES_SERIES}
             getXLabel={punto => punto.nombre.slice(0, 3)}
-            ariaLabel={`Accidentes por mes en ${anio}: ${totalAnio} en total, meta de ${META_INCIDENTES_MES} al mes`}
+            ariaLabel={`Accidentes por mes en ${anio}: ${totalAnio} en total, meta de ${meta} al mes`}
             allowDecimals={false}
-            referenceLine={{ value: META_INCIDENTES_MES, label: `Meta ${META_INCIDENTES_MES}` }}
+            referenceLine={{ value: meta, label: `Meta ${meta}` }}
             plotClassName={panelChartClass(expanded, "h-72")}
             className={cn(expanded && "flex-1")}
             header={{
@@ -241,10 +242,10 @@ function AccidentesPanel({ accidentes }: { accidentes: Accidente[] }) {
                 return `${formatInt(count)} ${count === 1 ? "accidente" : "accidentes"}`
               },
               caption: active => active
-                ? active.accidentes > META_INCIDENTES_MES
-                  ? `Sobre la meta mensual (${META_INCIDENTES_MES})`
-                  : `Dentro de la meta mensual (${META_INCIDENTES_MES})`
-                : `Meta máxima: ${META_INCIDENTES_MES} por mes`,
+                ? active.accidentes > meta
+                  ? `Sobre la meta mensual (${meta})`
+                  : `Dentro de la meta mensual (${meta})`
+                : `Meta máxima: ${meta} por mes`,
               trailing: (
                 <dl className="flex items-center divide-x divide-border">
                   <div className="px-3.5 first:pl-0 last:pr-0">
@@ -258,7 +259,7 @@ function AccidentesPanel({ accidentes }: { accidentes: Accidente[] }) {
                 </dl>
               ),
             }}
-            renderTooltip={punto => <MesTooltip punto={punto} />}
+            renderTooltip={punto => <MesTooltip punto={punto} meta={meta} />}
           />
         </div>
       )}
@@ -268,19 +269,20 @@ function AccidentesPanel({ accidentes }: { accidentes: Accidente[] }) {
 
 /** Indicadores de Seguridad e Higiene: hallazgos, calendario de recorridos y accidentes por mes. */
 export function SafetyIndicatorsPage() {
-  const [datos, setDatos] = useState<{ hallazgos: FindingSummary[]; capturas: CapturaResumen[]; accidentes: Accidente[] } | null>(null)
+  const [datos, setDatos] = useState<{ hallazgos: FindingSummary[]; capturas: CapturaResumen[]; accidentes: Accidente[]; meta: number } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [seccion, setSeccion] = useState<Seccion>("hallazgos")
 
   // Solo cambia el estado después del primer await; `cargar` marca antes la carga.
   const leer = useCallback(async () => {
     try {
-      const [hallazgos, capturas, accidentes] = await Promise.all([
+      const [hallazgos, capturas, accidentes, metas] = await Promise.all([
         loadFindingSummaries(),
         listarResumenCapturas().catch(() => [] as CapturaResumen[]),
         cargarAccidentes(),
+        cargarMetas(),
       ])
-      setDatos({ hallazgos, capturas, accidentes })
+      setDatos({ hallazgos, capturas, accidentes, meta: metas.meta_incidentes_mes })
     } catch (caught) {
       setError(describeSupabaseError(caught, "No se pudieron cargar los indicadores"))
     }
@@ -309,7 +311,7 @@ export function SafetyIndicatorsPage() {
         ? <HallazgosPanel hallazgos={datos.hallazgos} />
         : seccion === "recorridos"
           ? <RecorridosCalendarPanel hallazgos={datos.hallazgos} capturas={datos.capturas} />
-          : <AccidentesPanel accidentes={datos.accidentes} />}
+          : <AccidentesPanel accidentes={datos.accidentes} meta={datos.meta} />}
     </SectionNavLayout>
   )
 }

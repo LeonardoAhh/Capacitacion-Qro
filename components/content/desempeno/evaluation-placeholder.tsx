@@ -26,7 +26,7 @@ export function EvaluationPlaceholder() {
               <Skeleton className={cn(GHOST, "h-6 w-20")} />
             </div>
           </CardHeader>
-          <CardContent className="grid gap-x-6 gap-y-4 p-(--card-padding) pt-0 sm:grid-cols-2">
+          <CardContent className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             {FIELDS.map(label => <div key={label} className="space-y-1.5">
                 <p className={evaluationStyles.fieldLabel}>{label}</p>
                 <Skeleton className={cn(GHOST, "h-5 w-3/4")} />

@@ -77,7 +77,7 @@ export function MotivosBajaTab() {
                       <TableRow key={m.id} className="cursor-pointer" onClick={() => setEditando(m)}>
                         <TableCell>
                           <button type="button" onClick={event => { event.stopPropagation(); setEditando(m) }}
-                            className="block w-full truncate rounded-sm text-left text-label-sm text-foreground">
+                            className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
                             {m.motivo}
                           </button>
                         </TableCell>

@@ -104,7 +104,7 @@ export function NovedadConversada({ temas, etiqueta, onProbar }: {
               transition={{ duration: reduced ? 0 : 0.15 }}>
               {funcion.pregunta && (
                 <motion.p initial={entrar} animate={{ opacity: 1, y: 0 }}
-                  className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-muted px-3.5 py-2 text-body-md text-foreground">
+                  className="ml-auto w-fit max-w-[85%] rounded-(--radius-panel) rounded-br-(--radius-control) bg-muted px-3.5 py-2 text-body-md text-foreground">
                   {funcion.pregunta}
                 </motion.p>
               )}

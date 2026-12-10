@@ -5,6 +5,7 @@ import { z } from "zod"
 import { canAccessRoute, toAppRole, type AppRole } from "@/lib/constants/roles"
 import { clavePuesto } from "@/lib/catalogos/organizacion"
 import { getTodayInTimeZone } from "@/lib/cumpleanos"
+import { leerMetas } from "@/lib/metas"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
 import { exportarCumplimientoEvaluaciones } from "@/lib/asistente/consultas/exportar-cumplimiento"
@@ -309,6 +310,7 @@ export async function POST(request: Request) {
 
     if (report === "cumplimiento_capacitacion") {
       const depFiltro = strParam("departamento")
+      const { meta_capacitacion: metaCapacitacion } = await leerMetas(supabase)
       const [depts, positions, posCourses, employees, empCourses] = await Promise.all([
         leerTodas<{ id: string; name: string }>(supabase, "departments", "id, name"),
         leerTodas<{ id: string; name: string; department_id: string }>(supabase, "positions", "id, name, department_id"),
@@ -369,7 +371,7 @@ export async function POST(request: Request) {
       const payload: DatosExportacionAsistente = {
         filename: `cumplimiento-capacitacion-${hoyIso}`,
         title: targetDept ? `CUMPLIMIENTO POR PUESTO: ${targetDept.name}` : "CUMPLIMIENTO GENERAL POR DEPARTAMENTO",
-        subtitle: `META: 80% · FECHA: ${hoyIso}`,
+        subtitle: `META: ${metaCapacitacion}% · FECHA: ${hoyIso}`,
         columns: [
           { key: "unidad", header: targetDept ? "PUESTO" : "DEPARTAMENTO", width: 28 },
           { key: "asignados", header: "ASIGNADOS", width: 14 },

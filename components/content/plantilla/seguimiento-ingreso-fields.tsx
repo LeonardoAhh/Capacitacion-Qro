@@ -13,7 +13,7 @@ export interface SeguimientoValue {
 }
 
 /** Misma etiqueta que `Label` para los datos que no son campo (en solo lectura). */
-const ETIQUETA = "text-body-md font-medium leading-none text-foreground"
+const ETIQUETA = "text-body-md font-medium text-foreground"
 
 /** Etiqueta con su fecha clave a la derecha, en corto ("Vence 4 dic"), en lugar de una línea abajo. */
 function EtiquetaConFecha({ htmlFor, label, hint, alerta }: { htmlFor?: string; label: string; hint: string; alerta?: boolean }) {

@@ -56,7 +56,7 @@ export interface ToolDefinition {
   execute: (args: Record<string, unknown>, ctx: ToolContext) => Promise<Record<string, unknown>>
 }
 
-export const APROBADO_MIN = 7
+export { APROBADO_MIN } from "@/lib/capacitacion/utils"
 
 export const normalizar = (texto: string) =>
   texto

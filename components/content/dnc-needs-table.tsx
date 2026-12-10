@@ -49,7 +49,7 @@ const PINNED_START = "bg-card md:sticky md:left-0 md:z-10"
 const PINNED_END = "bg-card md:sticky md:right-0 md:z-10 border-l"
 // Bordes por celda con border-separate: así las celdas fijas conservan sus líneas al desplazar.
 // Densidad compacta: body-sm en celdas y encabezados; en pantallas angostas conserva un ancho mínimo y desplaza.
-const TABLE_BASE = "w-full min-w-[60rem] table-fixed border-separate border-spacing-0 [&_td]:border-b [&_th]:border-b [&_tr:last-child>td]:border-b-0 [&_td]:uppercase [&_td]:text-body-sm [&_td]:px-2.5 [&_td]:py-2 [&_td]:align-top [&_th]:h-auto [&_th]:text-body-sm [&_th]:font-medium [&_th]:px-2.5 [&_th]:py-2.5 [&_th]:align-bottom"
+const TABLE_BASE = "w-full min-w-240 table-fixed border-separate border-spacing-0 [&_td]:border-b [&_th]:border-b [&_tr:last-child>td]:border-b-0 [&_td]:uppercase [&_td]:text-body-sm [&_td]:px-2.5 [&_td]:py-2 [&_td]:align-top [&_th]:h-auto [&_th]:text-body-sm [&_th]:font-medium [&_th]:px-2.5 [&_th]:py-2.5 [&_th]:align-bottom"
 
 // Líneas verticales entre columnas; con acciones, la penúltima no la lleva porque la columna fija trae la suya.
 function tableClass(canEdit: boolean) {

@@ -52,7 +52,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
     claves: ["inicio", "indicadores", "horas", "cumplimiento", "impartidos", "omision", "marcajes", "retardos", "rg-rec-048", "meta", "grafica"],
     contenido: `- Inicio (/inicio): tablero con 7 indicadores: Horas de capacitación, Cumplimiento general, Cursos impartidos, Por año de ingreso, Omisión de marcajes, Retardos y RG-REC-048.
 - Cada tarjeta tiene filtros a la derecha y botón para ampliar a pantalla completa; al pasar el cursor por la gráfica cambia la cifra mostrada.
-- En Omisión y Retardos se filtra por Periodo (Semana o Mes) y Vista (Departamentos o Personal). Cumplimiento general desglosa por puesto al elegir departamento; "Bajo meta" indica que está debajo del 80%.`,
+- En Omisión y Retardos se filtra por Periodo (Semana o Mes) y Vista (Departamentos o Personal). Cumplimiento general desglosa por puesto al elegir departamento; "Bajo meta" indica que está debajo de la meta de cumplimiento.`,
   },
   {
     id: "kanban",
@@ -129,7 +129,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
     contenido: `- Lockers y Uniformes (/ehs/lockers): apartados "Lockers y tallas" y "Stock de uniformes".
 - Lockers y tallas: por empleado se captura locker (o "No aplica"), tallas de playera y calzado, género y última entrega. "Lockers disponibles" lista los libres y permite asignar rápido a quien no tiene.
 - Uniformes: en cada ciclo (nuevo ingreso a los 30 días, después cada aniversario) tocan 3 playeras y 1 calzado. "Entregar" descuenta del stock y pide firma del empleado; una entrega se puede "Anular" y el stock regresa.
-- Stock de uniformes: tres inventarios (Nuevo ingreso, Aniversario, Ventas / Desgaste) con existencia y mínimo; marca "Bajo stock" o "Agotado". "Requisición de compra" (RG-PRO-003) se imprime con las partidas a comprar.`,
+- Stock de uniformes: tres inventarios (Nuevo ingreso, Aniversario, Ventas / Desgaste) con existencia y mínimo; marca "Bajo stock" o "Agotado". "Requisición de compra" (RG-PRO-003) se imprime con las partidas a comprar: una requisición por stock, que se elige arriba, sin mezclar los tres.`,
   },
   {
     id: "cumpleanos-formatos",

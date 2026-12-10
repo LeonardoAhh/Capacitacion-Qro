@@ -142,7 +142,7 @@ export function CapCoursesTab({
                     <TableRow key={course.id} className="cursor-pointer" onClick={() => setSelectedCourseId(course.id)}>
                       <TableCell>
                         <button type="button" onClick={event => { event.stopPropagation(); setSelectedCourseId(course.id) }}
-                          className="block w-full truncate rounded-sm text-left text-label-sm text-foreground">
+                          className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
                           {nombrePropio(course.name)}
                         </button>
                         {course.tipo && <span className="block truncate text-body-sm text-muted-foreground sm:hidden">{course.tipo}</span>}

@@ -39,7 +39,7 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
 
   return (
     <Card ref={tablaRef} className="overflow-hidden">
-      <Table aria-label="Tarjetas" className="min-w-[48rem] [&_td]:px-3 [&_td]:py-2 [&_th]:h-(--table-head-height) [&_th]:px-3 [&_th]:text-body-sm">
+      <Table aria-label="Tarjetas" className="min-w-192">
         <TableHeader>
           <TableRow>
             <TableHead scope="col">Tarjeta</TableHead>
@@ -63,7 +63,7 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
                   <span className="flex min-w-0 items-center gap-2">
                     <button type="button" onClick={() => ver(tarjeta)}
                       className={cn(
-                        "line-clamp-1 min-w-0 break-words rounded-sm text-left text-label-sm",
+                        "line-clamp-1 min-w-0 break-words rounded-md text-left text-label-sm",
                         "",
                         tarjeta.estado === "concluido" ? "text-muted-foreground" : "text-foreground",
                       )}>

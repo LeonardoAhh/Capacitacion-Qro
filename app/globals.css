@@ -477,6 +477,12 @@
         --primary-foreground: 0 0% 100%;
         --primary-text: 240 4% 16%;
     }
+    /* Navidad: rojo arándano, más rosado y oscuro que --destructive (7.4:1 con blanco). */
+    :root:not(.dark)[data-light-accent="navidad"] {
+        --primary: 345 70% 38%;
+        --primary-foreground: 0 0% 100%;
+        --primary-text: 345 72% 34%;
+    }
 
     :root.dark[data-dark-accent="indigo"] {
         --primary: 236 90% 76%;
@@ -502,6 +508,11 @@
         --primary: 240 5% 88%;
         --primary-foreground: 240 2.4% 8%;
         --primary-text: 240 5% 90%;
+    }
+    :root.dark[data-dark-accent="navidad"] {
+        --primary: 345 85% 78%;
+        --primary-foreground: 240 2.4% 8%;
+        --primary-text: 345 88% 80%;
     }
 
     /* Contraste alto (Ajustes › Apariencia): refuerza texto secundario y bordes sobre cualquier preset. */
@@ -540,12 +551,14 @@
     .swatch-accent-light-teal { background-color: hsl(176 78% 29%); }
     .swatch-accent-light-amber { background-color: hsl(28 84% 37%); }
     .swatch-accent-light-graphite { background-color: hsl(240 4% 16%); }
+    .swatch-accent-light-navidad { background-color: hsl(345 70% 38%); }
     .swatch-accent-dark-blue { background-color: hsl(220.9 76.6% 78.2%); }
     .swatch-accent-dark-indigo { background-color: hsl(236 90% 76%); }
     .swatch-accent-dark-violet { background-color: hsl(268 88% 77%); }
     .swatch-accent-dark-teal { background-color: hsl(174 68% 58%); }
     .swatch-accent-dark-amber { background-color: hsl(28 96% 76%); }
     .swatch-accent-dark-graphite { background-color: hsl(240 5% 88%); }
+    .swatch-accent-dark-navidad { background-color: hsl(345 85% 78%); }
 
     /* Pastilla de estado de la mascota 3D del asistente (usa tokens del tema). */
     @keyframes frog-mascot-shimmer {
@@ -2002,6 +2015,11 @@ input[type="color"]::-webkit-color-swatch {
     display: none;
 }
 
+/* En la bienvenida el armado espera a que la página hidrate (brand-splash.tsx pone data-armando). */
+.brand-splash:not([data-armando]) [class*="brand-splash-"] {
+    animation-play-state: paused;
+}
+
 .brand-splash-hopper {
     opacity: 0;
     transform-origin: 120px 65px;
@@ -2100,5 +2118,66 @@ input[type="color"]::-webkit-color-swatch {
 @media (prefers-reduced-motion: reduce) {
     .fb-flash-active {
         animation: none;
+    }
+}
+
+/*
+ * Navidad (components/navidad.tsx): los adornos existen siempre y solo se muestran con el acento Navidad
+ * del modo actual, o dentro de .temporada-navidad (login en las fechas de Catálogos › Parámetros).
+ */
+.navidad-efecto {
+    display: none;
+}
+
+:root:not(.dark)[data-light-accent="navidad"] .navidad-efecto,
+:root.dark[data-dark-accent="navidad"] .navidad-efecto,
+.temporada-navidad .navidad-efecto {
+    display: block;
+}
+
+/* Copos: en claro, blancos con un halo gris para verse sobre el fondo; en oscuro, claros sin halo. */
+.nieve {
+    --nieve-trazo: hsl(var(--card));
+    --nieve-halo: hsl(var(--muted-foreground) / 0.45);
+}
+
+.dark .nieve {
+    --nieve-trazo: hsl(var(--foreground) / 0.55);
+    --nieve-halo: transparent;
+}
+
+.nieve-copo {
+    position: absolute;
+    top: 0;
+    left: var(--x);
+    width: var(--t);
+    height: var(--t);
+    animation: nieve-cae var(--d) linear var(--r) infinite;
+    will-change: transform;
+}
+
+.nieve-halo {
+    stroke: var(--nieve-halo);
+    stroke-width: 3.4;
+}
+
+.nieve-trazo {
+    stroke: var(--nieve-trazo);
+    stroke-width: 1.6;
+}
+
+@keyframes nieve-cae {
+    from { transform: translate3d(0, -2rem, 0) rotate(0deg); }
+    50% { transform: translate3d(var(--w), 50vh, 0) rotate(90deg); }
+    to { transform: translate3d(0, 105vh, 0) rotate(180deg); }
+}
+
+:root.reduce-motion .nieve {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root .nieve {
+        display: none !important;
     }
 }

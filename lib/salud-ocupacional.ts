@@ -24,9 +24,6 @@ export const SEVERIDADES: readonly { value: Severidad; label: string; dot: strin
   { value: "baja", label: "Baja", dot: "bg-success" },
 ]
 
-/** Meta: como máximo un incidente por mes. */
-export const META_INCIDENTES_MES = 1
-
 /**
  * Dónde se atendió, de menor a mayor gravedad. Cada una con su color de la paleta
  * (tokens --chart-*): el día del calendario toma el de la atención más alta.
@@ -258,14 +255,15 @@ export function pendientesSeguimiento(accidentes: Accidente[]) {
   ]
 }
 
-/** Resumen de un mes: total frente a la meta, severidad, riesgos de trabajo, días de incapacidad y atenciones. */
-export function resumenMes(accidentes: Accidente[], mes: string) {
+/** Resumen de un mes: total frente a la meta (accidentes al mes como máximo), severidad, riesgos de trabajo, días de incapacidad y atenciones. */
+export function resumenMes(accidentes: Accidente[], mes: string, meta: number) {
   const inicio = inicioMes(mes)
   const fin = sumarDias(sumarMeses(inicio, 1), -1)
   const delMes = accidentes.filter(accidente => accidente.fecha >= inicio && accidente.fecha <= fin)
   return {
     total: delMes.length,
-    dentroDeMeta: delMes.length <= META_INCIDENTES_MES,
+    meta,
+    dentroDeMeta: delMes.length <= meta,
     riesgosTrabajo: delMes.filter(accidente => accidente.riesgoTrabajo).length,
     diasIncapacidad: delMes.reduce((total, accidente) => total + (accidente.diasIncapacidad ?? 0), 0),
     porSeveridad: SEVERIDADES.map(severidad => ({ ...severidad, total: delMes.filter(accidente => accidente.severidad === severidad.value).length })),

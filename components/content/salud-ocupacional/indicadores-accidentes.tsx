@@ -2,7 +2,7 @@ import { Flame } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { MESES } from "@/lib/plan-anual"
 import { formatFechaCorta } from "@/lib/fechas"
-import { META_INCIDENTES_MES, TONO_RACHA, TONO_RIESGO, type pendientesSeguimiento, type racha, type resumenMes } from "@/lib/salud-ocupacional"
+import { TONO_RACHA, TONO_RIESGO, type pendientesSeguimiento, type racha, type resumenMes } from "@/lib/salud-ocupacional"
 import { cn } from "@/lib/utils"
 import { SeguimientoPendiente } from "./seguimiento-pendiente"
 
@@ -15,7 +15,7 @@ export function IndicadoresAccidentes({ rachaActual, resumen, mes, pendientes }:
   pendientes: ReturnType<typeof pendientesSeguimiento>
 }) {
   const nombreMes = MESES[Number(mes.slice(5, 7)) - 1]
-  const avance = Math.min(1, resumen.total / META_INCIDENTES_MES)
+  const avance = Math.min(1, resumen.total / resumen.meta)
   const clasificados = resumen.porSeveridad.reduce((total, severidad) => total + severidad.total, 0)
   const desglose: { label: string; total: number; dot?: string }[] = [
     { label: "Riesgo de trabajo", total: resumen.riesgosTrabajo, dot: TONO_RIESGO.dot },
@@ -46,16 +46,16 @@ export function IndicadoresAccidentes({ rachaActual, resumen, mes, pendientes }:
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="meta-title" className="text-label-sm text-foreground">Meta de {nombreMes.toLocaleLowerCase("es-MX")}</h2>
             <p className={cn("text-label-sm tabular-nums", resumen.dentroDeMeta ? "text-foreground" : "text-destructive")}>
-              {resumen.total} de {META_INCIDENTES_MES}
+              {resumen.total} de {resumen.meta}
             </p>
           </div>
-          <div role="meter" aria-labelledby="meta-title" aria-valuemin={0} aria-valuemax={META_INCIDENTES_MES} aria-valuenow={resumen.total}
+          <div role="meter" aria-labelledby="meta-title" aria-valuemin={0} aria-valuemax={resumen.meta} aria-valuenow={resumen.total}
             className="h-2 overflow-hidden rounded-sm bg-muted">
             <div className={cn("h-full rounded-sm transition-[width] motion-reduce:transition-none", resumen.dentroDeMeta ? TONO_RACHA.barra : "bg-destructive")}
               style={{ width: `${avance * 100}%` }} />
           </div>
           <p className="text-body-sm text-muted-foreground">
-            {resumen.dentroDeMeta ? `Máximo ${plural(META_INCIDENTES_MES, "incidente", "incidentes")} por mes.` : "Se superó la meta del mes."}
+            {resumen.dentroDeMeta ? `Máximo ${plural(resumen.meta, "incidente", "incidentes")} por mes.` : "Se superó la meta del mes."}
           </p>
         </section>
       </Card>

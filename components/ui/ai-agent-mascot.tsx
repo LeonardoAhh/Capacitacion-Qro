@@ -372,6 +372,34 @@ function mountFrog(canvas: HTMLCanvasElement, initial: FrogOptions): FrogHandle 
   )
   glasses.add(new THREE.Mesh(bridgeGeometry, frame))
 
+  // Gorro navideño entre los ojos, con el rojo del acento Navidad; solo se ve con ese acento.
+  const felt = new THREE.MeshPhysicalMaterial({ color: "#a51d3f", roughness: 0.85, sheen: 1, sheenColor: new THREE.Color("#ffd0dc") })
+  const hatCone = new THREE.ConeGeometry(0.21, 0.5, 40)
+  const hatBrim = new THREE.TorusGeometry(0.21, 0.06, 16, 48)
+  const hat = new THREE.Group()
+  hat.position.set(0, 0.84, 0.02)
+  hat.rotation.set(-0.12, 0, -0.32)
+  const cone = new THREE.Mesh(hatCone, felt)
+  cone.position.y = 0.26
+  const brim = new THREE.Mesh(hatBrim, pearl)
+  brim.rotation.x = Math.PI / 2
+  const pompom = new THREE.Mesh(S.sphere, pearl)
+  pompom.position.y = 0.52
+  pompom.scale.setScalar(0.075)
+  hat.add(cone, brim, pompom)
+  frog.add(hat)
+  const root0 = document.documentElement
+  const showHat = () => {
+    const accent = root0.classList.contains("dark") ? "data-dark-accent" : "data-light-accent"
+    hat.visible = root0.getAttribute(accent) === "navidad"
+  }
+  showHat()
+  const accentWatch = new MutationObserver(() => {
+    showHat()
+    schedule()
+  })
+  accentWatch.observe(root0, { attributes: true, attributeFilter: ["class", "data-light-accent", "data-dark-accent"] })
+
   const bubbles = [0, 1, 2].map(() => new THREE.Group())
   const BUBBLE_AT = [
     [0.78, 0.98, 0.35],
@@ -711,7 +739,10 @@ function mountFrog(canvas: HTMLCanvasElement, initial: FrogOptions): FrogHandle 
       window.removeEventListener("pointermove", onPointer)
       document.documentElement.removeEventListener("pointerleave", onLeave)
       motion?.removeEventListener("change", onMotion)
-      for (const m of [skin, ink, frame, glass, pearl, water, wing, bug, shade]) m.dispose()
+      accentWatch.disconnect()
+      for (const m of [skin, ink, frame, glass, pearl, water, wing, bug, shade, felt]) m.dispose()
+      hatCone.dispose()
+      hatBrim.dispose()
       shadowPlane.dispose()
       bridgeGeometry.dispose()
       environment.dispose()

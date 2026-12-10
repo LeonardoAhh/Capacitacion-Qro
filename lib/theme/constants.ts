@@ -14,7 +14,7 @@ export type ContrastMode = "default" | "strong"
 export type FontFamily = "sofia" | "manrope" | "system"
 export type LightPreset = "graphite" | "warm" | "slate"
 export type DarkPreset = "graphite" | "vesper" | "obsidian"
-export type AccentTone = "blue" | "indigo" | "violet" | "teal" | "amber" | "graphite"
+export type AccentTone = "blue" | "indigo" | "violet" | "teal" | "amber" | "graphite" | "navidad"
 
 export function isDensity(value: string | null): value is Density {
   return value === "auto" || value === "compact"
@@ -37,7 +37,7 @@ export function isDarkPreset(value: string | null): value is DarkPreset {
 }
 
 export function isAccentTone(value: string | null): value is AccentTone {
-  return value === "blue" || value === "indigo" || value === "violet" || value === "teal" || value === "amber" || value === "graphite"
+  return value === "blue" || value === "indigo" || value === "violet" || value === "teal" || value === "amber" || value === "graphite" || value === "navidad"
 }
 
 /** Clase en <html> de cada densidad; "auto" no lleva clase y lo decide la pantalla. */
@@ -87,6 +87,8 @@ export const ACCENT_LABELS: Record<AccentTone, string> = {
   teal: "Turquesa",
   amber: "Ámbar",
   graphite: "Grafito",
+  // Rojo arándano; además enciende los adornos navideños (nieve, guirnalda, gorro de la rana).
+  navidad: "Navidad",
 }
 
 export function isThemeMode(value: string | null): value is ThemeMode {

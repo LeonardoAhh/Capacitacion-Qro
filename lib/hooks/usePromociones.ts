@@ -11,6 +11,7 @@ import type {
   EvaluacionDesempeño,
 } from "@/lib/promociones/types"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { isPassingCourseGrade } from "@/lib/capacitacion/utils"
 
 const PAGE_SIZE = 1000
 const MAX_CONCURRENT_PAGES = 6
@@ -287,8 +288,8 @@ async function fetchPromocionesDataset(): Promise<EmpleadoPromocion[]> {
       const cal   = taken?.calificacion ?? null
       return {
         nombre:          name,
-        // Aprobado = mismo criterio que useCapacitacion: cal >= 7 o simplemente tomado
-        completado:      taken != null && (cal == null || cal >= 7),
+        // Aprobado = mismo criterio que useCapacitacion, o simplemente tomado
+        completado:      taken != null && (cal == null || isPassingCourseGrade(cal)),
         fechaAplicacion: taken?.fecha_aplicacion ?? undefined,
         calificacion:    cal ?? undefined,
       }

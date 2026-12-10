@@ -296,7 +296,7 @@ function FilaPlantilla({ fila, selected, onVerPersonas, onGuardar, onQuitar }: {
           type="button"
           aria-current={selected || undefined}
           onClick={onVerPersonas}
-          className="group flex min-h-(--control-height) w-full min-w-0 flex-col justify-center rounded-sm text-left md:min-h-(--control-height-sm)"
+          className="group flex min-h-(--control-height) w-full min-w-0 flex-col justify-center rounded-md text-left md:min-h-(--control-height-sm)"
         >
           <span className="block truncate text-label-sm text-foreground underline-offset-4 group-hover:underline">{puesto}</span>
           <span className="block truncate text-body-sm text-muted-foreground lg:hidden">{ubicacion}</span>

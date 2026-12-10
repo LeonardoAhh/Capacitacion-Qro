@@ -116,8 +116,6 @@ export const MAX_DESCRIPCION = 1000
 /** Motivo de bloqueo. */
 export const MAX_NOTA = 200
 export const MAX_COLABORADORES = 10
-/** Tarjetas en progreso por persona antes de sugerir cerrar algo. */
-export const LIMITE_EN_PROGRESO = 3
 
 export function etiquetaEstado(estado: KanbanEstado): string {
   return KANBAN_COLUMNAS.find(columna => columna.estado === estado)?.label ?? estado

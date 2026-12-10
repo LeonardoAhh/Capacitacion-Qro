@@ -7,7 +7,10 @@
 .printRoot {
   --pr-text: #000000;
   --pr-muted: #222222;
-  --pr-border: #000000;
+  /* Una sola línea para todo el formato (cajas, tablas, casillas y renglones de firma). 1pt y no 1px:
+     una línea de 1px que cae entre dos filas de píxeles se reparte en dos tonos claros y en la vista
+     previa casi desaparece. #767676 es el gris más claro con contraste 4.5:1 sobre blanco. */
+  --pr-line: 1pt solid #767676;
   --pr-bg: #ffffff;
   --pr-tint: #ffffff;
 
@@ -78,7 +81,7 @@
 }
 
 .folioTable td {
-  border: 1px solid var(--pr-border);
+  border: var(--pr-line);
   padding: 2px 10px;
   text-align: center;
   background: var(--pr-tint);
@@ -103,7 +106,7 @@
 
 .inlineLine {
   display: inline-block;
-  border-bottom: 1px solid var(--pr-border);
+  border-bottom: var(--pr-line);
   padding: 0 10px 1px;
   min-width: 110px;
   text-align: center;
@@ -112,7 +115,7 @@
 
 .inlineLineWide {
   display: inline-block;
-  border-bottom: 1px solid var(--pr-border);
+  border-bottom: var(--pr-line);
   padding: 0 8px 1px;
   min-width: 160px;
 }
@@ -132,20 +135,29 @@
 
 .deptValue {
   flex: 1;
-  border-bottom: 1px solid var(--pr-border);
+  border-bottom: var(--pr-line);
   padding: 0 12px 1px;
   font-weight: 700;
   text-transform: uppercase;
 }
 
 /* ── Cajas con banda de título (Razón Social, Motivo, Cotizaciones) ── */
+.sectionBox,
+.itemsTable,
+.totalsTable,
+.obsBox,
+.signatures,
+.annexTable tr {
+  break-inside: avoid;
+}
+
 .sectionBox {
-  border: 1px solid var(--pr-border);
+  border: var(--pr-line);
   margin-bottom: 7px;
 }
 
 .sectionHeader {
-  border-bottom: 1px solid var(--pr-border);
+  border-bottom: var(--pr-line);
   text-align: center;
   font-weight: 700;
   font-size: 9pt;
@@ -175,7 +187,7 @@
   justify-content: center;
   width: 16px;
   height: 14px;
-  border: 1px solid var(--pr-border);
+  border: var(--pr-line);
   font-size: 8.5pt;
   font-weight: 700;
   line-height: 1;
@@ -192,7 +204,7 @@
 
 .itemsTable th,
 .itemsTable td {
-  border: 1px solid var(--pr-border);
+  border: var(--pr-line);
   padding: 3px 5px;
   vertical-align: middle;
 }
@@ -235,7 +247,7 @@
 
 .otroLine {
   flex: 1;
-  border-bottom: 1px solid var(--pr-border);
+  border-bottom: var(--pr-line);
   min-width: 60px;
   padding: 0 4px;
   font-size: 8.5pt;
@@ -254,7 +266,7 @@
 }
 
 .obsBox {
-  border: 1px solid var(--pr-border);
+  border: var(--pr-line);
   min-height: 36px;
   padding: 4px 8px;
   font-size: 8.5pt;
@@ -271,8 +283,7 @@
 }
 
 .totalsTable td {
-  border-top: 1px solid var(--pr-border);
-  border-bottom: 1px solid var(--pr-border);
+  border: var(--pr-line);
   padding: 2px 6px;
 }
 
@@ -283,8 +294,6 @@
 }
 
 .totLabel {
-  border-left: 1px solid var(--pr-border);
-  border-right: 1px solid var(--pr-border);
   font-weight: 700;
   text-align: right;
   width: 14%;
@@ -292,7 +301,6 @@
 }
 
 .totAmount {
-  border-right: 1px solid var(--pr-border);
   text-align: right;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -324,7 +332,7 @@
 
 .quoteTable th,
 .quoteTable td {
-  border: 1px solid var(--pr-border);
+  border: var(--pr-line);
   padding: 2px 6px;
   text-align: center;
   height: 16px;
@@ -346,7 +354,7 @@
 }
 
 .sigLine {
-  border-top: 1px solid var(--pr-border);
+  border-top: var(--pr-line);
   padding-top: 3px;
 }
 
@@ -371,7 +379,7 @@
   justify-content: space-between;
   font-size: 8.5pt;
   margin-bottom: 8px;
-  border-bottom: 1px solid var(--pr-border);
+  border-bottom: var(--pr-line);
   padding-bottom: 4px;
 }
 
@@ -383,7 +391,7 @@
 
 .annexTable th,
 .annexTable td {
-  border: 1px solid var(--pr-border);
+  border: var(--pr-line);
   padding: 3px 6px;
   text-align: left;
 }

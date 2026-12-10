@@ -13,11 +13,10 @@ export interface DeptPct {
 
 /** Porcentaje por categoría en línea curva con área suave, meta de referencia y puntos por estado. */
 export function DeptPctLineChart<T extends DeptPct>({
-  data, meta, ticks, colorOf, header, renderTooltip, ariaLabel, expanded, animate = true, metaLabel = false,
+  data, meta, colorOf, header, renderTooltip, ariaLabel, expanded, animate = true, metaLabel = false,
 }: {
   data: T[]
   meta: number
-  ticks: number[]
   colorOf: (pct: number) => string
   header?: LineHeaderConfig<T>
   renderTooltip: (datum: T) => ReactNode
@@ -34,7 +33,7 @@ export function DeptPctLineChart<T extends DeptPct>({
       ariaLabel={ariaLabel}
       header={header}
       yDomain={[0, 100]}
-      yTicks={ticks}
+      yTicks={[...new Set([0, 25, 50, meta, 100])].sort((a, b) => a - b)}
       formatY={value => `${value}%`}
       referenceLine={{ value: meta, label: metaLabel ? `Meta ${meta}%` : undefined }}
       hideXLabels

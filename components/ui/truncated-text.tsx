@@ -51,7 +51,7 @@ export function TruncatedText({ children, onExpand, expandLabel, lines = 3, clas
       {truncated && (
         <Pista texto={expandLabel}>
           <button type="button" aria-haspopup="dialog" onClick={onExpand}
-            className="absolute inset-0 cursor-pointer rounded-sm">
+            className="absolute inset-0 cursor-pointer rounded-md">
             <span className="sr-only">{expandLabel}</span>
           </button>
         </Pista>

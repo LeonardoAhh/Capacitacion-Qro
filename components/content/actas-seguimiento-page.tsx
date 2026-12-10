@@ -199,7 +199,7 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
                   <TableRow key={acta.id} className="cursor-pointer" onClick={() => setSelectedId(acta.id)}>
                     <TableCell>
                       <button type="button" onClick={event => { event.stopPropagation(); setSelectedId(acta.id) }}
-                        className="block w-full truncate rounded-sm text-left text-label-sm text-foreground">
+                        className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
                         {acta.descripcion || "Sin descripción"}
                       </button>
                       <span className="block truncate text-body-sm tabular-nums text-muted-foreground sm:hidden">

@@ -67,7 +67,6 @@ export function CandidatosPage() {
   }, [reclutadores])
 
   const lista = useMemo(() => candidatos ?? [], [candidatos])
-  const conteo = (g: Grupo) => lista.filter(c => enGrupo(c, g)).length
   const filtrados = buscarCandidatos(lista.filter(c => enGrupo(c, grupo)), busqueda)
   const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
   const totalPages = Math.max(1, Math.ceil(filtrados.length / pageSize))
@@ -118,7 +117,7 @@ export function CandidatosPage() {
           <TabsList aria-label="Candidatos por etapa">
             {GRUPOS.map(g => (
               <TabsTrigger key={g.value} value={g.value}>
-                {g.label}{candidatos && <span className="tabular-nums text-muted-foreground"> · {conteo(g.value)}</span>}
+                {g.label}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -158,7 +157,7 @@ export function CandidatosPage() {
                   <TableRow key={c.id} className="cursor-pointer" onClick={() => setAbiertoId(c.id)}>
                     <TableCell>
                       <button type="button" onClick={event => { event.stopPropagation(); setAbiertoId(c.id) }}
-                        className="block w-full truncate rounded-sm text-left text-label-sm text-foreground">
+                        className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
                         {nombrePropio(c.nombre)}
                       </button>
                       <span className="block truncate text-body-sm text-muted-foreground">{nombrePropio(c.puesto)}</span>
