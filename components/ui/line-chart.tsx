@@ -24,6 +24,11 @@ export interface LineSeries<T> {
   areaOpacity?: number
   /** Trazo punteado (p. ej. series secundarias o tendencias). */
   dashed?: boolean
+  /**
+   * Índice del primer dato de un periodo que sigue en curso (el mes o el año actual): desde el punto
+   * anterior la línea va punteada, para que una caída por datos incompletos no se lea como real.
+   */
+  parcialDesde?: number
   strokeWidth?: number
   /** Muestra puntos en cada dato (true por defecto salvo en tendencias). */
   showDots?: boolean
@@ -655,18 +660,28 @@ export function SeriesLineChart<T>({
                       ) : null
                     ))}
 
-                    {segments.map((seg, segIdx) => (
-                      <path
-                        key={`line-${segIdx}`}
-                        d={curve === "linear" ? buildLinearPath(seg) : buildMonotonePath(seg)}
-                        fill="none"
-                        stroke={config.color}
-                        strokeWidth={config.strokeWidth ?? 2.25}
-                        strokeDasharray={config.dashed ? SERIES_DASH : undefined}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    ))}
+                    {segments.flatMap((seg, segIdx) => {
+                      const desde = config.parcialDesde
+                      // Con periodo en curso, el tramo que llega a él va aparte y punteado.
+                      const tramos = desde === undefined
+                        ? [{ pts: seg, punteado: config.dashed }]
+                        : [
+                          { pts: seg.filter(pt => pt.index < desde), punteado: config.dashed },
+                          { pts: seg.filter(pt => pt.index >= desde - 1), punteado: true },
+                        ]
+                      return tramos.filter(t => t.pts.length >= 2).map((t, tIdx) => (
+                        <path
+                          key={`line-${segIdx}-${tIdx}`}
+                          d={curve === "linear" ? buildLinearPath(t.pts) : buildMonotonePath(t.pts)}
+                          fill="none"
+                          stroke={config.color}
+                          strokeWidth={config.strokeWidth ?? 2.25}
+                          strokeDasharray={t.punteado ? SERIES_DASH : undefined}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      ))
+                    })}
 
                     {/* Puntos por dato (cuando la serie usa puntos de estado, huecos o etiquetas) */}
                     {showDots && allPoints.map(pt => {

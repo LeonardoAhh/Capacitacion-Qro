@@ -11,7 +11,7 @@ import { deISO } from "@/lib/fechas"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import {
   festivosDelAnio, formatMes, picosDelMes, SIN_AREA, resumenPorDia, tonoAusentismo, totalesDelMes,
-  type PlantillaDelReporte, type ReporteFila,
+  type PlantillaDelReporte, type ReporteFila, type ReporteResumen,
 } from "@/lib/reclutamiento/reporte-diario"
 
 // Puntos del calendario con los tokens de estado de design.md (--warning para puntos).
@@ -19,7 +19,7 @@ const PUNTO_AUSENTISMO = { success: "bg-success", warning: "bg-warning", destruc
 
 const DIA_SEMANA = new Intl.DateTimeFormat("es-MX", { weekday: "long" })
 
-export function ReporteMes({ mes, filas, cargando, plantilla, errorPlantilla, guardado, guardando, onCambiarMes, onAbrirDia, onGuardar, onCerrar }: {
+export function ReporteMes({ mes, filas, cargando, plantilla, errorPlantilla, guardado, anterior, guardando, onCambiarMes, onAbrirDia, onGuardar, onCerrar }: {
   mes: string
   filas: ReporteFila[]
   cargando: boolean
@@ -28,6 +28,8 @@ export function ReporteMes({ mes, filas, cargando, plantilla, errorPlantilla, gu
   errorPlantilla: boolean
   /** El mes ya está en la base: el botón dice Actualizar. */
   guardado: boolean
+  /** Reporte guardado del mes anterior, para comparar el ausentismo. */
+  anterior?: ReporteResumen
   guardando: boolean
   onCambiarMes: (mes: string) => void
   onAbrirDia: (dia: string) => void
@@ -69,7 +71,8 @@ export function ReporteMes({ mes, filas, cargando, plantilla, errorPlantilla, gu
         <div className="shrink-0">
           <SummaryStrip loading={cargando || !parametros || (!plantilla && !errorPlantilla)} items={[
             { label: "Empleados", value: totales.total_empleados, detail: `en ${formatMes(mes)}` },
-            { label: "Incidencias", value: totales.total_incidencias, detail: `${totales.pct_ausentismo.toFixed(2)}% de ausentismo`, tone: totales.total_incidencias ? "text-warning-deep" : undefined },
+            { label: "Incidencias", value: totales.total_incidencias, detail: `${totales.pct_ausentismo.toFixed(2)}% de ausentismo`, tone: totales.total_incidencias ? "text-warning-deep" : undefined,
+              cambio: cambioAusentismo(totales.pct_ausentismo, anterior) },
             { label: "Día pico", value: picos.incidenciasDia, detail: picos.dia ? `${DIA_SEMANA.format(deISO(`${mes}-${picos.dia}`))} ${Number(picos.dia)}` : "Sin incidencias" },
             { label: "Área con más incidencias", value: picos.incidenciasArea, detail: detalleArea },
           ]} />
@@ -102,4 +105,11 @@ export function ReporteMes({ mes, filas, cargando, plantilla, errorPlantilla, gu
       />
     </div>
   )
+}
+
+/** Ausentismo contra el mes anterior en puntos: bajar es lo bueno. Sin reporte anterior o igual, nada. */
+function cambioAusentismo(pct: number, anterior: ReporteResumen | undefined) {
+  const puntos = anterior ? Math.round((pct - anterior.pct_ausentismo) * 100) / 100 : 0
+  if (!puntos) return undefined
+  return { texto: `${Math.abs(puntos).toFixed(2)} pts`, sube: puntos > 0, favorable: puntos < 0, contra: "el mes anterior" }
 }

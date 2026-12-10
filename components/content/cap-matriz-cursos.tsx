@@ -99,7 +99,7 @@ export function CursosRequeridos({ progress, flat = false }: { progress: Employe
 
 /** Último intento de cada curso registrado, incluidos los que no pide el puesto. */
 export function HistorialCursos({ courses, flat = false }: { courses: EmployeeCourse[]; flat?: boolean }) {
-  if (!courses.length) return <EmptyState>No hay cursos registrados.</EmptyState>
+  if (!courses.length) return <EmptyState ilustracion="libro">No hay cursos registrados.</EmptyState>
   const table = (
     <Table className="table-fixed">
       <caption className="sr-only">Historial de cursos</caption>

@@ -47,6 +47,9 @@ export function CandidatosPage() {
   const [busqueda, setBusqueda] = useRecordado("candidatos.busqueda", "")
   const [page, setPage] = useRecordado("candidatos.page", 1)
   const [abiertoId, setAbiertoId] = useState<string | null>(null)
+  // La última fila abierta queda marcada al cerrar el expediente o al volver a la pantalla.
+  const [ultimoId, setUltimoId] = useRecordado<string | null>("candidatos.ultimo", null)
+  const abrir = (id: string) => { setAbiertoId(id); setUltimoId(id) }
   const [agregando, setAgregando] = useState(false)
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
 
@@ -136,7 +139,7 @@ export function CandidatosPage() {
       ) : !candidatos ? (
         <SkeletonList label="Cargando candidatos" />
       ) : filtrados.length === 0 ? (
-        <EmptyState>{busqueda.trim() ? "Ningún candidato coincide con la búsqueda." : grupo === "activos" ? "No hay candidatos en proceso." : "Aún no hay candidatos."}</EmptyState>
+        <EmptyState ilustracion={busqueda.trim() ? undefined : "credencial"}>{busqueda.trim() ? "Ningún candidato coincide con la búsqueda." : grupo === "activos" ? "No hay candidatos en proceso." : "Aún no hay candidatos."}</EmptyState>
       ) : (
         <Card ref={tablaRef} className="min-w-0 overflow-hidden">
           <Table className="table-fixed">
@@ -145,7 +148,7 @@ export function CandidatosPage() {
               <TableRow>
                 <TableHead scope="col">Candidato</TableHead>
                 <TableHead scope="col" className="hidden sm:table-cell">Puesto</TableHead>
-                <TableHead scope="col" className="hidden lg:table-cell">Área</TableHead>
+                <TableHead scope="col" className="hidden w-52 lg:table-cell">Área</TableHead>
                 <TableHead scope="col" className="hidden w-32 sm:table-cell">Entrevista</TableHead>
                 <TableHead scope="col" className="hidden w-36 md:table-cell">Reclutador</TableHead>
                 {/* Ancho para el badge más largo ("Entrega de documentos" con ícono): los badges no se cortan. */}
@@ -156,9 +159,9 @@ export function CandidatosPage() {
               {visibles.map(c => {
                 const etapa = etapaDe(c.etapa)
                 return (
-                  <TableRow key={c.id} className="cursor-pointer" onClick={() => setAbiertoId(c.id)}>
+                  <TableRow key={c.id} marca={JSON.stringify(c)} data-state={c.id === ultimoId ? "selected" : undefined} className="cursor-pointer" onClick={() => abrir(c.id)}>
                     <TableCell>
-                      <button type="button" onClick={event => { event.stopPropagation(); setAbiertoId(c.id) }}
+                      <button type="button" onClick={event => { event.stopPropagation(); abrir(c.id) }}
                         className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
                         {nombrePropio(c.nombre)}
                       </button>

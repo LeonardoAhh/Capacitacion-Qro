@@ -81,7 +81,7 @@ export function ReclutadoresTab() {
             </TableHeader>
             <TableBody>
               {filas.map(r => (
-                <TableRow key={r.id} className="cursor-pointer" onClick={() => setEditando(r)}>
+                <TableRow key={r.id} marca={JSON.stringify(r)} className="cursor-pointer" onClick={() => setEditando(r)}>
                   <TableCell>
                     <button type="button" onClick={event => { event.stopPropagation(); setEditando(r) }}
                       className="block w-full truncate rounded-md text-left text-label-sm text-foreground">

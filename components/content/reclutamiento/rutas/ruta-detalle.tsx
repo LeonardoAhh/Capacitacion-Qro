@@ -23,11 +23,13 @@ export const VISTAS_RUTA = [
  * Ocupación por turno, empleados por día e itinerario de una ruta: una pestaña cada uno, cada
  * pestaña una sola Card sin encabezado (el título lo da la pestaña), como el resto de las tablas.
  */
-export function RutaDetalle({ ruta, empleados, catalogo, onAbrirDia }: {
+export function RutaDetalle({ ruta, empleados, catalogo, ultimoDia, onAbrirDia }: {
   ruta: Ruta
   empleados: EmpleadoRuta[]
   catalogo: CatalogoRutas
   onAbrirDia: (dia: number) => void
+  /** Día abierto la última vez en esta ruta: su fila queda marcada. */
+  ultimoDia?: number
 }) {
   const turnos = turnosDeRuta(ruta, empleados, catalogo)
   const turnosItinerario = [...new Set(ruta.itinerario.flatMap(parada => Object.keys(parada.horarios)))]
@@ -36,7 +38,7 @@ export function RutaDetalle({ ruta, empleados, catalogo, onAbrirDia }: {
   return (
     <>
       <TabsContent value="ocupacion" className="mt-0">
-      {turnos.length === 0 ? <EmptyState>Nadie tiene asignada esta ruta.</EmptyState> : (
+      {turnos.length === 0 ? <EmptyState ilustracion="camion">Nadie tiene asignada esta ruta.</EmptyState> : (
         <Card className="min-w-0 overflow-hidden">
           <Table>
             <caption className="sr-only">Ocupación de {ruta.nombre} por turno contra los asientos del camión</caption>
@@ -70,7 +72,7 @@ export function RutaDetalle({ ruta, empleados, catalogo, onAbrirDia }: {
               const total = empleadosDelDia(empleados, dia, catalogo).length
               const abrir = total ? () => onAbrirDia(dia) : undefined
               return (
-                <TableRow key={dia} onClick={abrir} tabIndex={abrir ? 0 : undefined} role={abrir ? "button" : undefined}
+                <TableRow key={dia} data-state={dia === ultimoDia ? "selected" : undefined} onClick={abrir} tabIndex={abrir ? 0 : undefined} role={abrir ? "button" : undefined}
                   aria-label={abrir ? `Ver ${total} ${total === 1 ? "empleado" : "empleados"} del ${NOMBRE_DIA[dia].toLowerCase()}` : undefined}
                   onKeyDown={abrir ? event => {
                     if (event.key !== "Enter" && event.key !== " ") return

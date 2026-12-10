@@ -71,7 +71,7 @@ export function VacantesPage() {
       ) : !vacantes ? (
         <SkeletonList label="Cargando vacantes" />
       ) : vacantes.length === 0 ? (
-        <EmptyState title="Sin vacantes" description="Todos los puestos de la plantilla autorizada están cubiertos." />
+        <EmptyState ilustracion="credencial" title="Sin vacantes" description="Todos los puestos de la plantilla autorizada están cubiertos." />
       ) : (
         <div className="space-y-4">
           <SummaryStrip items={[
@@ -97,7 +97,7 @@ export function VacantesPage() {
                 {vacantes.map(v => {
                   const ubicacion = `${nombrePropio(v.departamento)} › ${nombrePropio(v.area.name)}`
                   return (
-                    <TableRow key={v.id}>
+                    <TableRow key={v.id} marca={JSON.stringify(v)}>
                       <TableCell>
                         <span className="block truncate text-label-sm text-foreground">{nombrePropio(v.puesto)}</span>
                         <span className="block truncate text-body-sm text-muted-foreground lg:hidden">{ubicacion}</span>

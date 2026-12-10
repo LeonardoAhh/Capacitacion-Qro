@@ -33,6 +33,8 @@ export function RutasPage() {
   const [error, setError] = useState<string | null>(null)
   const [rutaId, setRutaId] = useRecordado("rutas.ruta", "")
   const [dia, setDia] = useRecordado<number | null>("rutas.dia", null)
+  // Por ruta, el último día abierto: su fila queda marcada al volver.
+  const [ultimoDia, setUltimoDia] = useRecordado<Record<string, number>>("rutas.ultimoDia", {})
   const [vista, setVista] = useRecordado<VistaRuta>("rutas.vista", "ocupacion")
   const [busqueda, setBusqueda] = useRecordado("rutas.busqueda", "")
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
@@ -109,7 +111,7 @@ export function RutasPage() {
                 </TableHeader>
                 <TableBody>
                   {encontrados.map(e => (
-                    <TableRow key={e.numero}>
+                    <TableRow key={e.numero} marca={JSON.stringify(e)}>
                       <TableCell><EmployeeCell numero={e.numero} nombre={e.nombre} hidden={[{ text: e.ruta, from: "sm" }, { text: e.parada, from: "md" }]} /></TableCell>
                       <TableCell className="hidden truncate text-body-sm text-muted-foreground sm:table-cell">{e.ruta}</TableCell>
                       <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{nombrePropio(e.parada) ?? "-"}</TableCell>
@@ -123,7 +125,8 @@ export function RutasPage() {
         ) : dia !== null ? (
           <RutaDia ruta={activa} dia={dia} empleados={empleados} catalogo={datos.catalogo} onBack={() => setDia(null)} />
         ) : (
-          <RutaDetalle ruta={activa} empleados={empleados} catalogo={datos.catalogo} onAbrirDia={setDia} />
+          <RutaDetalle ruta={activa} empleados={empleados} catalogo={datos.catalogo} ultimoDia={ultimoDia[activa.id]}
+            onAbrirDia={d => { setDia(d); setUltimoDia(actual => ({ ...actual, [activa.id]: d })) }} />
         )}
         </Tabs>
       </SectionNavLayout>

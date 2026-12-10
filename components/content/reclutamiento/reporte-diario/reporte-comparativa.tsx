@@ -65,7 +65,7 @@ export function ReporteComparativa() {
       ) : !resumenes || !parametros ? (
         <SkeletonList label="Cargando comparativa" />
       ) : resumenes.length < 2 ? (
-        <EmptyState title="Faltan reportes para comparar" description="Guarda al menos dos meses." />
+        <EmptyState ilustracion="carpeta" title="Faltan reportes para comparar" description="Guarda al menos dos meses." />
       ) : <>
         <SummaryStrip items={porTrimestre.map(t => ({
           label: `T${t.trimestre} ${t.anio}`,
@@ -92,7 +92,7 @@ export function ReporteComparativa() {
               {meses.map((resumen, index) => {
                 const anterior = meses[index + 1]
                 return (
-                  <TableRow key={resumen.id}>
+                  <TableRow key={resumen.id} marca={JSON.stringify(resumen)}>
                     <TableCell className="text-label-sm text-foreground">{formatMes(resumen.mes)}</TableCell>
                     <TableCell className="hidden text-right md:table-cell">{resumen.total_empleados}</TableCell>
                     <TableCell className="hidden text-right lg:table-cell">{resumen.dias_disponibles}</TableCell>

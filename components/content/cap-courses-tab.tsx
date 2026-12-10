@@ -120,7 +120,7 @@ export function CapCoursesTab({
               onBack={() => setSelectedCourseId(null)}
             />
           ) : filtered.length === 0 ? (
-            <EmptyState>
+            <EmptyState ilustracion={courses.length === 0 ? "libro" : undefined}>
               {courses.length === 0
                 ? "Aún no hay cursos registrados."
                 : "No se encontraron cursos."}

@@ -8,6 +8,7 @@ import { formatMes, resumenPorDia, totalesDelMes, type PlantillaDelReporte, type
 import { ReporteDia } from "./reporte-dia"
 import { ReporteInicio } from "./reporte-inicio"
 import { ReporteMes } from "./reporte-mes"
+import { mesAnterior } from "@/lib/reclutamiento/indicadores"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 
 /**
@@ -21,6 +22,8 @@ export function ReporteDiarioPage() {
   const [filas, setFilas] = useRecordado<ReporteFila[]>("reporte.filas", [])
   const [mes, setMes] = useRecordado("reporte.mes", "")
   const [dia, setDia] = useRecordado<string | null>("reporte.dia", null)
+  // El último mes abierto queda marcado en la lista al volver.
+  const [ultimoMes, setUltimoMes] = useRecordado("reporte.ultimo", "")
   const [cargandoMes, setCargandoMes] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const solicitudRef = useRef(0)
@@ -69,6 +72,7 @@ export function ReporteDiarioPage() {
 
   async function abrirMes(nuevo: string) {
     setMes(nuevo)
+    setUltimoMes(nuevo)
     setDia(null)
     if (filas.some(fila => fila.mes === nuevo) || !resumenes?.some(resumen => resumen.mes === nuevo)) {
       setCargandoMes(false)
@@ -139,7 +143,7 @@ export function ReporteDiarioPage() {
   }
 
   if (!mes) {
-    return <ReporteInicio resumenes={resumenes} errorLista={errorLista} onReintentar={() => void recargarLista()}
+    return <ReporteInicio resumenes={resumenes} ultimo={ultimoMes} errorLista={errorLista} onReintentar={() => void recargarLista()}
       onCargar={usarCargado} onAbrir={mesElegido => void abrirMes(mesElegido)} onBorrar={resumen => void borrar(resumen)} />
   }
 
@@ -149,6 +153,7 @@ export function ReporteDiarioPage() {
 
   return <ReporteMes key={mes} mes={mes} filas={delMes} cargando={cargandoMes} plantilla={plantilla} errorPlantilla={errorPlantilla}
     guardado={Boolean(resumenes?.some(resumen => resumen.mes === mes))} guardando={guardando}
+    anterior={resumenes?.find(resumen => resumen.mes === mesAnterior(mes))}
     onCambiarMes={mesElegido => void abrirMes(mesElegido)} onAbrirDia={setDia} onGuardar={() => void guardar()}
     onCerrar={cerrarMes} />
 }

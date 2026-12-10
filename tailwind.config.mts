@@ -70,6 +70,8 @@ const config: Config = {
           DEFAULT:    "hsl(var(--card) / <alpha-value>)",
           foreground: "hsl(var(--card-foreground))",
         },
+        // Tono del espacio de trabajo (--workspace-tone, globals.css).
+        workspace: "hsl(var(--workspace-tone) / <alpha-value>)",
         sidebar: {
           DEFAULT:    "hsl(var(--sidebar) / <alpha-value>)",
           foreground: "hsl(var(--sidebar-foreground))",

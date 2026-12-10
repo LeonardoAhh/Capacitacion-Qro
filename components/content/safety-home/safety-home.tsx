@@ -32,7 +32,7 @@ function weekKeyOf(finding: Pick<FindingPreview, "year" | "week">): string {
 function FindingEmptyState({ canEdit }: { canEdit: boolean }) {
   return (
     <EmptyState
-      icon={<ClipboardCheck className="size-6 text-muted-foreground" aria-hidden="true" />}
+      ilustracion="casco"
       title="Sin hallazgos registrados."
       description={canEdit ? "Registra el primero con Crear." : "Aún no hay hallazgos publicados para esta semana."}
     />

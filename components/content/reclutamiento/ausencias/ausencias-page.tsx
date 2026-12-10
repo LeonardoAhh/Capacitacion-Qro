@@ -97,7 +97,7 @@ export function AusenciasPage() {
       {!datos ? (
         <SkeletonList label="Cargando solicitudes" />
       ) : filas.length === 0 && datos.total === 0 ? (
-        <EmptyState title="Aún no hay solicitudes" description="Cuando alguien solicite una ausencia, aparecerá aquí." />
+        <EmptyState ilustracion="calendario" title="Aún no hay solicitudes" description="Cuando alguien solicite una ausencia, aparecerá aquí." />
       ) : (
         <Card ref={tablaRef} className="min-w-0 overflow-hidden">
           <Table className="table-fixed">
@@ -118,7 +118,7 @@ export function AusenciasPage() {
                 const puedeEliminar = pendiente && (esDev || ausencia.solicitante_id === user?.id)
                 const estado = ESTADO_AUSENCIA[ausencia.estado]
                 return (
-                  <TableRow key={ausencia.id}>
+                  <TableRow key={ausencia.id} marca={JSON.stringify(ausencia)}>
                     <TableCell>
                       <span className="block truncate text-label-sm text-foreground">{nombrePropio(ausencia.solicitante_nombre)}</span>
                       <span className="block truncate text-body-sm text-muted-foreground sm:hidden">{etiquetaTipo(ausencia.tipo)}</span>

@@ -131,7 +131,7 @@ export function PlantillaAutorizadaTab({ catalogo }: { catalogo: CatalogoAdmin |
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Puesto</TableHead>
-                  <TableHead scope="col" className="hidden lg:table-cell">Área</TableHead>
+                  <TableHead scope="col" className="hidden w-56 lg:table-cell">Área</TableHead>
                   <TableHead scope="col" className="w-28 text-right">Autorizados</TableHead>
                   <TableHead scope="col" className="w-28 text-right">Respaldo</TableHead>
                   <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Ocupados</TableHead>

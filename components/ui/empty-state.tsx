@@ -1,15 +1,19 @@
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
+import { IlustracionPlanta, type Ilustracion } from "@/components/ui/ilustraciones"
 
 /**
  * Lugar sin registros: una ranura vacía de borde punteado (el mismo lenguaje que "Agregar filtro").
  * - Con `title`: ícono, título en label-sm y descripción en body-sm muted.
  * - Sin título: solo el texto (`description` o `children`) en body-md muted.
  * - `size="sm"`: una sola línea, para indicadores sin registros en el periodo.
+ * - `ilustracion` (solo md): dibujo de línea de la planta en lugar del ícono (components/ui/ilustraciones).
  */
-export function EmptyState({ icon, title, description, children, action, size = "md", className }: {
+export function EmptyState({ icon, ilustracion, title, description, children, action, size = "md", className }: {
   /** Ícono ya dibujado (lucide con size-6 text-muted-foreground, o el tono del estado). */
   icon?: ReactNode
+  /** Dibujo de la planta (camión, credencial, carpeta, casco, calendario, libro); reemplaza a `icon`. */
+  ilustracion?: Ilustracion
   title?: ReactNode
   description?: ReactNode
   /** Igual que `description`; cómodo para un texto suelto. */
@@ -34,7 +38,7 @@ export function EmptyState({ icon, title, description, children, action, size = 
 
   return (
     <div className={cn("flex flex-col items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-12 text-center", className)}>
-      {icon}
+      {ilustracion ? <IlustracionPlanta nombre={ilustracion} className="mb-1" /> : icon}
       {title && <p className="text-label-sm text-foreground">{title}</p>}
       {texto && <p className={title ? "text-body-sm text-muted-foreground" : "text-body-md text-muted-foreground"}>{texto}</p>}
       {action}

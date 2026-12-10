@@ -106,7 +106,7 @@ export function IngresosSemana({ catalogo }: { catalogo: CatalogoRutas }) {
     </TabsToolbar>
 
     {delaSemana.length === 0 ? (
-      <EmptyState title="Sin ingresos en esta semana" description="Elige otra semana o revisa la fecha de ingreso en Plantilla." />
+      <EmptyState ilustracion="credencial" title="Sin ingresos en esta semana" description="Elige otra semana o revisa la fecha de ingreso en Plantilla." />
     ) : (
       <Card className="min-w-0 overflow-hidden">
         <Table className="table-fixed">
@@ -132,7 +132,7 @@ export function IngresosSemana({ catalogo }: { catalogo: CatalogoRutas }) {
               const ruta = !transporte ? <span className="text-muted-foreground">No usa transporte</span> : e.ruta ?? falta("Sin ruta")
               const parada = !transporte ? <span className="text-muted-foreground">-</span> : e.parada ? nombrePropio(e.parada) : falta("Sin parada")
               return (
-                <TableRow key={clave(e)}>
+                <TableRow key={clave(e)} marca={JSON.stringify(e)}>
                   <TableCell>
                     <Checkbox checked={!excluidos.has(clave(e))} onCheckedChange={() => alternar(e)}
                       aria-label={`Incluir a ${nombrePropio(e.nombre)} en la impresión`} />

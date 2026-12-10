@@ -1,4 +1,4 @@
-// TIMESTAMP: 2026-12-08T17:53:34-06:00
+// TIMESTAMP: 2026-12-10T16:14:38-06:00
 const STATIC_CACHE = "vinoplastic-static-v5"
 const API_CACHE = "vinoplastic-api-v5"
 

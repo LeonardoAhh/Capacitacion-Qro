@@ -112,7 +112,8 @@ export default function CapacitacionChart() {
           ) : (
             <SeriesLineChart
               data={chartData}
-              series={SERIES}
+              // El año actual, desde el mes en curso, va punteado: ese mes aún no cierra.
+              series={SERIES.map(s => s.id === LATEST_YEAR ? { ...s, parcialDesde: new Date().getMonth() } : s)}
               getXLabel={point => point.month}
               ariaLabel="Cursos únicos impartidos por mes y año"
               allowDecimals={false}

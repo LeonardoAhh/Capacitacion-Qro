@@ -1,7 +1,10 @@
+"use client"
+
 import * as React from "react"
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useResalteCambio } from "@/components/ui/resalte-cambio"
 import { Pista } from "@/components/ui/tooltip"
 
 const Table = React.forwardRef<
@@ -58,18 +61,25 @@ TableFooter.displayName = "TableFooter"
 /** Con `onClick`, la fila se eleva al pasar el mouse: toma el fondo de tarjeta y una sombra suave. */
 const TableRow = React.forwardRef<
   HTMLTableRowElement,
-  React.HTMLAttributes<HTMLTableRowElement>
->(({ className, ...props }, ref) => (
-  <tr
-    ref={ref}
-    className={cn(
-      "border-b transition-[background-color,box-shadow] duration-(--motion-fast-duration) hover:bg-muted/50 data-[state=selected]:bg-muted motion-reduce:transition-none",
-      props.onClick && "relative cursor-pointer hover:bg-card hover:shadow-(--floating-shadow-hover)",
-      className
-    )}
-    {...props}
-  />
-))
+  React.HTMLAttributes<HTMLTableRowElement> & {
+    /** Firma de lo que muestra la fila (p. ej. sus campos unidos): si cambia ya mostrada, se resalta un momento. */
+    marca?: string
+  }
+>(({ className, marca, ...props }, ref) => {
+  const resalte = useResalteCambio(marca)
+  return (
+    <tr
+      ref={ref}
+      className={cn(
+        "border-b transition-[background-color,box-shadow] duration-(--motion-fast-duration) hover:bg-muted/50 data-[state=selected]:bg-muted motion-reduce:transition-none",
+        props.onClick && "relative cursor-pointer hover:bg-card hover:shadow-(--floating-shadow-hover)",
+        resalte,
+        className
+      )}
+      {...props}
+    />
+  )
+})
 TableRow.displayName = "TableRow"
 
 const TableHead = React.forwardRef<

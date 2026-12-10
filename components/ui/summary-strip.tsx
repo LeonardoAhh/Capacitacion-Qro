@@ -1,7 +1,11 @@
+"use client"
+
 import type { ReactNode } from "react"
+import { ArrowDown, ArrowUp } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { useResalteCambio } from "@/components/ui/resalte-cambio"
 
 export interface SummaryItem {
   label: string
@@ -9,6 +13,12 @@ export interface SummaryItem {
   detail: string
   /** Color del valor (p. ej. "text-success"); por defecto, el del texto. */
   tone?: string
+  /**
+   * Cambio contra el periodo anterior, junto al valor: `texto` ya con unidad ("3", "0.4 pts"),
+   * `sube` la dirección y `favorable` si eso es bueno (verde) o no (ámbar). `contra` completa la
+   * lectura en voz ("el mes anterior"). Sin cambio, no se pasa.
+   */
+  cambio?: { texto: string; sube: boolean; favorable: boolean; contra: string }
 }
 
 /**
@@ -22,18 +32,39 @@ export function SummaryStrip({ items, loading = false, verticalXl = false, heade
     <Card className="@container overflow-hidden">
       {header && <div className="min-w-0 border-b px-(--card-padding) py-3">{header}</div>}
       <dl className={cn("grid grid-cols-2 @xl:grid-cols-4", verticalXl && "xl:grid-cols-1")}>
-        {items.map(({ label, value, detail, tone }, index) => (
-          <div key={label} className={cn(
+        {items.map(({ label, value, detail, tone, cambio }, index) => (
+          <SummaryCell key={label} resalte={loading ? undefined : `${value}|${detail}`} className={cn(
             "min-w-0 space-y-1 p-(--card-padding)", index % 2 === 1 && "border-l", index >= 2 && "border-t @xl:border-t-0", index === 2 && "@xl:border-l",
             verticalXl && "xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-3 xl:space-y-0 xl:py-3",
             verticalXl && (index === 0 ? "xl:border-l-0" : "xl:border-l-0 xl:border-t"),
           )}>
             <dt className="text-body-sm text-muted-foreground">{label}</dt>
-            <dd className={cn("text-heading-xl tabular-nums", verticalXl && "xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-center xl:text-heading-lg", tone ?? "text-foreground")}>{loading ? <Skeleton className="h-7 w-12" /> : value}</dd>
+            <dd className={cn("text-heading-xl tabular-nums", verticalXl && "xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-center xl:text-heading-lg", tone ?? "text-foreground")}>{loading ? <Skeleton className="h-7 w-12" /> : (
+              <span className="flex items-baseline gap-x-2">
+                {value}
+                {cambio && <Cambio {...cambio} />}
+              </span>
+            )}</dd>
             <dd className={cn("truncate text-body-sm text-muted-foreground", verticalXl && "xl:col-start-1")}>{loading ? <Skeleton className="h-4 w-20" /> : detail}</dd>
-          </div>
+          </SummaryCell>
         ))}
       </dl>
     </Card>
+  )
+}
+
+/** Celda de la franja: si su valor cambia ya mostrado (datos nuevos en segundo plano), se resalta un momento. */
+function SummaryCell({ resalte, className, children }: { resalte: string | undefined; className: string; children: ReactNode }) {
+  return <div className={cn(className, useResalteCambio(resalte))}>{children}</div>
+}
+
+function Cambio({ texto, sube, favorable, contra }: NonNullable<SummaryItem["cambio"]>) {
+  const Flecha = sube ? ArrowUp : ArrowDown
+  return (
+    <span className={cn("inline-flex items-center gap-0.5 text-label-sm", favorable ? "text-success" : "text-warning-deep")}>
+      <Flecha aria-hidden="true" className="size-3.5" />
+      {texto}
+      <span className="sr-only">{sube ? " más" : " menos"} que {contra}</span>
+    </span>
   )
 }

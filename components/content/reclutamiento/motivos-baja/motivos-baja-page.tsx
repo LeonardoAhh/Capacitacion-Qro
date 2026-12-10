@@ -14,7 +14,7 @@ import { SkeletonList } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { TablePagination } from "@/components/ui/table-pagination"
 import { TabsBar, TabsToolbarProvider } from "@/components/ui/tabs-toolbar"
-import { formatFechaCorta } from "@/lib/fechas"
+import { formatFechaCorta, hoyISO } from "@/lib/fechas"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { MESES } from "@/lib/plan-anual"
 import {
@@ -83,6 +83,8 @@ export function MotivosBajaPage() {
   const filtradas = delPeriodo.filter(b => matchesFilterTokens(filtros.filter(f => f.field === "tipo"), () => tipoDeBaja(b)))
     .sort((a, b) => b.fecha_baja.localeCompare(a.fecha_baja) || (b.numero ?? "").localeCompare(a.numero ?? "", "es", { numeric: true }))
   const meses = bajasPorMes(filtradas)
+  // El mes en curso aún no cierra: su tramo va punteado.
+  const mesEnCurso = meses.findIndex(p => p.mes === hoyISO().slice(0, 7))
   const tipos = distribucionPorTipo(delPeriodo)
 
   const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
@@ -101,7 +103,7 @@ export function MotivosBajaPage() {
       ) : !datos ? (
         <SkeletonList label="Cargando bajas" />
       ) : delPeriodo.length === 0 ? (
-        <EmptyState title="Sin bajas" description={bajas.length ? "No hay bajas con esos filtros." : "Las bajas registradas en Plantilla aparecerán aquí."} />
+        <EmptyState ilustracion={bajas.length ? undefined : "carpeta"} title="Sin bajas" description={bajas.length ? "No hay bajas con esos filtros." : "Las bajas registradas en Plantilla aparecerán aquí."} />
       ) : (
         <div className="space-y-6 dense:space-y-4">
           <ExpandablePanel variant="band" label="Bajas por mes">
@@ -110,7 +112,7 @@ export function MotivosBajaPage() {
             ) : (
               <SeriesLineChart
                 data={meses}
-                series={SERIES}
+                series={mesEnCurso < 0 ? SERIES : SERIES.map(s => s.id === "bajas" ? { ...s, parcialDesde: mesEnCurso } : s)}
                 getXLabel={p => etiquetaMes(p.mes)}
                 ariaLabel={`Bajas por mes: ${filtradas.length} en ${meses.length} ${meses.length === 1 ? "mes" : "meses"}`}
                 allowDecimals={false}
@@ -159,7 +161,7 @@ export function MotivosBajaPage() {
                       {visibles.map(b => {
                         const motivo = b.motivo_baja_id ? motivoDe.get(b.motivo_baja_id) : null
                         return (
-                          <TableRow key={b.id}>
+                          <TableRow key={b.id} marca={JSON.stringify(b)}>
                             <TableCell><EmployeeCell numero={b.numero} nombre={b.nombre} hidden={[{ text: tipoDeBaja(b), from: "md" }]} /></TableCell>
                             <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{tipoDeBaja(b)}</TableCell>
                             <TableCell>

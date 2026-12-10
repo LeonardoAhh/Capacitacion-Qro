@@ -152,7 +152,7 @@ export function IndicadoresPage() {
         ) : !ind ? (
           <SkeletonList label="Cargando indicadores" />
         ) : ind.totalIngresos === 0 ? (
-          <EmptyState title={`Sin contrataciones en ${formatMes(mes)}`} description="Elige otro mes o revisa que los empleados tengan fecha de ingreso y reclutador." />
+          <EmptyState ilustracion="credencial" title={`Sin contrataciones en ${formatMes(mes)}`} description="Elige otro mes o revisa que los empleados tengan fecha de ingreso y reclutador." />
         ) : apartado === "contrataciones" ? (
           <Contrataciones ind={ind} mes={mes} soloReclutador={soloReclutador} />
         ) : apartado === "retencion" ? (
@@ -179,7 +179,8 @@ function Contrataciones({ ind, mes, soloReclutador }: { ind: Calculo; mes: strin
     <div className="space-y-4">
       <SummaryStrip items={[
         { label: "Contrataciones", value: ind.totalIngresos,
-          detail: diferencia === 0 ? "Igual que el mes anterior" : `${diferencia > 0 ? "+" : "−"}${Math.abs(diferencia)} contra el mes anterior` },
+          detail: diferencia === 0 ? "Igual que el mes anterior" : `${ind.totalMesAnterior} el mes anterior`,
+          cambio: diferencia === 0 ? undefined : { texto: String(Math.abs(diferencia)), sube: diferencia > 0, favorable: diferencia > 0, contra: "el mes anterior" } },
         { label: "Promedio semanal", value: ind.promedioSemanal, detail: metaSemanal != null ? `Meta ${metaSemanal} · ${semanas}` : semanas },
         { label: "Más contrataciones", value: ind.lideres[0]?.ingresos ?? 0, detail: ind.lideres.map(l => nombrePropio(l.nombre)).join(", ") || "Sin reclutador asignado" },
         { label: "En meta", value: ind.enMeta,

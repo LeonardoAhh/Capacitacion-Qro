@@ -29,12 +29,14 @@ const APARTADOS: readonly SectionNavItem<Apartado>[] = [
   { id: "guardados", label: "Reportes guardados", icon: Archive },
 ]
 
-export function ReporteInicio({ resumenes, errorLista, onReintentar, onCargar, onAbrir, onBorrar }: {
+export function ReporteInicio({ resumenes, ultimo, errorLista, onReintentar, onCargar, onAbrir, onBorrar }: {
   resumenes: ReporteResumen[] | null
   errorLista: boolean
   onReintentar: () => void
   onCargar: (filas: ReporteFila[]) => void
   onAbrir: (mes: string) => void
+  /** Mes abierto la última vez: su fila queda marcada. */
+  ultimo?: string
   onBorrar: (resumen: ReporteResumen) => void
 }) {
   const [json, setJson] = useState("")
@@ -106,7 +108,7 @@ export function ReporteInicio({ resumenes, errorLista, onReintentar, onCargar, o
         ) : !resumenes ? (
           <SkeletonList label="Cargando reportes" />
         ) : !resumenes.length ? (
-          <EmptyState icon={<Archive aria-hidden="true" className="size-6 text-muted-foreground" />}
+          <EmptyState ilustracion="carpeta"
             title="Sin reportes guardados" description="Pega el reporte de un mes y guárdalo para verlo aquí."
             action={<Button type="button" size="sm" onClick={() => setApartado("cargar")}>Cargar reporte</Button>} />
         ) : (
@@ -125,7 +127,7 @@ export function ReporteInicio({ resumenes, errorLista, onReintentar, onCargar, o
             {visibles.map(resumen => {
               const abrir = () => onAbrir(resumen.mes)
               return (
-                <TableRow key={resumen.id} onClick={abrir} tabIndex={0} role="button" className="focus-inset"
+                <TableRow key={resumen.id} marca={JSON.stringify(resumen)} data-state={resumen.mes === ultimo ? "selected" : undefined} onClick={abrir} tabIndex={0} role="button" className="focus-inset"
                   aria-label={`Abrir reporte de ${formatMes(resumen.mes)}`}
                   onKeyDown={event => {
                     if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return

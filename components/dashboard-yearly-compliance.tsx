@@ -82,7 +82,7 @@ export default function DashboardYearlyCompliance() {
             ) : (
               <SeriesLineChart
                 data={yearStats}
-                series={CHART_SERIES}
+                series={CHART_SERIES.map(s => ({ ...s, parcialDesde: anioEnCurso(yearStats) }))}
                 getXLabel={row => row.year}
                 ariaLabel={`Cumplimiento por año de ingreso: ${pctGlobal}% global`}
                 allowDecimals={false}
@@ -134,4 +134,10 @@ export default function DashboardYearlyCompliance() {
       </ResponsiveShell>
     </>
   )
+}
+
+/** El año actual sigue sumando ingresos y cursos: su tramo va punteado. Sin él en los datos, nada. */
+function anioEnCurso(stats: readonly YearStats[]): number | undefined {
+  const i = stats.findIndex(s => s.year === String(new Date().getFullYear()))
+  return i < 0 ? undefined : i
 }

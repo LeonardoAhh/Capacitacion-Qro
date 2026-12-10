@@ -109,6 +109,14 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     })
   }
 
+  // El tono del espacio (--workspace-tone) va en <html> para que también lo lean el menú móvil y
+  // los menús desplegables, que se pintan fuera del shell.
+  useEffect(() => {
+    if (!workspace || isEvaluador) return
+    document.documentElement.dataset.workspace = workspace
+    return () => { delete document.documentElement.dataset.workspace }
+  }, [workspace, isEvaluador])
+
   // Cada rol solo abre sus rutas (lib/constants/roles); durante el cierre de sesión no redirige al inicio del rol por defecto.
   useEffect(() => {
     if (roleLoading || userLoading || signingOut) return

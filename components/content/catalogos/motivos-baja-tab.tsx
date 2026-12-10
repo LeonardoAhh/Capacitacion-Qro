@@ -75,7 +75,7 @@ export function MotivosBajaTab() {
                   </TableHeader>
                   <TableBody>
                     {lista.map(m => (
-                      <TableRow key={m.id} className="cursor-pointer" onClick={() => setEditando(m)}>
+                      <TableRow key={m.id} marca={JSON.stringify(m)} className="cursor-pointer" onClick={() => setEditando(m)}>
                         <TableCell>
                           <button type="button" onClick={event => { event.stopPropagation(); setEditando(m) }}
                             className="block w-full truncate rounded-md text-left text-label-sm text-foreground">

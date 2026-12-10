@@ -86,7 +86,7 @@
         /* Movimiento de layout (barra lateral, alto de modales): la misma curva de la app. */
         --motion-layout-duration: 280ms;
         --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-        /* Resorte suave: pasa ~3% de su destino y regresa (barra lateral al abrir y cerrar). */
+        /* Resorte suave: pasa ~3% de su destino y regresa (tolva del logo en la pantalla de marca y opciones del menú táctil). */
         --motion-ease-spring: cubic-bezier(0.34, 1.16, 0.64, 1);
         --motion-spring-duration: 380ms;
         /* Apertura y cierre de menús, selects, popovers y tooltips. */
@@ -204,6 +204,12 @@
         --chart-10: 278 54% 46%;
         --chart-11: 320 66% 42%;
         --chart-12: 30 44% 34%;
+
+        /* Tono de cada espacio de trabajo: solo en la marca del selector y en el indicador de la
+           fila activa de la barra lateral; nunca como relleno ni como color de estado. */
+        --workspace-training: 256 58% 51%;
+        --workspace-safety: 22 85% 42%;
+        --workspace-recruitment: 174 80% 27%;
 
         /* Mismo fondo que header y main: una sola superficie; la línea del borde separa la barra. */
         --sidebar: var(--background);
@@ -354,6 +360,10 @@
         --chart-11: 320 74% 69%;
         --chart-12: 30 48% 60%;
 
+        --workspace-training: 256 80% 74%;
+        --workspace-safety: 24 88% 62%;
+        --workspace-recruitment: 174 62% 54%;
+
         /* Mismo fondo que header y main: una sola superficie; la línea del borde separa la barra. */
         --sidebar: var(--background);
         --sidebar-foreground: var(--foreground);
@@ -378,6 +388,12 @@
         --info: 201.6 76.2% 67.1%;
         --info-foreground: 0 0% 7.5%;
     }
+
+    /* El espacio activo (workspace-shell lo pone en <html>) o el de cada opción del selector. */
+    :root { --workspace-tone: var(--muted-foreground); }
+    [data-workspace="training"] { --workspace-tone: var(--workspace-training); }
+    [data-workspace="safety"] { --workspace-tone: var(--workspace-safety); }
+    [data-workspace="recruitment"] { --workspace-tone: var(--workspace-recruitment); }
 
     /* Familias tipográficas opcionales (Ajustes › Apariencia). Sofia Sans es el valor base. */
     /* Al 88% de ancho Bricolage Grotesque mide 2% menos que Sofia Sans: los textos ajustados a esta caben igual. */
@@ -1421,6 +1437,43 @@ input[type="color"]::-webkit-color-swatch {
 .reduce-motion .ui-skeleton { animation: none; background-image: none; }
 
 .dark .ui-skeleton { --skeleton-shine: hsl(var(--foreground) / 0.07); }
+
+/* Placa de la máquina (components/sidebar.tsx): un remache de 3px en cada esquina, del color del
+   texto apagado al 45%, como los tornillos de una placa metálica. */
+.placa-maquina::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    pointer-events: none;
+    --remache: radial-gradient(circle, hsl(var(--muted-foreground) / 0.45) 1.25px, transparent 1.75px);
+    background-image: var(--remache), var(--remache), var(--remache), var(--remache);
+    background-size: 4px 4px;
+    background-repeat: no-repeat;
+    background-position: left top, right top, left bottom, right bottom;
+}
+
+/* Dato que cambió ya mostrado (components/ui/resalte-cambio.ts): un tinte de "aviso" que se
+   desvanece. Dos nombres iguales para que un segundo cambio reinicie la animación. */
+@keyframes dato-cambio-a {
+    from { background-color: hsl(var(--info) / 0.18); }
+}
+@keyframes dato-cambio-b {
+    from { background-color: hsl(var(--info) / 0.18); }
+}
+.dato-cambio-a { animation: dato-cambio-a 1.4s var(--motion-ease-out); }
+.dato-cambio-b { animation: dato-cambio-b 1.4s var(--motion-ease-out); }
+
+:root.reduce-motion .dato-cambio-a,
+:root.reduce-motion .dato-cambio-b {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dato-cambio-a,
+    .dato-cambio-b {
+        animation: none;
+    }
+}
 
 /* Toast: la descripción aparece suave al llegar o cambiar (components/ui/toast). */
 @keyframes toast-text-enter {

@@ -109,7 +109,7 @@ function HallazgosPanel({ hallazgos }: { hallazgos: FindingSummary[] }) {
       {({ expanded }) => (
         <div className={cn(expanded && "flex min-h-0 flex-1 flex-col")}>
           {filas.length === 0 ? (
-            <EmptyState icon={<ClipboardCheck className="size-6 text-muted-foreground" aria-hidden="true" />} title="Sin hallazgos registrados." />
+            <EmptyState ilustracion="casco" title="Sin hallazgos registrados." />
           ) : (
             <SeriesLineChart
               data={filas}
@@ -190,6 +190,8 @@ function AccidentesPanel({ accidentes, meta }: { accidentes: Accidente[]; meta: 
     return { mes, nombre, accidentes: accidentes.filter(accidente => accidente.fecha.startsWith(mes)).length }
   })
   const totalAnio = puntos.reduce((sum, punto) => sum + punto.accidentes, 0)
+  // El mes en curso aún no cierra: desde ahí la línea va punteada.
+  const mesEnCurso = puntos.findIndex(punto => punto.mes === hoyISO().slice(0, 7))
   const mesesSobreMeta = puntos.filter(punto => punto.accidentes > meta).length
   const rachaActual = racha(accidentes, hoy).actual
 
@@ -228,7 +230,7 @@ function AccidentesPanel({ accidentes, meta }: { accidentes: Accidente[]; meta: 
           {/* Aun sin accidentes la gráfica se muestra: la línea en cero contra la meta también informa. */}
           <SeriesLineChart
             data={puntos}
-            series={ACCIDENTES_SERIES}
+            series={mesEnCurso < 0 ? ACCIDENTES_SERIES : ACCIDENTES_SERIES.map(s => ({ ...s, parcialDesde: mesEnCurso }))}
             getXLabel={punto => punto.nombre.slice(0, 3)}
             ariaLabel={`Accidentes por mes en ${anio}: ${totalAnio} en total, meta de ${meta} al mes`}
             allowDecimals={false}

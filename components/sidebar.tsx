@@ -9,7 +9,6 @@ import { LogOut, Monitor, Moon, Settings, Sun, X, type LucideIcon } from "lucide
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
 import { SidebarUpdateCard } from "@/components/sidebar-update-card"
-import { SidebarConectados } from "@/components/sidebar-conectados"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import { congelarMain } from "@/lib/congelar-main"
@@ -22,10 +21,12 @@ import { KanbanAvisos } from "@/components/kanban-avisos"
 import { useLogout } from "@/components/use-logout"
 import { useTheme } from "@/components/theme-context"
 import { useRole } from "@/lib/hooks/useRole"
+import { useConteosBarra } from "@/lib/hooks/useConteosBarra"
 import { THEME_MODE_LABELS, type ThemeMode } from "@/lib/theme/constants"
 import { SIDEBAR_ICON, SIDEBAR_ICON_BOX, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_BASE, SIDEBAR_ROW_IDLE } from "@/components/sidebar-density"
 // Mismo límite que `md`; la visibilidad del panel sigue en CSS.
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import type { ReactNode } from "react"
 
 type StoredPreference = "true" | "false" | "none"
 
@@ -253,6 +254,14 @@ function SidebarFooterActions({
   )
 }
 
+/**
+ * Placa de la máquina al pie de la barra (el panel de la máquina, design.md): marco fino con un
+ * remache en cada esquina. Dentro van Ajustes y Cerrar sesión.
+ */
+function PlacaMaquina({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={cn("placa-maquina relative shrink-0 rounded-md border border-sidebar-border p-1", className)}>{children}</div>
+}
+
 /** Fecha, hora y avisos sobre la cuenta (vista sin encabezado). */
 interface SidebarProps {
   showMobileSidebar: boolean
@@ -280,8 +289,10 @@ export default function Sidebar({
   showNovedades = true,
 }: SidebarProps) {
   const pathname = usePathname()
-  const { isEvaluador } = useRole()
+  const { isEvaluador, role } = useRole()
   const { signingOut, logout } = useLogout()
+  // Una sola lectura para la barra de escritorio y el menú de celular.
+  const conteos = useConteosBarra(workspace, role === "dev", pathname ?? "")
   const settingsActive = isActiveRoute(pathname, SETTINGS_PATH)
   const closeMobile = useCallback(() => setShowMobileSidebar(false), [setShowMobileSidebar])
 
@@ -308,9 +319,8 @@ export default function Sidebar({
               onWorkspaceChange={isEvaluador ? undefined : onWorkspaceChange}
               showDivider={isEvaluador}
             />
-            <SidebarNav pathname={pathname} onNavigate={closeMobile} workspace={workspace} />
+            <SidebarNav pathname={pathname} onNavigate={closeMobile} workspace={workspace} conteos={conteos} />
             <SidebarUpdateCard />
-            <SidebarConectados />
             {showNovedades && (
               <div className="flex shrink-0 items-center gap-1 px-3 pb-2">
                 <ChangelogButton onOpen={closeMobile}
@@ -318,7 +328,7 @@ export default function Sidebar({
               </div>
             )}
             <Guirnalda className="shrink-0 px-3 pb-2" />
-            <div className="safe-bottom-content mx-3 shrink-0 border-t border-sidebar-border pt-2">
+            <PlacaMaquina className="safe-bottom-content mx-3 mb-3">
               {isEvaluador ? (
                 <SidebarEvaluadorFooter
                   showStatus={showStatus}
@@ -333,7 +343,7 @@ export default function Sidebar({
                   onLogout={() => { closeMobile(); void logout() }}
                 />
               )}
-            </div>
+            </PlacaMaquina>
           </div>
         </DrawerContent>
       </Drawer>
@@ -359,9 +369,8 @@ export default function Sidebar({
         >
           <WorkspaceBrand workspace={workspace} onWorkspaceChange={isEvaluador ? undefined : onWorkspaceChange} />
         </div>
-        <SidebarNav pathname={pathname} workspace={workspace} />
+        <SidebarNav pathname={pathname} workspace={workspace} conteos={conteos} />
         <SidebarUpdateCard />
-        <SidebarConectados />
         {showNovedades && (
           <div className="flex shrink-0 items-center gap-1 px-3 pb-2">
             <ChangelogButton
@@ -369,7 +378,7 @@ export default function Sidebar({
           </div>
         )}
         <Guirnalda className="shrink-0 px-3 pb-2" />
-        <div className="mx-3 shrink-0 border-t border-sidebar-border py-2">
+        <PlacaMaquina className="mx-3 mb-3">
           {isEvaluador ? (
             <SidebarEvaluadorFooter
               showStatus={showStatus}
@@ -383,7 +392,7 @@ export default function Sidebar({
               onLogout={() => { void logout() }}
             />
           )}
-        </div>
+        </PlacaMaquina>
         </div>
       </aside>
     </>

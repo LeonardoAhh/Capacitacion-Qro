@@ -81,7 +81,11 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
     <>
       <AppMark className="size-6 shrink-0" />
       <span className="flex min-w-0 flex-1 flex-col text-left">
-        <span className="truncate text-label-sm text-foreground">{title}</span>
+        <span className="flex min-w-0 items-center gap-1.5 text-label-sm text-foreground">
+          {/* Punto con el tono del espacio: el mismo de la raya de la fila activa. */}
+          {!isEvaluador && <span data-workspace={workspace} aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-workspace" />}
+          <span className="truncate">{title}</span>
+        </span>
         <span className="truncate text-body-sm text-muted-foreground">{subtitle}</span>
       </span>
     </>
@@ -174,7 +178,7 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
                   : "font-normal text-muted-foreground hover:text-foreground focus:text-foreground",
               )}
             >
-              <span className="grid shrink-0 place-items-center" aria-hidden="true">
+              <span data-workspace={option.id} className="grid shrink-0 place-items-center text-workspace" aria-hidden="true">
                 <Icon />
               </span>
               <span className="truncate">{option.label}</span>

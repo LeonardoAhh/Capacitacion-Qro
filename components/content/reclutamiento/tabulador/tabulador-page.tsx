@@ -39,6 +39,9 @@ export function TabuladorPage() {
   const [anioElegido, setAnioElegido] = useRecordado<number | null>("tabulador.anio", null)
   const [busqueda, setBusqueda] = useRecordado("tabulador.busqueda", "")
   const [editando, setEditando] = useState<PuestoTabulador | "nuevo" | null>(null)
+  // El último puesto abierto queda marcado al cerrar el diálogo o al volver a la pantalla.
+  const [ultimoId, setUltimoId] = useRecordado<string | null>("tabulador.ultimo", null)
+  const editar = (p: PuestoTabulador) => { setEditando(p); setUltimoId(p.id) }
   const [copiando, setCopiando] = useState(false)
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
 
@@ -113,7 +116,7 @@ export function TabuladorPage() {
       ) : !puestos ? (
         <SkeletonList label="Cargando tabulador" />
       ) : grupos.length === 0 ? (
-        <EmptyState>{busqueda.trim() ? "Ningún puesto coincide con la búsqueda." : `Aún no hay puestos en el tabulador ${anio}.`}</EmptyState>
+        <EmptyState ilustracion={busqueda.trim() ? undefined : "carpeta"}>{busqueda.trim() ? "Ningún puesto coincide con la búsqueda." : `Aún no hay puestos en el tabulador ${anio}.`}</EmptyState>
       ) : (
         <div className="space-y-6 dense:space-y-4">
           {grupos.map(([area, lista], indice) => (
@@ -133,10 +136,10 @@ export function TabuladorPage() {
                   </TableHeader>
                   <TableBody>
                     {lista.map(p => (
-                      <TableRow key={p.id} className={cn(puedeEditar && "cursor-pointer")} onClick={puedeEditar ? () => setEditando(p) : undefined}>
+                      <TableRow key={p.id} marca={JSON.stringify(p)} data-state={p.id === ultimoId ? "selected" : undefined} className={cn(puedeEditar && "cursor-pointer")} onClick={puedeEditar ? () => editar(p) : undefined}>
                         <TableCell>
                           {puedeEditar ? (
-                            <button type="button" onClick={event => { event.stopPropagation(); setEditando(p) }}
+                            <button type="button" onClick={event => { event.stopPropagation(); editar(p) }}
                               className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
                               {nombrePropio(p.puesto)}
                             </button>
