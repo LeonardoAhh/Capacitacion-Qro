@@ -940,7 +940,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
     await onRefresh()
   }
 
-  const handleConfirmDeliver = async (firmaSvg: string) => {
+  const handleConfirmDeliver = async (firmaSvg: string | null) => {
     if (!pendingDelivery) return
     setDelivering(true)
     try {

@@ -3,6 +3,8 @@
 import { useState } from "react"
 import { BadgeCheck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SignaturePad } from "@/components/ui/signature-pad"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
@@ -26,7 +28,8 @@ export interface PendingUniformDelivery {
 interface UniformDeliverySignCardProps {
   pending: PendingUniformDelivery
   submitting: boolean
-  onConfirm: (firmaSvg: string) => Promise<void>
+  /** `null`: firmó en papel (la entrega se registra sin firma digital). */
+  onConfirm: (firmaSvg: string | null) => Promise<void>
   onCancel: () => void
 }
 
@@ -38,6 +41,7 @@ export function UniformDeliverySignCard({
   onCancel,
 }: UniformDeliverySignCardProps) {
   const [firma, setFirma] = useState<string | null>(null)
+  const [enPapel, setEnPapel] = useState(false)
   const employeeDisplay = nombrePropio(pending.employeeNombre)
 
   return (
@@ -74,21 +78,29 @@ export function UniformDeliverySignCard({
           </p>
         </div>
 
-        <SignaturePad
-          label={`Firma de recibido: ${employeeDisplay}`}
-          onChange={setFirma}
-        />
+        {!enPapel && (
+          <SignaturePad
+            label={`Firma de recibido: ${employeeDisplay}`}
+            onChange={setFirma}
+          />
+        )}
+        {/* Ya firmó el formato impreso: se registra la entrega sin firma digital. */}
+        <div className="flex items-center gap-2">
+          <Checkbox id="entrega-en-papel" checked={enPapel} disabled={submitting} onCheckedChange={valor => setEnPapel(valor === true)} />
+          <Label htmlFor="entrega-en-papel" className="cursor-pointer">Ya firmó en papel</Label>
+        </div>
       </ModalBody>
 
       <ModalFooter
         onCancel={onCancel}
         cancelDisabled={submitting}
         onConfirm={() => {
-          if (firma) onConfirm(firma)
+          if (enPapel) void onConfirm(null)
+          else if (firma) void onConfirm(firma)
         }}
         confirmLabel="Confirmar y descontar"
         confirmIcon={<BadgeCheck className="size-4" aria-hidden="true" />}
-        confirmDisabled={!firma || submitting}
+        confirmDisabled={(!firma && !enPapel) || submitting}
         saving={submitting}
       />
     </ResponsiveShell>

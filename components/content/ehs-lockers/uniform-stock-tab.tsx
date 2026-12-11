@@ -854,7 +854,7 @@ export function UniformStockTab({
     notify.success(isoDate ? "Última entrega guardada." : "Fecha de última entrega borrada.")
   }
 
-  const handleConfirmPendingDeliver = async (firmaSvg: string) => {
+  const handleConfirmPendingDeliver = async (firmaSvg: string | null) => {
     if (!pendingDelivery) return
     setDelivering(true)
     try {
@@ -1790,6 +1790,7 @@ export function UniformStockTab({
                             />
                           </button>
                         )}
+                        {!group.firma && <span className="shrink-0 text-body-sm text-muted-foreground">Firmó en papel</span>}
                       </div>
                     </div>
                   )
@@ -1867,7 +1868,7 @@ export function UniformStockTab({
                               </button>
                             </Pista>
                           ) : (
-                            <span className="text-body-sm text-muted-foreground">-</span>
+                            <span className="text-body-sm text-muted-foreground">En papel</span>
                           )}
                         </TableCell>
                         {canEdit && (
