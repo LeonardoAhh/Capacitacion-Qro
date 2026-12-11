@@ -28,11 +28,17 @@ export function TabsBar({ slotRef, children, className }: {
   return (
     // @container: las acciones de cada pestaña pueden mostrar u ocultar su texto según el ancho
     // de esta barra (p. ej. tablet con la barra lateral abierta).
-    <div className={cn("@container mb-4 flex flex-wrap items-center gap-x-4 gap-y-3", className)}>
+    // Bajo 36rem de barra (teléfono): las pestañas ocupan todo el ancho, repartido entre ellas, y las
+    // acciones bajan a su propio renglón, donde un select crece y los botones quedan a su derecha.
+    <div className={cn(
+      "@container mb-4 flex flex-wrap items-center gap-x-4 gap-y-3",
+      "[&>[role=tablist]]:w-full [&>[role=tablist]>[role=tab]]:flex-1 @xl:[&>[role=tablist]]:w-auto @xl:[&>[role=tablist]>[role=tab]]:flex-none",
+      className,
+    )}>
       {children}
-      {/* Junto a las pestañas si cabe su ancho mínimo (búsqueda encogida y acciones); si no, baja
-          completa a su propia línea. Desde 36rem de barra sus piezas no se parten en dos filas. */}
-      <div ref={slotRef} className="flex min-w-0 grow basis-[min-content] flex-wrap items-center justify-end gap-2 @xl:flex-nowrap" />
+      {/* Desde 36rem: junto a las pestañas si cabe su ancho mínimo (búsqueda encogida y acciones); si
+          no, baja completa a su propia línea, sin partir sus piezas en dos filas. */}
+      <div ref={slotRef} className="flex min-w-0 grow basis-[min-content] flex-wrap items-center justify-end gap-2 empty:hidden [&>[role=combobox]]:min-w-0 [&>[role=combobox]]:flex-1 @xl:flex-nowrap @xl:[&>[role=combobox]]:flex-none" />
     </div>
   )
 }

@@ -22,20 +22,27 @@ export interface SummaryItem {
 }
 
 /**
- * Resumen en una sola franja: 2 columnas y 4 cuando la card mide 36rem o más (container query). Con `verticalXl`, desde xl una columna
+ * Resumen en una sola franja: 2 columnas (la última de un número impar ocupa el renglón) y 4 cuando
+ * la card mide 36rem o más (container query); tres datos, siempre en un renglón. Con `verticalXl`, desde xl una columna
  * compacta (etiqueta y detalle a la izquierda, valor a la derecha). `header` va como primera fila.
  */
 export function SummaryStrip({ items, loading = false, verticalXl = false, header }: {
   items: SummaryItem[]; loading?: boolean; verticalXl?: boolean; header?: ReactNode
 }) {
+  // Tres datos van siempre en un renglón: en 2 columnas el tercero dejaba un hueco.
+  const tres = items.length === 3
   return (
     <Card className="@container overflow-hidden">
       {header && <div className="min-w-0 border-b px-(--card-padding) py-3">{header}</div>}
-      <dl className={cn("grid grid-cols-2 @xl:grid-cols-4", verticalXl && "xl:grid-cols-1")}>
+      <dl className={cn("grid", tres ? "grid-cols-3" : "grid-cols-2 @xl:grid-cols-4", verticalXl && "xl:grid-cols-1")}>
         {items.map(({ label, value, detail, tone, cambio }, index) => (
           <SummaryCell key={label} resalte={loading ? undefined : `${value}|${detail}`} className={cn(
-            "min-w-0 space-y-1 p-(--card-padding)", index % 2 === 1 && "border-l", index >= 2 && "border-t @xl:border-t-0", index === 2 && "@xl:border-l",
-            verticalXl && "xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-3 xl:space-y-0 xl:py-3",
+            "min-w-0 space-y-1 p-(--card-padding)",
+            tres ? index > 0 && "border-l"
+              : cn(index % 2 === 1 && "border-l", index >= 2 && "border-t @xl:border-t-0", index === 2 && "@xl:border-l"),
+            // Con otro número impar, la última ocupa su renglón completo en 2 columnas: sin hueco a la derecha.
+            !tres && items.length % 2 === 1 && index === items.length - 1 && "col-span-2 @xl:col-span-1",
+            verticalXl && "xl:col-span-1 xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-3 xl:space-y-0 xl:py-3",
             verticalXl && (index === 0 ? "xl:border-l-0" : "xl:border-l-0 xl:border-t"),
           )}>
             <dt className="text-body-sm text-muted-foreground">{label}</dt>
@@ -45,7 +52,8 @@ export function SummaryStrip({ items, loading = false, verticalXl = false, heade
                 {cambio && <Cambio {...cambio} />}
               </span>
             )}</dd>
-            <dd className={cn("truncate text-body-sm text-muted-foreground", verticalXl && "xl:col-start-1")}>{loading ? <Skeleton className="h-4 w-20" /> : detail}</dd>
+            {/* Con tres en un renglón angosto, el detalle solo cabe desde 36rem de card. */}
+            <dd className={cn("truncate text-body-sm text-muted-foreground", tres && "hidden @xl:block", verticalXl && "xl:col-start-1")}>{loading ? <Skeleton className="h-4 w-20" /> : detail}</dd>
           </SummaryCell>
         ))}
       </dl>

@@ -260,7 +260,8 @@ export function WalkCapture() {
       </section>
 
       {/* Al alcance del pulgar: importar desde galería o abrir el visor sin mover la mano. */}
-      <div className="sticky bottom-0 z-10 mt-auto border-t border-border bg-background pt-3 safe-bottom-content">
+      {/* Fondo de la bandeja (no bg-background): fija, tapa lo que pasa por debajo sin verse como otra franja. */}
+      <div className="sticky bottom-0 z-10 mt-auto border-t border-border bg-(--workspace-tray) pt-3 safe-bottom-content">
         <input
           ref={camaraNativaRef}
           type="file"

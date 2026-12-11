@@ -6,7 +6,7 @@ import type jsPDF from "jspdf"
 import { CalendarDays, Download, HeartPulse, LayoutDashboard } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
-import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
+import { SectionNavFiltros, SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PanelError } from "@/components/dashboard-panel"
@@ -182,19 +182,22 @@ export function ReportesSeguridadPage() {
       <div className="space-y-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
         {/* Semana y tipo a la izquierda; descarga a la derecha. En móvil los controles se apilan. */}
         <div className="flex flex-wrap items-center gap-2">
-          <FilterBar
-            aria-label="Filtros del reporte"
-            fields={camposFiltro}
-            value={filtrosActivos}
-            onChange={(filters) => {
-              const semanaElegida = filters.find((filter) => filter.field === "semana")?.values[0]
-              if (semanaElegida && semanaElegida !== lunes) setLunes(semanaElegida)
-              const estadoElegido = filters.find((filter) => filter.field === "estado")?.values[0]
-              const option = TIPOS_REPORTE_SAFE_WALK.find((item) => item.value === estadoElegido)
-              if (option && option.value !== tipoReporte) setTipoReporte(option.value)
-            }}
-            hideAdd
-          />
+          {/* En celular, Filtros va en el renglón del select de reporte. */}
+          <SectionNavFiltros>
+            <FilterBar
+              aria-label="Filtros del reporte"
+              fields={camposFiltro}
+              value={filtrosActivos}
+              onChange={(filters) => {
+                const semanaElegida = filters.find((filter) => filter.field === "semana")?.values[0]
+                if (semanaElegida && semanaElegida !== lunes) setLunes(semanaElegida)
+                const estadoElegido = filters.find((filter) => filter.field === "estado")?.values[0]
+                const option = TIPOS_REPORTE_SAFE_WALK.find((item) => item.value === estadoElegido)
+                if (option && option.value !== tipoReporte) setTipoReporte(option.value)
+              }}
+              hideAdd
+            />
+          </SectionNavFiltros>
           <Button type="button" size="sm" className="touch-target w-full sm:ml-auto sm:w-auto" onClick={descargar} disabled={generando || Boolean(error)} aria-busy={generando || undefined}>
             <Download aria-hidden="true" />Descargar PDF
           </Button>

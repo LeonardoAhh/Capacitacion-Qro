@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { HeaderSearch } from "@/components/ui/header-search"
+import { SectionNavFiltros } from "@/components/ui/section-nav-layout"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import { CapCourseDetailView } from "@/components/content/cap-course-detail-view"
@@ -92,16 +93,17 @@ export function CapCoursesTab({
             value={courseSearch}
             onValueChange={(value) => { setCourseSearch(value); setCoursePage(1) }}
           />
-          <div className="@container flex flex-wrap items-center gap-2">
-            <div className="ml-auto flex items-center gap-2">
-              {!isReadOnly && (
+          {/* En celular, el botón va en el renglón del select de apartado. */}
+          {!isReadOnly && (
+            <SectionNavFiltros>
+              <div className="@container flex items-center justify-end gap-2">
                 <Button size="sm" className="touch-target" onClick={onNewCourse} aria-label="Nuevo curso">
                   <Plus aria-hidden="true" />
                   <span className="hidden @3xl:inline">Nuevo curso</span>
                 </Button>
-              )}
-            </div>
-          </div>
+              </div>
+            </SectionNavFiltros>
+          )}
         </>
       )}
 

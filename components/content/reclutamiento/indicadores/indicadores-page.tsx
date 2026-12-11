@@ -8,7 +8,7 @@ import { EmployeeCell } from "@/components/ui/employee-cell"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ErrorState } from "@/components/ui/error-state"
 import { FilterBar, SINGLE_FILTER_OPERATORS, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
-import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
+import { SectionNavFiltros, SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { SkeletonList } from "@/components/ui/skeleton"
 import { SummaryStrip } from "@/components/ui/summary-strip"
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -57,6 +57,19 @@ const tonoMeta = (valor: number, meta: number | null | undefined) =>
  * Indicadores del reclutador: contrataciones del mes por reclutador y semana contra la meta,
  * retención y permanencia de quienes ingresaron en el mes, y el detalle de sus bajas.
  */
+/** En celular no caben las columnas de semana: van en una línea debajo del nombre, con el mismo tono. */
+function SemanasEnCelular({ semanas }: { semanas: { semana: number; valor: number; tono: string }[] }) {
+  return (
+    <span className="mt-0.5 block text-body-sm font-normal normal-case tracking-normal text-muted-foreground sm:hidden">
+      {semanas.map((s, i) => (
+        <span key={s.semana} className="whitespace-nowrap">
+          Sem {s.semana} <span className={cn("tabular-nums", s.tono)}>{s.valor || "-"}</span>{i < semanas.length - 1 && " · "}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 export function IndicadoresPage() {
   const hoy = hoyISO()
   const meses = useMemo(() => ultimosMeses(hoy), [hoy])
@@ -137,7 +150,8 @@ export function IndicadoresPage() {
   return (
     <TabsToolbarProvider value={toolbar}>
       <SectionNavLayout label="Apartados de indicadores" items={APARTADOS} value={apartado} onValueChange={setApartado}>
-        <TabsBar slotRef={setToolbar}>{filtrosBarra}</TabsBar>
+        {/* En celular, Filtros va en el renglón del select de apartado. */}
+        <TabsBar slotRef={setToolbar}><SectionNavFiltros>{filtrosBarra}</SectionNavFiltros></TabsBar>
         {errorParametros ? (
           <ErrorState fullScreen={false} title="No se pudieron cargar los parámetros" description={errorParametros} />
         ) : !parametros ? (
@@ -200,17 +214,23 @@ function Contrataciones({ ind, mes, soloReclutador }: { ind: Calculo; mes: strin
           <TableHeader>
             <TableRow>
               <TableHead scope="col">Reclutador</TableHead>
-              {ind.semanas.map(s => <TableHead key={s.semana} scope="col" className="text-right">Sem {s.semana}</TableHead>)}
+              {ind.semanas.map(s => <TableHead key={s.semana} scope="col" className="hidden text-right sm:table-cell">Sem {s.semana}</TableHead>)}
               <TableHead scope="col" className="w-24 text-right">Total</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {ind.reclutadores.map(r => (
               <TableRow key={r.id}>
-                <TableCell className="text-label-sm text-foreground">{nombrePropio(r.nombre)}</TableCell>
+                <TableCell>
+                  <span className="block truncate text-label-sm text-foreground">{nombrePropio(r.nombre)}</span>
+                  <SemanasEnCelular semanas={ind.semanas.map(s => {
+                    const valor = s.porReclutador[r.id] ?? 0
+                    return { semana: s.semana, valor, tono: valor ? tonoMeta(valor, metaSemanal) : "text-muted-foreground" }
+                  })} />
+                </TableCell>
                 {ind.semanas.map(s => {
                   const valor = s.porReclutador[r.id] ?? 0
-                  return <TableCell key={s.semana} className={cn("text-right", valor ? tonoMeta(valor, metaSemanal) : "text-muted-foreground")}>{valor || "-"}</TableCell>
+                  return <TableCell key={s.semana} className={cn("hidden text-right sm:table-cell", valor ? tonoMeta(valor, metaSemanal) : "text-muted-foreground")}>{valor || "-"}</TableCell>
                 })}
                 <TableCell className={cn("text-right", r.id === SIN_RECLUTADOR ? "text-foreground" : tonoMeta(r.ingresos, metaMensual))}>{r.ingresos}</TableCell>
               </TableRow>
@@ -219,9 +239,14 @@ function Contrataciones({ ind, mes, soloReclutador }: { ind: Calculo; mes: strin
           {!soloReclutador && ind.reclutadores.length > 1 && (
             <TableFooter>
               <TableRow>
-                <TableHead scope="row" className="text-label-sm text-foreground">Total semanal</TableHead>
+                <TableHead scope="row" className="text-label-sm text-foreground">
+                  Total semanal
+                  <SemanasEnCelular semanas={ind.semanas.map(s => ({
+                    semana: s.semana, valor: s.total, tono: tonoMeta(s.total, metaSemanal != null ? metaSemanal * conMeta : null),
+                  }))} />
+                </TableHead>
                 {ind.semanas.map(s => (
-                  <TableCell key={s.semana} className={cn("text-right", tonoMeta(s.total, metaSemanal != null ? metaSemanal * conMeta : null))}>{s.total}</TableCell>
+                  <TableCell key={s.semana} className={cn("hidden text-right sm:table-cell", tonoMeta(s.total, metaSemanal != null ? metaSemanal * conMeta : null))}>{s.total}</TableCell>
                 ))}
                 <TableCell className={cn("text-right", tonoMeta(ind.totalIngresos, metaMensual !== undefined ? metaMensual * conMeta : null))}>{ind.totalIngresos}</TableCell>
               </TableRow>

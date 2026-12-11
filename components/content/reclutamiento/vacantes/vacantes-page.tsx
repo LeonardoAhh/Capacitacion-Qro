@@ -76,8 +76,8 @@ export function VacantesPage() {
         <div className="space-y-4">
           <SummaryStrip items={[
             { label: "Vacantes", value: plantilla + respaldo, detail: `En ${vacantes.length} ${vacantes.length === 1 ? "puesto" : "puestos"}` },
-            { label: "De plantilla", value: plantilla, detail: "Faltan para la plantilla autorizada", tone: plantilla ? "text-destructive" : undefined },
-            { label: "De respaldo", value: respaldo, detail: "Faltan para el respaldo", tone: respaldo ? "text-warning-deep" : undefined },
+            { label: "De plantilla", value: plantilla, detail: "Faltan en plantilla", tone: plantilla ? "text-destructive" : undefined },
+            { label: "De respaldo", value: respaldo, detail: "Faltan en respaldo", tone: respaldo ? "text-warning-deep" : undefined },
           ]} />
 
           <Card className="min-w-0 overflow-hidden">
@@ -88,9 +88,9 @@ export function VacantesPage() {
                   <TableHead scope="col">Puesto</TableHead>
                   <TableHead scope="col" className="hidden lg:table-cell">Área</TableHead>
                   <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Ocupados</TableHead>
-                  <TableHead scope="col" className="w-24 text-right">Plantilla</TableHead>
-                  <TableHead scope="col" className="w-24 text-right">Respaldo</TableHead>
-                  {asignacion && <TableHead scope="col" className="w-40">Asignada a</TableHead>}
+                  <TableHead scope="col" className="hidden w-24 text-right sm:table-cell">Plantilla</TableHead>
+                  <TableHead scope="col" className="hidden w-24 text-right sm:table-cell">Respaldo</TableHead>
+                  {asignacion && <TableHead scope="col" className="w-28 sm:w-40">Asignada a</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -101,11 +101,17 @@ export function VacantesPage() {
                       <TableCell>
                         <span className="block truncate text-label-sm text-foreground">{nombrePropio(v.puesto)}</span>
                         <span className="block truncate text-body-sm text-muted-foreground lg:hidden">{ubicacion}</span>
+                        {/* En celular no caben las columnas Plantilla y Respaldo: lo que falta va aquí. */}
+                        <span className="block truncate text-body-sm text-muted-foreground sm:hidden">
+                          {v.faltanPlantilla > 0 && <>Plantilla <span className="text-destructive">{v.faltanPlantilla}</span></>}
+                          {v.faltanPlantilla > 0 && v.faltanRespaldo > 0 && " · "}
+                          {v.faltanRespaldo > 0 && <>Respaldo <span className="text-warning-deep">{v.faltanRespaldo}</span></>}
+                        </span>
                       </TableCell>
                       <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{ubicacion}</TableCell>
                       <TableCell className="hidden text-right sm:table-cell">{v.ocupados} de {v.autorizados + v.respaldo}</TableCell>
-                      <TableCell className="text-right"><Faltan n={v.faltanPlantilla} tono="text-destructive" /></TableCell>
-                      <TableCell className="text-right"><Faltan n={v.faltanRespaldo} tono="text-warning-deep" /></TableCell>
+                      <TableCell className="hidden text-right sm:table-cell"><Faltan n={v.faltanPlantilla} tono="text-destructive" /></TableCell>
+                      <TableCell className="hidden text-right sm:table-cell"><Faltan n={v.faltanRespaldo} tono="text-warning-deep" /></TableCell>
                       {asignacion && (
                         <TableCell className="py-1">
                           {(() => {

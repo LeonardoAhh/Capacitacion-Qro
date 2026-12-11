@@ -3,7 +3,7 @@ import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
-import { BadgeCheck, BadgeAlert, CircleDot, Clock, Clock3, FileText, MapPin, PenLine } from "lucide-react"
+import { BadgeCheck, BadgeAlert, CircleDot, Clock, Clock3, EllipsisVertical, FileText, MapPin, PenLine } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { EmployeeCell } from "@/components/ui/employee-cell"
@@ -14,7 +14,7 @@ import { HeaderSearch } from "@/components/ui/header-search"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SummaryStrip } from "@/components/ui/summary-strip"
-import { Switch } from "@/components/ui/switch"
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { DEFAULT_FILTER_OPERATORS, FilterBar, matchesFilterTokens, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSortButton, tableAriaSort, type TableSortDirection } from "@/components/ui/table"
 import { TablePagination } from "@/components/ui/table-pagination"
@@ -85,45 +85,62 @@ function EmployeeStatus({ employee }: { employee: EmpleadoCumplimiento }) {
   )
 }
 
-/** Detalle del estado: calificación, firmas en pantalla, elegibilidad o físico (solo lectura). */
-function statusDetail(employee: EmpleadoCumplimiento, isReadOnly: boolean, firmas: FirmasPorRol): string {
+/** Firma en pantalla de la evaluación: la de RH o la de evaluador y evaluado. */
+const textoFirma = (firmas: FirmasPorRol) => firmas.rh ? "Firmada por RH" : estaFirmada(firmas) ? "Firmada" : ""
+
+/**
+ * Detalle debajo del estado. Quien edita ve firma y físico en el menú ⋮ de la fila; en solo lectura
+ * no hay menú y van aquí. La calificación va en su columna.
+ */
+function statusDetail(employee: EmpleadoCumplimiento, firmas: FirmasPorRol, isReadOnly: boolean): string {
   if (employee.estatus === "no_aplica" && employee.motivoNoAplica) return "No elegible para este semestre"
-  if (employee.estatus !== "auto") return ""
+  if (employee.estatus !== "auto" || !isReadOnly) return ""
   return [
-    employee.calificacionFinal != null && `${employee.calificacionFinal}%`,
-    firmas.rh ? "Firmada por RH" : estaFirmada(firmas) && "Firmada",
-    isReadOnly && `Físico ${employee.fisicoEntregado ? "recibido" : "pendiente"}`,
+    textoFirma(firmas),
+    `Físico ${employee.fisicoEntregado ? "recibido" : "pendiente"}`,
   ].filter(Boolean).join(" · ")
 }
 
-/** Interruptor de la fila: físico recibido (con evaluación) o entrega manual con confirmación. */
-function EmployeeAction({ employee, saving, onManual, onPhysical }: {
-  employee: EmpleadoCumplimiento; saving: boolean; onManual: OnManual; onPhysical: OnPhysical
+/**
+ * Menú de acciones de la fila: firma de RH (cuando evaluador y evaluado ya firmaron en pantalla),
+ * físico recibido (con evaluación) o entrega manual, que pide confirmar en el mismo menú.
+ */
+function AccionesEmpleado({ employee, saving, firma, puedeFirmar, onFirmar, onManual, onPhysical }: {
+  employee: EmpleadoCumplimiento; saving: boolean; firma: string; puedeFirmar: boolean; onFirmar: () => void
+  onManual: OnManual; onPhysical: OnPhysical
 }) {
-  const [pendingManual, setPendingManual] = useState<boolean | null>(null)
-  const switchId = `cumplimiento-${employee.id}`
-
-  if (employee.estatus === "no_aplica") return null
-  if (pendingManual !== null) {
-    return (
-      <Button type="button" size="sm" autoFocus disabled={saving}
-        onClick={() => { onManual(employee.numero, pendingManual, employee.fechaIngreso); setPendingManual(null) }}
-        onBlur={() => setPendingManual(null)}
-        onKeyDown={(event) => { if (event.key === "Escape") setPendingManual(null) }}
-        aria-label={`Confirmar ${pendingManual ? "entrega manual" : "retiro de entrega manual"} de ${nombrePropio(employee.nombre)}`}>
-        Confirmar
-      </Button>
-    )
-  }
-  const physical = employee.estatus === "auto"
+  const [confirmarManual, setConfirmarManual] = useState(false)
+  const aplica = employee.estatus !== "no_aplica"
+  if (!aplica && !puedeFirmar) return null
+  const manual = employee.estatus === "manual"
   return (
-    <span className="inline-flex items-center gap-2">
-      <label htmlFor={switchId} className="cursor-pointer whitespace-nowrap text-body-sm text-muted-foreground">{physical ? "Físico" : "Manual"}</label>
-      <Switch id={switchId} disabled={saving}
-        checked={physical ? employee.fisicoEntregado : employee.estatus === "manual"}
-        onCheckedChange={(checked) => physical ? onPhysical(employee.numero, checked) : setPendingManual(checked)}
-        aria-label={physical ? `Formato físico recibido de ${employee.nombre}` : `${employee.estatus === "manual" ? "Quitar" : "Registrar"} entrega manual de ${employee.nombre}`} />
-    </span>
+    <DropdownMenu onOpenChange={open => { if (!open) setConfirmarManual(false) }}>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" variant="ghost" size="icon" disabled={saving} aria-label={`Acciones para ${nombrePropio(employee.nombre)}`}>
+          <EllipsisVertical aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {firma && <DropdownMenuLabel className="flex items-center gap-2 text-body-sm text-muted-foreground"><PenLine aria-hidden="true" className="size-3.5" />{firma}</DropdownMenuLabel>}
+        {firma && !puedeFirmar && aplica && <DropdownMenuSeparator />}
+        {puedeFirmar && <DropdownMenuItem onSelect={onFirmar}><PenLine aria-hidden="true" />Firmar como RH</DropdownMenuItem>}
+        {puedeFirmar && aplica && <DropdownMenuSeparator />}
+        {employee.estatus === "auto" ? (
+          <DropdownMenuCheckboxItem checked={employee.fisicoEntregado} onCheckedChange={checked => onPhysical(employee.numero, checked)}>
+            Formato físico recibido
+          </DropdownMenuCheckboxItem>
+        ) : aplica && (confirmarManual ? (
+          <DropdownMenuItem onSelect={() => onManual(employee.numero, !manual, employee.fechaIngreso)}>
+            {manual ? "Confirmar: quitar entrega manual" : "Confirmar entrega manual"}
+          </DropdownMenuItem>
+        ) : (
+          // Primer clic: no cierra el menú y cambia la opción por su confirmación.
+          <DropdownMenuCheckboxItem checked={manual} onSelect={event => { event.preventDefault(); setConfirmarManual(true) }}>
+            Entrega manual
+          </DropdownMenuCheckboxItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
@@ -301,13 +318,14 @@ export default function DesempenoCumplimientoContent() {
                         Estado
                       </TableSortButton>
                     </TableHead>
-                    {!isReadOnly && <TableHead scope="col" className="w-48 text-right"><span className="sr-only">Registro</span></TableHead>}
+                    <TableHead scope="col" className="hidden w-28 text-right @2xl:table-cell">Calificación</TableHead>
+                    {!isReadOnly && <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filas.map((employee) => {
                     const firmasFila = firmasDe(employee)
-                    const detail = statusDetail(employee, isReadOnly, firmasFila)
+                    const detail = statusDetail(employee, firmasFila, isReadOnly)
                     return (
                       <TableRow key={`${periodo}:${employee.id}`}>
                         <TableCell>
@@ -327,20 +345,21 @@ export default function DesempenoCumplimientoContent() {
                         </TableCell>
                         <TableCell className="hidden @lg:table-cell">
                           <EmployeeStatus employee={employee} />
-                          {detail && <span className="mt-0.5 block truncate text-body-sm text-muted-foreground">{detail}</span>}
+                          {(detail || employee.calificacionFinal != null) && (
+                            <span className="mt-0.5 block truncate text-body-sm text-muted-foreground">
+                              {/* Sin espacio para la columna Calificación, el % sigue aquí. */}
+                              {employee.calificacionFinal != null && <span className="@2xl:hidden">{employee.calificacionFinal}%{detail && " · "}</span>}
+                              {detail}
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="hidden text-right tabular-nums @2xl:table-cell">
+                          {employee.calificacionFinal != null ? `${employee.calificacionFinal}%` : <span className="text-muted-foreground">-</span>}
                         </TableCell>
                         {!isReadOnly && (
-                          <TableCell className="text-right">
-                            <span className="inline-flex items-center justify-end gap-2">
-                              {/* Firma de RH: solo cuando evaluador y evaluado ya firmaron en pantalla. */}
-                              {estaFirmada(firmasFila) && !firmasFila.rh && (
-                                <Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => setFirmarRh(employee)}
-                                  aria-label={`Firmar como Recursos Humanos la evaluación de ${nombrePropio(employee.nombre)}`}>
-                                  <PenLine aria-hidden="true" />Firmar
-                                </Button>
-                              )}
-                              <EmployeeAction employee={employee} saving={saving} onManual={onManual} onPhysical={onPhysical} />
-                            </span>
+                          <TableCell className="px-1 py-0 text-center">
+                            <AccionesEmpleado employee={employee} saving={saving} firma={textoFirma(firmasFila)} puedeFirmar={estaFirmada(firmasFila) && !firmasFila.rh}
+                              onFirmar={() => setFirmarRh(employee)} onManual={onManual} onPhysical={onPhysical} />
                           </TableCell>
                         )}
                       </TableRow>

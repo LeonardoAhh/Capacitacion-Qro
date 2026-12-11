@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state"
 import { ErrorState } from "@/components/ui/error-state"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { SkeletonList } from "@/components/ui/skeleton"
+import { EmployeeCell } from "@/components/ui/employee-cell"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { TablePagination } from "@/components/ui/table-pagination"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -158,7 +159,7 @@ export function CandidatosPage() {
                 <TableHead scope="col" className="hidden w-32 sm:table-cell">Entrevista</TableHead>
                 <TableHead scope="col" className="hidden w-36 md:table-cell">Reclutador</TableHead>
                 {/* Ancho para el badge más largo ("Entrega de documentos" con ícono): los badges no se cortan. */}
-                <TableHead scope="col" className="w-56">Etapa</TableHead>
+                <TableHead scope="col" className="hidden w-56 sm:table-cell">Etapa</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -168,17 +169,16 @@ export function CandidatosPage() {
                   <TableRow key={c.id} marca={JSON.stringify(c)} data-state={c.id === ultimoId ? "selected" : undefined} className="cursor-pointer" onClick={() => abrir(c.id)}>
                     <TableCell>
                       <button type="button" onClick={event => { event.stopPropagation(); abrir(c.id) }}
-                        className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
-                        {nombrePropio(c.nombre)}
+                        className="block w-full rounded-md text-left">
+                        {/* En celular solo número y nombre: el resto está en el registro del candidato. */}
+                        <EmployeeCell numero={c.numero_empleado} nombre={c.nombre} />
                       </button>
-                      {/* En celular no cabe la columna Puesto: va debajo del nombre. */}
-                      <span className="block truncate text-body-sm text-muted-foreground sm:hidden">{nombrePropio(c.puesto)}</span>
                     </TableCell>
                     <TableCell className="hidden truncate text-body-sm text-muted-foreground sm:table-cell">{nombrePropio(c.puesto)}</TableCell>
                     <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{c.area ? nombrePropio(c.area) : "-"}</TableCell>
                     <TableCell className="hidden text-body-sm sm:table-cell">{c.fecha_cita ? formatFechaCorta(c.fecha_cita) : "-"}</TableCell>
                     <TableCell className="hidden truncate text-body-sm md:table-cell">{nombreReclutador(c.reclutador_id)}</TableCell>
-                    <TableCell><Badge variant={etapa.variant} size="sm">{etapa.label}</Badge></TableCell>
+                    <TableCell className="hidden sm:table-cell"><Badge variant={etapa.variant} size="sm">{etapa.label}</Badge></TableCell>
                   </TableRow>
                 )
               })}
