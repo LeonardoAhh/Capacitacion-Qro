@@ -261,6 +261,22 @@ async function currentUserId(): Promise<string | null> {
   return data.user?.id ?? null
 }
 
+/** Existencias de los tres stocks, por stock, artículo, tipo, color, género y talla (también el conteo en bodega). */
+export function loadUniformStock(): Promise<UniformStockRow[]> {
+  return fetchAllRows<UniformStockRow>((from, to, withCount) =>
+    supabase
+      .from("uniform_stock")
+      .select("id, inventario, articulo, tipo, color, genero, talla, cantidad, minimo, updated_at", withCount ? { count: "exact" } : undefined)
+      .order("inventario", { ascending: true })
+      .order("articulo", { ascending: true })
+      .order("tipo", { ascending: true })
+      .order("color", { ascending: true })
+      .order("genero", { ascending: true })
+      .order("talla", { ascending: true })
+      .range(from, to),
+  )
+}
+
 export async function loadLockersWorkspaceData(): Promise<LockersWorkspaceData> {
   const [employees, lockers, sizes, stock, deliveries, departmentRules] = await Promise.all([
     fetchAllRows<LockerEmployee>((from, to, withCount) =>
@@ -282,18 +298,7 @@ export async function loadLockersWorkspaceData(): Promise<LockersWorkspaceData> 
       "employee_uniform_sizes",
       "employee_id, talla_playera, talla_calzado, genero, locker_no_aplica, ultima_entrega, updated_at",
     ),
-    fetchAllRows<UniformStockRow>((from, to, withCount) =>
-      supabase
-        .from("uniform_stock")
-        .select("id, inventario, articulo, tipo, color, genero, talla, cantidad, minimo, updated_at", withCount ? { count: "exact" } : undefined)
-        .order("inventario", { ascending: true })
-        .order("articulo", { ascending: true })
-        .order("tipo", { ascending: true })
-        .order("color", { ascending: true })
-        .order("genero", { ascending: true })
-        .order("talla", { ascending: true })
-        .range(from, to),
-    ),
+    loadUniformStock(),
     fetchAllRows<UniformDeliveryRow>((from, to, withCount) =>
       supabase
         .from("uniform_deliveries")

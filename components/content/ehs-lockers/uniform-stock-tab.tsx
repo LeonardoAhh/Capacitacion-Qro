@@ -2,7 +2,9 @@
 import { EmptyState } from "@/components/ui/empty-state"
 
 import { Fragment, useMemo, useState, type CSSProperties } from "react"
-import { CalendarClock, ClipboardList, History, Minus, Package, PackageCheck, Plus, Shirt, Tag, Trash2 } from "lucide-react"
+import Link from "next/link"
+import { CalendarClock, ClipboardList, History, Minus, Package, PackageCheck, Plus, ScanLine, Shirt, Tag, Trash2 } from "lucide-react"
+import { SAFETY_LOCKERS_PATH } from "@/lib/workspace-paths"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -34,6 +36,7 @@ import { TablePagination } from "@/components/ui/table-pagination"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Pista } from "@/components/ui/tooltip"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
+import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
 import { notify } from "@/lib/notify"
 import {
@@ -930,6 +933,9 @@ export function UniformStockTab({
     }
   }
 
+  const esCelular = !useMediaQuery(DESKTOP_QUERY)
+  const [altaAbierta, setAltaAbierta] = useState(false)
+
   const handleAdd = async () => {
     const parsedQty = Number.parseInt(cantidad, 10)
     const parsedMin = Number.parseInt(minimo, 10)
@@ -979,91 +985,9 @@ export function UniformStockTab({
     })
   }
 
-  return (
-    <div className="space-y-4">
-      <HeaderSearch
-        label="Buscar artículo, talla o empleado"
-        value={search}
-        onValueChange={val => {
-          setSearch(val)
-          setPage(1)
-          setPendingPage(1)
-          setDeliveryPage(1)
-        }}
-        placeholder="Buscar artículo, talla o empleado…"
-      />
 
-      <Tabs value={subTab} onValueChange={v => setSubTab(v as "pendientes" | "existencias" | "entregas")}>
-        <div className="flex flex-wrap items-center gap-3">
-          <TabsList>
-            <TabsTrigger value="pendientes">
-              <CalendarClock aria-hidden="true" />
-              Pendientes
-            </TabsTrigger>
-            <TabsTrigger value="existencias">
-              <Package aria-hidden="true" />
-              Existencias
-            </TabsTrigger>
-            <TabsTrigger value="entregas">
-              <History aria-hidden="true" />
-              Entregas
-            </TabsTrigger>
-          </TabsList>
-
-          {subTab === "existencias" && (
-            <SectionNavFiltros>
-              <FilterBar
-                fields={filterFields}
-                value={filters}
-                onChange={next => {
-                  setFilters(next)
-                  setPage(1)
-                }}
-              />
-            </SectionNavFiltros>
-          )}
-          {subTab === "pendientes" && (
-            <SectionNavFiltros>
-              <FilterBar
-                fields={pendingFilterFields}
-                value={pendingFilters}
-                onChange={next => {
-                  setPendingFilters(next)
-                  setPendingPage(1)
-                }}
-              />
-            </SectionNavFiltros>
-          )}
-          {subTab === "entregas" && (
-            <SectionNavFiltros>
-              <FilterBar
-                fields={deliveryFilterFields}
-                value={deliveryFilters}
-                onChange={next => {
-                  setDeliveryFilters(next)
-                  setDeliveryPage(1)
-                }}
-              />
-            </SectionNavFiltros>
-          )}
-          <div className="ml-auto flex items-center">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setRequisitionOpen(true)}
-            >
-              <ClipboardList className="size-4" aria-hidden="true" />
-              Requisición
-            </Button>
-          </div>
-        </div>
-
-        <TabsContent value="existencias" className="mt-4 space-y-4">
-
-      {canEdit && (
-        <Card className="p-3">
-          <form
+  const formularioAlta = (
+    <form
             onSubmit={e => {
               e.preventDefault()
               handleAdd()
@@ -1233,8 +1157,108 @@ export function UniformStockTab({
               Agregar
             </Button>
           </form>
-        </Card>
-      )}
+  )
+
+  return (
+    <div className="space-y-4">
+      <HeaderSearch
+        label="Buscar artículo, talla o empleado"
+        value={search}
+        onValueChange={val => {
+          setSearch(val)
+          setPage(1)
+          setPendingPage(1)
+          setDeliveryPage(1)
+        }}
+        placeholder="Buscar artículo, talla o empleado…"
+      />
+
+      <Tabs value={subTab} onValueChange={v => setSubTab(v as "pendientes" | "existencias" | "entregas")}>
+        <div className="flex flex-wrap items-center gap-3">
+          <TabsList>
+            <TabsTrigger value="pendientes">
+              <CalendarClock aria-hidden="true" />
+              Pendientes
+            </TabsTrigger>
+            <TabsTrigger value="existencias">
+              <Package aria-hidden="true" />
+              Existencias
+            </TabsTrigger>
+            <TabsTrigger value="entregas">
+              <History aria-hidden="true" />
+              Entregas
+            </TabsTrigger>
+          </TabsList>
+
+          {subTab === "existencias" && (
+            <SectionNavFiltros>
+              <FilterBar
+                fields={filterFields}
+                value={filters}
+                onChange={next => {
+                  setFilters(next)
+                  setPage(1)
+                }}
+              />
+            </SectionNavFiltros>
+          )}
+          {subTab === "pendientes" && (
+            <SectionNavFiltros>
+              <FilterBar
+                fields={pendingFilterFields}
+                value={pendingFilters}
+                onChange={next => {
+                  setPendingFilters(next)
+                  setPendingPage(1)
+                }}
+              />
+            </SectionNavFiltros>
+          )}
+          {subTab === "entregas" && (
+            <SectionNavFiltros>
+              <FilterBar
+                fields={deliveryFilterFields}
+                value={deliveryFilters}
+                onChange={next => {
+                  setDeliveryFilters(next)
+                  setDeliveryPage(1)
+                }}
+              />
+            </SectionNavFiltros>
+          )}
+          {/* En celular las acciones llenan la fila en dos columnas; desde sm van a la derecha. */}
+          <div className="grid w-full grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto sm:items-center [&>*:only-child]:col-span-2">
+            {canEdit && (
+              <Button asChild variant="outline" size="sm">
+                <Link href={`${SAFETY_LOCKERS_PATH}/conteo`}>
+                  <ScanLine className="size-4" aria-hidden="true" />
+                  Contar en bodega
+                </Link>
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setRequisitionOpen(true)}
+            >
+              <ClipboardList className="size-4" aria-hidden="true" />
+              Requisición
+            </Button>
+          </div>
+        </div>
+
+        <TabsContent value="existencias" className="mt-4 space-y-4">
+
+      {/* En celular el alta va en una hoja: la lista es lo principal y el formulario no la empuja. */}
+      {canEdit && (esCelular ? (
+        <Button type="button" className="w-full" onClick={() => setAltaAbierta(true)}>
+          <Plus aria-hidden="true" />
+          Agregar artículo
+        </Button>
+      ) : (
+        <Card className="p-3">{formularioAlta}</Card>
+      ))}
 
       {groupedStock.length === 0 ? (
         <Card>
@@ -1243,7 +1267,7 @@ export function UniformStockTab({
             title="Sin uniformes en inventario."
             description={
               canEdit
-                ? "Registra el primer artículo y talla arriba para llevar las existencias."
+                ? "Agrega el primer artículo y talla para llevar las existencias."
                 : "Aún no hay existencias registradas."
             }
           />
@@ -1885,6 +1909,13 @@ export function UniformStockTab({
         </TabsContent>
       </Tabs>
 
+      {esCelular && altaAbierta && (
+        <ResponsiveShell open onClose={() => setAltaAbierta(false)} size="md" placement="bottom"
+          title="Agregar artículo" description="Artículo y talla del stock de uniformes">
+          <ModalHeader title="Agregar artículo" onClose={() => setAltaAbierta(false)} />
+          <ModalBody>{formularioAlta}</ModalBody>
+        </ResponsiveShell>
+      )}
       {viewingGroup && (
         <ResponsiveShell
           open

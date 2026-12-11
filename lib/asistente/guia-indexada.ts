@@ -135,7 +135,8 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
     contenido: `- Lockers y Uniformes (/ehs/lockers): apartados "Lockers y tallas" y "Stock de uniformes".
 - Lockers y tallas: por empleado se captura locker (o "No aplica"), tallas de playera y calzado, género y última entrega. "Lockers disponibles" lista los libres y permite asignar rápido a quien no tiene.
 - Uniformes: en cada ciclo (nuevo ingreso a los 30 días, después cada aniversario) tocan 3 playeras y 1 calzado. "Entregar" descuenta del stock y pide firma del empleado; una entrega se puede "Anular" y el stock regresa.
-- Stock de uniformes: tres inventarios (Nuevo ingreso, Aniversario, Ventas / Desgaste) con existencia y mínimo; marca "Bajo stock" o "Agotado". "Requisición de compra" (RG-PRO-003) se imprime con las partidas a comprar: una requisición por stock, que se elige arriba, sin mezclar los tres.`,
+- Stock de uniformes: tres inventarios (Nuevo ingreso, Aniversario, Ventas / Desgaste) con existencia y mínimo; marca "Bajo stock" o "Agotado". "Requisición de compra" (RG-PRO-003) se imprime con las partidas a comprar: una requisición por stock, que se elige arriba, sin mezclar los tres.
+- Contar inventario (/ehs/lockers/conteo, botón "Contar en bodega" en Stock de uniformes): pensado para el celular. Se elige el stock y el modo (Conteo físico: lo capturado reemplaza la existencia; Entrada de mercancía: se suma), se recorre un artículo a la vez (vacío no cambia; "Hay las mismas" confirma lo del sistema) y al final se revisan las diferencias y se guarda todo. Lo capturado se queda en el celular hasta guardar.`,
   },
   {
     id: "cumpleanos-formatos",

@@ -66,7 +66,7 @@ export const ROLE_POLICIES: Record<AppRole, RolePolicy> = {
   },
   auxiliar: {
     label: "Auxiliar", workspaces: TRAINING, home: "/plantilla",
-    routes: ["/plantilla", "/plantilla/empleado/*", SAFETY_LOCKERS_PATH],
+    routes: ["/plantilla", "/plantilla/empleado/*", SAFETY_LOCKERS_PATH, `${SAFETY_LOCKERS_PATH}/*`],
     canEdit: false, readOnly: true, canEvaluate: false, canCapturePlantilla: true,
     canManageSafety: false, canManageLockers: true, supervisesEvaluations: false, employeesOnly: true, canViewEmployeeAccidents: false,
   },
