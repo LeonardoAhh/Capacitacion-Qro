@@ -242,10 +242,17 @@ export interface PlantillaDelReporte {
 
 export const SIN_AREA = "Sin área en Plantilla"
 
+/** Áreas (o departamentos) que no van en el reporte del día; se comparan sin acentos ni mayúsculas. */
+const AREAS_OCULTAS = new Set([
+  "sistemas", "sgi", "residentes de calidad", "recursos humanos", "proyectos", "gerencia de planta", "logistica",
+])
+const normalizar = (texto: string | null) => (texto ?? "").normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase()
+const estaOculta = (area: AreaDelDia) => AREAS_OCULTAS.has(normalizar(area.area)) || AREAS_OCULTAS.has(normalizar(area.departamento))
+
 /**
  * Áreas del día con los nombres de cp: cada fila del reporte va al área que su empleado tiene en
  * Plantilla (por número). Aparecen todas las áreas con plantilla autorizada, aunque no tengan
- * activos; quien no está en Plantilla queda en "Sin área en Plantilla".
+ * activos, salvo AREAS_OCULTAS; quien no está en Plantilla no se muestra.
  */
 export function areasDelDia(filas: ReporteFila[], dia: string, plantilla: PlantillaDelReporte): AreaDelDia[] {
   const porArea = new Map<string, AreaDelDia>(plantilla.areas.map(a => [a.clave, {
@@ -264,9 +271,11 @@ export function areasDelDia(filas: ReporteFila[], dia: string, plantilla: Planti
       area.conIncidencia.push({ ...fila, codigo })
     }
   }
-  // "Sin área en Plantilla" siempre al final.
-  return [...porArea.values()].sort((a, b) =>
-    Number(a.area === SIN_AREA) - Number(b.area === SIN_AREA) || a.area.localeCompare(b.area, "es", { sensitivity: "base" }))
+  return [...porArea.values()]
+    .filter(area => area.area !== SIN_AREA && !estaOculta(area))
+    // Por departamento y luego por área: la vista del día las agrupa por departamento.
+    .sort((a, b) => (a.departamento ?? "").localeCompare(b.departamento ?? "", "es", { sensitivity: "base" })
+      || a.area.localeCompare(b.area, "es", { sensitivity: "base" }))
 }
 
 export interface Trimestre {

@@ -18,9 +18,13 @@ import { formatMes, leerReporte, type ReporteFila, type ReporteResumen } from "@
 import { RECRUITMENT_REPORT_COMPARISON_PATH } from "@/lib/workspace-paths"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { useRecordado } from "@/lib/reclutamiento/memoria"
+import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { cn } from "@/lib/utils"
 
 const ERRORES_VISIBLES = 8
 const PAGE_SIZE = 10
+/** Igual al breakpoint `lg`: desde aquí la lista de meses va en dos tablas. */
+const DOS_COLUMNAS_QUERY = "(min-width: 64rem)"
 
 type Apartado = "guardados" | "cargar"
 
@@ -44,10 +48,16 @@ export function ReporteInicio({ resumenes, ultimo, errorLista, onReintentar, onC
   const [pagina, setPagina] = useState(1)
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
   const [apartado, setApartado] = useRecordado<Apartado>("reporte.apartado", "guardados")
-  const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
+  const [tablaRef, filasPorTabla] = useFilasQueCaben(PAGE_SIZE)
+  // Desde lg, dos tablas lado a lado: cada página trae el doble de meses.
+  const dosColumnas = useMediaQuery(DOS_COLUMNAS_QUERY)
+  const pageSize = filasPorTabla * (dosColumnas ? 2 : 1)
   const totalPaginas = Math.max(1, Math.ceil((resumenes?.length ?? 0) / pageSize))
   const paginaActual = Math.min(pagina, totalPaginas)
   const visibles = (resumenes ?? []).slice((paginaActual - 1) * pageSize, paginaActual * pageSize)
+  // Parejas: la izquierda lleva la mitad redondeada hacia arriba.
+  const mitad = Math.ceil(visibles.length / 2)
+  const columnas = dosColumnas && visibles.length > 1 ? [visibles.slice(0, mitad), visibles.slice(mitad)] : [visibles]
 
   function validar() {
     let lista: unknown
@@ -113,8 +123,12 @@ export function ReporteInicio({ resumenes, ultimo, errorLista, onReintentar, onC
             action={<Button type="button" size="sm" onClick={() => setApartado("cargar")}>Cargar reporte</Button>} />
         ) : (
           <Card ref={tablaRef} className="min-w-0 overflow-hidden">
-        <Table>
-          <caption className="sr-only">Reportes guardados; elige un mes para abrirlo</caption>
+        <div className={cn("grid", columnas.length > 1 && "grid-cols-2")}>
+        {columnas.map((filasTabla, indiceColumna) => (
+        <Table key={indiceColumna} className={cn(indiceColumna > 0 && "border-l border-border")}>
+          <caption className="sr-only">
+            Reportes guardados{columnas.length > 1 && `, parte ${indiceColumna + 1} de 2`}; elige un mes para abrirlo
+          </caption>
           <TableHeader>
             <TableRow>
               <TableHead scope="col">Reporte guardado</TableHead>
@@ -124,7 +138,7 @@ export function ReporteInicio({ resumenes, ultimo, errorLista, onReintentar, onC
             </TableRow>
           </TableHeader>
           <TableBody>
-            {visibles.map(resumen => {
+            {filasTabla.map(resumen => {
               const abrir = () => onAbrir(resumen.mes)
               return (
                 <TableRow key={resumen.id} marca={JSON.stringify(resumen)} data-state={resumen.mes === ultimo ? "selected" : undefined} onClick={abrir} tabIndex={0} role="button" className="focus-inset"
@@ -148,8 +162,19 @@ export function ReporteInicio({ resumenes, ultimo, errorLista, onReintentar, onC
                 </TableRow>
               )
             })}
+            {/* Con un número impar de meses, la derecha se completa con una fila vacía. */}
+            {Array.from({ length: columnas[0].length - filasTabla.length }, (_, i) => (
+              <TableRow key={`relleno|${i}`} aria-hidden="true" className="hover:bg-transparent">
+                <TableCell className="text-label-sm">&nbsp;</TableCell>
+                <TableCell className="hidden sm:table-cell" />
+                <TableCell />
+                <TableCell className="px-1 py-0"><span className="block size-8" /></TableCell>
+              </TableRow>
+            ))}
           </TableBody>
         </Table>
+        ))}
+        </div>
             <TablePagination page={paginaActual} pageSize={pageSize} total={resumenes.length} onPageChange={setPagina} label="Paginación de reportes guardados" />
           </Card>
         )}

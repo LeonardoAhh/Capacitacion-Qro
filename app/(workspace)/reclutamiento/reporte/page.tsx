@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <Dashboard fillHeight content={<ReporteDiarioPage />} />
+  return <Dashboard fullWidth fillHeight content={<ReporteDiarioPage />} />
 }

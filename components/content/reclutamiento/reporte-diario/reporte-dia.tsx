@@ -13,8 +13,7 @@ import { formatDiaCompleto } from "@/components/ui/month-calendar"
 import { SkeletonList } from "@/components/ui/skeleton"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { TablePagination } from "@/components/ui/table-pagination"
-import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
+import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import {
   areasDelDia, tonoArea,
   type AreaDelDia, type PlantillaDelReporte, type ReporteFila,
@@ -22,14 +21,60 @@ import {
 import { categoriaPorCodigo } from "@/lib/constants/incidencias"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { cn } from "@/lib/utils"
-import { useRecordado } from "@/lib/reclutamiento/memoria"
 import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 
-const PAGE_SIZE = 12
+/** Desde aquí caben dos tablas con sus cinco columnas de números sin cortar el nombre del área. */
+const DOS_COLUMNAS_QUERY = "(min-width: 112rem)"
+
+const COLUMNAS = [
+  { label: "Área", className: "" },
+  { label: "Autorizados", className: "hidden w-28 text-right md:table-cell" },
+  { label: "Respaldo", className: "hidden w-24 text-right lg:table-cell" },
+  { label: "Activos", className: "w-24 text-right" },
+  { label: "Asistencia", className: "hidden w-28 text-right sm:table-cell" },
+  // El badge más ancho ("12 · 100%") mide ~90 px: con el padding de celda no cabe en w-28.
+  { label: "Incidencias", className: "w-32 text-right" },
+]
+
+/** Una fila de la tabla del día: el encabezado de un departamento (sin área) o un área. */
+type FilaDia = { departamento: string | null; area?: AreaDelDia }
+
+/**
+ * Reparte las áreas (ya ordenadas por departamento) en tablas de `filas` filas, con una fila de
+ * grupo al empezar cada departamento y al inicio de cada tabla que sigue uno. El grupo nunca queda
+ * solo al final de una tabla.
+ */
+function enTablasDe(areas: AreaDelDia[], filas: number): FilaDia[][] {
+  const tablas: FilaDia[][] = []
+  let actual: FilaDia[] = []
+  for (const area of areas) {
+    const anterior = actual.at(-1)
+    let conGrupo = !anterior || anterior.departamento !== area.departamento
+    if (actual.length + (conGrupo ? 2 : 1) > filas && actual.length) {
+      tablas.push(actual)
+      actual = []
+      conGrupo = true
+    }
+    if (conGrupo) actual.push({ departamento: area.departamento })
+    actual.push({ departamento: area.departamento, area })
+  }
+  if (actual.length) tablas.push(actual)
+  return tablas
+}
+
+/** Todas las áreas en `cuantas` tablas lo más parejas posible: la más corta queda con menos filas. */
+function enTablas(areas: AreaDelDia[], cuantas: number): FilaDia[][] {
+  const todas = enTablasDe(areas, Infinity)[0] ?? []
+  let filas = Math.ceil(todas.length / cuantas)
+  let tablas = enTablasDe(areas, filas)
+  // Repetir el grupo al partir un departamento puede pedir una tabla de más: se agranda hasta caber.
+  while (tablas.length > cuantas) tablas = enTablasDe(areas, ++filas)
+  return tablas
+}
 
 /**
  * Detalle de un día: se une al breadcrumb del header (Reporte diario / Mes / Día) y muestra
- * las áreas de cp con su plantilla autorizada, paginadas al alto de main. Cada empleado del reporte
+ * las áreas de cp con su plantilla autorizada, todas en una hoja. Cada empleado del reporte
  * cuenta en el área que tiene en Plantilla. Clic en un área con incidencias abre sus empleados.
  */
 export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasConDatos, onCambiarDia, onBack }: {
@@ -44,7 +89,7 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
   onCambiarDia: (dia: string) => void
   onBack: () => void
 }) {
-  // Si la plantilla no carga, todos quedan en "Sin área en Plantilla" y se avisa arriba de la tabla.
+  // Si la plantilla no carga, nadie tiene área (no se muestran) y se avisa arriba de la tabla.
   const areas = useMemo(
     () => areasDelDia(filas, dia, plantilla ?? { areas: [], areaPorEmpleado: new Map() }),
     [filas, dia, plantilla],
@@ -52,15 +97,6 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
   const [abierta, setAbierta] = useState<AreaDelDia | null>(null)
   // Umbrales de alerta por área: parametros_reclutamiento.
   const { parametros } = useParametrosReclutamiento()
-  const [page, setPage] = useRecordado("reporte-dia.page", 1)
-  const [cardRef, rowsPerPage] = useFilasQueCaben(PAGE_SIZE)
-  // Recordado: al volver al mismo día se queda la página; otro día empieza en la primera.
-  const [prevDia, setPrevDia] = useRecordado("reporte-dia.dia", dia)
-
-  if (prevDia !== dia) {
-    setPrevDia(dia)
-    setPage(1)
-  }
 
   const indice = diasConDatos.indexOf(dia)
   const anterior = indice > 0 ? diasConDatos[indice - 1] : null
@@ -71,12 +107,10 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
   useHeaderTrail(2, [{ label: titulo }], onBack)
   useContextoAsistente("reporte-dia", { "Día abierto": titulo, "Área abierta": abierta?.area })
 
-  const totalPages = Math.max(1, Math.ceil(areas.length / rowsPerPage))
-  const safePage = Math.min(page, totalPages)
-  const pageAreas = useMemo(() => {
-    const start = (safePage - 1) * rowsPerPage
-    return areas.slice(start, start + rowsPerPage)
-  }, [areas, rowsPerPage, safePage])
+  // Sin paginación: en pantallas anchas, dos tablas lado a lado repartidas parejo.
+  const dosColumnas = useMediaQuery(DOS_COLUMNAS_QUERY)
+  const columnas = useMemo(() => enTablas(areas, dosColumnas ? 2 : 1), [areas, dosColumnas])
+  const filasMax = Math.max(0, ...columnas.map(tabla => tabla.length))
 
   return (
     <section aria-labelledby="reporte-dia-title" className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
@@ -103,21 +137,31 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
       {!plantilla && !errorPlantilla ? (
         <SkeletonList label="Cargando plantilla autorizada" />
       ) : (
-      <Card ref={cardRef} className="min-w-0 overflow-hidden">
-        <Table className="table-fixed">
-          <caption className="sr-only">Asistencia por área del {titulo}; elige un área con incidencias para ver a sus empleados</caption>
+      <Card className="min-w-0 overflow-hidden">
+        <div className={cn("grid", dosColumnas && "grid-cols-2")}>
+        {columnas.map((filasTabla, indiceColumna) => (
+        <Table key={indiceColumna} className={cn("table-fixed", indiceColumna > 0 && "border-l border-border")}>
+          <caption className="sr-only">
+            Asistencia por área del {titulo}{columnas.length > 1 && `, parte ${indiceColumna + 1} de ${columnas.length}`}; elige un área con incidencias para ver a sus empleados
+          </caption>
           <TableHeader>
             <TableRow>
-              <TableHead scope="col">Área</TableHead>
-              <TableHead scope="col" className="hidden w-28 text-right md:table-cell">Autorizados</TableHead>
-              <TableHead scope="col" className="hidden w-24 text-right lg:table-cell">Respaldo</TableHead>
-              <TableHead scope="col" className="w-24 text-right">Activos</TableHead>
-              <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Asistencia</TableHead>
-              <TableHead scope="col" className="w-36 text-right">Incidencias</TableHead>
+              {COLUMNAS.map(({ label, className }) => <TableHead key={label} scope="col" className={className}>{label}</TableHead>)}
             </TableRow>
           </TableHeader>
           <TableBody>
-            {pageAreas.map(area => {
+            {filasTabla.map(({ departamento, area }) => {
+              // Fila de grupo: repite las celdas con sus clases (un colSpan fijo deja columnas fantasma
+              // cuando el breakpoint oculta algunas); el nombre se desborda sobre las demás.
+              if (!area) return (
+                <TableRow key={`grupo|${departamento}`} className="bg-muted/30 hover:bg-muted/30">
+                  {COLUMNAS.map(({ label, className }, i) => (
+                    <TableCell key={label} className={cn(className, "py-2", i === 0 && "overflow-visible whitespace-nowrap text-eyebrow uppercase text-muted-foreground")}>
+                      {i === 0 ? nombrePropio(departamento) || "Sin departamento" : null}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              )
               const conIncidencia = area.conIncidencia.length
               const pct = area.activos ? (conIncidencia / area.activos) * 100 : 0
               return (
@@ -136,11 +180,11 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
                   className={cn(conIncidencia && "focus-inset")}
                 >
                   <TableCell>
-                    <span className="block truncate text-label-sm text-foreground">{nombrePropio(area.area)}</span>
-                    {area.departamento && <span className="block truncate text-body-sm text-muted-foreground">{nombrePropio(area.departamento)}</span>}
+                    {/* Completo: si no cabe baja a una segunda línea en lugar de cortarse. */}
+                    <span className="block text-pretty break-words text-label-sm text-foreground">{nombrePropio(area.area)}</span>
                   </TableCell>
                   <TableCell className="hidden text-right md:table-cell">{area.autorizados || "-"}</TableCell>
-                  <TableCell className="hidden text-right lg:table-cell">{area.respaldo || "-"}</TableCell>
+                  <TableCell className="hidden text-right lg:table-cell">{area.respaldo || null}</TableCell>
                   <TableCell className="text-right">{area.activos}</TableCell>
                   <TableCell className="hidden text-right sm:table-cell">{area.activos - conIncidencia}</TableCell>
                   <TableCell className="text-right">
@@ -151,15 +195,18 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
                 </TableRow>
               )
             })}
+            {/* La tabla más corta se completa con filas vacías para que las dos terminen parejas. */}
+            {Array.from({ length: filasMax - filasTabla.length }, (_, i) => (
+              <TableRow key={`relleno|${i}`} aria-hidden="true" className="hover:bg-transparent">
+                {COLUMNAS.map(({ label, className }) => (
+                  <TableCell key={label} className={className}><span className="block text-label-sm">&nbsp;</span></TableCell>
+                ))}
+              </TableRow>
+            ))}
           </TableBody>
         </Table>
-        <TablePagination
-          page={safePage}
-          pageSize={rowsPerPage}
-          total={areas.length}
-          onPageChange={setPage}
-          label="Paginación de áreas del día"
-        />
+        ))}
+        </div>
       </Card>
       )}
 
