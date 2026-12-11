@@ -1367,6 +1367,19 @@ input[type="color"]::-webkit-color-swatch {
     }
 }
 
+/* En la primera y la última columna de una tabla, el área táctil crece solo hacia adentro: centrada
+   pasaba 1-5px el borde y el contenedor de la tabla (overflow-x-auto) mostraba scroll horizontal. */
+:is(td, th):last-child .touch-target::after {
+    left: auto;
+    right: 0;
+    transform: translateY(-50%);
+}
+
+:is(td, th):first-child:not(:last-child) .touch-target::after {
+    left: 0;
+    transform: translateY(-50%);
+}
+
 /* Densidad compacta: solo cambia los tokens de :root (variante `dense`), igual
    que la automática; así las dos se ven iguales y el cambio es de un paso. */
 
