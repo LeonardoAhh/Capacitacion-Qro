@@ -5,6 +5,10 @@ import { describeSupabaseError } from '@/lib/supabase/errors'
 import { estadoVentanaEvaluacion, type HitoNuevoIngreso } from '@/lib/desempeno/hitos-nuevo-ingreso'
 import { numeroEmpleadoEnUso } from '@/lib/validations/numero-empleado-en-uso'
 import type { TransporteEmpleado } from '@/lib/hooks/useCapacitacion'
+import { saveEmployeeUniformSizes, type EmployeeGender } from '@/components/content/ehs-lockers/lockers-data'
+
+/** Tallas de uniforme capturadas en el alta (paso 4). */
+export interface TallasEmpleado { talla_playera: string; talla_calzado: string; genero: EmployeeGender | null }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Interfaces
@@ -208,6 +212,8 @@ export function useNuevoIngreso() {
     data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>,
     /** Solo existe en Plantilla (el seguimiento no la guarda). */
     transporte: TransporteEmpleado = {},
+    /** Tallas de uniforme (Lockers y Uniformes), opcionales. */
+    tallas?: TallasEmpleado,
   ): Promise<{ success: boolean; error?: string }> => {
     setSaving(true)
     let ingresoId: string | null = null
@@ -216,8 +222,9 @@ export function useNuevoIngreso() {
       const { data: creado, error } = await supabase.from('nuevo_ingreso').insert([data]).select('id').single()
       if (error) throw error
       ingresoId = creado.id
+      let empleadoId: string | null = null
       if (!enPlantilla) {
-        const { error: plantillaError } = await supabase.from('employees').insert([{
+        const { data: empleado, error: plantillaError } = await supabase.from('employees').insert([{
           numero: data.numero,
           nombre: data.nombre,
           puesto: data.puesto,
@@ -232,8 +239,17 @@ export function useNuevoIngreso() {
           reclutador_id: data.reclutador_id ?? null,
           ...transporte,
           evaluacion_desempeno: null,
-        }])
+        }]).select('id').single()
         if (plantillaError) throw plantillaError
+        empleadoId = empleado.id
+      } else if (data.numero) {
+        const { data: empleado } = await supabase.from('employees').select('id').eq('numero', data.numero).maybeSingle()
+        empleadoId = empleado?.id ?? null
+      }
+      // Las tallas no deshacen el alta si fallan: el empleado ya quedó y se capturan en Lockers.
+      if (empleadoId && tallas && (tallas.talla_playera.trim() || tallas.talla_calzado.trim() || tallas.genero)) {
+        await saveEmployeeUniformSizes(empleadoId, tallas.talla_playera.trim() || null, tallas.talla_calzado.trim() || null, tallas.genero)
+          .catch(err => notify.warning('Las tallas no se guardaron', { description: err instanceof Error ? err.message : 'Captúralas en Lockers y Uniformes.' }))
       }
       window.dispatchEvent(new Event(EMPLEADO_CREADO_EVENT))
       notify.success('Empleado registrado', enPlantilla ? { description: 'Ya estaba en Plantilla; se agregó su seguimiento' } : undefined)

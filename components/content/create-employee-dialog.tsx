@@ -10,6 +10,7 @@ import type { NuevoIngreso } from "@/lib/hooks"
 import { hoyISO } from "@/lib/fechas"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { numeroEmpleadoEnUso } from "@/lib/validations/numero-empleado-en-uso"
+import type { TallasEmpleado } from "@/lib/hooks/useNuevoIngreso"
 import { EmployeeEditFields, emptyEmployeeForm, faltaEnPaso, PASOS_EMPLEADO, transporteDe, type EditEmployeeForm, type PasoEmpleado } from "./employee-edit-fields"
 import type { TransporteEmpleado } from "@/lib/hooks/useCapacitacion"
 
@@ -19,7 +20,7 @@ export interface CreateEmployeeDialogProps {
   onClose: () => void
   /** Guarda en Plantilla y crea su seguimiento de ingreso; `true` si se registró. */
   /** `transporte` solo va a Plantilla (el seguimiento de ingreso no lo guarda). */
-  onCreate: (data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>, transporte: TransporteEmpleado) => Promise<boolean>
+  onCreate: (data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>, transporte: TransporteEmpleado, tallas: TallasEmpleado) => Promise<boolean>
 }
 
 /**
@@ -103,8 +104,14 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
     irA(3)
   }
 
-  const guardar = async () => {
+  const continuarTransporte = () => {
     const falta = faltaEnPaso(form, 3)
+    if (falta) { setError(falta); return }
+    irA(4)
+  }
+
+  const guardar = async () => {
+    const falta = faltaEnPaso(form, 4)
     if (falta) { setError(falta); return }
     const fi = form.fecha_ingreso
     const registrado = await onCreate({
@@ -128,7 +135,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
       email: form.email.trim() || null,
       reclutador_id: form.reclutador_id || null,
       cumple_enviado_year: null,
-    }, transporteDe(form))
+    }, transporteDe(form), { talla_playera: form.talla_playera, talla_calzado: form.talla_calzado, genero: form.genero || null })
     if (!registrado) return
     setRegistrados(total => total + 1)
     setNumero("")
@@ -186,9 +193,9 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
         <ModalFooter
           onCancel={paso === 1 ? onClose : () => irA((paso - 1) as PasoEmpleado)}
           cancelLabel={paso > 1 ? "Atrás" : registrados ? "Cerrar" : undefined}
-          onConfirm={paso === 1 ? () => void continuarDatos() : paso === 2 ? continuarPuesto : () => void guardar()}
-          confirmLabel={paso === 3 ? "Guardar" : "Continuar"}
-          saving={paso === 3 ? saving : checking}
+          onConfirm={paso === 1 ? () => void continuarDatos() : paso === 2 ? continuarPuesto : paso === 3 ? continuarTransporte : () => void guardar()}
+          confirmLabel={paso === 4 ? "Guardar" : "Continuar"}
+          saving={paso === 4 ? saving : checking}
         />
       )}
     </ResponsiveShell>

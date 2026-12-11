@@ -96,11 +96,11 @@ export interface LockersWorkspaceData {
 
 const EMPTY_MARKERS = new Set(["", "-", "--", "NINGUNO", "NINGUNA", "SIN LOCKER"])
 const NO_APLICA_MARKERS = new Set(["N/A", "NA", "NO APLICA", "NOAPLICA"])
-const VALID_SHIRT_SIZES = new Set(["XS", "CH", "S", "M", "G", "L", "XL", "XG", "XXL", "2XL", "3XL"])
+const VALID_SHIRT_SIZES = new Set(["XS", "CH", "S", "M", "G", "L", "XL", "XG", "XXL", "2XL", "3XL", "4XL"])
 const LOCKER_MIN = 1
 const LOCKER_MAX = 999
-const SHOE_MIN = 18
-const SHOE_MAX = 35
+export const SHOE_MIN = 18
+export const SHOE_MAX = 35
 
 export function isNoAplicaValue(raw: unknown): boolean {
   if (raw == null) return false
@@ -133,7 +133,7 @@ export function validateShirtSize(raw: unknown): { value: string | null; error?:
   const cleaned = cleanOptionalValue(raw)
   if (!cleaned) return { value: null }
   if (!VALID_SHIRT_SIZES.has(cleaned)) {
-    return { value: null, error: `Talla de playera inválida ("${cleaned}"). Permitidas: XS, S, M, L, XL, XXL, 2XL, 3XL (o CH, G, XG).` }
+    return { value: null, error: `Talla de playera inválida ("${cleaned}"). Permitidas: XS, S, M, L, XL, XXL, 2XL, 3XL, 4XL (o CH, G, XG).` }
   }
   return { value: cleaned }
 }

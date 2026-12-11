@@ -18,7 +18,9 @@ import { combineAutosaveStatus, useAutosave } from "@/lib/hooks/useAutosave"
 import { buildRecontratacionData } from "@/lib/hooks/useRecontratacion"
 import { notify } from "@/lib/notify"
 import { OPCIONES_IMPRESION_INICIALES, RESPUESTAS_FORMATO, textoFormato, type OpcionesImpresion } from "@/lib/recontratacion-impresion"
-import { EmployeeEditFields, employeeToForm, PASOS_EMPLEADO, type EditEmployeeForm, type PasoEmpleado } from "./employee-edit-fields"
+import { EmployeeEditFields, employeeToForm, faltaEnPaso, PASOS_EMPLEADO, type EditEmployeeForm, type PasoEmpleado } from "./employee-edit-fields"
+import { saveEmployeeUniformSizes } from "./ehs-lockers/lockers-data"
+import { supabase } from "@/lib/supabase/client"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import type { BajaEmpleado } from "@/lib/hooks/useCapacitacion"
@@ -76,6 +78,11 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
   const autosave = useAutosave<{ employee: Employee; form: EditEmployeeForm }>(
     ({ employee: target, form: value }) => onSave(target, value),
   )
+  // Las tallas viven en employee_uniform_sizes (Lockers): se guardan aparte del empleado.
+  const autosaveTallas = useAutosave<{ employeeId: string; form: EditEmployeeForm }>(({ employeeId, form: value }) =>
+    saveEmployeeUniformSizes(employeeId, value.talla_playera || null, value.talla_calzado || null, value.genero || null)
+      .then(() => true)
+      .catch(err => { notify.error(err instanceof Error ? err.message : "No se pudieron guardar las tallas"); return false }))
   const autosaveSeguimiento = useAutosave<{ ingreso: NuevoIngreso; value: SeguimientoValue }>(
     ({ ingreso: target, value }) => onSaveSeguimiento(target, value),
   )
@@ -95,8 +102,21 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
       setPreparandoImpresion(false)
       autosave.reset()
       autosaveSeguimiento.reset()
+      autosaveTallas.reset()
     }
   }
+
+  // Al abrir la ficha se leen sus tallas (sin disparar guardado).
+  useEffect(() => {
+    if (!openedFor) return
+    let vigente = true
+    void Promise.resolve(supabase.from("employee_uniform_sizes").select("talla_playera, talla_calzado, genero").eq("employee_id", openedFor).maybeSingle())
+      .then(({ data }) => {
+        if (!vigente || !data) return
+        setForm(actual => actual && { ...actual, talla_playera: data.talla_playera ?? "", talla_calzado: data.talla_calzado ?? "", genero: data.genero ?? "" })
+      })
+    return () => { vigente = false }
+  }, [openedFor])
 
   // Al montar el formato imprimible, dispara la impresión del navegador y limpia al terminar.
   useEffect(() => {
@@ -121,7 +141,14 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
   if (!employee) return null
 
   const change = (next: EditEmployeeForm) => {
+    const tallasCambiaron = !form || next.talla_playera !== form.talla_playera || next.talla_calzado !== form.talla_calzado || next.genero !== form.genero
     setForm(next)
+    if (tallasCambiaron && employee) {
+      // Solo se guardan tallas válidas; el aviso del paso dice qué corregir.
+      if (faltaEnPaso(next, 4)) autosaveTallas.reset()
+      else autosaveTallas.schedule({ employeeId: employee.id, form: next })
+      return
+    }
     const sinNombre = !next.nombre.trim()
     setMissingName(sinNombre)
     // Sin nombre no se guarda: el campo es obligatorio.
@@ -164,6 +191,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
     // Lo pendiente se guarda al cerrar, sin esperar la pausa.
     void autosave.flush()
     void autosaveSeguimiento.flush()
+    void autosaveTallas.flush()
     setDocumento(null)
     setPreparandoImpresion(false)
     onClose()
@@ -173,6 +201,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
     // Guarda cambios pendientes antes de saltar al empleado anterior o siguiente.
     void autosave.flush()
     void autosaveSeguimiento.flush()
+    void autosaveTallas.flush()
     go()
   }
 
@@ -184,7 +213,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
       }
     : undefined
 
-  const status = missingName ? "error" : combineAutosaveStatus(autosave.status, autosaveSeguimiento.status)
+  const status = missingName ? "error" : combineAutosaveStatus(autosave.status, autosaveSeguimiento.status, autosaveTallas.status)
 
   // El seguimiento se edita solo en modo edición; en la vista previa se ve de solo lectura.
   const seguimientoSection = (readOnly: boolean): RecordDialogSection | null => ingreso && seguimiento ? {

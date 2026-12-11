@@ -103,7 +103,7 @@ function motivoBadgeVariant(motivo: UniformDeliveryMotivo): "info" | "success" |
 }
 
 const PAGE_SIZE = 15
-const SHIRT_SIZE_ORDER = ["XS", "CH", "S", "M", "G", "L", "XL", "XG", "XXL", "2XL", "3XL"]
+const SHIRT_SIZE_ORDER = ["XS", "CH", "S", "M", "G", "L", "XL", "XG", "XXL", "2XL", "3XL", "4XL"]
 
 function compareSize(a: string, b: string): number {
   const ia = SHIRT_SIZE_ORDER.indexOf(a.toUpperCase())

@@ -15,6 +15,7 @@ import type { TransporteEmpleado } from "@/lib/hooks/useCapacitacion"
 import { useReclutadores } from "@/lib/reclutamiento/reclutadores"
 import { SIN_TRANSPORTE } from "@/lib/reclutamiento/rutas"
 import { etiquetaClave, useCatalogoTransporte } from "@/lib/reclutamiento/transporte-catalogo"
+import { SHOE_MAX, SHOE_MIN, validateShirtSize, validateShoeSize, type EmployeeGender } from "@/components/content/ehs-lockers/lockers-data"
 
 /** Jefe de área del departamento según el catálogo (el primero); vacío si no tiene. */
 function jefeDeDepartamento(catalogo: CatalogoOrganizacional, departamento: string): string {
@@ -41,6 +42,11 @@ export interface EditEmployeeForm {
   colonia: string
   /** Clave de horario de RH: de ella salen el turno del camión y los días que viaja. */
   clave_horario: string
+  /** Tallas de uniforme (Lockers y Uniformes, employee_uniform_sizes): opcionales. */
+  talla_playera: string
+  talla_calzado: string
+  /** Corte de la playera polo; vacío = sin capturar. */
+  genero: "" | EmployeeGender
 }
 
 const SIN_RECLUTADOR = "ninguno"
@@ -66,6 +72,10 @@ export function employeeToForm(employee: Employee, catalogo: CatalogoOrganizacio
     parada: employee.parada ?? "",
     colonia: employee.colonia ?? "",
     clave_horario: employee.clave_horario ?? "",
+    // Las tallas viven en otra tabla: la ficha las carga aparte (employee-record-dialog).
+    talla_playera: "",
+    talla_calzado: "",
+    genero: "",
   }
 }
 
@@ -91,20 +101,26 @@ export function emptyEmployeeForm(fechaIngreso: string): EditEmployeeForm {
     parada: "",
     colonia: "",
     clave_horario: "",
+    talla_playera: "",
+    talla_calzado: "",
+    genero: "",
   }
 }
 
-export type PasoEmpleado = 1 | 2 | 3
+export type PasoEmpleado = 1 | 2 | 3 | 4
 
 /** Pasos del alta y de la ficha en edición, con los mismos campos en cada uno. */
 export const PASOS_EMPLEADO: readonly { paso: PasoEmpleado; label: string }[] = [
   { paso: 1, label: "Datos personales" },
   { paso: 2, label: "Puesto" },
   { paso: 3, label: "Transporte" },
+  { paso: 4, label: "Tallas" },
 ]
 
 /** Primer faltante del paso en el alta, o null si está completo. */
 export function faltaEnPaso(form: EditEmployeeForm, paso: PasoEmpleado): string | null {
+  // Tallas: opcionales, pero lo que se escriba debe ser válido (mismas reglas que Lockers).
+  if (paso === 4) return validateShirtSize(form.talla_playera).error ?? validateShoeSize(form.talla_calzado).error ?? null
   const faltan: [string, string][] = paso === 1
     ? [[form.nombre.trim(), "el nombre"], [form.fecha_ingreso.trim(), "la fecha de ingreso"],
       [form.fecha_nacimiento.trim(), "la fecha de nacimiento"], [form.email.trim(), "el correo"]]
@@ -171,6 +187,36 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, required
     </div>
   )
 
+  if (paso === 4) {
+    return (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="min-w-0 space-y-2">
+          <FieldLabel htmlFor={`${fieldId}-playera`}>Talla de playera</FieldLabel>
+          <Input id={`${fieldId}-playera`} autoComplete="off" placeholder="S, M, L, XL…" maxLength={4} value={form.talla_playera}
+            onChange={event => set({ talla_playera: event.target.value.toUpperCase() })} className="uppercase" />
+        </div>
+        <div className="min-w-0 space-y-2">
+          <FieldLabel htmlFor={`${fieldId}-calzado`}>Talla de calzado</FieldLabel>
+          <Input id={`${fieldId}-calzado`} inputMode="numeric" autoComplete="off" placeholder={`${SHOE_MIN} a ${SHOE_MAX}`} maxLength={5} value={form.talla_calzado}
+            onChange={event => set({ talla_calzado: event.target.value })} className="tabular-nums" />
+        </div>
+        <div className="min-w-0 space-y-2">
+          <FieldLabel htmlFor={`${fieldId}-corte`}>Corte de playera</FieldLabel>
+          <Select value={form.genero} onValueChange={genero => set({ genero: genero as EmployeeGender })}>
+            <SelectTrigger id={`${fieldId}-corte`}><SelectValue placeholder="Selecciona" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Hombre">Hombre</SelectItem>
+              <SelectItem value="Mujer">Mujer</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <p className="self-end text-body-sm text-muted-foreground sm:pb-2">Opcional. Se usan en Lockers y Uniformes para entregas y requisiciones.</p>
+        {/* En la ficha (autoguardado) se avisa aquí; el alta lo dice al pulsar Guardar. */}
+        {!required && faltaEnPaso(form, 4) && <p role="alert" className="text-body-sm text-destructive sm:col-span-2">{faltaEnPaso(form, 4)}</p>}
+      </div>
+    )
+  }
+
   if (paso === 3) {
     return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"><TransporteFields id={fieldId} form={form} set={set} required={required} /></div>
   }
@@ -178,12 +224,13 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, required
   if (paso === 1) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {numberField && <>{numberField}{fecha}</>}
-        <div className="min-w-0 space-y-2 sm:col-span-2">
+        {/* Nombre y fecha de ingreso arriba; nacimiento y correo debajo. En el alta, el número va antes, a lo ancho. */}
+        {numberField && <div className="min-w-0 sm:col-span-2 sm:max-w-[calc(50%-0.5rem)]">{numberField}</div>}
+        <div className="min-w-0 space-y-2">
           <FieldLabel htmlFor={`${fieldId}-nombre`} required>Nombre completo</FieldLabel>
           <PersonNameInput id={`${fieldId}-nombre`} value={form.nombre} onValueChange={nombre => set({ nombre })} required />
         </div>
-        {!numberField && fecha}
+        {fecha}
         {nacimiento}
         {correo}
       </div>

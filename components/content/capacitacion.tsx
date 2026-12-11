@@ -31,6 +31,7 @@ import { IngresoAcciones } from "@/components/content/plantilla/ingreso-acciones
 import { IngresosSharePage } from "@/components/content/IngresosSharePage"
 import { CargarCursosPage } from "@/components/content/cargar-cursos-page"
 import { PLANTILLA_PATH } from "@/components/content/plantilla-paths"
+import type { TallasEmpleado } from "@/lib/hooks/useNuevoIngreso"
 
 const TAB_STORAGE_KEY = "plantilla:tab"
 type PlantillaTab = "historial" | "cursos" | "departamentos" | "puestos" | "cargar-cursos" | "compartir-pendientes"
@@ -467,8 +468,8 @@ export default function CapacitacionContent() {
   }, [updateRecord])
 
   /** Alta única: Plantilla y seguimiento de ingreso (lib/hooks/useNuevoIngreso). */
-  const handleCreateIngreso = useCallback(async (data: Omit<NuevoIngreso, "id" | "created_at" | "updated_at">, transporte: TransporteEmpleado) => {
-    return (await createRecord(data, transporte)).success
+  const handleCreateIngreso = useCallback(async (data: Omit<NuevoIngreso, "id" | "created_at" | "updated_at">, transporte: TransporteEmpleado, tallas: TallasEmpleado) => {
+    return (await createRecord(data, transporte, tallas)).success
   }, [createRecord])
 
   // La tabla se recarga con cualquier alta, también la de las acciones rápidas del header.
