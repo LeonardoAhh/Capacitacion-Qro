@@ -25,6 +25,7 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { CandidatoRecord } from "./candidato-record"
 import { NuevoCandidatoDialog } from "./nuevo-candidato-dialog"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
+import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 
 const GRUPOS: { value: Grupo; label: string }[] = [
   { value: "activos", label: "En proceso" },
@@ -77,6 +78,11 @@ export function CandidatosPage() {
   const currentPage = Math.min(page, totalPages)
   const visibles = filtrados.slice((currentPage - 1) * pageSize, currentPage * pageSize)
   const abierto = lista.find(c => c.id === abiertoId) ?? null
+  useContextoAsistente("candidatos", {
+    "Pestaña de Candidatos": GRUPOS.find(g => g.value === grupo)?.label,
+    "Búsqueda": busqueda,
+    "Candidato abierto": abierto ? `${nombrePropio(abierto.nombre)}, ${nombrePropio(abierto.puesto)} (${etapaDe(abierto.etapa).label})` : null,
+  })
 
   const reemplazar = (candidato: Candidato) =>
     setCandidatos(actual => actual && (actual.some(c => c.id === candidato.id) ? actual.map(c => c.id === candidato.id ? candidato : c) : [candidato, ...actual]))

@@ -22,6 +22,7 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { cn } from "@/lib/utils"
 import { TabuladorPuestoDialog } from "./tabulador-puesto-dialog"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
+import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 
 const SECCION = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
 
@@ -60,6 +61,7 @@ export function TabuladorPage() {
   const anios = useMemo(() => [...new Set((puestos ?? []).map(p => p.anio))].sort((a, b) => b - a), [puestos])
   // Por defecto, el año más reciente.
   const anio = anioElegido !== null && anios.includes(anioElegido) ? anioElegido : anios[0] ?? new Date().getFullYear()
+  useContextoAsistente("tabulador", { "Año del tabulador": String(anio), "Búsqueda": busqueda })
   const delAnio = (puestos ?? []).filter(p => p.anio === anio)
   const grupos = porArea(delAnio.filter(p => p.tipo === tipo && (!busqueda.trim() || coincide(p, busqueda))))
   const areas = useMemo(() => [...new Set((puestos ?? []).map(p => p.area))].sort((a, b) => a.localeCompare(b, "es")), [puestos])

@@ -10,6 +10,7 @@ import { ReporteInicio } from "./reporte-inicio"
 import { ReporteMes } from "./reporte-mes"
 import { mesAnterior } from "@/lib/reclutamiento/indicadores"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
+import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 
 /**
  * Reporte diario de asistencia: se pega el JSON del mes (o se abre uno guardado), se revisa
@@ -36,6 +37,7 @@ export function ReporteDiarioPage() {
   }, [setDia, setMes])
 
   useHeaderTrail(1, mes ? [{ label: formatMes(mes) }] : [], mes ? cerrarMes : undefined)
+  useContextoAsistente("reporte", { "Mes abierto del Reporte diario": mes ? formatMes(mes) : null })
 
   const recargarLista = useCallback(async () => {
     try {

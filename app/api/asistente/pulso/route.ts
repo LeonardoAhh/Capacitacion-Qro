@@ -4,7 +4,8 @@ import { canAccessRoute, toAppRole } from "@/lib/constants/roles"
 import { getNextBirthday, getTodayInTimeZone } from "@/lib/cumpleanos"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { SAFETY_HOME_PATH } from "@/lib/navigation"
-import { TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_REPORT_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { formatMes, leerReporte, totalesDelMes } from "@/lib/reclutamiento/reporte-diario"
 
 export const runtime = "nodejs"
 
@@ -24,7 +25,7 @@ const sumarDiasIso = (iso: string, dias: number) => {
 
 /** Un pendiente real del día, con la pregunta que abre su detalle en el chat. */
 export interface PendienteDia {
-  id: "contratos" | "evaluaciones" | "hallazgos" | "tarjetas" | "cumpleanos"
+  id: "contratos" | "evaluaciones" | "hallazgos" | "tarjetas" | "cumpleanos" | "entrevistas" | "ausencias" | "ausentismo"
   cantidad: number
   texto: string
   consulta: string
@@ -169,7 +170,51 @@ export async function GET() {
     }
   }
 
+  // Reclutamiento: entrevistas de hoy, ausencias por autorizar (dev) y áreas en crítico del último reporte.
+  const veCandidatos = canAccessRoute(role, RECRUITMENT_CANDIDATES_PATH)
+  const veReporte = canAccessRoute(role, RECRUITMENT_REPORT_PATH)
+  const [entrevistasRes, ausenciasRes, reporteRes, umbralRes, areasRes] = await Promise.all([
+    veCandidatos
+      ? supabase.from("candidatos").select("id", { count: "exact", head: true }).eq("etapa", "entrevista").eq("fecha_cita", hoyIso)
+      : Promise.resolve({ count: 0 }),
+    role === "dev"
+      ? supabase.from("ausencias").select("id", { count: "exact", head: true }).eq("estado", "pendiente")
+      : Promise.resolve({ count: 0 }),
+    veReporte
+      ? supabase.from("reportes_diarios").select("mes, data").order("mes", { ascending: false }).limit(1).maybeSingle()
+      : Promise.resolve({ data: null }),
+    veReporte
+      ? supabase.from("parametros_reclutamiento").select("valor").eq("clave", "area_critica").maybeSingle()
+      : Promise.resolve({ data: null }),
+    veReporte
+      ? supabase.from("employees").select("numero, area").limit(5000)
+      : Promise.resolve({ data: null }),
+  ])
+  const entrevistasHoy = entrevistasRes.count ?? 0
+  const ausenciasPorAutorizar = ausenciasRes.count ?? 0
+  let areasCriticas = 0
+  let mesReporte = ""
+  const reporte = reporteRes.data as { mes: string; data: unknown } | null
+  const critica = Number((umbralRes.data as { valor?: unknown } | null)?.valor)
+  if (reporte && Number.isFinite(critica)) {
+    mesReporte = reporte.mes
+    const areaDe = new Map(((areasRes.data ?? []) as Array<{ numero: string | null; area: string | null }>)
+      .filter(e => e.numero && e.area).map(e => [e.numero!.trim(), e.area!.trim()]))
+    const porArea = new Map<string, ReturnType<typeof leerReporte>["filas"]>()
+    for (const fila of leerReporte(Array.isArray(reporte.data) ? reporte.data : []).filas) {
+      const area = areaDe.get(fila.numero_empleado)
+      if (area) porArea.set(area, [...(porArea.get(area) ?? []), fila])
+    }
+    areasCriticas = [...porArea.values()].filter(filas => totalesDelMes(filas, reporte.mes).pct_ausentismo >= critica).length
+  }
+
   const pendientes: PendienteDia[] = [
+    { id: "ausencias" as const, cantidad: ausenciasPorAutorizar, tono: "alerta" as const,
+      texto: ausenciasPorAutorizar === 1 ? "solicitud de vacaciones o permiso por autorizar" : "solicitudes de vacaciones o permiso por autorizar",
+      consulta: "¿Qué vacaciones y permisos faltan por autorizar?" },
+    { id: "ausentismo" as const, cantidad: areasCriticas, tono: "alerta" as const,
+      texto: areasCriticas === 1 ? `área con ausentismo crítico en ${formatMes(mesReporte)}` : `áreas con ausentismo crítico en ${formatMes(mesReporte)}`,
+      consulta: `¿Qué áreas tuvieron ausentismo crítico en ${formatMes(mesReporte)}?` },
     { id: "contratos" as const, cantidad: contratosAlerta, tono: "alerta" as const,
       texto: contratosAlerta === 1 ? "contrato a prueba por vencer" : "contratos a prueba por vencer",
       consulta: "¿A quién se le vence contrato pronto o ya venció?" },
@@ -182,6 +227,9 @@ export async function GET() {
     { id: "tarjetas" as const, cantidad: tarjetasMias, tono: "alerta" as const,
       texto: tarjetasMias === 1 ? "tarjeta tuya de Kanban por vencer" : "tarjetas tuyas de Kanban por vencer",
       consulta: "¿Qué tarjetas mías de Kanban están vencidas o por vencer?" },
+    { id: "entrevistas" as const, cantidad: entrevistasHoy, tono: "aviso" as const,
+      texto: entrevistasHoy === 1 ? "entrevista de candidato hoy" : "entrevistas de candidatos hoy",
+      consulta: "¿Qué candidatos tienen entrevista hoy?" },
     { id: "cumpleanos" as const, cantidad: cumpleProximos, tono: "aviso" as const,
       texto: cumpleProximos === 1 ? "cumpleaños en los próximos 3 días" : "cumpleaños en los próximos 3 días",
       consulta: "¿Quién cumple años en los próximos 7 días?" },

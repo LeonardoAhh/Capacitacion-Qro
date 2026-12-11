@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { FrogMascotState } from "@/components/ui/ai-agent-mascot"
 import type { MensajeAsistente, WidgetsAsistente } from "@/lib/asistente/conocimiento"
 import { analizarFlujo } from "@/lib/asistente/flujo"
+import { contextoPantalla } from "@/lib/asistente/contexto-pantalla"
 import {
   abrirConversacion, conversacionActiva, eliminarConversacion, guardarHistorial, leerHistorial, listarConversaciones,
   nuevaConversacion, nuevoIdMensaje,
@@ -160,6 +161,8 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           pathname,
+          // Lo que tiene abierto (mes, área, candidato…): el asistente entiende "este" o "aquí".
+          pantalla: contextoPantalla(),
           messages: history.slice(-CONTEXTO_MENSAJES).map(({ role, content }) => ({ role, content })),
         }),
         signal: controller.signal,

@@ -6,16 +6,18 @@ import Link from "next/link"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { usePathname } from "next/navigation"
 import { LogOut, Monitor, Moon, Settings, Sun, X, type LucideIcon } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
 import { SidebarUpdateCard } from "@/components/sidebar-update-card"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import { congelarMain } from "@/lib/congelar-main"
-import { DESKTOP_NAV_ID, isActiveRoute, MOBILE_NAV_ID, SETTINGS_PATH, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
+import { ASSISTANT_SHOWCASE_PATH, DESKTOP_NAV_ID, isActiveRoute, MOBILE_NAV_ID, SETTINGS_PATH, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
 import { WorkspaceBrand } from "@/components/workspace-switcher"
 import { Guirnalda } from "@/components/navidad"
 import { ChangelogButton } from "@/components/changelog"
+import { IconoRana } from "@/components/asistente/icono-rana"
 import { SidebarNav } from "@/components/sidebar-nav"
 import { KanbanAvisos } from "@/components/kanban-avisos"
 import { useLogout } from "@/components/use-logout"
@@ -294,6 +296,7 @@ export default function Sidebar({
   // Una sola lectura para la barra de escritorio y el menú de celular.
   const conteos = useConteosBarra(workspace, role === "dev", pathname ?? "")
   const settingsActive = isActiveRoute(pathname, SETTINGS_PATH)
+  const asistenteActive = isActiveRoute(pathname, ASSISTANT_SHOWCASE_PATH)
   const closeMobile = useCallback(() => setShowMobileSidebar(false), [setShowMobileSidebar])
 
   return (
@@ -322,7 +325,19 @@ export default function Sidebar({
             <SidebarNav pathname={pathname} onNavigate={closeMobile} workspace={workspace} conteos={conteos} />
             <SidebarUpdateCard />
             {showNovedades && (
-              <div className="flex shrink-0 items-center gap-1 px-3 pb-2">
+              <div className="flex shrink-0 flex-col gap-0.5 px-3 pb-2">
+                <Link
+                  href={ASSISTANT_SHOWCASE_PATH}
+                  onClick={closeMobile}
+                  aria-current={asistenteActive ? "page" : undefined}
+                  className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, asistenteActive ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE)}
+                >
+                  <span className={cn("grid shrink-0 place-items-center rounded-md", SIDEBAR_ICON_BOX, asistenteActive ? "text-primary-text" : "text-muted-foreground")}>
+                    <IconoRana className={SIDEBAR_ICON} />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">Asistente</span>
+                  <Badge size="sm" className="ml-auto shrink-0">Nuevo</Badge>
+                </Link>
                 <ChangelogButton onOpen={closeMobile}
                   triggerClassName={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)} iconBoxClassName={SIDEBAR_ICON_BOX} iconClassName={SIDEBAR_ICON} />
               </div>
@@ -372,7 +387,18 @@ export default function Sidebar({
         <SidebarNav pathname={pathname} workspace={workspace} conteos={conteos} />
         <SidebarUpdateCard />
         {showNovedades && (
-          <div className="flex shrink-0 items-center gap-1 px-3 pb-2">
+          <div className="flex shrink-0 flex-col gap-0.5 px-3 pb-2">
+            <Link
+              href={ASSISTANT_SHOWCASE_PATH}
+              aria-current={asistenteActive ? "page" : undefined}
+              className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, asistenteActive ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE)}
+            >
+              <span className={cn("grid shrink-0 place-items-center rounded-md", SIDEBAR_ICON_BOX, asistenteActive ? "text-primary-text" : "text-muted-foreground")}>
+                <IconoRana className={SIDEBAR_ICON} />
+              </span>
+              <span className="min-w-0 flex-1 truncate">Asistente</span>
+              <Badge size="sm" className="ml-auto shrink-0">Nuevo</Badge>
+            </Link>
             <ChangelogButton
               triggerClassName={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)} iconBoxClassName={SIDEBAR_ICON_BOX} iconClassName={SIDEBAR_ICON} />
           </div>

@@ -23,6 +23,7 @@ import { categoriaPorCodigo } from "@/lib/constants/incidencias"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { cn } from "@/lib/utils"
 import { useRecordado } from "@/lib/reclutamiento/memoria"
+import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 
 const PAGE_SIZE = 12
 
@@ -68,6 +69,7 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
   const incidencias = areas.reduce((total, area) => total + area.conIncidencia.length, 0)
 
   useHeaderTrail(2, [{ label: titulo }], onBack)
+  useContextoAsistente("reporte-dia", { "Día abierto": titulo, "Área abierta": abierta?.area })
 
   const totalPages = Math.max(1, Math.ceil(areas.length / rowsPerPage))
   const safePage = Math.min(page, totalPages)

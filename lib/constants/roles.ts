@@ -1,4 +1,4 @@
-import { SETTINGS_PATH, type WorkspaceId } from "@/lib/navigation"
+import { ASSISTANT_SHOWCASE_PATH, SETTINGS_PATH, type WorkspaceId } from "@/lib/navigation"
 import { OCCUPATIONAL_HEALTH_PATH, RECRUITMENT_HOME_PATH, RECRUITMENT_TRANSPORT_PATH, SAFETY_HOME_PATH, SAFETY_LOCKERS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 
@@ -110,7 +110,7 @@ export function workspaceForRoute(path: string): WorkspaceId {
 }
 
 export function canAccessRoute(role: AppRole, path: string): boolean {
-  if (matchesRoute(path, `${SETTINGS_PATH}/*`)) return role !== "evaluador"
+  if (matchesRoute(path, `${SETTINGS_PATH}/*`) || matchesRoute(path, `${ASSISTANT_SHOWCASE_PATH}/*`)) return role !== "evaluador"
   const policy = ROLE_POLICIES[role]
   if (policy.routes) return policy.routes.some(rule => matchesRoute(path, rule))
   return policy.workspaces.includes(workspaceForRoute(path))

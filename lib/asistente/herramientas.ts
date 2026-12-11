@@ -38,6 +38,7 @@ import { herramientasMetricasCapacitacion } from "./consultas/metricas-capacitac
 import { herramientasPlaneacionCapacitacion } from "./consultas/planeacion-capacitacion"
 import { herramientasAnalisisAvanzado } from "./consultas/analisis-avanzado"
 import { explicarPersona } from "./consultas/explicar-persona"
+import { herramientasDelTema, HERRAMIENTAS_CON_TEMA } from "./temas-herramientas"
 import { revisarDatos } from "./consultas/revisar-datos"
 import { herramientasLockersUniformes } from "./consultas/lockers-uniformes"
 import { herramientasReclutamiento } from "./consultas/reclutamiento"
@@ -3562,6 +3563,24 @@ export function etiquetaHerramienta(name: string, args: Record<string, unknown> 
   switch (name) {
     case "resumen_semanal_seguridad":
       return typeof args.semana === "number" ? `Analizando semana ${Math.round(args.semana)} de Safe Walk` : "Analizando semana actual de Safe Walk"
+    case "proponer_etapa":
+      return "Buscando al candidato"
+    case "proponer_ausencia":
+      return "Preparando la solicitud"
+    case "revisar_ausencia":
+      return "Buscando la solicitud pendiente"
+    case "proponer_candidato":
+      return "Preparando el registro del candidato"
+    case "plantilla_autorizada":
+      return "Comparando plantilla autorizada contra ocupados"
+    case "motivos_baja":
+      return "Revisando bajas y sus motivos"
+    case "indicadores_reclutador":
+      return texto("reclutador") ? `Revisando indicadores de ${texto("reclutador")}` : "Revisando indicadores del reclutador"
+    case "consultar_ausencias":
+      return "Revisando vacaciones y permisos"
+    case "consultar_ausentismo":
+      return texto("area") ? `Revisando ausentismo de ${texto("area")}` : "Revisando el ausentismo del Reporte diario"
     case "estado_bandeja_recorrido":
       return "Revisando fotos pendientes del recorrido"
     case "hallazgos_sin_evidencia":
@@ -3681,8 +3700,21 @@ export function etiquetaHerramienta(name: string, args: Record<string, unknown> 
 }
 
 /** Declaraciones de herramientas visibles para Gemini según el rol autenticado. */
-export function herramientasParaRol(role: AppRole): GeminiFunctionDeclaration[] {
-  return TOOL_REGISTRY.filter(tool => tool.allowed(role)).map(tool => tool.declaration)
+/**
+ * Herramientas que el rol puede usar. Con `consulta` y `pathname`, solo las del tema de la pregunta
+ * (temas-herramientas.ts); si ningún tema coincide, todas las del rol.
+ */
+export function herramientasParaRol(role: AppRole, consulta?: string, pathname?: string): GeminiFunctionDeclaration[] {
+  const delTema = consulta === undefined ? null : herramientasDelTema(consulta, pathname ?? "/")
+  return TOOL_REGISTRY
+    .filter(tool => tool.allowed(role) && (!delTema || delTema.has(tool.declaration.name)))
+    .map(tool => tool.declaration)
+}
+
+// En desarrollo, una herramienta nueva sin tema se avisa: sin tema solo llegaría cuando ningún tema coincide.
+if (process.env.NODE_ENV !== "production") {
+  const sinTema = TOOL_REGISTRY.map(tool => tool.declaration.name).filter(nombre => !HERRAMIENTAS_CON_TEMA.has(nombre))
+  if (sinTema.length) console.warn(`[asistente] Herramientas sin tema (lib/asistente/temas-herramientas.ts): ${sinTema.join(", ")}`)
 }
 
 /** Ejecuta una herramienta de solo lectura verificando permisos del rol antes de consultar Supabase. */

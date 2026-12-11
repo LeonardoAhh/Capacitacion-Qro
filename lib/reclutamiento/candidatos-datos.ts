@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase/client"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
-import { COLUMNAS_CANDIDATO, type Candidato, type DatosCandidato } from "@/lib/reclutamiento/candidatos"
+import { COLUMNAS_CANDIDATO, type Candidato, type DatosCandidato, type Etapa } from "@/lib/reclutamiento/candidatos"
 
 /** Nombre y textos del catálogo en mayúsculas, como el resto de cp. */
 const limpiar = (datos: DatosCandidato) => ({
@@ -25,6 +25,13 @@ export async function guardarCandidato(id: string, datos: DatosCandidato): Promi
   const { data, error } = await supabase.from("candidatos").update(limpiar(datos)).eq("id", id).select(COLUMNAS_CANDIDATO).single()
   if (error) throw error
   return data as Candidato
+}
+
+/** Solo la etapa (el asistente la cambia sin tocar lo demás del expediente). Contratado va por contratarCandidato. */
+export async function cambiarEtapa(id: string, etapa: Exclude<Etapa, "contratado">): Promise<void> {
+  const { data, error } = await supabase.from("candidatos").update({ etapa }).eq("id", id).select("id")
+  if (error) throw error
+  if (!data?.length) throw new Error("No se encontró al candidato o tu cuenta no puede editarlo.")
 }
 
 /** Lo vincula con el empleado ya dado de alta: pasa a Contratado con su número y fecha de ingreso. */

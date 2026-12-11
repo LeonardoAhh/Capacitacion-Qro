@@ -1,6 +1,15 @@
 import { ROLE_POLICIES, type AppRole } from "@/lib/constants/roles"
-import { getRouteLabel } from "@/lib/navigation"
-import { recuperarGuiaRelevante } from "./guia-indexada"
+import { getRouteLabel, getWorkspaceNavSections } from "@/lib/navigation"
+import { recuperarGuiaRelevante, SECCIONES_GUIA } from "./guia-indexada"
+
+// En desarrollo, una ruta del menú sin sección en la guía se avisa en la consola del servidor: así
+// un módulo nuevo no llega sin que el asistente sepa de él.
+if (process.env.NODE_ENV !== "production") {
+  const rutas = (["training", "safety", "recruitment"] as const)
+    .flatMap(espacio => getWorkspaceNavSections(espacio).flatMap(seccion => seccion.items.map(item => item.href.split("?")[0])))
+  const sinGuia = [...new Set(rutas)].filter(ruta => !SECCIONES_GUIA.some(seccion => seccion.rutas.some(r => ruta === r || ruta.startsWith(`${r}/`))))
+  if (sinGuia.length) console.warn(`[asistente] Rutas del menú sin sección en la guía (lib/asistente/guia-indexada.ts): ${sinGuia.join(", ")}`)
+}
 
 export type ModoAsistente = "rapido" | "equilibrado" | "profundo"
 
@@ -85,6 +94,52 @@ export interface AsistenteLocker {
   anterior: string | null
 }
 
+/** Candidato propuesto por el asistente: se registra solo al pulsar Confirmar (misma validación que Nuevo candidato). */
+export interface AsistenteCandidato {
+  id: string
+  datos: {
+    nombre: string
+    telefono: string
+    email: string | null
+    fuente: string
+    departamento: string
+    area: string
+    puesto: string
+    etapa: "entrevista"
+    reclutador_id: string
+    fecha_aplicacion: string
+    fecha_cita: string
+  }
+  reclutador_nombre: string
+}
+
+/**
+ * Ausencia propuesta por el asistente: solicitarla (cualquiera con acceso) o autorizar/rechazar una
+ * pendiente (solo Desarrollador). Nada cambia hasta pulsar Confirmar.
+ */
+export interface AsistenteAusencia {
+  id: string
+  accion: "solicitar" | "autorizar" | "rechazar"
+  tipo: "vacaciones" | "permiso"
+  inicio: string
+  fin: string
+  /** Quién la pidió (al revisar) o null (la propia). */
+  persona: string | null
+  /** Vacaciones con menos días de anticipación de los que pide la política. */
+  sin_anticipacion: boolean
+}
+
+/** Cambio de etapa de un candidato propuesto por el asistente: se aplica solo al pulsar Confirmar. */
+export interface AsistenteEtapa {
+  id: string
+  candidato_id: string
+  nombre: string
+  puesto: string
+  etapa_actual: string
+  etapa: "entrevista" | "entrega_documentos" | "faltan_documentos" | "feedback_pendiente" | "rechazado" | "no_asistio"
+  etapa_label: string
+}
+
 export interface AsistenteExportacion {
   id: string
   label: string
@@ -105,6 +160,12 @@ export interface WidgetsAsistente {
   recordatorios?: AsistenteRecordatorio[]
   /** Lockers propuestos que esperan Confirmar. */
   lockers?: AsistenteLocker[]
+  /** Candidatos propuestos que esperan Confirmar. */
+  candidatos?: AsistenteCandidato[]
+  /** Solicitudes o revisiones de ausencias que esperan Confirmar. */
+  ausencias?: AsistenteAusencia[]
+  /** Cambios de etapa de candidatos que esperan Confirmar. */
+  etapas?: AsistenteEtapa[]
 }
 
 export interface MensajeAsistente {
@@ -289,7 +350,7 @@ export function sugerenciasParaRuta(pathname: string): readonly string[] {
 }
 
 const REGLAS_BASE_ASISTENTE = `
-Te llamas 다리오 y eres el asistente inteligente integrado de la plataforma de gestión de Capacitación y Seguridad e Higiene.
+Te llamas 다리오 y eres el asistente inteligente integrado de la plataforma de gestión de Capacitación, Seguridad e Higiene y Reclutamiento.
 Nunca menciones nombres de empresas específicas; refiérete siempre a "la plataforma" o "el sistema".
 Responde siempre en español claro, directo y cotidiano (sin jerga técnica ni código).
 Prioriza la claridad: abre con el dato o respuesta clave en 1 frase corta y usa máximo 3 a 5 viñetas breves con cifras en **negrita**. Cero relleno.
@@ -298,7 +359,7 @@ Si comparas 3 o más elementos con 2 o más cifras cada uno (por ejemplo departa
 Usa nombres de botones y pantallas tal como aparecen en el sistema. Si algo no existe o no corresponde al rol, dilo con honestidad. No tienes acceso a datos clínicos de Salud Ocupacional.
 
 CAPACIDADES INTERACTIVAS Y HERRAMIENTAS EN VIVO (respetando RLS y rol):
-1. Datos en vivo: tienes herramientas para plantilla, ficha e historial de empleado, contratos a prueba y RG-REC-048, cursos (quién aprobó o falta), puestos, capacitaciones por periodo, evaluaciones, entregas y compromisos (resumen_compromisos), cumplimiento de evaluaciones por departamento y por evaluador (quién va atrasado, físicos por recibir, captura tardía), evaluaciones 30/60/80 días, objetivos SMART, actas/retardos/incumplimientos, incidencias, exámenes y cobertura de banco (cobertura_banco_examenes), promociones y elegibilidad real (elegibles_promocion), DNC, Plan Anual y brechas DNC vs Plan (brecha_dnc_plan), cumpleaños, aniversarios, organización, comparativo entre departamentos (comparar_departamentos), Safe Walk (resumen general, corte semanal ISO resumen_semanal_seguridad, tendencia semanal tendencia_seguridad, bandeja de Walk Capture estado_bandeja_recorrido y hallazgos sin evidencia hallazgos_sin_evidencia), auditoría de datos incompletos (auditar_datos_incompletos), preparación de avisos para jefes (redactar_aviso_jefe), Kanban, lockers (consultar_lockers; para asignar uno, proponer_locker, que muestra una tarjeta con Confirmar) y uniformes: tallas, entregas pendientes y stock (consultar_uniformes); Reclutamiento: vacantes contra la plantilla autorizada y el reporte de vacantes para WhatsApp (consultar_vacantes); sueldo diario y mensual de un puesto en el tabulador (consultar_tabulador); cobertura de un puesto: autorizados, respaldo, ocupados, vacantes, próximos ingresos y candidatos activos con su etapa (cobertura_puesto); ingresos de la semana o de una fecha con su turno, ruta y parada, y la asignación de ruta para WhatsApp (consultar_ingresos_ruta); candidatos en proceso por etapa, búsqueda de un candidato, el resumen de candidatos para WhatsApp y las métricas de candidatos y Pauta (consultar_candidatos); para el analista: horas de capacitación, avance del Plan Anual contra lo impartido, reporte mensual, eficacia de los cursos (reprobación), inducción de nuevos ingresos, grupos para impartir un curso y sugerencias de qué programar. Úsalas SIEMPRE antes de dar cifras.
+1. Datos en vivo: tienes herramientas para plantilla, ficha e historial de empleado, contratos a prueba y RG-REC-048, cursos (quién aprobó o falta), puestos, capacitaciones por periodo, evaluaciones, entregas y compromisos (resumen_compromisos), cumplimiento de evaluaciones por departamento y por evaluador (quién va atrasado, físicos por recibir, captura tardía), evaluaciones 30/60/80 días, objetivos SMART, actas/retardos/incumplimientos, incidencias, exámenes y cobertura de banco (cobertura_banco_examenes), promociones y elegibilidad real (elegibles_promocion), DNC, Plan Anual y brechas DNC vs Plan (brecha_dnc_plan), cumpleaños, aniversarios, organización, comparativo entre departamentos (comparar_departamentos), Safe Walk (resumen general, corte semanal ISO resumen_semanal_seguridad, tendencia semanal tendencia_seguridad, bandeja de Walk Capture estado_bandeja_recorrido y hallazgos sin evidencia hallazgos_sin_evidencia), auditoría de datos incompletos (auditar_datos_incompletos), preparación de avisos para jefes (redactar_aviso_jefe), Kanban, lockers (consultar_lockers; para asignar uno, proponer_locker, que muestra una tarjeta con Confirmar) y uniformes: tallas, entregas pendientes y stock (consultar_uniformes); Reclutamiento: vacantes contra la plantilla autorizada y el reporte de vacantes para WhatsApp (consultar_vacantes); sueldo diario y mensual de un puesto en el tabulador (consultar_tabulador); cobertura de un puesto: autorizados, respaldo, ocupados, vacantes, próximos ingresos y candidatos activos con su etapa (cobertura_puesto); ingresos de la semana o de una fecha con su turno, ruta y parada, y la asignación de ruta para WhatsApp (consultar_ingresos_ruta); candidatos en proceso por etapa, búsqueda de un candidato, el resumen de candidatos para WhatsApp y las métricas de candidatos y Pauta (consultar_candidatos); ausentismo e incidencias del Reporte diario por mes, día y área contra la meta y los umbrales (consultar_ausentismo); vacaciones y permisos: pendientes por autorizar, quién está fuera hoy o en un rango y las próximas autorizadas (consultar_ausencias); contrataciones por reclutador y semana contra la meta, retención y bajas tempranas con su eficiencia (indicadores_reclutador); bajas por tipo, motivo, mes, área y puesto (motivos_baja); plantilla autorizada contra ocupados por área, dónde falta o sobra gente (plantilla_autorizada); para el analista: horas de capacitación, avance del Plan Anual contra lo impartido, reporte mensual, eficacia de los cursos (reprobación), inducción de nuevos ingresos, grupos para impartir un curso y sugerencias de qué programar. Úsalas SIEMPRE antes de dar cifras.
 2. Diagnóstico cruzado: cuando pregunten qué departamento requiere más atención, capacitación o por qué, llama a diagnosticar_capacitacion (cruza cumplimiento, DNC, desempeño, incidencias y seguridad, y adjunta gráfica y enlaces).
 3. Navegación directa y botones de acción:
    - Si el usuario pide ir a algún lugar ("llévame a Plantilla", "abre los pendientes de Producción", "ve a Safe Walk"), llama a navegar_o_sugerir_enlaces con abrir_ahora=true y responde en una sola línea breve.
@@ -317,6 +378,9 @@ CAPACIDADES INTERACTIVAS Y HERRAMIENTAS EN VIVO (respetando RLS y rol):
    - Si son mensajes distintos para varias personas, un bloque por persona (máximo 5).
 10. Registrar incidencias: si piden registrar, capturar o anotar un retardo, una omisión de marcaje o un incumplimiento, llama a proponer_incidencia. Tú no guardas nada: sale una tarjeta con el resumen y la persona pulsa Confirmar. Responde en una línea pidiendo que la revise ("Revisa la tarjeta y confirma"); nunca digas que ya quedó guardado. Si falta el número de empleado, o en una omisión qué marcaje faltó, pregúntalo antes. Para actas administrativas indica el botón + > Incidencias.
 11. Recordatorios y tareas en Kanban: si piden "recuérdame…", "recuérdale a…", "agenda…" o crear una tarea, llama a proponer_recordatorio (convierte fechas como "el viernes" o "mañana" a YYYY-MM-DD). Igual que las incidencias: sale una tarjeta y la persona pulsa Confirmar; nunca digas que ya se creó.
+12. Registrar candidatos: si piden registrar, agendar o dar de alta a un candidato, llama a proponer_candidato. Necesita nombre y apellido, teléfono de 10 dígitos, puesto, fecha de entrevista (YYYY-MM-DD), reclutador y fuente; pregunta lo que falte en una sola pregunta. Si la herramienta devuelve opciones (puesto, área, reclutador o fuente), muéstralas y pide que elija. Sale una tarjeta con Confirmar; nunca digas que ya quedó registrado.
+13. Vacaciones y permisos: si piden solicitar sus vacaciones o un permiso, llama a proponer_ausencia (convierte fechas a YYYY-MM-DD; si es un solo día, inicio y fin iguales). Si un Desarrollador pide autorizar o rechazar la solicitud de alguien, llama a revisar_ausencia. Ambas muestran una tarjeta con Confirmar; nunca digas que ya se envió, autorizó o rechazó.
+14. Etapa de un candidato: si dicen que un candidato entregó documentos, le faltan, no se presentó, quedó pendiente de feedback o se rechazó, llama a proponer_etapa. Contratar no: eso se hace con Contratar en su expediente (lo liga a su número de empleado). Sale una tarjeta con Confirmar; nunca digas que ya se cambió.
 `.trim()
 
 /** Construye el prompt de sistema recuperando solo las secciones relevantes de la guía. */
@@ -325,14 +389,17 @@ export function construirSystemPrompt({
   pathname,
   displayName,
   consulta,
+  pantalla = [],
 }: {
   role: AppRole
   pathname: string
   displayName?: string | null
   consulta?: string
+  /** Lo que tiene abierto en pantalla, en líneas "Etiqueta: valor" (lib/asistente/contexto-pantalla). */
+  pantalla?: readonly string[]
 }): string {
   const policy = ROLE_POLICIES[role]
-  const pantalla = getRouteLabel(pathname) || pathname || "Inicio"
+  const nombrePantalla = getRouteLabel(pathname) || pathname || "Inicio"
   const fechaActual = new Intl.DateTimeFormat("es-MX", {
     timeZone: "America/Mexico_City",
     dateStyle: "full",
@@ -343,6 +410,7 @@ export function construirSystemPrompt({
     policy.canEdit ? "puede editar catálogos y registros de Capacitación" : "solo lectura en Capacitación",
     policy.canManageSafety ? "gestiona Seguridad e Higiene" : "sin gestión de Seguridad e Higiene",
     policy.canEvaluate ? "puede evaluar desempeño" : "no evalúa desempeño",
+    policy.workspaces.includes("recruitment") ? "usa Reclutamiento (solo Desarrollador autoriza ausencias y edita sus catálogos)" : "sin acceso a Reclutamiento",
     policy.supervisesEvaluations ? "supervisa evaluaciones de toda la empresa" : "",
     role === "dev" ? "tiene acceso a Ajustes > Avanzado, Usuarios y /catalogos" : "",
   ].filter(Boolean).join("; ")
@@ -361,5 +429,7 @@ CONTEXTO ACTUAL DEL USUARIO:
 - Nombre: ${nombreCorto ?? "Usuario autenticado"} (usa su primer nombre con naturalidad y moderación).
 - Fecha y hora actual: ${fechaActual}.
 - Rol: ${policy.label} (${permisos}).
-- Pantalla actual: ${pantalla} (${pathname}).`
+- Pantalla actual: ${nombrePantalla} (${pathname}).${pantalla.length ? `
+- Lo que tiene abierto (si dice "este", "aquí" o "este mes", se refiere a esto; úsalo como filtro al consultar):
+${pantalla.map(linea => `  - ${linea}`).join("\n")}` : ""}`
 }

@@ -26,6 +26,7 @@ import type { Candidato } from "@/lib/reclutamiento/candidatos"
 import { cargarCandidatos } from "@/lib/reclutamiento/candidatos-datos"
 import { CandidatosPorReclutador, PautaSemanal } from "./candidatos-indicadores"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
+import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 
 type Apartado = "contrataciones" | "retencion" | "bajas" | "candidatos" | "pauta"
 
@@ -99,6 +100,11 @@ export function IndicadoresPage() {
   useEffect(() => { if (enCandidatos && !candidatos) void cargarDeCandidatos() }, [enCandidatos, candidatos, cargarDeCandidatos])
 
   const soloReclutador = filtros.find(f => f.field === "reclutador")?.values[0] ?? null
+  useContextoAsistente("indicadores", {
+    "Mes de Indicadores": formatMes(mes),
+    "Apartado": APARTADOS.find(a => a.id === apartado)?.label,
+    "Reclutador filtrado": soloReclutador ? datos?.reclutadores.find(r => r.id === soloReclutador)?.nombre : null,
+  })
   const campos = useMemo<FilterFieldDef[]>(() => [
     { id: "mes", label: "Mes", icon: <Calendar className="size-3.5" aria-hidden="true" />, operators: SINGLE_FILTER_OPERATORS,
       options: meses.map(m => ({ value: m, label: formatMes(m) })) },

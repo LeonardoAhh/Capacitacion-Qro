@@ -34,6 +34,12 @@ const SINONIMOS: Readonly<Record<string, readonly string[]>> = {
   atajos: ["teclado", "ctrl", "acciones", "encabezado"],
   tema: ["ajustes", "apariencia", "oscuro", "claro", "contraste", "fuente"],
   exportar: ["excel", "pdf", "descargar", "reporte", "imprimir"],
+  faltas: ["ausentismo", "reporte", "incidencias", "asistencia"],
+  ausentismo: ["reporte", "diario", "faltas", "area"],
+  vacaciones: ["ausencias", "permiso", "solicitud"],
+  candidato: ["candidatos", "entrevista", "etapa", "reclutamiento"],
+  sueldo: ["tabulador", "salario", "puesto"],
+  camion: ["rutas", "transporte", "parada"],
 }
 
 export const SECCIONES_GUIA: readonly SeccionGuia[] = [
@@ -174,6 +180,73 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
 - Asignaciones (/asignaciones): define qué departamentos completos o personas sueltas ve cada cuenta de evaluador.`,
   },
   {
+    id: "sirce",
+    titulo: "Plantillas SIRCE (/sirce, próximamente)",
+    rutas: ["/sirce"],
+    claves: ["sirce", "stps", "dc-3", "curp", "carga", "masiva", "plantilla"],
+    contenido: `- SIRCE (Capacitación › Herramientas) todavía no funciona: es una vista previa. Armará la plantilla de carga masiva del portal SIRCE de la STPS con las capacitaciones registradas: se elegirá el periodo, avisará a quién le falta CURP o datos del curso y se descargará el archivo listo para subir. Hoy no se puede generar.`,
+  },
+  {
+    id: "reclutamiento-candidatos",
+    titulo: "Candidatos y vacantes (/reclutamiento/candidatos, /reclutamiento/vacantes)",
+    rutas: ["/reclutamiento/candidatos", "/reclutamiento/vacantes"],
+    claves: ["candidatos", "candidato", "entrevista", "etapa", "contratar", "pase", "vacantes", "vacante", "asignar", "reclutador", "fuente"],
+    contenido: `- Candidatos: pestañas En proceso, Contratados y Todos, con búsqueda por nombre, puesto o teléfono. "Nuevo candidato" registra nombre, puesto, área, fuente, reclutador y fecha de entrevista (obligatoria).
+- Etapas: Entrevista, Entrega de documentos, Faltan documentos, Feedback pendiente (en proceso), Contratado, Rechazado y No asistió. Al abrir un candidato se edita su expediente, se genera el pase de entrevista (imagen para copiar o compartir) y "Contratar" lo liga a su número de empleado (debe existir en Plantilla).
+- Vacantes: puestos donde los ocupados no llegan a la plantilla autorizada (autorizados y respaldo), con el resumen arriba. Cada vacante se puede asignar a alguien del equipo con fecha límite; queda como tarjeta en el Kanban de Reclutamiento.`,
+  },
+  {
+    id: "reclutamiento-reporte",
+    titulo: "Reporte diario de asistencia (/reclutamiento/reporte)",
+    rutas: ["/reclutamiento/reporte"],
+    claves: ["reporte", "diario", "ausentismo", "asistencia", "faltas", "incidencias", "area", "comparativa", "json", "dia", "mes"],
+    contenido: `- Dos apartados: Cargar reporte (se pega el JSON del mes) y Reportes guardados. Al abrir un mes se ve el resumen (empleados, incidencias con su % de ausentismo y el cambio contra el mes anterior, día pico y área con más incidencias) y un calendario; un día abre el detalle por área contra la plantilla autorizada y sus incidencias.
+- "Guardar" (o "Actualizar") guarda el mes y llena las Incidencias de Plantilla de los empleados del reporte. La Comparativa (/reclutamiento/reporte/comparativa) compara meses guardados y trimestres.
+- La meta de ausentismo, los umbrales de alerta y crítico por área y los días festivos se editan en Catálogos › Parámetros.`,
+  },
+  {
+    id: "reclutamiento-rutas",
+    titulo: "Rutas de transporte e ingresos (/reclutamiento/rutas)",
+    rutas: ["/reclutamiento/rutas"],
+    claves: ["rutas", "ruta", "transporte", "camion", "parada", "itinerario", "ocupacion", "turno", "ingresos", "semana", "formatos"],
+    contenido: `- Es el inicio de Reclutamiento. A la izquierda, "Ingresos de la semana" y cada ruta con cuántos empleados la usan; la búsqueda encuentra a un empleado y su ruta.
+- Cada ruta tiene Ocupación (por turno contra la capacidad), Por día (al abrir un día: camiones, turnos que viajan y empleados) e Itinerario (paradas y horarios).
+- Ingresos de la semana: quién entra, con turno, ruta y parada; imprime la responsiva de credencial y la entrega de contratos (las casillas dejan fuera a quien no se presentó). La ruta de cada empleado se guarda en su ficha de Plantilla.`,
+  },
+  {
+    id: "reclutamiento-ausencias",
+    titulo: "Vacaciones y permisos (/reclutamiento/ausencias)",
+    rutas: ["/reclutamiento/ausencias"],
+    claves: ["vacaciones", "permiso", "permisos", "ausencia", "ausencias", "solicitud", "autorizar", "rechazar", "pendiente"],
+    contenido: `- Cualquier cuenta con acceso solicita vacaciones o permiso ("Solicitar"); el inicio debe respetar los días de anticipación de Catálogos › Parámetros. Las solicitudes quedan Pendiente, Autorizada o Rechazada.
+- Solo Desarrollador autoriza o rechaza (desde el menú de cada fila); quien la pidió puede eliminarla mientras siga pendiente. Los resultados llegan como aviso en la campana.`,
+  },
+  {
+    id: "reclutamiento-indicadores",
+    titulo: "Indicadores del reclutador y motivos de baja (/reclutamiento/indicadores, /reclutamiento/motivos-baja)",
+    rutas: ["/reclutamiento/indicadores", "/reclutamiento/motivos-baja"],
+    claves: ["indicadores", "contrataciones", "meta", "retencion", "bajas", "eficiencia", "pauta", "reclutador", "motivos", "rotacion", "baja"],
+    contenido: `- Indicadores, por mes y con filtro de reclutador: Contrataciones (por semana contra la meta semanal y mensual, y el cambio contra el mes anterior), Retención (bajas de quienes ingresaron en el mes y días promedio de permanencia), Bajas (con su eficiencia contra la meta de permanencia), Candidatos y Pauta.
+- Motivos de baja: gráfica de bajas por mes, distribución por tipo y el motivo de cada baja, con filtros de año, mes y tipo. Las bajas se registran al eliminar a un empleado en Plantilla.
+- Las metas mensual y semanal de contrataciones vienen de la base (metas por periodo, sin pantalla para editarlas); la retención favorable, la eficiencia y las metas de Pauta se editan en Catálogos › Parámetros.`,
+  },
+  {
+    id: "reclutamiento-tabulador",
+    titulo: "Tabulador de sueldos (/reclutamiento/tabulador)",
+    rutas: ["/reclutamiento/tabulador"],
+    claves: ["tabulador", "sueldo", "sueldos", "salario", "diario", "mensual", "puesto", "anio"],
+    contenido: `- Sueldo diario y mensual por puesto y año, con búsqueda. Quien puede editar abre un puesto para cambiarlo, agrega puestos y copia el tabulador de un año al siguiente para actualizarlo.`,
+  },
+  {
+    id: "catalogos-reclutamiento",
+    titulo: "Catálogos de Reclutamiento (/catalogos)",
+    rutas: ["/catalogos"],
+    claves: ["catalogos", "plantilla", "autorizada", "autorizados", "respaldo", "reclutadores", "motivos", "parametros", "meta", "festivos", "umbral"],
+    contenido: `- Plantilla autorizada: cuántas personas autorizadas y de respaldo lleva cada puesto base por área, con los ocupados y la diferencia. Es la base de Vacantes y del detalle por área del Reporte diario.
+- Reclutadores: nombre, nombre corto, nombre en el pase de entrevista y si cuenta en Indicadores. Motivos de baja: el catálogo que se elige al dar de baja.
+- Parámetros: valores del negocio que usa Reclutamiento (meta de ausentismo, alerta y crítico por área, días festivos, retención favorable, eficiencia, metas de Pauta, anticipación y política de vacaciones, fuentes de candidatos). Solo Desarrollador edita estos catálogos.`,
+  },
+  {
     id: "ajustes",
     titulo: "Ajustes, apariencia y usuarios (/ajustes)",
     rutas: ["/ajustes"],
@@ -188,7 +261,7 @@ const normalizarTexto = (texto: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
 
-function tokenizar(texto: string): string[] {
+export function tokenizar(texto: string): string[] {
   const limpios = normalizarTexto(texto)
     .replace(/[^a-z0-9\s-]/g, " ")
     .split(/\s+/)

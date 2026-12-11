@@ -1,12 +1,15 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { BadgeAlert, BadgeCheck, CalendarClock, ClipboardPen, KeyRound } from "lucide-react"
+import { BadgeAlert, BadgeCheck, CalendarClock, CalendarOff, ClipboardPen, KeyRound, UserCog, UserPlus } from "lucide-react"
 import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { etiquetaPrioridad, normalizarTarjeta, validarTarjeta, type DatosTarjeta } from "@/lib/kanban"
 import { Button } from "@/components/ui/button"
-import type { AsistenteConfirmacion, AsistenteLocker, AsistenteRecordatorio } from "@/lib/asistente/conocimiento"
+import type { AsistenteAusencia, AsistenteCandidato, AsistenteEtapa, AsistenteConfirmacion, AsistenteLocker, AsistenteRecordatorio } from "@/lib/asistente/conocimiento"
+import { revisarAusencia, solicitarAusencia } from "@/lib/reclutamiento/ausencias-datos"
+import { cambiarEtapa, crearCandidato } from "@/lib/reclutamiento/candidatos-datos"
+import { formatoTelefono } from "@/lib/reclutamiento/candidatos"
 import { assignEmployeeLocker } from "@/components/content/ehs-lockers/lockers-data"
 import { guardarRegistroDia } from "@/lib/plantilla/guardar-registro-dia"
 import {
@@ -226,6 +229,108 @@ export function ConfirmacionLocker({ propuesta }: { propuesta: AsistenteLocker }
       <p className="text-body-sm text-foreground">
         Locker <strong className="font-semibold tabular-nums">{propuesta.locker}</strong>
         {propuesta.anterior && <span className="text-muted-foreground"> · deja libre el {propuesta.anterior}</span>}
+      </p>
+    </TarjetaConfirmacion>
+  )
+}
+
+export function ConfirmacionCandidato({ propuesta }: { propuesta: AsistenteCandidato }) {
+  const { estado, setEstado, error, setError, terminar } = useEstadoConfirmacion(propuesta.id)
+  const { datos } = propuesta
+
+  const confirmar = async () => {
+    setEstado("guardando")
+    setError(null)
+    try {
+      await crearCandidato({ ...datos })
+    } catch (cause) {
+      setEstado("pendiente")
+      setError(describeSupabaseError(cause, "No se pudo registrar el candidato."))
+      return
+    }
+    terminar("guardado")
+    notify.success("Candidato registrado", { description: nombrePropio(datos.nombre) ?? undefined })
+  }
+
+  return (
+    <TarjetaConfirmacion icono={UserPlus} titulo="Registrar candidato" estado={estado} error={error} guardadoLabel="Registrado"
+      onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
+      <p className="text-body-sm text-foreground">
+        {nombrePropio(datos.nombre)}
+        <span className="tabular-nums text-muted-foreground"> · {formatoTelefono(datos.telefono)}</span>
+      </p>
+      <p className="text-body-sm text-muted-foreground">{nombrePropio(datos.puesto)} · {nombrePropio(datos.area)}</p>
+      <p className="text-body-sm text-foreground">
+        Entrevista el <strong className="font-semibold">{formatoFecha(datos.fecha_cita)}</strong>
+        <span className="text-muted-foreground"> · {propuesta.reclutador_nombre} · {datos.fuente}</span>
+      </p>
+    </TarjetaConfirmacion>
+  )
+}
+
+const TITULO_AUSENCIA: Record<AsistenteAusencia["accion"], string> = { solicitar: "Solicitar", autorizar: "Autorizar", rechazar: "Rechazar" }
+const HECHO_AUSENCIA: Record<AsistenteAusencia["accion"], string> = { solicitar: "Solicitud enviada", autorizar: "Solicitud autorizada", rechazar: "Solicitud rechazada" }
+
+export function ConfirmacionAusencia({ propuesta }: { propuesta: AsistenteAusencia }) {
+  // Por acción: autorizar y luego rechazar la misma solicitud son tarjetas distintas.
+  const { estado, setEstado, error, setError, terminar } = useEstadoConfirmacion(`${propuesta.accion}:${propuesta.id}`)
+  const tipo = propuesta.tipo === "vacaciones" ? "vacaciones" : "permiso"
+
+  const confirmar = async () => {
+    setEstado("guardando")
+    setError(null)
+    try {
+      if (propuesta.accion === "solicitar") await solicitarAusencia(propuesta.id, propuesta.tipo, propuesta.inicio, propuesta.fin)
+      else await revisarAusencia(propuesta.id, propuesta.accion === "autorizar" ? "autorizada" : "rechazada")
+    } catch (cause) {
+      setEstado("pendiente")
+      setError(cause instanceof Error ? cause.message : "No se pudo completar la acción.")
+      return
+    }
+    terminar("guardado")
+    notify.success(HECHO_AUSENCIA[propuesta.accion], { description: propuesta.persona ? nombrePropio(propuesta.persona) ?? undefined : undefined })
+  }
+
+  return (
+    <TarjetaConfirmacion icono={CalendarOff} titulo={`${TITULO_AUSENCIA[propuesta.accion]} ${tipo}`} estado={estado} error={error}
+      guardadoLabel={propuesta.accion === "solicitar" ? "Enviada" : propuesta.accion === "autorizar" ? "Autorizada" : "Rechazada"}
+      onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
+      {propuesta.persona && <p className="text-body-sm text-foreground">{nombrePropio(propuesta.persona)}</p>}
+      <p className="text-body-sm text-foreground">
+        {propuesta.inicio === propuesta.fin
+          ? <>El <strong className="font-semibold">{formatoFecha(propuesta.inicio)}</strong></>
+          : <>Del <strong className="font-semibold">{formatoFecha(propuesta.inicio)}</strong> al <strong className="font-semibold">{formatoFecha(propuesta.fin)}</strong></>}
+      </p>
+      {propuesta.sin_anticipacion && <p className="text-body-sm text-warning-deep">Con menos anticipación de la que pide la política.</p>}
+    </TarjetaConfirmacion>
+  )
+}
+
+export function ConfirmacionEtapa({ propuesta }: { propuesta: AsistenteEtapa }) {
+  const { estado, setEstado, error, setError, terminar } = useEstadoConfirmacion(propuesta.id)
+
+  const confirmar = async () => {
+    setEstado("guardando")
+    setError(null)
+    try {
+      await cambiarEtapa(propuesta.candidato_id, propuesta.etapa)
+    } catch (cause) {
+      setEstado("pendiente")
+      setError(describeSupabaseError(cause, "No se pudo cambiar la etapa."))
+      return
+    }
+    terminar("guardado")
+    notify.success("Etapa actualizada", { description: `${nombrePropio(propuesta.nombre)}: ${propuesta.etapa_label}` })
+  }
+
+  return (
+    <TarjetaConfirmacion icono={UserCog} titulo="Cambiar etapa" estado={estado} error={error} guardadoLabel="Cambiada"
+      onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
+      <p className="text-body-sm text-foreground">{nombrePropio(propuesta.nombre)}</p>
+      <p className="text-body-sm text-muted-foreground">{nombrePropio(propuesta.puesto)}</p>
+      <p className="text-body-sm text-foreground">
+        <span className="text-muted-foreground">{propuesta.etapa_actual} → </span>
+        <strong className="font-semibold">{propuesta.etapa_label}</strong>
       </p>
     </TarjetaConfirmacion>
   )

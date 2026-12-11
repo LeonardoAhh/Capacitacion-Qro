@@ -13,6 +13,7 @@ import { useMaintenanceMode } from "@/lib/hooks/useMaintenanceMode"
 import { notify } from "@/lib/notify"
 import { ASSIGNMENTS_PATH, CATALOGOS_PATH } from "@/lib/navigation"
 import { SettingsGroup, SettingsRow } from "./SettingsPrimitives"
+import { AsistenteSinRespuesta } from "./asistente-sin-respuesta"
 
 const UNITS = [
   { value: "60", label: "Minutos" },
@@ -90,6 +91,8 @@ export function DeveloperSettings({ onNavigate }: { onNavigate?: () => void }) {
           </Button>
         </SettingsRow>
       </SettingsGroup>
+
+      <AsistenteSinRespuesta />
     </div>
   )
 }

@@ -15,13 +15,14 @@ import { TabsBar, TabsToolbar, TabsToolbarProvider } from "@/components/ui/tabs-
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { cargarRutas, type DatosRutas } from "@/lib/reclutamiento/rutas-datos"
-import { mismaRuta, turnoDe } from "@/lib/reclutamiento/rutas"
+import { mismaRuta, NOMBRE_DIA, turnoDe } from "@/lib/reclutamiento/rutas"
 import { RutaDetalle, VISTAS_RUTA } from "./ruta-detalle"
 
 type VistaRuta = (typeof VISTAS_RUTA)[number]["id"]
 import { RutaDia } from "./ruta-dia"
 import { APARTADO_INGRESOS, IngresosSemana } from "./ingresos-semana"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
+import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 
 /**
  * Rutas de transporte: cada ruta con su ocupación por turno, empleados por día e itinerario, y el
@@ -61,6 +62,12 @@ export function RutasPage() {
   ], [rutas, empleadosPorRuta])
   const activa = rutas.find(ruta => ruta.id === rutaId) ?? rutas[0]
   const enIngresos = rutaId === APARTADO_INGRESOS || !activa
+  useContextoAsistente("rutas", {
+    "Apartado de Rutas": enIngresos ? "Ingresos de la semana" : `Ruta ${activa.nombre}`,
+    "Vista": enIngresos ? null : VISTAS_RUTA.find(v => v.id === vista)?.label,
+    "Día abierto": !enIngresos && dia !== null ? NOMBRE_DIA[dia] : null,
+    "Búsqueda": busqueda,
+  })
 
   const q = busqueda.trim().toLowerCase()
   const encontrados = q

@@ -5,6 +5,7 @@ import { z } from "zod"
 import { toAppRole, type AppRole } from "@/lib/constants/roles"
 import { construirSystemPrompt, type ModoAsistente, type WidgetsAsistente } from "@/lib/asistente/conocimiento"
 import { ejecutarHerramienta, etiquetaHerramienta, herramientasParaRol } from "@/lib/asistente/herramientas"
+import { herramientasDelTema } from "@/lib/asistente/temas-herramientas"
 
 export const runtime = "nodejs"
 /** Tope de la función en Vercel: varias rondas de consultas caben de sobra; más que esto ya no ayuda. */
@@ -137,7 +138,10 @@ async function descubrirModeloDisponible(apiKey: string, mode: ModoAsistente, si
 
 const payloadSchema = z.object({
   pathname: z.string().max(200).default("/"),
-  mode: z.enum(["rapido", "equilibrado", "profundo"]).default("equilibrado"),
+  /** Lo que la persona tiene abierto en pantalla ("Mes abierto: septiembre 2026"). */
+  pantalla: z.array(z.string().max(160)).max(12).default([]),
+  /** Sin modo, el servidor lo elige por la pregunta (elegirModo). */
+  mode: z.enum(["rapido", "equilibrado", "profundo"]).optional(),
   messages: z
     .array(
       z.object({
@@ -148,6 +152,32 @@ const payloadSchema = z.object({
     .min(1)
     .max(MAX_MENSAJES),
 })
+
+const PIDE_ANALISIS = /\b(por ?que|analiza|analisis|compara|comparar|comparativo|diagnostic|tendencia|recomienda|recomendacion|que (departamento|area) (requiere|necesita|va peor)|cual (departamento|area) (requiere|necesita|va peor)|explica)/
+const ES_CORTA = /^(hola|buen(os|as)? (dias|tardes|noches)|gracias|ok|va|listo|llevame|abre|ve a|ir a|abreme)\b/
+
+/**
+ * Modo por la pregunta: profundo si pide un porqué, comparar, analizar o recomendar (cruza datos);
+ * rápido para saludos, gracias o "llévame a…"; equilibrado para lo demás (una consulta y su respuesta).
+ */
+function elegirModo(pregunta: string): ModoAsistente {
+  const texto = pregunta.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[¿?¡!.,]/g, " ").trim()
+  if (PIDE_ANALISIS.test(texto)) return "profundo"
+  if (ES_CORTA.test(texto) || texto.split(/\s+/).length <= 2) return "rapido"
+  return "equilibrado"
+}
+
+type MotivoSinRespuesta = "sin_tema" | "herramienta_fallo" | "sin_respuesta"
+
+/**
+ * Anota una pregunta que el asistente no pudo contestar bien (tabla asistente_sin_respuesta, solo dev
+ * la lee en Ajustes › Avanzado). Si no se puede guardar, solo queda en los registros: nunca afecta la respuesta.
+ */
+function anotarSinRespuesta(supabase: SupabaseClient, pregunta: string, pantalla: string, motivo: MotivoSinRespuesta, detalle?: string) {
+  void Promise.resolve(supabase.from("asistente_sin_respuesta").insert({
+    pregunta: pregunta.slice(0, 500), pantalla: pantalla.slice(0, 200), motivo, detalle: detalle?.slice(0, 200) ?? null,
+  })).then(({ error }) => { if (error) console.error("[asistente] No se pudo anotar la pregunta sin respuesta:", error.message) })
+}
 
 // Límite sencillo en memoria por usuario para evitar ráfagas accidentales.
 const cuotas = new Map<string, { count: number; resetAt: number }>()
@@ -242,10 +272,12 @@ export async function POST(request: Request) {
     return Response.json({ error: AVISOS.preguntaIlegible }, { status: 400 })
   }
 
+  const ultimaPregunta = parsed.data.messages.filter(m => m.role === "user").at(-1)?.content ?? ""
+  const modo = parsed.data.mode ?? elegirModo(ultimaPregunta)
   const envModel = process.env.GEMINI_MODEL?.trim()
   const candidatos = envModel
-    ? [envModel, ...CANDIDATOS_POR_MODO[parsed.data.mode].filter(m => m !== envModel)]
-    : [...CANDIDATOS_POR_MODO[parsed.data.mode]]
+    ? [envModel, ...CANDIDATOS_POR_MODO[modo].filter(m => m !== envModel)]
+    : [...CANDIDATOS_POR_MODO[modo]]
 
   const consultaReciente = parsed.data.messages
     .filter(m => m.role === "user")
@@ -258,8 +290,16 @@ export async function POST(request: Request) {
     pathname: parsed.data.pathname,
     displayName: auth.displayName,
     consulta: consultaReciente,
+    pantalla: parsed.data.pantalla,
   })
-  const toolDeclarations = herramientasParaRol(auth.role)
+  // Solo las herramientas del tema de la pregunta, de lo que tiene abierto y de la pantalla.
+  const textoTema = `${consultaReciente} ${parsed.data.pantalla.join(" ")}`
+  const toolDeclarations = herramientasParaRol(auth.role, textoTema, parsed.data.pathname)
+  // Una pregunta de datos sin tema que la cubra (los saludos van en modo rápido y no cuentan).
+  if (modo !== "rapido" && !herramientasDelTema(textoTema, parsed.data.pathname)) {
+    anotarSinRespuesta(auth.supabase, ultimaPregunta, parsed.data.pathname, "sin_tema")
+  }
+  const anotarFalla = (detalle: string) => anotarSinRespuesta(auth.supabase, ultimaPregunta, parsed.data.pathname, "sin_respuesta", detalle)
   const baseConversation: GeminiContent[] = parsed.data.messages.map(msg => ({
     role: msg.role === "assistant" ? "model" : "user",
     parts: [{ text: msg.content }],
@@ -299,10 +339,10 @@ export async function POST(request: Request) {
 
     const llamar = async (modelName: string, payloadContents: GeminiContent[], conTools: boolean): Promise<Response> => {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:streamGenerateContent?alt=sse`
-      const espera = PRIMER_DATO_MS[parsed.data.mode]
+      const espera = PRIMER_DATO_MS[modo]
       const intentar = async (conAjuste: boolean) => {
         const cancelar = new AbortController()
-        const razonamiento = conAjuste ? ajusteDeRazonamiento(modelName, parsed.data.mode) : undefined
+        const razonamiento = conAjuste ? ajusteDeRazonamiento(modelName, modo) : undefined
         // El límite cubre también la espera de los encabezados, no solo la del primer fragmento.
         const limite = setTimeout(() => cancelar.abort(), espera)
         try {
@@ -318,7 +358,7 @@ export async function POST(request: Request) {
               ...(conTools && toolDeclarations.length > 0 ? { tools: [{ function_declarations: toolDeclarations }] } : {}),
               generationConfig: {
                 temperature: 0.35,
-                maxOutputTokens: parsed.data.mode === "profundo" ? 1536 : 1024,
+                maxOutputTokens: modo === "profundo" ? 1536 : 1024,
                 ...(razonamiento ? { thinkingConfig: razonamiento } : {}),
               },
             }),
@@ -384,7 +424,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const descubierto = await descubrirModeloDisponible(apiKey, parsed.data.mode, request.signal)
+    const descubierto = await descubrirModeloDisponible(apiKey, modo, request.signal)
     if (descubierto && !lista.includes(descubierto)) {
       const usarSintesis = !permitirHerramientas || tieneToolHistory
       res = await llamar(descubierto, usarSintesis ? construirContenidosSintesis() : currentContents, !usarSintesis)
@@ -400,6 +440,7 @@ export async function POST(request: Request) {
   } catch (cause) {
     if (request.signal.aborted) return new Response(null, { status: 499 })
     console.error("[asistente] Error de conexión con Gemini:", cause)
+    anotarFalla("Sin conexión con el modelo")
     return Response.json({ error: AVISOS.sinRespuesta }, { status: 502 })
   }
 
@@ -413,6 +454,7 @@ export async function POST(request: Request) {
       // Sin cuerpo legible.
     }
     console.error(`[asistente] Gemini HTTP ${firstUpstream.status}:`, motivo)
+    anotarFalla(`Modelo respondió ${firstUpstream.status}`)
     const status = firstUpstream.status === 429 ? 429 : 502
     // El motivo técnico queda en los registros; a la persona solo le llega una frase corta.
     const detail = firstUpstream.status === 429
@@ -521,6 +563,9 @@ export async function POST(request: Request) {
 
           for (const res of resultados) {
             historialHerramientas.push({ name: res.name, response: res.response })
+            if ("error" in res.response) {
+              anotarSinRespuesta(auth.supabase, ultimaPregunta, parsed.data.pathname, "herramienta_fallo", `${res.name}: ${String(res.response.error)}`)
+            }
           }
 
           contents.push({ role: "model", parts: modelParts })
@@ -542,6 +587,7 @@ export async function POST(request: Request) {
           if (!currentUpstream.ok || !currentUpstream.body) {
             const errBody = await currentUpstream.text().catch(() => "")
             console.error(`[asistente] Gemini ronda ${ronda + 1} HTTP ${currentUpstream.status}:`, errBody.slice(0, 300))
+            anotarFalla(`Ronda ${ronda + 1}: modelo respondió ${currentUpstream.status}`)
             controller.enqueue(encoder.encode(`\n\n${AVISOS.incompleta}`))
             break
           }
@@ -554,7 +600,10 @@ export async function POST(request: Request) {
           Boolean(widgets.exports?.length) ||
           Boolean(widgets.confirmaciones?.length) ||
           Boolean(widgets.recordatorios?.length) ||
-          Boolean(widgets.lockers?.length)
+          Boolean(widgets.lockers?.length) ||
+          Boolean(widgets.candidatos?.length) ||
+          Boolean(widgets.ausencias?.length) ||
+          Boolean(widgets.etapas?.length)
 
         if (tieneWidgets) {
           controller.enqueue(encoder.encode(`\u001e${JSON.stringify(widgets)}`))
