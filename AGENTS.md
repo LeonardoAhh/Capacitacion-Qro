@@ -244,7 +244,7 @@ Novedades (lib/changelog.ts): español cotidiano sin jerga tecnica, titulos de u
 
 Cards
 Firmas Planta (identidad, en primitivas):
-- Cajetín (components/ui/cajetin.tsx): recuadro de datos de plano arriba de la ficha de un registro; celdas RecordField de dos en dos, rótulo eyebrow, líneas de 1px. Solo los 4 datos clave; el resto sigue en la lista de la ficha.
+- Cajetín (components/ui/cajetin.tsx): recuadro de datos de plano arriba de la ficha de un registro; celdas RecordField de dos en dos, rótulo eyebrow y solo líneas interiores de 1px (sin borde ni radio propios: el contenedor ya los pone). Solo los 4 datos clave; el resto sigue en la lista de la ficha.
 - Frente de material (.frente-material, --frente-material-ancho): borde cian (--ring) del frente que avanza en Progress. Es el único uso del cian fuera del foco; las barras de avance usan Progress, no divs propios.
 - Marcas de registro (.marcas-registro): esquinas en L del EmptyState md en lugar del borde punteado.
 

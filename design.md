@@ -406,7 +406,7 @@ Screens show the last read data and refresh in the background. When a value alre
 - The thread follows a reply only while the reader is at the end; scrolling up leaves them there with an "Ir al final" button. A new or edited question brings the thread back to the end.
 
 ### Planta signatures
-- **Cajetín** (`components/ui/cajetin.tsx`): the title block of a technical drawing, on top of a record's preview. `RecordField` cells two by two, eyebrow labels, 1px lines (the `<dl>` border color shows through a 1px gap), `rounded-md`. Only the key facts (e.g. candidate: Etapa, Puesto, Entrevista, Reclutador); the rest stays in the ficha's list.
+- **Cajetín** (`components/ui/cajetin.tsx`): the title block of a technical drawing, on top of a record's preview. `RecordField` cells two by two, eyebrow labels and only inner 1px lines (between columns and rows): the modal or card around it already draws the outer edge, so the cajetín adds no border or radius of its own, and its left column lines up with the rest of the ficha. Only the key facts (e.g. candidate: Etapa, Puesto, Entrevista, Reclutador); the rest stays in the ficha's list.
 - **Material front** (`.frente-material`): `Progress` fills in navy with a 2px brand-cyan (`--ring`) leading edge, like plastic entering the mold, on `--motion-layout-duration` with `--motion-ease-out`. The only use of cyan besides focus.
 - **Registration marks** (`.marcas-registro`): the md `EmptyState` is framed by four L-shaped corners (muted at 55%) instead of a dashed border; the one-line `sm` keeps the dashed slot.
 
