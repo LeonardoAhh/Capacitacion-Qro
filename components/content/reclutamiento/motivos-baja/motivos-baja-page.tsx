@@ -132,9 +132,9 @@ export function MotivosBajaPage() {
                     <div key={t.tipo} className="space-y-1.5">
                       <div className="flex items-baseline justify-between gap-3 text-body-sm">
                         <span className={cn("min-w-0 truncate", t.tipo === SIN_CLASIFICAR ? "text-muted-foreground" : "text-foreground")}>
-                          {t.tipo} <span className="tabular-nums text-muted-foreground">· {t.total}</span>
+                          {t.tipo} <span className="text-muted-foreground">· {t.total}</span>
                         </span>
-                        <span className="tabular-nums text-foreground">{t.porcentaje}%</span>
+                        <span className="text-foreground">{t.porcentaje}%</span>
                       </div>
                       <Progress value={t.porcentaje} aria-label={`${t.tipo}: ${t.total} bajas, ${t.porcentaje}%`} />
                     </div>
@@ -144,7 +144,7 @@ export function MotivosBajaPage() {
             </section>
 
             <section aria-labelledby="motivos-lista" className="min-w-0 space-y-2">
-              <h2 id="motivos-lista" className={SECCION}>Motivos <span className="tabular-nums">{filtradas.length}</span></h2>
+              <h2 id="motivos-lista" className={SECCION}>Motivos {filtradas.length}</h2>
               {filtradas.length === 0 ? <EmptyState>No hay bajas de ese tipo en el periodo.</EmptyState> : (
                 <Card ref={tablaRef} className="min-w-0 overflow-hidden">
                   <Table className="table-fixed">
@@ -168,7 +168,7 @@ export function MotivosBajaPage() {
                               <span className={cn("block truncate text-body-sm", motivo ? "text-foreground" : "text-muted-foreground")}>{motivo ?? SIN_CLASIFICAR}</span>
                               {b.motivo && <span className="block truncate text-body-sm text-muted-foreground">{b.motivo}</span>}
                             </TableCell>
-                            <TableCell className="hidden text-body-sm tabular-nums sm:table-cell">{formatFechaCorta(b.fecha_baja)}</TableCell>
+                            <TableCell className="hidden text-body-sm sm:table-cell">{formatFechaCorta(b.fecha_baja)}</TableCell>
                           </TableRow>
                         )
                       })}

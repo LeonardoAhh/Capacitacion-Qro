@@ -7,7 +7,7 @@ export function PromEmployeeSummary({ empleado }: { empleado: EmpleadoPromocion 
     <div className="rounded-xl border border-border bg-muted/30 px-4 py-3">
       <p className="break-words text-label-sm text-foreground">{nombrePropio(empleado.nombre)}</p>
       {metadata && (
-        <p className="mt-0.5 break-words text-body-sm tabular-nums text-muted-foreground">{metadata}</p>
+        <p className="mt-0.5 break-words text-body-sm text-muted-foreground">{metadata}</p>
       )}
     </div>
   )

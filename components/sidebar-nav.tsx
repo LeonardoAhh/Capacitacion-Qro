@@ -76,7 +76,7 @@ function NavLink({
       <span className="truncate">{leaf.label}</span>
       {conteo && conteo.n > 0 && (
         <Pista texto={conteo.texto} side="right">
-          <span className={cn("ml-auto shrink-0 pl-2 text-label-sm tabular-nums", conteo.urgente ? "text-destructive" : "text-muted-foreground")}>
+          <span className={cn("ml-auto shrink-0 pl-2 text-label-sm", conteo.urgente ? "text-destructive" : "text-muted-foreground")}>
             <span aria-hidden="true">{conteo.n}</span>
             <span className="sr-only">, {conteo.texto}</span>
           </span>

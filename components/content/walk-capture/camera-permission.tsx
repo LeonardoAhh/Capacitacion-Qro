@@ -64,7 +64,7 @@ export function CameraPermission({ vista, onPrimary, onFallback, onClose }: {
           <h3 id="camara-pasos" className="text-label-sm text-foreground">Cómo activarla</h3>
           <ol className="mt-3 grid gap-3">
             {PASOS_PERMISO.map((paso, index) => <li key={index} className="flex gap-3 text-body-md text-muted-foreground">
-              <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-md bg-foreground text-body-sm text-background tabular-nums">{index + 1}</span>
+              <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-md bg-foreground text-body-sm text-background">{index + 1}</span>
               <span>{paso}</span>
             </li>)}
           </ol>

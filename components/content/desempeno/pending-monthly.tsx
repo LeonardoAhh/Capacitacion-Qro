@@ -154,7 +154,7 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
     <PendingTable cardRef={tablaRef} caption={`Evaluaciones pendientes de ${nombrePropio(activeGroup.departamento)}`} columns={COLUMNS}
       footer={<TablePagination page={safePage} pageSize={porPagina} total={ordenados.length} onPageChange={setPage} label="Paginación de evaluaciones pendientes" />}>
       {filas.map(({ grupo, cantidad, items }) => [
-        <PendingGroupRow key={grupo} columns={COLUMNS}>{grupo} <span className="tabular-nums">· {cantidad}</span></PendingGroupRow>,
+        <PendingGroupRow key={grupo} columns={COLUMNS}>{grupo} · {cantidad}</PendingGroupRow>,
         ...items.map(item => {
           const selected = item.dbId === selectedId;
           const proxima = proximaDe(item);
@@ -176,14 +176,14 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
             <TableCell>
               {proxima && <Badge variant={proxima.variant} size="sm" icon={Clock3}>{proxima.label}</Badge>}
             </TableCell>
-            <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground sm:table-cell">
+            <TableCell className="hidden text-body-sm text-muted-foreground sm:table-cell">
               {proxima && <time dateTime={proxima.entry.fecha}>{formatDate(proxima.entry.fecha)}</time>}
             </TableCell>
-            <TableCell className={cn("hidden truncate text-body-sm tabular-nums lg:table-cell", plan.vencido ? "text-destructive" : "text-muted-foreground")}>
+            <TableCell className={cn("hidden truncate text-body-sm lg:table-cell", plan.vencido ? "text-destructive" : "text-muted-foreground")}>
               {plan.text}
             </TableCell>
             <TableCell className="text-right">
-              <span className={cn("inline-flex items-center gap-1.5 text-label-sm tabular-nums", item.hasVencida ? "text-destructive" : "text-foreground")}>
+              <span className={cn("inline-flex items-center gap-1.5 text-label-sm", item.hasVencida ? "text-destructive" : "text-foreground")}>
                 <span className={cn("size-2 rounded-sm", item.hasVencida ? "bg-destructive" : "bg-success")} aria-hidden="true" />
                 {item.evals.length}
                 <span className="sr-only">{item.hasVencida ? ", con evaluación vencida" : ", a tiempo"}</span>

@@ -150,7 +150,7 @@ export function CapCoursesTab({
                         {course.tipo && <span className="block truncate text-body-sm text-muted-foreground sm:hidden">{course.tipo}</span>}
                       </TableCell>
                       <TableCell className="hidden truncate text-body-sm text-muted-foreground sm:table-cell">{course.tipo ?? "-"}</TableCell>
-                      <TableCell className="hidden text-right text-body-sm tabular-nums text-muted-foreground md:table-cell">
+                      <TableCell className="hidden text-right text-body-sm text-muted-foreground md:table-cell">
                         {course.duration_hours != null ? `${course.duration_hours} h` : "-"}
                       </TableCell>
                       {!isReadOnly && (

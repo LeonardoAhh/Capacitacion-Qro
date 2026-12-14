@@ -118,7 +118,7 @@ function Responsabilidades({ tarjetas, miembros, userId, onAbrir }: {
     || a.titulo.localeCompare(b.titulo, "es"))
   return (
     <section aria-labelledby="kanban-responsabilidades" className="space-y-2">
-      <h2 id="kanban-responsabilidades" className={SECCION}>Responsabilidades <span className="tabular-nums">{tarjetas.length}</span></h2>
+      <h2 id="kanban-responsabilidades" className={SECCION}>Responsabilidades {tarjetas.length}</h2>
       <ul className="grid gap-2 @lg:grid-cols-2 @4xl:grid-cols-4">
         {ordenadas.map(tarjeta => {
           const responsable = tarjeta.responsable_id ? miembros.get(tarjeta.responsable_id) : null

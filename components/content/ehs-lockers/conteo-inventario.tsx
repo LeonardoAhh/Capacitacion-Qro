@@ -190,7 +190,7 @@ function Contando({ articulo, indice, total, modo, valor, onValor, onAnterior, o
     <div className="mx-auto max-w-md space-y-4">
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-body-sm text-muted-foreground">
-          <span className="tabular-nums">{indice + 1} de {total}</span>
+          {indice + 1} de {total}
           <button type="button" onClick={onRevisar} className="rounded-md text-primary-text underline-offset-4 hover:underline focus-inset">Revisar</button>
         </div>
         <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
@@ -202,7 +202,7 @@ function Contando({ articulo, indice, total, modo, valor, onValor, onAnterior, o
         <div>
           <p className="text-body-md text-muted-foreground">{formatVariantLabel({ ...resto, talla: "" })}</p>
           <p className="text-heading-xl text-foreground">Talla {talla}</p>
-          <p className="text-body-sm tabular-nums text-muted-foreground">En sistema: {articulo.cantidad}</p>
+          <p className="text-body-sm text-muted-foreground">En sistema: {articulo.cantidad}</p>
         </div>
         <form onSubmit={event => { event.preventDefault(); onSiguiente() }} className="space-y-3">
           <label htmlFor="conteo-cantidad" className="sr-only">{modo === "conteo" ? "Cuántas hay" : "Cuántas llegaron"}</label>
@@ -218,7 +218,7 @@ function Contando({ articulo, indice, total, modo, valor, onValor, onAnterior, o
               const digitos = event.target.value.replace(/\D/g, "").slice(0, 5)
               onValor(digitos === "" ? undefined : Number(digitos))
             }}
-            className="h-16 text-center text-heading-xl tabular-nums"
+            className="h-16 text-center text-heading-xl"
           />
           {modo === "conteo" && (
             <Button type="button" variant="outline" className="w-full" onClick={() => { onValor(articulo.cantidad); onSiguiente() }}>
@@ -273,7 +273,7 @@ function Resumen({ articulos, captura, modo, pool, guardando, onVolver, onGuarda
           {filas.map(({ row, nueva, diferencia }) => (
             <div key={row.id} className="flex items-center justify-between gap-3 px-(--card-padding) py-3">
               <p className="min-w-0 text-body-md text-foreground">{formatVariantLabel(row)}</p>
-              <p className="shrink-0 text-right text-body-sm tabular-nums">
+              <p className="shrink-0 text-right text-body-sm">
                 <span className="text-muted-foreground">{row.cantidad} → </span>
                 <span className="text-foreground">{nueva}</span>
                 <span className={cn("ml-1.5", diferencia > 0 ? "text-success" : "text-destructive")}>{diferencia > 0 ? `+${diferencia}` : diferencia}</span>

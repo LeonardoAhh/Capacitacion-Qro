@@ -104,8 +104,8 @@ export function CapDepartamentosTab({ departments, positions, employees, loading
                           {nombrePropio(departamento.name)}
                         </button>
                       </TableCell>
-                      <TableCell className="text-right text-body-sm tabular-nums text-muted-foreground">{puestos.length}</TableCell>
-                      <TableCell className="text-right text-body-sm tabular-nums text-foreground">{empleados}</TableCell>
+                      <TableCell className="text-right text-body-sm text-muted-foreground">{puestos.length}</TableCell>
+                      <TableCell className="text-right text-body-sm text-foreground">{empleados}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -156,7 +156,7 @@ function DepartamentoDetalle({ grupo, onBack }: { grupo: Grupo; onBack: () => vo
               {filtrados.map(({ position, empleados: total }) => (
                 <TableRow key={position.id}>
                   <TableCell className={cn("truncate text-body-md", total ? "text-foreground" : "text-muted-foreground")}>{nombrePropio(position.name)}</TableCell>
-                  <TableCell className={cn("text-right text-body-sm tabular-nums", total ? "text-foreground" : "text-muted-foreground")}>{total}</TableCell>
+                  <TableCell className={cn("text-right text-body-sm", total ? "text-foreground" : "text-muted-foreground")}>{total}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

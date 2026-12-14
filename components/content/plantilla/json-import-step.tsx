@@ -76,7 +76,7 @@ export function JsonPasteStep({
           aria-invalid={hasError || undefined}
           placeholder={placeholder}
           onChange={(event) => onChange(event.target.value)}
-          className="h-64 resize-none overflow-y-auto text-body-sm tabular-nums"
+          className="h-64 resize-none overflow-y-auto text-body-sm"
         />
       </div>
 

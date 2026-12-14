@@ -12,7 +12,7 @@ import { Pista } from "@/components/ui/tooltip"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export const CHART_TOOLTIP_CLASS =
-  "min-w-48 ui-floating-surface bg-popover p-3 text-body-sm tabular-nums text-popover-foreground"
+  "min-w-48 ui-floating-surface bg-popover p-3 text-body-sm text-popover-foreground"
 
 export interface PanelStat {
   /** Color de la serie en la gráfica (cuadro de la leyenda); sin él, la cifra va sola. */
@@ -29,7 +29,7 @@ export function PanelStats({ items }: { items: PanelStat[] }) {
         <li key={label} className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
           {color && <span className="size-2 shrink-0 rounded-sm" style={{ background: color }} aria-hidden="true" />}
           {label}
-          <span className="text-label-sm tabular-nums text-foreground">{value}</span>
+          <span className="text-label-sm text-foreground">{value}</span>
         </li>
       ))}
     </ul>
@@ -82,7 +82,7 @@ export function PanelPager({ label, children, previousLabel, nextLabel, onPrevio
       <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label={previousLabel} disabled={!onPrevious} onClick={onPrevious}>
         <ChevronLeft aria-hidden="true" />
       </Button>
-      <span aria-live="polite" className={cn("truncate text-center text-label-sm tabular-nums text-foreground", className)}>{children}</span>
+      <span aria-live="polite" className={cn("truncate text-center text-label-sm text-foreground", className)}>{children}</span>
       <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label={nextLabel} disabled={!onNext} onClick={onNext}>
         <ChevronRight aria-hidden="true" />
       </Button>

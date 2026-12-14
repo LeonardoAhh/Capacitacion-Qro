@@ -20,7 +20,7 @@ function EtiquetaConFecha({ htmlFor, label, hint, alerta }: { htmlFor?: string; 
   return (
     <div className="flex items-baseline justify-between gap-2">
       {htmlFor ? <Label htmlFor={htmlFor}>{label}</Label> : <p className={ETIQUETA}>{label}</p>}
-      <span className={cn("shrink-0 text-body-sm tabular-nums", alerta ? "text-destructive" : "text-muted-foreground")}>{hint}</span>
+      <span className={cn("shrink-0 text-body-sm", alerta ? "text-destructive" : "text-muted-foreground")}>{hint}</span>
     </div>
   )
 }

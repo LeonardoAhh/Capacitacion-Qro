@@ -447,7 +447,7 @@ export default function CumpleanosContent() {
                     <TableCell colSpan={visibleColCount} className="py-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-eyebrow uppercase text-foreground">{period.label}</span>
-                        <span className="text-body-sm tabular-nums text-muted-foreground">{period.entries.length}</span>
+                        <span className="text-body-sm text-muted-foreground">{period.entries.length}</span>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -489,10 +489,10 @@ export default function CumpleanosContent() {
                             {fecha}
                           </span>
                           {hasBirthday && (
-                            <span className="block truncate text-body-sm tabular-nums text-muted-foreground lg:hidden">{entry.edad} años</span>
+                            <span className="block truncate text-body-sm text-muted-foreground lg:hidden">{entry.edad} años</span>
                           )}
                         </TableCell>
-                        <TableCell className="hidden whitespace-nowrap text-body-sm tabular-nums text-muted-foreground lg:table-cell">
+                        <TableCell className="hidden whitespace-nowrap text-body-sm text-muted-foreground lg:table-cell">
                           {hasBirthday ? `${entry.edad} años` : "-"}
                         </TableCell>
                         <TableCell className="hidden md:table-cell">

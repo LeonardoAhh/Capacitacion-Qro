@@ -768,14 +768,14 @@ function ActoGraficas({ reduced }: { reduced: boolean }) {
           <div className="space-y-2.5 rounded-md border border-border bg-background p-3.5">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-eyebrow uppercase text-muted-foreground">Cumplimiento por área</span>
-              <span className="text-body-sm tabular-nums text-muted-foreground">Meta 90%</span>
+              <span className="text-body-sm text-muted-foreground">Meta 90%</span>
             </div>
             <ul className="space-y-2.5">
               {BARRAS_EJEMPLO.map((fila, idx) => (
                 <li key={fila.area} className="space-y-1">
                   <div className="flex items-center justify-between text-body-sm">
                     <span className="text-foreground">{fila.area}</span>
-                    <span className="tabular-nums text-muted-foreground">{fila.valor}%</span>
+                    <span className="text-muted-foreground">{fila.valor}%</span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-sm bg-muted">
                     <motion.div
@@ -839,7 +839,7 @@ function ActoTransacciones({ reduced }: { reduced: boolean }) {
               <ClipboardPen className="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="text-label-sm text-foreground">Registrar retardo</p>
-                <p className="text-body-sm tabular-nums text-muted-foreground">Empleado #4172 · Hoy · 15 minutos</p>
+                <p className="text-body-sm text-muted-foreground">Empleado #4172 · Hoy · 15 minutos</p>
               </div>
             </div>
             <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-2.5">

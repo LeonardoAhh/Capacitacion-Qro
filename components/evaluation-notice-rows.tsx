@@ -26,7 +26,7 @@ export function EvaluationNoticeRows({ vencidas, proximas, onOpen }: {
     <button type="button" className={ITEM} onClick={() => onOpen(DESEMPENO.routes.pending)}
       aria-label={`Evaluaciones: ${partes.join(", ")}. Ver detalle`}>
       <Icon className={cn("size-4 shrink-0", vencidas ? "text-destructive" : "text-warning-deep")} aria-hidden="true" />
-      <span className="min-w-0 flex-1 truncate text-label-sm tabular-nums text-foreground">
+      <span className="min-w-0 flex-1 truncate text-label-sm text-foreground">
         {vencidas > 0 && <span className="text-destructive">{partes[0]}</span>}
         {vencidas > 0 && proximas > 0 && <span className="text-muted-foreground"> · </span>}
         {proximas > 0 && <span>{partes[partes.length - 1]}</span>}

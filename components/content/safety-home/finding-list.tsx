@@ -184,10 +184,10 @@ export function FindingList({ findings, selectedId, narrow, onSelect, canEdit, o
                     {finding.areas.map(area => nombrePropio(area)).join(", ")}
                   </span></Pista>
                 </TableCell>
-                <TableCell className={cn(col.date, "whitespace-nowrap text-body-sm tabular-nums text-foreground")}>
+                <TableCell className={cn(col.date, "whitespace-nowrap text-body-sm text-foreground")}>
                   {detectedIso ? formatFechaTabla(detectedIso) : finding.date}
                 </TableCell>
-                <TableCell className={cn(col.due, "whitespace-nowrap text-body-sm tabular-nums", overdue ? "text-destructive" : dueIso ? "text-foreground" : "text-muted-foreground")}>
+                <TableCell className={cn(col.due, "whitespace-nowrap text-body-sm", overdue ? "text-destructive" : dueIso ? "text-foreground" : "text-muted-foreground")}>
                   {dueIso ? formatFechaTabla(dueIso) : "-"}
                 </TableCell>
                 {canEdit && (

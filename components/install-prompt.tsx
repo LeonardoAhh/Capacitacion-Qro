@@ -157,14 +157,14 @@ export function InstallPrompt({ waitForChangelog = true }: {
         <ModalBody>
           <ol className="space-y-3 text-body-md text-foreground">
             <li className="flex items-center gap-2">
-              <span className="text-label-sm tabular-nums text-muted-foreground">1.</span>
+              <span className="text-label-sm text-muted-foreground">1.</span>
               Toca
               <span className="inline-flex items-center gap-1 text-label-sm">
                 <Share className="size-4" aria-hidden="true" />Compartir
               </span>
             </li>
             <li className="flex items-center gap-2">
-              <span className="text-label-sm tabular-nums text-muted-foreground">2.</span>
+              <span className="text-label-sm text-muted-foreground">2.</span>
               Elige
               <span className="inline-flex items-center gap-1 text-label-sm">
                 <Plus className="size-4" aria-hidden="true" />Agregar a inicio

@@ -40,7 +40,7 @@ export function FindingFileField({ label, files, onChange, disabled, required, e
       <div className="flex min-h-(--control-height) items-center gap-3">
         <Label htmlFor={inputId}>{label}</Label>
         {totalCount > 0 && (
-          <span className="text-body-sm tabular-nums text-muted-foreground">
+          <span className="text-body-sm text-muted-foreground">
             {totalCount} {totalCount === 1 ? "archivo" : "archivos"}
           </span>
         )}

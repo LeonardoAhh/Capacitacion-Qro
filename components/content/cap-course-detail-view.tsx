@@ -160,8 +160,8 @@ export function CapCourseDetailView({
                       </span>
                     </TableCell>
                     <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{nombrePropio(row.puesto) ?? "-"}</TableCell>
-                    <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground sm:table-cell">{formatDate(row.fecha)}</TableCell>
-                    <TableCell className="hidden text-right text-body-sm tabular-nums text-foreground sm:table-cell">{calificacion}</TableCell>
+                    <TableCell className="hidden text-body-sm text-muted-foreground sm:table-cell">{formatDate(row.fecha)}</TableCell>
+                    <TableCell className="hidden text-right text-body-sm text-foreground sm:table-cell">{calificacion}</TableCell>
                     <TableCell><Badge variant={meta.variant} size="sm">{meta.label}</Badge></TableCell>
                   </TableRow>
                 )

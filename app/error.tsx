@@ -32,7 +32,7 @@ export default function RouteError({
       secondaryAction={{ label: "Ir al inicio", icon: ArrowLeft, href: "/inicio" }}
     >
       {code && (
-        <p className="w-full rounded-md border border-border bg-muted/50 px-3 py-2 text-body-sm tabular-nums text-muted-foreground">
+        <p className="w-full rounded-md border border-border bg-muted/50 px-3 py-2 text-body-sm text-muted-foreground">
           Código de referencia: <span className="font-medium text-foreground">{code}</span>
         </p>
       )}

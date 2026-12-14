@@ -70,7 +70,7 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
             <>
               <span
                 aria-hidden="true"
-                className="shrink-0 rounded-md border border-border bg-secondary px-1.5 py-0.5 text-body-sm font-medium tabular-nums text-foreground"
+                className="shrink-0 rounded-md border border-border bg-secondary px-1.5 py-0.5 text-body-sm font-medium text-foreground"
               >
                 +{selected.length - 1}
               </span>

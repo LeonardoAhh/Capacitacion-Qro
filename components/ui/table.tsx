@@ -14,7 +14,7 @@ const Table = React.forwardRef<
   <div className="relative w-full overflow-x-auto overflow-y-hidden">
     <table
       ref={ref}
-      className={cn("w-full caption-bottom text-body-md tabular-nums", className)}
+      className={cn("w-full caption-bottom text-body-md", className)}
       {...props}
     />
   </div>

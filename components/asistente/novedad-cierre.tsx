@@ -115,7 +115,7 @@ export function NovedadCierre() {
             initial={false}
             animate={celebrate ? { scale: [1, 1.18, 1] } : { scale: 1 }}
             transition={{ duration: 0.45, ease: MOTION.easeOut }}
-            className="inline-flex origin-bottom text-heading-lg tabular-nums text-primary-text"
+            className="inline-flex origin-bottom text-heading-lg text-primary-text"
           >
             <span className="sr-only">{days}</span>
             <span aria-hidden="true" className="inline-flex">
@@ -197,7 +197,7 @@ export function NovedadCierre() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: MOTION.fast }}
-                className="text-body-sm tabular-nums text-muted-foreground"
+                className="text-body-sm text-muted-foreground"
               >
                 Día {days} de {TOTAL_DAYS}
               </motion.span>
@@ -220,7 +220,7 @@ export function NovedadCierre() {
         >
           Terminé de construir y ajustar el sistema para{" "}
           <span className="font-semibold">ViñoPlastic Inyección, S.A. de C.V.</span> Después de{" "}
-          <span className="font-semibold tabular-nums text-primary-text">{days} días</span> de trabajo, hoy funciona
+          <span className="font-semibold text-primary-text">{days} días</span> de trabajo, hoy funciona
           bien en celular, tablet y computadora, abre rápido y tiene el diseño final que preparé para ustedes.
         </motion.p>
 

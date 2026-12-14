@@ -27,7 +27,7 @@ export function JornadaInput({ value, onValueChange, className, ...props }: Jorn
   }
   return (
     <Input {...props} inputMode="numeric" autoComplete="off" maxLength={11} placeholder="00:00-00:00"
-      className={cn("tabular-nums", className)} value={texto}
+      className={className} value={texto}
       onChange={event => {
         const next = enmascararJornada(event.target.value)
         setTexto(next)

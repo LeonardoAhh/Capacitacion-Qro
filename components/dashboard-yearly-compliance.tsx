@@ -106,7 +106,7 @@ export default function DashboardYearlyCompliance() {
         title="Cumplimiento por año de ingreso" description="Cursos aprobados de los asignados, según el año en que ingresó cada persona.">
         <ModalHeader title="Cumplimiento por año de ingreso" onClose={() => setDesgloseAbierto(false)} />
         <ModalBody>
-          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 text-body-sm tabular-nums">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 text-body-sm">
             {yearStats.map((s) => (
               <div key={s.year} className="contents">
                 <span className="text-label-sm text-foreground">{s.year}</span>

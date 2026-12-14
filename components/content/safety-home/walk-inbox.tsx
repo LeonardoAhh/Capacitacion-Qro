@@ -164,9 +164,9 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:min-w-0 sm:flex-1">
         <p className="text-body-md text-muted-foreground" aria-live="polite">
           {elegidas.length
-            ? <><span className="text-label-sm text-foreground tabular-nums">{plural(elegidas.length, "foto elegida", "fotos elegidas")}</span>
+            ? <><span className="text-label-sm text-foreground">{plural(elegidas.length, "foto elegida", "fotos elegidas")}</span>
                 {excede && <span className="text-destructive"> · máximo {MAX_FINDING_IMAGES} por hallazgo</span>}</>
-            : <><span className="text-label-sm text-foreground tabular-nums">{plural(capturas.length, "foto sin clasificar", "fotos sin clasificar")}</span>
+            : <><span className="text-label-sm text-foreground">{plural(capturas.length, "foto sin clasificar", "fotos sin clasificar")}</span>
                 {masAntigua > 0 && <> · la más antigua es de hace {plural(masAntigua, "día", "días")}</>}</>}
         </p>
         {elegidas.length > 0 && (
@@ -193,7 +193,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
 
     {grupos.map(({ dia, total, areas }) => <section key={dia} aria-labelledby={`recorrido-${dia}`} className="space-y-4">
       <h2 id={`recorrido-${dia}`} className="text-label-sm text-foreground">
-        {formatFechaCorta(dia)} <span className="tabular-nums text-muted-foreground">· {plural(total, "foto", "fotos")}</span>
+        {formatFechaCorta(dia)} <span className="text-muted-foreground">· {plural(total, "foto", "fotos")}</span>
       </h2>
 
       {areas.map(({ area, fotos }) => {
@@ -203,7 +203,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
         return <div key={`${dia}-${area}`} className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <h3 className="text-eyebrow uppercase text-muted-foreground">
-              {area} <span className="tabular-nums">· {fotos.length}</span>
+              {area} · {fotos.length}
             </h3>
             <div className="flex items-center gap-1">
               <Button type="button" variant="ghost" size="xs" className="text-muted-foreground" onClick={() => alternarGrupo(fotos)}>
@@ -239,7 +239,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
                   {captura.nota && (
                     <span className="line-clamp-2 px-2 pt-1.5 text-body-sm text-foreground">{captura.nota}</span>
                   )}
-                  <span className={cn("block truncate px-2 text-body-sm tabular-nums text-muted-foreground", captura.nota ? "pb-1.5 pt-0.5" : "py-1.5")}>
+                  <span className={cn("block truncate px-2 text-body-sm text-muted-foreground", captura.nota ? "pb-1.5 pt-0.5" : "py-1.5")}>
                     {hora}{captura.tomadaPor && ` · ${captura.tomadaPor}`}
                   </span>
                 </button>

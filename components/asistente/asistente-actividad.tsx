@@ -35,7 +35,7 @@ export function AsistenteActividad({ steps }: { steps: readonly string[] }) {
         <span className="min-w-0 flex-1 truncate text-body-sm font-medium text-foreground">
           {steps[steps.length - 1] ?? "Analizando tu consulta"}
         </span>
-        {segundos > 0 && <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{segundos}s</span>}
+        {segundos > 0 && <span className="shrink-0 text-body-sm text-muted-foreground">{segundos}s</span>}
       </div>
       {acompanamiento(segundos) && (
         <p key={acompanamiento(segundos)} className="step-enter mt-1 pl-6 text-body-sm text-muted-foreground">
@@ -60,7 +60,7 @@ export function FuentesRespuesta({ pasos, segundos, abierto, onCambiar }: {
       onClick={onCambiar}
       aria-expanded={abierto}
       aria-label={`${abierto ? "Ocultar" : "Ver"} las fuentes consultadas (${etiqueta})`}
-      className="relative touch-target inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-body-sm tabular-nums text-muted-foreground transition-colors duration-(--motion-fast-duration) hover:bg-muted hover:text-foreground"
+      className="relative touch-target inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-body-sm text-muted-foreground transition-colors duration-(--motion-fast-duration) hover:bg-muted hover:text-foreground"
     >
       <span>{etiqueta}</span>
       <ChevronRight className={cn("size-3.5 transition-transform duration-(--motion-fast-duration)", abierto && "rotate-90")} aria-hidden="true" />

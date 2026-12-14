@@ -212,7 +212,7 @@ export function AsignarCursosDialog({ open, onClose }: { open: boolean; onClose:
                 })}
               </ul>
             )}
-            <p className="text-body-sm tabular-nums text-muted-foreground" aria-live="polite">
+            <p className="text-body-sm text-muted-foreground" aria-live="polite">
               {elegidos.size === 0 ? "Marca los cursos que quieres agregar." : elegidos.size === 1 ? "1 curso por agregar" : `${elegidos.size} cursos por agregar`}
             </p>
           </div>

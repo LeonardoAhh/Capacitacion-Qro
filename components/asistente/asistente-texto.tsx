@@ -58,7 +58,7 @@ function Bloque({ bloque }: { bloque: BloqueMarkdown }) {
                   return (
                     <Fragment key={col}>
                       <dt className="text-muted-foreground">{enLinea(bloque.encabezados[col] ?? "")}</dt>
-                      <dd className={cn("min-w-0 break-words text-foreground", bloque.numericas[col] && "tabular-nums")}>
+                      <dd className="min-w-0 break-words text-foreground">
                         {enLinea(bloque.numericas[col] ? formatearCantidad(celda, bloque.encabezados[col]) : celda)}
                       </dd>
                     </Fragment>
@@ -83,7 +83,7 @@ function Bloque({ bloque }: { bloque: BloqueMarkdown }) {
               {bloque.filas.map((fila, i) => (
                 <TableRow key={i}>
                   {fila.map((celda, col) => (
-                    <TableCell key={col} className={cn(bloque.numericas[col] && "text-right tabular-nums")}>
+                    <TableCell key={col} className={cn(bloque.numericas[col] && "text-right")}>
                       {enLinea(bloque.numericas[col] ? formatearCantidad(celda, bloque.encabezados[col]) : celda)}
                     </TableCell>
                   ))}

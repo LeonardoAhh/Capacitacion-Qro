@@ -200,7 +200,7 @@ function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProp
         )}
       </TableCell>
       <TableCell className="px-2">
-        <Badge variant="outline" size="sm" className="tabular-nums">{row.talla}</Badge>
+        <Badge variant="outline" size="sm">{row.talla}</Badge>
       </TableCell>
       <TableCell className="px-2">
         <div className="flex items-center gap-1">
@@ -233,7 +233,7 @@ function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProp
                 e.currentTarget.blur()
               }
             }}
-            className="w-14 px-1.5 text-center tabular-nums md:h-(--control-height-sm)"
+            className="w-14 px-1.5 text-center md:h-(--control-height-sm)"
           />
           {canEdit && (
             <Button
@@ -268,7 +268,7 @@ function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProp
               e.currentTarget.blur()
             }
           }}
-          className="w-14 px-1.5 text-center tabular-nums md:h-(--control-height-sm)"
+          className="w-14 px-1.5 text-center md:h-(--control-height-sm)"
         />
       </TableCell>
       <TableCell className="px-2">
@@ -309,7 +309,7 @@ function StockMobileItem({ row, canEdit, onUpdate, onDelete }: StockInlineRowPro
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-label-sm text-foreground">{row.articulo}</span>
-            <Badge variant="outline" size="sm" className="tabular-nums">{row.talla}</Badge>
+            <Badge variant="outline" size="sm">{row.talla}</Badge>
             {status === "agotado" ? (
               <Badge variant="destructive" size="sm">Agotado</Badge>
             ) : status === "bajo" ? (
@@ -364,7 +364,7 @@ function StockMobileItem({ row, canEdit, onUpdate, onDelete }: StockInlineRowPro
               if (!Number.isInteger(parsed) || parsed < 0) { setQtyDraft(String(row.cantidad)); return }
               if (parsed !== row.cantidad) commitPatch({ cantidad: parsed })
             }}
-            className="h-(--control-height-sm) w-14 px-1.5 text-center tabular-nums"
+            className="h-(--control-height-sm) w-14 px-1.5 text-center"
           />
           {canEdit && (
             <Button
@@ -396,7 +396,7 @@ function StockMobileItem({ row, canEdit, onUpdate, onDelete }: StockInlineRowPro
               if (!Number.isInteger(parsed) || parsed < 0) { setMinDraft(String(row.minimo)); return }
               if (parsed !== row.minimo) commitPatch({ minimo: parsed })
             }}
-            className="h-(--control-height-sm) w-14 px-1.5 text-center tabular-nums"
+            className="h-(--control-height-sm) w-14 px-1.5 text-center"
           />
         </div>
       </div>
@@ -469,7 +469,7 @@ function LastDeliveryDateInput({
             e.currentTarget.blur()
           }
         }}
-        className="w-28 px-2 text-center tabular-nums md:h-(--control-height-sm)"
+        className="w-28 px-2 text-center md:h-(--control-height-sm)"
       />
       {saving && <Spinner className="size-3.5 text-muted-foreground" label="Guardando fecha" />}
     </div>
@@ -1113,7 +1113,7 @@ export function UniformStockTab({
                       : raw.toUpperCase().replace(/[^A-Z23]/g, "").slice(0, 3),
                   )
                 }}
-                className={isCalzado ? "tabular-nums md:h-(--control-height-sm)" : "uppercase md:h-(--control-height-sm)"}
+                className={isCalzado ? "md:h-(--control-height-sm)" : "uppercase md:h-(--control-height-sm)"}
               />
             </div>
             <div className="flex w-full flex-col gap-1 lg:w-24">
@@ -1128,7 +1128,7 @@ export function UniformStockTab({
                 value={cantidad}
                 disabled={adding}
                 onChange={e => setCantidad(e.target.value)}
-                className="tabular-nums md:h-(--control-height-sm)"
+                className="md:h-(--control-height-sm)"
               />
             </div>
             <div className="flex w-full flex-col gap-1 lg:w-24">
@@ -1143,7 +1143,7 @@ export function UniformStockTab({
                 value={minimo}
                 disabled={adding}
                 onChange={e => setMinimo(e.target.value)}
-                className="tabular-nums md:h-(--control-height-sm)"
+                className="md:h-(--control-height-sm)"
               />
             </div>
             <Button
@@ -1279,7 +1279,7 @@ export function UniformStockTab({
               <div key={group.articulo}>
                 <div className="flex items-center justify-between gap-2 border-y bg-muted/50 px-3 py-2 first:border-t-0">
                   <span className="truncate text-eyebrow uppercase text-foreground">{group.articulo}</span>
-                  <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">
+                  <span className="shrink-0 text-body-sm text-muted-foreground">
                     {group.totalPiezas} pzs
                   </span>
                 </div>
@@ -1322,7 +1322,7 @@ export function UniformStockTab({
                     <TableCell colSpan={canEdit ? 6 : 5} className="py-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-eyebrow uppercase text-foreground">{group.articulo}</span>
-                        <span className="text-body-sm tabular-nums text-muted-foreground">
+                        <span className="text-body-sm text-muted-foreground">
                           {group.totalPiezas} piezas en {group.totalTallas} {group.totalTallas === 1 ? "talla" : "tallas"}
                         </span>
                       </div>
@@ -1459,7 +1459,7 @@ export function UniformStockTab({
                                     className="justify-between gap-4"
                                   >
                                     <span>Playera {playera} (-{shirtQtyToGive || entitlement.shirtRemaining})</span>
-                                    <span className="text-body-sm tabular-nums text-muted-foreground">
+                                    <span className="text-body-sm text-muted-foreground">
                                       {!shirtGender ? "Falta H/M" : `Disp: ${shirtStock}`}
                                     </span>
                                   </DropdownMenuItem>
@@ -1485,7 +1485,7 @@ export function UniformStockTab({
                                     className="justify-between gap-4"
                                   >
                                     <span>Calzado {calzado} (-1)</span>
-                                    <span className="text-body-sm tabular-nums text-muted-foreground">
+                                    <span className="text-body-sm text-muted-foreground">
                                       Disp: {shoeStock}
                                     </span>
                                   </DropdownMenuItem>
@@ -1496,7 +1496,7 @@ export function UniformStockTab({
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm tabular-nums text-muted-foreground">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-muted-foreground">
                         <span>
                           {entitlement.cycleLabel}
                           {entitlement.dueDate ? ` · ${DELIVERY_DATE.format(entitlement.dueDate)}` : ""}
@@ -1580,16 +1580,16 @@ export function UniformStockTab({
                         <TableCell className="px-2">
                           <span className="block truncate text-body-sm text-foreground">{entitlement.cycleLabel}</span>
                           {entitlement.dueDate && (
-                            <span className="block text-body-sm tabular-nums text-muted-foreground">
+                            <span className="block text-body-sm text-muted-foreground">
                               {DELIVERY_DATE.format(entitlement.dueDate)}
                             </span>
                           )}
                         </TableCell>
-                        <TableCell className="px-2 text-body-sm tabular-nums text-foreground">
+                        <TableCell className="px-2 text-body-sm text-foreground">
                           {entitlement.shirtUsed}/{SHIRT_QUOTA}
                           {playera ? <span className="text-muted-foreground"> · {playera}</span> : null}
                         </TableCell>
-                        <TableCell className="px-2 text-body-sm tabular-nums text-foreground">
+                        <TableCell className="px-2 text-body-sm text-foreground">
                           {entitlement.shoeUsed}/{SHOE_QUOTA}
                           {calzado ? <span className="text-muted-foreground"> · {calzado}</span> : null}
                         </TableCell>
@@ -1670,7 +1670,7 @@ export function UniformStockTab({
                                       })}{" "}
                                       (-{shirtQtyToGive || entitlement.shirtRemaining})
                                     </span>
-                                    <span className="text-body-sm tabular-nums text-muted-foreground">
+                                    <span className="text-body-sm text-muted-foreground">
                                       {!shirtGender ? "Falta H/M" : `Disp: ${shirtStock}`}
                                     </span>
                                   </DropdownMenuItem>
@@ -1696,7 +1696,7 @@ export function UniformStockTab({
                                     className="justify-between gap-4"
                                   >
                                     <span>Calzado {calzado} (-1)</span>
-                                    <span className="text-body-sm tabular-nums text-muted-foreground">
+                                    <span className="text-body-sm text-muted-foreground">
                                       Disp: {shoeStock}
                                     </span>
                                   </DropdownMenuItem>
@@ -1764,7 +1764,7 @@ export function UniformStockTab({
                         )}
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-body-sm tabular-nums text-muted-foreground">
+                        <span className="text-body-sm text-muted-foreground">
                           {formatIsoDateShort(
                             (group.employeeId ? sizeByEmployee.get(group.employeeId)?.ultima_entrega : null) ??
                               group.latestDeliveredAt,
@@ -1775,7 +1775,7 @@ export function UniformStockTab({
                         </Badge>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <p className="min-w-0 flex-1 text-body-sm tabular-nums text-foreground">{summary}</p>
+                        <p className="min-w-0 flex-1 text-body-sm text-foreground">{summary}</p>
                         {group.firma && (
                           <button
                             type="button"
@@ -1837,7 +1837,7 @@ export function UniformStockTab({
                         <TableCell>
                           <EmployeeCell numero={group.employeeNumero} nombre={group.employeeNombre} />
                         </TableCell>
-                        <TableCell className="truncate px-2 text-body-sm tabular-nums text-foreground">
+                        <TableCell className="truncate px-2 text-body-sm text-foreground">
                           {summary}
                         </TableCell>
                         <TableCell className="hidden px-2 lg:table-cell">
@@ -1845,7 +1845,7 @@ export function UniformStockTab({
                             {MOTIVO_LABELS[group.motivo]}
                           </Badge>
                         </TableCell>
-                        <TableCell className="whitespace-nowrap px-2 text-body-sm tabular-nums text-muted-foreground">
+                        <TableCell className="whitespace-nowrap px-2 text-body-sm text-muted-foreground">
                           {formatIsoDateShort(
                             (group.employeeId ? sizeByEmployee.get(group.employeeId)?.ultima_entrega : null) ??
                               group.latestDeliveredAt,
@@ -1939,15 +1939,15 @@ export function UniformStockTab({
             <div className="space-y-1">
               <p className="text-label-sm text-foreground">
                 {viewingGroup.employeeNumero && (
-                  <span className="tabular-nums text-muted-foreground">{viewingGroup.employeeNumero} • </span>
+                  <span className="text-muted-foreground">{viewingGroup.employeeNumero} • </span>
                 )}
                 {nombrePropio(viewingGroup.employeeNombre)}
               </p>
-              <p className="text-body-sm tabular-nums text-muted-foreground">
+              <p className="text-body-sm text-muted-foreground">
                 {DELIVERY_DATETIME.format(new Date(viewingGroup.latestDeliveredAt))}
               </p>
             </div>
-            <ul className="space-y-1 rounded-md border bg-card px-3 py-2 text-body-sm tabular-nums text-foreground">
+            <ul className="space-y-1 rounded-md border bg-card px-3 py-2 text-body-sm text-foreground">
               {viewingGroup.items.map(item => (
                 <li key={item.id}>
                   {item.cantidad} {formatVariantLabel(item)}

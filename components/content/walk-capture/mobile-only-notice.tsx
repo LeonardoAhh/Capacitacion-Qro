@@ -51,7 +51,7 @@ export function WalkCaptureDesktopNotice() {
             ) : total === null ? (
               <Skeleton className="h-4 w-40" aria-label="Revisando la bandeja" />
             ) : hayFotos ? (
-              <><span className="text-label-sm tabular-nums">{total} {total === 1 ? "foto espera" : "fotos esperan"}</span> clasificación</>
+              <><span className="text-label-sm">{total} {total === 1 ? "foto espera" : "fotos esperan"}</span> clasificación</>
             ) : (
               <span className="text-muted-foreground">No hay fotos por clasificar.</span>
             )}

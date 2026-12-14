@@ -68,7 +68,7 @@ function CuentaItem({ cuenta, ahora, publicada }: { cuenta: Cuenta; ahora: numbe
       </div>
       <div className="flex items-center justify-between gap-2 text-body-sm text-muted-foreground">
         <span className="min-w-0 truncate">{rol}</span>
-        <span className="shrink-0 tabular-nums">{tiempo}</span>
+        <span className="shrink-0">{tiempo}</span>
       </div>
     </li></Pista>
   )

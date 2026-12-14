@@ -169,7 +169,7 @@ Resumen de evaluación pendiente: max-width: 960px, centrado dentro del workspac
 
 Gutters del workspace: 16px móvil → 24px tablet → 32px laptop+.
 
-Frame del workspace: la barra lateral es el panel de la máquina (`bg-background`); header y `main` forman una sola bandeja de trabajo hundida (`--workspace-tray`, un tono más oscura que el fondo, calculada con color-mix para seguir a los presets; en oscuro baja hacia el negro). En escritorio, `.workspace-frame` envuelve header y `main` con hairline de 1px (`--border`), radio de panel (`--radius-stage`, 14px), sombra interior `--workspace-tray-shadow` y margen compacto `--workspace-stage-gap` (8px) arriba, a la derecha y abajo (y a la izquierda cuando la barra lateral está oculta); el header no tiene fondo propio ni línea inferior. El panel derecho (asistente, avisos) es otra bandeja igual con su encabezado adentro. `main` es el único que hace scroll y las `Card` (`bg-card`, `--floating-shadow`) resaltan sobre la bandeja. En login se conserva un panel elevado `bg-card` con hairline de 1px y radio de tarjeta. En móvil no hay bandeja enmarcada: el header queda fijo arriba con su fondo y borde inferior, y main ocupa todo el ancho debajo.
+Frame del workspace: la barra lateral es el panel de la máquina (`bg-background`); header y `main` forman una sola bandeja de trabajo apenas hundida (`--workspace-tray`, medio tono bajo el fondo: 2% hacia el texto en claro, 18% hacia el negro en oscuro, calculada con color-mix para seguir a los presets; en oscuro baja hacia el negro). En escritorio, `.workspace-frame` envuelve header y `main` con hairline de 1px (`--border`), radio de panel (`--radius-stage`, 14px), sombra interior `--workspace-tray-shadow` y margen compacto `--workspace-stage-gap` (8px) arriba, a la derecha y abajo (y a la izquierda cuando la barra lateral está oculta); el header no tiene fondo propio ni línea inferior. El panel derecho (asistente, avisos) es otra bandeja igual con su encabezado adentro. `main` es el único que hace scroll y las `Card` (`bg-card`, `--floating-shadow`) resaltan sobre la bandeja. En login se conserva un panel elevado `bg-card` con hairline de 1px y radio de tarjeta. En móvil no hay bandeja enmarcada: el header queda fijo arriba con su fondo y borde inferior, y main ocupa todo el ancho debajo.
 
 Movimiento del workspace (se apaga con "reducir movimiento"): extrusión, la firma de movimiento de Planta, con resortes de M3 Expressive para lo que cambia de posición o forma (indicador de apartados, barra lateral, cambio de forma al presionar). El rebote corto de esos resortes es intencional: el aviso bounce-easing de impeccable detect sobre --motion-ease-spring es una excepción aprobada. El contenido de cada página entra con un corrimiento lateral corto (page-enter, 12px, 320ms) y sus Cards se "extruyen" en cascada con un barrido de izquierda a derecha (card-enter, clip-path, 360ms), sin mover el layout. Las Cards clicables (Card interactive u onClick) y las filas con onClick se elevan al pasar el mouse (--floating-shadow-hover). La barra lateral abre y cierra con un resorte suave (--motion-ease-spring, 380ms).
 
@@ -242,7 +242,7 @@ Cargas masivas JSON: flujo compartido de 2 pasos (components/content/plantilla/j
 Novedades (lib/changelog.ts): español cotidiano sin jerga tecnica, titulos de una linea (<= 35 caracteres) y viñetas cortas que quepan en sm:h-[19rem] sin scroll vertical.
 
 Cards
-Card (components/ui/card.tsx): bg-card, hairline, rounded-xl (12px) y sombra floating. Toda superficie de contenido la usa (paneles, tarjetas de Kanban, contenedores de tablas, calendarios); con asChild viste article/section/ol sin div extra. No armes divs "rounded-xl border bg-card" a mano. Dentro de una Card, las agrupaciones internas (tablas, acordeones, recuadros) solo llevan hairline: nunca una sombra dentro de otra.
+Card (components/ui/card.tsx): bg-card, hairline, rounded-xl (12px) y --card-shadow (casi plana: filo de luz arriba y 1px de contacto); solo al pasar el mouse sube a --floating-shadow-hover si es interactiva. Toda superficie de contenido la usa (paneles, tarjetas de Kanban, contenedores de tablas, calendarios); con asChild viste article/section/ol sin div extra. No armes divs "rounded-xl border bg-card" a mano. Dentro de una Card, las agrupaciones internas (tablas, acordeones, recuadros) solo llevan hairline: nunca una sombra dentro de otra.
 
 5. Reglas de oro (Do / Don't)
 ✅ Haz
@@ -252,7 +252,11 @@ Color con función: primario para acciones, contenedor tonal para lo seleccionad
 
 Una sola forma de botón: rounded-md (8px) que se cierra a 4px al presionar.
 
-Controles y barras planos; contenido en Card (hairline + sombra floating).
+Controles y barras planos; contenido en Card (hairline + --card-shadow). --floating-shadow es solo para lo que flota: menús, popovers, modales.
+
+Cifras tabulares en toda la app desde body (font-variant-numeric: tabular-nums): no agregues la clase tabular-nums.
+
+Tablas densas con mouse: desde md, filas de 36px (--table-head-height 2.25rem, --table-cell-padding-y 0.4375rem); en el teléfono 48 / 42px.
 
 Headings en Sofia Sans 600 con tracking negativo leve desde 24px.
 
@@ -330,7 +334,7 @@ Checklist rápida — el agente debe verificarla:
 □ ¿Las superficies usan los tokens del tema activo (background, card, popover)?
 □ ¿Los textos usan foreground o muted-foreground, y el texto sobre contenedor tonal usa text-primary-text?
 □ ¿Los botones usan la primitiva Button (rounded-md, sin pill)?
-□ ¿Las superficies de contenido usan la primitiva Card (hairline + sombra floating) y no divs armados a mano?
+□ ¿Las superficies de contenido usan la primitiva Card (hairline + --card-shadow) y no divs armados a mano?
 □ ¿Los headings usan Sofia Sans 600 y los tokens de la escala (sin tamaños escritos a mano)?
 □ ¿Los textos, etiquetas y código usan Sofia Sans (o Bricolage Grotesque si se eligió)?
 □ ¿El workspace usa solo la paleta activa?

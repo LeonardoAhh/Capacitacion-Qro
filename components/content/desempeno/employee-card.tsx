@@ -47,7 +47,7 @@ export function EmployeeCard({
 
       <CardContent className="grid grid-cols-1 gap-x-6 gap-y-4 @lg:grid-cols-2">
         <FieldValue label={DESEMPENO.fields.employeeNumber}>
-          <span className="font-medium tabular-nums">{data.numero_empleado || "Sin dato"}</span>
+          <span className="font-medium">{data.numero_empleado || "Sin dato"}</span>
         </FieldValue>
         <FieldValue label={DESEMPENO.fields.name}>
           <span className="font-medium">{nombrePropio(data.nombre) || "Sin dato"}</span>

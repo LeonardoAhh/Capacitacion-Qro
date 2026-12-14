@@ -1049,7 +1049,7 @@ function FilterBarMovil({
         {/* Corto a propósito: lo elegido se ve en la hoja y lo anuncia el aria-label. */}
         Filtros
         {opcionales.length > 0 && (
-          <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm bg-primary px-1 text-eyebrow tabular-nums text-primary-foreground">
+          <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm bg-primary px-1 text-eyebrow text-primary-foreground">
             {opcionales.length}
           </span>
         )}

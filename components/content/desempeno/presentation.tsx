@@ -8,7 +8,7 @@ export const evaluationStyles = {
   description: "text-body-md text-muted-foreground",
   fieldLabel: "text-label-sm text-muted-foreground",
   caption: "text-body-sm text-muted-foreground",
-  tableNumber: "w-28 tabular-nums",
+  tableNumber: "w-28",
   summary: "mt-4 flex flex-wrap justify-between gap-3 border-t pt-4 text-label-sm"
 } as const;
 export function SectionTitle({

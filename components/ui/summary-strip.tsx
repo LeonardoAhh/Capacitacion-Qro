@@ -46,7 +46,7 @@ export function SummaryStrip({ items, loading = false, verticalXl = false, heade
             verticalXl && (index === 0 ? "xl:border-l-0" : "xl:border-l-0 xl:border-t"),
           )}>
             <dt className="text-body-sm text-muted-foreground">{label}</dt>
-            <dd className={cn("text-heading-xl tabular-nums", verticalXl && "xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-center xl:text-heading-lg", tone ?? "text-foreground")}>{loading ? <Skeleton className="h-7 w-12" /> : (
+            <dd className={cn("text-heading-xl", verticalXl && "xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-center xl:text-heading-lg", tone ?? "text-foreground")}>{loading ? <Skeleton className="h-7 w-12" /> : (
               <span className="flex items-baseline gap-x-2">
                 {value}
                 {cambio && <Cambio {...cambio} />}

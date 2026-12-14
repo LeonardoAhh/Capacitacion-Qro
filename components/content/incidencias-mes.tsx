@@ -82,12 +82,12 @@ export function IncidenciasMesResumen({ captura }: { captura: IncidenciasMes }) 
         {INCIDENCIA_CATEGORIES.map(category => (
           <div key={category} className="flex min-h-(--control-height) min-w-0 items-center justify-between gap-2 bg-card px-3 py-2 sm:gap-3 sm:px-4">
             <dt className="min-w-0 truncate text-label-sm text-foreground">{CATEGORY_META[category].shortLabel}</dt>
-            <dd className={values[category] ? "tabular-nums text-foreground" : "tabular-nums text-muted-foreground"}>{values[category]}</dd>
+            <dd className={values[category] ? "text-foreground" : "text-muted-foreground"}>{values[category]}</dd>
           </div>
         ))}
         <div className="flex min-h-(--control-height) items-center justify-between gap-2 bg-muted/50 px-3 py-2 sm:gap-3 sm:px-4">
           <dt className="text-label-sm text-foreground">Total</dt>
-          <dd className="text-label-sm tabular-nums text-foreground">{total}</dd>
+          <dd className="text-label-sm text-foreground">{total}</dd>
         </div>
       </dl>
 

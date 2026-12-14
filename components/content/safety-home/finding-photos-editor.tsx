@@ -113,7 +113,7 @@ export function FindingPhotosEditor({
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Label htmlFor={addInputId}>Fotografías</Label>
-        <span className="text-body-sm tabular-nums text-muted-foreground">
+        <span className="text-body-sm text-muted-foreground">
           {paths.length}/{MAX_FINDING_IMAGES}
         </span>
         <Button

@@ -19,7 +19,7 @@ export function EvaluatorAreas({ departmentOptions, departments, toggleDepartmen
         </Button>
       }
     >
-      <p className="text-body-sm tabular-nums text-muted-foreground">{departments.length} de {departmentOptions.length} áreas</p>
+      <p className="text-body-sm text-muted-foreground">{departments.length} de {departmentOptions.length} áreas</p>
       <fieldset className="grid gap-1 sm:grid-cols-2">
         <legend className="sr-only">Áreas completas</legend>
         {departmentOptions.map(department => (

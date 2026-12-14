@@ -62,7 +62,7 @@ function PendingEvaluationTableRow({ row }: { row: PendingEvaluationRow }) {
     <TableCell>
       <Badge variant={estado.variant} size="sm" icon={Clock3}>{estado.label}</Badge>
     </TableCell>
-    <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground sm:table-cell">
+    <TableCell className="hidden text-body-sm text-muted-foreground sm:table-cell">
       {limite && <time dateTime={limite}>{formatDate(limite)}</time>}
     </TableCell>
     {/* Alineado a la izquierda: Evaluar y Regularizar empiezan en la misma línea aunque midan distinto. */}

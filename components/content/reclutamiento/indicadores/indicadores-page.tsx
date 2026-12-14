@@ -63,7 +63,7 @@ function SemanasEnCelular({ semanas }: { semanas: { semana: number; valor: numbe
     <span className="mt-0.5 block text-body-sm font-normal normal-case tracking-normal text-muted-foreground sm:hidden">
       {semanas.map((s, i) => (
         <span key={s.semana} className="whitespace-nowrap">
-          Sem {s.semana} <span className={cn("tabular-nums", s.tono)}>{s.valor || "-"}</span>{i < semanas.length - 1 && " · "}
+          Sem {s.semana} <span className={s.tono}>{s.valor || "-"}</span>{i < semanas.length - 1 && " · "}
         </span>
       ))}
     </span>

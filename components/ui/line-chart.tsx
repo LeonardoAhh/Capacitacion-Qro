@@ -481,7 +481,7 @@ export function SeriesLineChart<T>({
       {enFranja && header && createPortal(
         <p className="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
           <span className="truncate text-label-sm text-muted-foreground">{headerTitle}</span>
-          <span className="text-heading-md tabular-nums text-foreground">{header.value(activeDatum, safeActiveIndex)}</span>
+          <span className="text-heading-md text-foreground">{header.value(activeDatum, safeActiveIndex)}</span>
         </p>,
         header.container!,
       )}
@@ -494,7 +494,7 @@ export function SeriesLineChart<T>({
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
             <p className="text-body-sm text-muted-foreground">{headerTitle}</p>
-            <p className="text-heading-lg tabular-nums text-foreground">
+            <p className="text-heading-lg text-foreground">
               {header.value(activeDatum, safeActiveIndex)}
             </p>
             {headerCaption && (
@@ -562,7 +562,7 @@ export function SeriesLineChart<T>({
                       y={y}
                       dy="0.32em"
                       textAnchor="end"
-                      className="fill-current text-body-sm tabular-nums"
+                      className="fill-current text-body-sm"
                     >
                       {formatY(tick)}
                     </text>
@@ -587,7 +587,7 @@ export function SeriesLineChart<T>({
                       x={svgWidth - padRight}
                       y={yOf(referenceLine.value) - 6}
                       textAnchor="end"
-                      className="fill-current text-body-sm tabular-nums"
+                      className="fill-current text-body-sm"
                     >
                       {referenceLine.label}
                     </text>
@@ -623,7 +623,7 @@ export function SeriesLineChart<T>({
                     x={x}
                     y={baselineY + 20}
                     textAnchor={anchor}
-                    className="fill-current text-body-sm tabular-nums"
+                    className="fill-current text-body-sm"
                   >
                     {label}
                   </text>
@@ -715,7 +715,7 @@ export function SeriesLineChart<T>({
                               x={pt.x}
                               y={pt.y - 11}
                               textAnchor="middle"
-                              className="fill-foreground text-label-sm tabular-nums"
+                              className="fill-foreground text-label-sm"
                             >
                               {label}
                             </text>
@@ -781,7 +781,7 @@ export function SeriesLineChart<T>({
               {renderTooltip ? (
                 renderTooltip(activeDatum, safeActiveIndex)
               ) : (
-                <div className="min-w-40 ui-floating-surface bg-popover p-3 text-body-sm tabular-nums text-popover-foreground">
+                <div className="min-w-40 ui-floating-surface bg-popover p-3 text-body-sm text-popover-foreground">
                   <p className="mb-1.5 text-label-sm text-foreground">{getXLabel(activeDatum, safeActiveIndex)}</p>
                   <ul className="space-y-1">
                     {interactiveSeries.map(s => {

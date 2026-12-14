@@ -176,7 +176,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
           {pendientes > 0 && (
             <span
               aria-hidden="true"
-              className="flex min-w-5 shrink-0 items-center justify-center rounded-sm bg-destructive px-1 text-eyebrow tabular-nums text-destructive-foreground"
+              className="flex min-w-5 shrink-0 items-center justify-center rounded-sm bg-destructive px-1 text-eyebrow text-destructive-foreground"
             >
               {pendientes > 9 ? "9+" : pendientes}
             </span>
@@ -198,7 +198,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
         <Bell aria-hidden="true" />
         {pendientes > 0 && (
           <span aria-hidden="true"
-            className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-sm bg-destructive px-1 text-eyebrow tabular-nums text-destructive-foreground ring-2 ring-background">
+            className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-sm bg-destructive px-1 text-eyebrow text-destructive-foreground ring-2 ring-background">
             {pendientes > 9 ? "9+" : pendientes}
           </span>
         )}
@@ -281,7 +281,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
                   <button type="button" className={ITEM} onClick={() => abrirRuta(destino.href)}>
                     <Icono className={cn("size-4 shrink-0", pendiente.tono === "alerta" ? "text-destructive" : "text-primary-text")} aria-hidden="true" />
                     <span className="min-w-0 flex-1 truncate text-label-sm text-foreground">
-                      <span className="tabular-nums">{pendiente.cantidad.toLocaleString("es-MX")}</span> {pendiente.texto}
+                      {pendiente.cantidad.toLocaleString("es-MX")} {pendiente.texto}
                     </span>
                   </button>
                 </li>
@@ -300,7 +300,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
                 <button type="button" className={ITEM} onClick={() => abrirRuta(RECRUITMENT_LEAVE_PATH)}>
                   <CalendarOff className="size-4 shrink-0 text-warning-deep" aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate text-label-sm text-foreground">
-                    <span className="tabular-nums">{ausencias.porAutorizar}</span> {ausencias.porAutorizar === 1 ? "solicitud por autorizar" : "solicitudes por autorizar"}
+                    {ausencias.porAutorizar} {ausencias.porAutorizar === 1 ? "solicitud por autorizar" : "solicitudes por autorizar"}
                   </span>
                 </button>
               </li>
@@ -314,7 +314,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
                     <Icono className={cn("size-4 shrink-0", autorizada ? "text-success" : "text-destructive")} aria-hidden="true" />
                     <span className="grid min-w-0 flex-1">
                       <span className="truncate text-label-sm text-foreground">{etiquetaTipo(ausencia.tipo)}: {ESTADO_AUSENCIA[ausencia.estado].label.toLowerCase()}</span>
-                      <span className="truncate text-body-sm tabular-nums text-muted-foreground">
+                      <span className="truncate text-body-sm text-muted-foreground">
                         {formatFechaCorta(ausencia.inicio)}{ausencia.fin !== ausencia.inicio && ` – ${formatFechaCorta(ausencia.fin)}`}
                       </span>
                     </span>
@@ -360,7 +360,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
                         <Pista texto={aviso.titulo}><span className={cn("min-w-0 flex-1 truncate text-label-sm", aviso.leido ? "text-muted-foreground" : "text-foreground")}>
                           {!aviso.leido && <span className="sr-only">Sin leer: </span>}{aviso.titulo}
                         </span></Pista>
-                        <time dateTime={aviso.created_at} className="shrink-0 text-body-sm tabular-nums text-muted-foreground">
+                        <time dateTime={aviso.created_at} className="shrink-0 text-body-sm text-muted-foreground">
                           {formatHace(aviso.created_at)}
                         </time>
                       </span>

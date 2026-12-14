@@ -109,7 +109,7 @@ export function PautaSemanal({ candidatos, mes, soloReclutador, nombreReclutador
               <TableRow key={w.inicio}>
                 <TableCell>
                   <span className="block text-label-sm text-foreground">Semana {w.semana}</span>
-                  <span className="block text-body-sm tabular-nums text-muted-foreground">{formatFechaCorta(w.inicio)} – {formatFechaCorta(w.fin)}</span>
+                  <span className="block text-body-sm text-muted-foreground">{formatFechaCorta(w.inicio)} – {formatFechaCorta(w.fin)}</span>
                 </TableCell>
                 <TableCell className="text-right">{w.candidatos}</TableCell>
                 <TableCell className="text-right">{w.contratados}</TableCell>

@@ -351,7 +351,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
               <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2.5">
                 <p className="text-eyebrow uppercase text-muted-foreground">Evaluaciones de desempeño</p>
                 {estado.status === "ready" && estado.items.length > 0 && (
-                  <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">
+                  <span className="shrink-0 text-body-sm text-muted-foreground">
                     {estado.items.length === 1 ? "1 registrada" : `${estado.items.length} registradas`}
                   </span>
                 )}
@@ -475,7 +475,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
                           <div className="mt-2.5 space-y-1 border-l-2 border-border pl-3">
                             <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                               <p className="text-eyebrow uppercase text-muted-foreground">Compromisos</p>
-                              <span className={cn("text-body-sm tabular-nums", revision.className)}>
+                              <span className={cn("text-body-sm", revision.className)}>
                                 {revision.label}{revisionFecha ? ` · ${revisionFecha}` : ""}
                               </span>
                             </div>

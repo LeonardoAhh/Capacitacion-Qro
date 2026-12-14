@@ -124,7 +124,7 @@ export function TabuladorPage() {
           {grupos.map(([area, lista], indice) => (
             <section key={area} aria-labelledby={`tabulador-area-${indice}`} className="space-y-2">
               <h2 id={`tabulador-area-${indice}`} className={SECCION}>
-                {nombrePropio(area)} <span className="tabular-nums">{lista.length}</span>
+                {nombrePropio(area)} {lista.length}
               </h2>
               <Card className="min-w-0 overflow-hidden">
                 <Table className="table-fixed">
@@ -147,8 +147,8 @@ export function TabuladorPage() {
                             </button>
                           ) : <span className="block truncate text-label-sm text-foreground">{nombrePropio(p.puesto)}</span>}
                         </TableCell>
-                        <TableCell className="text-right text-body-sm tabular-nums text-muted-foreground">{PESOS.format(p.sueldo_diario)}</TableCell>
-                        <TableCell className="text-right tabular-nums text-foreground">{PESOS.format(p.sueldo_mensual)}</TableCell>
+                        <TableCell className="text-right text-body-sm text-muted-foreground">{PESOS.format(p.sueldo_diario)}</TableCell>
+                        <TableCell className="text-right text-foreground">{PESOS.format(p.sueldo_mensual)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

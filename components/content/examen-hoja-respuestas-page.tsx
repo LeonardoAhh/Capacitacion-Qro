@@ -88,7 +88,7 @@ function Pregunta({ pregunta, numero }: { pregunta: PreguntaExamen; numero: numb
   return (
     <Card asChild className="grid gap-3 p-(--card-padding)"><li>
       <p className="text-label-sm text-foreground">
-        <span className="mr-1.5 tabular-nums text-muted-foreground">{numero}.</span>{pregunta.pregunta}
+        <span className="mr-1.5 text-muted-foreground">{numero}.</span>{pregunta.pregunta}
       </p>
       <ul className="grid gap-2" aria-label={`Opciones de la pregunta ${numero}`}>
         {OPCIONES.map(opcion => {
@@ -180,7 +180,7 @@ export function ExamenHojaRespuestasPage({ id }: { id: string }) {
   return (
     <div className="grid gap-6 dense:gap-4">
       <header className="grid min-w-0 gap-1">
-        <p className="text-body-sm tabular-nums text-muted-foreground">Folio {folioExamen(examen)}</p>
+        <p className="text-body-sm text-muted-foreground">Folio {folioExamen(examen)}</p>
         <h2 className="break-words text-heading-md text-foreground">{nombrePropio(examen.empleado?.nombre) ?? "Empleado desconocido"}</h2>
         <p className="text-body-md text-muted-foreground">
           {examen.empleado?.numero ? `#${examen.empleado.numero} · ` : ""}{nombrePropio(examen.departamento)}

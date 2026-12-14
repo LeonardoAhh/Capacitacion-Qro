@@ -107,17 +107,17 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
                         <TableHead scope="colgroup" colSpan={columns} className="h-auto py-2">
                           <span className="flex items-baseline justify-between gap-4">
                             <span className="text-label-sm text-foreground">{formatMonth(record.mes)}</span>
-                            <span className="text-body-sm font-normal tabular-nums text-muted-foreground">{describe(total)}</span>
+                            <span className="text-body-sm font-normal text-muted-foreground">{describe(total)}</span>
                           </span>
                         </TableHead>
                       </TableRow>
                     )}
                     <TableRow>
-                      <TableCell className="text-label-sm tabular-nums text-foreground">
+                      <TableCell className="text-label-sm text-foreground">
                         <time dateTime={recordDate(record)}>Día {record.dia}</time>
                       </TableCell>
-                      <TableCell className="text-right text-body-sm tabular-nums text-muted-foreground">{record.cantidad}</TableCell>
-                      {config.conMinutos && <TableCell className="text-right text-body-sm tabular-nums text-muted-foreground">{record.minutos ?? 0}</TableCell>}
+                      <TableCell className="text-right text-body-sm text-muted-foreground">{record.cantidad}</TableCell>
+                      {config.conMinutos && <TableCell className="text-right text-body-sm text-muted-foreground">{record.minutos ?? 0}</TableCell>}
                       {config.tipos && (
                         <TableCell className="text-body-sm text-muted-foreground">
                           {tipoLabels(config, record.tipos).join(", ") || "Sin tipo"}

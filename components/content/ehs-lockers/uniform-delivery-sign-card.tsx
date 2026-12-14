@@ -69,11 +69,11 @@ export function UniformDeliverySignCard({
         <div className="space-y-0.5">
           <p className="text-label-sm text-foreground">
             {pending.employeeNumero && (
-              <span className="tabular-nums text-muted-foreground">{pending.employeeNumero} • </span>
+              <span className="text-muted-foreground">{pending.employeeNumero} • </span>
             )}
             {employeeDisplay}
           </p>
-          <p className="text-body-sm tabular-nums text-muted-foreground">
+          <p className="text-body-sm text-muted-foreground">
             Recibe {pending.cantidad} {formatVariantLabel(pending)}
           </p>
         </div>

@@ -868,7 +868,7 @@ export function UniformRequisitionDialog({
                         key={line.id}
                         className="grid grid-cols-12 items-center gap-2 rounded-md border border-border bg-card p-2"
                       >
-                        <span className="col-span-2 text-body-sm tabular-nums text-muted-foreground sm:col-span-1">
+                        <span className="col-span-2 text-body-sm text-muted-foreground sm:col-span-1">
                           #{index + 1}
                         </span>
                         <Input
@@ -877,7 +877,7 @@ export function UniformRequisitionDialog({
                           onChange={e => updateLine(line.id, { cantidad: e.target.value.replace(/[^\d]/g, "") })}
                           placeholder="Cant."
                           aria-label={`Cantidad partida ${index + 1}`}
-                          className="col-span-4 px-2 text-center tabular-nums sm:col-span-1 md:h-(--control-height-sm)"
+                          className="col-span-4 px-2 text-center sm:col-span-1 md:h-(--control-height-sm)"
                         />
                         <div className="col-span-6 sm:col-span-2">
                           <Select
@@ -906,7 +906,7 @@ export function UniformRequisitionDialog({
                           onChange={e => updateLine(line.id, { costoUnitario: e.target.value.replace(/[^\d.]/g, "") })}
                           placeholder="$ unitario"
                           aria-label={`Costo unitario partida ${index + 1}`}
-                          className="col-span-10 px-2 text-right tabular-nums sm:col-span-2 md:h-(--control-height-sm)"
+                          className="col-span-10 px-2 text-right sm:col-span-2 md:h-(--control-height-sm)"
                         />
                         <div className="col-span-2 flex justify-end sm:col-span-1">
                           <Button
@@ -926,7 +926,7 @@ export function UniformRequisitionDialog({
                 )}
 
                 {subtotal > 0 && (
-                  <div className="flex flex-wrap items-center justify-end gap-4 rounded-md border border-border bg-muted/50 px-3 py-2 text-body-sm tabular-nums">
+                  <div className="flex flex-wrap items-center justify-end gap-4 rounded-md border border-border bg-muted/50 px-3 py-2 text-body-sm">
                     <span className="text-muted-foreground">
                       Subtotal: <span className="font-medium text-foreground">{CURRENCY_FORMAT.format(subtotal)}</span>
                     </span>
@@ -964,7 +964,7 @@ export function UniformRequisitionDialog({
                     value={folioNumero}
                     onChange={e => setFolioNumero(e.target.value.replace(/[^\d]/g, ""))}
                     placeholder="135"
-                    className="tabular-nums md:h-(--control-height-sm)"
+                    className="md:h-(--control-height-sm)"
                   />
                 </div>
                 <div className="flex flex-col gap-1 sm:col-span-2">
@@ -1059,7 +1059,7 @@ export function UniformRequisitionDialog({
                     value={quote.fecha}
                     onChange={e => setQuote(prev => ({ ...prev, fecha: e.target.value }))}
                     placeholder="dd/mm/aaaa"
-                    className="tabular-nums md:h-(--control-height-sm)"
+                    className="md:h-(--control-height-sm)"
                   />
                 </div>
                 <div className="flex flex-col gap-1">

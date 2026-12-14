@@ -119,7 +119,7 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
 
       <section aria-labelledby="puesto-cursos" className="grid gap-3">
         <h3 id="puesto-cursos" className={SECTION_TITLE}>
-          Cursos requeridos <span className="tabular-nums">{positionCourses.length}</span>
+          Cursos requeridos {positionCourses.length}
         </h3>
         {positionCourses.length === 0 ? (
           <EmptyState>
@@ -129,7 +129,7 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
           <Card asChild className="divide-y divide-border overflow-hidden"><ol>
             {positionCourses.map(item => (
               <li key={item.id} className="flex min-h-(--control-height) min-w-0 items-center gap-3 px-4 py-2">
-                <span className="w-6 shrink-0 text-right text-body-sm tabular-nums text-muted-foreground">{item.order_index}</span>
+                <span className="w-6 shrink-0 text-right text-body-sm text-muted-foreground">{item.order_index}</span>
                 <Pista texto={nombrePropio(item.course.name)}><span className="min-w-0 flex-1 truncate text-label-sm text-foreground">{nombrePropio(item.course.name)}</span></Pista>
                 {item.course.tipo && <span className="hidden shrink-0 text-body-sm text-muted-foreground sm:inline">{item.course.tipo}</span>}
                 {!isReadOnly && (

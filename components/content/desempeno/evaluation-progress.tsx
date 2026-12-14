@@ -18,7 +18,7 @@ export function EvaluationNavBar({ back, next, done, total, error }: {
   return <div role="group" aria-label="Navegación de la evaluación" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-4">
     {back}
     <p role={error ? "alert" : "status"}
-      className={cn("order-first w-full text-body-sm tabular-nums sm:order-none sm:w-auto sm:flex-1 sm:text-right", error ? "text-destructive" : "text-muted-foreground", !message && "max-sm:hidden")}>
+      className={cn("order-first w-full text-body-sm sm:order-none sm:w-auto sm:flex-1 sm:text-right", error ? "text-destructive" : "text-muted-foreground", !message && "max-sm:hidden")}>
       {message}
     </p>
     <div className="ml-auto sm:ml-0">{next}</div>

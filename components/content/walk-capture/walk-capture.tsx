@@ -197,7 +197,7 @@ export function WalkCapture() {
           grupos.map(([grupoArea, fotos]) => (
             <div key={grupoArea} className="space-y-2">
               <h3 className="text-eyebrow uppercase text-muted-foreground">
-                {grupoArea} <span className="tabular-nums">· {fotos.length}</span>
+                {grupoArea} · {fotos.length}
               </h3>
               <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
                 {fotos.map(captura => {

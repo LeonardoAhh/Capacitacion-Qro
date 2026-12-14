@@ -186,7 +186,7 @@ const DropdownMenuShortcut = ({
   ...props
 }: React.HTMLAttributes<HTMLSpanElement>) => (
   <span
-    className={cn("ml-auto pl-4 text-body-sm font-normal tabular-nums text-muted-foreground", className)}
+    className={cn("ml-auto pl-4 text-body-sm font-normal text-muted-foreground", className)}
     {...props}
   />
 )

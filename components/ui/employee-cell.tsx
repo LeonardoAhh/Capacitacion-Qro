@@ -26,7 +26,7 @@ export function EmployeeCell({ numero, nombre, hidden = [] }: {
   const last = items.at(-1)
   return <>
     <span className="block truncate text-label-sm text-foreground">
-      {numero && <><span className="tabular-nums text-muted-foreground">{numero}</span> • </>}{nombrePropio(nombre)}
+      {numero && <><span className="text-muted-foreground">{numero}</span> • </>}{nombrePropio(nombre)}
     </span>
     {last && <span className={cn("block truncate text-body-sm text-muted-foreground", HIDE_FROM[last.from])}>
       {items.map((item, index) => <span key={item.from + index} className={HIDE_FROM[item.from]}>

@@ -58,7 +58,7 @@ export function CaptureSheet({ captura, estado, onAreaChange, onNoteChange, onDe
           alt={`Foto de ${nombrePropio(captura.area)}, ${horaDeCaptura(captura.tomadaEn)}`}
           className="aspect-[4/3] w-full rounded-md border border-border bg-muted object-cover"
         />
-        <p className="text-body-sm tabular-nums text-muted-foreground">{resumen}</p>
+        <p className="text-body-sm text-muted-foreground">{resumen}</p>
         <div className="grid gap-2">
           <Label htmlFor={`captura-${captura.id}-area`}>Área</Label>
           <Select value={captura.area} onValueChange={onAreaChange}>
@@ -71,7 +71,7 @@ export function CaptureSheet({ captura, estado, onAreaChange, onNoteChange, onDe
         <div className="grid gap-2">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor={`captura-${captura.id}-nota`}>Nota (opcional)</Label>
-            <span className="text-body-sm tabular-nums text-muted-foreground">{nota.length}/{MAX_NOTA_CAPTURA}</span>
+            <span className="text-body-sm text-muted-foreground">{nota.length}/{MAX_NOTA_CAPTURA}</span>
           </div>
           <div className="flex items-center gap-2">
             <Input

@@ -98,7 +98,7 @@ export function CapturaTE({ empleados, valores, onValoresChange, filas, onAgrega
       {/* Se calcula con la jornada extraordinaria. */}
       <div className={CAMPO}>
         <Label htmlFor={`${id}-horas`}>Horas extras</Label>
-        <Input id={`${id}-horas`} readOnly tabIndex={-1} className={`${CONTROL} tabular-nums`} value={horasExtra ? textoHoras(horasExtra) : ""} />
+        <Input id={`${id}-horas`} readOnly tabIndex={-1} className={`${CONTROL}`} value={horasExtra ? textoHoras(horasExtra) : ""} />
       </div>
       <div className={`${CAMPO} col-span-2 sm:col-span-3 xl:col-span-1`}>
         <Label htmlFor={`${id}-motivos`}>Motivos</Label>

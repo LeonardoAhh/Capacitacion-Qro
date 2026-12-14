@@ -77,7 +77,7 @@ export function AsistenteInicio({
                     className={cn("group", FILA)}
                   >
                     <span className={cn(
-                      "min-w-8 text-center text-label-sm tabular-nums",
+                      "min-w-8 text-center text-label-sm",
                       pendiente.tono === "alerta" ? "text-destructive" : "text-primary-text",
                     )}>
                       {NUMERO.format(pendiente.cantidad)}

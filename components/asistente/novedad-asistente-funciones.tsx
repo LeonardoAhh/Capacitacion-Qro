@@ -105,7 +105,7 @@ function Entrega({ tipo }: { tipo: Muestra }) {
       <ul className="divide-y overflow-hidden rounded-md border bg-card text-body-sm">
         {[["2", "contratos a prueba por vencer"], ["3", "evaluaciones de nuevo ingreso vencidas"]].map(([n, texto]) => (
           <li key={texto} className="flex items-center gap-3 px-3 py-1.5">
-            <span className="min-w-6 text-center text-label-sm tabular-nums text-destructive">{n}</span>
+            <span className="min-w-6 text-center text-label-sm text-destructive">{n}</span>
             <span className="min-w-0 flex-1 text-foreground">{texto}</span>
             <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           </li>

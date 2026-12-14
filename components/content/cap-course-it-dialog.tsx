@@ -158,7 +158,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
                 placeholder="Ej. 104"
                 value={codCurso}
                 onChange={event => setCodCurso(event.target.value)}
-                className="tabular-nums"
+               
               />
             </div>
 
@@ -169,7 +169,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
                 onValueChange={setSelectedDate}
                 disabled={isExporting || availableDates.length === 0}
               >
-                <SelectTrigger id={dateFieldId} className="w-full tabular-nums">
+                <SelectTrigger id={dateFieldId} className="w-full">
                   <SelectValue placeholder="Sin fechas registradas" />
                 </SelectTrigger>
                 <SelectContent matchTriggerWidth className="max-h-60">
@@ -190,7 +190,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
               <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="truncate">{nombrePropio(selectedCourse.name)}</span>
             </span>
-            <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">
+            <span className="shrink-0 text-body-sm text-muted-foreground">
               {exportRows.length === 0
                 ? "Sin registros"
                 : `${exportRows.length.toLocaleString("es-MX")} ${exportRows.length === 1 ? "registro" : "registros"}`}

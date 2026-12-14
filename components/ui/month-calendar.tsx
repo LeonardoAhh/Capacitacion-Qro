@@ -163,7 +163,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
                       elegido && "ring-2 ring-inset ring-primary",
                     )}>
                     <span className={cn(
-                      "grid size-6 shrink-0 place-items-center rounded-md text-label-sm tabular-nums md:size-7",
+                      "grid size-6 shrink-0 place-items-center rounded-md text-label-sm md:size-7",
                       esHoy ? "bg-primary text-primary-foreground" : fueraDeMes ? "text-muted-foreground" : "text-foreground",
                     )}>
                       {deISO(date).getDate()}

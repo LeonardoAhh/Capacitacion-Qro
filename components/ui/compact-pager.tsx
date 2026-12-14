@@ -21,7 +21,7 @@ export function CompactPager({ page, totalPages, onPageChange, label = "Paginaci
         aria-label="Página anterior" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
         <ChevronLeft aria-hidden="true" />
       </Button>
-      <span className="whitespace-nowrap text-body-sm tabular-nums text-foreground" aria-live="polite">
+      <span className="whitespace-nowrap text-body-sm text-foreground" aria-live="polite">
         {page} de {totalPages}
       </span>
       <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:bg-transparent hover:text-foreground"

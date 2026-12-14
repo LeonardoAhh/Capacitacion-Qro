@@ -135,7 +135,7 @@ export function ConfirmacionRegistro({ propuesta }: { propuesta: AsistenteConfir
     <TarjetaConfirmacion icono={ClipboardPen} titulo={TITULO[propuesta.tipo]} estado={estado} error={error} guardadoLabel="Guardado"
       onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
       <p className="text-body-sm text-foreground">
-        {nombrePropio(propuesta.nombre)} <span className="tabular-nums text-muted-foreground">· {propuesta.numero}</span>
+        {nombrePropio(propuesta.nombre)} <span className="text-muted-foreground">· {propuesta.numero}</span>
       </p>
       <p className="text-body-sm text-muted-foreground">{formatoFecha(propuesta.fecha)}</p>
       <p className="text-body-sm text-foreground">
@@ -223,11 +223,11 @@ export function ConfirmacionLocker({ propuesta }: { propuesta: AsistenteLocker }
       onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
       <p className="text-body-sm text-foreground">
         {nombrePropio(propuesta.nombre)}
-        {propuesta.numero_empleado && <span className="tabular-nums text-muted-foreground"> · {propuesta.numero_empleado}</span>}
+        {propuesta.numero_empleado && <span className="text-muted-foreground"> · {propuesta.numero_empleado}</span>}
       </p>
       {propuesta.departamento && <p className="text-body-sm text-muted-foreground">{nombrePropio(propuesta.departamento)}</p>}
       <p className="text-body-sm text-foreground">
-        Locker <strong className="font-semibold tabular-nums">{propuesta.locker}</strong>
+        Locker <strong className="font-semibold">{propuesta.locker}</strong>
         {propuesta.anterior && <span className="text-muted-foreground"> · deja libre el {propuesta.anterior}</span>}
       </p>
     </TarjetaConfirmacion>
@@ -257,7 +257,7 @@ export function ConfirmacionCandidato({ propuesta }: { propuesta: AsistenteCandi
       onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
       <p className="text-body-sm text-foreground">
         {nombrePropio(datos.nombre)}
-        <span className="tabular-nums text-muted-foreground"> · {formatoTelefono(datos.telefono)}</span>
+        <span className="text-muted-foreground"> · {formatoTelefono(datos.telefono)}</span>
       </p>
       <p className="text-body-sm text-muted-foreground">{nombrePropio(datos.puesto)} · {nombrePropio(datos.area)}</p>
       <p className="text-body-sm text-foreground">

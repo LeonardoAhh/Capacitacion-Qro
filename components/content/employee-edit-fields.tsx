@@ -198,7 +198,7 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, required
         <div className="min-w-0 space-y-2">
           <FieldLabel htmlFor={`${fieldId}-calzado`}>Talla de calzado</FieldLabel>
           <Input id={`${fieldId}-calzado`} inputMode="numeric" autoComplete="off" placeholder={`${SHOE_MIN} a ${SHOE_MAX}`} maxLength={5} value={form.talla_calzado}
-            onChange={event => set({ talla_calzado: event.target.value })} className="tabular-nums" />
+            onChange={event => set({ talla_calzado: event.target.value })} />
         </div>
         <div className="min-w-0 space-y-2">
           <FieldLabel htmlFor={`${fieldId}-corte`}>Corte de playera</FieldLabel>

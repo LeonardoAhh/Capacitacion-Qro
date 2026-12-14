@@ -58,7 +58,7 @@ export function EvaluatorPeople({
             </ul>
       )}
 
-      <p className="text-body-sm tabular-nums text-muted-foreground">{assignedNumbers.length} asignadas individualmente</p>
+      <p className="text-body-sm text-muted-foreground">{assignedNumbers.length} asignadas individualmente</p>
       {loadingAssignments ? <div role="status" aria-label="Cargando asignaciones" className="grid gap-2">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}</div>
         : assignedNumbers.length === 0 ? <p className={NOTE}>Aún no hay personas asignadas individualmente.</p>
         : <ul aria-label="Personas asignadas" className={LIST}>

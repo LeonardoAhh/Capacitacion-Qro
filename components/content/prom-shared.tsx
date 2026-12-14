@@ -48,7 +48,7 @@ export function CriterioRow({
           {label}
         </span>
       </div>
-      <div className="shrink-0 text-right tabular-nums">
+      <div className="shrink-0 text-right">
         <span className={`text-label-sm ${cumple ? "text-success" : "text-destructive"}`}>
           {valor}{unidad}
         </span>

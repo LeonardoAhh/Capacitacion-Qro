@@ -77,12 +77,12 @@ export function MaintenanceCountdown({ deadline }: { deadline: number }) {
             <div key={label} className="flex min-w-16 flex-col items-center gap-1 rounded-md border bg-muted/30 px-3 py-2">
               {/* dt antes que dd (orden válido de <dl>); la etiqueta se ve debajo del número. */}
               <dt className="order-last text-eyebrow uppercase text-muted-foreground">{label}</dt>
-              <dd className="text-heading-lg tabular-nums text-foreground"><Digitos value={valor} /></dd>
+              <dd className="text-heading-lg text-foreground"><Digitos value={valor} /></dd>
             </div>
           )
         })}
       </dl>
-      <p className="text-body-sm tabular-nums text-muted-foreground">
+      <p className="text-body-sm text-muted-foreground">
         Fin estimado · <time dateTime={new Date(deadline).toISOString()} className="text-foreground">{FIN.format(deadline)}</time>
       </p>
     </div>

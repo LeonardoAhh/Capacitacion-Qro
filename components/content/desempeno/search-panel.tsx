@@ -88,7 +88,7 @@ export function SearchPanel({
                 setNumeroBuscado(s.numero);
                 doBuscar(s.numero);
               }} onMouseEnter={() => setActiveIdx(idx)} className={`flex min-h-(--control-height) w-full items-center gap-2 px-3 py-2 text-left transition-colors focus-inset ${idx === activeIdx ? "bg-accent" : "hover:bg-accent"}`}>
-                  <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{s.numero}</span>
+                  <span className="shrink-0 text-body-sm text-muted-foreground">{s.numero}</span>
                   <span className="min-w-0 truncate text-label-sm text-foreground">{nombrePropio(s.nombre) || "Sin nombre"}</span>
                   {nombrePropio(s.puesto) && <span className="ml-auto max-w-[40%] truncate text-body-sm text-muted-foreground">{nombrePropio(s.puesto)}</span>}
                 </button>)}

@@ -66,7 +66,7 @@ export function AccidentesEmpleado({ numeroEmpleado }: { numeroEmpleado: string 
             <TableBody>
               {accidentes.map(accidente => (
                 <TableRow key={accidente.id}>
-                  <TableCell className="text-label-sm tabular-nums text-foreground">
+                  <TableCell className="text-label-sm text-foreground">
                     <time dateTime={accidente.fecha}>{isoATexto(accidente.fecha)}</time>
                   </TableCell>
                   <TableCell className="text-body-sm text-foreground">
@@ -76,7 +76,7 @@ export function AccidentesEmpleado({ numeroEmpleado }: { numeroEmpleado: string 
                     </span>
                   </TableCell>
                   <TableCell className="hidden text-body-sm text-muted-foreground sm:table-cell">{severidadLabel(accidente)}</TableCell>
-                  <TableCell className="hidden text-right text-body-sm tabular-nums text-muted-foreground sm:table-cell">{incapacidadLabel(accidente)}</TableCell>
+                  <TableCell className="hidden text-right text-body-sm text-muted-foreground sm:table-cell">{incapacidadLabel(accidente)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

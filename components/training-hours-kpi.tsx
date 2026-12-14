@@ -75,16 +75,16 @@ function YearRow({ year, previous }: { year: TrainingHoursYearStat; previous: Tr
       <AccordionTrigger className="gap-3 px-(--card-padding) hover:no-underline">
         <span data-testid={`hours-kpi-year-${year.year}`} className="flex min-w-0 flex-1 flex-col gap-0.5 text-left @lg:flex-row @lg:items-center @lg:justify-between @lg:gap-4">
           <span className="flex items-center gap-2">
-            <span className="text-label-sm tabular-nums text-foreground">{year.year}</span>
+            <span className="text-label-sm text-foreground">{year.year}</span>
             {change !== null && (
-              <span className={cn("flex items-center gap-0.5 text-body-sm tabular-nums", change > 0 ? "text-chart-1-deep" : change < 0 ? "text-destructive" : "text-muted-foreground")}>
+              <span className={cn("flex items-center gap-0.5 text-body-sm", change > 0 ? "text-chart-1-deep" : change < 0 ? "text-destructive" : "text-muted-foreground")}>
                 {change !== 0 && <Trend className="size-3.5" aria-hidden="true" />}
                 {change > 0 ? "+" : ""}{change.toFixed(1)}%
                 <span className="sr-only"> frente al año anterior</span>
               </span>
             )}
           </span>
-          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-body-sm tabular-nums text-muted-foreground">
+          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-body-sm text-muted-foreground">
             <span className="text-label-sm text-foreground">{formatNumber(year.totalHours)} h</span>
             <span>{year.uniqueEmployees} empleados</span>
             <span>{year.coursesWithDuration} cursos</span>
@@ -97,9 +97,9 @@ function YearRow({ year, previous }: { year: TrainingHoursYearStat; previous: Tr
           {year.months.map(m => (
             <li key={m.month} className="rounded-md border px-3 py-2">
               <p className="text-eyebrow uppercase text-muted-foreground">{monthLabel(m.month)}</p>
-              <p className="text-label-sm tabular-nums text-foreground">{m.uniqueCourses}</p>
+              <p className="text-label-sm text-foreground">{m.uniqueCourses}</p>
               {m.inductionCourses > 0 && (
-                <p className="truncate text-body-sm tabular-nums text-muted-foreground">{m.inductionCourses} inducción</p>
+                <p className="truncate text-body-sm text-muted-foreground">{m.inductionCourses} inducción</p>
               )}
             </li>
           ))}

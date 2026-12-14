@@ -165,7 +165,7 @@ export default function ReglasPromocionContent() {
                     <TableCell className="text-label-sm">{nombrePropio(regla.puesto)}</TableCell>
                     <TableCell className="text-body-md text-muted-foreground"><Destino regla={regla} /></TableCell>
                     {CRITERIOS.map(criterio => (
-                      <TableCell key={criterio.label} className="text-right text-body-md tabular-nums">{criterio.valor(regla)}</TableCell>
+                      <TableCell key={criterio.label} className="text-right text-body-md">{criterio.valor(regla)}</TableCell>
                     ))}
                     <TableCell className="text-center">{activa(regla)}</TableCell>
                     <TableCell className="text-right">{acciones(regla)}</TableCell>
@@ -184,7 +184,7 @@ export default function ReglasPromocionContent() {
                 <div className="grid min-w-0 flex-1 gap-0.5">
                   <p className="break-words text-label-sm">{nombrePropio(regla.puesto)}</p>
                   <p className="break-words text-body-sm text-muted-foreground"><span aria-hidden="true">→ </span><Destino regla={regla} /></p>
-                  <p className="text-body-sm tabular-nums text-muted-foreground">
+                  <p className="text-body-sm text-muted-foreground">
                     {CRITERIOS.map(criterio => criterio.resumen(criterio.valor(regla))).join(" · ")}
                   </p>
                 </div>

@@ -203,15 +203,15 @@ function DetallePuestoPanel({ fila, navigation, onClose }: {
         <dl className="grid grid-cols-3 gap-3 border-y border-border py-4 sm:gap-4">
           <div className="grid min-w-0 content-start gap-1">
             <dt className="text-eyebrow uppercase text-muted-foreground">Autorizados</dt>
-            <dd className="text-label-sm tabular-nums text-foreground">{fila.autorizados}</dd>
+            <dd className="text-label-sm text-foreground">{fila.autorizados}</dd>
           </div>
           <div className="grid min-w-0 content-start gap-1">
             <dt className="text-eyebrow uppercase text-muted-foreground">Respaldo</dt>
-            <dd className="text-label-sm tabular-nums text-foreground">{fila.respaldo}</dd>
+            <dd className="text-label-sm text-foreground">{fila.respaldo}</dd>
           </div>
           <div className="grid min-w-0 content-start gap-1">
             <dt className="text-eyebrow uppercase text-muted-foreground">Ocupados</dt>
-            <dd className="grid gap-0.5 text-label-sm tabular-nums text-foreground">
+            <dd className="grid gap-0.5 text-label-sm text-foreground">
               <span>{fila.ocupados}</span>
               {dif && <span className={`text-body-sm font-normal ${dif.tono}`}>{dif.texto}</span>}
             </dd>
@@ -221,7 +221,7 @@ function DetallePuestoPanel({ fila, navigation, onClose }: {
         <section className="space-y-3" aria-labelledby={tituloPersonasId}>
           <div className="flex items-baseline justify-between gap-3">
             <h3 id={tituloPersonasId} className="text-eyebrow uppercase text-muted-foreground">Personas en este puesto</h3>
-            <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">
+            <span className="shrink-0 text-body-sm text-muted-foreground">
               {fila.personas.length === 1 ? "1 persona" : `${fila.personas.length} personas`}
             </span>
           </div>
@@ -240,7 +240,7 @@ function DetallePuestoPanel({ fila, navigation, onClose }: {
                   <li key={persona.id} className="flex min-h-(--control-height) items-center px-3 py-2">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-label-sm text-foreground">{nombrePropio(persona.nombre)}</p>
-                      {detalle && <p className="truncate text-body-sm tabular-nums text-muted-foreground">{detalle}</p>}
+                      {detalle && <p className="truncate text-body-sm text-muted-foreground">{detalle}</p>}
                     </div>
                   </li>
                 )
@@ -285,7 +285,7 @@ function FilaPlantilla({ fila, selected, onVerPersonas, onGuardar, onQuitar }: {
 
   const campo = (valor: string, cambiar: (v: string) => void, nombre: string) => (
     <Input type="number" min={0} step={1} inputMode="numeric" aria-label={`${nombre} de ${puesto} en ${ubicacion}`}
-      className="ml-auto w-20 text-right tabular-nums md:h-(--control-height-sm)" value={valor}
+      className="ml-auto w-20 text-right md:h-(--control-height-sm)" value={valor}
       onChange={event => cambiar(event.target.value)} onBlur={() => void guardar()}
       onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur() }} />
   )

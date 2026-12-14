@@ -71,7 +71,7 @@ function PercentageControl({ id, label, value, noAplica, helpId, showError, onCh
         onChange(digits && Number(digits) > 100 ? "100" : digits, false);
       }}
       disabled={noAplica} aria-describedby={helpId}
-      aria-invalid={showError && pending} className="w-24 shrink-0 text-body-lg font-medium tabular-nums md:text-body-md" />
+      aria-invalid={showError && pending} className="w-24 shrink-0 text-body-lg font-medium md:text-body-md" />
     {/* Botón del mismo alto que el campo: más fácil de atinar que una casilla. */}
     <Button type="button" variant={noAplica ? "default" : "outline"} aria-pressed={noAplica === true}
       onClick={() => onChange("", !noAplica)} className="shrink-0">
@@ -153,7 +153,7 @@ export function DesempenoForm({ data, onUpdate, onGuardar, guardarDisabled, guar
           </div>
           <ul className="divide-y">{data.cumplimiento_responsabilidades.map((item, index) => esAutomatica(data, index) && <li key={`${item.descripcion}-${index}`} className="flex items-baseline justify-between gap-4 py-2">
               <span className="min-w-0 text-body-md text-foreground">{item.descripcion}</span>
-              <span className="shrink-0 text-label-sm tabular-nums text-foreground">{item.no_aplica || item.porcentaje === "NA" ? "No aplica" : item.porcentaje ? `${item.porcentaje}%` : "Pendiente"}</span>
+              <span className="shrink-0 text-label-sm text-foreground">{item.no_aplica || item.porcentaje === "NA" ? "No aplica" : item.porcentaje ? `${item.porcentaje}%` : "Pendiente"}</span>
             </li>)}</ul>
         </CardContent>
       </Card>}
@@ -164,7 +164,7 @@ export function DesempenoForm({ data, onUpdate, onGuardar, guardarDisabled, guar
       <div role="note" aria-label="Escala de competencias" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-muted-foreground">
         <span className="font-medium text-foreground">Escala</span>
         {ESCALA_COMPETENCIAS.map(({ valor, etiqueta }) => <span key={valor}>
-          <span className="font-medium tabular-nums text-foreground">{valor}</span> {etiqueta}
+          <span className="font-medium text-foreground">{valor}</span> {etiqueta}
         </span>)}
       </div>
       <div className="space-y-3">{data.competencias.map((item, index) => <CompetencyRatingCard
@@ -181,7 +181,7 @@ export function DesempenoForm({ data, onUpdate, onGuardar, guardarDisabled, guar
       <Card><CardContent className="space-y-4 p-(--card-padding)">
         <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
           <h3 className="text-label-sm text-muted-foreground">Calificación del periodo</h3>
-          <p className="text-heading-xl tabular-nums text-foreground" aria-live="polite" aria-atomic="true">{context.ponderacion.calificacionFinal}%</p>
+          <p className="text-heading-xl text-foreground" aria-live="polite" aria-atomic="true">{context.ponderacion.calificacionFinal}%</p>
         </div>
         <div className="space-y-2">
           <div className={FIELD_HEAD}>

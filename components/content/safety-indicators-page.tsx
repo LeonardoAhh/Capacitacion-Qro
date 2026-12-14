@@ -138,7 +138,7 @@ function HallazgosPanel({ hallazgos }: { hallazgos: FindingSummary[] }) {
                           <span className="size-2 shrink-0 rounded-sm" style={{ background: serie.color }} aria-hidden="true" />
                           <span>{serie.label}</span>
                         </dt>
-                        <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">
+                        <dd className="mt-0.5 text-label-sm text-foreground">
                           {formatInt(active ? active[serie.key] : total(serie.key))}
                         </dd>
                       </div>
@@ -252,11 +252,11 @@ function AccidentesPanel({ accidentes, meta }: { accidentes: Accidente[]; meta: 
                 <dl className="flex items-center divide-x divide-border">
                   <div className="px-3.5 first:pl-0 last:pr-0">
                     <dt className="text-body-sm text-muted-foreground">Meses sobre meta</dt>
-                    <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">{mesesSobreMeta}</dd>
+                    <dd className="mt-0.5 text-label-sm text-foreground">{mesesSobreMeta}</dd>
                   </div>
                   <div className="px-3.5 first:pl-0 last:pr-0">
                     <dt className="text-body-sm text-muted-foreground">Días sin accidentes</dt>
-                    <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">{formatInt(rachaActual)}</dd>
+                    <dd className="mt-0.5 text-label-sm text-foreground">{formatInt(rachaActual)}</dd>
                   </div>
                 </dl>
               ),

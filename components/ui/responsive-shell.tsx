@@ -61,7 +61,7 @@ export function ModalHeader({ title, subtitle, step, aside, onClose }: ModalHead
         )}
       </div>
       {step && (
-        <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground" aria-live="polite">
+        <span className="shrink-0 text-body-sm text-muted-foreground" aria-live="polite">
           Paso {step.current} de {step.total}
         </span>
       )}

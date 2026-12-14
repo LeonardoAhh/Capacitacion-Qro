@@ -27,7 +27,7 @@ export function DateTextInput({ value, onValueChange, className, ...props }: Dat
   }
   return (
     <Input {...props} inputMode="numeric" autoComplete="off" maxLength={10} placeholder="DD/MM/AAAA"
-      className={cn("tabular-nums", className)} value={texto}
+      className={className} value={texto}
       onChange={event => {
         const next = enmascararFecha(event.target.value)
         setTexto(next)

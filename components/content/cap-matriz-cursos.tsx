@@ -42,12 +42,12 @@ function CursoRow({ nombre, fecha, calificacion, estado }: {
           </p>
         </div>
       </TableCell>
-      <TableCell className="w-28 px-2 text-right text-body-sm tabular-nums text-muted-foreground">
+      <TableCell className="w-28 px-2 text-right text-body-sm text-muted-foreground">
         {fecha ? formatDate(fecha) : null}
       </TableCell>
       <TableCell className="w-16 px-2 text-right">
         {calificacion != null && (
-          <Badge variant={estado === "aprobado" ? "success" : "destructive"} size="sm" className="min-w-8 justify-center tabular-nums"
+          <Badge variant={estado === "aprobado" ? "success" : "destructive"} size="sm" className="min-w-8 justify-center"
             aria-label={`Calificación ${calificacion}`}>
             {calificacion}
           </Badge>

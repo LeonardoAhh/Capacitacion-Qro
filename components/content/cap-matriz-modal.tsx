@@ -165,18 +165,18 @@ export function CapMatrizModal({ employee, navigation, onClose }: {
               <TabsTrigger value="requeridos">
                 <ClipboardList aria-hidden="true" />
                 Requeridos
-                {ready && <span className="tabular-nums text-muted-foreground">· {ready.progress.totalRequired}</span>}
+                {ready && <span className="text-muted-foreground">· {ready.progress.totalRequired}</span>}
               </TabsTrigger>
               <TabsTrigger value="historial">
                 <BookOpen aria-hidden="true" />
                 Historial
-                {ready && <span className="tabular-nums text-muted-foreground">· {ready.courses.length}</span>}
+                {ready && <span className="text-muted-foreground">· {ready.courses.length}</span>}
               </TabsTrigger>
             </TabsList>
             {ready && (
               <div className="flex items-center gap-3">
                 {ready.progress.positionFound && porcentaje !== null && (
-                  <span className="text-label-sm tabular-nums text-foreground" aria-label={`Avance de cursos requeridos: ${porcentaje}%`}>
+                  <span className="text-label-sm text-foreground" aria-label={`Avance de cursos requeridos: ${porcentaje}%`}>
                     {porcentaje}%
                   </span>
                 )}

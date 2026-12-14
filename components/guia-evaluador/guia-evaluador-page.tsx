@@ -76,7 +76,7 @@ export function GuiaEvaluadorPage() {
                     <li key={step.id}>
                       <a href={`#${stepAnchor(step.id)}`}
                         className={cn(buttonVariants({ variant: "ghost" }), "w-full justify-start gap-3 px-3 text-body-md font-normal text-muted-foreground")}>
-                        <span className="text-label-sm tabular-nums text-primary-text">{stepNumber(index)}</span>
+                        <span className="text-label-sm text-primary-text">{stepNumber(index)}</span>
                         {step.title}
                       </a>
                     </li>
@@ -84,7 +84,7 @@ export function GuiaEvaluadorPage() {
                   <li>
                     <a href={`#${ACCESS_ANCHOR}`}
                       className={cn(buttonVariants({ variant: "ghost" }), "w-full justify-start gap-3 px-3 text-body-md font-normal text-muted-foreground")}>
-                      <span className="text-label-sm tabular-nums text-primary-text">{stepNumber(GUIDE_STEPS.length)}</span>
+                      <span className="text-label-sm text-primary-text">{stepNumber(GUIDE_STEPS.length)}</span>
                       {ACCESS_STEP.title}
                     </a>
                   </li>
@@ -126,7 +126,7 @@ function StepCard({ anchor, index, label, title, description, children }: {
   return (
     <Card asChild className="scroll-mt-6 overflow-hidden"><article id={anchor} aria-labelledby={headingId}>
       <header className="flex items-start gap-4 border-b border-border p-(--card-padding)">
-        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-md border border-border bg-card text-label-sm tabular-nums text-primary-text">
+        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-md border border-border bg-card text-label-sm text-primary-text">
           {stepNumber(index)}
         </span>
         <div className="grid min-w-0 gap-1">
@@ -145,7 +145,7 @@ function InstructionList({ items }: { items: readonly string[] }) {
     <ol className="grid gap-3">
       {items.map((instruction, instructionIndex) => (
         <li key={instruction} className="flex items-start gap-3 text-body-md">
-          <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-md border border-border bg-card text-eyebrow tabular-nums text-primary-text">
+          <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-md border border-border bg-card text-eyebrow text-primary-text">
             {instructionIndex + 1}
           </span>
           <span>{instruction}</span>
@@ -180,7 +180,7 @@ function GuideStepSection({ step, index }: { step: GuideStep; index: number }) {
               {step.weights.map(weight => (
                 <div key={weight.label} className="grid gap-1 rounded-md border border-border p-3">
                   <dt className="text-body-sm text-muted-foreground">{weight.label}</dt>
-                  <dd className="text-heading-md tabular-nums">{weight.value * 100}%</dd>
+                  <dd className="text-heading-md">{weight.value * 100}%</dd>
                 </div>
               ))}
             </dl>

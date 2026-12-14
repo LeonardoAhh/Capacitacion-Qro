@@ -61,13 +61,13 @@ export function KanbanFechas({ tarjeta }: { tarjeta: KanbanTarjeta }) {
   if (!rango) return null
   if (estaVencida(tarjeta) && tarjeta.fecha_limite) {
     return (
-      <Badge variant="destructive" size="sm" icon={CalendarDays} className="tabular-nums">
+      <Badge variant="destructive" size="sm" icon={CalendarDays}>
         Vencida · {formatFechaCorta(tarjeta.fecha_limite)}
       </Badge>
     )
   }
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-body-sm tabular-nums text-muted-foreground">
+    <span className="flex min-w-0 items-center gap-1.5 text-body-sm text-muted-foreground">
       <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
       <span className="truncate">{rango}</span>
     </span>

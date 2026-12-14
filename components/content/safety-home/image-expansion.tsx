@@ -109,7 +109,7 @@ export function ImageExpansion({ src, alt, ratio, evidences, thumbs, label = "Im
     >
       <div className="absolute inset-x-4 top-[max(1rem,env(safe-area-inset-top,0px))] flex items-center justify-between gap-2 sm:inset-x-8 sm:top-8">
         {evidenceList.length > 1 ? (
-          <p className="rounded-md border border-border bg-card px-3 py-1.5 text-body-sm tabular-nums text-foreground" aria-live="polite">
+          <p className="rounded-md border border-border bg-card px-3 py-1.5 text-body-sm text-foreground" aria-live="polite">
             {activeIndex + 1} de {evidenceList.length}
           </p>
         ) : <span />}

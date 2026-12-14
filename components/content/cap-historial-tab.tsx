@@ -279,7 +279,7 @@ export function CapHistorialTab({
         if (!ingreso) {
           const fecha = row.original.fecha_ingreso
           return fecha
-            ? <time dateTime={fecha} className="text-body-sm tabular-nums text-muted-foreground">{isoATexto(fecha)}</time>
+            ? <time dateTime={fecha} className="text-body-sm text-muted-foreground">{isoATexto(fecha)}</time>
             : <span className="text-body-sm text-muted-foreground">—</span>
         }
         return requiereAtencion(ingreso)
@@ -290,7 +290,7 @@ export function CapHistorialTab({
     column.display({
       id: "fin-contrato",
       header: "Fin de contrato",
-      meta: { label: "Fin de contrato", width: 9, cellClassName: "text-body-sm tabular-nums" },
+      meta: { label: "Fin de contrato", width: 9, cellClassName: "text-body-sm" },
       cell: ({ row }) => {
         // Solo los nuevos ingresos tienen contrato a prueba, en rojo si ya terminó; el resto es planta.
         const ingreso = ingresoDe(row.original)
@@ -307,19 +307,19 @@ export function CapHistorialTab({
     column.display({
       id: "eval-1",
       header: "Eval. 1",
-      meta: { label: "1.ª evaluación", width: 7, cellClassName: "text-body-sm tabular-nums" },
+      meta: { label: "1.ª evaluación", width: 7, cellClassName: "text-body-sm" },
       cell: ({ row }) => <FechaEvaluacion ingreso={ingresoDe(row.original)} numero={1} />,
     }),
     column.display({
       id: "eval-2",
       header: "Eval. 2",
-      meta: { label: "2.ª evaluación", width: 7, cellClassName: "text-body-sm tabular-nums" },
+      meta: { label: "2.ª evaluación", width: 7, cellClassName: "text-body-sm" },
       cell: ({ row }) => <FechaEvaluacion ingreso={ingresoDe(row.original)} numero={2} />,
     }),
     column.display({
       id: "eval-3",
       header: "Eval. 3",
-      meta: { label: "3.ª evaluación", width: 7, cellClassName: "text-body-sm tabular-nums" },
+      meta: { label: "3.ª evaluación", width: 7, cellClassName: "text-body-sm" },
       cell: ({ row }) => <FechaEvaluacion ingreso={ingresoDe(row.original)} numero={3} />,
     }),
     column.display({

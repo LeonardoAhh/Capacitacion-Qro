@@ -132,7 +132,7 @@ export function SectionNavLayout<T extends string>({
                 <SelectContent>
                   {items.map((item) => (
                     <SelectItem key={item.id} value={item.id}>
-                      {item.label}{item.count ? <span className="tabular-nums text-muted-foreground"> · {item.count}</span> : null}
+                      {item.label}{item.count ? <span className="text-muted-foreground"> · {item.count}</span> : null}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -159,7 +159,7 @@ export function SectionNavLayout<T extends string>({
                     >
                       <Icon className={cn(SECTION_NAV_ICON, current && "text-primary-text")} aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate">{itemLabel}</span>
-                      {count ? <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{count}</span> : null}
+                      {count ? <span className="shrink-0 text-body-sm text-muted-foreground">{count}</span> : null}
                     </button>
                   </li>
                 )

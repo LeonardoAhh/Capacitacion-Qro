@@ -42,7 +42,7 @@ function ReporteCategorias() {
         <p role="alert" className="text-body-md text-destructive">{error}</p>
       ) : (
         <p className="text-body-md text-muted-foreground">
-          Todos los empleados con su estado de promoción: <span className="tabular-nums text-foreground">{lista.length}</span> registros.
+          Todos los empleados con su estado de promoción: <span className="text-foreground">{lista.length}</span> registros.
         </p>
       )}
       <div className="grid grid-cols-2 gap-2">

@@ -320,7 +320,7 @@ export function ObjectivesCatalog() {
                     className="flex items-start gap-3 px-(--table-cell-padding-x) py-3"
                   >
                     <span
-                      className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-label-sm tabular-nums text-muted-foreground"
+                      className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-label-sm text-muted-foreground"
                       aria-hidden="true"
                     >
                       {obj.numero}

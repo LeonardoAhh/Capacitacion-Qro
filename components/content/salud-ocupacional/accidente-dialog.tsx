@@ -45,7 +45,7 @@ export function AccidenteHecho({ form, cambiar, invalid, disabled }: {
       <div className={FIELD}>
         <div className="flex items-center justify-between gap-2">
           <Label htmlFor="accidente-descripcion">¿Qué ocurrió?</Label>
-          <span className="text-body-sm tabular-nums text-muted-foreground">{form.descripcion.length}/{DESCRIPCION_ACCIDENTE_MAX}</span>
+          <span className="text-body-sm text-muted-foreground">{form.descripcion.length}/{DESCRIPCION_ACCIDENTE_MAX}</span>
         </div>
         <Textarea id="accidente-descripcion" rows={3} value={form.descripcion} maxLength={DESCRIPCION_ACCIDENTE_MAX}
           disabled={disabled} aria-invalid={invalid && !form.descripcion.trim()}

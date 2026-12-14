@@ -78,7 +78,7 @@ export function FloatingDetailPanel({ title, description, onClose, navigation, s
               <ChevronLeft aria-hidden="true" />
             </Button>
             {navigation.showCount !== false && (
-              <span className="whitespace-nowrap px-1.5 text-body-sm tabular-nums text-foreground" aria-live="polite">
+              <span className="whitespace-nowrap px-1.5 text-body-sm text-foreground" aria-live="polite">
                 {navigation.index} de {navigation.total}
               </span>
             )}

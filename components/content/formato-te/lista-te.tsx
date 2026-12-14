@@ -67,13 +67,13 @@ export function ListaTE({ filas, onQuitar }: ListaTEProps) {
             const extra = horasDe(fila.extraordinaria)
             return (
               <TableRow key={fila.id}>
-                <TableCell className="text-body-sm tabular-nums text-foreground">{fila.numero}</TableCell>
+                <TableCell className="text-body-sm text-foreground">{fila.numero}</TableCell>
                 {/* Solo el nombre: el puesto se ve en la vista previa. */}
                 <Pista texto={nombrePropio(fila.nombre)}><TableCell className="truncate text-label-sm text-foreground">{nombrePropio(fila.nombre)}</TableCell></Pista>
-                <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground @4xl:table-cell">{isoATexto(fila.fecha)}</TableCell>
-                <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground @2xl:table-cell">{textoJornada(fila.ordinaria)}</TableCell>
-                <TableCell className="text-body-sm tabular-nums text-foreground">{textoJornada(fila.extraordinaria)}</TableCell>
-                <TableCell className="text-right text-body-sm tabular-nums text-foreground">{extra ? textoHoras(extra) : "-"}</TableCell>
+                <TableCell className="hidden text-body-sm text-muted-foreground @4xl:table-cell">{isoATexto(fila.fecha)}</TableCell>
+                <TableCell className="hidden text-body-sm text-muted-foreground @2xl:table-cell">{textoJornada(fila.ordinaria)}</TableCell>
+                <TableCell className="text-body-sm text-foreground">{textoJornada(fila.extraordinaria)}</TableCell>
+                <TableCell className="text-right text-body-sm text-foreground">{extra ? textoHoras(extra) : "-"}</TableCell>
                 <TableCell className="px-1 py-0 text-center">
                   <Button type="button" variant="ghost" size="sm" className="w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive"
                     aria-label={`Quitar a ${nombrePropio(fila.nombre)}`} onClick={() => onQuitar(fila.id)}>

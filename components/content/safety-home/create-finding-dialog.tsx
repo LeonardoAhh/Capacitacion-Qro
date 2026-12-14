@@ -194,7 +194,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <Label htmlFor="finding-title">Título</Label>
-          <span className="text-body-sm tabular-nums text-muted-foreground">{title.length}/{MAX_FINDING_TITLE_LENGTH}</span>
+          <span className="text-body-sm text-muted-foreground">{title.length}/{MAX_FINDING_TITLE_LENGTH}</span>
         </div>
         <Input
           id="finding-title"
@@ -210,7 +210,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <Label htmlFor="finding-description">Descripción</Label>
-          <span className="text-body-sm tabular-nums text-muted-foreground">{description.length}/{MAX_FINDING_DESCRIPTION_LENGTH}</span>
+          <span className="text-body-sm text-muted-foreground">{description.length}/{MAX_FINDING_DESCRIPTION_LENGTH}</span>
         </div>
         <Textarea
           id="finding-description"
@@ -281,7 +281,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
 
   const captureStrip = capturePhotos.length > 0 && (
     <div className="space-y-2">
-      <p className="text-label-sm text-foreground">Fotos del recorrido <span className="tabular-nums text-muted-foreground">· {capturePhotos.length}</span></p>
+      <p className="text-label-sm text-foreground">Fotos del recorrido <span className="text-muted-foreground">· {capturePhotos.length}</span></p>
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         {capturePhotos.map((photo, index) => (
           <li key={photo.id}>

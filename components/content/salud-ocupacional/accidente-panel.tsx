@@ -27,7 +27,7 @@ function Dato({ label, children }: { label: string; children: ReactNode }) {
 
 function incapacidadTexto(accidente: Accidente) {
   if (!accidente.riesgoTrabajo) return "No aplica"
-  if (accidente.incapacidad && accidente.diasIncapacidad) return <span className="tabular-nums">{dias(accidente.diasIncapacidad)}</span>
+  if (accidente.incapacidad && accidente.diasIncapacidad) return dias(accidente.diasIncapacidad)
   return accidente.incapacidad === false ? "Sin incapacidad" : <span className="font-normal text-muted-foreground">Sin registrar</span>
 }
 
@@ -47,7 +47,7 @@ function AtencionItem({ atencion, accidente }: { atencion: (typeof ATENCIONES)[n
         <div className="flex items-center justify-between gap-2">
           <p className="min-w-0 truncate text-label-sm text-foreground">{atencion.label}</p>
           {pasos.length > 0 && (
-            <span className={cn("shrink-0 text-body-sm tabular-nums", hechos === pasos.length ? "text-success" : "text-muted-foreground")}>
+            <span className={cn("shrink-0 text-body-sm", hechos === pasos.length ? "text-success" : "text-muted-foreground")}>
               {hechos === pasos.length ? "Completo" : `${hechos} de ${pasos.length}`}
             </span>
           )}
@@ -97,7 +97,7 @@ export function AccidentePanel({ accidente, navigation, onClose }: {
       navigation={navigation}
       header={
         <div className="grid gap-1">
-          <p className="text-body-sm tabular-nums text-muted-foreground">
+          <p className="text-body-sm text-muted-foreground">
             #{accidente.numeroEmpleado} · {formatDiaCompleto(accidente.fecha)}
           </p>
           <h2 className="break-words text-heading-md text-foreground sm:text-heading-lg">{accidente.colaborador}</h2>

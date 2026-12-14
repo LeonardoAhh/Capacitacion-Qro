@@ -236,7 +236,7 @@ function EstadoGeneracion({ etapa }: { etapa: Etapa }) {
           <Spinner className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0">
             <p className="text-label-sm text-foreground">{texto}</p>
-            {detalle && <p className="text-body-sm tabular-nums text-muted-foreground">{detalle}</p>}
+            {detalle && <p className="text-body-sm text-muted-foreground">{detalle}</p>}
           </div>
         </div>
         <Progress value={avance} className="h-1" aria-label={detalle ? `${texto}: ${detalle}` : texto} />

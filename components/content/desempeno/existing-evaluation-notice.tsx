@@ -22,7 +22,7 @@ export function ExistingEvaluationNotice({ evaluation }: { evaluation: SavedEval
       </div>
       {evaluation.calificacion !== null && <div className="shrink-0 text-right">
         <p className="text-body-sm text-muted-foreground">Calificación</p>
-        <p className="text-heading-md tabular-nums">{Math.round(evaluation.calificacion)}%</p>
+        <p className="text-heading-md">{Math.round(evaluation.calificacion)}%</p>
       </div>}
     </CardContent>
   </Card>

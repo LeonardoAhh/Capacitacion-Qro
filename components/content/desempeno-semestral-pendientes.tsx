@@ -117,9 +117,9 @@ export default function DesempenoSemestralPendientes({ periodo, loading, deptGro
                 ]} />
               </TableCell>
               <Pista texto={nombrePropio(item.puesto) ?? undefined}><TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{nombrePropio(item.puesto)}</TableCell></Pista>
-              <TableCell className="hidden truncate text-body-sm tabular-nums text-muted-foreground lg:table-cell">{ingreso}</TableCell>
+              <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{ingreso}</TableCell>
               <TableCell><Badge variant={estado.variant} size="sm">{estado.label}</Badge></TableCell>
-              <TableCell className="hidden text-right text-label-sm tabular-nums text-foreground sm:table-cell">
+              <TableCell className="hidden text-right text-label-sm text-foreground sm:table-cell">
                 {/* Sin calificación la celda queda vacía; el estado ya lo explica. */}
                 {item.estado === "completado" ? `${item.calificacion}%` : <span className="sr-only">Sin calificación</span>}
               </TableCell>

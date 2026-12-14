@@ -107,7 +107,7 @@ function EvaluacionesSection({ empleado }: { empleado: EmpleadoPromocion }) {
         return (
           <li key={`${evaluacion.fecha}-${index}`} className="flex min-h-(--control-height) items-center gap-3 py-3 first:pt-0 last:pb-0">
             <div className="grid min-w-0 flex-1 gap-0.5">
-              <p className="text-body-md tabular-nums text-foreground">
+              <p className="text-body-md text-foreground">
                 {formatDate(evaluacion.fecha)}
                 {evaluacion.periodo && <span className="text-muted-foreground"> · {evaluacion.periodo}</span>}
               </p>
@@ -118,7 +118,7 @@ function EvaluacionesSection({ empleado }: { empleado: EmpleadoPromocion }) {
             <Badge
               variant={variant}
               size="sm"
-              className="shrink-0 tabular-nums"
+              className="shrink-0"
               aria-label={`Calificación: ${evaluacion.calificacion}`}
             >
               {evaluacion.calificacion}
@@ -196,14 +196,14 @@ export function PromDetalleModal({ empleado, navigation, onClose }: {
               <ChartNoAxesColumnIncreasing aria-hidden="true" />
               Evaluaciones
               {empleado.evaluaciones.length > 0 && (
-                <span className="tabular-nums text-muted-foreground">· {empleado.evaluaciones.length}</span>
+                <span className="text-muted-foreground">· {empleado.evaluaciones.length}</span>
               )}
             </TabsTrigger>
             <TabsTrigger value="cursos">
               <BookOpen aria-hidden="true" />
               Cursos
               {cursosFaltantes > 0 && (
-                <span className="tabular-nums text-muted-foreground">· {cursosFaltantes}</span>
+                <span className="text-muted-foreground">· {cursosFaltantes}</span>
               )}
             </TabsTrigger>
           </TabsList>

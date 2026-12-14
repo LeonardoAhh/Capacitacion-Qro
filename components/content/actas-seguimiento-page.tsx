@@ -53,7 +53,7 @@ function revision(acta: ActaSeguimiento) {
 function RevisionFecha({ acta }: { acta: ActaSeguimiento }) {
   const { tone, label } = revision(acta)
   if (!acta.fecha_seguimiento) return <span className="text-muted-foreground">-</span>
-  return <span className={cn("tabular-nums", tone)}>
+  return <span className={tone}>
     <time dateTime={acta.fecha_seguimiento}>{formatDate(acta.fecha_seguimiento)}</time>
     {label && <span className="sr-only"> ({label})</span>}
   </span>
@@ -78,7 +78,7 @@ function ActaDetalle({ acta, canEdit, canDelete, onClose, onChangeEstatus, onDel
       <dl className="grid grid-cols-2 gap-4">
         <div>
           <dt className="text-label-sm text-muted-foreground">Fecha</dt>
-          <dd className="text-body-md tabular-nums text-foreground">{formatDate(acta.fecha)}</dd>
+          <dd className="text-body-md text-foreground">{formatDate(acta.fecha)}</dd>
         </div>
         <div>
           <dt className="text-label-sm text-muted-foreground">Revisión</dt>
@@ -171,7 +171,7 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
     <>
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-end gap-2">
-            {vencidos > 0 && <Badge variant="destructive" size="sm" className="tabular-nums">{vencidos} {vencidos === 1 ? "revisión vencida" : "revisiones vencidas"}</Badge>}
+            {vencidos > 0 && <Badge variant="destructive" size="sm">{vencidos} {vencidos === 1 ? "revisión vencida" : "revisiones vencidas"}</Badge>}
         </div>
 
         {loading ? (
@@ -202,11 +202,11 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
                         className="block w-full truncate rounded-md text-left text-label-sm text-foreground">
                         {acta.descripcion || "Sin descripción"}
                       </button>
-                      <span className="block truncate text-body-sm tabular-nums text-muted-foreground sm:hidden">
+                      <span className="block truncate text-body-sm text-muted-foreground sm:hidden">
                         {formatDate(acta.fecha)}{acta.fecha_seguimiento && <> · Revisión <RevisionFecha acta={acta} /></>}
                       </span>
                     </TableCell>
-                    <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground sm:table-cell">
+                    <TableCell className="hidden text-body-sm text-muted-foreground sm:table-cell">
                       <time dateTime={acta.fecha}>{formatDate(acta.fecha)}</time>
                     </TableCell>
                     <TableCell className="hidden text-body-sm sm:table-cell"><RevisionFecha acta={acta} /></TableCell>

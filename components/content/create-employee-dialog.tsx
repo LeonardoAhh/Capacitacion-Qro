@@ -155,7 +155,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
       <ModalViews view={enPlantilla ? "confirmar" : `paso-${paso}`} direction={direccion} focusOnEnter={Boolean(enPlantilla)}>
         {enPlantilla ? (
           <p className="text-body-md text-muted-foreground">
-            El número <span className="tabular-nums text-foreground">{numero.trim()}</span> es de{" "}
+            El número <span className="text-foreground">{numero.trim()}</span> es de{" "}
             <span className="text-foreground">{enPlantilla}</span>. Si continúas, se registra como nuevo ingreso y se le
             piden sus evaluaciones de desempeño de nuevo ingreso.
           </p>

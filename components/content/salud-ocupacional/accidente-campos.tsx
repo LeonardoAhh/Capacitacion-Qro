@@ -20,7 +20,7 @@ export function CampoDias({ id, label, hint, value, onChange }: {
   return (
     <div className={FIELD}>
       <Label htmlFor={id}>{label}{hint && <span className="font-normal text-muted-foreground"> · {hint}</span>}</Label>
-      <Input id={id} inputMode="numeric" autoComplete="off" maxLength={String(DIAS_MAX).length} className="w-24 tabular-nums"
+      <Input id={id} inputMode="numeric" autoComplete="off" maxLength={String(DIAS_MAX).length} className="w-24"
         value={value} onChange={event => onChange(event.target.value.replace(/\D/g, ""))} />
     </div>
   )

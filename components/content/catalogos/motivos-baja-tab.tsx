@@ -63,7 +63,7 @@ export function MotivosBajaTab() {
         <div className="space-y-6 dense:space-y-4">
           {grupos.map(([tipo, lista], indice) => (
             <section key={tipo} aria-labelledby={`motivos-tipo-${indice}`} className="space-y-2">
-              <h2 id={`motivos-tipo-${indice}`} className={SECCION}>{tipo} <span className="tabular-nums">{lista.length}</span></h2>
+              <h2 id={`motivos-tipo-${indice}`} className={SECCION}>{tipo} {lista.length}</h2>
               <Card className="min-w-0 overflow-hidden">
                 <Table className="table-fixed">
                   <caption className="sr-only">Motivos de {tipo}</caption>

@@ -78,7 +78,7 @@ export function TourPopover({ open, steps, finishLabel = "Entendido", onSkip, on
           onInteractOutside={event => event.preventDefault()}>
           <div key={index} className="step-enter space-y-1.5">
             {steps.length > 1 && (
-              <p className="text-body-sm tabular-nums text-muted-foreground" aria-live="polite">Paso {index + 1} de {steps.length}</p>
+              <p className="text-body-sm text-muted-foreground" aria-live="polite">Paso {index + 1} de {steps.length}</p>
             )}
             <p className="text-label-sm text-foreground">{paso.title}</p>
             <div className="text-body-sm text-muted-foreground">{paso.description}</div>

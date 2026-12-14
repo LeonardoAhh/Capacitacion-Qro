@@ -300,7 +300,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
             placeholder="0 a 10"
             disabled={saving}
             aria-invalid={calificacionInvalida || undefined}
-            className={cn(CONTROL, "tabular-nums")}
+            className={CONTROL}
             value={calificacion}
             onChange={event => setCalificacion(limpiarCalificacionInput(event.target.value))}
             onKeyDown={event => {
@@ -392,7 +392,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                   const invalida = fila.calificacion.trim() !== "" && leerCalificacion(fila.calificacion) === undefined
                   return (
                     <TableRow key={fila.id}>
-                      <TableCell className="text-body-sm tabular-nums text-foreground">{fila.numero}</TableCell>
+                      <TableCell className="text-body-sm text-foreground">{fila.numero}</TableCell>
                       <TableCell className="min-w-0">
                         <Pista texto={nombrePropio(fila.nombre)}><span className="block truncate text-label-sm text-foreground">{nombrePropio(fila.nombre)}</span></Pista>
                         <Pista texto={fila.cursoNombre}><span className="block truncate text-body-sm text-muted-foreground @2xl:hidden">
@@ -402,7 +402,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                       <Pista texto={fila.cursoNombre}><TableCell className="hidden truncate text-body-sm text-muted-foreground @2xl:table-cell">
                         {fila.cursoNombre}
                       </TableCell></Pista>
-                      <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground @3xl:table-cell">
+                      <TableCell className="hidden text-body-sm text-muted-foreground @3xl:table-cell">
                         {isoATexto(fila.fecha)}
                       </TableCell>
                       <TableCell className="py-1 text-right">
@@ -415,7 +415,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                           placeholder="-"
                           value={fila.calificacion}
                           onChange={event => actualizarCalificacionFila(fila.id, event.target.value)}
-                          className="ml-auto h-(--control-height-sm) w-20 text-right text-body-sm tabular-nums"
+                          className="ml-auto h-(--control-height-sm) w-20 text-right text-body-sm"
                         />
                       </TableCell>
                       <TableCell className="px-1 py-0 text-center">

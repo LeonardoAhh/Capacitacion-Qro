@@ -96,7 +96,7 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
               <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="truncate">{selectedCourseName}</span>
             </span>
-            <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">
+            <span className="shrink-0 text-body-sm text-muted-foreground">
               {auditData.length === 0
                 ? "Sin registros"
                 : `${auditData.length.toLocaleString("es-MX")} registro${auditData.length !== 1 ? "s" : ""}`}

@@ -70,7 +70,7 @@ export function IngresosEmployeeSelectionDialog({
           <Checkbox id={allId} checked={todos ? true : seleccionadosVisibles > 0 ? "indeterminate" : false}
             onCheckedChange={toggleVisibles} disabled={!visibles.length} />
           {query.trim() ? "Todos los resultados" : "Todos"}
-          <span className="ml-auto text-body-sm font-normal tabular-nums text-muted-foreground">
+          <span className="ml-auto text-body-sm font-normal text-muted-foreground">
             {seleccionadosVisibles} de {visibles.length}
           </span>
         </label>

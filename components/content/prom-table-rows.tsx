@@ -20,7 +20,7 @@ import { getPromotionRowView } from "@/lib/promociones/table-view"
 import { AptitudBadge } from "./prom-shared"
 import { PromAccionesMenu } from "./prom-acciones-menu"
 
-const NUMBER = "text-right text-body-sm tabular-nums"
+const NUMBER = "text-right text-body-sm"
 
 interface Handlers {
   onVerDetalle: (emp: EmpleadoPromocion) => void

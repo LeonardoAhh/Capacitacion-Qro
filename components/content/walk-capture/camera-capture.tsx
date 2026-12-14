@@ -133,7 +133,7 @@ export function CameraCapture({ area, onAreaChange, total, ultima, onShot, onNot
             {ultima && <button type="button" onClick={onClose} aria-label={`Ver las ${total} fotos del recorrido`}
               className="grid cursor-pointer justify-items-center gap-1">
               <BlobImage blob={ultima.foto} alt="" className="size-12 rounded-md border border-border bg-muted object-cover" />
-              <span className="text-body-sm tabular-nums text-foreground">{total}</span>
+              <span className="text-body-sm text-foreground">{total}</span>
             </button>}
           </div>
           {/* Disparador circular por convención de cámara (excepción al radio de 6px de los controles). */}

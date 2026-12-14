@@ -50,7 +50,7 @@ export function DesempenoGuia({ open, onClose }: DesempenoGuiaProps) {
           <DialogDescription className="sr-only">
             Practica cada sección de una evaluación con datos ficticios. Ningún dato se guarda.
           </DialogDescription>
-          <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground" aria-live="polite">
+          <span className="shrink-0 text-body-sm text-muted-foreground" aria-live="polite">
             Paso {step} de {TUTORIAL_STEPS_COUNT}
           </span>
           <Button type="button" variant="ghost" size="icon" className="shrink-0" onClick={handleClose} aria-label="Salir de la práctica">

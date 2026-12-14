@@ -177,7 +177,7 @@ function DesempenoSearchContent() {
   const actions = <>
         {context.modoEdicion && data && <Badge variant="secondary">Editando</Badge>}
         {/* Avance compacto, como en el encabezado de los modales. */}
-        {data && !saveSuccess && step !== null && <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground" aria-live="polite">
+        {data && !saveSuccess && step !== null && <span className="shrink-0 text-body-sm text-muted-foreground" aria-live="polite">
           Paso {step} de {EVALUATION_STEPS.length}
         </span>}
         {data && !saveSuccess && step !== null && <HelpPopover label="Instrucciones del paso">{EVALUATION_STEP_HELP[step - 1]}</HelpPopover>}

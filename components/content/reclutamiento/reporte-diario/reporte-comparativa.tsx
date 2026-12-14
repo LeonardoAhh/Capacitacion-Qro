@@ -57,7 +57,7 @@ export function ReporteComparativa() {
   return (
     <section aria-labelledby="comparativa-title" className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
       <h2 id="comparativa-title" className="sr-only">Comparativa</h2>
-      {parametros && <p className="text-body-sm tabular-nums text-muted-foreground">Meta de ausentismo: {parametros.meta_ausentismo}%</p>}
+      {parametros && <p className="text-body-sm text-muted-foreground">Meta de ausentismo: {parametros.meta_ausentismo}%</p>}
 
       {error || errorParametros ? (
         <EmptyState title="No se pudieron cargar los reportes" description="Revisa tu conexión."

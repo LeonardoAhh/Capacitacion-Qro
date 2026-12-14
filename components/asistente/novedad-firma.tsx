@@ -79,11 +79,11 @@ function MuestraLockers() {
   return (
     <div className="space-y-1.5 rounded-md border bg-card px-3 py-2">
       <div className="flex items-center justify-between gap-2 text-body-sm">
-        <span className="tabular-nums text-foreground">Locker 67 · Playera L · Calzado 24</span>
+        <span className="text-foreground">Locker 67 · Playera L · Calzado 24</span>
         <Badge variant="success" size="sm">Ocupado</Badge>
       </div>
       <div className="flex items-center justify-between gap-2 border-t pt-1.5 text-body-sm">
-        <span className="tabular-nums text-muted-foreground">Locker 19 · Liberado por baja</span>
+        <span className="text-muted-foreground">Locker 19 · Liberado por baja</span>
         <Badge variant="info" size="sm">Disponible</Badge>
       </div>
     </div>
@@ -95,7 +95,7 @@ function MuestraUniformes() {
   return (
     <div className="space-y-1.5 rounded-md border bg-card px-3 py-2">
       <div className="flex items-center justify-between gap-2 text-body-sm">
-        <span className="tabular-nums text-foreground">Nuevo ingreso (30 días) · Cuello redondo</span>
+        <span className="text-foreground">Nuevo ingreso (30 días) · Cuello redondo</span>
         <Badge variant="warning" size="sm">Pendiente</Badge>
       </div>
       <div className="flex items-center justify-between gap-2 border-t pt-1.5 text-body-sm text-muted-foreground">

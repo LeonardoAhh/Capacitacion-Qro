@@ -73,10 +73,10 @@ export default function SircePage() {
             <TableBody>
               {FILAS_MUESTRA.map((fila, idx) => (
                 <TableRow key={idx} className="hover:bg-transparent">
-                  <TableCell className="truncate text-body-sm tabular-nums text-muted-foreground">{fila.curp}</TableCell>
+                  <TableCell className="truncate text-body-sm text-muted-foreground">{fila.curp}</TableCell>
                   <TableCell className="truncate text-body-sm text-foreground">{fila.colaborador}</TableCell>
                   <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{fila.curso}</TableCell>
-                  <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground sm:table-cell">{fila.horas}</TableCell>
+                  <TableCell className="hidden text-body-sm text-muted-foreground sm:table-cell">{fila.horas}</TableCell>
                   <TableCell>
                     {fila.listo
                       ? <Badge variant="success" size="sm" icon={BadgeCheck}>Listo</Badge>

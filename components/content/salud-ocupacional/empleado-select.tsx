@@ -52,13 +52,13 @@ export function EmpleadoSelect({ id, value, onChange, invalid }: {
   const opciones = resultados.map(empleado => ({
     value: empleado.numero,
     label: `#${empleado.numero} · ${nombrePropio(empleado.nombre)}`,
-    content: <><span className="tabular-nums text-muted-foreground">#{empleado.numero}</span> · {nombrePropio(empleado.nombre)}</>,
+    content: <><span className="text-muted-foreground">#{empleado.numero}</span> · {nombrePropio(empleado.nombre)}</>,
     description: nombrePropio(empleado.puesto) || nombrePropio(empleado.departamento) || undefined,
   }))
 
   return (
     <Combobox id={id} invalid={invalid} options={opciones} value={value?.numero ?? null}
-      valueLabel={value && <><span className="tabular-nums text-muted-foreground">#{value.numero}</span> · {nombrePropio(value.nombre)}</>}
+      valueLabel={value && <><span className="text-muted-foreground">#{value.numero}</span> · {nombrePropio(value.nombre)}</>}
       onSelect={numeroElegido => {
         const empleado = resultados.find(r => r.numero === numeroElegido)
         if (empleado) onChange({ numero: empleado.numero, nombre: empleado.nombre })

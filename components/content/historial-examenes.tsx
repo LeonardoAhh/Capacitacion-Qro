@@ -125,10 +125,10 @@ export default function HistorialExamenesContent() {
                       <span className="block truncate text-body-sm text-muted-foreground md:hidden">{folio}</span>
                       <span className="hidden truncate text-body-sm text-muted-foreground md:block">{nombrePropio(ex.departamento)}</span>
                     </TableCell>
-                    <TableCell className="hidden truncate text-body-sm tabular-nums text-foreground md:table-cell">{folio}</TableCell>
+                    <TableCell className="hidden truncate text-body-sm text-foreground md:table-cell">{folio}</TableCell>
                     <TableCell className="text-body-sm text-foreground">Categoría {ex.categoria_destino}</TableCell>
                     <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{formatFechaExamen(ex.created_at)}</TableCell>
-                    <TableCell className="hidden text-right text-body-sm tabular-nums text-foreground sm:table-cell">{ex.preguntas.length}</TableCell>
+                    <TableCell className="hidden text-right text-body-sm text-foreground sm:table-cell">{ex.preguntas.length}</TableCell>
                     <TableCell className="px-1 text-center" onClick={event => event.stopPropagation()}>
                       <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive"
                         aria-label={`Eliminar examen ${folio}`}

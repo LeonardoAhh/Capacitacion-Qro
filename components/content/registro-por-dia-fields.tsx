@@ -83,7 +83,7 @@ export function RegistroPorDiaFields({ captura, formId }: { captura: CapturaPorD
               disabled={saving}
               aria-invalid={Boolean(error) || undefined}
               aria-describedby={describedBy}
-              className="tabular-nums"
+             
             />
           </div>
         )}
@@ -102,7 +102,7 @@ export function RegistroPorDiaFields({ captura, formId }: { captura: CapturaPorD
             disabled={saving}
             aria-invalid={Boolean(error) || undefined}
             aria-describedby={describedBy}
-            className="tabular-nums"
+           
           />
         </div>}
       </div>

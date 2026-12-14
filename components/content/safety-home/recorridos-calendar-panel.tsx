@@ -203,7 +203,7 @@ export function RecorridosCalendarPanel({ hallazgos, capturas }: {
                         key={fecha}
                         aria-label={`${formatFechaCorta(fecha)}, sin recorrido`}
                         className={cn(
-                          "flex min-h-11 flex-col items-center justify-center rounded-md border text-body-sm tabular-nums sm:min-h-14",
+                          "flex min-h-11 flex-col items-center justify-center rounded-md border text-body-sm sm:min-h-14",
                           esHoy
                             ? "border-border bg-muted/60 font-medium text-foreground"
                             : "border-transparent text-muted-foreground",
@@ -237,11 +237,11 @@ export function RecorridosCalendarPanel({ hallazgos, capturas }: {
                           : "border-primary bg-card text-foreground hover:bg-accent",
                       )}
                     >
-                      <span className="text-label-sm tabular-nums">{numero}</span>
+                      <span className="text-label-sm">{numero}</span>
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "text-body-sm tabular-nums",
+                          "text-body-sm",
                           seleccionado ? "text-primary-foreground/90" : "text-muted-foreground",
                         )}
                       >
@@ -271,7 +271,7 @@ export function RecorridosCalendarPanel({ hallazgos, capturas }: {
                     <p className="text-label-sm text-foreground">
                       {nombreDiaSemana(diaActivo.fecha)} {formatFechaCorta(diaActivo.fecha)}
                     </p>
-                    <p className="text-body-sm tabular-nums text-muted-foreground">
+                    <p className="text-body-sm text-muted-foreground">
                       {[
                         diaActivo.hallazgos > 0 ? plural(diaActivo.hallazgos, "hallazgo", "hallazgos") : null,
                         diaActivo.fotosPendientes > 0 ? plural(diaActivo.fotosPendientes, "foto sin clasificar", "fotos sin clasificar") : null,

@@ -53,7 +53,7 @@ export function HeroPreview() {
                     className={cn("relative flex h-(--control-height) w-full min-w-0 items-center justify-center gap-1.5 px-2 text-body-sm transition-colors",
                       " focus-inset",
                       active ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
-                    <span className={cn("text-label-sm tabular-nums", active && "text-primary-text")}>{stepNumber(stepIndex)}</span>
+                    <span className={cn("text-label-sm", active && "text-primary-text")}>{stepNumber(stepIndex)}</span>
                     <span className="hidden truncate md:inline">{step.label}</span>
                     {/* Barra del paso activo: se llena mientras corre el tiempo del paso. */}
                     {active && (

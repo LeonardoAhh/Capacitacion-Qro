@@ -18,7 +18,7 @@ export function EmployeeNumberInput({ onValueChange, className, ...props }: Empl
       autoComplete="off"
       maxLength={NUMERO_EMPLEADO_MAX}
       {...props}
-      className={cn("tabular-nums", className)}
+      className={className}
       onChange={event => onValueChange(limpiarNumeroEmpleado(event.target.value))}
     />
   )

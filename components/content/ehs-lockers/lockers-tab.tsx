@@ -298,7 +298,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
       <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">
         {employee.puesto ? nombrePropio(employee.puesto) : "-"}
       </TableCell>
-      <TableCell className="hidden whitespace-nowrap px-2 text-body-sm tabular-nums text-muted-foreground xl:table-cell">
+      <TableCell className="hidden whitespace-nowrap px-2 text-body-sm text-muted-foreground xl:table-cell">
         {hireDateLabel ?? "-"}
       </TableCell>
       <TableCell className="px-2">
@@ -317,7 +317,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
                 e.currentTarget.blur()
               }
             }}
-            className="w-24 px-2 tabular-nums md:h-(--control-height-sm)"
+            className="w-24 px-2 md:h-(--control-height-sm)"
           />
           {savingField === "locker" && <Spinner className="size-3.5 text-muted-foreground" label="Guardando locker" />}
         </div>
@@ -383,7 +383,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
                 e.currentTarget.blur()
               }
             }}
-            className="w-14 px-2 text-center tabular-nums md:h-(--control-height-sm)"
+            className="w-14 px-2 text-center md:h-(--control-height-sm)"
           />
           {savingField === "sizes" && <Spinner className="size-3.5 text-muted-foreground" label="Guardando tallas" />}
         </div>
@@ -406,7 +406,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
               </DropdownMenuTrigger>
             </Pista>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel className="tabular-nums">
+              <DropdownMenuLabel>
                 Cupo: {entitlement.shirtUsed}/{SHIRT_QUOTA} playera · {entitlement.shoeUsed}/{SHOE_QUOTA} calzado
               </DropdownMenuLabel>
               {tallaPlayera && (
@@ -435,7 +435,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
                       className="justify-between gap-4"
                     >
                       <span>{MOTIVO_LABELS[entitlement.cycleKind]} (-1)</span>
-                      <span className="text-body-sm tabular-nums text-muted-foreground">
+                      <span className="text-body-sm text-muted-foreground">
                         Disp: {shirtCycleStockQty ?? 0}
                       </span>
                     </DropdownMenuItem>
@@ -449,7 +449,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
                         <span>
                           {MOTIVO_LABELS[entitlement.cycleKind]} restantes (-{entitlement.shirtRemaining})
                         </span>
-                        <span className="text-body-sm tabular-nums text-muted-foreground">
+                        <span className="text-body-sm text-muted-foreground">
                           Disp: {shirtCycleStockQty ?? 0}
                         </span>
                       </DropdownMenuItem>
@@ -464,7 +464,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
                           ? "Cambio por desgaste (-1)"
                           : "Desgaste (adelanta prox. ciclo)"}
                       </span>
-                      <span className="text-body-sm tabular-nums text-muted-foreground">
+                      <span className="text-body-sm text-muted-foreground">
                         Disp: {shirtSaleStockQty ?? 0}
                       </span>
                     </DropdownMenuItem>
@@ -474,7 +474,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
                       className="justify-between gap-4"
                     >
                       <span>Venta (-1, sin cupo)</span>
-                      <span className="text-body-sm tabular-nums text-muted-foreground">
+                      <span className="text-body-sm text-muted-foreground">
                         Disp: {shirtSaleStockQty ?? 0}
                       </span>
                     </DropdownMenuItem>
@@ -496,7 +496,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
                       className="justify-between gap-4"
                     >
                       <span>{MOTIVO_LABELS[entitlement.cycleKind]} (-1)</span>
-                      <span className="text-body-sm tabular-nums text-muted-foreground">
+                      <span className="text-body-sm text-muted-foreground">
                         Disp: {shoeCycleStockQty ?? 0}
                       </span>
                     </DropdownMenuItem>
@@ -510,7 +510,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
                           ? "Cambio por desgaste (-1)"
                           : "Desgaste (adelanta prox. ciclo)"}
                       </span>
-                      <span className="text-body-sm tabular-nums text-muted-foreground">
+                      <span className="text-body-sm text-muted-foreground">
                         Disp: {shoeSaleStockQty ?? 0}
                       </span>
                     </DropdownMenuItem>
@@ -520,7 +520,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
                       className="justify-between gap-4"
                     >
                       <span>Venta (-1, sin cupo)</span>
-                      <span className="text-body-sm tabular-nums text-muted-foreground">
+                      <span className="text-body-sm text-muted-foreground">
                         Disp: {shoeSaleStockQty ?? 0}
                       </span>
                     </DropdownMenuItem>
@@ -577,7 +577,7 @@ function EmployeeMobileItem(props: EmployeeInlineRowProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel className="tabular-nums">
+              <DropdownMenuLabel>
                 Cupo: {entitlement.shirtUsed}/{SHIRT_QUOTA} playera · {entitlement.shoeUsed}/{SHOE_QUOTA} calzado
               </DropdownMenuLabel>
               {tallaPlayera && (
@@ -596,7 +596,7 @@ function EmployeeMobileItem(props: EmployeeInlineRowProps) {
                       className="justify-between gap-4"
                     >
                       <span>{MOTIVO_LABELS[entitlement.cycleKind]} (-1)</span>
-                      <span className="text-body-sm tabular-nums text-muted-foreground">Disp: {shirtCycleStockQty ?? 0}</span>
+                      <span className="text-body-sm text-muted-foreground">Disp: {shirtCycleStockQty ?? 0}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       disabled={(shirtSaleStockQty ?? 0) <= 0}
@@ -604,7 +604,7 @@ function EmployeeMobileItem(props: EmployeeInlineRowProps) {
                       className="justify-between gap-4"
                     >
                       <span>Desgaste (-1)</span>
-                      <span className="text-body-sm tabular-nums text-muted-foreground">Disp: {shirtSaleStockQty ?? 0}</span>
+                      <span className="text-body-sm text-muted-foreground">Disp: {shirtSaleStockQty ?? 0}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       disabled={(shirtSaleStockQty ?? 0) <= 0}
@@ -612,7 +612,7 @@ function EmployeeMobileItem(props: EmployeeInlineRowProps) {
                       className="justify-between gap-4"
                     >
                       <span>Venta (-1)</span>
-                      <span className="text-body-sm tabular-nums text-muted-foreground">Disp: {shirtSaleStockQty ?? 0}</span>
+                      <span className="text-body-sm text-muted-foreground">Disp: {shirtSaleStockQty ?? 0}</span>
                     </DropdownMenuItem>
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
@@ -632,7 +632,7 @@ function EmployeeMobileItem(props: EmployeeInlineRowProps) {
                       className="justify-between gap-4"
                     >
                       <span>{MOTIVO_LABELS[entitlement.cycleKind]} (-1)</span>
-                      <span className="text-body-sm tabular-nums text-muted-foreground">Disp: {shoeCycleStockQty ?? 0}</span>
+                      <span className="text-body-sm text-muted-foreground">Disp: {shoeCycleStockQty ?? 0}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       disabled={(shoeSaleStockQty ?? 0) <= 0}
@@ -640,7 +640,7 @@ function EmployeeMobileItem(props: EmployeeInlineRowProps) {
                       className="justify-between gap-4"
                     >
                       <span>Desgaste (-1)</span>
-                      <span className="text-body-sm tabular-nums text-muted-foreground">Disp: {shoeSaleStockQty ?? 0}</span>
+                      <span className="text-body-sm text-muted-foreground">Disp: {shoeSaleStockQty ?? 0}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       disabled={(shoeSaleStockQty ?? 0) <= 0}
@@ -648,7 +648,7 @@ function EmployeeMobileItem(props: EmployeeInlineRowProps) {
                       className="justify-between gap-4"
                     >
                       <span>Venta (-1)</span>
-                      <span className="text-body-sm tabular-nums text-muted-foreground">Disp: {shoeSaleStockQty ?? 0}</span>
+                      <span className="text-body-sm text-muted-foreground">Disp: {shoeSaleStockQty ?? 0}</span>
                     </DropdownMenuItem>
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
@@ -675,7 +675,7 @@ function EmployeeMobileItem(props: EmployeeInlineRowProps) {
                 e.currentTarget.blur()
               }
             }}
-            className="h-(--control-height-sm) px-2 tabular-nums"
+            className="h-(--control-height-sm) px-2"
           />
         </div>
         <div className="flex flex-col gap-0.5">
@@ -736,7 +736,7 @@ function EmployeeMobileItem(props: EmployeeInlineRowProps) {
                 e.currentTarget.blur()
               }
             }}
-            className="h-(--control-height-sm) px-2 text-center tabular-nums"
+            className="h-(--control-height-sm) px-2 text-center"
           />
         </div>
       </div>
@@ -1071,7 +1071,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                 placeholder="Locker (ej. 505)"
                 aria-label="Número de locker disponible"
                 disabled={addingLocker}
-                className="min-w-0 flex-1 tabular-nums sm:w-36 sm:flex-none md:h-(--control-height-sm)"
+                className="min-w-0 flex-1 sm:w-36 sm:flex-none md:h-(--control-height-sm)"
               />
               <Button type="submit" size="sm" loading={addingLocker} disabled={!newLockerNum.trim()}>
                 <Plus aria-hidden="true" />
@@ -1114,7 +1114,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                             ({deptRule.color})
                           </span>
                         </span>
-                        <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">
+                        <span className="shrink-0 text-body-sm text-muted-foreground">
                           {deptStat?.occupied ?? 0}/{deptStat?.eligible ?? group.employees.length}
                         </span>
                       </div>
@@ -1227,7 +1227,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                                   ({deptRule.color})
                                 </span>
                               </span>
-                              <span className="text-body-sm tabular-nums text-muted-foreground">
+                              <span className="text-body-sm text-muted-foreground">
                                 {deptStat?.occupied ?? 0} / {deptStat?.eligible ?? group.employees.length} con locker
                               </span>
                             </div>
@@ -1330,7 +1330,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                     <div key={locker.numero} className="space-y-2 border-b px-3 py-2.5 last:border-b-0">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-label-sm tabular-nums text-foreground">Locker {locker.numero}</span>
+                          <span className="text-label-sm text-foreground">Locker {locker.numero}</span>
                           <Badge variant="info" size="sm">Disponible</Badge>
                         </div>
                         {canEdit && (
@@ -1408,7 +1408,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                     const isBusy = busyLocker === locker.numero
                     return (
                       <TableRow key={locker.numero}>
-                        <TableCell className="text-label-sm tabular-nums">{locker.numero}</TableCell>
+                        <TableCell className="text-label-sm">{locker.numero}</TableCell>
                         <TableCell>
                           <Badge variant="info" size="sm">Disponible</Badge>
                         </TableCell>

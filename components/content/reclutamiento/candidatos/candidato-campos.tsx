@@ -55,7 +55,7 @@ export function CandidatoCampos({ datos, onChange, paso }: { datos: DatosCandida
       {campo("nombre", "Nombre completo",
         <PersonNameInput id={`${id}-nombre`} value={datos.nombre} onValueChange={nombre => set({ nombre })} />, true)}
       {campo("telefono", "Teléfono",
-        <Input id={`${id}-telefono`} type="tel" inputMode="numeric" autoComplete="off" maxLength={10} className="tabular-nums"
+        <Input id={`${id}-telefono`} type="tel" inputMode="numeric" autoComplete="off" maxLength={10}
           value={datos.telefono ?? ""} onChange={event => set({ telefono: event.target.value.replace(/\D/g, "") })} />)}
       {campo("email", "Correo (opcional)",
         <Input id={`${id}-email`} type="email" autoComplete="off" maxLength={254}

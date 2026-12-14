@@ -18,7 +18,7 @@ export function SeguimientoPendiente({ pendientes, className }: {
               <div key={pendiente.key} className="flex items-center gap-2 text-body-sm">
                 <span aria-hidden="true" className="size-2 shrink-0 rounded-sm bg-warning" />
                 <dt className="min-w-0 flex-1 truncate text-muted-foreground">{pendiente.label}</dt>
-                <dd className="tabular-nums text-foreground">{pendiente.total}</dd>
+                <dd className="text-foreground">{pendiente.total}</dd>
               </div>
             ))}
           </dl>

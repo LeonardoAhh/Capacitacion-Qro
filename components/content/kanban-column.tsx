@@ -60,7 +60,7 @@ export function KanbanColumn({ estado, label, tarjetas, miembros, onDropCard, fo
       {/* Izquierda: título y conteo (se agrega con Nueva tarjeta de la barra). Derecha: páginas de la columna (solo si hay más de una). */}
       <header className="flex min-h-(--control-height) items-center gap-1 rounded-md border border-border bg-card pl-3 pr-1">
         <h2 id={titleId} className="text-label-sm text-foreground">{label}</h2>
-        <span className="ml-1 text-body-sm tabular-nums text-muted-foreground">
+        <span className="ml-1 text-body-sm text-muted-foreground">
           {tarjetas.length}<span className="sr-only"> {tarjetas.length === 1 ? "tarjeta" : "tarjetas"}</span>
         </span>
         {totalPages > 1 && (
@@ -70,7 +70,7 @@ export function KanbanColumn({ estado, label, tarjetas, miembros, onDropCard, fo
               onClick={() => setPage(currentPage - 1)} aria-label="Página anterior">
               <ChevronLeft aria-hidden="true" />
             </Button>
-            <span aria-hidden="true" className="text-body-sm tabular-nums text-muted-foreground">{currentPage}/{totalPages}</span>
+            <span aria-hidden="true" className="text-body-sm text-muted-foreground">{currentPage}/{totalPages}</span>
             <Button type="button" variant="ghost" size="xs" className="px-1 text-muted-foreground" disabled={currentPage === totalPages}
               onClick={() => setPage(currentPage + 1)} aria-label="Página siguiente">
               <ChevronRight aria-hidden="true" />

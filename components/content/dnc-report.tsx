@@ -161,12 +161,12 @@ export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, acc
               </div>
               <div className="grid gap-1">
                 <dt className="text-body-sm text-muted-foreground">Fecha de elaboración</dt>
-                <dd className="text-label-sm tabular-nums text-foreground">{formatFecha(reporte.fecha_elaboracion)}</dd>
+                <dd className="text-label-sm text-foreground">{formatFecha(reporte.fecha_elaboracion)}</dd>
               </div>
               {modificacion && (
                 <div className="grid gap-1">
                   <dt className="text-body-sm text-muted-foreground">Última modificación</dt>
-                  <dd className="text-body-md tabular-nums text-muted-foreground">{modificacion}</dd>
+                  <dd className="text-body-md text-muted-foreground">{modificacion}</dd>
                 </div>
               )}
               {canEdit && (

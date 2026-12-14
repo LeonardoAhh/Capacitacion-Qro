@@ -61,10 +61,10 @@ export function PendientesLista({ items, onSelect }: {
             return <TableRow key={`${item.numero}:${item.periodo}:${item.hito_nuevo_ingreso ?? "planta"}`} className="cursor-pointer" onClick={() => onSelect(item)}>
               <TableCell>
                 <EmployeeCell numero={item.numero} nombre={item.nombre} />
-                <span className="block truncate text-body-sm tabular-nums text-muted-foreground">{item.periodo}<span className="md:hidden"> · {tipo}</span></span>
+                <span className="block truncate text-body-sm text-muted-foreground">{item.periodo}<span className="md:hidden"> · {tipo}</span></span>
               </TableCell>
               <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{tipo}</TableCell>
-              <TableCell className="hidden text-body-sm tabular-nums text-muted-foreground sm:table-cell">
+              <TableCell className="hidden text-body-sm text-muted-foreground sm:table-cell">
                 <time dateTime={item.fecha_limite}>{formatDate(item.fecha_limite)}</time>
               </TableCell>
               <TableCell className="text-right">

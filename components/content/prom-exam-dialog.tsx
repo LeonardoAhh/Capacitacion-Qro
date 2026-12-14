@@ -181,12 +181,12 @@ export function PromExamDialog({
           <dl className="flex flex-wrap gap-x-6 gap-y-1.5 text-body-sm text-muted-foreground">
             <div className="flex items-baseline gap-1.5">
               <dt>{EXAM_DIALOG_COPY.attemptsLabel}:</dt>
-              <dd className="font-medium tabular-nums text-foreground">{empleado.intentosExamen ?? 0}</dd>
+              <dd className="font-medium text-foreground">{empleado.intentosExamen ?? 0}</dd>
             </div>
             {empleado.regla?.minCalificacionExamen != null && (
               <div className="flex items-baseline gap-1.5">
                 <dt>{EXAM_DIALOG_COPY.minimumLabel}:</dt>
-                <dd className="font-medium tabular-nums text-foreground">{empleado.regla.minCalificacionExamen}</dd>
+                <dd className="font-medium text-foreground">{empleado.regla.minCalificacionExamen}</dd>
               </div>
             )}
           </dl>

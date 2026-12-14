@@ -61,7 +61,7 @@ export function DncNeedIdentityStep({ form, onChange, cursos, cursosLoading, cur
       <div role="group" aria-labelledby="dnc-puestos-label" className="grid min-w-0 gap-2">
         <div className="flex flex-wrap items-center justify-between gap-x-4">
           <p id="dnc-puestos-label" className="text-label-sm text-foreground">
-            Puestos <span className="text-body-sm tabular-nums text-muted-foreground">· {selectedCount} de {puestos.length}</span>
+            Puestos <span className="text-body-sm text-muted-foreground">· {selectedCount} de {puestos.length}</span>
           </p>
           {puestos.length > 0 && (
             <label className="flex min-h-(--control-height) cursor-pointer items-center gap-2 text-body-md text-foreground">

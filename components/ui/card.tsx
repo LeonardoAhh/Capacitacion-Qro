@@ -18,8 +18,8 @@ const Card = React.forwardRef<
       ref={ref}
       data-slot="card"
       className={cn(
-        // Nivel 2 (flotante) de design.md: borde + sombra suave en capas, la misma de menús y modales.
-        "rounded-xl border bg-card text-card-foreground shadow-(--floating-shadow)",
+        // En reposo casi plana (borde + --card-shadow); solo menús y modales flotan con --floating-shadow.
+        "rounded-xl border bg-card text-card-foreground shadow-(--card-shadow)",
         (interactive ?? Boolean(props.onClick)) &&
           "transition-[box-shadow,transform,border-color] duration-(--motion-fast-duration) hover:-translate-y-px hover:shadow-(--floating-shadow-hover) motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         className

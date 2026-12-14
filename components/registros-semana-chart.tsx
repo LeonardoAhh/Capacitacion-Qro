@@ -134,11 +134,11 @@ function TablaPersonal({ empleados, plural, conMinutos }: { empleados: Registros
         <TableBody>
           {empleados.map(empleado => (
             <TableRow key={empleado.numero}>
-              <TableCell className="tabular-nums text-muted-foreground">{empleado.posicion}</TableCell>
-              <TableCell><span className="tabular-nums">{empleado.numero}</span> · {nombrePropio(empleado.nombre)}</TableCell>
+              <TableCell className="text-muted-foreground">{empleado.posicion}</TableCell>
+              <TableCell>{empleado.numero} · {nombrePropio(empleado.nombre)}</TableCell>
               <TableCell className="text-muted-foreground">{nombrePropio(empleado.departamento)}</TableCell>
-              <TableCell className="text-right tabular-nums">{empleado.cantidad}</TableCell>
-              {conMinutos && <TableCell className="text-right tabular-nums">{empleado.minutos}</TableCell>}
+              <TableCell className="text-right">{empleado.cantidad}</TableCell>
+              {conMinutos && <TableCell className="text-right">{empleado.minutos}</TableCell>}
             </TableRow>
           ))}
         </TableBody>
@@ -274,7 +274,7 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
           {hayDatos && expanded && (
             <div className="min-w-0">
               <p className="text-body-sm text-muted-foreground">{kpiTitulo}</p>
-              <p className="text-heading-lg tabular-nums text-foreground">{kpiValor}</p>
+              <p className="text-heading-lg text-foreground">{kpiValor}</p>
             </div>
           )}
 

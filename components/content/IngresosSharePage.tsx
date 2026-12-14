@@ -115,7 +115,7 @@ export function IngresosSharePage() {
             incluirTodas={topic === "evals" ? incluirTodas : undefined} onIncluirTodasChange={setIncluirTodas} />
           <div className="flex min-h-(--control-height) flex-wrap items-center gap-x-3 gap-y-2">
             <p className="text-body-md text-foreground">
-              <span className="tabular-nums">{employees.length}</span> de <span className="tabular-nums">{filtered.length}</span> empleados
+              {employees.length} de {filtered.length} empleados
             </p>
             <div className="ml-auto flex items-center gap-1">
               {selectedIds && (

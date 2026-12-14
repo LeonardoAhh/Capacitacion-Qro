@@ -25,7 +25,7 @@ export function TablePagination({ page, pageSize, total, onPageChange, label }: 
   const hasta = Math.min(actual * pageSize, total)
   return (
     <div className="flex min-h-(--control-height) items-center gap-3 border-t pl-(--table-cell-padding-x) pr-1">
-      <p className="text-body-sm tabular-nums text-muted-foreground">
+      <p className="text-body-sm text-muted-foreground">
         {NUMERO.format(desde)}–{NUMERO.format(hasta)} de {NUMERO.format(total)}
       </p>
       <div className="ml-auto">

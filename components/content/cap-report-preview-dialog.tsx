@@ -62,7 +62,7 @@ export function CapReportPreviewDialog({
             <FileSpreadsheet className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             {isEmpty ? "Sin datos" : "Capacitación"}
           </span>
-          <span className="text-body-sm tabular-nums text-muted-foreground">
+          <span className="text-body-sm text-muted-foreground">
             {employeeCount.toLocaleString("es-MX")} empleados · {courseCount.toLocaleString("es-MX")} cursos
           </span>
         </div>

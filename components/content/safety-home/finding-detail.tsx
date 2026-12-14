@@ -146,7 +146,7 @@ function FindingDetail({
               </div>
               <div className="min-w-0">
                 <dt className="text-body-sm text-muted-foreground">{FINDING_DATE_LABEL}</dt>
-                <dd className="mt-0.5 text-label-sm tabular-nums text-foreground">{finding.date}</dd>
+                <dd className="mt-0.5 text-label-sm text-foreground">{finding.date}</dd>
               </div>
             </div>
           </dl>

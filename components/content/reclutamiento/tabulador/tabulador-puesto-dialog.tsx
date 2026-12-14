@@ -106,12 +106,12 @@ export function TabuladorPuestoDialog({ puesto, anio, tipo, areas, onClose, onGu
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
             <Label htmlFor={`${id}-diario`}>Sueldo diario</Label>
-            <Input id={`${id}-diario`} inputMode="decimal" autoComplete="off" className="tabular-nums" placeholder="0.00"
+            <Input id={`${id}-diario`} inputMode="decimal" autoComplete="off" placeholder="0.00"
               value={borrador.diario} onChange={event => cambiar({ diario: event.target.value })} />
           </div>
           <div className="space-y-2">
             <Label htmlFor={`${id}-mensual`}>Sueldo mensual</Label>
-            <Input id={`${id}-mensual`} inputMode="decimal" autoComplete="off" className="tabular-nums" placeholder="0.00"
+            <Input id={`${id}-mensual`} inputMode="decimal" autoComplete="off" placeholder="0.00"
               value={borrador.mensual} onChange={event => cambiar({ mensual: event.target.value })} />
           </div>
         </div>

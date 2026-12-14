@@ -257,7 +257,7 @@ export default function DesempenoCumplimientoContent() {
                         className={cn("flex min-h-(--control-height-sm) w-full items-center gap-2 rounded-md px-2 text-left text-body-md transition-colors",
                           current ? "bg-muted text-label-sm text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground")}>
                         <span className="min-w-0 flex-1 truncate">{nombrePropio(group.departamento)}</span>
-                        <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">{group.porcentajeEntregadas}%</span>
+                        <span className="shrink-0 text-body-sm text-muted-foreground">{group.porcentajeEntregadas}%</span>
                       </button>
                     </li>
                   )
@@ -302,7 +302,7 @@ export default function DesempenoCumplimientoContent() {
                 </p>
                 <span className="flex shrink-0 items-center gap-2">
                   <Progress value={active.porcentajeEntregadas} className="w-24 sm:w-32" aria-hidden="true" />
-                  <span className="w-10 text-right text-label-sm tabular-nums text-foreground">{active.porcentajeEntregadas}%</span>
+                  <span className="w-10 text-right text-label-sm text-foreground">{active.porcentajeEntregadas}%</span>
                 </span>
               </div>
               <Table className="table-fixed">
@@ -353,7 +353,7 @@ export default function DesempenoCumplimientoContent() {
                             </span>
                           )}
                         </TableCell>
-                        <TableCell className="hidden text-right tabular-nums @2xl:table-cell">
+                        <TableCell className="hidden text-right @2xl:table-cell">
                           {employee.calificacionFinal != null ? `${employee.calificacionFinal}%` : <span className="text-muted-foreground">-</span>}
                         </TableCell>
                         {!isReadOnly && (

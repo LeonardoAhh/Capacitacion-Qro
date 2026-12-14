@@ -50,7 +50,7 @@ export const WeekStripCalendar = forwardRef<HTMLDivElement, WeekStripCalendarPro
           <Button type="button" variant="ghost" size="icon-sm" aria-label="Semana siguiente" onClick={() => setWeekStart(previous => addDays(previous, 7))} className="text-muted-foreground"><ChevronRight aria-hidden="true" /></Button>
         </div>
       </div>
-      <p aria-live="polite" className="mt-1 text-body-sm tabular-nums text-muted-foreground">{shortDate.format(days[0])} a {shortDate.format(days[6])}</p>
+      <p aria-live="polite" className="mt-1 text-body-sm text-muted-foreground">{shortDate.format(days[0])} a {shortDate.format(days[6])}</p>
       <div className="mt-2 grid grid-cols-7 gap-0.5" role="group" aria-label="Días de la semana">
         {days.map((date, index) => {
           const selected = value ? isSameDay(date, value) : false;
@@ -65,7 +65,7 @@ export const WeekStripCalendar = forwardRef<HTMLDivElement, WeekStripCalendarPro
             className="group flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md"
           >
             <span aria-hidden="true" className={cn("text-body-sm font-medium text-muted-foreground", selected && "text-foreground")}>{WEEKDAYS[index]}</span>
-            <span aria-hidden="true" className={cn("flex size-9 items-center justify-center rounded-md text-body-md font-medium tabular-nums transition-colors duration-(--motion-fast-duration)", selected ? "bg-primary font-semibold text-primary-foreground" : current ? "border border-border text-foreground group-hover:bg-muted" : "group-hover:bg-muted")}>{date.getDate()}</span>
+            <span aria-hidden="true" className={cn("flex size-9 items-center justify-center rounded-md text-body-md font-medium transition-colors duration-(--motion-fast-duration)", selected ? "bg-primary font-semibold text-primary-foreground" : current ? "border border-border text-foreground group-hover:bg-muted" : "group-hover:bg-muted")}>{date.getDate()}</span>
           </button>;
         })}
       </div>

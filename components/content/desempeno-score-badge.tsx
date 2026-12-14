@@ -17,7 +17,7 @@ export function ScoreBadge({ score, className = "" }: ScoreBadgeProps) {
     <Badge
       variant={variant}
       aria-label={`Calificación final: ${pct} de 100`}
-      className={cn("shrink-0 tabular-nums", className)}
+      className={cn("shrink-0", className)}
     >
       {pct.toFixed(0)}%
     </Badge>

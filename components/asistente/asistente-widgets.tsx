@@ -45,7 +45,7 @@ export function GraficaRespuesta({ chart }: { chart: AsistenteGrafica }) {
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <p className="text-label-sm text-foreground">{chart.title}</p>
         {chart.target !== undefined && (
-          <span className="shrink-0 text-body-sm tabular-nums text-muted-foreground">
+          <span className="shrink-0 text-body-sm text-muted-foreground">
             Meta {chart.target}{sufijo}
           </span>
         )}
@@ -58,7 +58,7 @@ export function GraficaRespuesta({ chart }: { chart: AsistenteGrafica }) {
             <div key={`${item.label}-${idx}`} className="space-y-1">
               <div className="flex items-baseline justify-between gap-2 text-body-sm">
                 <span className="truncate text-foreground">{formatearEtiqueta(item.label)}</span>
-                <span className="shrink-0 font-medium tabular-nums text-foreground">
+                <span className="shrink-0 font-medium text-foreground">
                   {item.value}{sufijo}
                 </span>
               </div>

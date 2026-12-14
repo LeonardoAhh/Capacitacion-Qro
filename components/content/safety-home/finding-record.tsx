@@ -175,7 +175,7 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete, onPhot
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="finding-record-title">Título</Label>
-                <span className="text-body-sm tabular-nums text-muted-foreground">{form.title.length}/{MAX_FINDING_TITLE_LENGTH}</span>
+                <span className="text-body-sm text-muted-foreground">{form.title.length}/{MAX_FINDING_TITLE_LENGTH}</span>
               </div>
               <Input
                 id="finding-record-title"
@@ -188,7 +188,7 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete, onPhot
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="finding-record-description">Descripción</Label>
-                <span className="text-body-sm tabular-nums text-muted-foreground">{form.description.length}/{MAX_FINDING_DESCRIPTION_LENGTH}</span>
+                <span className="text-body-sm text-muted-foreground">{form.description.length}/{MAX_FINDING_DESCRIPTION_LENGTH}</span>
               </div>
               <Textarea
                 id="finding-record-description"

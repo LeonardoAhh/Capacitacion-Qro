@@ -275,7 +275,7 @@ export default function ReglasExamenContent() {
                               aria-label={`Preguntas para ${depLabel} ${TRANSICION_LABEL[t]}`}
                               disabled={isReadOnly || !activa || isSaving}
                               className={cn(
-                                "w-16 text-center tabular-nums md:h-(--control-height-sm)",
+                                "w-16 text-center md:h-(--control-height-sm)",
                                 !activa && "opacity-50",
                               )}
                             />

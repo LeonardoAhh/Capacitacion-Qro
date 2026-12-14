@@ -67,7 +67,7 @@ function PercentagePractice({ id, label, value, onChange }: {
         const digits = event.target.value.replace(/\D/g, "").slice(0, 3);
         onChange(digits && Number(digits) > 100 ? "100" : digits);
       }}
-      className="w-20 tabular-nums"
+      className="w-20"
     />
   </div>;
 }
@@ -193,7 +193,7 @@ export function EvaluationTutorial({ onFinish, onStepChange }: {
 
       {step === 1 && <div className="space-y-4">
         <Card><CardContent className="grid gap-3 p-(--card-padding) sm:grid-cols-2">
-          <div><p className="text-body-sm text-muted-foreground">Número empleado</p><p className="text-body-md font-medium tabular-nums">{DEMO.number}</p></div>
+          <div><p className="text-body-sm text-muted-foreground">Número empleado</p><p className="text-body-md font-medium">{DEMO.number}</p></div>
           <div><p className="text-body-sm text-muted-foreground">Nombre</p><p className="text-body-md font-medium">{DEMO.name}</p></div>
           <div><p className="text-body-sm text-muted-foreground">Puesto</p><p className="text-body-md font-medium">{DEMO.position}</p></div>
           <div><p className="text-body-sm text-muted-foreground">Periodo asignado</p><p className="text-body-md font-medium">Semestral · {period}</p></div>
@@ -219,7 +219,7 @@ export function EvaluationTutorial({ onFinish, onStepChange }: {
             <PercentagePractice id="tutorial-responsibility" label="Cumplimiento (%)" value={responsibility} onChange={value => { setResponsibility(value); resetSimulation(); }} />
           </PercentageCriterionCard>
           <PercentageCriterionCard title="Responsabilidad 2" description="Asistencia del periodo." metadataLabel="Evalúa" metadata="Sistema">
-            <div className="flex items-center gap-3 text-body-md @md:justify-end"><span className="text-muted-foreground">Dato automático</span><span className="font-medium tabular-nums">{DEMO.automaticResponsibility}%</span></div>
+            <div className="flex items-center gap-3 text-body-md @md:justify-end"><span className="text-muted-foreground">Dato automático</span><span className="font-medium">{DEMO.automaticResponsibility}%</span></div>
           </PercentageCriterionCard>
         </div>
         <p className="text-body-sm text-muted-foreground">Los datos automáticos no se editan. En los demás criterios puedes usar «No aplica» cuando corresponda.</p>
@@ -233,7 +233,7 @@ export function EvaluationTutorial({ onFinish, onStepChange }: {
       {step === 5 && <Card><CardContent className="space-y-3 p-(--card-padding)">
         <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2">
           <span className="text-body-md text-muted-foreground">Calificación de práctica</span>
-          <span className="text-heading-md tabular-nums" aria-live="polite">{score}%</span>
+          <span className="text-heading-md" aria-live="polite">{score}%</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
           <ReviewDateField id="tutorial-review-date" value={reviewDate} onChange={value => { setReviewDate(value); resetSimulation(); }} />

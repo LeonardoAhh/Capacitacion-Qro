@@ -32,7 +32,7 @@ export function IndicadoresAccidentes({ rachaActual, resumen, mes, pendientes }:
             Racha sin incidentes
           </h2>
           <p className="flex items-baseline gap-2">
-            <span className={cn("text-heading-xl tabular-nums", TONO_RACHA.texto)}>{rachaActual.actual}</span>
+            <span className={cn("text-heading-xl", TONO_RACHA.texto)}>{rachaActual.actual}</span>
             <span className="text-body-md text-muted-foreground">{rachaActual.actual === 1 ? "día" : "días"}</span>
           </p>
           <p className="text-body-sm text-muted-foreground">
@@ -45,7 +45,7 @@ export function IndicadoresAccidentes({ rachaActual, resumen, mes, pendientes }:
         <section aria-labelledby="meta-title" className="grid content-start gap-2">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="meta-title" className="text-label-sm text-foreground">Meta de {nombreMes.toLocaleLowerCase("es-MX")}</h2>
-            <p className={cn("text-label-sm tabular-nums", resumen.dentroDeMeta ? "text-foreground" : "text-destructive")}>
+            <p className={cn("text-label-sm", resumen.dentroDeMeta ? "text-foreground" : "text-destructive")}>
               {resumen.total} de {resumen.meta}
             </p>
           </div>
@@ -74,7 +74,7 @@ export function IndicadoresAccidentes({ rachaActual, resumen, mes, pendientes }:
               {resumen.porSeveridad.map(severidad => (
                 <li key={severidad.value} className="flex items-center gap-1.5">
                   <span className={cn("size-2 shrink-0 rounded-sm", severidad.dot)} />
-                  {severidad.label} <span className="tabular-nums text-foreground">{severidad.total}</span>
+                  {severidad.label} <span className="text-foreground">{severidad.total}</span>
                 </li>
               ))}
             </ul>
@@ -84,7 +84,7 @@ export function IndicadoresAccidentes({ rachaActual, resumen, mes, pendientes }:
               <div key={item.label} className="flex items-center gap-2 text-body-sm">
                 <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-sm", item.dot)} />
                 <dt className="min-w-0 flex-1 truncate text-muted-foreground">{item.label}</dt>
-                <dd className="tabular-nums text-foreground">{item.total}</dd>
+                <dd className="text-foreground">{item.total}</dd>
               </div>
             ))}
           </dl>
