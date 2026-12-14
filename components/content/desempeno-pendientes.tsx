@@ -2,7 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { EvaluationWorkspace } from "./desempeno/workspace";
-import { EASE_OUT } from "./desempeno/pending-presentation";
+import { MOTION } from "@/lib/motion"
 import { useEvaluationReducedMotion } from "./desempeno/use-evaluation-motion";
 import { PendingLegend, VistaMensual } from "./desempeno/pending-monthly";
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar";
@@ -143,7 +143,7 @@ export default function DesempenoPendientes() {
       {/* Contenido por vista: misma entrada y salida para las dos. */}
       <AnimatePresence mode="wait">
         <motion.div key={vista} initial={reducedMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2, ease: EASE_OUT }}>
+          exit={{ opacity: 0, y: -4 }} transition={{ duration: MOTION.base, ease: MOTION.easeOut }}>
           {vista === "semestral"
             ? <DesempenoSemestralPendientes periodo={periodoSemestral} loading={semestrales.loading} deptGroups={semestrales.deptGroups} activeTab={currentSemestralTab} direction={semestralDirection} />
             : <VistaMensual loading={loading} deptGroups={deptGroups} totalEmployees={totalEmployees} activeTab={currentTab} direction={monthlyDirection} selectedId={currentSelectedId} onSelectId={setSelectedId} />}

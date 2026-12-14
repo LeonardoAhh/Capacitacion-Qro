@@ -231,7 +231,7 @@ export function RecorridosCalendarPanel({ hallazgos, capturas }: {
                       aria-label={resumenAria}
                       onClick={() => setDiaElegido(fecha)}
                       className={cn(
-                        "flex min-h-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md border transition-colors sm:min-h-14 motion-reduce:transition-none",
+                        "flex min-h-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md border transition-colors sm:min-h-14",
                         seleccionado
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-primary bg-card text-foreground hover:bg-accent",

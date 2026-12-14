@@ -117,7 +117,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
                 <Search aria-hidden="true" />
                 {active && <span aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-sm bg-primary ring-2 ring-card" />}
                 {/* Pulso del contorno mientras el aviso está abierto; sin animación con movimiento reducido. */}
-                {hint && <span aria-hidden="true" className="pointer-events-none absolute inset-0 animate-ping rounded-md border-2 border-primary motion-reduce:animate-none" />}
+                {hint && <span aria-hidden="true" className="pointer-events-none absolute inset-0 animate-ping rounded-md border-2 border-primary" />}
               </Button>
             </PopoverAnchor>
           </TooltipTrigger>

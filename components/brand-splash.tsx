@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { APP_TRANSITION_EASE, APP_TRANSITION_EXIT_MS, useAppReducedMotion } from "@/components/app-transition"
+import { APP_TRANSITION_EXIT_MS, useAppReducedMotion } from "@/components/app-transition"
+import { MOTION } from "@/lib/motion"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
 import { BRAND_SPLASH_ATTR, BRAND_SPLASH_KEY, BRAND_SPLASH_SEEN } from "@/lib/login/brand-splash"
 
@@ -81,7 +82,7 @@ export function BrandSplash() {
           data-layout="full"
           initial={false}
           exit={{ opacity: 0 }}
-          transition={{ duration: reducedMotion ? 0 : APP_TRANSITION_EXIT_MS / 1000, ease: APP_TRANSITION_EASE }}
+          transition={{ duration: reducedMotion ? 0 : APP_TRANSITION_EXIT_MS / 1000, ease: MOTION.easeOut }}
           className="brand-splash workspace-shell fixed inset-0 z-(--z-transicion) min-h-0 overflow-hidden select-none bg-card text-foreground"
         >
           <WorkspaceBackdrop className="h-full min-h-0 overflow-hidden">

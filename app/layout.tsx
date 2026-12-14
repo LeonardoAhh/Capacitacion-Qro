@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next"
 import "@/app/globals.css"
 import fontSans, { fontBricolage } from "@/lib/fonts"
 import { ThemeProvider } from "@/components/theme-context"
+import { AppMotionConfig } from "@/components/app-transition"
 import { PWARegister } from "@/components/pwa-register"
 import { ActivityReporter } from "@/components/activity-reporter"
 import { Toaster } from "@/components/ui/toast/toaster"
@@ -90,6 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Client-side viewport metrics (--initial/visual-viewport-height) */}
         <ViewportFix />
         <ThemeProvider>
+          <AppMotionConfig>
           <SignOutProvider>
             <WorkspaceSwitchProvider>
             <UserProvider>
@@ -107,6 +109,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </UserProvider>
             </WorkspaceSwitchProvider>
           </SignOutProvider>
+          </AppMotionConfig>
         </ThemeProvider>
       </body>
     </html>

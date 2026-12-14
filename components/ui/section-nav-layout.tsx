@@ -11,7 +11,7 @@ import { useHeaderTrail } from "@/components/ui/header-trail"
  * Fila de apartado; también la usan las pestañas verticales de Configuración, Novedades e Ideas.
  * Misma densidad que la barra lateral (components/sidebar-density.ts): 44px en celular, 32px desde md.
  */
-export const SECTION_NAV_ITEM = "flex min-h-11 w-full items-center gap-2 rounded-md border border-transparent px-2 text-left text-body-md transition-[background-color,border-color,box-shadow,color] duration-(--motion-fast-duration) motion-reduce:transition-none focus-inset md:min-h-8"
+export const SECTION_NAV_ITEM = "flex min-h-11 w-full items-center gap-2 rounded-md border border-transparent px-2 text-left text-body-md transition-[background-color,border-color,box-shadow,color] duration-(--motion-fast-duration) focus-inset md:min-h-8"
 /** Superficie del apartado activo: en la lista lateral la dibuja un indicador que se desliza. */
 /** Contenedor tonal de M3 Expressive: el primario apenas tintado, con el texto en --primary-text. */
 export const SECTION_NAV_ACTIVE_SURFACE = "bg-primary-container"

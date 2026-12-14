@@ -3,7 +3,8 @@
 import { useRef, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 
-import { APP_TRANSITION_EASE, APP_TRANSITION_EXIT_MS, useAppReducedMotion } from "@/components/app-transition"
+import { APP_TRANSITION_EXIT_MS, useAppReducedMotion } from "@/components/app-transition"
+import { MOTION } from "@/lib/motion"
 import { ModalBody } from "@/components/ui/responsive-shell"
 
 const SLIDE_PX = 24
@@ -47,7 +48,7 @@ export function ModalViews({ view, direction, focusOnEnter, onEnter, header, chi
           initial="enter"
           animate="center"
           exit="exit"
-          transition={{ duration: reducedMotion ? 0 : APP_TRANSITION_EXIT_MS / 1000, ease: APP_TRANSITION_EASE }}
+          transition={{ duration: reducedMotion ? 0 : APP_TRANSITION_EXIT_MS / 1000, ease: MOTION.easeOut }}
           onAnimationComplete={definition => {
             if (definition !== "center") return
             if (focusOnEnter) viewRef.current?.focus({ preventScroll: true })

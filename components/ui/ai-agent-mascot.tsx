@@ -837,7 +837,7 @@ export function FrogMascot({
         >
           <span className="block text-label-sm text-foreground">{name}</span>
           <div
-            className="grid transition-[grid-template-rows,opacity] duration-(--motion-layout-duration) ease-out"
+            className="grid transition-[grid-template-rows,opacity] duration-(--motion-layout-duration) ease-(--motion-ease-out)"
             style={{ gridTemplateRows: status ? "1fr" : "0fr", opacity: status ? 1 : 0 }}
           >
             <div className="overflow-hidden">

@@ -71,7 +71,7 @@ const TapMenuTrigger = React.forwardRef<HTMLButtonElement, React.ComponentPropsW
           className={cn("group/tap-menu shrink-0 text-muted-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground", className)}
           {...props}
         >
-          <Plus aria-hidden="true" className="transition-transform duration-(--motion-base-duration) ease-(--motion-ease-spring) group-data-[state=open]/tap-menu:rotate-45 motion-reduce:transition-none" />
+          <Plus aria-hidden="true" className="transition-transform duration-(--motion-base-duration) ease-(--motion-ease-spring) group-data-[state=open]/tap-menu:rotate-45" />
           {children}
         </Button>
       </DropdownMenuPrimitive.Trigger>
@@ -196,7 +196,7 @@ const TapMenuItem = React.forwardRef<
     aria-keyshortcuts={shortcut?.toUpperCase()}
     className={cn(
       "tap-menu-item tap-menu-anim group/tap-item flex min-h-10 cursor-pointer select-none items-center gap-2.5 rounded-md border bg-card px-3 py-1.5 text-left text-card-foreground shadow-(--floating-shadow) outline-none",
-      "transition-[box-shadow,transform,border-color] duration-(--motion-fast-duration) focus:-translate-y-px focus:border-foreground/20 focus:shadow-(--floating-shadow-hover) motion-reduce:transition-none motion-reduce:focus:translate-y-0",
+      "transition-[box-shadow,transform,border-color] duration-(--motion-fast-duration) focus:-translate-y-px focus:border-foreground/20 focus:shadow-(--floating-shadow-hover) motion-reduce:focus:translate-y-0",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}

@@ -194,7 +194,7 @@ function Contando({ articulo, indice, total, modo, valor, onValor, onAnterior, o
           <button type="button" onClick={onRevisar} className="rounded-md text-primary-text underline-offset-4 hover:underline focus-inset">Revisar</button>
         </div>
         <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-          <div className="h-full rounded-full bg-primary transition-[width] duration-(--motion-fast-duration)" style={{ width: `${((indice + 1) / total) * 100}%` }} />
+          <div className="h-full rounded-full bg-primary transition-[width] duration-(--motion-fast-duration) ease-(--motion-ease-out)" style={{ width: `${((indice + 1) / total) * 100}%` }} />
         </div>
       </div>
 

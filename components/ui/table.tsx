@@ -71,7 +71,7 @@ const TableRow = React.forwardRef<
     <tr
       ref={ref}
       className={cn(
-        "border-b transition-[background-color,box-shadow] duration-(--motion-fast-duration) hover:bg-muted/50 data-[state=selected]:bg-muted motion-reduce:transition-none",
+        "border-b transition-[background-color,box-shadow] duration-(--motion-fast-duration) hover:bg-muted/50 data-[state=selected]:bg-muted",
         props.onClick && "relative cursor-pointer hover:bg-card hover:shadow-(--floating-shadow-hover)",
         resalte,
         className

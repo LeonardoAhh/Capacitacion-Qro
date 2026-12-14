@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { APP_TRANSITION_EASE, useAppReducedMotion } from "@/components/app-transition"
+import { APP_TRANSITION_EXIT_MS, useAppReducedMotion } from "@/components/app-transition"
+import { MOTION } from "@/lib/motion"
 import LoginForm from "@/components/login-form"
 import LoginPromoPanel from "@/components/login-promo-panel"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
@@ -38,7 +39,7 @@ export default function LoginShell() {
     initial: { opacity: 0, y: 8 },
     animate: { opacity: 1, y: 0 },
     exit: { opacity: 0, y: -8 },
-    transition: { duration: reducedMotion ? 0 : 0.22, ease: APP_TRANSITION_EASE },
+    transition: { duration: reducedMotion ? 0 : APP_TRANSITION_EXIT_MS / 1000, ease: MOTION.easeOut },
   }
 
   return (
@@ -56,7 +57,7 @@ export default function LoginShell() {
             {(split || showForm) && (
               <motion.div key="form" {...motionProps}>
                 <section aria-label={LOGIN.pageTitle} className={loginStyles.formRegion}>
-                  <Card className="my-auto w-full max-w-sm p-(--card-padding) transition-[opacity,transform] duration-(--motion-base-duration) ease-out motion-reduce:transition-none has-[form[data-status=success]]:-translate-y-2 has-[form[data-status=success]]:opacity-0">
+                  <Card className="my-auto w-full max-w-sm p-(--card-padding) transition-[opacity,transform] duration-(--motion-base-duration) ease-(--motion-ease-out) has-[form[data-status=success]]:-translate-y-2 has-[form[data-status=success]]:opacity-0">
                     {/* Divididas, el h1 es la marca; el título del formulario baja a h2. */}
                     <LoginForm titleAs={split ? "h2" : "h1"} />
                   </Card>

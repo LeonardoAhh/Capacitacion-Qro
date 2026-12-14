@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { EASE_OUT } from "./pending-presentation";
+import { MOTION } from "@/lib/motion"
 import { useEvaluationReducedMotion } from "./use-evaluation-motion";
 
 interface DepartmentPageProps {
@@ -27,7 +27,7 @@ export function DepartmentPage({ pageKey, direction, children }: DepartmentPageP
           center: { x: "0%", opacity: 1 },
           exit: (side: -1 | 1) => ({ x: reducedMotion ? "0%" : `${side * -100}%`, opacity: reducedMotion ? 1 : 0.75 }),
         }}
-        transition={reducedMotion ? { duration: 0 } : { duration: 0.3, ease: EASE_OUT }}
+        transition={reducedMotion ? { duration: 0 } : { duration: MOTION.layout, ease: MOTION.easeOut }}
       >
         {children}
       </motion.div>

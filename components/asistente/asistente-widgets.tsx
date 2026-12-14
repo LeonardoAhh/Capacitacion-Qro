@@ -64,7 +64,7 @@ export function GraficaRespuesta({ chart }: { chart: AsistenteGrafica }) {
               </div>
               <div className="relative h-2 w-full overflow-hidden rounded-sm bg-muted">
                 <div
-                  className="h-full rounded-sm transition-all duration-(--motion-base-duration)"
+                  className="h-full rounded-sm transition-[width] duration-(--motion-base-duration) ease-(--motion-ease-out)"
                   style={{ width: `${widthPct}%`, backgroundColor: color }}
                 />
                 {targetPct !== null && (

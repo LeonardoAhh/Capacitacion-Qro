@@ -51,7 +51,7 @@ export function IndicadoresAccidentes({ rachaActual, resumen, mes, pendientes }:
           </div>
           <div role="meter" aria-labelledby="meta-title" aria-valuemin={0} aria-valuemax={resumen.meta} aria-valuenow={resumen.total}
             className="h-2 overflow-hidden rounded-sm bg-muted">
-            <div className={cn("h-full rounded-sm transition-[width] motion-reduce:transition-none", resumen.dentroDeMeta ? TONO_RACHA.barra : "bg-destructive")}
+            <div className={cn("h-full rounded-sm transition-[width] duration-(--motion-layout-duration) ease-(--motion-ease-out)", resumen.dentroDeMeta ? TONO_RACHA.barra : "bg-destructive")}
               style={{ width: `${avance * 100}%` }} />
           </div>
           <p className="text-body-sm text-muted-foreground">

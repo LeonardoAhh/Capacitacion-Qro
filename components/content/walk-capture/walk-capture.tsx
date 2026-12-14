@@ -210,7 +210,7 @@ export function WalkCapture() {
                         onClick={() => setAbiertaId(captura.id)}
                         aria-label={`Foto de ${nombrePropio(captura.area)}, ${horaDeCaptura(captura.tomadaEn)}, ${ESTADO_SUBIDA[estado]}. Cambiar área o borrar`}
                         className={cn(
-                          "group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-md border bg-muted transition-colors focus-inset motion-reduce:transition-none",
+                          "group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-md border bg-muted transition-colors focus-inset",
                           conError ? "border-destructive" : "border-border hover:border-muted-foreground/60",
                         )}
                       >

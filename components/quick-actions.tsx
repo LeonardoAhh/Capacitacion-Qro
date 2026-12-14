@@ -1,19 +1,17 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
 import { BookPlus, ClipboardPen, Download, FileSpreadsheet, FileUp, TrendingUp, UserPlus } from "lucide-react"
 import { TapMenu } from "@/components/ui/tap-menu"
 import { esCampoEditable, Kbd } from "@/components/ui/kbd"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
-import { TourPopover, useFirstRunTour, type TourStep } from "@/components/ui/tour-popover"
 import { CreateEmployeeDialog } from "@/components/content/create-employee-dialog"
 import { IncidenciasWizardDialog } from "@/components/content/incidencias-wizard-dialog"
 import { AsignarCursosDialog } from "@/components/content/asignar-cursos-dialog"
 import { ReportesCapacitacion, type ReporteCapacitacion } from "@/components/content/reportes-capacitacion"
 import { ReporteCategoriasDialog } from "@/components/content/reporte-categorias-dialog"
-import { useNuevoIngreso, useRole, useUser } from "@/lib/hooks"
-import { useProfile } from "@/lib/hooks/useProfile"
+import { useNuevoIngreso, useRole } from "@/lib/hooks"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import type { WorkspaceId } from "@/lib/navigation"
 
@@ -59,46 +57,9 @@ const esDeLaPagina = (accion: DefinicionAccion, pathname: string) =>
 
 const REPORTES: readonly ReporteCapacitacion[] = ["auditoria", "reporte", "formato-it"]
 
-/** Con versión: al agregar acciones se sube para que la guía vuelva a salir una vez a todos. */
-const GUIA_KEY = "acciones-rapidas-guia:v2"
-
-/** Primer nombre con mayúscula inicial ("LEONARDO AHH" → "Leonardo"), o null sin nombre. */
-function primerNombre(nombre: string | null | undefined): string | null {
-  const palabra = nombre?.trim().split(/\s+/)[0]
-  if (!palabra) return null
-  return palabra.charAt(0).toLocaleUpperCase("es-MX") + palabra.slice(1).toLocaleLowerCase("es-MX")
-}
-
-/** Recorrido de primera vez: saludo y luego cada acción que la persona tiene, en palabras de todos los días. */
-function pasosGuia({ nombre, nuevoEmpleado, incidencias, asignarCursos, reportes }: { nombre: string | null; nuevoEmpleado: boolean; incidencias: boolean; asignarCursos: boolean; reportes: boolean }): TourStep[] {
-  return [
-    {
-      title: nombre ? `Hola, ${nombre}` : "Hola",
-      description: "Este botón es nuevo. Con él registras cosas en un momento, desde cualquier página y sin perder lo que estabas viendo.",
-    },
-    ...(nuevoEmpleado ? [{
-      title: "Nuevo empleado",
-      description: "Para dar de alta a alguien que acaba de entrar. Puedes registrar a varios seguidos: la ventana sigue abierta hasta que tú la cierres.",
-    }] : []),
-    ...(incidencias ? [{
-      title: "Incidencias",
-      description: "Para anotar un acta, un retardo, una omisión o un incumplimiento. Escribe el número de la persona, elige qué pasó y guarda.",
-    }] : []),
-    ...(asignarCursos ? [{
-      title: "Asignar cursos",
-      description: "Para darle cursos a un puesto. Busca el puesto, marca todos los cursos que necesita y guárdalos de una vez.",
-    }] : []),
-    ...(reportes ? [{
-      title: "Reportes",
-      description: "Auditoría, Reporte y Formato IT de cursos, y el reporte de Categorías en PDF o Excel, desde donde estés.",
-    }] : []),
-  ]
-}
-
 /**
  * Acciones rápidas del header (solo escritorio): cada workspace tiene las suyas y cada una abre su
  * captura ahí mismo, sin salir de la página. Sin acciones para el rol, no se muestra el botón.
- * La primera vez, un recorrido corto anclado al botón explica cada acción.
  */
 export function QuickActions({ workspace }: { workspace: WorkspaceId }) {
   const { canEdit, canCapturePlantilla, employeesOnly, canAccess } = useRole()
@@ -107,8 +68,6 @@ export function QuickActions({ workspace }: { workspace: WorkspaceId }) {
   const [menuAbierto, setMenuAbierto] = useState(false)
   const cerrarDialogo = useCallback(() => setDialogo(null), [])
   const desktop = useMediaQuery(DESKTOP_QUERY)
-  const { user } = useUser()
-  const { profile } = useProfile(user?.id)
 
   const nuevoEmpleado = workspace === "training" && canEdit
   const incidencias = workspace === "training" && canCapturePlantilla
@@ -117,23 +76,15 @@ export function QuickActions({ workspace }: { workspace: WorkspaceId }) {
   const reportes = workspace === "training" && !employeesOnly
   const reporteCategorias = workspace === "training" && canAccess("/promociones")
   const hayAcciones = nuevoEmpleado || incidencias || asignarCursos || reportes || reporteCategorias
-  const guia = useFirstRunTour(GUIA_KEY, desktop && hayAcciones)
 
   // Atajo N: abre el menú si no se está escribiendo ni hay un modal abierto.
-  const abrirConAtajo = useRef<() => void>(() => {})
-  useEffect(() => {
-    abrirConAtajo.current = () => {
-      setMenuAbierto(true)
-      if (guia.show) guia.done()
-    }
-  })
   useEffect(() => {
     if (!desktop || !hayAcciones) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.key.toLowerCase() !== "n") return
       if (esCampoEditable(event.target) || document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')) return
       event.preventDefault()
-      abrirConAtajo.current()
+      setMenuAbierto(true)
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
@@ -176,27 +127,22 @@ export function QuickActions({ workspace }: { workspace: WorkspaceId }) {
     try { window.localStorage.setItem(ULTIMA_KEY, id) } catch { /* sin almacenamiento */ }
   }
 
-  // Abrir el menú por cuenta propia también da la guía por vista.
   const cambiarMenu = (open: boolean) => {
     setMenuAbierto(open)
     if (!open) setLeida(false)
-    if (open && guia.show) guia.done()
   }
 
   return (
     <div className="hidden md:flex">
       <TapMenu open={menuAbierto} onOpenChange={cambiarMenu}>
-        <TourPopover open={guia.show} steps={pasosGuia({ nombre: primerNombre(profile?.displayName), nuevoEmpleado, incidencias, asignarCursos, reportes })} finishLabel="Probar"
-          onSkip={guia.done} onFinish={() => cambiarMenu(true)}>
-          <TooltipProvider delayDuration={300}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <TapMenu.Trigger size="icon-sm-label" aria-label="Acciones rápidas" aria-keyshortcuts="N"><span>Acciones</span></TapMenu.Trigger>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="flex items-center gap-2">Acciones rápidas<Kbd>N</Kbd></TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </TourPopover>
+        <TooltipProvider delayDuration={300}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <TapMenu.Trigger size="icon-sm-label" aria-label="Acciones rápidas" aria-keyshortcuts="N"><span>Acciones</span></TapMenu.Trigger>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="flex items-center gap-2">Acciones rápidas<Kbd>N</Kbd></TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
         <TapMenu.Content>
           {/* Sin fragmentos: rótulos y filas deben ser hijos directos para entrar en cascada. */}
           {grupos.flatMap(({ grupo, acciones }) => [

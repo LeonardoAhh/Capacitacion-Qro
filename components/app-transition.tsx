@@ -1,6 +1,6 @@
 "use client"
 
-import { motion, useReducedMotion } from "framer-motion"
+import { motion, MotionConfig, useReducedMotion } from "framer-motion"
 import { useTheme } from "@/components/theme-context"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
 import { cn } from "@/lib/utils"
@@ -8,8 +8,6 @@ import { MOTION } from "@/lib/motion"
 
 export const APP_TRANSITION_MIN_MS = 600
 export const APP_TRANSITION_EXIT_MS = 220
-/** Salida rápida y frenado suave: la misma curva en todas las transiciones de acceso. */
-export const APP_TRANSITION_EASE = MOTION.easeOut
 const APP_MARK_MASK = "url('/icons/icon.svg') center / contain no-repeat"
 
 interface AppTransitionProps {
@@ -22,6 +20,14 @@ export function useAppReducedMotion() {
   const systemReducedMotion = useReducedMotion() ?? false
   const { reducedMotion } = useTheme()
   return systemReducedMotion || reducedMotion
+}
+
+/**
+ * "Reducir movimiento" (sistema o Apariencia) también para framer-motion: la regla global de CSS no
+ * alcanza a sus animaciones en JS. Con "always" quita desplazamientos y layout y deja los desvanecidos.
+ */
+export function AppMotionConfig({ children }: { children: React.ReactNode }) {
+  return <MotionConfig reducedMotion={useAppReducedMotion() ? "always" : "never"}>{children}</MotionConfig>
 }
 
 export function AppMark({ className }: { className: string }) {
@@ -46,7 +52,7 @@ export function AppTransition({
 }: AppTransitionProps) {
   const reducedMotion = useAppReducedMotion()
   const isOverlay = mode === "overlay"
-  const transition = { duration: reducedMotion ? 0 : APP_TRANSITION_EXIT_MS / 1000, ease: APP_TRANSITION_EASE }
+  const transition = { duration: reducedMotion ? 0 : APP_TRANSITION_EXIT_MS / 1000, ease: MOTION.easeOut }
 
   return (
     <motion.div

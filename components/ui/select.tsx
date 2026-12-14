@@ -64,7 +64,7 @@ const SelectTrigger = React.forwardRef<
       ? <Spinner label="Cargando opciones" className="text-muted-foreground" />
       : <SelectPrimitive.Icon asChild>
           <ChevronDown
-            className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-fast-duration) motion-reduce:transition-none group-data-[state=open]:rotate-180"
+            className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-fast-duration) group-data-[state=open]:rotate-180"
             aria-hidden="true"
           />
         </SelectPrimitive.Icon>}

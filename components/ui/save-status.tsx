@@ -24,7 +24,7 @@ export function SaveStatus({ status, error = "No se guardó", className }: {
     <span role="status" className={cn("inline-flex min-h-5 items-center gap-1 whitespace-nowrap text-body-sm", content?.tone, className)}>
       {content && (
         <>
-          <content.Icon aria-hidden="true" className={cn("size-3.5 shrink-0", content.spin && "animate-spin motion-reduce:animate-none")} />
+          <content.Icon aria-hidden="true" className={cn("size-3.5 shrink-0", content.spin && "animate-spin")} />
           {content.label}
         </>
       )}

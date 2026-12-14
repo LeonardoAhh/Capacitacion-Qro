@@ -33,7 +33,7 @@ export function AsistentePregunta({ texto, onEditar }: { texto: string; onEditar
 
   if (editando && onEditar) {
     return (
-      <div className="focus-group w-full max-w-[85%] rounded-(--radius-panel) border border-input bg-card p-2 shadow-(--composer-shadow) transition-[border-color,box-shadow,transform] duration-(--motion-base-duration) ease-(--motion-ease-spring) motion-reduce:transition-none">
+      <div className="focus-group w-full max-w-[85%] rounded-(--radius-panel) border border-input bg-card p-2 shadow-(--composer-shadow) transition-[border-color,box-shadow,transform] duration-(--motion-base-duration) ease-(--motion-ease-spring)">
         <textarea
           ref={areaRef}
           value={borrador}

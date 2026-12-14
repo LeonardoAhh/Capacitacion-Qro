@@ -38,7 +38,7 @@ export function SidebarUpdateCard() {
               {/* Punto de "hay algo nuevo" (como Novedades) con pulso; quieto con movimiento reducido. */}
               {!actualizando && (
                 <span aria-hidden="true" className="pointer-events-none absolute -right-1 -top-1 flex size-2.5">
-                  <span className="absolute inset-0 animate-ping rounded-sm bg-primary opacity-60 motion-reduce:animate-none" />
+                  <span className="absolute inset-0 animate-ping rounded-sm bg-primary opacity-60" />
                   <span className="relative size-2.5 rounded-sm bg-primary" />
                 </span>
               )}

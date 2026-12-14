@@ -219,7 +219,7 @@ export function AsistenteScrollArea({
               <span
                 key={idx}
                 className={cn(
-                  "block rounded-sm transition-all duration-(--motion-fast-duration)",
+                  "block rounded-sm transition-[height,background-color] duration-(--motion-fast-duration)",
                   isActive
                     ? "h-3 w-1 bg-primary"
                     : isNear

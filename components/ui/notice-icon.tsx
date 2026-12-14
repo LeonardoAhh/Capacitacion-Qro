@@ -40,7 +40,7 @@ export function NoticeIcon({ icon, tone = "neutral", spin = false }: NoticeIconP
         strokeWidth={2}
         spring="snappy"
         reducedMotion={reducedMotion ? "always" : "user"}
-        className={cn(spin && !reducedMotion && "animate-spin motion-reduce:animate-none")}
+        className={cn(spin && !reducedMotion && "animate-spin")}
       />
     </span>
   )

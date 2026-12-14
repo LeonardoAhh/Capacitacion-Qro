@@ -139,7 +139,7 @@ export function CameraCapture({ area, onAreaChange, total, ultima, onShot, onNot
           {/* Disparador circular por convención de cámara (excepción al radio de 6px de los controles). */}
           <button type="button" onClick={() => void disparar()} disabled={estado !== "lista" || !area}
             aria-label={area ? "Tomar foto" : "Elige el área para tomar fotos"}
-            className="size-18 cursor-pointer rounded-full border-4 border-foreground bg-foreground bg-clip-content p-1 transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none" />
+            className="size-18 cursor-pointer rounded-full border-4 border-foreground bg-foreground bg-clip-content p-1 transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50" />
           <div className="justify-self-end">
             {dictado.soportado && ultima && (
               <Pista texto={dictado.escuchando ? "Detener dictado" : "Dictar nota"}><Button

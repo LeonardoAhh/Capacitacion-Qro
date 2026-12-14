@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { APP_TRANSITION_EASE, useAppReducedMotion } from "@/components/app-transition"
+import { useAppReducedMotion } from "@/components/app-transition"
+import { MOTION } from "@/lib/motion"
 
 const UNIDADES = [
   { label: "días", seconds: 86400, modulo: null },
@@ -41,7 +42,7 @@ function Digitos({ value }: { value: string }) {
           initial={reducedMotion ? false : { y: "60%", opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={reducedMotion ? undefined : { y: "-60%", opacity: 0 }}
-          transition={{ duration: 0.28, ease: APP_TRANSITION_EASE }}>
+          transition={{ duration: MOTION.layout, ease: MOTION.easeOut }}>
           {value}
         </motion.span>
       </AnimatePresence>

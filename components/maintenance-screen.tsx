@@ -2,7 +2,8 @@
 
 import { useId } from "react"
 import { motion } from "framer-motion"
-import { APP_TRANSITION_EASE, useAppReducedMotion } from "@/components/app-transition"
+import { APP_TRANSITION_EXIT_MS, useAppReducedMotion } from "@/components/app-transition"
+import { MOTION } from "@/lib/motion"
 import { MaintenanceCountdown } from "@/components/maintenance-countdown"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
 
@@ -26,7 +27,7 @@ export function MaintenanceScreen({ endsAt = null }: { endsAt?: string | null })
             className="mx-auto grid h-full min-h-dvh w-full max-w-4xl content-center items-center gap-10 px-6 py-12 md:min-h-0 md:grid-cols-2 md:gap-16"
             initial={reducedMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: APP_TRANSITION_EASE }}
+            transition={{ duration: APP_TRANSITION_EXIT_MS / 1000, ease: MOTION.easeOut }}
           >
             <div className="grid justify-items-center gap-4 text-center md:justify-items-start md:text-left">
               <p className="text-eyebrow uppercase text-muted-foreground">Mantenimiento</p>

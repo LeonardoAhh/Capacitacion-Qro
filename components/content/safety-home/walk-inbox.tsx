@@ -248,7 +248,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
                   type="button"
                   aria-label={`Ampliar ${etiqueta}`}
                   onClick={() => setAmpliada({ src: captura.url, alt: etiqueta, evidences: urlsGrupo, thumbs: miniaturasGrupo })}
-                  className="touch-target absolute left-1.5 top-1.5 grid size-7 cursor-pointer place-items-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent motion-reduce:transition-none"
+                  className="touch-target absolute left-1.5 top-1.5 grid size-7 cursor-pointer place-items-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent"
                 >
                   <Maximize2 className="size-3.5" aria-hidden="true" />
                 </button></Pista>
