@@ -59,7 +59,12 @@ function freezeMainDuringToggle() {
   if (!sidebar || !(inner instanceof HTMLElement) || !sidebar.offsetParent) return
 
   const opening = sidebar.dataset.collapsed === "true"
-  const soltar = congelarMain(opening ? -inner.offsetWidth : inner.offsetWidth)
+  // Con la barra cerrada la bandeja se separa del borde (margen izquierdo = el derecho): main gana o
+  // pierde el ancho de la barra menos ese margen, no el ancho completo.
+  const bandeja = sidebar.parentElement?.querySelector(".workspace-frame")
+  const margen = bandeja ? parseFloat(getComputedStyle(bandeja).marginRight) : 0
+  const cambio = inner.offsetWidth - margen
+  const soltar = congelarMain(opening ? -cambio : cambio)
   const release = (event: TransitionEvent) => {
     if (event.target !== sidebar || event.propertyName !== "width") return
     sidebar.removeEventListener("transitionend", release)

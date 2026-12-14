@@ -838,8 +838,16 @@ body {
         box-shadow: var(--workspace-tray-shadow);
     }
 
-    .workspace-shell[data-layout="app"]:has(.workspace-sidebar[data-collapsed="true"]) .workspace-frame {
+    /* Barra cerrada: la bandeja también se separa a la izquierda. Antes de hidratar lo dice el
+       atributo de <html> (script previo), para que el margen no salte al cargar. */
+    .workspace-shell[data-layout="app"]:has(.workspace-sidebar[data-collapsed="true"]) .workspace-frame,
+    html[data-sidebar-collapsed] .workspace-shell[data-layout="app"]:not([data-desktop-header="none"]) .workspace-frame {
         margin-left: var(--workspace-stage-gap);
+    }
+
+    /* El margen acompaña al ancho de la barra, con su misma curva; al cargar no se anima. */
+    .workspace-shell[data-layout="app"]:has(.workspace-sidebar[data-ready]) .workspace-frame {
+        transition: margin-left var(--motion-layout-duration) var(--motion-ease-out);
     }
 
     /* Pantallas de transición y login a pantalla completa sin marco ni margen exterior. */
