@@ -21,6 +21,7 @@ import { guardarCursos, leerCalificacion, type FilaCurso } from "@/lib/plantilla
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { cn } from "@/lib/utils"
 import { Pista } from "@/components/ui/tooltip"
+import { SectionTitle } from "@/components/ui/section-title"
 
 /** Los números de la plantilla son de 4 dígitos: al completarlos se agrega sin pulsar nada. */
 const DIGITOS_AUTO = 4
@@ -347,9 +348,9 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
 
       <section aria-labelledby={`${id}-lista`} className="space-y-3">
         <div className="flex min-h-(--control-height-sm) flex-wrap items-center justify-between gap-2">
-          <h2 id={`${id}-lista`} className="text-eyebrow uppercase text-muted-foreground">
-            Registros{filas.length > 0 ? ` (${filas.length})` : ""}
-          </h2>
+          <SectionTitle id={`${id}-lista`} count={filas.length > 0 ? filas.length : undefined}>
+            Registros
+          </SectionTitle>
           {filas.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               <Button

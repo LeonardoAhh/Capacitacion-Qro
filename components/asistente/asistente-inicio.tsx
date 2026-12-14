@@ -7,6 +7,7 @@ import type { FrogMascotState } from "@/components/ui/ai-agent-mascot"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
 const NUMERO = new Intl.NumberFormat("es-MX")
 /** Sin saturar: 3 pendientes a la vista (el resto con "Ver más") y 2 preguntas sugeridas. */
@@ -41,7 +42,7 @@ export function AsistenteInicio({
   const [todos, setTodos] = useState(false)
   const visibles = pendientes && !todos ? pendientes.slice(0, PENDIENTES_VISIBLES) : pendientes ?? []
   const ocultos = (pendientes?.length ?? 0) - visibles.length
-  const FILA = "flex min-h-(--menu-item-height) w-full items-center gap-3 px-3 py-1.5 text-left transition-colors duration-(--motion-fast-duration) hover:bg-muted/50 disabled:opacity-50"
+  const FILA = "flex min-h-(--menu-item-height) w-full items-center gap-3 px-3 py-1.5 text-left transition-colors duration-(--motion-fast-duration) hover:bg-row-hover disabled:opacity-50"
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
@@ -54,7 +55,7 @@ export function AsistenteInicio({
         </div>
 
         {!ocultarPendientes && <section aria-labelledby="asistente-pendientes" className="space-y-2">
-          <h4 id="asistente-pendientes" className="text-eyebrow uppercase text-muted-foreground">Pendientes de hoy</h4>
+          <h4 id="asistente-pendientes" className={SECTION_TITLE}>Pendientes de hoy</h4>
           {pendientes === null ? (
             <div role="status" aria-label="Consultando pendientes" className="space-y-2">
               <Skeleton aria-hidden="true" className="h-(--menu-item-height) w-full rounded-md" />
@@ -102,7 +103,7 @@ export function AsistenteInicio({
 
         {sugerencias.length > 0 && (
           <section aria-labelledby="asistente-sugerencias" className="space-y-2">
-            <h4 id="asistente-sugerencias" className="text-eyebrow uppercase text-muted-foreground">Puedes preguntarme</h4>
+            <h4 id="asistente-sugerencias" className={SECTION_TITLE}>Puedes preguntarme</h4>
             <ul className="flex flex-wrap gap-2">
               {sugerencias.slice(0, SUGERENCIAS_VISIBLES).map(pregunta => (
                 <li key={pregunta}>

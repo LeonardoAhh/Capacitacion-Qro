@@ -116,7 +116,7 @@ export function PreguntaExamenDialog({ initial, departamentos, readOnly, onClose
               const checked = form.respuesta_correcta === value
               return (
                 <Label key={value} htmlFor={`pregunta-respuesta-${value}`}
-                  className={cn("flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5 transition-colors hover:bg-muted/50",
+                  className={cn("flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5 transition-colors hover:bg-row-hover",
                     checked && "border-primary bg-muted/50")}>
                   <RadioGroupItem id={`pregunta-respuesta-${value}`} value={value} className="mt-0.5" />
                   <span className="min-w-0 space-y-0.5">

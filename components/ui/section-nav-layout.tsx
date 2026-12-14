@@ -18,7 +18,7 @@ export const SECTION_NAV_ACTIVE_SURFACE = "bg-primary-container"
 export const SECTION_NAV_ACTIVE_TEXT = "font-medium text-primary-text"
 export const SECTION_NAV_ACTIVE = `${SECTION_NAV_ACTIVE_SURFACE} ${SECTION_NAV_ACTIVE_TEXT}`
 export const SECTION_NAV_IDLE = "text-muted-foreground hover:bg-card hover:text-foreground"
-export const SECTION_NAV_ICON = "size-4 shrink-0 md:size-3.5"
+export const SECTION_NAV_ICON = "size-4 shrink-0"
 
 export interface SectionNavItem<T extends string> {
   id: T

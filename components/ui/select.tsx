@@ -6,6 +6,7 @@ import { Check, ChevronDown } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Spinner } from "@/components/ui/spinner"
+import { KICKER } from "@/components/ui/section-title"
 
 const Select = SelectPrimitive.Root
 
@@ -111,7 +112,7 @@ const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Label
     ref={ref}
-    className={cn("px-2 pb-1 pt-2 text-eyebrow uppercase text-muted-foreground", className)}
+    className={cn(KICKER, "px-2 pb-1 pt-2", className)}
     {...props}
   />
 ))

@@ -6,6 +6,7 @@ import { APP_TRANSITION_EXIT_MS, useAppReducedMotion } from "@/components/app-tr
 import { MOTION } from "@/lib/motion"
 import { MaintenanceCountdown } from "@/components/maintenance-countdown"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
+import { KICKER } from "@/components/ui/section-title"
 
 /**
  * Pantalla de mantenimiento (producción): la misma superficie de las pantallas de acceso
@@ -30,7 +31,7 @@ export function MaintenanceScreen({ endsAt = null }: { endsAt?: string | null })
             transition={{ duration: APP_TRANSITION_EXIT_MS / 1000, ease: MOTION.easeOut }}
           >
             <div className="grid justify-items-center gap-4 text-center md:justify-items-start md:text-left">
-              <p className="text-eyebrow uppercase text-muted-foreground">Mantenimiento</p>
+              <p className={KICKER}>Mantenimiento</p>
               <h1 id={`${id}-title`} className="text-balance text-heading-lg text-foreground sm:text-heading-xl">
                 Estamos mejorando el sistema
               </h1>
@@ -39,7 +40,7 @@ export function MaintenanceScreen({ endsAt = null }: { endsAt?: string | null })
               </p>
             </div>
             <section aria-label="Tiempo estimado" className="grid justify-items-center gap-4 rounded-xl border bg-card p-(--card-padding) text-center">
-              <p className="text-eyebrow uppercase text-muted-foreground">Tiempo estimado</p>
+              <p className={KICKER}>Tiempo estimado</p>
               {Number.isFinite(deadline)
                 ? <MaintenanceCountdown deadline={deadline} />
                 : <p className="text-body-md text-muted-foreground">Aún no hay hora de regreso.</p>}

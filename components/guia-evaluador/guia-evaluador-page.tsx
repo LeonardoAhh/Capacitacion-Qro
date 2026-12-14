@@ -9,7 +9,8 @@ import { GUIDE_COPY, GUIDE_STEPS, type GuideStep } from "@/components/content/de
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { cn } from "@/lib/utils"
 import { HeroPreview } from "./hero-preview"
-import { EYEBROW, StepPreview, stepNumber } from "./step-preview"
+import { StepPreview, stepNumber } from "./step-preview"
+import { KICKER } from "@/components/ui/section-title"
 
 /*
  * Guía pública del evaluador. El contenido de cada paso sale de guide-steps y el
@@ -44,7 +45,7 @@ export function GuiaEvaluadorPage() {
       <header className="flex min-h-dvh items-center border-b border-border">
         <WorkspaceContainer className="grid w-full items-center gap-10 py-16 sm:py-24 lg:grid-cols-2 lg:gap-16">
           <div className="grid justify-items-start gap-4">
-            <p className={EYEBROW}>Viñoplastic · Capacitación Planta Querétaro</p>
+            <p className={KICKER}>Viñoplastic · Capacitación Planta Querétaro</p>
             <h1 className="text-heading-lg sm:text-heading-xl">Guía del evaluador</h1>
             <p className="max-w-2xl text-body-md text-muted-foreground">
               Una guía paso a paso para evaluar a nuestros colaboradores.
@@ -130,7 +131,7 @@ function StepCard({ anchor, index, label, title, description, children }: {
           {stepNumber(index)}
         </span>
         <div className="grid min-w-0 gap-1">
-          <p className={EYEBROW}>{label}</p>
+          <p className={KICKER}>{label}</p>
           <h3 id={headingId} className="text-heading-md">{title}</h3>
           <p className="text-body-md text-muted-foreground">{description}</p>
         </div>

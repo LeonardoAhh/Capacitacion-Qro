@@ -7,6 +7,7 @@ import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { cn } from "@/lib/utils"
+import { KICKER } from "@/components/ui/section-title"
 
 /**
  * Acciones rápidas: un botón que abre sus acciones como filas-tarjeta, una tras otra, creciendo
@@ -173,7 +174,7 @@ TapMenuContent.displayName = "TapMenu.Content"
 
 /** Rótulo de un grupo de acciones ("Capturar", "Reportes"). */
 function TapMenuHeading({ className, ...props }: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label>) {
-  return <DropdownMenuPrimitive.Label className={cn("tap-menu-anim px-1 pt-1.5 text-eyebrow uppercase text-muted-foreground first:pt-0", className)} {...props} />
+  return <DropdownMenuPrimitive.Label className={cn(KICKER, "tap-menu-anim px-1 pt-1.5 first:pt-0", className)} {...props} />
 }
 
 /** Una acción como fila-tarjeta: ícono, nombre, línea opcional y atajo al final. Al elegirla, el menú se cierra. */

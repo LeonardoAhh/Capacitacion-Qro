@@ -15,6 +15,7 @@ import { UMBRAL_CALIFICACION_APROBATORIA } from "@/lib/types/desempeno";
 import { CompetencyRatingCard } from "./competency-rating-card";
 import { PercentageCriterionCard } from "./percentage-criterion-card";
 import { ReviewDateField } from "./review-date-field";
+import { KICKER } from "@/components/ui/section-title"
 
 const DEMO = {
   number: "0000",
@@ -174,7 +175,7 @@ export function EvaluationTutorial({ onFinish, onStepChange }: {
       </div>
 
       <div id="tutorial-action" role="status" className="rounded-md border border-border bg-muted/40 px-4 py-3">
-        <p className="text-eyebrow uppercase text-muted-foreground">Siguiente paso</p>
+        <p className={KICKER}>Siguiente paso</p>
         <p className="mt-1 text-label-sm text-foreground">{nextAction}</p>
       </div>
 

@@ -18,10 +18,10 @@ import {
   type DepartamentoAdmin, type EvaluadorAdmin, type GrupoAdmin, type Resultado,
 } from "@/lib/catalogos/administrar"
 import { PersonaPicker } from "./persona-picker"
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
 const LIST = "divide-y rounded-md border"
 const NOTE = "rounded-md border border-dashed px-3 py-4 text-center text-body-md text-muted-foreground"
-const SECTION_TITLE = "text-label-sm text-foreground"
 /** Valor del select para el grupo general (department_id null). */
 const GENERAL = "general"
 

@@ -103,7 +103,7 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
                 return (
                   <Fragment key={recordDate(record)}>
                     {opensMonth && total && (
-                      <TableRow className="bg-muted/30 hover:bg-muted/30">
+                      <TableRow className="bg-muted/30 hover:bg-row-hover">
                         <TableHead scope="colgroup" colSpan={columns} className="h-auto py-2">
                           <span className="flex items-baseline justify-between gap-4">
                             <span className="text-label-sm text-foreground">{formatMonth(record.mes)}</span>

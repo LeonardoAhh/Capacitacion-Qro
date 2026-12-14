@@ -17,6 +17,7 @@ import { notify } from "@/lib/notify"
 import { PLANTILLA_PUESTOS_PATH } from "@/components/content/plantilla-paths"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { Pista } from "@/components/ui/tooltip"
+import { SectionTitle } from "@/components/ui/section-title"
 
 type Estado =
   | { status: "loading" }
@@ -24,7 +25,6 @@ type Estado =
   | { status: "not-found" }
   | { status: "ready"; position: Position; positionCourses: PositionCourse[] }
 
-const SECTION_TITLE = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
 
 function PuestoSkeleton() {
   return (
@@ -118,9 +118,9 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
       </header>
 
       <section aria-labelledby="puesto-cursos" className="grid gap-3">
-        <h3 id="puesto-cursos" className={SECTION_TITLE}>
-          Cursos requeridos {positionCourses.length}
-        </h3>
+        <SectionTitle as="h3" id="puesto-cursos" count={positionCourses.length}>
+          Cursos requeridos
+        </SectionTitle>
         {positionCourses.length === 0 ? (
           <EmptyState>
             Este puesto todavía no tiene cursos requeridos.

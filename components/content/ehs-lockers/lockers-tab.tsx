@@ -1218,7 +1218,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                     const deptRule = resolveShirtRule(group.department, departmentRules)
                     return (
                       <Fragment key={group.department}>
-                        <TableRow className="bg-muted/50 hover:bg-muted/50">
+                        <TableRow className="bg-muted/50 hover:bg-row-hover">
                           <TableCell colSpan={groupColSpan} className="py-2">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-eyebrow uppercase text-foreground">

@@ -29,6 +29,7 @@ import { coberturaDe } from "@/lib/reclutamiento/vacantes"
 import { BotonNuevo } from "./catalogo-partes"
 import { SkeletonList } from "@/components/ui/skeleton"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
 type Cantidades = { autorizados: number; respaldo: number }
 
@@ -220,7 +221,7 @@ function DetallePuestoPanel({ fila, navigation, onClose }: {
 
         <section className="space-y-3" aria-labelledby={tituloPersonasId}>
           <div className="flex items-baseline justify-between gap-3">
-            <h3 id={tituloPersonasId} className="text-eyebrow uppercase text-muted-foreground">Personas en este puesto</h3>
+            <h3 id={tituloPersonasId} className={SECTION_TITLE}>Personas en este puesto</h3>
             <span className="shrink-0 text-body-sm text-muted-foreground">
               {fila.personas.length === 1 ? "1 persona" : `${fila.personas.length} personas`}
             </span>

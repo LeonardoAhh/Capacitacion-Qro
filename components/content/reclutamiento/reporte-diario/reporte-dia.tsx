@@ -154,7 +154,7 @@ export function ReporteDia({ mes, dia, filas, plantilla, errorPlantilla, diasCon
               // Fila de grupo: repite las celdas con sus clases (un colSpan fijo deja columnas fantasma
               // cuando el breakpoint oculta algunas); el nombre se desborda sobre las demás.
               if (!area) return (
-                <TableRow key={`grupo|${departamento}`} className="bg-muted/30 hover:bg-muted/30">
+                <TableRow key={`grupo|${departamento}`} className="bg-muted/30 hover:bg-row-hover">
                   {COLUMNAS.map(({ label, className }, i) => (
                     <TableCell key={label} className={cn(className, "py-2", i === 0 && "overflow-visible whitespace-nowrap text-eyebrow uppercase text-muted-foreground")}>
                       {i === 0 ? nombrePropio(departamento) || "Sin departamento" : null}

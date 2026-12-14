@@ -19,8 +19,8 @@ import { cargarMotivosBaja, guardarMotivoBaja, porTipo, type DatosMotivoBaja, ty
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { BotonNuevo } from "./catalogo-partes"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
+import { SectionTitle } from "@/components/ui/section-title"
 
-const SECCION = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
 
 /**
  * Motivos de baja (solo dev): los que se eligen al dar de baja en Plantilla, agrupados por tipo.
@@ -63,7 +63,7 @@ export function MotivosBajaTab() {
         <div className="space-y-6 dense:space-y-4">
           {grupos.map(([tipo, lista], indice) => (
             <section key={tipo} aria-labelledby={`motivos-tipo-${indice}`} className="space-y-2">
-              <h2 id={`motivos-tipo-${indice}`} className={SECCION}>{tipo} {lista.length}</h2>
+              <SectionTitle id={`motivos-tipo-${indice}`} count={lista.length}>{tipo}</SectionTitle>
               <Card className="min-w-0 overflow-hidden">
                 <Table className="table-fixed">
                   <caption className="sr-only">Motivos de {tipo}</caption>

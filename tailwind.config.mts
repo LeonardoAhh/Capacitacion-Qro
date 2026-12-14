@@ -57,6 +57,8 @@ const config: Config = {
           DEFAULT:    "hsl(var(--destructive) / <alpha-value>)",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        // Hover y foco de filas y opciones: sólido, se ve igual sobre tarjeta, bandeja o barra lateral.
+        "row-hover": "var(--row-hover)",
         muted: {
           DEFAULT:    "hsl(var(--muted) / <alpha-value>)",
           foreground: "hsl(var(--muted-foreground) / <alpha-value>)",

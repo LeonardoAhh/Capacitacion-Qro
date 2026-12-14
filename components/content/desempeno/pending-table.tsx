@@ -43,7 +43,7 @@ export function PendingTable({ caption, columns, children, footer, cardRef }: { 
  * fantasma y deja un hueco. El texto vive en la primera celda y se desborda sobre las demás.
  */
 export function PendingGroupRow({ columns, children }: { columns: PendingColumn[]; children: ReactNode }) {
-  return <TableRow className="bg-muted/30 hover:bg-muted/30">
+  return <TableRow className="bg-muted/30 hover:bg-row-hover">
     {columns.map(({ label, className }, index) => <TableCell key={label}
       className={cn(className, "py-2 text-left", index === 0 && "overflow-visible whitespace-nowrap text-eyebrow uppercase text-muted-foreground")}>
       {index === 0 ? children : null}

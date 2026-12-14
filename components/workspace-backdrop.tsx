@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
+import { KICKER } from "@/components/ui/section-title"
 
 /** Marcas de regla cada 2rem, finas, del color del borde (como la escala de un plano). */
 const REGLA = "hsl(var(--border)) 0 1px, transparent 1px 2rem"
@@ -23,7 +24,7 @@ export function WorkspaceBackdrop({
         <div className="absolute inset-x-0 top-0 hidden h-1.5 sm:block" style={{ backgroundImage: `repeating-linear-gradient(to right, ${REGLA})` }} />
         <div className="absolute inset-y-0 left-0 hidden w-1.5 sm:block" style={{ backgroundImage: `repeating-linear-gradient(to bottom, ${REGLA})` }} />
         <div className="absolute bottom-0 right-0 hidden border-l border-t border-border px-3 py-1.5 sm:block">
-          <p className="text-eyebrow uppercase text-muted-foreground">ViñoPlastic</p>
+          <p className={KICKER}>ViñoPlastic</p>
         </div>
       </div>
       <div className="relative z-10 h-full w-full">{children}</div>

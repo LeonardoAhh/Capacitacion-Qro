@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
 import { cn } from "@/lib/utils"
+import { KICKER } from "@/components/ui/section-title"
 
 export type ErrorStateTone = "neutral" | "warning" | "destructive"
 
@@ -84,7 +85,7 @@ export function ErrorState({
       </div>
 
       <div className="space-y-2">
-        {code && <p className="text-eyebrow uppercase text-muted-foreground">{code}</p>}
+        {code && <p className={KICKER}>{code}</p>}
         <h1 className="text-balance text-heading-lg text-foreground">{title}</h1>
         {description && <p className="text-pretty text-body-md text-muted-foreground">{description}</p>}
       </div>

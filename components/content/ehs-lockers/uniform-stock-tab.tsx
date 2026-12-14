@@ -1318,7 +1318,7 @@ export function UniformStockTab({
             <TableBody>
               {groupedStock.map(group => (
                 <Fragment key={group.articulo}>
-                  <TableRow className="bg-muted/50 hover:bg-muted/50">
+                  <TableRow className="bg-muted/50 hover:bg-row-hover">
                     <TableCell colSpan={canEdit ? 6 : 5} className="py-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-eyebrow uppercase text-foreground">{group.articulo}</span>
@@ -1858,7 +1858,7 @@ export function UniformStockTab({
                                 type="button"
                                 onClick={() => setViewingGroup(group)}
                                 aria-label={`Ver firma de ${nombrePropio(group.employeeNombre)}`}
-                                className="relative touch-target flex h-9 w-20 items-center justify-center rounded-md border border-transparent transition-colors hover:border-border hover:bg-muted/50"
+                                className="relative touch-target flex h-9 w-20 items-center justify-center rounded-md border border-transparent transition-colors hover:border-border hover:bg-row-hover"
                               >
                                 <FirmaImagen
                                   svg={group.firma}

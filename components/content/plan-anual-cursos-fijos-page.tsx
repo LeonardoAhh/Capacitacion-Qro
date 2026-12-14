@@ -136,7 +136,7 @@ export function PlanAnualCursosFijosPage({ anio }: { anio: number }) {
         ) : (
           <Card asChild className="overflow-hidden"><section aria-label="Cursos fijos">
             {/* Encabezados de columna solo cuando la fila va en una línea; antes, cada campo lleva su etiqueta. */}
-            <div aria-hidden="true" className={`hidden gap-3 border-b bg-muted/50 px-(--card-padding) py-2 text-eyebrow uppercase text-muted-foreground lg:grid ${COLUMNAS}`}>
+            <div aria-hidden="true" className={`hidden gap-3 border-b px-(--card-padding) py-2 text-eyebrow uppercase text-muted-foreground lg:grid ${COLUMNAS}`}>
               <span>Curso</span><span>Área que solicita</span><span>Aplica para</span><span>Tipo</span><span />
             </div>
             {filas.length === 0 ? (

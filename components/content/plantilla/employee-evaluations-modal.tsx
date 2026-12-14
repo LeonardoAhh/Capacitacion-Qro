@@ -31,6 +31,7 @@ import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { UMBRAL_CALIFICACION_APROBATORIA } from "@/lib/types/desempeno"
 import { cn } from "@/lib/utils"
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
 interface EvaluacionRegistro extends EvaluacionHistorial {
   compromisos: string | null
@@ -349,7 +350,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
           ) : (
             <div>
               <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2.5">
-                <p className="text-eyebrow uppercase text-muted-foreground">Evaluaciones de desempeño</p>
+                <p className={SECTION_TITLE}>Evaluaciones de desempeño</p>
                 {estado.status === "ready" && estado.items.length > 0 && (
                   <span className="shrink-0 text-body-sm text-muted-foreground">
                     {estado.items.length === 1 ? "1 registrada" : `${estado.items.length} registradas`}
@@ -474,7 +475,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
                         {compromisos && (
                           <div className="mt-2.5 space-y-1 border-l-2 border-border pl-3">
                             <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                              <p className="text-eyebrow uppercase text-muted-foreground">Compromisos</p>
+                              <p className={SECTION_TITLE}>Compromisos</p>
                               <span className={cn("text-body-sm", revision.className)}>
                                 {revision.label}{revisionFecha ? ` · ${revisionFecha}` : ""}
                               </span>

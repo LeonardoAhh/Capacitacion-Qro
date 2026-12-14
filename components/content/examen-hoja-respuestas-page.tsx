@@ -19,6 +19,7 @@ import {
 import type { PreguntaExamen } from "@/lib/hooks/useExamenes"
 import { EXAMENES_HISTORIAL_HREF } from "@/components/content/examenes-tabs"
 import { cn } from "@/lib/utils"
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
 type Estado =
   | { status: "loading" }
@@ -26,7 +27,6 @@ type Estado =
   | { status: "ready"; examen: ExamenHistorial }
 
 const OPCIONES = ["a", "b", "c"] as const
-const SECTION_TITLE = "text-eyebrow uppercase text-muted-foreground"
 
 function Dato({ label, value }: { label: string; value: string }) {
   return (

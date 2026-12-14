@@ -444,7 +444,7 @@ export function ApplySiblingsDialog({
               <li key={hermano.id}>
                 <label
                   htmlFor={checkId}
-                  className="flex min-h-(--menu-item-height) cursor-pointer items-center gap-3 px-3 py-2 text-body-md text-foreground hover:bg-muted/50"
+                  className="flex min-h-(--menu-item-height) cursor-pointer items-center gap-3 px-3 py-2 text-body-md text-foreground hover:bg-row-hover"
                 >
                   <Checkbox
                     id={checkId}

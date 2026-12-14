@@ -29,6 +29,7 @@ import { leerPlantillaOcupada } from "@/lib/catalogos/plantilla-autorizada"
 import { coberturaDe } from "@/lib/reclutamiento/vacantes"
 import { cargarMetas } from "@/lib/reclutamiento/parametros"
 import { Pista } from "@/components/ui/tooltip"
+import { SectionTitle } from "@/components/ui/section-title"
 
 type Vista = "tablero" | "lista"
 /** Más que la animación de la tarjeta borrada (aviso, caída y cierre del hueco). */
@@ -84,7 +85,6 @@ function KanbanEnlaces({ listo, onAbrir, onNueva }: {
   return null
 }
 
-const SECCION = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
 
 /** Faltantes por puesto de la plantilla autorizada (id → cuántos faltan), para las vacantes del tablero. */
 function useFaltantesVacantes(activo: boolean): ReadonlyMap<string, number> | undefined {
@@ -118,7 +118,7 @@ function Responsabilidades({ tarjetas, miembros, userId, onAbrir }: {
     || a.titulo.localeCompare(b.titulo, "es"))
   return (
     <section aria-labelledby="kanban-responsabilidades" className="space-y-2">
-      <h2 id="kanban-responsabilidades" className={SECCION}>Responsabilidades {tarjetas.length}</h2>
+      <SectionTitle id="kanban-responsabilidades" count={tarjetas.length}>Responsabilidades</SectionTitle>
       <ul className="grid gap-2 @lg:grid-cols-2 @4xl:grid-cols-4">
         {ordenadas.map(tarjeta => {
           const responsable = tarjeta.responsable_id ? miembros.get(tarjeta.responsable_id) : null

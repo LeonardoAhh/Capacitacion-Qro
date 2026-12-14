@@ -23,7 +23,7 @@ export function RecordField({ label, children, wide, inline }: { label: string; 
   return (
     <div className={cn("min-w-0", wide && "sm:col-span-2")}>
       <dt className="text-body-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 break-words text-label-sm text-foreground">{valor}</dd>
+      <dd className="mt-0.5 break-words text-body-md text-foreground">{valor}</dd>
     </div>
   )
 }

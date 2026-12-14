@@ -1,5 +1,6 @@
 "use client"
 
+import { Cajetin } from "@/components/ui/cajetin"
 import { RECORD_FIELDS_INLINE, RecordField } from "@/components/ui/record-field"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useRef, useState } from "react"
@@ -274,19 +275,23 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
         status={canEdit ? <SaveStatus status={status} error={missingName ? "Falta el nombre" : undefined} /> : undefined}
         navigation={resolvedNavigation}
         preview={(
-          <dl className={RECORD_FIELDS_INLINE}>
-            <RecordField inline label="Nombre">{employee.nombre}</RecordField>
-            <RecordField inline label="Departamento">{employee.departamento}</RecordField>
-            <RecordField inline label="Área">{employee.area}</RecordField>
-            <RecordField inline label="Puesto">{employee.puesto}</RecordField>
-            <RecordField inline label="Turno">{employee.turno}</RecordField>
-            <RecordField inline label="Ruta">{employee.ruta === SIN_TRANSPORTE ? "No usa transporte" : employee.ruta}</RecordField>
-            {employee.ruta !== SIN_TRANSPORTE && (
-              <RecordField inline label="Parada">{[employee.colonia && nombrePropio(employee.colonia), employee.parada].filter(Boolean).join(" · ") || null}</RecordField>
-            )}
-            <RecordField inline label="Jefe directo">{employee.jefe_directo}</RecordField>
-            <RecordField inline label="Fecha de ingreso">{employee.fecha_ingreso ? formatDate(employee.fecha_ingreso) : null}</RecordField>
-          </dl>
+          <div className="space-y-4">
+            <Cajetin>
+              <RecordField label="Puesto">{employee.puesto}</RecordField>
+              <RecordField label="Área">{employee.area}</RecordField>
+              <RecordField label="Turno">{employee.turno}</RecordField>
+              <RecordField label="Ingreso">{employee.fecha_ingreso ? formatDate(employee.fecha_ingreso) : null}</RecordField>
+            </Cajetin>
+            <dl className={RECORD_FIELDS_INLINE}>
+              <RecordField inline label="Nombre">{employee.nombre}</RecordField>
+              <RecordField inline label="Departamento">{employee.departamento}</RecordField>
+              <RecordField inline label="Ruta">{employee.ruta === SIN_TRANSPORTE ? "No usa transporte" : employee.ruta}</RecordField>
+              {employee.ruta !== SIN_TRANSPORTE && (
+                <RecordField inline label="Parada">{[employee.colonia && nombrePropio(employee.colonia), employee.parada].filter(Boolean).join(" · ") || null}</RecordField>
+              )}
+              <RecordField inline label="Jefe directo">{employee.jefe_directo}</RecordField>
+            </dl>
+          </div>
         )}
         detail={canEdit && form ? (
           <Tabs value={String(paso)} onValueChange={valor => setPaso(Number(valor) as PasoEmpleado)} className="grid gap-4">

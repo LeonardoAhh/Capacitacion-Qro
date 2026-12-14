@@ -7,7 +7,8 @@ import { Card } from "@/components/ui/card"
 import { GUIDE_COPY, GUIDE_STEPS } from "@/components/content/desempeno/guide-steps"
 import { useEvaluationReducedMotion } from "@/components/content/desempeno/use-evaluation-motion"
 import { cn } from "@/lib/utils"
-import { EYEBROW, PREVIEW_BODY, stepNumber, stepPreview } from "./step-preview"
+import { PREVIEW_BODY, stepNumber, stepPreview } from "./step-preview"
+import { KICKER } from "@/components/ui/section-title"
 
 /** Tiempo que se muestra cada paso antes de avanzar solo. */
 const STEP_DURATION_MS = 4500
@@ -77,7 +78,7 @@ export function HeroPreview() {
         </div>
 
         <div className="grid gap-1 border-b border-border px-4 py-3">
-          <p className={EYEBROW} aria-live={autoplay ? "off" : "polite"}>{GUIDE_COPY.step(index, PREVIEWS.length)} · {current.preview.label}</p>
+          <p className={KICKER} aria-live={autoplay ? "off" : "polite"}>{GUIDE_COPY.step(index, PREVIEWS.length)} · {current.preview.label}</p>
           <p className="text-label-sm text-foreground">{current.title}</p>
         </div>
 

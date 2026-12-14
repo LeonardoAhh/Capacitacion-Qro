@@ -76,7 +76,7 @@ export function NovedadConversada({ temas, etiqueta, onProbar }: {
                   onClick={() => elegir(index)}
                   className={cn(
                     "relative flex min-h-(--control-height-sm) w-full items-center gap-2 rounded-md px-2.5 text-left text-body-sm transition-colors duration-(--motion-fast-duration)",
-                    actual ? "text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                    actual ? "text-foreground" : "text-muted-foreground hover:bg-row-hover hover:text-foreground",
                   )}
                 >
                   {/* La marca de la elegida se desliza de una a otra. */}

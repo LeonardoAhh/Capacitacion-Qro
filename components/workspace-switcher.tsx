@@ -129,7 +129,7 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
             }
           }}
           className={cn(
-            "group flex min-h-(--control-height-sm) min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1 text-left transition-colors duration-(--motion-fast-duration) hover:bg-muted/60 data-[state=open]:bg-muted/60 focus-inset",
+            "group flex min-h-(--control-height-sm) min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1 text-left transition-colors duration-(--motion-fast-duration) hover:bg-row-hover data-[state=open]:bg-muted/60 focus-inset",
             mobile && "mr-11",
           )}
         >

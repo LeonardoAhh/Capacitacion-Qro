@@ -9,9 +9,11 @@ import { cn } from "@/lib/utils"
  * estado solo en texto e ícono. Así no hay tintes pastel y se leen igual sobre
  * tarjeta, fondo o foto. Son etiquetas estáticas: sin hover. Nunca saltan de línea ni
  * se recortan: la columna o el contenedor se dimensiona para la etiqueta más larga.
+ * Dentro de una celda de tabla pierden borde, fondo y relleno lateral (globals.css): ícono y texto
+ * de color, alineados con la columna; 20 cajitas en una tabla serían ruido.
  */
 const badgeVariants = cva(
-  "inline-flex items-center whitespace-nowrap rounded-md border border-border bg-card font-medium [&_svg]:shrink-0",
+  "inline-flex items-center whitespace-nowrap rounded-md border border-border bg-card [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -53,7 +55,7 @@ export interface BadgeProps
 function Badge({ className, variant, size, icon, children, ...props }: BadgeProps) {
   const Icon = icon ?? (variant ? STATE_ICON[variant] : undefined)
   return (
-    <span className={cn(badgeVariants({ variant, size }), className)} {...props}>
+    <span data-slot="badge" className={cn(badgeVariants({ variant, size }), className)} {...props}>
       {Icon && <Icon aria-hidden="true" />}
       {children}
     </span>

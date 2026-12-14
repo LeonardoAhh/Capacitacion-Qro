@@ -159,7 +159,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
                         ? "md:h-20 xl:h-24 md:flex-row md:items-start md:justify-between"
                         : "md:h-full md:min-h-20 md:items-stretch lg:min-h-16",
                       fueraDeMes ? "bg-muted" : dayClassName?.(date),
-                      "hover:bg-muted/60 focus-inset",
+                      "hover:bg-row-hover focus-inset",
                       elegido && "ring-2 ring-inset ring-primary",
                     )}>
                     <span className={cn(

@@ -144,7 +144,7 @@ export function PlanAnualImportarDncPage({ anio }: { anio: number }) {
         ) : (
           <Card asChild className="overflow-hidden"><section aria-label="Cursos autorizados en las DNC">
             <div className={cn("flex items-center gap-3 border-b bg-muted/50 px-(--card-padding) py-2 lg:grid", COLUMNAS)}>
-              <label className={cn("flex items-center gap-3 text-eyebrow uppercase text-muted-foreground", disponibles.length ? "cursor-pointer" : "cursor-default")}>
+              <label className={cn("flex items-center gap-3 text-body-sm text-muted-foreground", disponibles.length ? "cursor-pointer" : "cursor-default")}>
                 <Checkbox checked={todas ? true : seleccionadas.length ? "indeterminate" : false} disabled={disponibles.length === 0}
                   onCheckedChange={checked => marcarTodas(checked === true)} aria-label="Seleccionar todos los cursos" />
                 Curso <span className="normal-case tracking-normal">· {plural(seleccionadas.length, "seleccionado", "seleccionados")}</span>

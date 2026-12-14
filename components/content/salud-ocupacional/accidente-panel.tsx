@@ -1,11 +1,12 @@
 import { ChevronRight, BadgeCheck, CircleDashed } from "lucide-react"
-import type { ReactNode } from "react"
 import { FloatingDetailPanel, type FloatingDetailNavigation } from "@/components/ui/floating-detail-panel"
 import { formatDiaCompleto } from "@/components/ui/month-calendar"
 import { ATENCIONES, SEGUIMIENTO, SEVERIDADES, type Accidente, type Severidad } from "@/lib/salud-ocupacional"
 import { cn } from "@/lib/utils"
+import { Cajetin } from "@/components/ui/cajetin"
+import { RecordField } from "@/components/ui/record-field"
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
-const EYEBROW = "text-eyebrow uppercase text-muted-foreground"
 const dias = (count: number) => `${count} ${count === 1 ? "día" : "días"}`
 
 const SEVERIDAD_TEXTO: Record<Severidad, string> = {
@@ -14,16 +15,6 @@ const SEVERIDAD_TEXTO: Record<Severidad, string> = {
   baja: "text-success",
 }
 
-
-/** Dato corto del resumen: etiqueta arriba, valor abajo. */
-function Dato({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="grid min-w-0 content-start gap-1">
-      <dt className={EYEBROW}>{label}</dt>
-      <dd className="flex min-w-0 items-center gap-2 text-label-sm text-foreground">{children}</dd>
-    </div>
-  )
-}
 
 function incapacidadTexto(accidente: Accidente) {
   if (!accidente.riesgoTrabajo) return "No aplica"
@@ -101,33 +92,31 @@ export function AccidentePanel({ accidente, navigation, onClose }: {
             #{accidente.numeroEmpleado} · {formatDiaCompleto(accidente.fecha)}
           </p>
           <h2 className="break-words text-heading-md text-foreground sm:text-heading-lg">{accidente.colaborador}</h2>
-          <p className={cn(
-            "mt-1 inline-flex items-center gap-2 text-body-sm font-medium",
-            severidad ? SEVERIDAD_TEXTO[severidad.value] : "font-normal text-muted-foreground",
-          )}>
-            {severidad && <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-sm", severidad.dot)} />}
-            {severidad ? `Severidad ${severidad.label.toLowerCase()}` : "Severidad sin registrar"}
-          </p>
         </div>
       }
     >
       <div className="space-y-6 px-(--card-padding) pb-(--card-padding)">
-        {/* Franja de 3 datos clave enmarcada por dos hairlines interiores. */}
-        <dl className="grid grid-cols-1 gap-3 border-y border-border py-4 sm:grid-cols-3 sm:gap-4">
-          <Dato label="Riesgo de trabajo">{accidente.riesgoTrabajo ? "Sí" : "No"}</Dato>
-          <Dato label="Reporte">
+        <Cajetin>
+          <RecordField label="Severidad">
+            <span className={cn("inline-flex items-center gap-2", severidad ? SEVERIDAD_TEXTO[severidad.value] : "text-muted-foreground")}>
+              {severidad && <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-sm", severidad.dot)} />}
+              {severidad ? severidad.label : "Sin registrar"}
+            </span>
+          </RecordField>
+          <RecordField label="Riesgo de trabajo">{accidente.riesgoTrabajo ? "Sí" : "No"}</RecordField>
+          <RecordField label="Reporte">
             {accidente.reporteGenerado ? "Generado" : <span className="text-warning-deep">Pendiente</span>}
-          </Dato>
-          <Dato label="Incapacidad">{incapacidadTexto(accidente)}</Dato>
-        </dl>
+          </RecordField>
+          <RecordField label="Incapacidad">{incapacidadTexto(accidente)}</RecordField>
+        </Cajetin>
 
         <section aria-labelledby="accidente-relato-title" className="space-y-2">
-          <h3 id="accidente-relato-title" className={EYEBROW}>¿Qué ocurrió?</h3>
+          <h3 id="accidente-relato-title" className={SECTION_TITLE}>¿Qué ocurrió?</h3>
           <p className="whitespace-pre-wrap break-words text-body-md text-foreground">{accidente.descripcion}</p>
         </section>
 
         <section aria-labelledby="accidente-atencion-title" className="space-y-3">
-          <h3 id="accidente-atencion-title" className={EYEBROW}>Atención recibida</h3>
+          <h3 id="accidente-atencion-title" className={SECTION_TITLE}>Atención recibida</h3>
           {atenciones.length ? (
             <ul className="grid gap-3">
               {atenciones.map(atencion => <AtencionItem key={atencion.value} atencion={atencion} accidente={accidente} />)}

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { SPRINGS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
+import { KICKER } from "@/components/ui/section-title"
 
 const NOMBRE_ASISTENTE = "다리오"
 
@@ -158,7 +159,7 @@ export function NovedadAsistente({ onProbar }: { onProbar: (consulta?: string) =
                 transition={{ duration: reduced ? 0 : 0.15 }}
                 className="space-y-1"
               >
-                <p className="text-eyebrow uppercase text-muted-foreground">{NOMBRE_ASISTENTE}</p>
+                <p className={KICKER}>{NOMBRE_ASISTENTE}</p>
                 {estado === "thinking" && letras === 0 ? (
                   <p className="text-body-sm text-muted-foreground">Pensando…</p>
                 ) : (

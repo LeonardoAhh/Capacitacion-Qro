@@ -28,6 +28,7 @@ import type { EmpleadoBusqueda } from "@/lib/hooks/useGeneradorExamen"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { cn } from "@/lib/utils"
 import { Pista } from "@/components/ui/tooltip"
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
 export default function GeneradorExamenContent() {
   const {
@@ -191,7 +192,7 @@ export default function GeneradorExamenContent() {
                 <button
                   key={emp.id}
                   onClick={() => handleSeleccionarEmpleado(emp)}
-                  className="w-full text-left px-4 py-3 hover:bg-muted/50 transition-colors flex items-center gap-3 focus-visible:bg-muted/70"
+                  className="w-full text-left px-4 py-3 hover:bg-row-hover transition-colors flex items-center gap-3 focus-visible:bg-row-hover"
                 >
                   <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
                     <User aria-hidden="true" className="size-3.5 text-muted-foreground" />
@@ -251,7 +252,7 @@ export default function GeneradorExamenContent() {
 
           {/* Paso 2: seleccionar transición */}
           <div className="space-y-2">
-            <p className="text-eyebrow uppercase text-muted-foreground">
+            <p className={SECTION_TITLE}>
               Tipo de examen (categoría)
             </p>
             {transiciones.length === 0 ? (

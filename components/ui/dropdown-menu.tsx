@@ -5,6 +5,7 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 import { Check, ChevronRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { KICKER } from "@/components/ui/section-title"
 
 const DropdownMenu = DropdownMenuPrimitive.Root
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger
@@ -38,7 +39,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
       ITEM_BASE,
       "font-medium text-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
       // Las acciones en menú van solo en texto; conserva únicamente la flecha derecha del submenú.
-      "[&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0 [&>svg:first-child]:hidden",
+      "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&>svg:first-child]:hidden",
       inset && "pl-7",
       className,
     )}
@@ -95,7 +96,7 @@ const DropdownMenuItem = React.forwardRef<
       ITEM_BASE,
       "font-medium text-foreground",
       // Las acciones del popover se presentan limpias sin ícono inicial; preserva indicadores a la derecha.
-      "[&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0 [&>svg:first-child]:hidden",
+      "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&>svg:first-child]:hidden",
       inset && "pl-7",
       destructive && "text-destructive focus:text-destructive",
       className,
@@ -160,7 +161,7 @@ const DropdownMenuLabel = React.forwardRef<
   <DropdownMenuPrimitive.Label
     ref={ref}
     className={cn(
-      "px-2.5 pb-1 pt-2 text-eyebrow uppercase text-muted-foreground",
+      KICKER, "px-2.5 pb-1 pt-2",
       inset && "pl-7",
       className,
     )}

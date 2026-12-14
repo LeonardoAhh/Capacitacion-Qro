@@ -11,8 +11,8 @@ import { estadoVentanaEvaluacion } from "@/lib/desempeno/hitos-nuevo-ingreso";
 import { pendingEvalStatus } from "@/lib/hooks/usePendingEvals";
 import { cn } from "@/lib/utils";
 import { periodoLabel } from "./pending-presentation";
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
-const SECTION_TITLE = "text-label-sm text-foreground";
 
 /** Dato de la ficha: etiqueta gris y valor, igual que la ficha de empleado de Plantilla. */
 function Field({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {

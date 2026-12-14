@@ -10,13 +10,13 @@ import { CapturaTE } from "./captura-te"
 import { ListaTE } from "./lista-te"
 import { useEmpleadosPorNumero } from "./use-empleados-por-numero"
 import { VistaPreviaTE } from "./vista-previa-te"
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
 const VALORES_INICIALES: ValoresCaptura = {
   fecha: "",
   ordinaria: { inicio: "", fin: "" },
   extraordinaria: { inicio: "", fin: "" },
 }
-const SECCION = "text-eyebrow uppercase text-muted-foreground"
 
 /**
  * Formato TE: captura de quién trabajará tiempo extra, en hojas de 10 empleados, con la vista
@@ -63,7 +63,7 @@ export function FormatoTEPage() {
       <div className="grid items-start gap-6 dense:gap-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto 2xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] 2xl:grid-rows-[minmax(0,1fr)] 2xl:items-stretch 2xl:overflow-visible">
         <section aria-labelledby="te-lista" className="min-w-0 space-y-3 2xl:flex 2xl:min-h-0 2xl:flex-col">
           <div className="flex min-h-(--control-height-sm) items-center justify-between gap-2">
-            <h2 id="te-lista" className={SECCION}>Empleados</h2>
+            <h2 id="te-lista" className={SECTION_TITLE}>Empleados</h2>
             {filas.length > 0 && (
               <Button type="button" variant="outline" size="sm" className="text-muted-foreground hover:text-destructive" onClick={() => void vaciar()}>
                 <Trash2 aria-hidden="true" />
@@ -78,7 +78,7 @@ export function FormatoTEPage() {
 
         <section aria-labelledby="te-vista-previa" className="min-w-0 space-y-3 2xl:flex 2xl:min-h-0 2xl:flex-col">
           <div className="flex min-h-(--control-height-sm) items-center justify-between gap-2">
-            <h2 id="te-vista-previa" className={SECCION}>Vista previa</h2>
+            <h2 id="te-vista-previa" className={SECTION_TITLE}>Vista previa</h2>
             <Button type="button" size="sm" onClick={() => window.print()} disabled={filas.length === 0}>
               <Printer aria-hidden="true" />
               {hojas > 1 ? `Imprimir ${hojas} hojas` : "Imprimir"}

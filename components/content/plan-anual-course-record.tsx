@@ -1,6 +1,7 @@
 "use client"
 
-import { RECORD_FIELDS_INLINE, RecordField } from "@/components/ui/record-field"
+import { Cajetin } from "@/components/ui/cajetin"
+import { RecordField } from "@/components/ui/record-field"
 import { useState } from "react"
 import { RecordDialog } from "@/components/ui/record-dialog"
 import { SaveStatus } from "@/components/ui/save-status"
@@ -68,12 +69,12 @@ export function PlanAnualCourseRecord({ curso, open, canEdit, catalog, catalogLo
       title={nombreCursoPlan(curso)}
       status={canEdit ? <SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} /> : undefined}
       preview={(
-        <dl className={RECORD_FIELDS_INLINE}>
-          <RecordField inline label="Mes">{mes}</RecordField>
-          <RecordField inline label="Tipo de curso">{curso.tipo === "interno" ? "Interno" : "Externo"}</RecordField>
-          <RecordField inline label="Área que solicita">{curso.area_solicitante}</RecordField>
-          <RecordField inline label="Aplica para">{curso.aplica_para}</RecordField>
-        </dl>
+        <Cajetin>
+          <RecordField label="Mes">{mes}</RecordField>
+          <RecordField label="Tipo de curso">{curso.tipo === "interno" ? "Interno" : "Externo"}</RecordField>
+          <RecordField label="Área que solicita">{curso.area_solicitante}</RecordField>
+          <RecordField label="Aplica para">{curso.aplica_para}</RecordField>
+        </Cajetin>
       )}
       detail={canEdit ? (
         <PlanAnualCourseFields curso={curso} form={form} onChange={change}

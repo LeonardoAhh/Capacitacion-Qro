@@ -1,13 +1,14 @@
 import type { ReactNode } from "react"
 import { Card } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
 /** Grupo de ajustes sobre tarjeta elevada: rótulo pequeño opcional y filas separadas por una línea. */
 export function SettingsGroup({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <Card asChild className="p-(--card-padding)">
       <section className="space-y-1">
-        {title && <h3 className="pb-1 text-eyebrow uppercase text-muted-foreground">{title}</h3>}
+        {title && <h3 className={`${SECTION_TITLE} pb-1`}>{title}</h3>}
         <div className="divide-y">{children}</div>
       </section>
     </Card>

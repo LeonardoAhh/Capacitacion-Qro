@@ -27,7 +27,7 @@ const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   // Banda de encabezado de design.md: fondo muted/50 y rótulos de plano (TableHead).
   // Las filas de encabezado no se resaltan al pasar el mouse: no son seleccionables.
-  <thead ref={ref} className={cn("bg-muted/50 [&_tr]:border-b [&_tr]:hover:bg-transparent", className)} {...props} />
+  <thead ref={ref} className={cn("[&_tr]:border-b [&_tr]:hover:bg-transparent", className)} {...props} />
 ))
 TableHeader.displayName = "TableHeader"
 
@@ -50,7 +50,7 @@ const TableFooter = React.forwardRef<
   <tfoot
     ref={ref}
     className={cn(
-      "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0 [&_tr]:hover:bg-transparent",
+      "border-t font-medium [&>tr]:last:border-b-0 [&_tr]:hover:bg-transparent",
       className
     )}
     {...props}
@@ -71,7 +71,7 @@ const TableRow = React.forwardRef<
     <tr
       ref={ref}
       className={cn(
-        "border-b transition-[background-color,box-shadow] duration-(--motion-fast-duration) hover:bg-muted/50 data-[state=selected]:bg-muted",
+        "border-b transition-[background-color,box-shadow] duration-(--motion-fast-duration) hover:bg-row-hover data-[state=selected]:bg-muted",
         props.onClick && "relative cursor-pointer hover:bg-card hover:shadow-(--floating-shadow-hover)",
         resalte,
         className

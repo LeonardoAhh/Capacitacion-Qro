@@ -18,6 +18,7 @@ import { CreateFindingDialog, type FindingFromCaptures } from "./create-finding-
 import { MAX_FINDING_DESCRIPTION_LENGTH, MAX_FINDING_IMAGES, type FindingPreview } from "./finding-constraints"
 import { ImageExpansion } from "./image-expansion"
 import { Pista } from "@/components/ui/tooltip"
+import { SectionTitle } from "@/components/ui/section-title"
 
 const HORA = new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit" })
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
@@ -202,9 +203,9 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
         const miniaturasGrupo = fotos.map(foto => foto.miniatura)
         return <div key={`${dia}-${area}`} className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-            <h3 className="text-eyebrow uppercase text-muted-foreground">
-              {area} · {fotos.length}
-            </h3>
+            <SectionTitle as="h3" count={fotos.length}>
+              {area}
+            </SectionTitle>
             <div className="flex items-center gap-1">
               <Button type="button" variant="ghost" size="xs" className="text-muted-foreground" onClick={() => alternarGrupo(fotos)}>
                 {todasElegidas ? "Quitar grupo" : "Elegir grupo"}

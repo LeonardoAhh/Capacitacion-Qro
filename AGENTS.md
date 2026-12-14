@@ -118,9 +118,9 @@ css
 Token	Size	Weight	Line Height	Letter Spacing	Uso
 heading-xl	32px	600	40px	-0.48px	Titular del login en pantalla grande, números de indicador
 heading-lg	24px	600	32px	-0.24px	Titular del login en móvil, títulos grandes, números de resumen
-heading-md	20px	600	28px	0	Títulos de página y de tarjeta
+heading-md	20px	600	28px	-0.005em	Títulos de página y de tarjeta
 label-sm	15px	500	22px	0	Labels fuertes, nav emphasis
-eyebrow	13px	500	18px	0	Eyebrows uppercase
+eyebrow	12px	500	18px	0.05em	Rótulos de plano en mayúsculas: encabezados de tabla y columna, cajetín, etiquetas de indicador. Títulos de sección: SECTION_TITLE (label-sm); etiquetas chicas y grupos de menú: KICKER (body-sm muted), de components/ui/section-title.ts
 body-lg	16px	400	24px	0	Solo campos de formulario en celular (iOS hace zoom bajo 16px); desde md pasan a body-md
 body-md	15px	400	22px	0	Body default, nav, tablas
 body-sm	13px	400	18px	0	Captions, metadata
@@ -139,7 +139,15 @@ Sofia Sans es la familia tipográfica de la interfaz, incluido el código (Brico
 3.3 Espaciado
 Base 4px. Escala: 4 · 8 · 12 · 16 · 24 · 32 · 40 · 64 · 96 · 128.
 
-Interiores de card: 24–32px.
+Interiores de card: --card-padding, 16px en teléfono y 20px desde sm (16px en densidad compacta).
+
+Íconos: 16px (size-4) junto a texto de 15px (controles, filas, menús, navegación); 14px (size-3.5) solo junto a texto de 13px (badges, fichas de filtro, metadatos). Las primitivas ya lo fijan.
+
+Hover y foco de filas y opciones: bg-row-hover (--row-hover, sólido); no uses hover:bg-muted/NN.
+
+Títulos de sección con conteo: SectionTitle con count (número atenuado).
+
+Peso 500 solo en botones, títulos (SECTION_TITLE, título de fila) y la ruta activa; Badge y valores de RecordField van en 400. Encabezado y pie de tabla sin fondo; Badge dentro de una celda sin caja.
 
 Botones: solo padding horizontal, altura por line-height (nunca vertical padding).
 
@@ -181,7 +189,7 @@ Fondo: superficie sólida neutra (`--background`) tanto en `WorkspaceBackdrop` (
 
 Sidebar: 44px mínimo de hit area; ruta activa en contenedor tonal (bg-primary-container, text-primary-text) con la raya del tono del espacio de trabajo. Sin divisores. Orden fijo definido en lib/navigation.ts: rutas sueltas arriba (Inicio, Kanban) y después grupos colapsables (Desempeño, Capacitación, Motivacional) con título en eyebrow uppercase y chevron, y rutas en orden alfabético dentro de cada grupo; cada grupo recuerda si quedó abierto o cerrado, el de la ruta activa se abre al entrar y un grupo sin rutas visibles para el rol no se muestra. En desktop, viewport-bound con scroll en el main; se oculta por completo con un botón de ícono en el header, antes del título, y la preferencia persiste entre rutas; las vistas sin header en escritorio (evaluador) siempre la muestran. Arriba muestra el ícono del sistema y el espacio de trabajo actual (Capacitación, Seguridad e Higiene o, para el evaluador, Desempeño); los nombres largos pasan a dos renglones, no se recortan. El drawer móvil conserva su marca y permanece expandido. Usa rounded-md (8px) en links y controles; no uses rounded-full.
 
-Navegación interna (components/ui/section-nav-layout.tsx, SECTION_NAV_*): misma densidad que el sidebar, filas de 44px en móvil y 32px desde md, texto body-md, ícono size-3.5 desde md y apartado activo en contenedor tonal y font-medium; el indicador se desliza con el resorte espacial. La comparten Plantilla y las demás páginas con apartados, Configuración, Novedades e Ideas.
+Navegación interna (components/ui/section-nav-layout.tsx, SECTION_NAV_*): misma densidad que el sidebar, filas de 44px en móvil y 32px desde md, texto body-md, ícono de 16px y apartado activo en contenedor tonal y font-medium; el indicador se desliza con el resorte espacial. La comparten Plantilla y las demás páginas con apartados, Configuración, Novedades e Ideas.
 
 Header: altura de 48px; comparte grid y gutters con el main; título a la izquierda, cuenta a la derecha. Controles con 44px mínimo.
 

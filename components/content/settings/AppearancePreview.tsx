@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
 /** Muestra en vivo cómo quedan la paleta, el acento, el contraste y la tipografía activos. */
 export function AppearancePreview({ summary }: { summary: string }) {
@@ -11,7 +12,7 @@ export function AppearancePreview({ summary }: { summary: string }) {
     <Card asChild className="p-(--card-padding)">
       <section className="space-y-3" aria-label="Vista previa de apariencia">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-eyebrow uppercase text-muted-foreground">Vista previa</h3>
+          <h3 className={SECTION_TITLE}>Vista previa</h3>
           <span className="text-body-sm text-muted-foreground">{summary}</span>
         </div>
         <div

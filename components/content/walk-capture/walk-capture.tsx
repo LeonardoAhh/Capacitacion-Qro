@@ -20,6 +20,7 @@ import { WalkCaptureDesktopNotice } from "./mobile-only-notice"
 import { ESTADO_SUBIDA, horaDeCaptura } from "./presentation"
 import { useWalkCaptures } from "./use-walk-captures"
 import { Pista } from "@/components/ui/tooltip"
+import { SectionTitle } from "@/components/ui/section-title"
 
 const fotos = (n: number) => `${n} ${n === 1 ? "foto" : "fotos"}`
 
@@ -196,9 +197,9 @@ export function WalkCapture() {
         ) : (
           grupos.map(([grupoArea, fotos]) => (
             <div key={grupoArea} className="space-y-2">
-              <h3 className="text-eyebrow uppercase text-muted-foreground">
-                {grupoArea} · {fotos.length}
-              </h3>
+              <SectionTitle as="h3" count={fotos.length}>
+                {grupoArea}
+              </SectionTitle>
               <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
                 {fotos.map(captura => {
                   const estado = estadoDe(captura)

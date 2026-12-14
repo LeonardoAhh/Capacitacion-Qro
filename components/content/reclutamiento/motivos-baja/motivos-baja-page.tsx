@@ -24,8 +24,8 @@ import {
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { cn } from "@/lib/utils"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
+import { SECTION_TITLE, SectionTitle } from "@/components/ui/section-title"
 
-const SECCION = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
 const PAGE_SIZE = 10
 
 type PuntoMes = ReturnType<typeof bajasPorMes>[number]
@@ -125,7 +125,7 @@ export function MotivosBajaPage() {
 
           <div className="grid items-start gap-6 dense:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <section aria-labelledby="motivos-por-tipo" className="space-y-2">
-              <h2 id="motivos-por-tipo" className={SECCION}>Por tipo de baja</h2>
+              <h2 id="motivos-por-tipo" className={SECTION_TITLE}>Por tipo de baja</h2>
               <Card>
                 <CardContent className="space-y-4 pt-(--card-padding)">
                   {tipos.map(t => (
@@ -144,7 +144,7 @@ export function MotivosBajaPage() {
             </section>
 
             <section aria-labelledby="motivos-lista" className="min-w-0 space-y-2">
-              <h2 id="motivos-lista" className={SECCION}>Motivos {filtradas.length}</h2>
+              <SectionTitle id="motivos-lista" count={filtradas.length}>Motivos</SectionTitle>
               {filtradas.length === 0 ? <EmptyState>No hay bajas de ese tipo en el periodo.</EmptyState> : (
                 <Card ref={tablaRef} className="min-w-0 overflow-hidden">
                   <Table className="table-fixed">

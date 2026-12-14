@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button"
 import { abrirAsistente } from "@/lib/changelog"
 import { MOTION } from "@/lib/motion"
 import { cn } from "@/lib/utils"
+import { KICKER } from "@/components/ui/section-title"
 
 interface ModuloOrbita {
   id: string
@@ -691,7 +692,7 @@ function ActoHero({ reduced }: { reduced: boolean }) {
   return (
     <div className="flex w-full flex-col items-center gap-4">
       <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-3 text-center">
-        <p className="text-eyebrow uppercase text-primary-text">Asistente ViñoPlastic</p>
+        <p className="text-body-sm text-primary-text">Asistente ViñoPlastic</p>
         <TitularReveal texto="Todo el sistema en una sola conversación." reduced={reduced} />
         <p className="text-body-md text-muted-foreground sm:text-body-lg">
           Consulta datos en vivo de toda la planta, genera gráficas y reportes oficiales, y prepara registros sin saltar entre pantallas.
@@ -767,7 +768,7 @@ function ActoGraficas({ reduced }: { reduced: boolean }) {
           <PreguntaMockup texto="¿Cómo va la capacitación por departamento?" reduced={reduced} />
           <div className="space-y-2.5 rounded-md border border-border bg-background p-3.5">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-eyebrow uppercase text-muted-foreground">Cumplimiento por área</span>
+              <span className={KICKER}>Cumplimiento por área</span>
               <span className="text-body-sm text-muted-foreground">Meta 90%</span>
             </div>
             <ul className="space-y-2.5">
@@ -1023,7 +1024,7 @@ function ActoCierre({ reduced }: { reduced: boolean }) {
             className="group flex min-h-(--control-height) items-start justify-between gap-3 rounded-(--radius-card) border border-border bg-card p-3.5 text-left shadow-(--floating-shadow) transition-colors hover:bg-muted"
           >
             <span className="min-w-0 flex-1 space-y-0.5">
-              <span className="block text-eyebrow uppercase text-primary-text">{item.modulo}</span>
+              <span className="block text-body-sm text-primary-text">{item.modulo}</span>
               <span className="block text-body-md text-foreground underline-offset-4 group-hover:underline">
                 “{item.texto}”
               </span>

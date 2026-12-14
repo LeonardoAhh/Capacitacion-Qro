@@ -18,11 +18,11 @@ import {
   type AreaAdmin, type DepartamentoAdmin, type Resultado,
 } from "@/lib/catalogos/administrar"
 import { PersonaPicker } from "./persona-picker"
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
 const LIST = "divide-y rounded-md border"
 const ROW = "flex min-h-(--control-height) items-center justify-between gap-3 px-3 py-1.5"
 const NOTE = "rounded-md border border-dashed px-3 py-4 text-center text-body-md text-muted-foreground"
-const SECTION_TITLE = "text-label-sm text-foreground"
 
 const clave = (nombre: string) => nombre.trim().toLocaleUpperCase("es-MX")
 

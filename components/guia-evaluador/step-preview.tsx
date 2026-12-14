@@ -4,8 +4,8 @@ import { buttonVariants } from "@/components/ui/button"
 import { GUIDE_COPY, type GuideStep } from "@/components/content/desempeno/guide-steps"
 import { DESEMPENO, EVALUATION_STEPS } from "@/lib/desempeno/presentation"
 import { cn } from "@/lib/utils"
+import { KICKER } from "@/components/ui/section-title"
 
-export const EYEBROW = "text-eyebrow uppercase text-muted-foreground"
 export const stepNumber = (index: number) => String(index + 1).padStart(2, "0")
 
 /**
@@ -92,7 +92,7 @@ export function StepPreview({ id }: { id: GuideStep["id"] }) {
   const { label, body } = stepPreview(id)
   return (
     <figure className="overflow-hidden rounded-xl border border-border bg-muted/30">
-      <figcaption className={cn(EYEBROW, "border-b border-border px-4 py-2")}>
+      <figcaption className={cn(KICKER, "border-b border-border px-4 py-2")}>
         <span className="sr-only">{GUIDE_COPY.preview}: </span>{label}
       </figcaption>
       <div aria-hidden="true" className={PREVIEW_BODY}>{body}</div>

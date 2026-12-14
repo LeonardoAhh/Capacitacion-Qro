@@ -15,8 +15,8 @@ import {
   type ShareTopic, type TemplateType,
 } from "@/lib/ingresos/share-messages"
 import { notify } from "@/lib/notify"
+import { SECTION_TITLE } from "@/components/ui/section-title"
 
-const SECTION_TITLE = "text-eyebrow uppercase text-muted-foreground"
 
 /**
  * Compartir pendientes de nuevo ingreso: a la izquierda se arma el mensaje

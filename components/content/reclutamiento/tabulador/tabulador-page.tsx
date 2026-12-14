@@ -23,8 +23,8 @@ import { cn } from "@/lib/utils"
 import { TabuladorPuestoDialog } from "./tabulador-puesto-dialog"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
+import { SectionTitle } from "@/components/ui/section-title"
 
-const SECCION = "flex items-baseline gap-2 text-eyebrow uppercase text-muted-foreground"
 
 /**
  * Tabulador de sueldos (Reclutamiento), como /overview/tabulador de rys: sindicalizado y no
@@ -123,9 +123,9 @@ export function TabuladorPage() {
         <div className="space-y-6 dense:space-y-4">
           {grupos.map(([area, lista], indice) => (
             <section key={area} aria-labelledby={`tabulador-area-${indice}`} className="space-y-2">
-              <h2 id={`tabulador-area-${indice}`} className={SECCION}>
-                {nombrePropio(area)} {lista.length}
-              </h2>
+              <SectionTitle id={`tabulador-area-${indice}`} count={lista.length}>
+                {nombrePropio(area)}
+              </SectionTitle>
               <Card className="min-w-0 overflow-hidden">
                 <Table className="table-fixed">
                   <caption className="sr-only">Sueldos {anio} de {nombrePropio(area)}</caption>

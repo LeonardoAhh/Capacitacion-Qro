@@ -443,10 +443,10 @@ export default function CumpleanosContent() {
             <TableBody>
               {periods.filter((period) => period.entries.length > 0).map((period) => (
                 <Fragment key={period.key}>
-                  <TableRow className="bg-muted/50 hover:bg-muted/50">
+                  <TableRow className="bg-muted/50 hover:bg-row-hover">
                     <TableCell colSpan={visibleColCount} className="py-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-eyebrow uppercase text-foreground">{period.label}</span>
+                        <span className="text-label-sm text-foreground">{period.label}</span>
                         <span className="text-body-sm text-muted-foreground">{period.entries.length}</span>
                       </div>
                     </TableCell>

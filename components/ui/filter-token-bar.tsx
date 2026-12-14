@@ -1063,7 +1063,7 @@ function FilterBarMovil({
             const opciones = opcionesDe(field)
             return (
               <section key={field.id} aria-labelledby={`fb-movil-${field.id}`} className="space-y-2">
-                <h3 id={`fb-movil-${field.id}`} className="flex items-center gap-1.5 text-eyebrow uppercase text-muted-foreground [&_svg]:size-3.5">
+                <h3 id={`fb-movil-${field.id}`} className="flex items-center gap-1.5 text-label-sm text-foreground [&_svg]:size-3.5">
                   {field.icon}{field.label}
                 </h3>
                 {filtro?.readOnly ? (
