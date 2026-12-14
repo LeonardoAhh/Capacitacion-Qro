@@ -66,8 +66,11 @@ export const formatoTelefono = (texto: string | null) => {
   return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : texto ?? ""
 }
 
-/** Primer error de la captura, con los mismos criterios que rys, o null si está completa. */
-export function validarCandidato(datos: DatosCandidato, otros: readonly Candidato[], hoy: string, id?: string): string | null {
+/**
+ * Primer error de la captura, con los mismos criterios que rys, o null si está completa.
+ * `hastaPaso` revisa solo hasta ese paso del alta en el teléfono: 1 contacto, 2 puesto, 3 todo.
+ */
+export function validarCandidato(datos: DatosCandidato, otros: readonly Candidato[], hoy: string, id?: string, hastaPaso: 1 | 2 | 3 = 3): string | null {
   const nombre = datos.nombre.trim()
   if (!nombre) return "El nombre completo es obligatorio."
   if (!/^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]+$/.test(nombre) || nombre.split(/\s+/).length < 2) return "Debe contener al menos nombre y apellido (solo letras)."
@@ -78,9 +81,11 @@ export function validarCandidato(datos: DatosCandidato, otros: readonly Candidat
   const duplicado = otros.find(c => c.id !== id && soloDigitos(c.telefono) === tel)
   if (duplicado) return `Teléfono duplicado: ya lo tiene ${nombrePropio(duplicado.nombre)}.`
   if (datos.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email)) return "El formato del correo electrónico no es válido."
+  if (hastaPaso === 1) return null
   if (!datos.departamento) return "Selecciona un departamento."
   if (!datos.area) return "Selecciona un área."
   if (!datos.puesto) return "Selecciona un puesto."
+  if (hastaPaso === 2) return null
   if (!datos.reclutador_id) return "Debes asignar un reclutador."
   if (!datos.fuente) return "Selecciona la fuente del candidato."
   if (!datos.fecha_aplicacion) return "La fecha de contacto es obligatoria."

@@ -19,8 +19,9 @@ const conActual = (opciones: readonly string[], actual: string | null) => actual
 /**
  * Campos del candidato, compartidos por el alta y la ficha. Departamento, área y puesto salen del
  * catálogo de cp; el reclutador, del catálogo de Reclutamiento (activos, más el que ya tenga).
+ * Con `paso` muestra solo ese grupo (alta por pasos en el teléfono): 1 contacto, 2 puesto, 3 seguimiento.
  */
-export function CandidatoCampos({ datos, onChange }: { datos: DatosCandidato; onChange: (datos: DatosCandidato) => void }) {
+export function CandidatoCampos({ datos, onChange, paso }: { datos: DatosCandidato; onChange: (datos: DatosCandidato) => void; paso?: 1 | 2 | 3 }) {
   // Fuentes de candidatos: parametros_reclutamiento.fuentes.
   const { parametros } = useParametrosReclutamiento()
   const id = useId()
@@ -46,9 +47,11 @@ export function CandidatoCampos({ datos, onChange }: { datos: DatosCandidato; on
     </Select>
   )
   const nombres = (opciones: string[]) => opciones.map(o => ({ value: o, label: nombrePropio(o) }))
+  const ver = (n: 1 | 2 | 3) => !paso || paso === n
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {ver(1) && <>
       {campo("nombre", "Nombre completo",
         <PersonNameInput id={`${id}-nombre`} value={datos.nombre} onValueChange={nombre => set({ nombre })} />, true)}
       {campo("telefono", "Teléfono",
@@ -57,13 +60,17 @@ export function CandidatoCampos({ datos, onChange }: { datos: DatosCandidato; on
       {campo("email", "Correo (opcional)",
         <Input id={`${id}-email`} type="email" autoComplete="off" maxLength={254}
           value={datos.email ?? ""} onChange={event => set({ email: event.target.value })} />)}
+      </>}
 
+      {ver(2) && <>
       {campo("departamento", "Departamento",
         lista("departamento", datos.departamento, nombres(conActual(Object.keys(catalogo.jerarquia), datos.departamento)),
           departamento => set({ departamento, area: null, puesto: "" }), loading))}
       {campo("area", "Área", lista("area", datos.area, nombres(conActual(areas, datos.area)), area => set({ area }), loading))}
       {campo("puesto", "Puesto", lista("puesto", datos.puesto, nombres(conActual(puestos, datos.puesto || null)), puesto => set({ puesto }), loading), true)}
+      </>}
 
+      {ver(3) && <>
       {campo("etapa", "Etapa",
         lista("etapa", datos.etapa, ETAPAS.map(e => ({ value: e.value, label: e.label })), etapa => set({ etapa: etapa as Etapa })))}
       {campo("reclutador", "Reclutador",
@@ -75,6 +82,7 @@ export function CandidatoCampos({ datos, onChange }: { datos: DatosCandidato; on
         <DateTextInput id={`${id}-aplicacion`} value={datos.fecha_aplicacion} onValueChange={fecha_aplicacion => set({ fecha_aplicacion })} className="min-w-0" />)}
       {campo("cita", "Fecha de entrevista",
         <DateTextInput id={`${id}-cita`} value={datos.fecha_cita ?? ""} onValueChange={fecha_cita => set({ fecha_cita: fecha_cita || null })} className="min-w-0" />)}
+      </>}
     </div>
   )
 }
