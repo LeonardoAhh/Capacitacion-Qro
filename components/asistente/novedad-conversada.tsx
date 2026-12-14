@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
 import { Button } from "@/components/ui/button"
+import { SPRINGS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 const NOMBRE_ASISTENTE = "다리오"
@@ -84,7 +85,7 @@ export function NovedadConversada({ temas, etiqueta, onProbar }: {
                       layoutId="novedad-funcion-activa"
                       aria-hidden="true"
                       className="absolute inset-0 rounded-md bg-muted"
-                      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 38 }}
+                      transition={reduced ? { duration: 0 } : SPRINGS.chip}
                     />
                   )}
                   <Icon className={cn("relative size-4 shrink-0", actual && "text-primary-text")} aria-hidden="true" />
@@ -126,7 +127,7 @@ export function NovedadConversada({ temas, etiqueta, onProbar }: {
                     )}
                     {paso >= 3 && funcion.entrega && (
                       <motion.div initial={reduced ? false : { opacity: 0, y: 6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 30 }}>
+                        transition={reduced ? { duration: 0 } : SPRINGS.chip}>
                         <div key={funcion.id}>{funcion.entrega}</div>
                       </motion.div>
                     )}

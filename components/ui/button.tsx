@@ -7,8 +7,9 @@ import { cn } from "@/lib/utils"
 
 // Tamaños visuales menores a 44px añaden `touch-target` (globals.css) para
 // conservar el área táctil mínima sin padding vertical (AGENTS.md §3.3, §6).
+// ui-press-morph (globals.css): al presionar, la esquina se cierra con el resorte rápido de M3 Expressive.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-(--motion-fast-duration) disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "ui-press-morph inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -18,14 +19,11 @@ const buttonVariants = cva(
           "bg-destructive text-destructive-foreground ui-hover-destructive ui-raised",
         outline:
           "border border-border bg-card ui-raised-soft hover:border-input hover:bg-accent hover:text-accent-foreground",
+        // Tonal de M3 Expressive: el primario apenas tintado, para la acción que sigue a la principal.
         secondary:
-          "bg-secondary text-secondary-foreground ui-hover-secondary ui-raised-soft",
+          "bg-primary-container text-primary-text hover:bg-primary-container-hover",
         ghost: "hover:bg-accent hover:text-accent-foreground active:bg-secondary",
         link: "text-primary-text underline-offset-4 hover:underline",
-      },
-      shape: {
-        pill: "rounded-marketing",
-        square: "rounded-md",
       },
       size: {
         default: "h-(--control-height) px-4 text-body-md",
@@ -41,7 +39,6 @@ const buttonVariants = cva(
     },
     defaultVariants: {
       variant: "default",
-      shape: "square",
       size: "default",
     },
   }
@@ -59,8 +56,8 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, shape, size, asChild = false, loading = false, children, ...props }, ref) => {
-    const classes = cn(buttonVariants({ variant, shape, size, className }))
+  ({ className, variant, size, asChild = false, loading = false, children, ...props }, ref) => {
+    const classes = cn(buttonVariants({ variant, size, className }))
     if (asChild) return <Slot className={classes} ref={ref} {...props}>{children}</Slot>
     return (
       <button

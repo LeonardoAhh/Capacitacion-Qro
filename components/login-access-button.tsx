@@ -7,6 +7,7 @@ import { MorphIcon } from "morphicons/react"
 import { useAppReducedMotion } from "@/components/app-transition"
 import { Button } from "@/components/ui/button"
 import { LOGIN } from "@/lib/login/presentation"
+import { SPRINGS } from "@/lib/motion"
 
 interface LoginAccessButtonProps {
   onContinue: () => void
@@ -29,7 +30,7 @@ export default function LoginAccessButton({ onContinue }: LoginAccessButtonProps
         onBlur={() => setIsFocused(false)}
         whileHover={reducedMotion ? undefined : { y: -2 }}
         whileTap={reducedMotion ? undefined : { scale: 0.98, y: 0 }}
-        transition={{ type: "spring", stiffness: 400, damping: 26 }}
+        transition={SPRINGS.chip}
       >
         <span>{LOGIN.access}</span>
         <motion.span

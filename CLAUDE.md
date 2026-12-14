@@ -2,7 +2,7 @@
 
 Antes de editar o generar UI, lee:
 - `AGENTS.md`: reglas operativas, tokens, primitivas canonicas (`components/ui/*`), checklist y limites del proyecto.
-- `design.md`: especificacion visual completa del sistema Ubuntu / Vercel-like y patrones de ambos workspaces (`Capacitación` y `Seguridad e Higiene`).
+- `design.md`: especificacion visual completa del sistema Planta (adaptado a Material 3 Expressive) y patrones de ambos workspaces (`Capacitación` y `Seguridad e Higiene`).
 
 Regla clave: los ajustes de altura, borde, foco, popover, tabs, filtros o scroll se corrigen directo en la primitiva (`components/ui/*`), nunca con parches ad-hoc por vista.
 

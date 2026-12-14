@@ -4,15 +4,17 @@ Guía operativa para agentes de código (Claude Code, Cursor, Copilot, etc.) que
 Importante leer las skill de .agents / .claude / .codex , segun aplique al modelo de IA en uso.
 
 1. Contexto del proyecto
-ViñoPlastic es una aplicación web construida sobre el sistema de diseño Ubuntu / Vercel-like documentado en design.md. Se compone de dos superficies:
+ViñoPlastic es una aplicación web interna (workspace autenticado) construida sobre el sistema Planta documentado en design.md, adaptado a Material 3 Expressive en forma, movimiento y color tonal, sin pills y sin cambiar la tipografía. No tiene superficie de marketing.
 
-Marketing (home, pricing, customers, AI Gateway): hero con mesh gradient, grids de cards con hairline, bandas CTA.
+Workspace: panel con sidebar, header sticky, data grids, formularios y evaluaciones. Ofrece las paletas clara y oscura definidas abajo; conserva sus colores semánticos para acciones y estados.
 
-App autenticada (workspace): panel elevado con sidebar, header sticky, data grids, formularios y evaluaciones.
+Material 3 Expressive, adaptado:
+- Forma: escala de radios más amplia (6 marcas · 10 controles · 16 tarjetas · 20 paneles); los controles cambian de forma al presionarse (10px → 6px). Nunca pill en botones, badges ni navegación.
+- Movimiento: resortes de M3 (espacial rápido 800/0.6, normal 380/0.8) en lib/motion.ts y --motion-ease-spring*.
+- Color: contenedor tonal (--primary-container) para la ruta activa, el apartado activo y el botón secondary.
+- Tipografía y elevación: sin cambios (Sofia Sans, pesos 400/500/600, hairline + sombra floating).
 
-Marketing conserva la estética ink-on-white: casi todo es neutro, un solo gradiente decorativo, tipografía apretada y bordes de 1px. El workspace ofrece las paletas clara y oscura definidas abajo; conserva sus colores semánticos para acciones y estados.
-
-Override aplicado en ViñoPlastic: la aplicación tiene paletas de tema claro y oscuro. Paleta Planta (identidad de la marca): papel técnico casi neutro y tinta grafito en claro; grafito casi neutro en oscuro; nunca blanco ni negro puro. Los tintes se quedan en 3–8% de saturación: más se ve amarillo (claro) o azul (oscuro). El --primary es el navy de ViñoPlastic: #0b2c6b en claro y su versión clara #9db8f2 en oscuro; acciones y estados seleccionados usan ese token. El cian de la marca (--ring) es solo para foco y selección de texto. Los botones de marketing tipo pill conservan el color de tinta neutra del tema.
+Override aplicado en ViñoPlastic: la aplicación tiene paletas de tema claro y oscuro. Paleta Planta (identidad de la marca): papel técnico casi neutro y tinta grafito en claro; grafito casi neutro en oscuro; nunca blanco ni negro puro. Los tintes se quedan en 3–8% de saturación: más se ve amarillo (claro) o azul (oscuro). El --primary es el navy de ViñoPlastic: #0b2c6b en claro y su versión clara #9db8f2 en oscuro; acciones y estados seleccionados usan ese token. El cian de la marca (--ring) es solo para foco y selección de texto.
 La preferencia de tema admite claro, oscuro y sistema. Sistema sigue la preferencia de color del dispositivo y se aplica antes de hidratar; si cambia mientras está seleccionado, la interfaz se actualiza sin reemplazar esa preferencia.
 
 2. Stack esperado
@@ -30,7 +32,7 @@ Inter autohospedada (SIL Open Font License) se reserva para formatos imprimibles
 
 Componentes UI tipo shadcn/ui permitidos, pero re-estilizados con los tokens de este archivo
 
-Iconografía: lucide-react (línea fina, coherente con el trazo "ink-on-white")
+Iconografía: lucide-react (línea fina, coherente con la tinta grafito de Planta)
 
 Si el proyecto difiere de esto, pregunta antes de añadir dependencias nuevas.
 
@@ -45,6 +47,7 @@ css
 --primary:           #0b2c6b;   /* navy de ViñoPlastic */
 --primary-foreground:#ffffff;
 --primary-text:      #1c4a9c;   /* navy como texto o ícono: usa text-primary-text, nunca text-primary */
+--primary-container: color-mix(primary 12%, card);   /* tonal M3: bg-primary-container + text-primary-text; hover al 15% */
 --secondary:         #dddcd9;
 --muted:             #e8e7e5;
 --muted-foreground:  #4c4a47;
@@ -80,6 +83,7 @@ css
 --primary:           #9db8f2;   /* navy de la marca aclarado para leerse en oscuro */
 --primary-foreground:#121315;
 --primary-text:      #a9c1ee;
+--primary-container: color-mix(primary 16%, card);   /* hover al 20% */
 --secondary:         #2b2d30;
 --muted:             #232527;
 --muted-foreground:  #b5b7bc;
@@ -108,26 +112,8 @@ css
 
 /* Estados: solo destructive / warning / success (verde = aprobado/cerrado) / info; nunca primary.
    Texto de estado saturado, nunca pastel; badges opacos (sin tintes con transparencia). */
-/* Sidebar: misma superficie que la tarjeta; sus tokens --sidebar-* apuntan a los del tema. */
-
-/* Links / acento */
---link:              #0070f3;
---link-deep:         #0761d1;
---link-soft:         #d3e5ff;
-
-/* Acentos de ilustración (uso mínimo, nunca como chrome) */
---violet:            #7928ca;
---cyan:              #50e3c2;
---pink:              #ff0080;
---magenta:           #eb367f;
-
-/* Gradiente de marca (solo hero / ilustraciones) */
---gradient-develop-start:  #007cf0;
---gradient-develop-end:    #00dfd8;
---gradient-preview-start:  #7928ca;
---gradient-preview-end:    #ff0080;
---gradient-ship-start:     #ff4d4d;
---gradient-ship-end:       #f9cb28;
+/* Sidebar: misma superficie que el fondo; sus tokens --sidebar-* apuntan a los del tema.
+   Ruta activa: contenedor tonal (bg-primary-container, text-primary-text). */
 3.2 Tipografía
 Token	Size	Weight	Line Height	Letter Spacing	Uso
 heading-xl	32px	600	40px	-0.48px	Titular del login en pantalla grande, números de indicador
@@ -138,12 +124,11 @@ eyebrow	13px	500	18px	0	Eyebrows uppercase
 body-lg	16px	400	24px	0	Solo campos de formulario en celular (iOS hace zoom bajo 16px); desde md pasan a body-md
 body-md	15px	400	22px	0	Body default, nav, tablas
 body-sm	13px	400	18px	0	Captions, metadata
-button-lg	15px	500	22px	0	Pills de marketing
-button-md	15px	500	22px	0	Botones nav/app
+button-md	15px	500	22px	0	Botones de la app
 code	15px	400	22px	0	Código en Sofia Sans
 Reglas tipográficas no negociables:
 
-Display y headings en 700. Tracking negativo leve solo desde 24px (más negativo cuanto más grande); de 20px hacia abajo, 0. Usa solo los tokens de la escala: nada de text-xs/sm/base/lg/xl, text-[Npx] ni tamaños en línea, y nada por debajo de 13px. Body y labels van 1px arriba de 12/14/16: la escala se ajustó a una altura x pequeña y con Sofia Sans se conserva.
+Headings en 600. Tracking negativo leve solo desde 24px (más negativo cuanto más grande); de 20px hacia abajo, 0. Usa solo los tokens de la escala: nada de text-xs/sm/base/lg/xl, text-[Npx] ni tamaños en línea, y nada por debajo de 13px. Body y labels van 1px arriba de 12/14/16: la escala se ajustó a una altura x pequeña y con Sofia Sans se conserva.
 
 Body siempre 400, sin tracking.
 
@@ -156,25 +141,23 @@ Base 4px. Escala: 4 · 8 · 12 · 16 · 24 · 32 · 40 · 64 · 96 · 128.
 
 Interiores de card: 24–32px.
 
-Bandas de sección: 96–128px vertical.
-
 Botones: solo padding horizontal, altura por line-height (nunca vertical padding).
 
-3.4 Radios
-Token	Valor	Uso
-none	0	Bandas full-bleed, divisores
-sm	6px	Botones nav/app, inputs
-md	12px	Feature cards, code blocks
-lg	16px	Pricing cards, paneles
-pill-category	64px	Tabs de categoría
-pill	100px	CTAs de marketing
-full	9999px	Solo avatares circulares
-Bimodal: 6px cuadrado para chrome funcional, pill para marketing y tabs, 12–16px para contenido. No uses full en botones, badges ni navegación; avatares son la única excepción. No inventes radios intermedios.
+3.4 Radios (escala de forma de M3 Expressive, sin pill)
+Token	Valor	Clase	Uso
+none	0	rounded-none	Divisores
+mark	4px	rounded-sm	Marcas de 16px o menos: casillas, puntos de leyenda, barras de progreso
+control	10px	rounded-md	Botones, inputs, selects, filas de navegación, menús
+control-pressed	6px	(automático)	Control presionado: cambio de forma con el resorte rápido (ui-press-morph)
+card	16px	rounded-xl	Cards, popovers grandes, bloques de código
+panel / stage	20px	rounded-lg	Paneles grandes y la bandeja del workspace
+full	9999px	rounded-full	Solo avatares circulares y controles circulares nativos (switch, radio)
+No uses full ni pill en botones, badges ni navegación. No inventes radios intermedios.
 
 3.5 Elevación
 Nivel	Tratamiento	Uso
 0 — Flat	1px solid var(--hairline), sin sombra	Inputs, divisores, barras de control, vacíos punteados
-2 — Floating	--floating-shadow (0 2px 2px 4% + 0 8px 16px -4px 6%) + hairline	Cards de contenido (primitiva Card), menús, modales, tooltips
+2 — Floating	--floating-shadow (brillo superior de 1px + 0 1px 2px 5% + 0 10px 24px -6px 8%) + hairline	Cards de contenido (primitiva Card), menús, modales, tooltips
 No hay otro nivel. Una sombra más pesada que floating es un bug de diseño.
 
 3.6 Layout
@@ -188,15 +171,15 @@ Gutters del workspace: 16px móvil → 24px tablet → 32px laptop+.
 
 Frame del workspace: sidebar y header son el panel de la máquina (`bg-background`); `main` es la bandeja de trabajo hundida (`--workspace-tray`, un tono más oscura que el fondo, calculada con color-mix para seguir a los presets; en oscuro baja hacia el negro). En escritorio, `.workspace-stage` envuelve a `main` con hairline de 1px (`--border`), radio de tarjeta (`--radius-card`), sombra interior `--workspace-tray-shadow` y margen `--workspace-stage-gap` (12px) a la derecha y abajo (y a la izquierda cuando la barra lateral está oculta), sin bordes divisorios en sidebar ni header; `main` es el único que hace scroll y las `Card` (`bg-card`, `--floating-shadow`) resaltan sobre la bandeja. En móvil la bandeja es el fondo de la página bajo el header fijo. En login se conserva un panel elevado `bg-card` con hairline de 1px y radio de 12px. En móvil el header queda fijo arriba con borde inferior y main ocupa todo el ancho debajo.
 
-Movimiento del workspace (se apaga con "reducir movimiento"): extrusión, la firma de movimiento de Planta. El contenido de cada página entra con un corrimiento lateral corto (page-enter, 12px, 320ms) y sus Cards se "extruyen" en cascada con un barrido de izquierda a derecha (card-enter, clip-path, 360ms), sin mover el layout. Las Cards clicables (Card interactive u onClick) y las filas con onClick se elevan al pasar el mouse (--floating-shadow-hover). La barra lateral abre y cierra con un resorte suave (--motion-ease-spring, 380ms).
+Movimiento del workspace (se apaga con "reducir movimiento"): extrusión, la firma de movimiento de Planta, con resortes de M3 Expressive para lo que cambia de posición o forma (indicador de apartados, barra lateral, cambio de forma al presionar). El rebote corto de esos resortes es intencional: el aviso bounce-easing de impeccable detect sobre --motion-ease-spring es una excepción aprobada. El contenido de cada página entra con un corrimiento lateral corto (page-enter, 12px, 320ms) y sus Cards se "extruyen" en cascada con un barrido de izquierda a derecha (card-enter, clip-path, 360ms), sin mover el layout. Las Cards clicables (Card interactive u onClick) y las filas con onClick se elevan al pasar el mouse (--floating-shadow-hover). La barra lateral abre y cierra con un resorte suave (--motion-ease-spring, 380ms).
 
 Bienvenida de marca (components/brand-splash.tsx, estilos .brand-splash* en globals.css): lo primero que se ve antes del login en cualquier dispositivo. Capa fija sobre /login en z-(--z-transicion), con el mismo WorkspaceBackdrop y el logo de ViñoPlastic al centro. El logo se arma en ~1.5s (tolva con --motion-ease-spring, tornillo en cascada, cilindro que se dibuja, boquilla y texto con --motion-ease-out), se sostiene 500ms y se desvanece hacia el login. Una vez por sesión del navegador (sessionStorage, marcado al salir para que la recarga del service worker en la primera visita no la corte, + script previo a hidratar en app/layout.tsx); al cerrar sesión no se repite. Tocar o cualquier tecla la salta. Con movimiento reducido el logo aparece completo y quieto 900ms. Los colores del logo (--brand-logo-navy, --brand-logo-cyan, --brand-logo-red; en oscuro el navy pasa a #A9C1EE) solo viven en el logo, nunca en el chrome.
 
 Fondo: superficie sólida neutra (`--background`) tanto en `WorkspaceBackdrop` (login, carga, selección, mantenimiento, errores, guía) como en `.workspace-stage` / `.workspace-main`. Sin cuadrícula de puntos, patrones ni fondos de color o animados.
 
-Sidebar: 44px mínimo de hit area; ruta activa con superficie de tarjeta, borde visible y canto de tecla (--sidebar-active-shadow). Sin divisores. Orden fijo definido en lib/navigation.ts: rutas sueltas arriba (Inicio, Kanban) y después grupos colapsables (Desempeño, Capacitación, Motivacional) con título en eyebrow uppercase y chevron, y rutas en orden alfabético dentro de cada grupo; cada grupo recuerda si quedó abierto o cerrado, el de la ruta activa se abre al entrar y un grupo sin rutas visibles para el rol no se muestra. En desktop, viewport-bound con scroll en el main; se oculta por completo con un botón de ícono en el header, antes del título, y la preferencia persiste entre rutas; las vistas sin header en escritorio (evaluador) siempre la muestran. Arriba muestra el ícono del sistema y el espacio de trabajo actual (Capacitación, Seguridad e Higiene o, para el evaluador, Desempeño); los nombres largos pasan a dos renglones, no se recortan. El drawer móvil conserva su marca y permanece expandido. Usa radio de 6px en links y controles; no uses rounded-full.
+Sidebar: 44px mínimo de hit area; ruta activa en contenedor tonal (bg-primary-container, text-primary-text) con la raya del tono del espacio de trabajo. Sin divisores. Orden fijo definido en lib/navigation.ts: rutas sueltas arriba (Inicio, Kanban) y después grupos colapsables (Desempeño, Capacitación, Motivacional) con título en eyebrow uppercase y chevron, y rutas en orden alfabético dentro de cada grupo; cada grupo recuerda si quedó abierto o cerrado, el de la ruta activa se abre al entrar y un grupo sin rutas visibles para el rol no se muestra. En desktop, viewport-bound con scroll en el main; se oculta por completo con un botón de ícono en el header, antes del título, y la preferencia persiste entre rutas; las vistas sin header en escritorio (evaluador) siempre la muestran. Arriba muestra el ícono del sistema y el espacio de trabajo actual (Capacitación, Seguridad e Higiene o, para el evaluador, Desempeño); los nombres largos pasan a dos renglones, no se recortan. El drawer móvil conserva su marca y permanece expandido. Usa rounded-md (10px) en links y controles; no uses rounded-full.
 
-Navegación interna (components/ui/section-nav-layout.tsx, SECTION_NAV_*): misma densidad que el sidebar, filas de 44px en móvil y 32px desde md, texto body-md, ícono size-3.5 desde md y apartado activo en font-medium. La comparten Plantilla y las demás páginas con apartados, Configuración, Novedades e Ideas.
+Navegación interna (components/ui/section-nav-layout.tsx, SECTION_NAV_*): misma densidad que el sidebar, filas de 44px en móvil y 32px desde md, texto body-md, ícono size-3.5 desde md y apartado activo en contenedor tonal y font-medium; el indicador se desliza con el resorte espacial. La comparten Plantilla y las demás páginas con apartados, Configuración, Novedades e Ideas.
 
 Header: altura de 48px; comparte grid y gutters con el main; título a la izquierda, cuenta a la derecha. Controles con 44px mínimo.
 
@@ -204,25 +187,25 @@ Notices flotantes: bottom-right en desktop, top-center en móvil, respetando saf
 
 3.7 Breakpoints
 Nombre	Ancho	Cambios
-Mobile	≤ 640px	Stacks 1 col; nav → menú; hero type scaling down; pills full-width
+Mobile	≤ 640px	Stacks 1 col; nav → menú (drawer); acciones principales a ancho completo
 Tablet	768px	Grids 2-up; nav condensada
 Laptop	1024px	Grids 3–4-up; nav completa
 Desktop	1200px+	Contenedor centrado max-width, grids completos
 4. Componentes — API canónica
 Al crear o modificar componentes, usa estos nombres y variantes. No inventes variantes nuevas sin justificarlas.
 
-Botones
-Componente	Apariencia	Cuándo
-ButtonPrimary (pill)	Fondo var(--ink), texto blanco, radius: 100px, padding 0 14px, button-lg	CTAs de marketing ("Start Deploying", "Deploy")
-ButtonSecondary (pill)	Fondo canvas-elevated, texto ink, hairline, radius: 100px, button-lg	CTA secundaria de marketing ("Get a Demo")
-ButtonPrimarySm	Fondo --primary (grafito del tema), texto de alto contraste, radius: 6px, button-md	CTA compacto de nav/app ("Sign Up")
-ButtonGhostSm	Fondo canvas-elevated, texto ink, hairline, radius: 6px, button-md	Secundario en nav/app ("Log In", "Ask AI")
-ButtonCategoryPill	Fondo canvas-elevated, texto ink, radius: 64px, button-md	Tabs de categoría
-ButtonIcon	Fondo canvas-elevated, texto ink, hairline, radius: 6px	Controles de icono funcionales
-Regla dura: marketing = pill neutro de tinta. Nav/app = cuadrado 6px grafito (--primary). No mezcles las dos formas en el mismo contexto.
+Botones (components/ui/button.tsx; todas las variantes con rounded-md y cambio de forma al presionar)
+variant	Apariencia	Cuándo
+default	Fondo --primary (navy), texto de alto contraste, canto de tecla	Acción principal de la vista
+secondary	Contenedor tonal: bg-primary-container, text-primary-text	Acción que sigue a la principal
+outline	Fondo card, hairline	Acciones neutras
+ghost	Transparente hasta hover	Barras, acciones inline y botones de ícono
+destructive	Fondo --destructive	Borrar, cancelar algo que no se recupera
+link	Texto primary-text subrayado al hover	Enlaces con forma de botón
+Regla dura: una sola forma de botón (10px, 6px al presionar). Sin pills.
 
 Inputs
-TextInput: fondo bg-card (canvas-elevated), texto foreground, 1px solid border-input (3:1, WCAG 1.4.11; hover a muted-foreground), radius 6px, padding 8px 12px, body-md. Input, Textarea, SelectTrigger, MultiSelect y WeekStripCalendar comparten este mismo borde de campo (border-input); tarjetas, badges y botones conservan el hairline. En barras de herramientas o captura horizontal en escritorio, usa md:h-(--control-height-sm) (36px) conservando 44px en movil.
+TextInput: fondo bg-card, texto foreground, 1px solid border-input (3:1, WCAG 1.4.11; hover a muted-foreground), rounded-md (10px), padding 8px 12px, body-md. Input, Textarea, SelectTrigger, MultiSelect y WeekStripCalendar comparten este mismo borde de campo (border-input); tarjetas, badges y botones conservan el hairline. En barras de herramientas o captura horizontal en escritorio, usa md:h-(--control-height-sm) (36px) conservando 44px en movil.
 
 Focus: outline: 2px solid var(--ring) (cian de la marca); outline-offset: -1px; — una sola línea nítida montada sobre el borde del elemento (reemplaza al borde, no suma otra línea afuera); nunca 1.5px (se difumina entre píxeles) ni box-shadow de glow. Enlaces dentro de texto usan offset 2px. Es una sola regla en app/globals.css; los componentes no declaran su foco, solo usan .focus-inset cuando su contenedor recorta el contorno.
 
@@ -259,52 +242,32 @@ Cargas masivas JSON: flujo compartido de 2 pasos (components/content/plantilla/j
 Novedades (lib/changelog.ts): español cotidiano sin jerga tecnica, titulos de una linea (<= 35 caracteres) y viñetas cortas que quepan en sm:h-[19rem] sin scroll vertical.
 
 Cards
-Card (components/ui/card.tsx): bg-card, hairline, radius 12px y sombra floating. Toda superficie de contenido la usa (paneles, tarjetas de Kanban, contenedores de tablas, calendarios); con asChild viste article/section/ol sin div extra. No armes divs "rounded-xl border bg-card" a mano. Dentro de una Card, las agrupaciones internas (tablas, acordeones, recuadros) solo llevan hairline: nunca una sombra dentro de otra.
-
-PricingCard: canvas-elevated, hairline, radius: 16px, padding 32px.
-
-CodeBlock: canvas-elevated, hairline, radius: 12px, padding 16px, código en Sofia Sans.
-
-Bands
-HeroBand: fondo canvas + mesh gradient (CSS/SVG), texto ink, display-xl, padding 128px 24px.
-
-LogoStrip: fondo canvas, texto mute, padding 32px 24px, wordmarks en greyscale.
-
-CtaBand: fondo canvas, texto ink, display-xl, padding 96px 24px, con ButtonPrimary.
-
-Footer: fondo canvas, top hairline, texto body, padding 64px 24px, columnas de links.
-
-Navegación
-NavBar: fondo canvas, bottom hairline, texto body, padding 12px 24px. Wordmark negro + ghost links + ButtonPrimarySm / ButtonGhostSm.
-
-NavLink: body, body-md, radius: 6px, padding 8px 12px, transparente hasta interacción.
+Card (components/ui/card.tsx): bg-card, hairline, rounded-xl (16px) y sombra floating. Toda superficie de contenido la usa (paneles, tarjetas de Kanban, contenedores de tablas, calendarios); con asChild viste article/section/ol sin div extra. No armes divs "rounded-xl border bg-card" a mano. Dentro de una Card, las agrupaciones internas (tablas, acordeones, recuadros) solo llevan hairline: nunca una sombra dentro de otra.
 
 5. Reglas de oro (Do / Don't)
 ✅ Haz
-Canvas near-white + ink near-black. Todo el chrome neutro sale de la ladder ink → body → mute → faint.
+Superficies neutras de la paleta activa (background, card, popover); el texto sale de foreground y muted-foreground.
 
-Color solo en dos sitios: hero mesh gradient + acentos de ilustración. Nada más.
+Color con función: primario para acciones, contenedor tonal para lo seleccionado, semánticos para estados.
 
-Reutiliza los dos shapes de botón por contexto (pill marketing / 6px app).
+Una sola forma de botón: rounded-md (10px) que se cierra a 6px al presionar.
 
 Controles y barras planos; contenido en Card (hairline + sombra floating).
 
-Display con tracking negativo leve. Sofia Sans 700.
+Headings en Sofia Sans 600 con tracking negativo leve desde 24px.
 
-Eyebrows uppercase para introducir secciones.
+Usa tokens CSS variables (var(--primary), var(--primary-container), etc.); nunca hardcodees hex en el JSX/servidor.
 
-Respeta la ladder de grises al elegir color de texto.
-
-Usa tokens CSS variables (var(--ink), var(--primary), etc.) — nunca hardcodees hex en el JSX/servidor.
+Movimiento de posición o forma con los resortes de M3 (SPRINGS en lib/motion.ts, --motion-ease-spring* en CSS).
 
 ❌ No hagas
-En marketing, no rellenes superficies grandes con violeta/cyan/pink/azul — viven en el gradiente y en ilustraciones. En el workspace, usa solo las superficies de la paleta activa y reserva el primario para acciones y estados seleccionados.
+No rellenes superficies grandes con color: usa solo las superficies de la paleta activa y reserva el primario para acciones y estados seleccionados.
 
-No mezcles shapes de botón en un mismo contexto.
+No uses pills ni rounded-full en botones, badges o navegación.
 
 No apiles sombras. Hairline + (como máximo) una sombra fina en capas.
 
-En marketing, no uses #000000: la tinta es #171717 y el body es #4d4d4d. En el workspace, usa el foreground de la paleta activa.
+No uses negro ni blanco puros: usa el foreground y las superficies de la paleta activa.
 
 No añadas un segundo sistema decorativo. Excepción aprobada: login y selección de workspace comparten Ink Ridges con los colores neutros del tema; no lo extiendas al chrome ni a otras rutas. Los colores del logo solo viven en la bienvenida de marca.
 
@@ -319,7 +282,7 @@ No cargues las fuentes con <link> ni desde una API en tiempo de ejecución; usa 
 No uses --primary para texto largo ni para fills decorativos. Solo acciones primarias y estados seleccionados.
 
 6. Accesibilidad
-Hit area mínimo 44×44px en todo control interactivo (botones, nav, icon buttons). En pills y 6px se consigue vía line-height + min-height, nunca con padding vertical que rompa la regla de "padding solo horizontal".
+Hit area mínimo 44×44px en todo control interactivo (botones, nav, icon buttons). Se consigue vía line-height + min-height (o touch-target en controles compactos), nunca con padding vertical que rompa la regla de "padding solo horizontal".
 
 Focus visible siempre: outline: 2px solid var(--ring); outline-offset: -1px; definido una sola vez en app/globals.css. No elimines el outline ni agregues clases de foco por componente.
 
@@ -333,18 +296,16 @@ Botones de solo icono: aria-label no negociable.
 Estructura
 text
 /app                      → rutas Next.js (App Router)
-  /(marketing)            → grupo de marketing
-  /(app)                  → grupo autenticado
-/components
-  /ui                     → componentes base (Button, Input, Card, …)
-  /marketing              → NavBar, HeroBand, CtaBand, Footer, …
-  /app                    → WorkspaceFrame, Sidebar, Header, …
-/lib
-  /tokens                 → opcional: exporta constantes TS de los tokens
-/styles
+  /(workspace), /workspace → workspace autenticado
+  /login, /offline, /guia-evaluador, /api
   globals.css             → CSS variables + base
+/components
+  /ui                     → primitivas (Button, Input, Card, …)
+  /content                → vistas por módulo
+/lib
+  motion.ts               → duraciones y resortes para framer-motion
 Reglas de estilo
-No hardcodees hex en componentes. Usa siempre var(--token) o la clase Tailwind mapeada (ej. bg-canvas, text-ink, border-hairline).
+No hardcodees hex en componentes. Usa siempre var(--token) o la clase Tailwind mapeada (ej. bg-card, text-primary-text, bg-primary-container, border-border).
 
 No crees clases utilitarias ad-hoc para colores; si falta un token, agrégalo en globals.css y en tailwind.config.ts, no lo inventes inline.
 
@@ -367,19 +328,19 @@ Variantes de componentes: prop variant con union literal ("primary" | "ghost" | 
 Checklist rápida — el agente debe verificarla:
 
 □ ¿Las superficies usan los tokens del tema activo (background, card, popover)?
-□ ¿Los textos siguen la ladder ink → body → mute → faint?
-□ ¿Los botones usan el shape correcto según contexto (pill vs 6px)?
+□ ¿Los textos usan foreground o muted-foreground, y el texto sobre contenedor tonal usa text-primary-text?
+□ ¿Los botones usan la primitiva Button (rounded-md, sin pill)?
 □ ¿Las superficies de contenido usan la primitiva Card (hairline + sombra floating) y no divs armados a mano?
 □ ¿Los headings usan Sofia Sans 600 y los tokens de la escala (sin tamaños escritos a mano)?
 □ ¿Los textos, etiquetas y código usan Sofia Sans (o Bricolage Grotesque si se eligió)?
-□ ¿Marketing reserva el color para el hero y las ilustraciones, y el workspace usa solo la paleta activa?
+□ ¿El workspace usa solo la paleta activa?
 □ ¿Los controles interactivos tienen ≥44px de hit area?
 □ ¿El focus es visible y sale de la regla única de globals.css (--ring, sin clases propias)?
 □ ¿Los colores salen de var(--token), no de hex hardcodeado?
 □ ¿Sin `title` nativo para tooltips? Usa `Pista` (components/ui/tooltip.tsx); `title` solo en iframe.
 □ ¿En las barras los filtros van a la izquierda y las acciones a la derecha, con la principal al final? (Excepción: franjas de paneles de /inicio.)
 □ ¿Los controles de toolbar usan size="sm" (--control-height-sm), los inputs usan border-border bg-card, los filtros usan FilterBar y los tabs usan Tabs de linea inferior?
-□ ¿Compila (npm run build) y pasa impeccable detect --json sin hallazgos?
+□ ¿Compila (npm run build) y pasa impeccable detect --json sin hallazgos? (Excepción aprobada: bounce-easing sobre --motion-ease-spring.)
 9. Cuándo preguntar en vez de asumir
 Detente y pregunta al humano si:
 
@@ -395,7 +356,7 @@ El cambio va a introducir una dependencia de UI (MUI, Chakra, Ant, etc.).
 
 El cambio contradice alguna regla de la sección 5.
 
-En caso de duda: menos es más. El sistema Ubuntu es un ejercicio de resta. El agente debe restar antes que añadir.
+En caso de duda: menos es más. Planta es un ejercicio de resta. El agente debe restar antes que añadir.
 
 <!-- antislop:start -->
 ## antislop

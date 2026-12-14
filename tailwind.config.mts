@@ -45,6 +45,9 @@ const config: Config = {
           DEFAULT:    "hsl(var(--primary) / <alpha-value>)",
           foreground: "hsl(var(--primary-foreground))",
           text:       "hsl(var(--primary-text) / <alpha-value>)",
+          // Contenedor tonal de M3 Expressive (color-mix, sin canal alfa).
+          container:  "var(--primary-container)",
+          "container-hover": "var(--primary-container-hover)",
         },
         secondary: {
           DEFAULT:    "hsl(var(--secondary) / <alpha-value>)",
@@ -79,9 +82,7 @@ const config: Config = {
           "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
           accent:     "hsl(var(--sidebar-accent) / <alpha-value>)",
           "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
-          active:     "hsl(var(--sidebar-active) / <alpha-value>)",
           border:     "hsl(var(--sidebar-border))",
-          "active-border": "hsl(var(--sidebar-active-border))",
           ring:       "hsl(var(--sidebar-ring))",
         },
 
@@ -120,15 +121,15 @@ const config: Config = {
         },
       },
       borderRadius: {
-        sm: "var(--radius-control)",
+        // Marcas de 16px o menos (casillas, puntos de leyenda, barras de progreso).
+        sm: "var(--radius-mark)",
         md: "var(--radius-control)",
         lg: "var(--radius-panel)",
         xl: "var(--radius-card)",
         control: "var(--radius-control)",
+        "control-pressed": "var(--radius-control-pressed)",
         card: "var(--radius-card)",
         panel: "var(--radius-panel)",
-        category: "var(--radius-category)",
-        marketing: "var(--radius-marketing)",
         avatar: "var(--radius-avatar)",
         full: "var(--radius-avatar)",
       },

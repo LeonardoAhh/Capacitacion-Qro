@@ -13,8 +13,9 @@ import { useHeaderTrail } from "@/components/ui/header-trail"
  */
 export const SECTION_NAV_ITEM = "flex min-h-11 w-full items-center gap-2 rounded-md border border-transparent px-2 text-left text-body-md transition-[background-color,border-color,box-shadow,color] duration-(--motion-fast-duration) motion-reduce:transition-none focus-inset md:min-h-8"
 /** Superficie del apartado activo: en la lista lateral la dibuja un indicador que se desliza. */
-export const SECTION_NAV_ACTIVE_SURFACE = "border-sidebar-active-border bg-sidebar-active shadow-(--sidebar-active-shadow)"
-export const SECTION_NAV_ACTIVE_TEXT = "font-medium text-foreground"
+/** Contenedor tonal de M3 Expressive: el primario apenas tintado, con el texto en --primary-text. */
+export const SECTION_NAV_ACTIVE_SURFACE = "bg-primary-container"
+export const SECTION_NAV_ACTIVE_TEXT = "font-medium text-primary-text"
 export const SECTION_NAV_ACTIVE = `${SECTION_NAV_ACTIVE_SURFACE} ${SECTION_NAV_ACTIVE_TEXT}`
 export const SECTION_NAV_IDLE = "text-muted-foreground hover:bg-card hover:text-foreground"
 export const SECTION_NAV_ICON = "size-4 shrink-0 md:size-3.5"
@@ -142,7 +143,7 @@ export function SectionNavLayout<T extends string>({
             <ul ref={setList} className="relative space-y-0.5">
               {box && (
                 <li aria-hidden="true"
-                  className={cn("pointer-events-none absolute inset-x-0 top-0 rounded-md border", SECTION_NAV_ACTIVE_SURFACE, box.animate && "section-nav-indicator-animate")}
+                  className={cn("pointer-events-none absolute inset-x-0 top-0 rounded-md", SECTION_NAV_ACTIVE_SURFACE, box.animate && "section-nav-indicator-animate")}
                   style={{ height: box.height, transform: `translateY(${box.top}px)` }} />
               )}
               {items.map(({ id, label: itemLabel, icon: Icon, count }) => {

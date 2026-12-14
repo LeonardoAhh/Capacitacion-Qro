@@ -1,23 +1,21 @@
 ## Overview
 
-The marketing surface follows the Ubuntu system's near-white canvas and near-black ink, with color reserved for the hero mesh gradient and illustration accents. The ViñoPlastic workspace supports the explicit light and dark palettes below; its theme changes colors only, preserving Sofia Sans, geometry, spacing, and elevation.
+ViñoPlastic is an internal workspace (no marketing surface). Its visual system is **Planta**: technical-paper surfaces, graphite ink, the brand navy for actions and the brand cyan for focus, adapted to **Material 3 Expressive** in shape, motion and tonal color. The adaptation keeps Sofia Sans, the type scale and weights, the hairline plus floating-shadow elevation, and never uses pills.
 
-Typography does the heavy lifting. **Sofia Sans** is the only typeface throughout the interface, from tightly-tracked display headlines to labels and code. Buttons split into two shapes by context: the marketing CTAs are fully rounded black **pills** (`{rounded.pill}` — 100px, "Start Deploying" / "Get a Demo"), while nav and in-app controls use a tight 6px square (`{rounded.sm}`, "Sign Up" / "Log In"). The contrast between the rounded marketing pill and the square app button is itself a deliberate signal of which surface you're on.
+Typography does the heavy lifting. **Sofia Sans** is the only typeface throughout the interface, from lightly-tracked headings to labels and code. There is one button shape: `{rounded.control}` (10px) at rest, closing to `{rounded.control-pressed}` (6px) while pressed with M3's fast spatial spring.
 
-Surfaces barely lift. Marketing cards are white (`{colors.canvas-elevated}`) on the near-white canvas, separated by a 1px hairline and, at most, a whisper-soft layered shadow. Workspace surfaces use the active theme's card and border tokens. Feature sections are built from precise grids of hairline cards, often holding thin node-graph or code-editor illustrations rendered in the same restrained palette.
+Surfaces barely lift. Cards use the active theme's card token on the background, separated by a 1px hairline and the soft layered `--floating-shadow`. Selected navigation uses M3's tonal container (`--primary-container`) instead of a raised surface.
 
 **Key Characteristics:**
-- Marketing uses a neutral ink ladder on a near-white canvas; workspace colors resolve from the selected light or dark palette.
-- The multi-stop mesh gradient (cyan → blue → violet → magenta → amber) stays confined to the hero; login uses a local Ink Ridges illustration in the active theme's neutral palette.
-- Two button shapes by context: rounded black **pills** (`{rounded.pill}`) for marketing CTAs, tight 6px squares (`{rounded.sm}`) for nav/app controls.
+- Workspace colors resolve from the selected light or dark palette; color carries function (action, selection, state), never decoration.
+- M3 Expressive shape scale without pills: 4px marks, 10px controls, 16px cards, 20px panels; controls morph on press.
+- M3 Expressive springs (spatial fast 800/0.6, spatial default 380/0.8) for anything that moves or changes shape; short fades keep their eased durations.
+- Tonal container (`bg-primary-container` + `text-primary-text`) for the active sidebar route, the active section and the `secondary` button.
 - Sofia Sans for all text, including lightly-tracked large headings (`{typography.heading-xl}` at -0.48px), uppercase technical eyebrows, and code.
-- Hairline-bordered cards in precise grids; depth via 1px border + the soft layered `--floating-shadow`, never heavy elevation.
-- The classic Vercel gradient trio (develop/preview/ship) survives as a named accent system: `{colors.gradient-develop-start}`→end, preview, ship.
-- Color-block page rhythm: white hero with mesh gradient → logo strip → hairline feature-card grid → code-editor band → template cards → black-text CTA band → grey footer.
+- Hairline-bordered cards; depth via 1px border + the soft layered `--floating-shadow`, never heavy elevation.
 
 ## Colors
 
-> Source pages analyzed: the home page, the AI Gateway page, the customers page, and the pricing page. The ink/canvas/hairline trio recurs on every page; the accent blue (`{colors.link}`) surfaces on pricing, and the mesh-gradient stops live in the hero.
 
 **ViñoPlastic application themes — Planta:** The app supports persistent light, dark, and system modes. System mode follows the device color-scheme preference, applies before hydration, and responds to device preference changes without replacing the selected mode. The default palette is **Planta**, built from the ViñoPlastic identity instead of a generic SaaS blue: a near-neutral technical-paper canvas with graphite ink in light mode and a near-neutral graphite in dark mode, never pure white or black. Tints stay at 3–8% saturation (a barely perceptible warmth in light, a slight coolness in dark): stronger tints read as yellow or blue, not as paper or graphite. The brand navy is the action color; the brand cyan is reserved for focus and text selection, the one deliberate accent. Settings › Apariencia presets and accents still apply on top of it. Typography (Sofia Sans), geometry, spacing, and elevation remain the same in both palettes. The mode is selected in Settings; only roles without Settings (evaluator) pick it from the account menu.
 
@@ -54,25 +52,23 @@ Navy used as text or icon color always goes through `text-primary-text`, never `
 Chart and sidebar semantic colors are defined as theme tokens in `app/globals.css`. Charts use the twelve distinct hues `--chart-1` to `--chart-12` (listed in AGENTS.md §3.1; lighter in dark mode), never several grays: `--chart-1` marks approved/meets goal (pure green `#16a34a` / `#22c55e`, no blue cast, so blue stays for actions), `--chart-2` is the primary blue and `--chart-3` marks pending/partial (warning amber); failures use `--destructive`. The sidebar surface and text follow the active theme's card and foreground; its hover, selected, and border tokens remain distinct. The app keeps Sofia Sans, its current radii, spacing scale, and elevation treatments. Accent customization is not available.
 
 ### Brand & Accent
-- **Ink** (`{colors.primary}` / `{colors.ink}` — #171717): the brand's defining near-black. Headings, primary CTA fill, logo, and the darkest text tier. Paired with `{colors.on-primary}` (white).
-- **Vercel Blue** (`{colors.link}` — #0070f3): the link and accent blue — inline links and pricing highlights. It is also the workspace `--primary`: actions and selected states (focus rings use the neutral `--ring`, muted-foreground). Darker press tone `{colors.link-deep}` (#0761d1), pale wash `{colors.link-soft}` (#d3e5ff).
+- **Brand navy** (`--primary`, #0b2c6b light / #9db8f2 dark): actions and selected bars. As text or icon it goes through `--primary-text`.
+- **Tonal container** (`--primary-container`, M3 Expressive): the primary mixed at 12% (light) or 16% (dark) into the card, with a 15% / 20% hover. Always paired with `text-primary-text` (4.7:1 or more with every Apariencia accent). Used for the active sidebar route, the active section in `SectionNavLayout` and the `secondary` button. Because it is mixed at use time, it follows the chosen accent.
 - **Navidad accent** (Apariencia, `data-light-accent` / `data-dark-accent="navidad"`): cranberry red `hsl(345 70% 38%)` light (7.4:1 with white) and `hsl(345 85% 78%)` dark, darker and pinker than `--destructive` so delete actions stay recognizable. Choosing it also shows the seasonal ornaments (`components/navidad.tsx`): snow behind main's content (never over cards; hidden with reduced motion), a line-drawn garland at the foot of the sidebar (boot, candy cane, gift, bauble, wrapped candy, ink lines with `--primary` details) and a hat on the frog. The login shows snow and garland for everyone between the dates in Catálogos › Parámetros (`.temporada-navidad`). State colors, charts, prints and the logo never change with the season.
 - **Workspace tone** (`--workspace-training` violet, `--workspace-safety` safety orange, `--workspace-recruitment` teal; resolved as `--workspace-tone` / `bg-workspace` from `data-workspace` on `<html>`): tells which workspace you are in. Used only in two places: the dot before the workspace name in the sidebar switcher (and each option's icon in its menu) and the short 2px bar at the left of the active sidebar row. Never a fill, a button color, a chart series or a state signal; the chosen accent keeps actions and the active icon.
-- **Violet** (`{colors.violet}` — #7928ca), **Cyan** (`{colors.cyan}` — #50e3c2), **Pink** (`{colors.pink}` — #ff0080), **Magenta** (`{colors.magenta}` — #eb367f): the chromatic accent family, used sparingly for illustration accents and as mesh-gradient stops, never as chrome fills.
 
 ### Surface
-- **Canvas** (`{colors.canvas}`): the default page background; authenticated app values (Planta) are `#f2f1f0` in light mode and `#121315` in dark mode.
-- **Elevated** (`{colors.canvas-elevated}` — #ffffff): pure white for cards, buttons, inputs, and code blocks lifted off the canvas.
-- **Hairline-Soft Surface** (`{colors.hairline-soft}` — #f2f2f2): the faintest grey fill for subtle alternating panels and inset wells.
+- **Background** (`--background`): the page, sidebar and header surface; `#f2f1f0` in light mode and `#121315` in dark mode.
+- **Card** (`--card`): cards, buttons, inputs, popovers and code blocks lifted off the background.
+- **Muted** (`--muted`): the faintest fill for inset wells and table headers.
 
 ### Text
-- **Ink** (`{colors.ink}`): primary headings and high-emphasis text, resolved through the active theme's foreground token.
-- **Body** (`{colors.body}`): standard paragraph and secondary copy, resolved through the active theme's muted-foreground token.
-- **Mute** (`{colors.mute}`): lower-emphasis captions and metadata, resolved through the active theme's muted-foreground token.
-- **Faint** (`{colors.faint}` — #a1a1a1): the lowest tier — placeholders, disabled labels.
+- **Foreground** (`--foreground`): headings, body and high-emphasis text.
+- **Muted foreground** (`--muted-foreground`): secondary copy, captions, metadata and placeholders.
+- **Primary text** (`--primary-text`): navy as text or icon, and the text on a tonal container.
 
 ### Borders
-- **Hairline** (`{colors.hairline}`): the 1px border on every card and divider; `#cdcdc9` in light mode and `#3a3a40` in dark mode. Form fields use the stronger `--input` border instead.
+- **Hairline** (`--border`): the 1px border on every card and divider; `#cdccc8` in light mode and `#393b3f` in dark mode. Form fields use the stronger `--input` border instead.
 
 ### Semantic
 Workspace states use only these tokens (`app/globals.css`), never the primary blue and never ad-hoc greens or reds:
@@ -81,13 +77,6 @@ Workspace states use only these tokens (`app/globals.css`), never the primary bl
 - **Success** (`--success` = `--chart-1-deep`, green): approved, closed, meets goal, done. Same hue as `--chart-1` in charts, so a closed item reads the same in a badge and in a graph. Blue is not a positive signal.
 - **Info** (`--info`): neutral notices and secondary informational states.
 - Anything with no state meaning (a relaxed deadline, a category) is neutral: outline badge, optionally with a small colored dot.
-
-### Brand Gradient
-Three named two-stop gradients form the legacy Vercel gradient identity, surviving as illustration and accent washes:
-- **Develop**: `{colors.gradient-develop-start}` (#007cf0) → `{colors.gradient-develop-end}` (#00dfd8) — blue to cyan.
-- **Preview**: `{colors.gradient-preview-start}` (#7928ca) → `{colors.gradient-preview-end}` (#ff0080) — violet to pink.
-- **Ship**: `{colors.gradient-ship-start}` (#ff4d4d) → `{colors.gradient-ship-end}` (#f9cb28) — red to amber.
-These, blended together, form the hero's multi-stop mesh.
 
 ## Typography
 
@@ -106,8 +95,7 @@ The system uses **Sofia Sans** for UI, prose, labels, and code (base font, `lib/
 | `{typography.body-lg}` | 16px | 400 | 24px | 0 | Only form fields on phones (iOS zooms into fields under 16px); they switch to body-md from md |
 | `{typography.body-md}` | 15px | 400 | 22px | 0 | Default body, nav links, table cells |
 | `{typography.body-sm}` | 13px | 400 | 18px | 0 | Captions, footnotes, metadata |
-| `{typography.button-lg}` | 15px | 500 | 22px | 0 | Marketing pill button labels |
-| `{typography.button-md}` | 15px | 500 | 22px | 0 | Nav / app button labels |
+| `{typography.button-md}` | 15px | 500 | 22px | 0 | Button labels |
 | `{typography.code}` | 15px | 400 | 22px | 0 | Code blocks and inline code (Sofia Sans) |
 
 ### Principles
@@ -126,83 +114,83 @@ Inter is self-hosted for print under the SIL Open Font License (`public/fonts/In
 ### Spacing System
 - **Base unit**: 4px. The scale steps 4 → 8 → 12 → 16 → 24 → 32 → 40 → 64 → 96 → 128px.
 - **Tokens**: `{spacing.xxs}` 4px · `{spacing.xs}` 8px · `{spacing.sm}` 12px · `{spacing.md}` 16px · `{spacing.lg}` 24px · `{spacing.xl}` 32px · `{spacing.2xl}` 40px · `{spacing.3xl}` 64px · `{spacing.4xl}` 96px · `{spacing.section}` 128px.
-- **Card interiors** sit at `{spacing.lg}`–`{spacing.xl}` (24–32px); **section bands** run `{spacing.4xl}`–`{spacing.section}` (96–128px) of vertical rhythm.
+- **Card interiors** sit at `{spacing.lg}`–`{spacing.xl}` (24–32px).
 - **Spacing in the workspace**: between page sections, `{spacing.lg}` (24px), `{spacing.md}` (16px) in compact density. `Dashboard` sets it (`space-y-6 dense:space-y-4`) and `SectionNavLayout` too (`gap-6 dense:gap-4`). Inside one page, the toolbar, cards and tables are 16px apart (`space-y-4` on the page root), and a page's loading skeleton uses the same gap so nothing jumps when it loads. No loose `mt-*`/`mb-*` between page blocks; inner margins belong only inside a card or a modal, where form sections may use 24px.
-- **Button padding** is horizontal-only — marketing pills run `0px 14px`, nav buttons `0px 6px` — with height set by line-height rather than vertical padding.
+- **Button padding** is horizontal-only, with height set by line-height or `--control-height` rather than vertical padding.
 
 ### Grid & Container
-- Centered max-width container (~1200px) with comfortable gutters; the hero and CTA bands center their content.
 - **Authenticated workspace** (`{layout.workspace-max}` — 1536px): shared maximum width for the application header and main content. It gives data grids and three-column layouts more room without returning to a full-bleed canvas.
 - **Space between header and content** (`--workspace-content-padding-y`, also at the bottom): equal to the container's side gutter, 16px on phones, 24px from 640px, 32px from 1024px. Compact density (chosen in Apariencia, or automatic on screens 900px tall or less) uses 28px from 1024px, still more than the 16px between its sections.
 - **Evaluation pending summary** (`{layout.evaluation-summary-max}` — 960px): centered within the authenticated workspace; the search and evaluation form keep the workspace width.
 - **Workspace gutters** (`{layout.workspace-gutter}`): 16px on mobile, 24px from tablet, and 32px from laptop upward. Header and main content must use the same gutter values and centered grid.
-- **One surface:** sidebar, header and main all use the theme background (`{colors.canvas}`); no dot-grid pattern. White cards (`bg-card`) inside main and the active sidebar item are the raised surfaces over that canvas.
+- **One surface:** sidebar, header and main all use the theme background (`--background`); no dot-grid pattern. Cards (`bg-card`) inside main are the raised surfaces; the active sidebar item is a tonal container.
 - **Persistent frame**: sidebar, header and main live in `WorkspaceShell` (`components/workspace-shell.tsx`), the layout of the `app/(workspace)` route group, so Next keeps them mounted between pages (sidebar state, scroll and loaded data survive navigation). Each page only renders `<Dashboard content headerTitle headerParents fullWidth fillHeight />`, which tells the frame its title, breadcrumb parents, width and height before paint and wraps the page content in the page transition. New workspace pages go inside `app/(workspace)`.
-- **Workspace frame** (`{components.workspace-frame}`): login keeps one elevated-canvas panel (`{colors.canvas-elevated}`) with a 1px hairline and 12px radius. The authenticated workspace fills the whole window on `bg-background`: the sidebar (`--workspace-sidebar-width`, 14rem) sits on the left, the 48px header runs across the top, and `.workspace-stage` wraps `<main>` as the Planta **work tray**, sunk into the machine panel formed by sidebar and header (the tactile rule: what you work on sinks in, what you press stands out): `--workspace-tray` fill, one tone darker than `--background` (computed with `color-mix` from the theme background, so it follows every Apariencia preset; in dark mode it goes toward black, because sunken reads darker there), card radius (`--radius-card`), 1px hairline `--border`, a soft inner shadow (`--workspace-tray-shadow`) and `--workspace-stage-gap` (12px) right/bottom margin, plus left margin when the sidebar is collapsed. Cards rise on it with their `--floating-shadow`. On phones the tray is the page fill under the sticky header. Body and muted text stay AAA on the tray; `--primary-text` directly on it is 6.9:1 (AA), so sidebar and header drop their dividing borders. Main owns vertical scrolling while header and sidebar stay fixed. Header and page content share the 96rem container (or full width when opted in). On mobile the document scrolls, the header stays sticky with its bottom hairline, and the sidebar opens as a drawer from the left. The floating frame (`data-framed="true"`) is kept in globals.css but is not in use.
-- **Workspace motion** (always off with reduced motion): extrusion, the Planta motion signature: each page's content slides in 12px from the left and fades in (`page-enter`, 320ms) while the previous page fades out on top of it (`ViewTransition` in `Dashboard`, `pagina-sale` 150ms): a crossfade where header and sidebar stay still (the header has `viewTransitionName` and sits above the outgoing content); its `Card`s are extruded in a short cascade by sibling position: a left-to-right wipe (`card-enter`, `clip-path` with a negative inset so the shadow is not cut, 360ms, 60–250ms delay) that never moves the layout. Clickable cards (`Card interactive`, or any `Card` with `onClick`) and clickable rows (`TableRow` with `onClick`) lift on hover with `--floating-shadow-hover` (cards also move up 1px; rows take the card fill). The sidebar opens and closes by sliding its width without bounce (`--motion-ease-out`, `--motion-layout-duration` 280ms); its contents fade out first when closing and fade in once there is room when opening. Header and main take their final width at once and slide together with the sidebar edge (clipped, never reflowed frame by frame).
+- **Workspace frame** (`{components.workspace-frame}`): login keeps one `bg-card` panel with a 1px hairline and the card radius (16px). The authenticated workspace fills the whole window on `bg-background`: the sidebar (`--workspace-sidebar-width`, 14rem) sits on the left, the 48px header runs across the top, and `.workspace-stage` wraps `<main>` as the Planta **work tray**, sunk into the machine panel formed by sidebar and header (the tactile rule: what you work on sinks in, what you press stands out): `--workspace-tray` fill, one tone darker than `--background` (computed with `color-mix` from the theme background, so it follows every Apariencia preset; in dark mode it goes toward black, because sunken reads darker there), card radius (`--radius-card`), 1px hairline `--border`, a soft inner shadow (`--workspace-tray-shadow`) and `--workspace-stage-gap` (12px) right/bottom margin, plus left margin when the sidebar is collapsed. Cards rise on it with their `--floating-shadow`. On phones the tray is the page fill under the sticky header. Body and muted text stay AAA on the tray; `--primary-text` directly on it is 6.9:1 (AA), so sidebar and header drop their dividing borders. Main owns vertical scrolling while header and sidebar stay fixed. Header and page content share the 96rem container (or full width when opted in). On mobile the document scrolls, the header stays sticky with its bottom hairline, and the sidebar opens as a drawer from the left. The floating frame (`data-framed="true"`) is kept in globals.css but is not in use.
+- **Workspace motion** (always off with reduced motion): extrusion, the Planta motion signature: each page's content slides in 12px from the left and fades in (`page-enter`, 320ms) while the previous page fades out on top of it (`ViewTransition` in `Dashboard`, `pagina-sale` 150ms): a crossfade where header and sidebar stay still (the header has `viewTransitionName` and sits above the outgoing content); its `Card`s are extruded in a short cascade by sibling position: a left-to-right wipe (`card-enter`, `clip-path` with a negative inset so the shadow is not cut, 360ms, 60–250ms delay) that never moves the layout. Clickable cards (`Card interactive`, or any `Card` with `onClick`) and clickable rows (`TableRow` with `onClick`) lift on hover with `--floating-shadow-hover` (cards also move up 1px; rows take the card fill). The sidebar opens and closes by sliding its width (`--motion-ease-out`, `--motion-layout-duration` 280ms); its contents fade out first when closing and fade in once there is room when opening. Header and main take their final width at once and slide together with the sidebar edge (clipped, never reflowed frame by frame).
 - **Brand splash** (`components/brand-splash.tsx`, styles `.brand-splash*` in `app/globals.css`): the first thing seen before login, on any device. A fixed layer over `/login` at `--z-transicion` on the same `WorkspaceBackdrop` as the access screens, with the ViñoPlastic logo centered (up to 240px on phone, 288px from `sm`, 320px from `lg`). The logo builds itself in ~1.5s: the hopper (the V) drops with `--motion-ease-spring`, the screw blades follow 32ms apart, the red barrel draws its outline, the nozzle slides in and IÑO / PLASTIC rise with `--motion-ease-out`. Once built it holds 500ms, then fades out into the login (`APP_TRANSITION_EXIT_MS`, `APP_TRANSITION_EASE`). It plays once per browser session (`sessionStorage`, marked only after it leaves so the service worker reload on a first visit does not cut it short; a bootstrap script in `app/layout.tsx` hides it before hydration so a reload shows no flash) and not again when signing out. A tap or any key skips it. Reduced motion (system or Settings) shows the finished logo still for 900ms. The logo is the only place the brand colors appear (`--brand-logo-navy` #0B2C6B, `--brand-logo-cyan` #00AEEF, `--brand-logo-red` #E31E24); in dark mode navy becomes #A9C1EE so it reads on the dark card. With Planta, the navy is also the workspace `--primary` and the cyan its focus ring (see Colors); the logo red never goes into the chrome, buttons or states.
-- **Background**: solid theme canvas (`--background`) in the workspace stage (`.workspace-stage` / `.workspace-main`). Screens outside the workspace (`WorkspaceBackdrop`: login, brand splash, loading, workspace switch, sign out, maintenance, errors and public guide) carry the Planta **drawing sheet**, the only background motif: a 1px `--border` frame inset 12px (24px from `sm`), a ruler of fine ticks every 2rem along its top and left edges, and a small title block at the bottom right with "VIÑOPLASTIC" as an uppercase eyebrow. It is static, decorative (`aria-hidden`, no pointer events) and on phones only the frame remains. No dot grids, other patterns, colored washes, or animated backgrounds.
+- **Background**: solid theme background (`--background`) in the workspace stage (`.workspace-stage` / `.workspace-main`). Screens outside the workspace (`WorkspaceBackdrop`: login, brand splash, loading, workspace switch, sign out, maintenance, errors and public guide) carry the Planta **drawing sheet**, the only background motif: a 1px `--border` frame inset 12px (24px from `sm`), a ruler of fine ticks every 2rem along its top and left edges, and a small title block at the bottom right with "VIÑOPLASTIC" as an uppercase eyebrow. It is static, decorative (`aria-hidden`, no pointer events) and on phones only the frame remains. No dot grids, other patterns, colored washes, or animated backgrounds.
 - **Workspace header** (`components/header.tsx`, 48px): left, the sidebar toggle (desktop) or menu button (mobile), then the **breadcrumb**: parent levels as muted links separated by a middle dot, and the current page as the `h1`: every level in `label-sm` (same size and weight), parents muted and the current level foreground, so only color tells them apart, separated by lucide's `Dot` (16px box, muted at 60%, `aria-hidden`, from `md`; phones show the ← instead). Desktop controls share one height, `--control-height-sm` (36px, 34 compact): the `icon-sm` Button size (sidebar toggle, quick actions, notices; 16px icons, 44px touch area) and the search field, with 4px gaps and a 16px-tall divider. Subpages declare their parents through `Dashboard headerParents` (e.g. Plantilla / Puestos / Cursos del puesto); a parent with `back` returns with history to keep search, filters and scroll. Levels inside a page join the breadcrumb through `useHeaderTrail` (`components/ui/header-trail.tsx`): `SectionNavLayout` adds the active section (Plantilla / Puestos) and an in-page detail adds itself with a `volver` that turns the previous level into a button (Plantilla / Cursos / course name, where Cursos returns to the list). Such views drop their own back arrow and title, keeping only an `sr-only` heading. On mobile only a ← to the nearest parent and the current page fit. Right, two groups split by a 20px vertical hairline: page tools (the page's `HeaderSearch`, shown on desktop as a visible 16rem field "Buscar… Ctrl K" in `--control-height-sm` on `bg-background` with hairline `border-border` so it blends with the header surface and turns into the real input of the same width on click or shortcut, and as a magnifier on mobile; the hairline hides when the page has none) and global tools (quick actions, notices). Every icon button has a tooltip; shortcuts show in it with `Kbd` (`components/ui/kbd.tsx`, "Ctrl" or "⌘" by platform): Ctrl/⌘ B hides the sidebar, Ctrl/⌘ K opens the page search (or focuses it), and N opens quick actions when no field has focus and no dialog or menu is open.
-- **Workspace sidebar**: desktop and mobile navigation share one tree in the fixed order of `lib/navigation.ts`: loose routes first (Inicio, Kanban), then collapsible groups (Desempeño, Capacitación, Motivacional) with an uppercase eyebrow heading and a chevron; routes inside each group are sorted alphabetically. Every route has a unique icon; no dividers. Groups work as an accordion so the sidebar never scrolls: only one is open at a time, the active route's group opens on arrival and closes the previous one, opening another group by hand closes the open one (even the active route's), clicking the open group closes it, and the open group is remembered in this browser (`useOpenNavGroup`). A group with no routes visible to the role is hidden. Rows have a 44px minimum hit area; the current route uses the card surface, a visible border and the light-button key edge (`--sidebar-active-shadow`: a barely marked bottom edge like `ui-raised-soft`; in dark mode a faint top highlight and a dark bottom line), with its icon in `--sidebar-primary` (brand navy). On desktop the sidebar hides completely; the show/hide control is an icon button in the header, before the page title, and the preference persists across routes. Views without a desktop header (evaluator) always show the sidebar, and their main uses the same sunk tray as every other view (border, card radius, tray fill and shadow), with the stage gap on top too because no header sits above it. The sidebar top shows the workspace name and “ViñoPlastic”. The mobile drawer retains its brand and always remains expanded. Use 6px radius for sidebar links and controls, never full/pill radius. On desktop, the sidebar stays viewport-bound while the workspace main region owns vertical scrolling, keeping the frame border visible. The sidebar foot is the **machine nameplate** (`PlacaMaquina`, `components/sidebar.tsx`, `.placa-maquina`): instead of a top divider, Ajustes and Cerrar sesión sit inside a 1px `--sidebar-border` frame with the sidebar-control radius and a 3px rivet in each corner (`muted-foreground` at 45%), with no text of its own. It is the panel-of-the-machine counterpart of the drawing sheet's title block; no other plates or rivets anywhere.
+- **Workspace sidebar**: desktop and mobile navigation share one tree in the fixed order of `lib/navigation.ts`: loose routes first (Inicio, Kanban), then collapsible groups (Desempeño, Capacitación, Motivacional) with an uppercase eyebrow heading and a chevron; routes inside each group are sorted alphabetically. Every route has a unique icon; no dividers. Groups work as an accordion so the sidebar never scrolls: only one is open at a time, the active route's group opens on arrival and closes the previous one, opening another group by hand closes the open one (even the active route's), clicking the open group closes it, and the open group is remembered in this browser (`useOpenNavGroup`). A group with no routes visible to the role is hidden. Rows have a 44px minimum hit area; the current route uses the M3 Expressive tonal container (`bg-primary-container`, text and icon in `text-primary-text`) plus the workspace-tone bar on its left. On desktop the sidebar hides completely; the show/hide control is an icon button in the header, before the page title, and the preference persists across routes. Views without a desktop header (evaluator) always show the sidebar, and their main uses the same sunk tray as every other view (border, card radius, tray fill and shadow), with the stage gap on top too because no header sits above it. The sidebar top shows the workspace name and “ViñoPlastic”. The mobile drawer retains its brand and always remains expanded. Use `rounded-md` (10px) for sidebar links and controls, never full/pill radius. On desktop, the sidebar stays viewport-bound while the workspace main region owns vertical scrolling, keeping the frame border visible. The sidebar foot is the **machine nameplate** (`PlacaMaquina`, `components/sidebar.tsx`, `.placa-maquina`): instead of a top divider, Ajustes and Cerrar sesión sit inside a 1px `--sidebar-border` frame with the sidebar-control radius and a 3px rivet in each corner (`muted-foreground` at 45%), with no text of its own. It is the panel-of-the-machine counterpart of the drawing sheet's title block; no other plates or rivets anywhere.
 - **Workspace header**: 48px high and shares the content grid and gutter tokens; its desktop sticky inset is defined by the workspace tokens. The page title stays on the left; the account control stays on the right. Menu controls have a 44px minimum hit area and use the same neutral focus treatment as the sidebar.
 - **Modal and menu motion** (`app/globals.css`; the project has no Tailwind animation plugin, so `animate-in`/`fade-in-*`/`zoom-in-*`/`slide-in-*` classes do nothing and must not be used): the modal scrim (`.ui-scrim`) fades in over `--motion-base-duration` and out over `--motion-fast-duration`. A centered `Dialog` is a bottom sheet on phones and rises (`hoja-sube`); from `sm` it appears with a slight zoom (`modal-in`, 0.98 → 1). `placement="bottom"` keeps rising on every screen. `placement="full"` covers the whole screen with no frame or motion (the maintenance preview); use it instead of building a dialog by hand. Dropdown menus, `Select` lists, popovers, tooltips and the phone header search carry `.ui-pop`: they fade and come 6px from their trigger's side (`data-side`), from Radix's transform origin, in `--motion-menu-duration`, and leave faster. Reduced motion turns all of them off.
 - **Floating notices**: toasts (`components/ui/toast/`) stack at the top center on every screen, sized to their text up to `--notice-width` (full width on phones), with the card radius (`--notice-radius` = `--radius-card`) and `--floating-shadow`. Their edge inset respects mobile safe areas. Timings come from the motion tokens (`lib/motion.ts` and `--motion-*`). A new app version shows as `SidebarUpdateCard` above Novedades on desktop with the sidebar open (it rises 1rem from Novedades, `MOTION.base`, and cannot be dismissed); on phones or with the sidebar hidden it shows as the "Nueva versión disponible" toast instead.
-- Feature sections use 2-up, 3-up, and 4-up hairline-card grids that collapse toward 1-up on narrow widths.
-- The pricing page uses a multi-column tier grid; the customers page a logo / case-study grid.
+- Card grids go 2-up to 4-up and collapse toward 1-up on narrow widths.
 
 ### Whitespace Philosophy
-Whitespace is structural. The near-white canvas and generous section padding do the separating work; cards are grouped by thin hairlines rather than heavy backgrounds. The page breathes — large vertical gaps between bands, tight internal rhythm inside cards.
+Whitespace is structural. The background and the gaps between cards do the separating work; cards are grouped by thin hairlines rather than heavy backgrounds, with tight internal rhythm inside each card.
 
 ### Responsive Strategy
 
 #### Breakpoints
 | Name | Width | Key Changes |
 |---|---|---|
-| Mobile | ≤ 640px | Single-column stacks; nav → menu trigger; hero type scales down; pill CTAs go full-width |
-| Tablet | 768px | 2-up card grids; condensed nav |
-| Laptop | 1024px | 3–4-up grids; full nav row |
-| Desktop | 1200px+ | Centered max-width container, full multi-column grids |
+| Mobile | ≤ 640px | Single-column stacks; sidebar → drawer; primary actions go full-width |
+| Tablet | 768px | 2-up card grids |
+| Laptop | 1024px | 3–4-up grids; sidebar visible |
+| Desktop | 1536px | Workspace max width, full multi-column grids |
 
 #### Touch Targets
-Marketing pill CTAs (`{components.button-primary}`) and nav buttons clear the 44px WCAG-AAA target via line-height-driven height. Functional icon buttons keep a 44px hit area and 6px radius.
+Buttons clear the 44px WCAG-AAA target via `--control-height`; compact controls keep a 44px hit area with `touch-target`. Icon buttons use the control radius (10px).
 
 #### Collapsing Strategy
-On desktop the workspace sidebar hides completely (no icon rail) and remains expanded inside the mobile drawer. The marketing nav row collapses behind a menu trigger; multi-column hairline-card grids reflow to a single column; code-editor and node-graph illustrations scale or scroll rather than shrink illegibly; the pricing tier grid stacks vertically.
+On desktop the workspace sidebar hides completely (no icon rail) and remains expanded inside the mobile drawer. Multi-column card grids reflow to a single column; wide tables scroll horizontally inside their card.
 
 #### Image Behavior
-The hero mesh gradient is a CSS/SVG composition that scales fluidly. Feature illustrations (node graphs, code editors) are vector/HTML, ink-on-white, scaling crisply. Customer logos sit in a greyscale strip. No heavy raster photography.
+Photos load as compressed thumbnails (see AGENTS.md, Fotos en Storage); illustrations are vector. No heavy raster backgrounds.
 
 ## Elevation & Depth
 
 | Level | Treatment | Use |
 |---|---|---|
-| 0 — Flat | 1px hairline (`{colors.hairline}`), no shadow | Inputs, dividers, toolbars, control bars, empty-state placeholders, the canvas |
-| 2 — Floating | `--floating-shadow` (`0 2px 2px` 4% + `0 8px 16px -4px` 6% black) + hairline | Content cards (`Card`), menus, modals, tooltips |
+| 0 — Flat | 1px hairline (`--border`), no shadow | Inputs, dividers, toolbars, control bars, empty-state placeholders, the background |
+| 2 — Floating | `--floating-shadow` (1px white top highlight + `0 1px 2px` 5% + `0 10px 24px -6px` 8% black) + hairline | Content cards (`Card`), menus, modals, tooltips |
 
 Depth is deliberately minimal: two levels only. Controls stay flat on a 1px hairline; content cards and floating surfaces share one finely-layered, very-low-alpha shadow stack (`--floating-shadow`), never a single heavy drop. Dark mode redefines the stack, because a 4–6% black shadow is invisible on a near-black background: a 1px inner top highlight (white at 5%) plus a black shadow at 40–55% (`--floating-shadow-hover` at 45–65%), and the card sits one lightness step above the background, since in dark themes "higher" reads as "lighter".
 
 ### Decorative Depth
-The hero **mesh gradient** is a soft multi-stop bloom of the brand accent colors against the white canvas. Login uses Ink Ridges as a local background; its paper and ink follow the active theme. Feature illustrations (ink node-graphs, code editors) add a sense of product depth without color. No glows, no heavy gradients elsewhere.
+Screens outside the workspace use the Planta drawing sheet (see Background). No glows and no decorative gradients.
 
 ## Shapes
 
-### Border Radius Scale
+### Border Radius Scale (M3 Expressive, no pills)
 
-| Token | Value | Use |
-|---|---|---|
-| `{rounded.none}` | 0px | Full-bleed bands, dividers |
-| `{rounded.xs}` | 4px | Marks of 16px or less only (`rounded-sm`): legend dots and swatches, progress bars, checkboxes, count badges, the typing cursor. Anything clickable or with text (links, chips, inline code, menu options) takes `{rounded.sm}` |
-| `{rounded.sm}` | 6px | Nav / app buttons, inputs | (`rounded-md`) and clickable text, chips and inline code |
-| `{rounded.md}` | 10px | Cards, panels and code blocks (`rounded-xl`, `--radius-xl` and `--radius-card` in globals.css; Planta tightens the 12px default for a machined look) |
-| `{rounded.lg}` | 16px | Pricing cards, larger panels |
-| `{rounded.pill-category}` | 64px | Category-tab pills (AI Apps / Web Apps) |
-| `{rounded.pill}` | 100px | Marketing CTA pills |
-| `{rounded.full}` | 9999px | Circular avatars only |
+| Token | Value | Class | Use |
+|---|---|---|---|
+| `{rounded.none}` | 0px | `rounded-none` | Dividers |
+| `{rounded.mark}` | 4px | `rounded-sm` | Marks of 16px or less: legend dots and swatches, progress bars, checkboxes, count badges, the typing cursor |
+| `{rounded.control}` | 10px | `rounded-md` | Buttons, inputs, selects, chips, menu options, sidebar and section rows, inline code |
+| `{rounded.control-pressed}` | 6px | automatic (`ui-press-morph`) | A control while pressed |
+| `{rounded.card}` | 16px | `rounded-xl` | Cards, toasts, code blocks, the login panel |
+| `{rounded.panel}` | 20px | `rounded-lg` | Large panels and the workspace tray (`--radius-stage`) |
+| `{rounded.full}` | 9999px | `rounded-full` | Circular avatars and native round controls (switch, radio) only |
 
-The radius language is bimodal: tight 6px squares for functional chrome, full pills for marketing CTAs and category tabs, with 12–16px on content cards in between. Do not use full/pill radius for app buttons, badges, or navigation; circular avatars are the only exception.
+Radii come from M3 Expressive's shape scale, pulled back from pills to keep Planta machined: each step is larger than the one it contains (tray 20 > card 16 > control 10 > mark 4), so nested corners stay concentric. Never use full/pill radius for buttons, badges, or navigation.
+
+### Shape morph
+M3 Expressive's signature: a control changes shape when it is pressed. Every `Button` carries `ui-press-morph` (`app/globals.css`): while `:active` its corners close from 10px to 6px with the fast spatial spring (`--motion-ease-spring-fast`, 350ms, a small overshoot) and open again on release. Color, border and shadow keep their short `--motion-fast-duration` transition. With reduced motion the radius changes without animating.
 
 ### Geometry
-Cards are rectangles at 12–16px radius; marketing buttons and category tabs are full pills; functional icon buttons use 6px radius; only avatars are circular. Illustrations are line-weight vector graphics in ink on white.
+Cards are rectangles at 16px; controls at 10px; only avatars and native round controls are circular. Illustrations are line-weight vector graphics in the theme's ink.
 
 ## Components
 
@@ -210,35 +198,19 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 
 ### Navigation
 
-**`nav-bar`** — top navigation
-- Background `{colors.canvas}`, bottom hairline `{colors.hairline}`, text `{colors.body}`, type `{typography.body-md}`, padding `{spacing.sm} {spacing.lg}`. Holds the black wordmark, ghost nav links, and the Sign Up / Log In buttons at right.
-
-**`nav-link`** — individual nav item
-- Body-grey text `{colors.body}`, type `{typography.body-md}`, 6px radius `{rounded.sm}`, padding `{spacing.xs} {spacing.sm}`. Transparent until interacted.
-
 **Sidebar pending counts** — a sidebar row may end with how much work waits there (`useConteosBarra`, `components/sidebar-nav.tsx`): Candidatos, interviews today; Vacaciones y permisos, requests to approve (dev); Safe Walk, overdue findings. Plain `label-sm` tabular figure in `muted-foreground` (`text-destructive` only when overdue), no pill or dot, hidden at zero, with the meaning in a `Pista` and for screen readers. Counted with `head: true` queries (no rows downloaded) on navigation, on returning to the tab and when an absence changes; never polled.
 
 ### Buttons
 
-**`button-primary`** — the black marketing pill ("Start Deploying", "Deploy")
-- Background `{colors.primary}`, text `{colors.on-primary}`, type `{typography.button-lg}`, fully rounded `{rounded.pill}` (100px), padding `0px 14px`.
+**`Button`** (`components/ui/button.tsx`): one shape for every variant, `rounded-md` (10px) with the press morph.
+- `default`: `--primary` fill (brand navy), `--primary-foreground` text, `ui-raised` key edge. The main action of a view.
+- `secondary`: M3 Expressive tonal button, `bg-primary-container` with `text-primary-text`, hover to `--primary-container-hover`. The action that follows the main one.
+- `outline`: card fill, hairline, `ui-raised-soft`. Neutral actions.
+- `ghost`: transparent until hover. Toolbars, inline actions and icon buttons.
+- `destructive`: `--destructive` fill. Deleting or cancelling something that cannot be recovered.
+- `link`: `text-primary-text`, underlined on hover.
 
-**`button-secondary`** — the white marketing pill ("Get a Demo")
-- Background `{colors.canvas-elevated}`, text `{colors.ink}`, type `{typography.button-lg}`, rounded `{rounded.pill}`, padding `0px 14px`. Same pill shape as primary, inverted fill.
-
-**`button-primary-sm`** — the compact black nav CTA ("Sign Up")
-- Background `{colors.primary}`, text `{colors.on-primary}`, type `{typography.button-md}`, tight square `{rounded.sm}` (6px), padding `0px 6px`.
-
-**`button-ghost-sm`** — the white nav/app button ("Log In", "Ask AI")
-- Background `{colors.canvas-elevated}`, text `{colors.ink}`, 1px hairline `{colors.hairline}`, type `{typography.button-md}`, rounded `{rounded.sm}`, padding `0px 6px`.
-
-**`button-category-pill`** — the category-tab pill ("AI Apps", "Web Apps", "Ecommerce")
-- Background `{colors.canvas-elevated}`, text `{colors.ink}`, type `{typography.button-md}`, rounded `{rounded.pill-category}` (64px), padding `0px 16px`.
-
-**`button-icon`** — functional icon control
-- Background `{colors.canvas-elevated}`, text `{colors.ink}`, 1px hairline `{colors.hairline}`, type `{typography.body-lg}`, rounded `{rounded.sm}`, no padding. Circular avatar is the only use of `{rounded.full}`.
-
-**Planta tactility (`app/globals.css`):** what you press stands out, what you type sinks in. Solid buttons (`default`, `destructive`) carry `ui-raised`, the edge of a machine key: a thin white highlight on top, a dark line at the bottom and a 1px drop shadow. Light buttons (`outline`, `secondary`) carry `ui-raised-soft`, a barely marked bottom edge; outline darkens its border to `--input` on hover. Pressing any of them drops it 1px and swaps the edge for a short inner shadow (`ghost` takes the `secondary` fill instead). Colors, shadows and the press animate in `--motion-fast-duration`; with reduced motion nothing moves. Fields are the counterpart (see Inputs & Forms).
+**Planta tactility (`app/globals.css`):** what you press stands out, what you type sinks in. Solid buttons (`default`, `destructive`) carry `ui-raised`, the edge of a machine key: a thin white highlight on top, a dark line at the bottom and a 1px drop shadow. The light `outline` button carries `ui-raised-soft`, a barely marked bottom edge, and darkens its border to `--input` on hover; the tonal `secondary` button is flat. Pressing any of them drops it 1px and swaps the edge for a short inner shadow (`ghost` takes the `secondary` fill instead). Colors, shadows and the press animate in `--motion-fast-duration`; with reduced motion nothing moves. Fields are the counterpart (see Inputs & Forms).
 
 **Workspace toolbar sizing (`size="sm"` / `--control-height-sm`)**
 - Page toolbars, inline action rows, and floating detail bars standardize on `36px` visual height (`34px` in dense mode) via `Button size="sm"`, `SelectTrigger size="sm"`, and `w-(--control-height-sm) px-0` for icon-only toolbar controls. Visual compaction always pairs with `relative touch-target` so interactive hit areas stay at least `44×44px`.
@@ -246,7 +218,7 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 ### Inputs & Forms
 
 **`text-input`** — default form field
-- Background `bg-card` (`{colors.canvas-elevated}`), ink text `text-foreground`, 1px field border `border-input` (3:1 against the card, as WCAG 1.4.11 asks so people can see where to type; hover darkens it to `muted-foreground`), type `{typography.body-md}`, rounded `{rounded.sm}` (`6px`), padding `{spacing.xs} {spacing.sm}`. `Input`, `Textarea`, `SelectTrigger` (and `MultiSelect`, which shares its classes), and `WeekStripCalendar` share this exact chrome. Cards, badges, buttons and filter tokens keep the lighter hairline.
+- Background `bg-card`, text `text-foreground`, 1px field border `border-input` (3:1 against the card, as WCAG 1.4.11 asks so people can see where to type; hover darkens it to `muted-foreground`), type `{typography.body-md}`, rounded `{rounded.sm}` (`6px`), padding `{spacing.xs} {spacing.sm}`. `Input`, `Textarea`, `SelectTrigger` (and `MultiSelect`, which shares its classes), and `WeekStripCalendar` share this exact chrome. Cards, badges, buttons and filter tokens keep the lighter hairline.
 - Loading and empty: `Skeleton` (`components/ui/skeleton.tsx`) is a relative tint (`bg-foreground/7`), so it shows the same on a card and on the main tray, crossed left to right by a soft shine (`skeleton-sweep`, extrusion, `calc(--motion-layout-duration × 5)`; static with reduced motion); never `animate-pulse` on a flat `bg-muted`, which disappears on the tray. Every "no records" place is `EmptyState` (`components/ui/empty-state.tsx`): an empty slot with a dashed `--border` and card radius, 48px vertical padding, centered; with `title`, an optional 24px icon, the title in `label-sm` and the description in `body-sm` muted; without a title, the text alone in `body-md` muted; optional `action` below; `size="sm"` is a one-line version for indicators with no records in the period. Views never rebuild the dashed box (no local `EMPTY`/`EmptyState`/`PanelEmpty` copies). When a list has nothing yet (not when a search or filter finds nothing), `ilustracion` replaces the icon with a plant line drawing (`components/ui/ilustraciones.tsx`: camión, credencial, carpeta, casco, calendario, libro; 64×48): the garland's language, ink stroke in `muted-foreground` at 1.4, one detail in `--primary`, light fills in `--card`. No other illustration style, and none in `size="sm"`.
 - Dates: typed dates use `DateTextInput` (`components/ui/date-text-input.tsx`), the field `Input` with a DD/MM/AAAA mask, numeric keypad and tabular figures; no native `type="date"` anywhere. `MonthCalendar` (`components/ui/month-calendar.tsx`) is a card-radius grid whose 1px lines come from the grid background (`gap-px` on `bg-border`), so every cell and the weekday header row are opaque (`bg-card`, `bg-muted`, never a translucent tint that would show the lines through); its toolbar keeps one control height (`Hoy` is `size="sm"`, the month arrows `icon-sm`); today is a navy-filled number and the selected day an inset 2px `--primary` ring. `WeekStripCalendar` is an engraved field container (`ui-field`) with `Button` `icon-sm` arrows and the selected day filled with `--primary`. Their color changes use `--motion-fast-duration`.
 - Checkbox, radio and switch (`components/ui/checkbox.tsx`, `radio-group.tsx`, `switch.tsx`) follow the field rules: unchecked they are engraved fields (`ui-field`, `border-input` at 3:1, `bg-card`, hover `border-muted-foreground`), never a navy border; checked, the checkbox fills with `--primary` and shows a 14px check (stroke 2.5) inside its 16px box, and the radio turns its border navy with an 8px `text-primary-text` dot. The switch track is the engraved slot (`--input` off, `--primary` on) and its thumb rises on the card surface with `--control-thumb-shadow`, sliding in `--motion-fast-duration` with the app ease. Colors animate in `--motion-fast-duration`. Circles here (radio, switch) are inherent to the control, like avatars.
@@ -257,7 +229,7 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 - Options that come from the database (organization catalogs) show the trigger's loading state while they arrive: `SelectTrigger loading` (and `MultiSelect loading`) swaps the chevron for the `Spinner` and does not open, so nothing can be picked or cleared before the options arrive.
 
 **`choice-toggle`** — single-choice buttons inside forms (Yes/No, severity levels)
-- One button per option in an equal-width row, separated by `{spacing.xs}`. Background `{colors.canvas-elevated}`, 1px hairline `{colors.hairline}`, rounded `{rounded.sm}`, control height, type `{typography.body-md}` at regular weight. Selected: border and text in the theme `--primary`, still no fill, weight 500. Hover: the grey `--accent` fill of outline buttons on both options; the selected one keeps its primary border and text. Exposes `aria-pressed` and stays inside a labelled group. Do not use radio circles or a grey track for these choices. Reserve `ChoiceToggle` strictly for form fields, never for view or section tabs.
+- One button per option in an equal-width row, separated by `{spacing.xs}`. Background `bg-card`, 1px hairline, `rounded-md` (10px), control height, type `{typography.body-md}` at regular weight. Selected: border and text in the theme `--primary`, still no fill, weight 500. Hover: the grey `--accent` fill of outline buttons on both options; the selected one keeps its primary border and text. Exposes `aria-pressed` and stays inside a labelled group. Do not use radio circles or a grey track for these choices. Reserve `ChoiceToggle` strictly for form fields, never for view or section tabs.
 
 **`multi-select`**: choose several options in a form field or toolbar (`components/ui/multi-select.tsx`)
 - Same trigger as `Select` (shared `selectTriggerClasses` with `variant` and `size` parity: height, hairline, invalid border, chevron) and the same floating menu surface (`max-h-[min(24rem,...)]`, `sideOffset={6}`, `ui-floating-surface`); options are `DropdownMenuCheckboxItem` rows laid out like `DropdownMenuRadioItem`: label on the left and a plain `size-4` ✓ on the right of each checked option (no box), `font-medium` when checked and the menu stays open while marking. The trigger shows the first chosen value truncated plus an opaque `+N` counter when more than one is selected (full comma-separated list on `title`), placeholder when empty, and an empty state if `options` is empty. Use it for form fields with more than one value (e.g. a finding's departments and responsables); keep `Select` for single values and `ChoiceToggle` for 2–4 short exclusive options.
@@ -288,7 +260,7 @@ Cards are rectangles at 12–16px radius; marketing buttons and category tabs ar
 ### Badges
 
 **`badge`**: status and metadata labels (`components/ui/badge.tsx`)
-- One anatomy, set by the primitive: 6px radius (`rounded-md`), 1px hairline, card fill, `text-body-sm`, weight 500. `size="sm"` in tables and lists, default size in headers and toolbars. Do not override height, weight, gap, icon size or color through `className`; layout classes only (`shrink-0`, `whitespace-nowrap`, `max-w-full`, `tabular-nums`).
+- One anatomy, set by the primitive: 10px radius (`rounded-md`), 1px hairline, card fill, `text-body-sm`, weight 500. `size="sm"` in tables and lists, default size in headers and toolbars. Do not override height, weight, gap, icon size or color through `className`; layout classes only (`shrink-0`, `whitespace-nowrap`, `max-w-full`, `tabular-nums`).
 - State badges (`destructive`, `warning`, `success`, `info`) always carry icon + text, so the state never depends on color alone. The primitive adds a default icon per variant (`BadgeAlert`, `Clock3`, `BadgeCheck`, `Info`); pass `icon` only to replace it with a more specific one (e.g. `Hourglass` for deadlines). Icons are passed through `icon`, never as children, and render `aria-hidden` at `size-3` (sm) or `size-3.5`. Success or "correct" always uses `BadgeCheck`, in badges, met criteria, confirmations (Guardado, Copiado) and close/approve actions; the plain `Check` only marks a selection (checkboxes, chosen option, menus). Errors, warnings and anything not met (failed, reprobado, missing criteria, error states, alerts) always use `BadgeAlert`, with the color telling error (destructive) from warning (warning-deep). Icons that name a thing rather than a state (the Incumplimiento section shield, a blocked Kanban card) keep their own icon.
 - Data badges (`outline`, `secondary`, `default`: department, shift, area, counts) have no icon unless it adds meaning the text lacks (people icon on a count, paperclip on evidence).
 - Badges never wrap and are never truncated. In fixed-layout tables, size the badge column for its longest label (icon + text + badge padding + cell padding) and take the width from columns with slack, such as the name column; truncate names or departments, never a badge.
@@ -327,7 +299,7 @@ Screens show the last read data and refresh in the background. When a value alre
 **`pista`** (tooltip): `Pista` (`components/ui/tooltip.tsx`) wraps one element (`<Pista texto="…"><Button …/></Pista>`) and shows the shared tooltip surface on hover or keyboard focus. Never the browser's native `title` tooltip; the only `title` attributes left are on `iframe`, where it is the accessible name. `Pista` forwards ref and props, so it can sit inside another `asChild` trigger (menu, popover); with an empty `texto` it renders the element as is.
 
 **`floating-surfaces`**: popovers, menus, tooltips, floating toolbars (`ui-floating-surface`)
-- Level-2 elevation: `1px` `border-border`, `bg-card`, `--floating-shadow`, `6px` radius (`--radius-control`), `sideOffset = 6`, `overflow-hidden`, `z-50`, and `130ms` transition. Custom floating popovers with `role="dialog"` must declare `data-side="bottom"` or `"top"` to opt out of the global sheet safe-area padding rule.
+- Level-2 elevation: `1px` `border-border`, `bg-card`, `--floating-shadow`, `10px` radius (`--radius-control`), `sideOffset = 6`, `overflow-hidden`, `z-50`, and `130ms` transition. Custom floating popovers with `role="dialog"` must declare `data-side="bottom"` or `"top"` to opt out of the global sheet safe-area padding rule.
 
 **`tables`**: data tables (`components/ui/table.tsx`)
 - The header band lives in the primitive (`components/ui/table.tsx`): `TableHeader` paints `bg-muted/50` and every `TableHead` is a drawing label (`text-eyebrow uppercase`, muted, `whitespace-nowrap`, tracked by the global uppercase-eyebrow rule), so all tables read alike. Views never repeat these classes (no local `HEAD` constants, no `bg-muted/50` on `TableHeader`); they pass only widths, alignment, visibility or an override like `whitespace-normal`. `Table` sets `tabular-nums`.
@@ -399,7 +371,7 @@ Screens show the last read data and refresh in the background. When a value alre
 **`card`**: workspace content surface (`components/ui/card.tsx`)
 - `bg-card`, 1px hairline, `rounded-xl` (12px) and the Level-2 `--floating-shadow`. Every content surface uses it: panels, task cards, table wrappers, calendars, summaries. Do not hand-build `rounded-xl border bg-card` divs.
 - `asChild` dresses a semantic element (`article`, `section`, `ol`, a draggable item) without wrapping it in an extra `div`.
-- Stays flat (no `Card`, or `shadow-none`): control bars such as Kanban column headers (6px), dashed empty placeholders and drop zones.
+- Stays flat (no `Card`, or `shadow-none`): control bars such as Kanban column headers (10px), dashed empty placeholders and drop zones.
 - Exámenes (`/examenes`, `examenes-client.tsx`): `SectionNavLayout` with Generar, Historial, Banco and Reglas. Each section puts its tools in the `TabsToolbar`: `HeaderSearch`, filters on the left (`FilterBar`) and its primary action on the right (e.g. "Nueva pregunta").
 - Objetivos (`/objetivos`, `desempeno/objectives-catalog.tsx`): SMART objectives by position and year. A table of positions; opening one edits its objectives in place with autosave (add, reorder, delete, customize for a new year, apply to sibling levels A–E). "Preparar año" copies every position to the next year; a position with no objectives for a year inherits the latest previous one.
 - Formato TE (`/formato-te`): overtime capture in sheets of 10 people next to the live preview of the printed format. `CompactPager` moves between sheets (sheets of a printable, not table rows); "Imprimir" sits right of the preview title. The capture is kept in this browser while it is built.
@@ -417,15 +389,12 @@ Screens show the last read data and refresh in the background. When a value alre
 - Inside a `Card`, inner groupings (a table wrapper, an accordion, stat tiles) keep only the hairline: one shadow per stack, never a card with shadow inside another. Example: each `/inicio` panel is the `Card` (`ExpandablePanel`); its tables and month tiles stay flat.
 - `/inicio` panels with `hideTitle` put the indicator in the grey band as one line (muted `label-sm` title, `heading-md` figure), even when the period has zero records, so the panel keeps its name. Choices that only change how the same data is shown (Omisión and Retardos: Vista Departamentos / Personal) are locked filter tokens next to Periodo, never tabs inside the card, and hide while there are no records. A period with no records shows `PanelEmpty size="sm"`: one dashed line with the icon, the message and a muted hint to change the period.
 
-**`pricing-card`** — pricing tier card
-- Background `{colors.canvas-elevated}`, 1px hairline `{colors.hairline}`, ink text `{colors.ink}`, type `{typography.body-md}`, rounded `{rounded.lg}`, padding `{spacing.xl}`.
-
-**`code-block`** — code / terminal surface
-- Background `{colors.canvas-elevated}`, ink text `{colors.ink}`, 1px hairline `{colors.hairline}`, Sofia Sans code `{typography.code}`, rounded `{rounded.md}`, padding `{spacing.md}`. Syntax rendered in the ink-and-accent palette.
+**`code-block`**: code surface
+- `bg-card`, `text-foreground`, 1px hairline, Sofia Sans code `{typography.code}`, `rounded-xl` (16px), padding `{spacing.md}`.
 
 ### Assistant (다리오)
 
-- One conversation, three frames (`components/asistente/asistente-ventana.tsx`): on phones a full screen over the header shaped as a sheet: a bar on the theme background (close on the left, Nueva consulta on the right) and the conversation in a card-colored sheet with 12px top corners (`--radius-card`) and a hairline; it sizes to the visible viewport (`--visual-viewport-height`, `components/viewport-fix.tsx`) so the composer sits right above the keyboard and the bar never scrolls away, and its empty state is the frog and greeting centered; on desktop a floating window (`--assistant-panel-width` × `--assistant-panel-height`, Level-2 elevation) moved by its header; and, from the header's expand button, the expanded view.
+- One conversation, three frames (`components/asistente/asistente-ventana.tsx`): on phones a full screen over the header shaped as a sheet: a bar on the theme background (close on the left, Nueva consulta on the right) and the conversation in a card-colored sheet with 16px top corners (`--radius-card`) and a hairline; it sizes to the visible viewport (`--visual-viewport-height`, `components/viewport-fix.tsx`) so the composer sits right above the keyboard and the bar never scrolls away, and its empty state is the frog and greeting centered; on desktop a floating window (`--assistant-panel-width` × `--assistant-panel-height`, Level-2 elevation) moved by its header; and, from the header's expand button, the expanded view.
 - Expanded view: it takes main's place (mounted in `.workspace-stage`, so header and sidebar stay in view) inside the 96rem `WorkspaceContainer`, as one `Card` that enters like a page (`page-enter`). Header actions span the card; the thread and the composer stay in a reading column of `--assistant-thread-width` (48rem, about 90 characters), because a 96rem line is not readable. The choice is remembered in the browser; going to another page minimizes it so the page shows.
 - Closed, it is the draggable frog with its welcome and per-page hint bubbles. Escape minimizes from any frame. On desktop the cursor lands in the composer when it opens, changes size or finishes a reply.
 - The conversation lives in the browser (`localStorage`, one per user, last 24 messages): it costs nothing in Supabase and survives reloads and module changes.
@@ -434,41 +403,25 @@ Screens show the last read data and refresh in the background. When a value alre
 - Each reply ends in one footer row (`asistente-pie.tsx`): its links and downloads first, then how many sources it checked and how long it took ("1 fuente · 4s", expands to the list), Copiar and, on the last reply, Regenerar (also after a stopped reply); the group wraps as a whole and always sits in the same place. While a reply is being worked on, the live step with its spinner sits on top instead. With a mouse, Editar appears beside your last question on hover or keyboard focus; on touch screens it stays visible under it (Enter sends, Escape cancels without closing the chat) and replaces the answer that followed.
 - Turns read in pairs: a question sits close to its answer (12px) and farther from the previous turn (24px, 20px dense).
 - While a reply streams, an unclosed message block or a table still arriving is held back until complete, so nothing changes shape in front of the reader. Table quantities of 4 digits or more get thousands separators (1,240), except in key columns (No., año, clave).
-- The composer is treated like any field: `border-input`, card fill, hover `border-muted-foreground` and the single app focus outline. Composer and question bubbles take `{rounded.lg}` (`--radius-panel`, 16px) as larger panels; the bubble's corner toward the sender is `--radius-control` (6px). No translucent fills: the chart sits on the hairline only and its target line is `muted-foreground`.
+- The composer is treated like any field: `border-input`, card fill, hover `border-muted-foreground` and the single app focus outline. Composer and question bubbles take `{rounded.panel}` (`--radius-panel`, 20px) as larger panels; the bubble's corner toward the sender is `--radius-control` (10px). No translucent fills: the chart sits on the hairline only and its target line is `muted-foreground`.
 - The composer stays writable while a reply arrives; only sending is blocked and the button stops the reply. An error keeps the question in the thread and shows one quiet line above the composer (small `text-destructive` icon, a short sentence, Reintentar), never a boxed alert. Error copy is plain and short ("No pude responder ahora.", "Sin conexión. Revisa tu internet."): no status codes, service names or configuration; those go to the server logs.
 - The thread follows a reply only while the reader is at the end; scrolling up leaves them there with an "Ir al final" button. A new or edited question brings the thread back to the end.
-
-### Bands
-
-**`logo-strip`** — customer logo band
-- Background `{colors.canvas}`, mute text `{colors.mute}`, type `{typography.body-md}`, padding `{spacing.xl} {spacing.lg}`. A greyscale row of customer wordmarks.
-
-**`hero-band`** — full-width hero section
-- Background `{colors.canvas}` with the mesh gradient, ink text `{colors.ink}`, display type `{typography.heading-xl}`, padding `{spacing.section} {spacing.lg}`.
-
-**`cta-band`** — end-of-page call-to-action band ("Start Deploying")
-- Background `{colors.canvas}`, ink text `{colors.ink}`, display type `{typography.heading-xl}`, padding `{spacing.4xl} {spacing.lg}`, with a `{components.button-primary}` pill.
-
-### Footer
-
-**`footer`** — site footer
-- Background `{colors.canvas}`, top hairline `{colors.hairline}`, body-grey text `{colors.body}`, type `{typography.body-md}`, padding `{spacing.3xl} {spacing.lg}`. Multi-column link groups under the wordmark.
 
 ## Do's and Don'ts
 
 ### Do
-- Keep the canvas near-white (`{colors.canvas}`) and let near-black ink (`{colors.ink}`) carry headings, CTAs, and borders.
-- In marketing, confine color to the hero mesh gradient and small illustration accents; in the workspace, use the active theme palette and reserve its primary for actions and selected states.
-- Use the two button shapes by context: black pill (`{components.button-primary}`) for marketing CTAs, 6px square (`{components.button-primary-sm}`) for nav/app.
-- Define cards and inputs with a 1px hairline (`{colors.hairline}`) before any shadow — flat is the default.
+- Use the active palette's surfaces (`--background`, `--card`, `--popover`) and text tokens (`--foreground`, `--muted-foreground`).
+- Give color a job: `--primary` for actions, the tonal container for what is selected, the semantic tokens for states.
+- Use one button shape: `rounded-md` (10px), closing to 6px while pressed.
+- Define cards and inputs with a 1px hairline before any shadow: flat is the default.
 - Use Sofia Sans for all typography. Set large headings at weight 600 with light negative tracking; keep section labels uppercase.
-- Step the grey text ladder deliberately: `{colors.ink}` → `{colors.body}` → `{colors.mute}` → `{colors.faint}`.
+- Move things that change position or shape with M3's springs (`SPRINGS` in `lib/motion.ts`, `--motion-ease-spring*` in CSS); fades keep their eased durations.
 
 ### Don't
-- Don't fill large surfaces with the accent colors — violet/cyan/pink/blue live in the gradient and illustrations, not as chrome.
-- Don't mix the button shapes within one context — marketing CTAs stay pills, app/nav controls stay 6px squares.
+- Don't fill large surfaces with color; the primary is for actions and selected states only.
+- Don't use pills or `rounded-full` on buttons, badges or navigation.
 - Don't pile on shadows — depth is a 1px hairline plus, at most, a finely-layered low-alpha shadow stack.
-- Don't set marketing body copy in pure black (`#000000`) — the brand's ink is #171717 and body steps to `{colors.body}`. Workspace text uses the active theme's foreground tokens.
-- Don't add a second decorative system to the shared chrome. Ink Ridges is the approved exception on login only, and the logo colors live only in the brand splash; other surfaces keep the established ink-on-white treatment.
+- Don't use pure black or white: text uses the active theme's foreground tokens.
+- Don't add a second decorative system to the shared chrome. Ink Ridges is the approved exception on login only, and the logo colors live only in the brand splash; other surfaces keep the neutral Planta palette.
 - Don't add negative tracking to text below 24px; at those sizes it hurts legibility.
 - Don't color states with the primary blue or with hues outside the semantic tokens; a status badge is `destructive`, `warning`, `success`, `info` or neutral.

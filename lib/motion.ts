@@ -19,8 +19,14 @@ export const MOTION = {
   easeIn: [0.4, 0, 1, 1] as const,
 } as const
 
-/** Resortes: hoja que sube desde abajo y fichas de filtros que aparecen. */
+/**
+ * Resortes de M3 Expressive (MotionScheme.expressive). damping = amortiguación × 2√rigidez, con masa 1.
+ * Espacial (posición, tamaño, forma): rápido 800/0.6, normal 380/0.8, lento 200/0.8.
+ * Efectos (opacidad, color): sin rebote, 3800 / 1600 / 800. Espejo CSS: --motion-ease-spring*.
+ */
 export const SPRINGS = {
-  sheet: { type: "spring", stiffness: 380, damping: 38 },
-  chip: { type: "spring", stiffness: 560, damping: 34, mass: 0.7 },
+  /** Hoja que sube desde abajo: espacial normal. */
+  sheet: { type: "spring", stiffness: 380, damping: 31.2 },
+  /** Fichas de filtros que aparecen: espacial rápido. */
+  chip: { type: "spring", stiffness: 800, damping: 33.9 },
 } as const satisfies Record<string, Transition>

@@ -9,6 +9,7 @@ import type { FrogMascotState } from "@/components/ui/ai-agent-mascot"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
 import { Button } from "@/components/ui/button"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { SPRINGS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 const NOMBRE_ASISTENTE = "다리오"
@@ -106,7 +107,7 @@ export function NovedadAsistente({ onProbar }: { onProbar: (consulta?: string) =
           className="shrink-0"
           initial={reduced ? false : { opacity: 0, y: 16, scale: 0.85 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 20, delay: 0.1 }}
+          transition={reduced ? { duration: 0 } : { ...SPRINGS.sheet, delay: 0.1 }}
         >
           <FrogMascotLazy state={estado} tamano={amplio ? "grande" : "mediana"} name={NOMBRE_ASISTENTE} showTag={false} followPointer />
         </motion.div>

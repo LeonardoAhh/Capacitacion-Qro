@@ -30,8 +30,8 @@
    Genera las utilidades text-<token>. Los nombres se registran en
    lib/theme/typography.ts para que cn() los reconozca como tamaños. */
 @theme {
-    /* Planta: tarjetas y paneles a 10px (rounded-xl), más maquinados que el 12px por defecto. */
-    --radius-xl: 0.625rem;
+    /* Tarjetas y paneles a 16px (rounded-xl), el radio grande de M3 Expressive. */
+    --radius-xl: 1rem;
 
     /* Escala tipográfica (de mayor a menor), 6 tamaños y 3 pesos (400 texto, 500 etiquetas, 600 títulos):
        heading-xl 32 · heading-lg 24 · heading-md 20 · label-sm / body-md 15 · eyebrow / body-sm 13 (piso de
@@ -86,9 +86,13 @@
         /* Movimiento de layout (barra lateral, alto de modales): la misma curva de la app. */
         --motion-layout-duration: 280ms;
         --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-        /* Resorte suave: pasa ~3% de su destino y regresa (tolva del logo en la pantalla de marca y opciones del menú táctil). */
-        --motion-ease-spring: cubic-bezier(0.34, 1.16, 0.64, 1);
-        --motion-spring-duration: 380ms;
+        /* Resortes de M3 Expressive muestreados con linear() (espejo de SPRINGS en lib/motion.ts).
+           Espacial normal (rigidez 380, amortiguación 0.8): pasa ~1.5% y se asienta. Barra lateral, tolva del logo y menú táctil. */
+        --motion-ease-spring: linear(0, 0.031, 0.107, 0.208, 0.32, 0.432, 0.538, 0.633, 0.717, 0.788, 0.846, 0.893, 0.93, 0.958, 0.979, 0.994, 1.004, 1.01, 1.013, 1.015, 1.015, 1.014, 1.013, 1.011, 1.01, 1.008, 1.006, 1.005, 1.004, 1.003, 1);
+        --motion-spring-duration: 400ms;
+        /* Espacial rápido (rigidez 800, amortiguación 0.6): el cambio de forma al presionar un control. */
+        --motion-ease-spring-fast: linear(0, 0.047, 0.162, 0.313, 0.476, 0.631, 0.769, 0.882, 0.969, 1.03, 1.069, 1.089, 1.095, 1.09, 1.079, 1.065, 1.05, 1.035, 1.022, 1.011, 1.003, 0.997, 0.993, 0.992, 0.991, 0.991, 0.992, 0.994, 0.995, 0.997, 1);
+        --motion-spring-fast-duration: 350ms;
         /* Apertura y cierre de menús, selects, popovers y tooltips. */
         --motion-menu-duration: 130ms;
         /* Cambios de estado breves (hover, color, borde) y desvanecidos cortos. */
@@ -172,6 +176,10 @@
         --primary-foreground: 0 0% 100%;
         /* Navy más claro como texto o ícono: 8:1 en tarjeta, se distingue del grafito del cuerpo. */
         --primary-text: 218.4 69.6% 36.1%;
+        /* Contenedor tonal de M3 Expressive: el primario al 12% sobre la tarjeta, con texto --primary-text
+           (4.7:1 o más con cada acento). Sigue a los acentos de Apariencia porque se mezcla al usarse. */
+        --primary-container: color-mix(in srgb, hsl(var(--primary)) 12%, hsl(var(--card)));
+        --primary-container-hover: color-mix(in srgb, hsl(var(--primary)) 15%, hsl(var(--card)));
 
         --secondary: 40 6% 86%;
         --secondary-foreground: 222.9 8% 12%;
@@ -220,12 +228,6 @@
         --sidebar-accent-foreground: var(--foreground);
         --sidebar-border: 40 5% 79.5%;
         --sidebar-ring: var(--ring);
-        /* Elemento seleccionado "elevado": en claro, tarjeta con sombra suave. */
-        --sidebar-active: var(--card);
-        /* Claro: pastilla blanca con borde gris, como una tarjeta sobre el fondo. */
-        --sidebar-active-border: var(--sidebar-border);
-        /* Planta: la ruta activa lleva el canto de tecla de los botones claros (ui-raised-soft). */
-        --sidebar-active-shadow: inset 0 -1px 0 hsl(var(--border)), 0 1px 1px hsl(var(--foreground) / 0.05);
 
         /* Aprobado / cerrado / cumple: verde esmeralda propio, independiente de la paleta de gráficas. */
         --success: 148.5 70.7% 22.7%;
@@ -241,14 +243,16 @@
         --info: 202.9 86.8% 29.6%;
         --info-foreground: 0 0% 98%;
 
-        /* Radios canónicos de design.md. */
-        --radius-control: 0.375rem;
-        --radius-card: 0.625rem;
-        /* Panel de contenido del workspace: un poco menos redondo que las Cards. */
-        --radius-stage: 0.5rem;
-        --radius-panel: 1rem;
-        --radius-category: 4rem;
-        --radius-marketing: 6.25rem;
+        /* Radios canónicos de design.md (escala de forma de M3 Expressive, sin pill). */
+        /* Extra chico de M3: marcas de 16px o menos (rounded-sm), para que no se vuelvan círculos. */
+        --radius-mark: 0.25rem;
+        --radius-control: 0.625rem;
+        /* Al presionar, el control se cierra a 6px: el cambio de forma de M3 Expressive. */
+        --radius-control-pressed: 0.375rem;
+        --radius-card: 1rem;
+        /* Bandeja de trabajo: un paso más redonda que las Cards que contiene. */
+        --radius-stage: 1.25rem;
+        --radius-panel: 1.25rem;
         --radius-avatar: 9999px;
         --radius: var(--radius-control);
         --hover-primary-opacity: 0.9;
@@ -329,6 +333,8 @@
         --primary: 220.9 76.6% 78.2%;
         --primary-foreground: 220 7% 7.6%;
         --primary-text: 219.1 67% 79.8%;
+        --primary-container: color-mix(in srgb, hsl(var(--primary)) 16%, hsl(var(--card)));
+        --primary-container-hover: color-mix(in srgb, hsl(var(--primary)) 20%, hsl(var(--card)));
 
         --secondary: 220 5% 17.8%;
         --secondary-foreground: 220 8% 91.8%;
@@ -373,11 +379,6 @@
         --sidebar-accent-foreground: var(--foreground);
         --sidebar-border: 220 5% 23.5%;
         --sidebar-ring: var(--ring);
-        /* En oscuro la sombra no se ve: superficie un tono más clara y un brillo fino arriba. */
-        --sidebar-active: var(--secondary);
-        /* Oscuro: un solo gris (borde igual al relleno y sin brillo); dos tonos se leían como dos capas. */
-        --sidebar-active-border: var(--sidebar-active);
-        --sidebar-active-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.06), inset 0 -1px 0 hsl(0 0% 0% / 0.35), 0 1px 2px hsl(0 0% 0% / 0.4);
         --control-thumb-shadow: 0 1px 2px hsl(0 0% 0% / 0.5);
 
         --success: 151.1 55.3% 53.5%;
@@ -1297,6 +1298,31 @@ input[type="color"]::-webkit-color-swatch {
     box-shadow: inset 0 1px 2px hsl(0 0% 0% / 0.18);
 }
 
+/*
+ * Cambio de forma de M3 Expressive (sin pill): al presionar, la esquina pasa de 10px a 6px con el
+ * resorte espacial rápido y regresa igual. Color, borde y sombra siguen con su transición corta.
+ */
+.ui-press-morph {
+    transition: color var(--motion-fast-duration), background-color var(--motion-fast-duration),
+        border-color var(--motion-fast-duration), box-shadow var(--motion-fast-duration),
+        transform var(--motion-fast-duration),
+        border-radius var(--motion-spring-fast-duration) var(--motion-ease-spring-fast);
+}
+
+.ui-press-morph:active:not(:disabled) {
+    border-radius: var(--radius-control-pressed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-press-morph {
+        transition-property: color, background-color, border-color, box-shadow;
+    }
+}
+
+.reduce-motion .ui-press-morph {
+    transition-property: color, background-color, border-color, box-shadow;
+}
+
 .ui-field {
     box-shadow: inset 0 1px 2px hsl(var(--foreground) / 0.07);
 }
@@ -1665,9 +1691,10 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 /* Navegación lateral interna (SectionNavLayout): la superficie activa se desliza al apartado elegido. */
+/* El indicador viaja con el resorte espacial de M3 Expressive: llega, pasa un poco y se asienta. */
 .section-nav-indicator-animate {
-    transition: transform var(--motion-layout-duration) var(--motion-ease-out),
-        height var(--motion-layout-duration) var(--motion-ease-out);
+    transition: transform var(--motion-spring-duration) var(--motion-ease-spring),
+        height var(--motion-spring-duration) var(--motion-ease-spring);
 }
 
 /* Extrusión corta: la pestaña o el paso que entra llega desde la izquierda, como las páginas. */

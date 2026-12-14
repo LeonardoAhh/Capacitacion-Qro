@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ArrowDown } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
+import { SPRINGS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { Pista } from "@/components/ui/tooltip"
 
@@ -145,7 +146,7 @@ export function AsistenteScrollArea({
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.8 }}
             whileHover={reduced ? undefined : { y: -2 }}
             whileTap={reduced ? undefined : { scale: 0.92 }}
-            transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 30 }}
+            transition={reduced ? { duration: 0 } : SPRINGS.chip}
             className="touch-target absolute bottom-3 left-1/2 z-10 -ml-4.5 grid size-9 place-items-center rounded-md border bg-card text-foreground shadow-(--floating-shadow) hover:shadow-(--floating-shadow-hover)"
           >
             <AnimatePresence mode="wait" initial={false}>
