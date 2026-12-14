@@ -191,7 +191,7 @@ export function QuickActions({ workspace }: { workspace: WorkspaceId }) {
           <TooltipProvider delayDuration={300}>
             <Tooltip>
               <TooltipTrigger asChild>
-                <TapMenu.Trigger size="icon-sm" aria-label="Acciones rápidas" aria-keyshortcuts="N" />
+                <TapMenu.Trigger size="icon-sm-label" aria-label="Acciones rápidas" aria-keyshortcuts="N"><span>Acciones</span></TapMenu.Trigger>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="flex items-center gap-2">Acciones rápidas<Kbd>N</Kbd></TooltipContent>
             </Tooltip>

@@ -205,15 +205,15 @@ export default function Header({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon-sm-label"
                   onClick={() => alternarPanel("asistente")}
-                  aria-label="Asistente"
                   aria-controls={asistenteAbierto ? ASISTENTE_PANEL_ID : undefined}
                   aria-expanded={asistenteAbierto}
                   aria-keyshortcuts="Control+J Meta+J"
                   className="shrink-0 text-muted-foreground aria-expanded:bg-accent aria-expanded:text-foreground"
                 >
                   <IconoRana />
+                  <span>Pregúntale</span>
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="flex items-center gap-2">

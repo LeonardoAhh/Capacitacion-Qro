@@ -33,6 +33,9 @@ const buttonVariants = cva(
         icon: "relative touch-target size-(--control-height)",
         /** Ícono compacto (36px, 32 en compacto) con área táctil de 44px: barras densas como el header. */
         "icon-sm": "relative touch-target size-(--control-height-sm)",
+        // Ícono cuadrado en pantallas chicas; desde lg, ícono + texto. El <span> del texto queda como
+        // nombre accesible (sr-only) mientras no se ve, así no hace falta aria-label.
+        "icon-sm-label": "relative touch-target h-(--control-height-sm) w-(--control-height-sm) text-body-md max-lg:[&>span]:sr-only lg:w-auto lg:px-3",
         marketing: "h-11 px-3.5 text-body-md",
         nav: "relative touch-target h-9 px-1.5 text-body-md",
       },

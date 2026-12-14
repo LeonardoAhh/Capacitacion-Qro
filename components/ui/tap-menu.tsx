@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
  * Para listas largas, casillas o submenús usa DropdownMenu.
  */
 
-interface Hueco { x: number; y: number; r: number }
+interface Hueco { x: number; y: number; rx: number; ry: number }
 
 /** Lo que dura la salida de las filas y del fondo (globals.css). */
 const SALIDA_MS = 150
@@ -54,7 +54,7 @@ function TapMenuRoot({ children, open: openProp, defaultOpen, onOpenChange }: {
   )
 }
 
-/** El botón: transparente como los demás íconos del header; su + gira a × mientras el menú está abierto. Dale un `aria-label`. */
+/** El botón: transparente como los demás íconos del header; su + gira a × mientras el menú está abierto. Dale un `aria-label`; `children` es el texto opcional junto al +. */
 const TapMenuTrigger = React.forwardRef<HTMLButtonElement, React.ComponentPropsWithoutRef<typeof Button>>(
   ({ className, children, ...props }, ref) => {
     const { triggerRef } = useTapMenu()
@@ -71,7 +71,8 @@ const TapMenuTrigger = React.forwardRef<HTMLButtonElement, React.ComponentPropsW
           className={cn("group/tap-menu shrink-0 text-muted-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground", className)}
           {...props}
         >
-          {children ?? <Plus aria-hidden="true" className="transition-transform duration-(--motion-base-duration) ease-(--motion-ease-spring) group-data-[state=open]/tap-menu:rotate-45 motion-reduce:transition-none" />}
+          <Plus aria-hidden="true" className="transition-transform duration-(--motion-base-duration) ease-(--motion-ease-spring) group-data-[state=open]/tap-menu:rotate-45 motion-reduce:transition-none" />
+          {children}
         </Button>
       </DropdownMenuPrimitive.Trigger>
     )
@@ -79,7 +80,7 @@ const TapMenuTrigger = React.forwardRef<HTMLButtonElement, React.ComponentPropsW
 )
 TapMenuTrigger.displayName = "TapMenu.Trigger"
 
-/** Desenfoque de la pantalla con un hueco redondo sobre el botón, medido al abrir. */
+/** Desenfoque de la pantalla con un hueco elíptico sobre el botón, medido al abrir. */
 function TapMenuBackdrop() {
   const { open, triggerRef } = useTapMenu()
   const [hueco, setHueco] = React.useState<Hueco | null>(null)
@@ -88,7 +89,8 @@ function TapMenuBackdrop() {
     if (!open) return
     const medir = () => {
       const rect = triggerRef.current?.getBoundingClientRect()
-      if (rect) setHueco({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, r: Math.max(rect.width, rect.height) / 2 + 4 })
+      // Elipse que pasa por las esquinas del botón (semiejes × √2), así cubre también al botón con texto.
+      if (rect) setHueco({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, rx: rect.width * Math.SQRT1_2 + 2, ry: rect.height * Math.SQRT1_2 + 2 })
     }
     medir()
     window.addEventListener("resize", medir)
@@ -96,7 +98,7 @@ function TapMenuBackdrop() {
   }, [open, triggerRef])
 
   const mascara = hueco
-    ? `radial-gradient(circle at ${hueco.x}px ${hueco.y}px, transparent ${hueco.r}px, black ${hueco.r + 1}px)`
+    ? `radial-gradient(${hueco.rx}px ${hueco.ry}px at ${hueco.x}px ${hueco.y}px, transparent 98%, black 100%)`
     : undefined
 
   return (
