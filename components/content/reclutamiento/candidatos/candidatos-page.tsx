@@ -17,6 +17,7 @@ import { TabsBar, TabsToolbar, TabsToolbarProvider } from "@/components/ui/tabs-
 import { formatFechaCorta } from "@/lib/fechas"
 import { useRole } from "@/lib/hooks"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
+import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { notify } from "@/lib/notify"
 import { borrarCandidato, cargarCandidatos, contratarCandidato, guardarCandidato } from "@/lib/reclutamiento/candidatos-datos"
 import { buscarCandidatos, enGrupo, etapaDe, type Candidato, type DatosCandidato, type Grupo } from "@/lib/reclutamiento/candidatos"
@@ -45,7 +46,10 @@ export function CandidatosPage() {
   const reclutadores = useReclutadores()
   const [candidatos, setCandidatos] = useState<Candidato[] | null>(() => recordado("candidatos"))
   const [error, setError] = useState<string | null>(null)
-  const [grupo, setGrupo] = useRecordado<Grupo>("candidatos.grupo", "activos")
+  const [grupoGuardado, setGrupo] = useRecordado<Grupo>("candidatos.grupo", "activos")
+  // En el teléfono solo existe "En proceso": la pestaña recordada en escritorio no aplica aquí.
+  const esEscritorio = useMediaQuery(DESKTOP_QUERY)
+  const grupo: Grupo = esEscritorio ? grupoGuardado : "activos"
   const [busqueda, setBusqueda] = useRecordado("candidatos.busqueda", "")
   const [page, setPage] = useRecordado("candidatos.page", 1)
   const [abiertoId, setAbiertoId] = useState<string | null>(null)
@@ -124,9 +128,10 @@ export function CandidatosPage() {
   return (
     <TabsToolbarProvider value={toolbar}>
       <Tabs value={grupo} onValueChange={valor => { setGrupo(valor as Grupo); setPage(1) }}>
-        <TabsBar slotRef={setToolbar}>
+        {/* Teléfono: la pestaña y el botón de crear comparten el renglón, mitad y mitad. */}
+        <TabsBar slotRef={setToolbar} className="max-md:flex-nowrap max-md:[&>[role=tablist]]:w-auto max-md:[&>[role=tablist]]:min-w-0 max-md:[&>[role=tablist]]:flex-1 max-md:[&>div:last-child]:flex-1 max-md:[&>div:last-child]:basis-0">
           <TabsList aria-label="Candidatos por etapa">
-            {GRUPOS.map(g => (
+            {(esEscritorio ? GRUPOS : GRUPOS.slice(0, 1)).map(g => (
               <TabsTrigger key={g.value} value={g.value}>
                 {g.label}
               </TabsTrigger>
@@ -136,8 +141,8 @@ export function CandidatosPage() {
       </Tabs>
       <TabsToolbar>
         <HeaderSearch label="Buscar candidatos" placeholder="Buscar nombre, puesto o teléfono…" value={busqueda} onValueChange={valor => { setBusqueda(valor); setPage(1) }} />
-        <Button size="sm" className="touch-target" onClick={() => setAgregando(true)} aria-label="Nuevo candidato">
-          <UserPlus aria-hidden="true" /><span className="hidden @3xl:inline">Nuevo candidato</span>
+        <Button size="sm" className="touch-target max-md:w-full" onClick={() => setAgregando(true)} aria-label="Nuevo candidato">
+          <UserPlus aria-hidden="true" /><span className="md:hidden">Nuevo</span><span className="hidden @3xl:inline">Nuevo candidato</span>
         </Button>
       </TabsToolbar>
 
