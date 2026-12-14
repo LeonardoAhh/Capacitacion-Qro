@@ -1,6 +1,6 @@
 "use client"
 
-import { motion, MotionConfig, useReducedMotion } from "framer-motion"
+import { motion, MotionConfig, useIsPresent, useReducedMotion } from "framer-motion"
 import { useTheme } from "@/components/theme-context"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
 import { cn } from "@/lib/utils"
@@ -51,6 +51,7 @@ export function AppTransition({
   leaving = false,
 }: AppTransitionProps) {
   const reducedMotion = useAppReducedMotion()
+  const isPresent = useIsPresent()
   const isOverlay = mode === "overlay"
   const transition = { duration: reducedMotion ? 0 : APP_TRANSITION_EXIT_MS / 1000, ease: MOTION.easeOut }
 
@@ -64,6 +65,8 @@ export function AppTransition({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={transition}
+      // En View Transitions el navegador sube `workspace-header` al top layer por encima de cualquier z-index DOM.
+      style={isOverlay && isPresent ? { viewTransitionName: "app-transition" } : undefined}
       className={
         isOverlay
           ? "workspace-shell fixed inset-0 z-(--z-transicion) min-h-0 overflow-hidden select-none bg-card text-foreground"

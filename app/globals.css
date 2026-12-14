@@ -1774,6 +1774,20 @@ td [data-slot="badge"] {
     animation: none;
 }
 
+/* Capa de transición (cambio de espacio / cierre de sesión) por encima del header en View Transitions. */
+::view-transition-group(app-transition) {
+    animation: none;
+    z-index: var(--z-transicion);
+}
+
+::view-transition-old(app-transition) {
+    display: none;
+}
+
+::view-transition-new(app-transition) {
+    animation: none;
+}
+
 ::view-transition-old(.pagina-sale) {
     animation: pagina-sale var(--motion-fast-duration) var(--motion-ease-out) both;
 }
