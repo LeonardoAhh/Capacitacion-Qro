@@ -101,9 +101,12 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
         onAnimationComplete={soltar}
         className="h-full min-h-0 flex-none overflow-hidden bg-sidebar text-sidebar-foreground print:hidden"
       >
-        <div ref={internoRef} className="flex h-full min-h-0 w-(--assistant-panel-width) flex-col">
-          <div className="flex h-(--workspace-header-height) shrink-0 items-center px-3 [&>*]:flex-1">{encabezado}</div>
-          <div className="mr-(--workspace-stage-gap) mb-(--workspace-stage-gap) flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--radius-card) border border-border bg-(--workspace-tray) text-foreground shadow-(--workspace-tray-shadow)">{children}</div>
+        {/* Misma bandeja que header + main: encabezado y contenido dentro de una sola pieza. */}
+        <div ref={internoRef} className="flex h-full min-h-0 w-(--assistant-panel-width) flex-col py-(--workspace-stage-gap) pr-(--workspace-stage-gap)">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--radius-stage) border border-border bg-(--workspace-tray) text-foreground shadow-(--workspace-tray-shadow)">
+            <div className="flex h-(--workspace-header-height) shrink-0 items-center px-3 [&>*]:flex-1">{encabezado}</div>
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
+          </div>
         </div>
       </motion.aside>}
       </AnimatePresence>,
