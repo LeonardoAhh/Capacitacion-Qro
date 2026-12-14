@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useHeaderTrail } from "@/components/ui/header-trail"
+import { useRole } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
 import { borrarReporte, cargarPlantillaDelReporte, cargarReporte, guardarReporte, listarReportes } from "@/lib/reclutamiento/reporte-diario-datos"
 import { formatMes, resumenPorDia, totalesDelMes, type PlantillaDelReporte, type ReporteFila, type ReporteResumen } from "@/lib/reclutamiento/reporte-diario"
@@ -17,6 +18,8 @@ import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
  * en el calendario y se guarda. Un día abre el detalle por área.
  */
 export function ReporteDiarioPage() {
+  const { role } = useRole()
+  const puedeEditar = role === "dev"
   const [resumenes, setResumenes] = useState<ReporteResumen[] | null>(() => recordado("reportes"))
   const [errorLista, setErrorLista] = useState(false)
   // Filas de todos los meses abiertos o cargados en esta visita.
@@ -96,6 +99,7 @@ export function ReporteDiarioPage() {
   }
 
   function usarCargado(nuevas: ReporteFila[]) {
+    if (!puedeEditar) return
     const meses = [...new Set(nuevas.map(fila => fila.mes))].sort()
     setFilas(actuales => [...actuales.filter(fila => !meses.includes(fila.mes)), ...nuevas])
     setMes(meses[0])
@@ -106,6 +110,7 @@ export function ReporteDiarioPage() {
   }
 
   async function guardar() {
+    if (!puedeEditar) return
     setGuardando(true)
     try {
       await guardarReporte(totalesDelMes(delMes, mes), delMes)
@@ -125,6 +130,7 @@ export function ReporteDiarioPage() {
   }
 
   async function borrar(resumen: ReporteResumen) {
+    if (!puedeEditar) return
     const ok = await notify.confirm({
       title: "¿Eliminar reporte?",
       description: `Se eliminará el reporte de ${formatMes(resumen.mes)}. No se puede deshacer.`,
@@ -145,7 +151,7 @@ export function ReporteDiarioPage() {
   }
 
   if (!mes) {
-    return <ReporteInicio resumenes={resumenes} ultimo={ultimoMes} errorLista={errorLista} onReintentar={() => void recargarLista()}
+    return <ReporteInicio resumenes={resumenes} ultimo={ultimoMes} errorLista={errorLista} puedeEditar={puedeEditar} onReintentar={() => void recargarLista()}
       onCargar={usarCargado} onAbrir={mesElegido => void abrirMes(mesElegido)} onBorrar={resumen => void borrar(resumen)} />
   }
 
@@ -154,6 +160,7 @@ export function ReporteDiarioPage() {
   }
 
   return <ReporteMes key={mes} mes={mes} filas={delMes} cargando={cargandoMes} plantilla={plantilla} errorPlantilla={errorPlantilla}
+    puedeEditar={puedeEditar}
     guardado={Boolean(resumenes?.some(resumen => resumen.mes === mes))} guardando={guardando}
     anterior={resumenes?.find(resumen => resumen.mes === mesAnterior(mes))}
     onCambiarMes={mesElegido => void abrirMes(mesElegido)} onAbrirDia={setDia} onGuardar={() => void guardar()}

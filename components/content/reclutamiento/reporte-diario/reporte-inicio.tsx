@@ -33,9 +33,10 @@ const APARTADOS: readonly SectionNavItem<Apartado>[] = [
   { id: "guardados", label: "Reportes guardados", icon: Archive },
 ]
 
-export function ReporteInicio({ resumenes, ultimo, errorLista, onReintentar, onCargar, onAbrir, onBorrar }: {
+export function ReporteInicio({ resumenes, ultimo, errorLista, puedeEditar, onReintentar, onCargar, onAbrir, onBorrar }: {
   resumenes: ReporteResumen[] | null
   errorLista: boolean
+  puedeEditar: boolean
   onReintentar: () => void
   onCargar: (filas: ReporteFila[]) => void
   onAbrir: (mes: string) => void
@@ -79,10 +80,12 @@ export function ReporteInicio({ resumenes, ultimo, errorLista, onReintentar, onC
 
   // Como las cargas JSON de Plantilla: el paso de carga es un apartado de la navegación interna,
   // directo sobre la bandeja (sin tarjeta); los reportes guardados, la tabla del otro apartado.
-  const hayComparacion = apartado === "guardados" && resumenes !== null && resumenes.length >= 2
+  const apartados = puedeEditar ? APARTADOS : APARTADOS.filter(item => item.id === "guardados")
+  const apartadoActual: Apartado = puedeEditar ? apartado : "guardados"
+  const hayComparacion = apartadoActual === "guardados" && resumenes !== null && resumenes.length >= 2
   return (
     <TabsToolbarProvider value={toolbar}>
-      <SectionNavLayout label="Apartados del reporte diario" items={APARTADOS} value={apartado} onValueChange={setApartado}>
+      <SectionNavLayout label="Apartados del reporte diario" items={apartados} value={apartadoActual} onValueChange={setApartado} showNav={puedeEditar}>
         {/* La barra solo existe con su acción: vacía dejaría un renglón en blanco arriba. */}
         {hayComparacion && <TabsBar slotRef={setToolbar} />}
         {hayComparacion && (
@@ -95,7 +98,7 @@ export function ReporteInicio({ resumenes, ultimo, errorLista, onReintentar, onC
           </TabsToolbar>
         )}
 
-        {apartado === "cargar" ? (
+        {apartadoActual === "cargar" ? (
           <JsonPasteStep
             value={json}
             placeholder='[{ "mes": "2026-11", "numero_empleado": "1234", "nombre": "…", "departamento": "…", "area": "…", "turno": "…", "01": "A" }]'
@@ -119,8 +122,9 @@ export function ReporteInicio({ resumenes, ultimo, errorLista, onReintentar, onC
           <SkeletonList label="Cargando reportes" />
         ) : !resumenes.length ? (
           <EmptyState ilustracion="carpeta"
-            title="Sin reportes guardados" description="Pega el reporte de un mes y guárdalo para verlo aquí."
-            action={<Button type="button" size="sm" onClick={() => setApartado("cargar")}>Cargar reporte</Button>} />
+            title="Sin reportes guardados"
+            description={puedeEditar ? "Pega el reporte de un mes y guárdalo para verlo aquí." : "Aún no hay reportes guardados."}
+            action={puedeEditar ? <Button type="button" size="sm" onClick={() => setApartado("cargar")}>Cargar reporte</Button> : undefined} />
         ) : (
           <Card ref={tablaRef} className="min-w-0 overflow-hidden">
         <div className={cn("grid", columnas.length > 1 && "grid-cols-2")}>
@@ -134,7 +138,7 @@ export function ReporteInicio({ resumenes, ultimo, errorLista, onReintentar, onC
               <TableHead scope="col">Reporte guardado</TableHead>
               <TableHead scope="col" className="hidden text-right sm:table-cell">Incidencias</TableHead>
               <TableHead scope="col" className="w-28 text-right">Ausentismo</TableHead>
-              <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>
+              {puedeEditar && <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -151,14 +155,16 @@ export function ReporteInicio({ resumenes, ultimo, errorLista, onReintentar, onC
                   <TableCell className="text-label-sm text-foreground">{formatMes(resumen.mes)}</TableCell>
                   <TableCell className="hidden text-right sm:table-cell">{resumen.total_incidencias}</TableCell>
                   <TableCell className="text-right">{resumen.pct_ausentismo.toFixed(2)}%</TableCell>
-                  <TableCell className="px-1 py-0 text-center" onClick={event => event.stopPropagation()}>
-                    <Pista texto={`Eliminar reporte de ${formatMes(resumen.mes)}`}>
-                      <Button type="button" variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive"
-                        aria-label={`Eliminar reporte de ${formatMes(resumen.mes)}`} onClick={() => onBorrar(resumen)}>
-                        <Trash2 aria-hidden="true" />
-                      </Button>
-                    </Pista>
-                  </TableCell>
+                  {puedeEditar && (
+                    <TableCell className="px-1 py-0 text-center" onClick={event => event.stopPropagation()}>
+                      <Pista texto={`Eliminar reporte de ${formatMes(resumen.mes)}`}>
+                        <Button type="button" variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive"
+                          aria-label={`Eliminar reporte de ${formatMes(resumen.mes)}`} onClick={() => onBorrar(resumen)}>
+                          <Trash2 aria-hidden="true" />
+                        </Button>
+                      </Pista>
+                    </TableCell>
+                  )}
                 </TableRow>
               )
             })}
@@ -168,7 +174,7 @@ export function ReporteInicio({ resumenes, ultimo, errorLista, onReintentar, onC
                 <TableCell className="text-label-sm">&nbsp;</TableCell>
                 <TableCell className="hidden sm:table-cell" />
                 <TableCell />
-                <TableCell className="px-1 py-0"><span className="block size-8" /></TableCell>
+                {puedeEditar && <TableCell className="px-1 py-0"><span className="block size-8" /></TableCell>}
               </TableRow>
             ))}
           </TableBody>

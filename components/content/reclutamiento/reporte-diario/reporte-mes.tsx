@@ -19,13 +19,14 @@ const PUNTO_AUSENTISMO = { success: "bg-success", warning: "bg-warning", destruc
 
 const DIA_SEMANA = new Intl.DateTimeFormat("es-MX", { weekday: "long" })
 
-export function ReporteMes({ mes, filas, cargando, plantilla, errorPlantilla, guardado, anterior, guardando, onCambiarMes, onAbrirDia, onGuardar, onCerrar }: {
+export function ReporteMes({ mes, filas, cargando, plantilla, errorPlantilla, puedeEditar, guardado, anterior, guardando, onCambiarMes, onAbrirDia, onGuardar, onCerrar }: {
   mes: string
   filas: ReporteFila[]
   cargando: boolean
   /** null mientras carga. */
   plantilla: PlantillaDelReporte | null
   errorPlantilla: boolean
+  puedeEditar: boolean
   /** El mes ya está en la base: el botón dice Actualizar. */
   guardado: boolean
   /** Reporte guardado del mes anterior, para comparar el ausentismo. */
@@ -79,7 +80,7 @@ export function ReporteMes({ mes, filas, cargando, plantilla, errorPlantilla, gu
         </div>
       ) : (
         <div className="shrink-0">
-          <EmptyState size="sm" title={`Sin reporte de ${formatMes(mes)}.`} description="Carga o abre otro mes." />
+          <EmptyState size="sm" title={`Sin reporte de ${formatMes(mes)}.`} description={puedeEditar ? "Carga o abre otro mes." : "Abre otro mes."} />
         </div>
       )}
 
@@ -93,7 +94,7 @@ export function ReporteMes({ mes, filas, cargando, plantilla, errorPlantilla, gu
         countLabel={["marca", "marcas"]}
         label={`Calendario de asistencia de ${formatMes(mes)}`}
         actions={<>
-          {hayFilas && (
+          {puedeEditar && hayFilas && (
             <Button type="button" size="sm" loading={guardando} onClick={onGuardar}>
               <Save aria-hidden="true" />{guardado ? "Actualizar" : "Guardar"}
             </Button>
