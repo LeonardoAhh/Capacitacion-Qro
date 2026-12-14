@@ -6,7 +6,6 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -66,17 +65,16 @@ export function ProfileSettings() {
 
   if (loading || !profile) {
     return (
-      <Card className="space-y-3 p-(--card-padding)" aria-label="Cargando perfil">
+      <div className="space-y-3" aria-label="Cargando perfil">
         <Skeleton className="size-14 rounded-full" />
         {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
-      </Card>
+      </div>
     )
   }
 
   const initials = `${profile.firstName[0] ?? ""}${profile.lastName[0] ?? ""}`.toUpperCase() || "?"
 
   return (
-    <Card asChild className="p-(--card-padding)">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <div className="flex items-center gap-3">
         <Avatar className="size-14 shrink-0">
@@ -123,6 +121,5 @@ export function ProfileSettings() {
         </Button>
       </div>
       </form>
-    </Card>
   )
 }

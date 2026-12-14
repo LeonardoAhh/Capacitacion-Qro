@@ -34,7 +34,7 @@ export default function DncPage() {
   const [error, setError] = useState<string | null>(null)
   const [catalogError, setCatalogError] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
-  const [needDialog, setNeedDialog] = useState<DncNecesidad | "new" | null>(null)
+  const [needDialog, setNeedDialog] = useState(false)
   // Ficha de la necesidad: toma la necesidad de la lista para mostrar lo recién guardado.
   const [fichaId, setFichaId] = useState<string | null>(null)
   const [fichaOpen, setFichaOpen] = useState(false)
@@ -107,9 +107,9 @@ export default function DncPage() {
     notify.success("Cambios guardados")
   }
 
-  function openNeedDialog(need: DncNecesidad | "new") {
+  function openNeedDialog() {
     cursos.cargar()
-    setNeedDialog(need)
+    setNeedDialog(true)
   }
 
   function openFicha(need: DncNecesidad) {
@@ -142,7 +142,7 @@ export default function DncPage() {
   async function handleSaveNeed(datos: DatosNecesidad) {
     if (!selectedReport) return
     await persistNeed(selectedReport.id, datos)
-    setNeedDialog(null)
+    setNeedDialog(false)
     notify.success("Necesidad guardada")
   }
 
@@ -230,7 +230,7 @@ export default function DncPage() {
       {ready && selectedReport && (
         <DncReport key={selectedReport.id} reporte={selectedReport} necesidades={reportNeeds}
           puestos={reportPositions} canEdit={canEdit} filtros={filtros} acciones={crearDnc}
-          onSaveHeader={handleSaveHeader} onAdd={() => openNeedDialog("new")}
+          onSaveHeader={handleSaveHeader} onAdd={openNeedDialog}
           onView={openFicha} removingId={removingId} onRemoved={quitarNecesidad} />
       )}
       {ready && !selectedReport && (
@@ -246,12 +246,11 @@ export default function DncPage() {
           cargarOcupados={departamentosConDnc} onClose={() => setCreateOpen(false)} onCreate={handleCreate} />
       )}
       {needDialog && selectedReport && (
-        <DncNeedDialog key={needDialog === "new" ? "new" : needDialog.id}
-          necesidad={needDialog === "new" ? null : needDialog}
+        <DncNeedDialog
           cursos={cursos.cursos} cursosLoading={cursos.loading} cursosError={cursos.error} puestos={reportPositions}
           departmentName={nombreDepartamento(selectedReport)}
           programacionDe={courseId => programacionPrevia(needs, reports, courseId, selectedReport.id)}
-          onClose={() => setNeedDialog(null)} onSave={handleSaveNeed} />
+          onClose={() => setNeedDialog(false)} onSave={handleSaveNeed} />
       )}
       {selectedReport && (
         <DncNeedRecord necesidad={needs.find(need => need.id === fichaId) ?? null} open={fichaOpen}

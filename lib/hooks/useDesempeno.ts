@@ -23,6 +23,7 @@ import { cargarCatalogoObjetivos } from "@/lib/desempeno/objetivos-base"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { periodoVigenteParaEmpleado, type OrigenEmpleado } from "@/lib/desempeno/periodo-empleado"
 import { getVentanaEntrega } from "@/lib/desempeno/ventana-entrega"
+import { cargarRecepcionFisicos } from "@/lib/hooks/useRecepcionFisicos"
 import { periodoMensualDeFecha } from "@/lib/desempeno/evaluaciones-guardadas"
 import {
   aplicarActasDelPeriodo,
@@ -288,9 +289,10 @@ export function useDesempeno() {
 
       if (evalsError) throw evalsError
       const evals = (evalsRaw ?? []) as EvalPeriodRow[]
+      const recepcion = await cargarRecepcionFisicos()
       // La modalidad y el periodo se asignan al buscar; no se elige un año anterior.
       const { modo, periodo: periodoResuelto, semestreActual: semestreActivo, requiereSemestral: requiereSemestralEmp, capturaAbierta } =
-        periodoVigenteParaEmpleado(origenEmpleado, empleadoData.fechaIngreso)
+        periodoVigenteParaEmpleado(origenEmpleado, empleadoData.fechaIngreso, recepcion)
       const estadoHito = origenEmpleado === "nuevo_ingreso" && ni
         ? resolverHitoNuevoIngreso(ni as SeguimientoNuevoIngreso)
         : null
@@ -325,7 +327,7 @@ export function useDesempeno() {
 
       // Candado semestral: solo durante la recepción de físicos; después, Regularización.
       if (!capturaAbierta) {
-        const ventana = getVentanaEntrega(periodoResuelto)
+        const ventana = getVentanaEntrega(periodoResuelto, recepcion)
         throw new EvaluationMessageError(
           "Semestral fuera de fechas",
           ventana
@@ -465,7 +467,7 @@ export function useDesempeno() {
           .eq("id", lastEvalId.current)
         if (err) throw err
       } else {
-        if (!origen || (origen !== "nuevo_ingreso" && normalizarPeriodoDesempeno(evalData.periodo) !== normalizarPeriodoDesempeno(periodoVigenteParaEmpleado(origen, fechaIngreso).periodo))) {
+        if (!origen || (origen !== "nuevo_ingreso" && normalizarPeriodoDesempeno(evalData.periodo) !== normalizarPeriodoDesempeno(periodoVigenteParaEmpleado(origen, fechaIngreso, await cargarRecepcionFisicos()).periodo))) {
           throw new EvaluationMessageError("Periodo fuera de vigencia", "Vuelve a buscar al empleado")
         }
         if (origen === "nuevo_ingreso") {

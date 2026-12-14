@@ -9,9 +9,10 @@ const FREEZE_FALLBACK_MS = 600
  * reacomodan una vez, no en cada cuadro. `delta` es cuánto cambia su ancho (negativo si se angostan).
  * Devuelve la función que los suelta; se suelta sola si no se llama a tiempo.
  */
-export function congelarMain(delta: number): () => void {
+export function congelarMain(delta: number, onRelease?: () => void): () => void {
   const root = document.documentElement
   if (!delta || root.classList.contains("reduce-motion") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    onRelease?.()
     return () => {}
   }
 
@@ -32,6 +33,7 @@ export function congelarMain(delta: number): () => void {
       delete panel.dataset.frozen
       panel.style.removeProperty("--frozen-width")
     }
+    onRelease?.()
   }
   const timer = window.setTimeout(soltar, FREEZE_FALLBACK_MS)
   return soltar

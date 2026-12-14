@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation"
 import Sidebar, { useSidebar } from "@/components/sidebar"
 import { InstallPrompt } from "@/components/install-prompt"
 import { Changelog } from "@/components/changelog"
+import { SettingsDialog } from "@/components/content/settings/settings-dialog"
 import { useMarcarPaginaLista } from "@/lib/asistente/disponible"
 import { registrarLugarPanel } from "@/lib/panel-derecho"
 import Header, { type HeaderCrumb } from "@/components/header"
@@ -138,7 +139,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
 
   return (
     // La barra de estado la reserva el header en móvil y el contenedor en escritorio (globals.css).
-    // Un solo panel enmarcado (.workspace-panel) envuelve barra lateral, header y main.
+    // .workspace-panel agrupa barra lateral, .workspace-frame (bandeja de header + main) y el panel derecho.
     <div className="workspace-shell bg-background" data-layout="app" data-desktop-header={isEvaluador ? "none" : undefined}>
       {/* Skip link accesible */}
       <a
@@ -153,6 +154,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       {/* Solo dentro del workspace: en el login no se invita a instalar ni se anuncian novedades. */}
       <InstallPrompt waitForChangelog />
       <Changelog />
+      <SettingsDialog />
 
       <div className="workspace-panel">
         <Sidebar

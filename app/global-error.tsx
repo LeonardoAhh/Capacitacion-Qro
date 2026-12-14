@@ -24,8 +24,8 @@ export default function GlobalError({
           display: "grid",
           placeItems: "center",
           fontFamily: "var(--font-sans)",
-          background: "#f2f1f0",
-          color: "#1b1d22",
+          background: "#f6f8f9",
+          color: "#0f1419",
           colorScheme: "light",
           padding: "24px",
         }}
@@ -35,8 +35,8 @@ export default function GlobalError({
             maxWidth: 420,
             width: "100%",
             textAlign: "center",
-            background: "#fbfbfa",
-            border: "1px solid #cdcdc9",
+            background: "#fcfdfd",
+            border: "1px solid #d0dae2",
             borderRadius: 12,
             padding: 24,
           }}
@@ -48,7 +48,7 @@ export default function GlobalError({
               lineHeight: "18px",
               letterSpacing: 0,
               textTransform: "uppercase",
-              color: "#56565b",
+              color: "#4a4a4a",
               margin: 0,
             }}
           >
@@ -65,7 +65,7 @@ export default function GlobalError({
           >
             No pudimos cargar la aplicación
           </h1>
-          <p style={{ fontSize: 15, lineHeight: "22px", color: "#56565b", margin: 0 }}>
+          <p style={{ fontSize: 15, lineHeight: "22px", color: "#4a4a4a", margin: 0 }}>
             Intenta recargar la página. Si el problema continúa, cierra sesión y vuelve a entrar.
           </p>
           <button
@@ -75,9 +75,9 @@ export default function GlobalError({
               marginTop: 20,
               minHeight: 44,
               padding: "0 16px",
-              borderRadius: 6,
+              borderRadius: 8,
               border: "none",
-              background: "#1463d8",
+              background: "#0b2c6b",
               color: "#ffffff",
               fontSize: 15,
               fontWeight: 500,

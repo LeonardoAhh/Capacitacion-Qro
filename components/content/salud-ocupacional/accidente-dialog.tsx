@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label"
 import { ModalViews } from "@/components/ui/modal-views"
 import { Textarea } from "@/components/ui/textarea"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
-import { DESCRIPCION_ACCIDENTE_MAX, type Accidente, type DatosAccidente } from "@/lib/salud-ocupacional"
+import { DESCRIPCION_ACCIDENTE_MAX, type DatosAccidente } from "@/lib/salud-ocupacional"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { FIELD } from "./accidente-campos"
 import { AccidenteAtencion } from "./accidente-atencion"
@@ -59,10 +59,9 @@ export function AccidenteHecho({ form, cambiar, invalid, disabled }: {
 /**
  * Registro de un accidente en tres pasos: qué pasó, cómo se clasifica
  * (severidad, riesgo de trabajo e incapacidad, reporte) y dónde se atendió, con su seguimiento.
+ * Solo alta: editar es la ficha (AccidenteRecord).
  */
-export function AccidenteDialog({ accidente, fecha, onClose, onSave }: {
-  /** Al editar, el accidente guardado; al crear, null. */
-  accidente: Accidente | null
+export function AccidenteDialog({ fecha, onClose, onSave }: {
   /** Día propuesto al crear. */
   fecha: string
   onClose: () => void
@@ -73,7 +72,7 @@ export function AccidenteDialog({ accidente, fecha, onClose, onSave }: {
   // 1: avanza (entra desde la derecha); -1: regresa.
   const [direction, setDirection] = useState(1)
   const goTo = (next: Paso) => { setError(null); setDirection(next > step ? 1 : -1); setStep(next) }
-  const [form, setForm] = useState<FormularioAccidente>(() => formularioInicial(accidente, fecha))
+  const [form, setForm] = useState<FormularioAccidente>(() => formularioInicial(null, fecha))
   const [error, setError] = useState<string | null>(null)
   const mostrarError = (mensaje: string) => {
     setError(mensaje)
@@ -82,7 +81,7 @@ export function AccidenteDialog({ accidente, fecha, onClose, onSave }: {
   const [saving, setSaving] = useState(false)
   // Mientras guarda, el modal no se cierra.
   const cerrar = () => { if (!saving) onClose() }
-  const titulo = accidente ? "Editar accidente" : "Registrar accidente"
+  const titulo = "Registrar accidente"
 
 
   function cambiar<K extends keyof FormularioAccidente>(key: K, value: FormularioAccidente[K]) {
@@ -130,7 +129,7 @@ export function AccidenteDialog({ accidente, fecha, onClose, onSave }: {
       </form>
       <ModalFooter onCancel={step === 1 ? cerrar : () => goTo((step - 1) as Paso)}
         cancelLabel={step === 1 ? "Cancelar" : "Atrás"}
-        onConfirm={() => void continuar()} saving={saving} confirmLabel={step === 3 ? (accidente ? "Guardar cambios" : "Registrar") : "Continuar"} />
+        onConfirm={() => void continuar()} saving={saving} confirmLabel={step === 3 ? "Registrar" : "Continuar"} />
     </ResponsiveShell>
   )
 }

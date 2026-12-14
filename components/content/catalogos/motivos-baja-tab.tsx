@@ -14,6 +14,8 @@ import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { TabsToolbar } from "@/components/ui/tabs-toolbar"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
+import { useAutosave } from "@/lib/hooks/useAutosave"
+import { SaveStatus } from "@/components/ui/save-status"
 import { notify } from "@/lib/notify"
 import { cargarMotivosBaja, guardarMotivoBaja, porTipo, type DatosMotivoBaja, type MotivoBaja } from "@/lib/reclutamiento/motivos-baja"
 import { describeSupabaseError } from "@/lib/supabase/errors"
@@ -112,33 +114,54 @@ function MotivoBajaDialog({ motivo, tipos, siguienteOrden, onClose, onGuardado }
   const [datos, setDatos] = useState<DatosMotivoBaja>({ tipo: "", motivo: "", activo: true })
   const [error, setError] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
+  // Edición: como las fichas, cada cambio se guarda solo; sin botón Guardar.
+  const autosave = useAutosave<DatosMotivoBaja>(async valor => {
+    if (nuevo || !motivo) return false
+    const fallo = await guardarMotivoBaja(motivo.id, valor, siguienteOrden)
+    setError(fallo)
+    if (!fallo) await onGuardado()
+    return !fallo
+  })
 
   useAlCambiar(motivo, actual => {
     if (!actual) return
     setDatos(actual === "nuevo" ? { tipo: tipos[0] ?? "", motivo: "", activo: true } : { tipo: actual.tipo, motivo: actual.motivo, activo: actual.activo })
     setError(null)
+    autosave.reset()
   })
 
   const cambiar = (cambios: Partial<DatosMotivoBaja>) => {
-    setDatos(previo => ({ ...previo, ...cambios }))
-    setError(null)
+    const siguiente = { ...datos, ...cambios }
+    setDatos(siguiente)
+    if (nuevo) { setError(null); return }
+    const falta = !siguiente.tipo.trim() ? "Falta el tipo de baja" : !siguiente.motivo.trim() ? "Falta el motivo" : null
+    setError(falta)
+    if (falta) autosave.reset()
+    else autosave.schedule(siguiente)
+  }
+
+  const cerrar = () => {
+    void autosave.flush()
+    onClose()
   }
 
   async function guardar() {
     setGuardando(true)
-    const fallo = await guardarMotivoBaja(nuevo || !motivo ? null : motivo.id, datos, siguienteOrden)
+    const fallo = await guardarMotivoBaja(null, datos, siguienteOrden)
     setGuardando(false)
     if (fallo) { setError(fallo); return }
-    notify.success(nuevo ? "Motivo agregado" : "Motivo actualizado")
+    notify.success("Motivo agregado")
     await onGuardado()
     onClose()
   }
 
-  const titulo = nuevo ? "Agregar motivo de baja" : "Editar motivo de baja"
+  // Edición: el título es el registro, como en las fichas.
+  const titulo = nuevo || !motivo ? "Agregar motivo de baja" : motivo.motivo
 
   return (
-    <ResponsiveShell open={motivo !== null} onClose={onClose} size="sm" title={titulo}>
-      <ModalHeader title={titulo} onClose={onClose} />
+    <ResponsiveShell open={motivo !== null} onClose={cerrar} size="sm" title={titulo}>
+      <ModalHeader title={titulo} onClose={cerrar}
+        aside={nuevo ? undefined : <SaveStatus status={error ? "error" : autosave.status} error={error ?? undefined} />} />
       <ModalBody className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor={`${id}-tipo`}>Tipo de baja</Label>
@@ -160,9 +183,9 @@ function MotivoBajaDialog({ motivo, tipos, siguienteOrden, onClose, onGuardado }
             <Switch id={`${id}-activo`} checked={datos.activo} onCheckedChange={activo => cambiar({ activo })} aria-describedby={`${id}-activo-ayuda`} />
           </div>
         )}
-        {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+        {nuevo && error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
       </ModalBody>
-      <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} confirmLabel={nuevo ? "Agregar" : "Guardar"} saving={guardando} />
+      {nuevo && <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} confirmLabel="Agregar" saving={guardando} />}
     </ResponsiveShell>
   )
 }

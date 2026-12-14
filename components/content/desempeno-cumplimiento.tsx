@@ -27,6 +27,7 @@ import { FirmarDialog } from "@/components/content/desempeno/firmar-dialog"
 import { useCumplimientoDesempeno, type EmpleadoCumplimiento } from "@/lib/hooks/useCumplimientoDesempeno"
 import { TURNOS, type PeriodoModo } from "@/lib/catalogo"
 import { periodoAEvaluar } from "@/lib/desempeno/periodo-empleado"
+import { useRecepcionFisicos } from "@/lib/hooks/useRecepcionFisicos"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { getVentanaEntrega } from "@/lib/desempeno/ventana-entrega"
 import { cn } from "@/lib/utils"
@@ -152,12 +153,14 @@ function AccionesEmpleado({ employee, saving, firma, puedeFirmar, onFirmar, onMa
 export default function DesempenoCumplimientoContent() {
   const { isReadOnly } = useRole()
   const [mode, setMode] = useState<PeriodoModo>("semestrales")
-  const periodo = periodoAEvaluar(mode)
+  const recepcion = useRecepcionFisicos()
+  // Sin fechas de recepción aún no se sabe qué semestre toca: el hook espera con periodo vacío.
+  const periodo = recepcion ? periodoAEvaluar(mode, recepcion) : ""
   const { loading, saving, error, deptGroups, resumen, marcarEntrega, marcarFisico } = useCumplimientoDesempeno(periodo)
   const [search, setSearch] = useState("")
   const [filters, setFilters] = useState<Filter[]>([])
   const [departamento, setDepartamento] = useState<string | null>(null)
-  const delivery = mode === "semestrales" ? getVentanaEntrega(periodo) : null
+  const delivery = mode === "semestrales" && recepcion ? getVentanaEntrega(periodo, recepcion) : null
 
   const visibleGroups = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("es-MX")

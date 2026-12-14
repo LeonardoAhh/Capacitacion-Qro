@@ -110,19 +110,29 @@ export default function ExamenesContent({
 
   const handleSave = async (form: PreguntaInsert) => {
     if (!editor) return
-    if (editor.id) await onActualizar(editor.id, form)
-    else await onCrear(form)
+    await onCrear(form)
     setEditor(null)
     if (consultando) onBuscar(searchTerm, depFiltro)
   }
 
+  // Ficha de la pregunta: cada cambio se guarda solo, sin cerrar ni avisar.
+  const handleAutosave = async (form: PreguntaInsert) => {
+    if (!editor?.id) return false
+    try {
+      await onActualizar(editor.id, form)
+      if (consultando) onBuscar(searchTerm, depFiltro)
+      return true
+    } catch {
+      return false
+    }
+  }
+
   const handleDelete = async (id: string) => {
     const confirmed = await notify.confirm({
-      title: "Eliminar pregunta",
-      description: "Esta acción no se puede deshacer. La pregunta será eliminada permanentemente del banco.",
+      title: "¿Eliminar pregunta?",
+      description: "Se eliminará la pregunta del banco. No se puede deshacer.",
       confirmLabel: "Eliminar",
       tone: "destructive",
-      appearance: "minimal",
     })
     if (!confirmed) return
     try {
@@ -229,7 +239,7 @@ export default function ExamenesContent({
 
       {editor && (
         <PreguntaExamenDialog initial={editor.initial} departamentos={departamentos} readOnly={isReadOnly}
-          onClose={() => setEditor(null)} onSave={handleSave} />
+          onClose={() => setEditor(null)} onSave={handleSave} onAutosave={handleAutosave} />
       )}
 
     </div>

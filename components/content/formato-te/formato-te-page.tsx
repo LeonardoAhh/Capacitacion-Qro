@@ -36,9 +36,9 @@ export function FormatoTEPage() {
 
   const vaciar = async () => {
     const ok = await notify.confirm({
-      title: "Vaciar la lista",
+      title: "¿Quitar a todos?",
       description: `Se quitarán ${filas.length} ${filas.length === 1 ? "empleado" : "empleados"} de ${hojas === 1 ? "la hoja" : `las ${hojas} hojas`}.`,
-      confirmLabel: "Vaciar",
+      confirmLabel: "Quitar",
       tone: "destructive",
     })
     if (ok) setFilas([])

@@ -140,7 +140,7 @@ export function ObjectiveFormDialog({
   const titulo = vista === "eliminar"
     ? "¿Eliminar objetivo?"
     : objetivo
-      ? `Editar objetivo ${objetivo.numero}`
+      ? `Objetivo ${objetivo.numero}`
       : "Nuevo objetivo"
   const subtitulo = objetivo ? undefined : `${nombrePropio(puestoNombre)} · ${anio}`
   const valid = !validar(descripcion, resultado)

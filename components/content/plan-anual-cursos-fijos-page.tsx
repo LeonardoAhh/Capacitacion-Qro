@@ -56,10 +56,10 @@ export function PlanAnualCursosFijosPage({ anio }: { anio: number }) {
   }, [cargarCatalogo])
 
   const confirmDiscard = useCallback(() => notify.confirm({
-    title: "Descartar cambios",
+    title: "¿Descartar cambios?",
     description: "Los cambios en los cursos fijos no se han guardado.",
     confirmLabel: "Descartar",
-    tone: "warning",
+    tone: "destructive",
     size: "xs",
   }), [])
 

@@ -11,18 +11,12 @@
 
 /*
  * Densidad compacta. Aplica en escritorio con poca altura (p. ej. monitores
- * 1600×900 de planta) en modo "Automática", y siempre que el usuario elija
- * "Compacta" (Configuración › Apariencia; clase en <html>, lib/theme/constants).
+ * 1600×900 de planta); no hay ajuste para elegirla.
  * Sirve para los tokens de :root y como utilidad: `dense:gap-2`.
  */
 @custom-variant dense {
     @media (min-width: 48rem) and (max-height: 56.25rem) {
         @slot;
-    }
-    @media (min-width: 48rem) {
-        &:where(.density-compact, .density-compact *) {
-            @slot;
-        }
     }
 }
 
@@ -127,7 +121,7 @@
         --assistant-panel-width: 30rem;
         /* Planta: header y main son una bandeja de trabajo apenas hundida, medio tono bajo la barra
            lateral: se separan sin cortar. Sale del fondo del tema para seguir a los presets de Apariencia. */
-        --workspace-tray: color-mix(in srgb, hsl(var(--background)) 98%, hsl(var(--foreground)));
+        --workspace-tray: color-mix(in srgb, hsl(var(--background)) 97%, hsl(var(--foreground)));
         --workspace-tray-shadow: inset 0 1px 2px hsl(var(--foreground) / 0.05);
         /* Separación compacta de la bandeja (header + main) con la ventana: 8px. */
         --workspace-stage-gap: 0.5rem;
@@ -171,15 +165,15 @@
         --composer-shadow-focus: 0 2px 4px hsl(0 0% 0% / 0.05), 0 6px 16px -8px hsl(0 0% 0% / 0.16);
         --overlay-scrim: hsl(0 0% 0% / 0.4);
 
-        /* Planta: papel técnico casi neutro (calor apenas perceptible) y tinta grafito; el navy de la marca es la acción. */
-        --background: 40 8% 94.5%;
-        --foreground: 222.9 8% 12%;
+        /* Planta: lienzo frío claro (#f6f8f9), tarjetas casi blancas (#fcfdfd), bordes y hover con toque azul; tinta grafito azulada. */
+        --background: 204 20% 97.2%;
+        --foreground: 210 25% 8%;
 
-        --card: 40 12% 98%;
-        --card-foreground: 222.9 8% 12%;
+        --card: 180 20% 99%;
+        --card-foreground: 210 25% 8%;
 
-        --popover: 40 12% 98%;
-        --popover-foreground: 222.9 8% 12%;
+        --popover: 180 20% 99%;
+        --popover-foreground: 210 25% 8%;
 
         /* Navy de ViñoPlastic (#0B2C6B): 13:1 con texto blanco. */
         --primary: 219.4 81.4% 23.1%;
@@ -191,20 +185,20 @@
         --primary-container: color-mix(in srgb, hsl(var(--primary)) 12%, hsl(var(--card)));
         --primary-container-hover: color-mix(in srgb, hsl(var(--primary)) 15%, hsl(var(--card)));
 
-        --secondary: 40 6% 86%;
-        --secondary-foreground: 222.9 8% 12%;
+        --secondary: 0 0% 86%;
+        --secondary-foreground: 210 25% 8%;
 
-        --muted: 40 7% 90.5%;
-        --muted-foreground: 38 4% 28.8%;
+        --muted: 240 2% 90%;
+        --muted-foreground: 0 0% 28.8%;
 
-        --accent: var(--secondary);
+        --accent: 212 51% 93%;
         --accent-foreground: var(--foreground);
 
         --destructive: 4.5 76.8% 37.3%;
         --destructive-foreground: 0 0% 100%;
 
-        --border: 40 5% 79.5%;
-        --input: 40 3% 50%;
+        --border: 205 24% 85%;
+        --input: 0 0% 50%;
         /* Foco y selección en el cian de la marca (más profundo en claro): 3.6:1 sobre fondo, 3.9:1 sobre tarjeta. */
         --ring: 197 100% 36.7%;
 
@@ -229,14 +223,14 @@
         --workspace-safety: 22 85% 42%;
         --workspace-recruitment: 174 80% 27%;
 
-        /* Mismo fondo que header y main: una sola superficie; la línea del borde separa la barra. */
+        /* Mismo fondo que el lienzo; en escritorio la bandeja de trabajo se separa con --workspace-tray. */
         --sidebar: var(--background);
         --sidebar-foreground: var(--foreground);
         --sidebar-primary: var(--primary);
         --sidebar-primary-foreground: var(--primary-foreground);
-        --sidebar-accent: var(--secondary);
+        --sidebar-accent: var(--accent);
         --sidebar-accent-foreground: var(--foreground);
-        --sidebar-border: 40 5% 79.5%;
+        --sidebar-border: var(--border);
         --sidebar-ring: var(--ring);
 
         /* Aprobado / cerrado / cumple: verde esmeralda propio, independiente de la paleta de gráficas. */
@@ -346,7 +340,8 @@
         --composer-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.04), 0 1px 2px hsl(0 0% 0% / 0.35), 0 4px 12px -4px hsl(0 0% 0% / 0.5);
         --composer-shadow-focus: inset 0 1px 0 hsl(0 0% 100% / 0.06), 0 2px 4px hsl(0 0% 0% / 0.4), 0 6px 16px -8px hsl(0 0% 0% / 0.6);
 
-        --popover: 220 6% 10%;
+        /* Por encima de --card (11.6%) para conservar la elevación en oscuro. */
+        --popover: 220 6% 14%;
         --popover-foreground: 220 8% 91.8%;
 
         /* El navy de la marca no se lee en oscuro: su versión clara (#9DB8F2), con texto oscuro. */
@@ -361,6 +356,7 @@
 
         --muted: 220 5% 14.6%;
         --muted-foreground: 220 5% 72.2%;
+        --row-hover: color-mix(in srgb, hsl(var(--secondary)) 70%, hsl(var(--card)));
 
         --accent: var(--secondary);
         --accent-foreground: var(--foreground);
@@ -390,7 +386,7 @@
         --workspace-safety: 24 88% 62%;
         --workspace-recruitment: 174 62% 54%;
 
-        /* Mismo fondo que header y main: una sola superficie; la línea del borde separa la barra. */
+        /* Mismo fondo que el lienzo; en escritorio la bandeja de trabajo se separa con --workspace-tray. */
         --sidebar: var(--background);
         --sidebar-foreground: var(--foreground);
         --sidebar-primary: var(--primary);
@@ -427,21 +423,6 @@
     }
 
     /* Presets de tema claro (solo superficie neutra; semánticos y gráficas intactos). */
-    :root:not(.dark)[data-light-preset="warm"] {
-        --background: 36 28% 95%;
-        --foreground: 28 16% 13%;
-        --card: 40 35% 98%;
-        --card-foreground: 28 16% 13%;
-        --popover: 40 35% 98%;
-        --popover-foreground: 28 16% 13%;
-        --secondary: 34 18% 87%;
-        --secondary-foreground: 28 16% 13%;
-        --muted: 35 20% 91%;
-        --muted-foreground: 28 10% 34%;
-        --border: 34 15% 79%;
-        --sidebar-border: 34 15% 79%;
-        --input: 32 10% 52%;
-    }
     :root:not(.dark)[data-light-preset="slate"] {
         --background: 215 24% 95.5%;
         --foreground: 222 24% 13%;
@@ -451,6 +432,7 @@
         --popover-foreground: 222 24% 13%;
         --secondary: 215 18% 88%;
         --secondary-foreground: 222 24% 13%;
+        --accent: var(--secondary);
         --muted: 215 20% 92%;
         --muted-foreground: 218 14% 35%;
         --border: 215 16% 80%;
@@ -459,21 +441,6 @@
     }
 
     /* Presets de tema oscuro (solo superficie neutra; semánticos y gráficas intactos). */
-    :root.dark[data-dark-preset="vesper"] {
-        --background: 30 6% 7%;
-        --foreground: 36 14% 92%;
-        --card: 30 6% 11.5%;
-        --card-foreground: 36 14% 92%;
-        --popover: 30 6% 10.5%;
-        --popover-foreground: 36 14% 92%;
-        --secondary: 30 6% 18%;
-        --secondary-foreground: 36 14% 92%;
-        --muted: 30 6% 14.5%;
-        --muted-foreground: 32 8% 72%;
-        --border: 30 6% 23%;
-        --sidebar-border: 30 6% 23%;
-        --input: 30 6% 43%;
-    }
     :root.dark[data-dark-preset="obsidian"] {
         --background: 0 0% 4%;
         --foreground: 0 0% 94%;
@@ -491,20 +458,10 @@
     }
 
     /* Acentos curados (WCAG AA en botón y texto) independientes por modo. */
-    :root:not(.dark)[data-light-accent="indigo"] {
-        --primary: 238 66% 52%;
-        --primary-foreground: 0 0% 100%;
-        --primary-text: 238 66% 45%;
-    }
     :root:not(.dark)[data-light-accent="violet"] {
         --primary: 266 64% 48%;
         --primary-foreground: 0 0% 100%;
         --primary-text: 266 66% 42%;
-    }
-    :root:not(.dark)[data-light-accent="teal"] {
-        --primary: 176 78% 29%;
-        --primary-foreground: 0 0% 100%;
-        --primary-text: 176 80% 25%;
     }
     :root:not(.dark)[data-light-accent="amber"] {
         --primary: 28 84% 37%;
@@ -523,20 +480,10 @@
         --primary-text: 345 72% 34%;
     }
 
-    :root.dark[data-dark-accent="indigo"] {
-        --primary: 236 90% 76%;
-        --primary-foreground: 240 2.4% 8%;
-        --primary-text: 236 92% 78%;
-    }
     :root.dark[data-dark-accent="violet"] {
         --primary: 268 88% 77%;
         --primary-foreground: 240 2.4% 8%;
         --primary-text: 268 90% 79%;
-    }
-    :root.dark[data-dark-accent="teal"] {
-        --primary: 174 68% 58%;
-        --primary-foreground: 240 2.4% 8%;
-        --primary-text: 174 70% 62%;
     }
     :root.dark[data-dark-accent="amber"] {
         --primary: 28 96% 76%;
@@ -557,14 +504,14 @@
     /* Contraste alto (Ajustes › Apariencia): refuerza texto secundario y bordes sobre cualquier preset. */
     /* Un punto intermedio entre Normal y el máximo: más visible sin que los bordes pesen. */
     :root.contrast-strong:not(.dark) {
-        --foreground: 240 4% 8%;
-        --card-foreground: 240 4% 8%;
-        --popover-foreground: 240 4% 8%;
-        --secondary-foreground: 240 4% 8%;
-        --muted-foreground: 240 4% 28%;
-        --border: 240 4% 64%;
-        --sidebar-border: 240 4% 64%;
-        --input: 240 4% 44%;
+        --foreground: 210 25% 6%;
+        --card-foreground: 210 25% 6%;
+        --popover-foreground: 210 25% 6%;
+        --secondary-foreground: 210 25% 6%;
+        --muted-foreground: 210 10% 20%;
+        --border: 210 12% 62%;
+        --sidebar-border: var(--border);
+        --input: 210 8% 38%;
     }
     :root.dark.contrast-strong {
         --foreground: 0 0% 95%;
@@ -578,23 +525,17 @@
     }
 
     /* Muestras de color para selectores de Ajustes › Apariencia (sin hex en JSX). */
-    .swatch-light-graphite { background-color: hsl(40 8% 94.5%); }
-    .swatch-light-warm { background-color: hsl(36 28% 95%); }
+    .swatch-light-graphite { background-color: hsl(204 20% 97.2%); }
     .swatch-light-slate { background-color: hsl(215 24% 95.5%); }
     .swatch-dark-graphite { background-color: hsl(220 7% 7.6%); }
-    .swatch-dark-vesper { background-color: hsl(30 6% 7%); }
     .swatch-dark-obsidian { background-color: hsl(0 0% 4%); }
     .swatch-accent-light-blue { background-color: hsl(219.4 81.4% 23.1%); }
-    .swatch-accent-light-indigo { background-color: hsl(238 66% 52%); }
     .swatch-accent-light-violet { background-color: hsl(266 64% 48%); }
-    .swatch-accent-light-teal { background-color: hsl(176 78% 29%); }
     .swatch-accent-light-amber { background-color: hsl(28 84% 37%); }
     .swatch-accent-light-graphite { background-color: hsl(240 4% 16%); }
     .swatch-accent-light-navidad { background-color: hsl(345 70% 38%); }
     .swatch-accent-dark-blue { background-color: hsl(220.9 76.6% 78.2%); }
-    .swatch-accent-dark-indigo { background-color: hsl(236 90% 76%); }
     .swatch-accent-dark-violet { background-color: hsl(268 88% 77%); }
-    .swatch-accent-dark-teal { background-color: hsl(174 68% 58%); }
     .swatch-accent-dark-amber { background-color: hsl(28 96% 76%); }
     .swatch-accent-dark-graphite { background-color: hsl(240 5% 88%); }
     .swatch-accent-dark-navidad { background-color: hsl(345 85% 78%); }
@@ -774,13 +715,12 @@ body {
     flex-direction: column;
 }
 
-/* Panel del contenido (main): la bandeja de trabajo. En móvil es la página completa; en escritorio, hundida. */
+/* Contenedor de <main>: en móvil ocupa la página sobre --background; en escritorio vive dentro de .workspace-frame. */
 .workspace-stage {
     display: flex;
     min-width: 0;
     flex: 1 1 0%;
     flex-direction: column;
-    background-color: var(--workspace-tray);
 }
 
 /*
@@ -846,6 +786,11 @@ body {
         box-shadow: var(--workspace-tray-shadow);
     }
 
+    /* La marca baja lo mismo que el header dentro de la bandeja (margen + borde): quedan en la misma línea. */
+    .workspace-shell[data-layout="app"]:not([data-desktop-header="none"]) .workspace-sidebar-brand {
+        margin-top: calc(var(--workspace-stage-gap) + 1px);
+    }
+
     /* Barra cerrada: la bandeja también se separa a la izquierda. Antes de hidratar lo dice el
        atributo de <html> (script previo), para que el margen no salte al cargar. */
     .workspace-shell[data-layout="app"]:has(.workspace-sidebar[data-collapsed="true"]) .workspace-frame,
@@ -882,8 +827,8 @@ body {
         overflow: hidden;
     }
 
+    /* Sin height: 100%: flex-stretch ajusta la altura descontando el margen vertical de la bandeja. */
     .workspace-frame {
-        height: 100%;
         min-height: 0;
         overflow: hidden;
     }
@@ -957,7 +902,8 @@ body {
 }
 
 @media (min-width: 48rem) and (prefers-reduced-motion: reduce) {
-    .workspace-sidebar {
+    .workspace-sidebar,
+    .workspace-shell[data-layout="app"]:has(.workspace-sidebar[data-ready]) .workspace-frame {
         transition: none;
     }
 }
@@ -1811,6 +1757,14 @@ td [data-slot="badge"] {
 ::view-transition-group(workspace-header) {
     animation: none;
     z-index: var(--z-capa);
+}
+
+/* En escritorio el header es transparente sobre la bandeja: la capa de transición tapa el contenido al salir. */
+@media (min-width: 48rem) {
+    ::view-transition-group(workspace-header) {
+        background-color: var(--workspace-tray);
+        box-shadow: var(--workspace-tray-shadow);
+    }
 }
 
 ::view-transition-old(workspace-header) {

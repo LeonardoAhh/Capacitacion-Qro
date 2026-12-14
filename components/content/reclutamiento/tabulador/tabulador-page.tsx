@@ -68,7 +68,7 @@ export function TabuladorPage() {
 
   async function copiarAlSiguiente() {
     const ok = await notify.confirm({
-      title: `Copiar el tabulador a ${anio + 1}`,
+      title: `¿Copiar el tabulador a ${anio + 1}?`,
       description: `Se copian los ${delAnio.length} puestos de ${anio} a ${anio + 1} para que ahí actualices los sueldos. ${anio} no cambia.`,
       confirmLabel: "Copiar",
       size: "xs",

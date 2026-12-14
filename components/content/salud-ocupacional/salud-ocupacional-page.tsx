@@ -128,7 +128,7 @@ export function SaludOcupacionalPage() {
 
   const modal = <>
     {dialogo && (
-      <AccidenteDialog key="nuevo" accidente={null} fecha={dialogo.fecha}
+      <AccidenteDialog key="nuevo" fecha={dialogo.fecha}
         onClose={() => setDialogo(null)} onSave={guardar} />
     )}
     <AccidenteRecord accidente={accidentes.find(item => item.id === fichaId) ?? null} open={fichaOpen}

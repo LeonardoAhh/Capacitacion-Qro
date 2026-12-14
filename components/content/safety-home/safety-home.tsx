@@ -156,12 +156,11 @@ export function SafetyHome() {
   const toggleClosed = async (finding: FindingPreview) => {
     const cerrar = finding.status !== "Cerrado"
     const confirmed = await notify.confirm({
-      title: cerrar ? "Cerrar hallazgo" : "Reabrir hallazgo",
+      title: cerrar ? "¿Cerrar hallazgo?" : "¿Reabrir hallazgo?",
       description: cerrar
         ? `«${finding.title}» quedará cerrado con su evidencia de cumplimiento.`
         : `«${finding.title}» volverá a En seguimiento.`,
-      confirmLabel: cerrar ? "Cerrar hallazgo" : "Reabrir",
-      appearance: "minimal",
+      confirmLabel: cerrar ? "Cerrar" : "Reabrir",
     })
     if (!confirmed) return
     try {

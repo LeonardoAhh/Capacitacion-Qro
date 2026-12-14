@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase/client"
 import { leerMetas, type Metas } from "@/lib/metas"
 import type { DiaMes } from "@/lib/temporada-navidad"
 import { recordado, recordar } from "@/lib/reclutamiento/memoria"
+import { olvidarRecepcionFisicos } from "@/lib/hooks/useRecepcionFisicos"
 
 /** Regla de un día festivo: fecha fija o "n-ésimo día de la semana del mes". */
 export type ReglaFestivo = { label: string; mes: number } & ({ dia: number } | { dia_semana: number; ocurrencia: number })
@@ -27,6 +28,10 @@ export interface ParametrosReclutamiento extends Metas {
   eficiencia_media: number
   navidad_inicio: DiaMes
   navidad_fin: DiaMes
+  recepcion_dic_may_inicio: DiaMes
+  recepcion_dic_may_fin: DiaMes
+  recepcion_jun_nov_inicio: DiaMes
+  recepcion_jun_nov_fin: DiaMes
 }
 
 export type ClaveParametro = keyof ParametrosReclutamiento
@@ -38,7 +43,7 @@ export interface DefinicionParametro {
   clave: ClaveParametro
   nombre: string
   /** Dónde se usa, para la columna de la tabla y agrupar. */
-  uso: "Reporte diario" | "Indicadores" | "Vacaciones y permisos" | "Candidatos" | "Capacitación" | "Seguridad" | "Kanban" | "Acceso"
+  uso: "Reporte diario" | "Indicadores" | "Vacaciones y permisos" | "Candidatos" | "Capacitación" | "Desempeño" | "Seguridad" | "Kanban" | "Acceso"
   descripcion: string
   tipo: TipoParametro
 }
@@ -79,6 +84,14 @@ export const DEFINICIONES: readonly DefinicionParametro[] = [
     descripcion: "Debajo de la meta, desde este % sale en ámbar; abajo, en rojo." },
   { clave: "meta_rg", nombre: "Meta de RG", uso: "Capacitación", tipo: "porcentaje",
     descripcion: "% de cumplimiento de RG por trimestre; desde aquí sale en verde." },
+  { clave: "recepcion_dic_may_inicio", nombre: "Recepción DIC-MAY: inicio", uso: "Desempeño", tipo: "dia_mes",
+    descripcion: "Desde este día se reciben los físicos y se captura la semestral de diciembre a mayo." },
+  { clave: "recepcion_dic_may_fin", nombre: "Recepción DIC-MAY: cierre", uso: "Desempeño", tipo: "dia_mes",
+    descripcion: "Último día para capturarla; después pasa a Regularización." },
+  { clave: "recepcion_jun_nov_inicio", nombre: "Recepción JUN-NOV: inicio", uso: "Desempeño", tipo: "dia_mes",
+    descripcion: "Desde este día se reciben los físicos y se captura la semestral de junio a noviembre." },
+  { clave: "recepcion_jun_nov_fin", nombre: "Recepción JUN-NOV: cierre", uso: "Desempeño", tipo: "dia_mes",
+    descripcion: "Último día para capturarla; después pasa a Regularización. Puede ser de enero." },
   { clave: "meta_incidentes_mes", nombre: "Meta de accidentes", uso: "Seguridad", tipo: "numero",
     descripcion: "Accidentes al mes como máximo." },
   { clave: "limite_en_progreso", nombre: "Límite en progreso", uso: "Kanban", tipo: "numero",
@@ -123,6 +136,18 @@ export function validarParametro<C extends ClaveParametro>(clave: C, valor: Para
     // 2024 fue bisiesto: así el 29 de febrero también es válido.
     const ultimo = new Date(Date.UTC(2024, mes, 0)).getUTCDate()
     if (!Number.isInteger(dia) || dia < 1 || dia > ultimo) return `El día debe ser de 1 a ${ultimo}`
+    const recepcion = /^recepcion_(dic_may|jun_nov)_/.exec(clave)?.[1] as "dic_may" | "jun_nov" | undefined
+    if (recepcion) {
+      const inicio = con[`recepcion_${recepcion}_inicio` as const]
+      const fin = con[`recepcion_${recepcion}_fin` as const]
+      // El inicio tiene que caer después de que cierra el semestre y en su mismo año.
+      if (recepcion === "dic_may" ? inicio.mes < 6 || inicio.mes > 11 : inicio.mes !== 12) {
+        return recepcion === "dic_may" ? "El inicio debe ser de junio a noviembre" : "El inicio debe ser en diciembre"
+      }
+      const desde = Date.UTC(2025, inicio.mes - 1, inicio.dia)
+      const hasta = Date.UTC(fin.mes * 100 + fin.dia < inicio.mes * 100 + inicio.dia ? 2026 : 2025, fin.mes - 1, fin.dia)
+      if ((hasta - desde) / 86_400_000 > 92) return "La recepción no puede durar más de 3 meses"
+    }
   }
   if (def.tipo === "festivos") {
     for (const regla of valor as ReglaFestivo[]) {
@@ -140,6 +165,7 @@ export async function guardarParametro<C extends ClaveParametro>(clave: C, valor
   if (!data?.length) throw new Error("No puedes editar los parámetros")
   enCurso = null
   metasEnCurso = null
+  olvidarRecepcionFisicos()
 }
 
 // Una lectura por sesión del navegador: cambian poco.

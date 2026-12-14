@@ -126,8 +126,8 @@ export function ReporteDiarioPage() {
 
   async function borrar(resumen: ReporteResumen) {
     const ok = await notify.confirm({
-      title: `Eliminar reporte de ${formatMes(resumen.mes)}`,
-      description: "No se puede deshacer.",
+      title: "¿Eliminar reporte?",
+      description: `Se eliminará el reporte de ${formatMes(resumen.mes)}. No se puede deshacer.`,
       confirmLabel: "Eliminar",
       size: "xs",
       tone: "destructive",

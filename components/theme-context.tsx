@@ -3,12 +3,10 @@
 import type React from "react"
 import { createContext, startTransition, useCallback, useContext, useEffect, useState } from "react"
 import {
-  DENSITY_CLASSES,
   FONT_SIZE_MAP,
   isAccentTone,
   isContrastMode,
   isDarkPreset,
-  isDensity,
   isFontFamily,
   isLightPreset,
   isThemeMode,
@@ -17,7 +15,6 @@ import {
   type AccentTone,
   type ContrastMode,
   type DarkPreset,
-  type Density,
   type FontFamily,
   type FontSize,
   type LightPreset,
@@ -29,7 +26,6 @@ export type {
   AccentTone,
   ContrastMode,
   DarkPreset,
-  Density,
   FontFamily,
   FontSize,
   LightPreset,
@@ -43,7 +39,6 @@ type ThemeContextType = {
   contrast: ContrastMode
   fontFamily: FontFamily
   fontSize: FontSize
-  density: Density
   reducedMotion: boolean
   lightPreset: LightPreset
   darkPreset: DarkPreset
@@ -53,7 +48,6 @@ type ThemeContextType = {
   setContrast: (contrast: ContrastMode) => void
   setFontFamily: (font: FontFamily) => void
   setFontSize: (size: FontSize) => void
-  setDensity: (density: Density) => void
   setReducedMotion: (reduced: boolean) => void
   setLightPreset: (preset: LightPreset) => void
   setDarkPreset: (preset: DarkPreset) => void
@@ -71,7 +65,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [contrast, setContrastState] = useState<ContrastMode>("default")
   const [fontFamily, setFontFamilyState] = useState<FontFamily>("sofia")
   const [fontSize, setFontSizeState] = useState<FontSize>("medium")
-  const [density, setDensityState] = useState<Density>("auto")
   const [reducedMotion, setReducedMotionState] = useState(false)
   const [lightPreset, setLightPresetState] = useState<LightPreset>("graphite")
   const [darkPreset, setDarkPresetState] = useState<DarkPreset>("graphite")
@@ -82,7 +75,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const setContrast = useCallback((value: ContrastMode) => setContrastState(value), [])
   const setFontFamily = useCallback((value: FontFamily) => setFontFamilyState(value), [])
   const setFontSize = useCallback((size: FontSize) => setFontSizeState(size), [])
-  const setDensity = useCallback((value: Density) => setDensityState(value), [])
   const setReducedMotion = useCallback((value: boolean) => setReducedMotionState(value), [])
   const setLightPreset = useCallback((value: LightPreset) => setLightPresetState(value), [])
   const setDarkPreset = useCallback((value: DarkPreset) => setDarkPresetState(value), [])
@@ -105,7 +97,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const fontFamilyGuardada = localStorage.getItem(THEME_STORAGE_KEYS.fontFamily)
     const storedFontFamily = fontFamilyGuardada === "manrope" ? "bricolage" : fontFamilyGuardada
     const storedFontSize = localStorage.getItem(THEME_STORAGE_KEYS.fontSize)
-    const storedDensity = localStorage.getItem(THEME_STORAGE_KEYS.density)
     const storedReducedMotion = localStorage.getItem(THEME_STORAGE_KEYS.reducedMotion)
     const storedLightPreset = localStorage.getItem(THEME_STORAGE_KEYS.lightPreset)
     const storedDarkPreset = localStorage.getItem(THEME_STORAGE_KEYS.darkPreset)
@@ -123,7 +114,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       if (storedFontSize === "small" || storedFontSize === "medium" || storedFontSize === "large") {
         setFontSize(storedFontSize)
       }
-      if (isDensity(storedDensity)) setDensity(storedDensity)
       setReducedMotion(
         storedReducedMotion !== null ? storedReducedMotion === "true" : prefersReducedMotion,
       )
@@ -139,7 +129,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setContrast,
     setDarkAccent,
     setDarkPreset,
-    setDensity,
     setFontFamily,
     setFontSize,
     setLightAccent,
@@ -177,14 +166,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.style.setProperty("--font-base-size", FONT_SIZE_MAP[fontSize])
     localStorage.setItem(THEME_STORAGE_KEYS.fontSize, fontSize)
   }, [fontSize, initialized])
-
-  useEffect(() => {
-    if (!initialized) return
-    for (const [value, className] of Object.entries(DENSITY_CLASSES)) {
-      if (className) document.documentElement.classList.toggle(className, value === density)
-    }
-    localStorage.setItem(THEME_STORAGE_KEYS.density, density)
-  }, [density, initialized])
 
   useEffect(() => {
     if (!initialized) return
@@ -237,7 +218,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setContrast("default")
     setFontFamily("sofia")
     setFontSize("medium")
-    setDensity("auto")
     setReducedMotion(false)
     setLightPreset("graphite")
     setDarkPreset("graphite")
@@ -248,7 +228,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setContrast,
     setDarkAccent,
     setDarkPreset,
-    setDensity,
     setFontFamily,
     setFontSize,
     setLightAccent,
@@ -265,7 +244,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         contrast,
         fontFamily,
         fontSize,
-        density,
         reducedMotion,
         lightPreset,
         darkPreset,
@@ -275,7 +253,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setContrast,
         setFontFamily,
         setFontSize,
-        setDensity,
         setReducedMotion,
         setLightPreset,
         setDarkPreset,

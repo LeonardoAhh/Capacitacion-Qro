@@ -16,25 +16,26 @@ Surfaces barely lift. Cards use the active theme's card token, separated by a 1p
 
 ## Colors
 
-**ViñoPlastic application themes — Planta:** The app supports persistent light, dark, and system modes. System mode follows the device color-scheme preference, applies before hydration, and responds to device preference changes without replacing the selected mode. The default palette is **Planta**, built from the ViñoPlastic identity instead of a generic SaaS blue: a near-neutral technical-paper canvas with graphite ink in light mode and a near-neutral graphite in dark mode, never pure white or black. Tints stay at 3–8% saturation (a barely perceptible warmth in light, a slight coolness in dark): stronger tints read as yellow or blue, not as paper or graphite. The brand navy is the action color; the brand cyan is reserved for focus and text selection, the one deliberate accent. Settings › Apariencia presets and accents still apply on top of it. Typography (Sofia Sans), geometry, spacing, and elevation remain the same in both palettes. The mode is selected in Settings; only roles without Settings (evaluator) pick it from the account menu.
+**ViñoPlastic application themes — Planta:** The app supports persistent light, dark, and system modes. System mode follows the device color-scheme preference, applies before hydration, and responds to device preference changes without replacing the selected mode. The default palette is **Planta**, built from the ViñoPlastic identity instead of a generic SaaS blue: a cool near-white canvas (#f6f8f9) with lifted near-white cards (#fcfdfd), blue-tinted hairlines and hover (#d0dae2, #e4edf6) and blue-graphite ink in light mode and a near-neutral graphite in dark mode, never pure white or black. Light mode never uses warm tints: they read as yellow. In dark mode the tint stays at 3–8% saturation (a slight coolness), more reads as blue. The brand navy is the action color; the brand cyan is reserved for focus and text selection, the one deliberate accent. Settings › Apariencia presets and accents still apply on top of it. Typography (Sofia Sans), geometry, spacing, and elevation remain the same in both palettes. The mode is selected in Settings; only roles without Settings (evaluator) pick it from the account menu.
 
 Dial: ENERGY 1 / RHYTHM 2 / MOTION 2. Identity motif: **extrusion**, material leaving the nozzle from left to right (see Workspace motion).
 
 | UI token | Light | Dark |
 |---|---|---|
-| Background | `#f2f1f0` | `#121315` |
-| Foreground | `#1c1e21` | `#e8eaec` |
-| Card | `#fbfaf9` | `#1c1d1f` (one step lighter than the background) |
-| Popover | `#fbfaf9` | `#18191b` |
+| Background | `#f6f8f9` | `#121315` |
+| Foreground | `#0f1419` | `#e8eaec` |
+| Card | `#fcfdfd` | `#1c1d1f` (one step lighter than the background) |
+| Popover | `#fcfdfd` | `#222326` |
 | Primary (brand navy) | `#0b2c6b` | `#9db8f2` |
 | Primary text (`--primary-text`) | `#1c4a9c` | `#a9c1ee` |
 | Ring (focus, selection; brand cyan) | `#0086bb` | `#2bb7ee` |
-| Secondary / accent | `#dddcd9` | `#2b2d30` |
-| Muted | `#e8e7e5` | `#232527` |
-| Muted foreground | `#4c4a47` | `#b5b7bc` |
+| Secondary | `#dbdbdb` | `#2b2d30` |
+| Accent (hover, active sidebar row) | `#e4edf6` | `#2b2d30` |
+| Muted | `#e5e5e6` | `#232527` |
+| Muted foreground | `#4a4a4a` | `#b5b7bc` |
 | Destructive | `#a82116` | `#f79d95` |
-| Border (hairline) | `#cdccc8` | `#393b3f` |
-| Input (field border) | `#83817c` | `#6d7076` |
+| Border (hairline) | `#d0dae2` | `#393b3f` |
+| Input (field border) | `#808080` | `#6d7076` |
 | Sidebar | Same as background | Same as background |
 | Success (`--chart-1-deep`) | `#116338` | `#47ca8b` |
 | Warning (dots, bars) | `#f5a623` | `#f5a623` |
@@ -57,7 +58,7 @@ Chart and sidebar semantic colors are defined as theme tokens in `app/globals.cs
 - **Workspace tone** (`--workspace-training` violet, `--workspace-safety` safety orange, `--workspace-recruitment` teal; resolved as `--workspace-tone` / `bg-workspace` from `data-workspace` on `<html>`): tells which workspace you are in. Used only in two places: the dot before the workspace name in the sidebar switcher (and each option's icon in its menu) and the short 2px bar at the left of the active sidebar row. Never a fill, a button color, a chart series or a state signal; the chosen accent keeps actions and the active icon.
 
 ### Surface
-- **Background** (`--background`): the page, sidebar and header surface; `#f2f1f0` in light mode and `#121315` in dark mode.
+- **Background** (`--background`): the page, sidebar and header surface; `#f6f8f9` in light mode and `#121315` in dark mode.
 - **Card** (`--card`): cards, buttons, inputs, popovers and code blocks lifted off the background.
 - **Muted** (`--muted`): the faintest fill for inset wells and table headers.
 
@@ -67,7 +68,7 @@ Chart and sidebar semantic colors are defined as theme tokens in `app/globals.cs
 - **Primary text** (`--primary-text`): navy as text or icon, and the text on a tonal container.
 
 ### Borders
-- **Hairline** (`--border`): the 1px border on every card and divider; `#cdccc8` in light mode and `#393b3f` in dark mode. Form fields use the stronger `--input` border instead.
+- **Hairline** (`--border`): the 1px border on every card and divider; `#d0dae2` in light mode and `#393b3f` in dark mode. Form fields use the stronger `--input` border instead.
 
 ### Semantic
 Workspace states use only these tokens (`app/globals.css`), never the primary blue and never ad-hoc greens or reds:
@@ -119,7 +120,7 @@ Inter is self-hosted for print under the SIL Open Font License (`public/fonts/In
 
 ### Grid & Container
 - **Authenticated workspace** (`{layout.workspace-max}` — 1536px): shared maximum width for the application header and main content. It gives data grids and three-column layouts more room without returning to a full-bleed canvas.
-- **Space between header and content** (`--workspace-content-padding-y`, also at the bottom): equal to the container's side gutter, 16px on phones, 24px from 640px, 32px from 1024px. Compact density (chosen in Apariencia, or automatic on screens 900px tall or less) uses 28px from 1024px, still more than the 16px between its sections.
+- **Space between header and content** (`--workspace-content-padding-y`, also at the bottom): equal to the container's side gutter, 16px on phones, 24px from 640px, 32px from 1024px. Compact density (automatic on screens 900px tall or less; there is no setting for it) uses 28px from 1024px, still more than the 16px between its sections.
 - **Evaluation pending summary** (`{layout.evaluation-summary-max}` — 960px): centered within the authenticated workspace; the search and evaluation form keep the workspace width.
 - **Workspace gutters** (`{layout.workspace-gutter}`): 16px on mobile, 24px from tablet, and 32px from laptop upward. Header and main content must use the same gutter values and centered grid.
 - **One surface:** sidebar, header and main all use the theme background (`--background`); no dot-grid pattern. Cards (`bg-card`) inside main are the raised surfaces; the active sidebar item is a tonal container.
@@ -328,12 +329,14 @@ Screens show the last read data and refresh in the background. When a value alre
 
 **`record-dialog`**: view, edit and delete one record in a single modal (`components/ui/record-dialog.tsx`)
 - Used by the employee ficha (Plantilla), the course ficha (Plan anual) and the need ficha (DNC, `xl`, with "Autorización" as a footer section), the finding ficha (Safe Walk; evidence and Cerrar/Reabrir stay in the row menu) and the accident ficha (Occupational Health, with "Clasificación" and "Atención" as footer sections). The Kanban card ficha edits the content in the detail next to its steps and comments, with "Seguimiento" as a footer section; on the board the deleted card uses `RemovedCard`. Creating keeps its own dialog or wizard. Tables without editing (e.g. exam history and question bank) only use `RemovedTableRow` on delete. Row menus open it with one item instead of separate "Editar" and "Eliminar": "Editar" (pencil icon) for whoever can edit, "Ver detalles" for read-only users when the menu is shown to them (Plan anual, Plantilla). Deleting lives in the ficha footer, so the label does not mention it.
+- One edit design system-wide: every modal that edits an existing record is a ficha, including catalog ones (puesto, departamento, grupo, objetivo, curso, motivo de baja, reclutador, puesto del Tabulador, regla de promoción, pregunta de examen). The title is the record itself (its name or short id), never "Editar …". No "Guardar" button and no steps when editing; step wizards and an "Agregar"/"Crear" button are only for creating. Create dialogs do not carry an edit mode.
 - No separate edit view: the detail is the form. Editable fields save themselves with `useAutosave` (`lib/hooks/useAutosave.ts`): 0.8s after the last change, one save at a time, pending changes flushed on close. Read-only users see a `dl` of values instead.
 - Save feedback lives in the header (`ModalHeader` `aside`) as `SaveStatus` (`components/ui/save-status.tsx`): "Guardando…" with a spinner, "Guardado" with a check in `--success`, or the error in `--destructive` (e.g. "Falta el nombre", which blocks saving). No toast per save; only failures notify.
 - Views inside the same `ResponsiveShell` (default `size="md"`): Detail → Delete confirmation. Going deeper slides the new view in from the right (24px + fade, 220ms, app ease); going back slides from the left. `ModalBody` animates the height between views. Focus moves to the confirmation when it settles.
 - The slide, height and focus behavior lives in `ModalViews` (`components/ui/modal-views.tsx`). Any other modal that needs a confirmation step reuses it inside its own `ResponsiveShell` (e.g. Nuevo empleado when the number is already in Plantilla: "Atrás" returns to the form) instead of opening a second modal.
 - Footers: Detail has only a red ghost `Eliminar` on the left; Delete has `Atrás` and a destructive `Eliminar`, disabled until the optional confirm text (e.g. `ELIMINAR`) is typed.
-- Delete copy stays short: a generic question as title ("¿Eliminar empleado?"), one full sentence naming the record and what goes with it by its short id, the same the header shows ("Se eliminará al empleado 4450 con su seguimiento de ingreso."; the name only when there is no number) plus "No se puede deshacer.", and the field label "Escribe ELIMINAR".
+- Delete copy stays short: a generic question as title ("¿Eliminar empleado?"), one full sentence naming the record and what goes with it by its short id, the same the header shows ("Se eliminará al empleado 4450 con su seguimiento de ingreso."; the name only when there is no number) plus "No se puede deshacer.", and the field label "Escribe ELIMINAR para confirmar".
+- One confirmation design system-wide. Deleting from a table row or anywhere without a ficha uses `notify.confirm` (`components/ui/confirm-dialog.tsx`), which renders the same structure as the Delete view: `ModalHeader` with the question and X, one paragraph in `ModalBody`, `ModalFooter` with `Cancelar` and the action. No icon tile, no `appearance` variants. Names go between «». Verbs: `Eliminar` (gone for good, `tone: "destructive"`), `Quitar` (leaves a list but still exists: Plantilla autorizada, Tabulador, evaluators, signatures), `Descartar` (unsaved changes only). Every delete asks first, including trash icons inside rows.
 - After a successful delete the modal closes at once; the list shows the result in place with `RemovedTableRow` or, on boards, `RemovedCard` (`components/ui/removed-item.tsx`): the row turns into a "<Registro> eliminado" notice in destructive text with a trash icon on the card surface (cards keep their destructive hairline; ~0.45s to read, `role="status"`), then retracts as reversed extrusion: a right-to-left `clip-path` wipe while it fades to 40% (`MOTION.layout` 280ms, `MOTION.easeIn`), like material going back into the nozzle; then the gap closes (`MOTION.base` 200ms) before the record leaves the list, ~0.93s in total. No solid red fill and no theatrical breakage: it matches the calm ENERGY 1 dial. No "deleted" view inside the modal.
 - Reduced motion (system or Settings): views swap without sliding; the removed row only shows the notice before leaving.
 - Plantilla employee ficha (`EmployeeRecordDialog`), opened from "Editar" ("Ver detalles" when read-only) in the row menu, which only keeps that item and links to other pages (Matriz de capacitación, Registros): the header reads "Empleado 4450" (the number is not editable, so it is not a field) and the form has no performance score (the system computes it; updates never write it). "Jefe directo" is read-only and follows the department: its first head in Catálogos; a department without a head keeps the stored one.

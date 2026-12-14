@@ -66,10 +66,10 @@ export function PlanAnualImportarDncPage({ anio }: { anio: number }) {
   }, [anio])
 
   const confirmDiscard = useCallback(() => notify.confirm({
-    title: "Descartar cambios",
+    title: "¿Descartar cambios?",
     description: "Los ajustes en la importación de DNC no se han guardado.",
     confirmLabel: "Descartar",
-    tone: "warning",
+    tone: "destructive",
     size: "xs",
   }), [])
 

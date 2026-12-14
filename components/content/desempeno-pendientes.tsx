@@ -2,6 +2,7 @@
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { EvaluationWorkspace } from "./desempeno/workspace";
+import { AvisoCierreRecepcion } from "./desempeno/aviso-cierre-recepcion";
 import { MOTION } from "@/lib/motion"
 import { useEvaluationReducedMotion } from "./desempeno/use-evaluation-motion";
 import { PendingLegend, VistaMensual } from "./desempeno/pending-monthly";
@@ -15,6 +16,7 @@ import { usePendingEvals } from "@/lib/hooks/usePendingEvals";
 import { useSemestralPendientes } from "@/lib/hooks/useSemestralPendientes";
 import { getPeriodosSemestralesRecientes } from "@/lib/catalogo";
 import { semestreAEvaluar } from "@/lib/desempeno/ventana-entrega";
+import { useRecepcionFisicos } from "@/lib/hooks/useRecepcionFisicos";
 import DesempenoSemestralPendientes from "./desempeno-semestral-pendientes";
 type Vista = "mensual" | "semestral";
 
@@ -46,8 +48,10 @@ export default function DesempenoPendientes() {
   // RLS limita los departamentos del evaluador.
   // Por defecto, el semestre que corresponde evaluar (en la recepción, el que acaba de cerrar).
   const periodosSemestrales = getPeriodosSemestralesRecientes();
-  const [periodoSemestral, setPeriodoSemestral] = useState(semestreAEvaluar());
-  const semestrales = useSemestralPendientes(periodoSemestral, null, vista === "semestral");
+  const recepcion = useRecepcionFisicos();
+  const [periodoElegido, setPeriodoSemestral] = useState<string | null>(null);
+  const periodoSemestral = periodoElegido ?? (recepcion ? semestreAEvaluar(recepcion) : "");
+  const semestrales = useSemestralPendientes(periodoSemestral, null, vista === "semestral" && periodoSemestral !== "");
   // The first available department is the default page for each view.
   const [activeTab, setActiveTab] = useState<string | null>(null);
   const urlMonthlyMatch = urlDepartamento
@@ -118,6 +122,7 @@ export default function DesempenoPendientes() {
   };
   // Sin contenedor envolvente: a la izquierda el tipo de evaluación y sus filtros; a la derecha, la leyenda.
   return <EvaluationWorkspace>
+      {vista === "semestral" && <AvisoCierreRecepcion />}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Tabs value={vista} onValueChange={(value) => setVista(value as Vista)} className="w-full sm:w-auto">
           <TabsList aria-label="Tipo de evaluación" className="max-sm:grid max-sm:w-full max-sm:grid-cols-2">

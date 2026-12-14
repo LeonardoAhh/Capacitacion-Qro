@@ -1,14 +1,19 @@
 "use client"
 
 import * as React from "react"
-import { BadgeCheck, CircleHelp, Info, BadgeAlert, Trash2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ModalFooter, ResponsiveShell, type ModalSize } from "@/components/ui/responsive-shell"
-import { cn } from "@/lib/utils"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell, type ModalSize } from "@/components/ui/responsive-shell"
 
 export type ConfirmTone = "default" | "destructive" | "warning" | "info" | "success"
 
+/**
+ * Un solo diseño de confirmación en todo el sistema, igual a la vista de borrar dentro de una ficha
+ * (RecordDialog): encabezado con título y X, un párrafo y el pie con 2 botones. Sin íconos.
+ * Al borrar: título en pregunta ("¿Eliminar candidato?"), el nombre entre «» en la descripción,
+ * que termina en "No se puede deshacer.", y confirmLabel "Eliminar" con tone "destructive".
+ * "Quitar" cuando sale de una lista pero sigue existiendo; "Descartar", solo cambios sin guardar.
+ */
 export interface ConfirmOptions {
   title: string
   description?: string
@@ -16,8 +21,6 @@ export interface ConfirmOptions {
   cancelLabel?: string
   size?: ModalSize
   tone?: ConfirmTone
-  appearance?: "standard" | "minimal"
-  icon?: React.ReactNode
   requireInputText?: string
 }
 
@@ -39,14 +42,6 @@ export function confirm(options: ConfirmOptions): Promise<boolean> {
   return new Promise(resolve => setState({ ...options, open: true, resolve }))
 }
 
-const TONE_STYLES: Record<ConfirmTone, { container: string; icon: React.ReactNode }> = {
-  default: { container: "text-primary-text", icon: <CircleHelp aria-hidden="true" /> },
-  destructive: { container: "text-destructive", icon: <Trash2 aria-hidden="true" /> },
-  warning: { container: "text-warning-deep", icon: <BadgeAlert aria-hidden="true" /> },
-  info: { container: "text-info", icon: <Info aria-hidden="true" /> },
-  success: { container: "text-success", icon: <BadgeCheck aria-hidden="true" /> },
-}
-
 interface ConfirmationDialogProps extends ConfirmOptions {
   open: boolean
   inputValue: string
@@ -57,16 +52,14 @@ interface ConfirmationDialogProps extends ConfirmOptions {
 
 export function ConfirmationDialog({
   open, title, description, confirmLabel = "Confirmar", cancelLabel = "Cancelar",
-  size = "xs", tone = "default", appearance = "standard", icon, requireInputText, inputValue,
+  size = "xs", tone = "default", requireInputText, inputValue,
   onInputChange, onCancel, onConfirm,
 }: ConfirmationDialogProps) {
   const inputRef = React.useRef<HTMLInputElement>(null)
-  const styles = TONE_STYLES[tone]
   const normalizedInput = inputValue.trim().toLocaleUpperCase("es-MX")
   const normalizedTarget = requireInputText?.trim().toLocaleUpperCase("es-MX") ?? ""
   const confirmDisabled = Boolean(requireInputText && normalizedInput !== normalizedTarget)
   const confirmVariant = tone === "destructive" ? "destructive" : tone === "warning" ? "warning" : "primary"
-  const minimal = appearance === "minimal" || Boolean(requireInputText)
   const isUppercaseTarget = Boolean(requireInputText && requireInputText === normalizedTarget)
 
   React.useEffect(() => {
@@ -82,21 +75,13 @@ export function ConfirmationDialog({
       title={title}
       description={description}
       size={size}
-      contentClassName="border-border"
     >
-      <div className="px-4 pb-2 pt-4 sm:px-6 sm:pt-6">
-        <div className="flex items-start gap-3">
-          {!minimal && <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card [&_svg]:size-4", styles.container)}>
-            {icon ?? styles.icon}
-          </div>}
-          <div className={cn("min-w-0 flex-1", minimal && "space-y-1")}>
-            <h2 aria-hidden="true" className="text-heading-md text-foreground">{title}</h2>
-            {description && <p aria-hidden="true" className={cn("text-body-md text-muted-foreground", !minimal && "mt-1")}>{description}</p>}
-          </div>
-        </div>
+      <ModalHeader title={title} onClose={onCancel} />
+      <ModalBody className="space-y-4">
+        {description && <p className="text-body-md text-muted-foreground">{description}</p>}
         {requireInputText && (
           // Etiqueta con su alto de línea: el contorno de foco del campo no la toca.
-          <div className="mt-4 grid gap-2">
+          <div className="grid gap-2">
             <Label htmlFor="confirm-required-text" className="text-body-sm leading-(--text-body-sm--line-height) font-normal text-muted-foreground">
               Escribe <span className="rounded-md bg-muted px-1 font-medium text-foreground select-all">{requireInputText}</span> para confirmar
             </Label>
@@ -118,9 +103,8 @@ export function ConfirmationDialog({
             />
           </div>
         )}
-      </div>
+      </ModalBody>
       <ModalFooter
-        className="border-t-0 pt-2 sm:pb-6"
         onCancel={onCancel}
         cancelLabel={cancelLabel}
         onConfirm={onConfirm}

@@ -7,7 +7,7 @@ import { esElegibleParaPeriodo } from "@/lib/desempeno/elegibilidad"
 import { HITOS_NUEVO_INGRESO, resolverHitoNuevoIngreso, type SeguimientoNuevoIngreso } from "@/lib/desempeno/hitos-nuevo-ingreso"
 import { periodoVigenteParaEmpleado } from "@/lib/desempeno/periodo-empleado"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
-import { getVentanaEntrega } from "@/lib/desempeno/ventana-entrega"
+import { getVentanaEntrega, leerRecepcionFisicos } from "@/lib/desempeno/ventana-entrega"
 import { APROBADO_MIN, leerTodas, normalizar, type ToolDefinition } from "./base"
 import { buscarCursos, cursosParecidos, palabrasClave } from "./cursos"
 
@@ -73,7 +73,8 @@ async function explicarEvaluacion(
   const registro = (aPrueba ? persona.nuevo : persona.plantilla ?? persona.nuevo)!
   const numero = registro.numero
   const origen = aPrueba ? "nuevo_ingreso" : "planta"
-  const asignacion = periodoVigenteParaEmpleado(origen, registro.fecha_ingreso)
+  const recepcion = await leerRecepcionFisicos(supabase)
+  const asignacion = periodoVigenteParaEmpleado(origen, registro.fecha_ingreso, recepcion)
   const semestre = asignacion.semestreActual
   const motivos: string[] = []
 
@@ -111,7 +112,7 @@ async function explicarEvaluacion(
   const guardada = evaluaciones.find(e => e.periodo && normalizarPeriodoDesempeno(e.periodo) === objetivo)
   const entrega = entregas[0]
   const elegibilidad = esElegibleParaPeriodo(registro.fecha_ingreso, semestre)
-  const ventana = getVentanaEntrega(semestre)
+  const ventana = getVentanaEntrega(semestre, recepcion)
 
   if (!numero) motivos.push("No tiene número de empleado: sin número no se le puede guardar una evaluación.")
   if (guardada) {

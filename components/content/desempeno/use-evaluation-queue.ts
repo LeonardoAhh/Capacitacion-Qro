@@ -7,6 +7,7 @@ import { estadoVentanaEvaluacion } from "@/lib/desempeno/hitos-nuevo-ingreso";
 import { getVentanaEntrega, semestreEnEntrega } from "@/lib/desempeno/ventana-entrega";
 import { aISO } from "@/lib/fechas";
 import { useSemestralPendientes } from "@/lib/hooks/useSemestralPendientes";
+import { useRecepcionFisicos } from "@/lib/hooks/useRecepcionFisicos";
 import type { EvaluationSearchContext } from "./use-evaluation-search";
 import type { PendingEvaluationRow } from "./pending-evaluations-table";
 
@@ -26,7 +27,8 @@ export function queueRow(item: QueueItem, onStart: (item: QueueItem) => void): P
  */
 export function useEvaluationQueue(context: EvaluationSearchContext, enabled: boolean) {
   // Las semestrales solo entran durante la recepción de físicos, que es cuando se pueden capturar.
-  const enRecepcion = semestreEnEntrega();
+  const recepcion = useRecepcionFisicos();
+  const enRecepcion = recepcion ? semestreEnEntrega(recepcion) : null;
   const periodoSemestral = enRecepcion ?? "";
   const semestrales = useSemestralPendientes(periodoSemestral, null, enabled && enRecepcion !== null);
   const { deptGroups, pendingLoading, totalVencidas, saveSuccess, data } = context;
@@ -56,7 +58,7 @@ export function useEvaluationQueue(context: EvaluationSearchContext, enabled: bo
     })).sort((a, b) => b.order - a.order).map(({ item }) => item);
 
     // Las semestrales solo están aquí durante la recepción: disponibles hasta que esta termina.
-    const finRecepcion = getVentanaEntrega(periodoSemestral)?.fin;
+    const finRecepcion = recepcion ? getVentanaEntrega(periodoSemestral, recepcion)?.fin : undefined;
     const semestral = semestrales.deptGroups.flatMap(group => group.items.map(employee => ({ employee, departamento: group.departamento })))
       .filter(({ employee }) => employee.estado === "pendiente" && employee.numero)
       .map(({ employee, departamento }): QueueItem => ({
@@ -71,10 +73,10 @@ export function useEvaluationQueue(context: EvaluationSearchContext, enabled: bo
 
     const seen = new Set<string>(completed);
     return [...nuevoIngreso, ...semestral].filter(item => !seen.has(item.numero) && seen.add(item.numero));
-  }, [deptGroups, semestrales.deptGroups, periodoSemestral, completed]);
+  }, [deptGroups, semestrales.deptGroups, periodoSemestral, recepcion, completed]);
 
   // Siguiente persona al terminar: la primera de la fila que no sea la que se está evaluando.
   const next = items.find(item => item.numero !== data?.numero_empleado) ?? null;
 
-  return { items, next, loading: pendingLoading || (enRecepcion !== null && semestrales.loading), overdue: totalVencidas };
+  return { items, next, loading: pendingLoading || recepcion === null || (enRecepcion !== null && semestrales.loading), overdue: totalVencidas };
 }

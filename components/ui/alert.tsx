@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils"
 
 /** Alertas opacas: fondo de tarjeta; el estado va en borde, texto e ícono, nunca en un tinte translúcido. */
 const alertVariants = cva(
-  "relative w-full rounded-md border bg-card p-4 [&>svg~*]:pl-7 [&>svg+div]:-translate-y-0.75 [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-foreground",
+  "relative w-full rounded-xl border bg-card p-4 [&>svg~*]:pl-7 [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4.5 [&>svg]:text-foreground",
   {
     variants: {
       variant: {
         default: "text-foreground",
         destructive:
           "border-destructive text-destructive [&>svg]:text-destructive",
-        warning: "border-warning text-foreground [&>svg]:text-warning-deep",
+        warning: "border-warning-deep text-foreground [&>svg]:text-warning-deep",
       },
     },
     defaultVariants: {
@@ -36,9 +36,9 @@ Alert.displayName = "Alert"
 
 const AlertTitle = React.forwardRef<
   HTMLParagraphElement,
-  React.HTMLAttributes<HTMLHeadingElement>
+  React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-  <h5
+  <p
     ref={ref}
     className={cn("mb-1 text-label-sm", className)}
     {...props}

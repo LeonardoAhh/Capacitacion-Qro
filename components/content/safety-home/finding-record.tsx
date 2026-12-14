@@ -151,7 +151,7 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete, onPhot
     if (removed) onClose()
   }
 
-  const headerTitle = view === "delete" ? "¿Borrar hallazgo?" : (finding.title || "Hallazgo")
+  const headerTitle = view === "delete" ? "¿Eliminar hallazgo?" : (finding.title || "Hallazgo")
   const stepInfo = typeof view === "number" ? { current: view, total: 3 } : undefined
 
   return (
@@ -262,7 +262,7 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete, onPhot
 
         {view === "delete" && (
           <p className="text-body-md text-muted-foreground">
-            Se borrará «{finding.title}» y sus evidencias. No se puede deshacer.
+            Se eliminará «{finding.title}» y sus evidencias. No se puede deshacer.
           </p>
         )}
       </ModalViews>

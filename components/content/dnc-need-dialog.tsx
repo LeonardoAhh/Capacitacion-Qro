@@ -7,8 +7,8 @@ import { DncNeedAuthorizationStep, DncNeedDetailsStep, DncNeedIdentityStep } fro
 import { aMayusculasDnc, CAMPOS_TEXTO_NECESIDAD, type DatosNecesidad, type DncCourse, type DncNecesidad, type DncPosition, type ProgramacionCurso } from "@/lib/dnc"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
+/** Alta de una necesidad en 3 pasos; editar es la ficha (DncNeedRecord). */
 interface DncNeedDialogProps {
-  necesidad: DncNecesidad | null
   /** Catálogo cargado una vez por la página y reutilizado en cada apertura. */
   cursos: DncCourse[]
   cursosLoading: boolean
@@ -58,13 +58,13 @@ type Paso = 1 | 2 | 3
 // Campo que recibe el foco al entrar a cada paso.
 const PRIMER_CAMPO: Record<Paso, string> = { 1: "dnc-necesidad", 2: "dnc-funcion", 3: "dnc-autorizacion-autorizado" }
 
-export function DncNeedDialog({ necesidad, cursos, cursosLoading, cursosError, puestos, departmentName, programacionDe, onClose, onSave }: DncNeedDialogProps) {
+export function DncNeedDialog({ cursos, cursosLoading, cursosError, puestos, departmentName, programacionDe, onClose, onSave }: DncNeedDialogProps) {
   const [step, setStep] = useState<Paso>(1)
   // 1: avanza (entra desde la derecha); -1: regresa.
   const [direction, setDirection] = useState(1)
-  const [form, setForm] = useState<DatosNecesidad>(() => formDeNecesidad(necesidad))
-  // Al editar se respeta lo guardado; en una alta, mes y tipo siguen al curso hasta que se cambian a mano.
-  const [programacionManual, setProgramacionManual] = useState(Boolean(necesidad))
+  const [form, setForm] = useState<DatosNecesidad>(() => formDeNecesidad(null))
+  // Mes y tipo siguen al curso hasta que se cambian a mano.
+  const [programacionManual, setProgramacionManual] = useState(false)
   const programacion = form.course_id ? programacionDe(form.course_id) : null
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -117,8 +117,8 @@ export function DncNeedDialog({ necesidad, cursos, cursosLoading, cursosError, p
   }
 
   return (
-    <ResponsiveShell open onClose={onClose} size="xl" title={necesidad ? "Editar necesidad" : "Agregar necesidad"}>
-      <ModalHeader title={necesidad ? "Editar necesidad" : "Agregar necesidad"}
+    <ResponsiveShell open onClose={onClose} size="xl" title="Agregar necesidad">
+      <ModalHeader title="Agregar necesidad"
         step={{ current: step, total: 3 }}
         onClose={onClose} />
       {/* Asistente en el mismo modal: el paso vive en el encabezado y cada vista entra deslizándose (ModalViews).

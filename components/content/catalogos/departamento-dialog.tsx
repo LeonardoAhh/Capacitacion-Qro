@@ -117,7 +117,7 @@ export function DepartamentoDialog({ open, departamento, onClose, onCambio }: {
     onClose()
   }
 
-  const titulo = vista === "eliminar" ? "¿Eliminar departamento?" : departamento ? "Editar departamento" : "Nuevo departamento"
+  const titulo = vista === "eliminar" ? "¿Eliminar departamento?" : departamento ? nombrePropio(departamento.name) : "Nuevo departamento"
   const subtitulo = departamento ? undefined : "Agrega un departamento al catálogo"
   const ocupados = new Set(departamento?.jefes.flatMap(jefe => jefe.numero_empleado ? [jefe.numero_empleado] : []) ?? [])
 
@@ -129,7 +129,7 @@ export function DepartamentoDialog({ open, departamento, onClose, onCambio }: {
       <ModalViews view={vista} direction={vista === "eliminar" ? 1 : -1} focusOnEnter={vista === "eliminar"}>
         {vista === "eliminar" ? (
           <p className="text-body-md text-muted-foreground">
-            Se eliminará {departamento ? nombrePropio(departamento.name) : "el departamento"} con sus áreas y jefes. No se puede deshacer.
+            Se eliminará {departamento ? `«${nombrePropio(departamento.name)}»` : "el departamento"} con sus áreas y jefes. No se puede deshacer.
           </p>
         ) : (
           <div className="space-y-6">
@@ -158,7 +158,12 @@ export function DepartamentoDialog({ open, departamento, onClose, onCambio }: {
                         {departamento.areas.map(area => (
                           <AreaRow key={area.id} area={area} disabled={ocupado}
                             onRenombrar={nombre => cambiar(() => renombrarArea(area.id, nombre))}
-                            onEliminar={() => cambiar(() => eliminarArea(area, departamento.name))} />
+                            onEliminar={async () => await notify.confirm({
+                              title: "¿Eliminar área?",
+                              description: `Se eliminará «${nombrePropio(area.name)}» de ${nombrePropio(departamento.name)}. No se puede deshacer.`,
+                              confirmLabel: "Eliminar",
+                              tone: "destructive",
+                            }) && cambiar(() => eliminarArea(area, departamento.name))} />
                         ))}
                       </ul>}
                   <div className="flex gap-2">

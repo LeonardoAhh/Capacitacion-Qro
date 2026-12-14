@@ -13,7 +13,7 @@ import { SidebarUpdateCard } from "@/components/sidebar-update-card"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import { congelarMain } from "@/lib/congelar-main"
-import { ASSISTANT_SHOWCASE_PATH, DESKTOP_NAV_ID, isActiveRoute, MOBILE_NAV_ID, SETTINGS_PATH, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
+import { ASSISTANT_SHOWCASE_PATH, DESKTOP_NAV_ID, isActiveRoute, MOBILE_NAV_ID, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
 import { WorkspaceBrand } from "@/components/workspace-switcher"
 import { Guirnalda } from "@/components/navidad"
 import { ChangelogButton } from "@/components/changelog"
@@ -23,6 +23,7 @@ import { KanbanAvisos } from "@/components/kanban-avisos"
 import { useLogout } from "@/components/use-logout"
 import { useTheme } from "@/components/theme-context"
 import { useRole } from "@/lib/hooks/useRole"
+import { abrirAjustes, useAjustesAbierto } from "@/lib/ajustes"
 import { useConteosBarra } from "@/lib/hooks/useConteosBarra"
 import { THEME_MODE_LABELS, type ThemeMode } from "@/lib/theme/constants"
 import { SIDEBAR_ICON, SIDEBAR_ICON_BOX, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_BASE, SIDEBAR_ROW_IDLE } from "@/components/sidebar-density"
@@ -52,8 +53,11 @@ export interface SidebarApi {
   toggleSidebar: () => void
 }
 
+let limpiarToggle: (() => void) | null = null
+
 /** La barra lateral se anima con CSS (transition de width): se suelta al terminar esa transición. */
 function freezeMainDuringToggle() {
+  limpiarToggle?.()
   const sidebar = document.getElementById(DESKTOP_NAV_ID)
   const inner = sidebar?.firstElementChild
   if (!sidebar || !(inner instanceof HTMLElement) || !sidebar.offsetParent) return
@@ -64,13 +68,20 @@ function freezeMainDuringToggle() {
   const bandeja = sidebar.parentElement?.querySelector(".workspace-frame")
   const margen = bandeja ? parseFloat(getComputedStyle(bandeja).marginRight) : 0
   const cambio = inner.offsetWidth - margen
-  const soltar = congelarMain(opening ? -cambio : cambio)
+  let soltar = () => {}
   const release = (event: TransitionEvent) => {
     if (event.target !== sidebar || event.propertyName !== "width") return
-    sidebar.removeEventListener("transitionend", release)
     soltar()
   }
+  const cleanup = () => {
+    sidebar.removeEventListener("transitionend", release)
+    sidebar.removeEventListener("transitioncancel", release)
+    if (limpiarToggle === soltar) limpiarToggle = null
+  }
   sidebar.addEventListener("transitionend", release)
+  sidebar.addEventListener("transitioncancel", release)
+  soltar = congelarMain(opening ? -cambio : cambio, cleanup)
+  limpiarToggle = soltar
 }
 
 export function useSidebar({ allowToggle = true }: { allowToggle?: boolean } = {}): SidebarApi & {
@@ -235,17 +246,17 @@ function SidebarFooterActions({
 }) {
   return (
     <div className="space-y-0.5">
-      <Link
-        href={SETTINGS_PATH}
-        onClick={onNavigate}
-        aria-current={settingsActive ? "page" : undefined}
+      <button
+        type="button"
+        onClick={() => { onNavigate?.(); abrirAjustes() }}
+        aria-haspopup="dialog"
         className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, settingsActive ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE)}
       >
         <span className={cn("grid shrink-0 place-items-center", SIDEBAR_ICON_BOX)} aria-hidden="true">
           <Settings className={SIDEBAR_ICON} />
         </span>
         <span className="truncate">Ajustes</span>
-      </Link>
+      </button>
       <button
         type="button"
         disabled={signingOut}
@@ -300,7 +311,7 @@ export default function Sidebar({
   const { signingOut, logout } = useLogout()
   // Una sola lectura para la barra de escritorio y el menú de celular.
   const conteos = useConteosBarra(workspace, role === "dev", pathname ?? "")
-  const settingsActive = isActiveRoute(pathname, SETTINGS_PATH)
+  const settingsActive = useAjustesAbierto()
   const asistenteActive = isActiveRoute(pathname, ASSISTANT_SHOWCASE_PATH)
   const closeMobile = useCallback(() => setShowMobileSidebar(false), [setShowMobileSidebar])
 

@@ -249,10 +249,10 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   },
   {
     id: "ajustes",
-    titulo: "Ajustes, apariencia y usuarios (/ajustes)",
-    rutas: ["/ajustes"],
-    claves: ["ajustes", "configuracion", "apariencia", "tema", "oscuro", "claro", "contraste", "fuente", "compacto", "perfil", "usuarios", "mantenimiento"],
-    contenido: `- Ajustes (/ajustes): Apariencia (tema Sistema/Claro/Oscuro, contraste Normal/Alto, tipografía, densidad compacta, paletas y acentos) y Perfil. Desarrollador administra además Usuarios y Avanzado (modo mantenimiento, asignaciones y catálogos).`,
+    titulo: "Ajustes, apariencia y usuarios",
+    rutas: [],
+    claves: ["ajustes", "configuracion", "apariencia", "tema", "oscuro", "claro", "contraste", "fuente", "perfil", "usuarios", "mantenimiento"],
+    contenido: `- Ajustes (botón Ajustes al pie de la barra lateral; abre una ventana con apartados): Apariencia (tema Sistema/Claro/Oscuro, contraste Normal/Alto, tipografía, tamaño del texto, reducir animaciones, paletas y acentos) y Perfil. Desarrollador administra además Usuarios y Avanzado (modo mantenimiento, asignaciones y catálogos).`,
   },
 ]
 

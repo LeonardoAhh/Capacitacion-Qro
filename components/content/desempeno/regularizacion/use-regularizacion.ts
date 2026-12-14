@@ -33,12 +33,11 @@ export function useRegularizacion(enabled: boolean) {
   const confirmarSalida = useCallback(async () => {
     if (!dirty) return true
     return notify.confirm({
-      title: "Cambios sin guardar",
+      title: "¿Descartar cambios?",
       description: "Si continúas, se perderá la captura tardía en curso.",
-      confirmLabel: "Descartar cambios",
+      confirmLabel: "Descartar",
       cancelLabel: "Seguir capturando",
       tone: "destructive",
-      appearance: "minimal",
     })
   }, [dirty])
 

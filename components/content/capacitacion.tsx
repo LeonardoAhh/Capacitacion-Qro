@@ -116,7 +116,6 @@ export default function CapacitacionContent() {
   const [newCourseSaving, setNewCourseSaving] = useState(false)
   const [editCourseOpen, setEditCourseOpen] = useState(false)
   const [editCourseTarget, setEditCourseTarget] = useState<Course | null>(null)
-  const [editCourseSaving, setEditCourseSaving] = useState(false)
 
   // Ficha del empleado: toma al empleado de la lista para mostrar lo recién guardado.
   const [fichaId, setFichaId] = useState<string | null>(null)
@@ -406,17 +405,16 @@ export default function CapacitacionContent() {
     else notify.error(result.error ?? 'No se pudo crear el curso')
   }, [createCourse, invalidateCoursesTabData, loadCoursesData])
 
+  // Autoguardado de la ficha del curso: sin aviso de éxito (la ficha muestra su estado).
   const handleSaveEditCourse = useCallback(async (id: string, data: { name: string; tipo: string; duration_hours: number | null }) => {
-    setEditCourseSaving(true)
     const result = await updateCourse(id, data)
-    setEditCourseSaving(false)
-    if (result.success) {
-      invalidateCoursesTabData()
-      setEditCourseOpen(false); setEditCourseTarget(null); loadCoursesData()
-      notify.success('Curso actualizado')
-    } else {
+    if (!result.success) {
       notify.error(result.error ?? 'No se pudo actualizar el curso')
+      return false
     }
+    invalidateCoursesTabData()
+    loadCoursesData()
+    return true
   }, [invalidateCoursesTabData, updateCourse, loadCoursesData])
 
   /**
@@ -618,7 +616,6 @@ export default function CapacitacionContent() {
       <CapEditCourseDialog
         course={editCourseTarget}
         open={editCourseOpen}
-        saving={editCourseSaving}
         onClose={() => { setEditCourseOpen(false); setEditCourseTarget(null) }}
         onSave={handleSaveEditCourse}
       />

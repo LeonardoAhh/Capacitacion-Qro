@@ -113,7 +113,7 @@ export function CapNewPositionDialog({
     setEliminando(false)
   }
 
-  const titulo = vista === "eliminar" ? "¿Eliminar puesto?" : position ? "Editar puesto" : "Nuevo puesto"
+  const titulo = vista === "eliminar" ? "¿Eliminar puesto?" : position ? nombrePropio(position.name) : "Nuevo puesto"
   const subtitulo = position ? undefined : "Agrega un puesto al catálogo"
   const renombra = Boolean(position) && name.trim() !== "" && clave(name) !== clave(position?.name ?? "")
 
@@ -125,7 +125,7 @@ export function CapNewPositionDialog({
       <ModalViews view={vista} direction={vista === "eliminar" ? 1 : -1} focusOnEnter={vista === "eliminar"}>
         {vista === "eliminar" ? (
           <p className="text-body-md text-muted-foreground">
-            Se eliminará {position ? nombrePropio(position.name) : "el puesto"} con sus cursos requeridos. No se puede deshacer.
+            Se eliminará {position ? `«${nombrePropio(position.name)}»` : "el puesto"} con sus cursos requeridos. No se puede deshacer.
           </p>
         ) : (
           <div className="space-y-4">

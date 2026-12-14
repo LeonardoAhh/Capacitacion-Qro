@@ -59,10 +59,10 @@ export function useEvaluatorAssignments(enabled: boolean) {
   useAlCambiar(selectedAccount, (cuenta) => setDepartments(cuenta?.departamentos ?? []))
 
   const confirmDiscard = useCallback(() => notify.confirm({
-    title: "Descartar cambios",
+    title: "¿Descartar cambios?",
     description: "Las áreas de esta cuenta no se han guardado.",
     confirmLabel: "Descartar",
-    tone: "warning",
+    tone: "destructive",
     size: "xs",
   }), [])
 

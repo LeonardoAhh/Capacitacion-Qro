@@ -21,6 +21,7 @@ import {
 } from "@/lib/desempeno/cumplimiento"
 import { esElegibleParaPeriodo } from "@/lib/desempeno/elegibilidad"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { cargarRecepcionFisicos } from "@/lib/hooks/useRecepcionFisicos"
 
 export type { DeptCumplimiento, EmpleadoCumplimiento, EstatusEntrega, ResumenCumplimiento } from "@/lib/desempeno/cumplimiento"
 
@@ -64,11 +65,12 @@ export function useCumplimientoDesempeno(periodo: string) {
     // así que un periodo nuevo ya se ve cargando sin marcarlo aquí.
     const currentRequest = ++requestId.current
     try {
-      const [empRes, nuevoRes, evaluaciones, entregaRes] = await Promise.all([
+      const [empRes, nuevoRes, evaluaciones, entregaRes, recepcion] = await Promise.all([
         supabase.from("employees").select(COLUMNAS_EMPLEADO_CUMPLIMIENTO),
         supabase.from("nuevo_ingreso").select(COLUMNAS_NUEVO_INGRESO_CUMPLIMIENTO),
         cargarEvaluacionesDelPeriodo(periodo),
         supabase.from("desempeno_entregas").select(COLUMNAS_ENTREGA_CUMPLIMIENTO).eq("periodo", periodo),
+        cargarRecepcionFisicos(),
       ])
 
       if (empRes.error) throw new Error("Error cargando empleados: " + empRes.error.message)
@@ -77,6 +79,7 @@ export function useCumplimientoDesempeno(periodo: string) {
 
       const { grupos: groups, resumen: resumenPeriodo } = calcularCumplimiento({
         periodo,
+        recepcion,
         empleados: (empRes.data ?? []) as EmpleadoCumplimientoRow[],
         nuevosIngresos: (nuevoRes.data ?? []) as NuevoIngresoCumplimientoRow[],
         evaluaciones,

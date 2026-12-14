@@ -112,7 +112,7 @@ export function GrupoDialog({ open, grupo, departamentos, siguienteOrden, onClos
     onClose()
   }
 
-  const titulo = vista === "eliminar" ? "¿Eliminar grupo?" : grupo ? "Editar grupo" : "Nuevo grupo"
+  const titulo = vista === "eliminar" ? "¿Eliminar grupo?" : grupo ? grupo.name : "Nuevo grupo"
   const subtitulo = grupo ? undefined : "Agrega un grupo de evaluadores"
   const ocupados = new Set(grupo?.evaluadores.flatMap(evaluador => evaluador.numero_empleado ? [evaluador.numero_empleado] : []) ?? [])
 
@@ -124,7 +124,7 @@ export function GrupoDialog({ open, grupo, departamentos, siguienteOrden, onClos
       <ModalViews view={vista} direction={vista === "eliminar" ? 1 : -1} focusOnEnter={vista === "eliminar"}>
         {vista === "eliminar" ? (
           <p className="text-body-md text-muted-foreground">
-            Se eliminará el grupo {grupo?.name} con sus evaluadores. Las evaluaciones ya hechas conservan su evaluador. No se puede deshacer.
+            Se eliminará el grupo «{grupo?.name}» con sus evaluadores. Las evaluaciones ya hechas conservan su evaluador. No se puede deshacer.
           </p>
         ) : (
           <div className="space-y-6">
@@ -170,7 +170,12 @@ export function GrupoDialog({ open, grupo, departamentos, siguienteOrden, onClos
                       {grupo.evaluadores.map(evaluador => (
                         <EvaluadorRow key={evaluador.id} evaluador={evaluador} disabled={ocupado}
                           onPuesto={puesto => cambiar(() => actualizarPuestoEvaluador(evaluador.id, puesto))}
-                          onQuitar={() => cambiar(() => quitarEvaluador(evaluador.id))} />
+                          onQuitar={async () => await notify.confirm({
+                            title: "¿Quitar evaluador?",
+                            description: `«${nombrePropio(evaluador.nombre)}» sale del grupo. Las evaluaciones ya hechas conservan su evaluador.`,
+                            confirmLabel: "Quitar",
+                            tone: "destructive",
+                          }) && cambiar(() => quitarEvaluador(evaluador.id))} />
                       ))}
                     </ul>}
                 <PersonaPicker etiqueta="evaluador" ocupados={ocupados} disabled={ocupado}

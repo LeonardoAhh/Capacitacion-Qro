@@ -3,12 +3,12 @@ import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
-import { BadgeAlert, EllipsisVertical, PencilLine, Plus, Trash2 } from "lucide-react"
+import { BadgeAlert, EllipsisVertical, PencilLine, Plus } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -17,7 +17,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { TablePagination } from "@/components/ui/table-pagination"
 import { usePaginacion } from "@/lib/hooks/usePaginacion"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
-import { confirm } from "@/components/ui/confirm-dialog"
 import { useRole } from "@/lib/hooks"
 import { useReglasPromocionCRUD, type ReglaPromocionRow } from "@/lib/hooks/useReglasPromocionCRUD"
 import { cn } from "@/lib/utils"
@@ -35,10 +34,9 @@ interface AccionesProps {
   regla: ReglaPromocionRow
   disabled: boolean
   onEdit: (regla: ReglaPromocionRow) => void
-  onDelete: (regla: ReglaPromocionRow) => void
 }
 
-function ReglaMenu({ regla, disabled, onEdit, onDelete }: AccionesProps) {
+function ReglaMenu({ regla, disabled, onEdit }: AccionesProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -47,11 +45,8 @@ function ReglaMenu({ regla, disabled, onEdit, onDelete }: AccionesProps) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        {/* Eliminar vive en el pie de la ficha (design.md): el menú solo la abre. */}
         <DropdownMenuItem onSelect={() => onEdit(regla)}><PencilLine aria-hidden="true" />Editar</DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => onDelete(regla)} destructive>
-          <Trash2 aria-hidden="true" />Eliminar
-        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -102,24 +97,12 @@ export default function ReglasPromocionContent() {
   const buscar = (value: string) => { setFilter(value); setPage(1) }
   const paginacion = <TablePagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} label="Paginación de reglas" />
 
-  async function handleDelete(regla: ReglaPromocionRow) {
-    const ok = await confirm({
-      title: "Eliminar regla",
-      description: `Se eliminará la regla de «${nombrePropio(regla.puesto)}». Esta acción no se puede deshacer.`,
-      tone: "destructive",
-      confirmLabel: "Eliminar",
-    })
-    if (!ok) return
-    // El hook ya avisa si falla.
-    await eliminar(regla.id).catch(() => undefined)
-  }
-
   function toggle(regla: ReglaPromocionRow, activo: boolean) {
     void toggleActivo(regla.id, activo).catch(() => undefined)
   }
 
   const acciones = (regla: ReglaPromocionRow) => (
-    <ReglaMenu regla={regla} disabled={isReadOnly} onEdit={item => setDialog({ regla: item })} onDelete={item => void handleDelete(item)} />
+    <ReglaMenu regla={regla} disabled={isReadOnly} onEdit={item => setDialog({ regla: item })} />
   )
   const activa = (regla: ReglaPromocionRow) => (
     <Switch checked={regla.activo} onCheckedChange={value => toggle(regla, value)} disabled={isReadOnly}
@@ -202,7 +185,7 @@ export default function ReglasPromocionContent() {
 
       {dialog && (
         <PromReglaDialog open regla={dialog.regla} existingPuestos={reglas.map(regla => regla.puesto)}
-          isReadOnly={isReadOnly} onClose={() => setDialog(null)} onGuardar={guardar} />
+          isReadOnly={isReadOnly} onClose={() => setDialog(null)} onGuardar={guardar} onEliminar={eliminar} />
       )}
     </div>
   )

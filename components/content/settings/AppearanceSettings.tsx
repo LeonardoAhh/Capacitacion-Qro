@@ -13,7 +13,6 @@ import {
   isAccentTone,
   isContrastMode,
   isDarkPreset,
-  isDensity,
   isFontFamily,
   isLightPreset,
   LIGHT_PRESET_LABELS,
@@ -21,18 +20,15 @@ import {
   type AccentTone,
   type ContrastMode,
   type DarkPreset,
-  type Density,
   type FontSize,
   type LightPreset,
   type ThemeMode,
 } from "@/lib/theme/constants"
 import { cn } from "@/lib/utils"
-import { AppearancePreview } from "./AppearancePreview"
 import { SettingsGroup, SettingsRow } from "./SettingsPrimitives"
 import { Pista } from "@/components/ui/tooltip"
 
 const FONT_SIZES: Record<FontSize, string> = { small: "Pequeño", medium: "Normal", large: "Grande" }
-const DENSITIES: Record<Density, string> = { auto: "Automática", compact: "Compacta" }
 const CONTROL = "w-full sm:w-44"
 
 const THEME_MODES: { value: ThemeMode; icon: typeof Monitor }[] = [
@@ -42,25 +38,21 @@ const THEME_MODES: { value: ThemeMode; icon: typeof Monitor }[] = [
 ]
 
 const CONTRAST_MODES: ContrastMode[] = ["default", "strong"]
-const ACCENT_ORDER: AccentTone[] = ["blue", "indigo", "violet", "teal", "amber", "graphite", "navidad"]
+const ACCENT_ORDER: AccentTone[] = ["blue", "violet", "amber", "graphite", "navidad"]
 
 const LIGHT_PRESET_SWATCH: Record<LightPreset, string> = {
   graphite: "swatch-light-graphite",
-  warm: "swatch-light-warm",
   slate: "swatch-light-slate",
 }
 
 const DARK_PRESET_SWATCH: Record<DarkPreset, string> = {
   graphite: "swatch-dark-graphite",
-  vesper: "swatch-dark-vesper",
   obsidian: "swatch-dark-obsidian",
 }
 
 const LIGHT_ACCENT_SWATCH: Record<AccentTone, string> = {
   blue: "swatch-accent-light-blue",
-  indigo: "swatch-accent-light-indigo",
   violet: "swatch-accent-light-violet",
-  teal: "swatch-accent-light-teal",
   amber: "swatch-accent-light-amber",
   graphite: "swatch-accent-light-graphite",
   navidad: "swatch-accent-light-navidad",
@@ -68,9 +60,7 @@ const LIGHT_ACCENT_SWATCH: Record<AccentTone, string> = {
 
 const DARK_ACCENT_SWATCH: Record<AccentTone, string> = {
   blue: "swatch-accent-dark-blue",
-  indigo: "swatch-accent-dark-indigo",
   violet: "swatch-accent-dark-violet",
-  teal: "swatch-accent-dark-teal",
   amber: "swatch-accent-dark-amber",
   graphite: "swatch-accent-dark-graphite",
   navidad: "swatch-accent-dark-navidad",
@@ -119,11 +109,9 @@ function AccentPicker({
 export function AppearanceSettings() {
   const {
     themeMode,
-    resolvedTheme,
     contrast,
     fontFamily,
     fontSize,
-    density,
     reducedMotion,
     lightPreset,
     darkPreset,
@@ -133,7 +121,6 @@ export function AppearanceSettings() {
     setContrast,
     setFontFamily,
     setFontSize,
-    setDensity,
     setReducedMotion,
     setLightPreset,
     setDarkPreset,
@@ -142,17 +129,10 @@ export function AppearanceSettings() {
     resetTheme,
   } = useTheme()
 
-  const activePresetLabel = resolvedTheme === "dark"
-    ? DARK_PRESET_LABELS[darkPreset]
-    : LIGHT_PRESET_LABELS[lightPreset]
-  const activeAccentLabel = ACCENT_LABELS[resolvedTheme === "dark" ? darkAccent : lightAccent]
-
-  const previewSummary = `${resolvedTheme === "dark" ? "Oscuro" : "Claro"} · ${activePresetLabel} · ${activeAccentLabel}`
-
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <SettingsGroup title="General">
-        <SettingsRow label="Tema" description="Sistema sigue la preferencia de tu dispositivo.">
+        <SettingsRow label="Tema">
           <div role="group" aria-label="Modo de tema" className="flex items-center gap-1.5">
             {THEME_MODES.map(({ value, icon: Icon }) => {
               const selected = themeMode === value
@@ -179,7 +159,7 @@ export function AppearanceSettings() {
           </div>
         </SettingsRow>
 
-        <SettingsRow label="Contraste" description="Refuerza texto secundario y bordes en pantallas con reflejo.">
+        <SettingsRow label="Contraste" description="Más legible con reflejo.">
           <div role="group" aria-label="Nivel de contraste" className="flex items-center gap-1.5">
             {CONTRAST_MODES.map(mode => {
               const selected = contrast === mode
@@ -205,7 +185,7 @@ export function AppearanceSettings() {
           </div>
         </SettingsRow>
 
-        <SettingsRow label="Tipografía" description="Aplica a la interfaz; los formatos impresos mantienen Inter." htmlFor="font-family">
+        <SettingsRow label="Tipografía" description="Los impresos usan Inter." htmlFor="font-family">
           <Select value={fontFamily} onValueChange={value => { if (isFontFamily(value)) setFontFamily(value) }}>
             <SelectTrigger id="font-family" className={CONTROL}><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -227,18 +207,8 @@ export function AppearanceSettings() {
           </Select>
         </SettingsRow>
 
-        <SettingsRow label="Espacio entre elementos" description="Automática lo reduce en pantallas bajas." htmlFor="display-density">
-          <Select value={density} onValueChange={value => { if (isDensity(value)) setDensity(value) }}>
-            <SelectTrigger id="display-density" className={CONTROL}><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {Object.entries(DENSITIES).map(([value, label]) => (
-                <SelectItem key={value} value={value}>{label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </SettingsRow>
 
-        <SettingsRow label="Reducir animaciones" description="Menos movimiento al cambiar de pantalla." htmlFor="reduced-motion">
+        <SettingsRow label="Reducir animaciones" htmlFor="reduced-motion">
           <Switch id="reduced-motion" checked={reducedMotion} onCheckedChange={setReducedMotion} />
         </SettingsRow>
       </SettingsGroup>
@@ -251,7 +221,7 @@ export function AppearanceSettings() {
               {(Object.entries(LIGHT_PRESET_LABELS) as [LightPreset, string][]).map(([value, label]) => (
                 <SelectItem key={value} value={value}>
                   <span className="flex items-center gap-2">
-                    <span aria-hidden="true" className={cn("size-3.5 shrink-0 rounded-sm border border-border", LIGHT_PRESET_SWATCH[value])} />
+                    <span aria-hidden="true" className={cn("size-3.5 shrink-0 rounded-sm border border-input/60", LIGHT_PRESET_SWATCH[value])} />
                     <span>{label}</span>
                   </span>
                 </SelectItem>
@@ -259,7 +229,7 @@ export function AppearanceSettings() {
             </SelectContent>
           </Select>
         </SettingsRow>
-        <SettingsRow label="Color de acento" description="Botones principales y elementos seleccionados.">
+        <SettingsRow label="Color de acento">
           <AccentPicker
             label="Color de acento en tema claro"
             value={lightAccent}
@@ -277,7 +247,7 @@ export function AppearanceSettings() {
               {(Object.entries(DARK_PRESET_LABELS) as [DarkPreset, string][]).map(([value, label]) => (
                 <SelectItem key={value} value={value}>
                   <span className="flex items-center gap-2">
-                    <span aria-hidden="true" className={cn("size-3.5 shrink-0 rounded-sm border border-border", DARK_PRESET_SWATCH[value])} />
+                    <span aria-hidden="true" className={cn("size-3.5 shrink-0 rounded-sm border border-input/60", DARK_PRESET_SWATCH[value])} />
                     <span>{label}</span>
                   </span>
                 </SelectItem>
@@ -285,7 +255,7 @@ export function AppearanceSettings() {
             </SelectContent>
           </Select>
         </SettingsRow>
-        <SettingsRow label="Color de acento" description="Botones principales y elementos seleccionados.">
+        <SettingsRow label="Color de acento">
           <AccentPicker
             label="Color de acento en tema oscuro"
             value={darkAccent}
@@ -295,7 +265,6 @@ export function AppearanceSettings() {
         </SettingsRow>
       </SettingsGroup>
 
-      <AppearancePreview summary={previewSummary} />
 
       <div>
         <Button type="button" variant="ghost" size="sm" onClick={resetTheme}>

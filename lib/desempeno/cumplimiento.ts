@@ -1,6 +1,7 @@
 import { normalizarPeriodoDesempeno } from "@/lib/catalogo"
 import { esElegibleParaPeriodo, esPeriodoSemestral } from "@/lib/desempeno/elegibilidad"
 import { periodoVigenteParaEmpleado, type OrigenEmpleado } from "@/lib/desempeno/periodo-empleado"
+import type { RecepcionFisicos } from "@/lib/desempeno/ventana-entrega"
 
 /**
  * Cumplimiento de evaluaciones de un periodo, sin acceso a datos: lo usan la página de
@@ -120,8 +121,9 @@ const compararPorNumero = (a: EmpleadoCumplimiento, b: EmpleadoCumplimiento) => 
   return a.numero.localeCompare(b.numero, "es", { numeric: true })
 }
 
-export function calcularCumplimiento({ periodo, empleados, nuevosIngresos, evaluaciones, entregas }: {
+export function calcularCumplimiento({ periodo, recepcion, empleados, nuevosIngresos, evaluaciones, entregas }: {
   periodo: string
+  recepcion: RecepcionFisicos
   empleados: EmpleadoCumplimientoRow[]
   nuevosIngresos: NuevoIngresoCumplimientoRow[]
   /** Ya filtradas al periodo (ver `evaluacionesDelPeriodo`). */
@@ -153,7 +155,7 @@ export function calcularCumplimiento({ periodo, empleados, nuevosIngresos, evalu
   const personas: EmpleadoCumplimiento[] = []
   for (const { registro: emp, origen } of registros.values()) {
     const numero = emp.numero!
-    const asignacion = periodoVigenteParaEmpleado(origen, emp.fecha_ingreso)
+    const asignacion = periodoVigenteParaEmpleado(origen, emp.fecha_ingreso, recepcion)
     // El semestre muestra también a los no elegibles como «No aplica».
     // El mensual sólo incluye a quienes Evaluar asignaría a ese modo.
     if (esSemestral ? origen !== "planta" : asignacion.modo !== "mensuales") continue

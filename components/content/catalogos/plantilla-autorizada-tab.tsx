@@ -100,8 +100,8 @@ export function PlantillaAutorizadaTab({ catalogo }: { catalogo: CatalogoAdmin |
 
   async function quitar(fila: PlantillaAdmin) {
     const ok = await notify.confirm({
-      title: `Quitar ${nombrePropio(fila.puesto)}`,
-      description: `Sale de la plantilla de ${nombrePropio(fila.area.name)}. El puesto sigue en el catálogo.`,
+      title: "¿Quitar puesto?",
+      description: `«${nombrePropio(fila.puesto)}» sale de la plantilla de ${nombrePropio(fila.area.name)}. El puesto sigue en el catálogo.`,
       confirmLabel: "Quitar",
       size: "xs",
       tone: "destructive",

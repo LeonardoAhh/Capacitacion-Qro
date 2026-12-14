@@ -123,11 +123,10 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
 
   const descartar = async () => {
     const confirmado = await notify.confirm({
-      title: "Descartar fotos",
-      description: `Se borrarán ${plural(elegidas.length, "foto", "fotos")} de la bandeja. No se pueden recuperar.`,
-      confirmLabel: "Descartar",
+      title: "¿Eliminar fotos?",
+      description: `Se eliminarán ${plural(elegidas.length, "foto", "fotos")} de la bandeja. No se puede deshacer.`,
+      confirmLabel: "Eliminar",
       tone: "destructive",
-      appearance: "minimal",
     })
     if (!confirmado) return
     setDescartando(true)
@@ -180,7 +179,7 @@ export function WalkInbox({ capturas, cargando, error, findings, onReload, onFin
       <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
         <Button type="button" variant="outline" size="sm" disabled={!elegidas.length || descartando} loading={descartando}
           onClick={() => void descartar()}>
-          <Trash2 aria-hidden="true" />Descartar
+          <Trash2 aria-hidden="true" />Eliminar
         </Button>
         <Button type="button" variant="outline" size="sm" disabled={!elegidas.length || excede}
           onClick={() => setCerrando({ fotos: [...elegidas].sort((a, b) => a.tomadaEn.localeCompare(b.tomadaEn)), area: areaDominante(elegidas) })}>

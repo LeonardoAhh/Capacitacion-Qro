@@ -112,9 +112,9 @@ export function PromExamDialog({
   async function borrar() {
     if (disabled) return
     const confirmed = await notify.confirm({
-      title: "Borrar examen",
-      description: `Se eliminará la calificación de examen de ${nombrePropio(empleado.nombre)}.`,
-      confirmLabel: "Borrar",
+      title: "¿Eliminar examen?",
+      description: `Se eliminará la calificación de examen de ${nombrePropio(empleado.nombre)}. No se puede deshacer.`,
+      confirmLabel: "Eliminar",
       tone: "destructive",
     })
     if (!confirmed) return

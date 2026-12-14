@@ -315,14 +315,6 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
       "¿Cómo genero el reporte de Salud Ocupacional?",
     ],
   },
-  {
-    prefijo: "/ajustes",
-    preguntas: [
-      "¿Cómo cambio la paleta y el color de acento?",
-      "¿Para qué sirve el modo de contraste alto?",
-      "¿Dónde activo el modo compacto en monitores bajos?",
-    ],
-  },
 ]
 
 const SUGERENCIAS_GENERALES: readonly string[] = [

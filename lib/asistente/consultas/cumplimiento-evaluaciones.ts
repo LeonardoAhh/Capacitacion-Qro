@@ -18,7 +18,7 @@ import {
   type NuevoIngresoCumplimientoRow,
 } from "@/lib/desempeno/cumplimiento"
 import { periodoAEvaluar } from "@/lib/desempeno/periodo-empleado"
-import { getVentanaEntrega } from "@/lib/desempeno/ventana-entrega"
+import { getVentanaEntrega, leerRecepcionFisicos } from "@/lib/desempeno/ventana-entrega"
 import { diasEntre, fechaHoyIso, leerTodas, normalizar, type ToolDefinition } from "./base"
 
 export const pendienteDeEntrega = (p: EmpleadoCumplimiento) => p.estatus === "pendiente"
@@ -31,7 +31,8 @@ export const departamentoDe = (p: EmpleadoCumplimiento) => p.departamento?.trim(
  * consulta del asistente y su exportación a Excel o PDF.
  */
 export async function cargarAvanceEvaluaciones(supabase: SupabaseClient, modo: PeriodoModo) {
-  const periodo = periodoAEvaluar(modo)
+  const recepcion = await leerRecepcionFisicos(supabase)
+  const periodo = periodoAEvaluar(modo, recepcion)
   const patron = patronAnioPeriodo(periodo)
 
   const [empleados, nuevosIngresos, evaluaciones, entregas, departamentos, grupos, evaluadores] = await Promise.all([
@@ -62,6 +63,7 @@ export async function cargarAvanceEvaluaciones(supabase: SupabaseClient, modo: P
 
   const { personas, resumen } = calcularCumplimiento({
     periodo,
+    recepcion,
     empleados,
     nuevosIngresos,
     evaluaciones: evaluacionesDelPeriodo(evaluaciones, periodo),
@@ -88,6 +90,7 @@ export async function cargarAvanceEvaluaciones(supabase: SupabaseClient, modo: P
 
   return {
     periodo,
+    recepcion,
     modo,
     personas,
     elegibles: personas.filter(p => p.estatus !== "no_aplica"),
@@ -155,7 +158,7 @@ export const cumplimientoEvaluaciones: ToolDefinition = {
   execute: async (args, { supabase, role }) => {
     const modo = args.modalidad === "mensuales" ? "mensuales" : "semestrales"
     const avance = await cargarAvanceEvaluaciones(supabase, modo)
-    const { periodo, personas, elegibles, resumen, responsables, generales, evaluaA, responsablesDe } = avance
+    const { periodo, recepcion, personas, elegibles, resumen, responsables, generales, evaluaA, responsablesDe } = avance
     const filtro = filtrarAvance(
       avance,
       typeof args.departamento === "string" ? args.departamento : "",
@@ -242,7 +245,7 @@ export const cumplimientoEvaluaciones: ToolDefinition = {
       return { periodo, error: "No encontré ese departamento o evaluador en el periodo." }
     }
 
-    const ventana = getVentanaEntrega(periodo)
+    const ventana = getVentanaEntrega(periodo, recepcion)
     return {
       periodo,
       modalidad: modo,

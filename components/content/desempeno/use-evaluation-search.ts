@@ -223,12 +223,11 @@ export function useEvaluationSearch() {
   const confirmDiscard = useCallback(async () => {
     if (!hasUnsavedChanges) return true;
     return confirm({
-      title: "Cambios sin guardar",
+      title: "¿Descartar cambios?",
       description: "Si continúas, se perderá la captura que todavía no has guardado.",
-      confirmLabel: "Descartar cambios",
+      confirmLabel: "Descartar",
       cancelLabel: "Seguir capturando",
       tone: "destructive",
-      appearance: "minimal",
     });
   }, [hasUnsavedChanges]);
 

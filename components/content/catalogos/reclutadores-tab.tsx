@@ -15,6 +15,8 @@ import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { TabsToolbar } from "@/components/ui/tabs-toolbar"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
+import { useAutosave } from "@/lib/hooks/useAutosave"
+import { SaveStatus } from "@/components/ui/save-status"
 import { notify } from "@/lib/notify"
 import { nombreEnPase } from "@/lib/reclutamiento/pase-entrevista"
 import { guardarReclutador, listarReclutadoresAdmin, type DatosReclutador, type ReclutadorAdmin } from "@/lib/reclutamiento/reclutadores"
@@ -116,6 +118,14 @@ function ReclutadorDialog({ reclutador, onClose, onGuardado }: {
   const [datos, setDatos] = useState<DatosReclutador>(NUEVO)
   const [error, setError] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
+  // Edición: como las fichas, cada cambio se guarda solo; sin botón Guardar.
+  const autosave = useAutosave<DatosReclutador>(async valor => {
+    if (nuevo || !reclutador) return false
+    const { error: problema } = await guardarReclutador(reclutador.id, valor)
+    setError(problema ?? null)
+    if (!problema) await onGuardado()
+    return !problema
+  })
 
   useAlCambiar(reclutador, actual => {
     if (!actual) return
@@ -124,24 +134,36 @@ function ReclutadorDialog({ reclutador, onClose, onGuardado }: {
       en_metricas: actual.en_metricas, activo: actual.activo,
     })
     setError(null)
+    autosave.reset()
   })
 
   const cambiar = (cambios: Partial<DatosReclutador>) => {
-    setDatos(previo => ({ ...previo, ...cambios }))
-    setError(null)
+    const siguiente = { ...datos, ...cambios }
+    setDatos(siguiente)
+    if (nuevo) { setError(null); return }
+    const falta = !siguiente.nombre.trim() ? "Falta el nombre" : !siguiente.nombre_corto.trim() ? "Falta el nombre corto" : null
+    setError(falta)
+    if (falta) autosave.reset()
+    else autosave.schedule(siguiente)
+  }
+
+  const cerrar = () => {
+    void autosave.flush()
+    onClose()
   }
 
   async function guardar() {
     setGuardando(true)
-    const { error: problema } = await guardarReclutador(nuevo || !reclutador ? null : reclutador.id, datos)
+    const { error: problema } = await guardarReclutador(null, datos)
     setGuardando(false)
     if (problema) { setError(problema); return }
-    notify.success(nuevo ? "Reclutador agregado" : "Reclutador actualizado")
+    notify.success("Reclutador agregado")
     await onGuardado()
     onClose()
   }
 
-  const titulo = nuevo ? "Agregar reclutador" : "Editar reclutador"
+  // Edición: el título es el registro, como en las fichas.
+  const titulo = nuevo || !reclutador ? "Agregar reclutador" : nombrePropio(reclutador.nombre)
   const interruptor = (sufijo: string, etiqueta: string, ayuda: string, valor: boolean, cambio: (v: boolean) => void) => (
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
@@ -153,8 +175,9 @@ function ReclutadorDialog({ reclutador, onClose, onGuardado }: {
   )
 
   return (
-    <ResponsiveShell open={abierto} onClose={onClose} size="sm" title={titulo}>
-      <ModalHeader title={titulo} onClose={onClose} />
+    <ResponsiveShell open={abierto} onClose={cerrar} size="sm" title={titulo}>
+      <ModalHeader title={titulo} onClose={cerrar}
+        aside={nuevo ? undefined : <SaveStatus status={error ? "error" : autosave.status} error={error ?? undefined} />} />
       <ModalBody className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor={`${id}-nombre`}>Nombre completo</Label>
@@ -175,9 +198,9 @@ function ReclutadorDialog({ reclutador, onClose, onGuardado }: {
         </div>
         {interruptor("metricas", "Cuenta en Indicadores", "Sus contrataciones y candidatos entran a las metas y resúmenes.", datos.en_metricas, en_metricas => cambiar({ en_metricas }))}
         {interruptor("activo", "Activo", "Apagado: ya no aparece para elegirlo; lo ya registrado lo conserva.", datos.activo, activo => cambiar({ activo }))}
-        {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+        {nuevo && error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
       </ModalBody>
-      <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} confirmLabel={nuevo ? "Agregar" : "Guardar"} saving={guardando} />
+      {nuevo && <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} confirmLabel="Agregar" saving={guardando} />}
     </ResponsiveShell>
   )
 }

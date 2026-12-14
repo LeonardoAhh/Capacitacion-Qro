@@ -15,7 +15,7 @@ export function WorkspaceContainer({ className, fullWidth = false, ...props }: W
     <div
       className={cn(
         "mx-auto w-full px-4 sm:px-6 lg:px-8",
-        fullWidth ? "max-w-none" : "max-w-[var(--workspace-max-width)]",
+        fullWidth ? "max-w-none" : "max-w-(--workspace-max-width)",
         className,
       )}
       {...props}

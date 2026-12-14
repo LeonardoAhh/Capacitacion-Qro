@@ -181,9 +181,9 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
 
   const vaciar = async () => {
     const ok = await notify.confirm({
-      title: "Vaciar la lista",
+      title: "¿Quitar todos?",
       description: `Se quitarán ${filas.length} ${filas.length === 1 ? "registro" : "registros"} sin guardar.`,
-      confirmLabel: "Vaciar",
+      confirmLabel: "Quitar",
       tone: "destructive",
     })
     if (ok) {

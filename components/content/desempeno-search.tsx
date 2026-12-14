@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { EvaluationWorkspace } from "./desempeno/workspace";
+import { AvisoCierreRecepcion } from "./desempeno/aviso-cierre-recepcion";
 import { useEvaluationSearch } from "./desempeno/use-evaluation-search";
 import { SearchPanel } from "./desempeno/search-panel";
 import { PendingSummary } from "./desempeno/pending-summary";
@@ -108,11 +109,10 @@ function DesempenoSearchContent() {
   const quitarLasFirmas = async () => {
     if (!evaluacionGuardada) return;
     const confirmed = await notify.confirm({
-      title: "Quitar firmas",
+      title: "¿Quitar firmas?",
       description: "Se borran las firmas de evaluador, colaborador y Recursos Humanos para poder corregir. Después hay que volver a firmar.",
-      confirmLabel: "Quitar firmas",
+      confirmLabel: "Quitar",
       tone: "destructive",
-      appearance: "minimal",
     });
     if (!confirmed) return;
     try {
@@ -187,6 +187,7 @@ function DesempenoSearchContent() {
   return <TooltipProvider>
     <EvaluationWorkspace start={data ? start : undefined} actions={data ? actions : undefined}>
 
+      {!data && <AvisoCierreRecepcion />}
       {!data && <PracticeNotice onPractice={() => setGuiaOpen(true)} />}
       {!data && <SearchPanel context={context} actions={<>
         {start}{actions}

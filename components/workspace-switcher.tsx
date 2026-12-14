@@ -11,9 +11,10 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { AppMark } from "@/components/app-transition"
 import { cn } from "@/lib/utils"
-import { APP_NAME, COMPANY_NAME } from "@/lib/constants/company"
+import { APP_NAME } from "@/lib/constants/company"
 import { WORKSPACE_OPTIONS, type WorkspaceId } from "@/lib/navigation"
 import { useRole } from "@/lib/hooks/useRole"
+import { ROLE_POLICIES } from "@/lib/constants/roles"
 
 const WORKSPACE_ICON = { training: GraduationCap, safety: HardHat, recruitment: UserSearch } satisfies Record<WorkspaceId, unknown>
 
@@ -31,13 +32,15 @@ interface WorkspaceBrandProps {
 }
 
 /**
- * Encabezado de la barra lateral: logo, nombre del espacio actual y subtítulo de empresa.
+ * Encabezado de la barra lateral: logo, nombre del espacio actual y rol de quien usa la app
+ * (el evaluador ve empresa y app).
  * Si el rol tiene más de un espacio, abre el selector debajo.
  */
 export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, onChanged }: WorkspaceBrandProps) {
-  const { workspaces, isEvaluador } = useRole()
+  const { workspaces, isEvaluador, role, loading } = useRole()
   const title = isEvaluador ? "ViñoPlastic" : workspaceLabel(workspace)
-  const subtitle = isEvaluador ? APP_NAME : COMPANY_NAME
+  // Mientras carga, el rol es el de respaldo: no se muestra para no enseñar uno equivocado.
+  const subtitle = isEvaluador ? APP_NAME : loading ? null : ROLE_POLICIES[role].label
   const canSwitch = Boolean(onWorkspaceChange) && workspaces.length > 1
   const [isOpen, setIsOpen] = useState(false)
   const openedByHoverRef = useRef(false)
@@ -81,12 +84,8 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
     <>
       <AppMark className="size-6 shrink-0" />
       <span className="flex min-w-0 flex-1 flex-col text-left">
-        <span className="flex min-w-0 items-center gap-1.5 text-label-sm text-foreground">
-          {/* Punto con el tono del espacio: el mismo de la raya de la fila activa. */}
-          {!isEvaluador && <span data-workspace={workspace} aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-workspace" />}
-          <span className="truncate">{title}</span>
-        </span>
-        <span className="truncate text-body-sm text-muted-foreground">{subtitle}</span>
+        <span className="truncate text-label-sm text-foreground">{title}</span>
+        {subtitle && <span className="truncate text-body-sm text-muted-foreground">{subtitle}</span>}
       </span>
     </>
   )

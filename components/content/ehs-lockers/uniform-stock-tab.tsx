@@ -968,6 +968,14 @@ export function UniformStockTab({
   }
 
   const handleDelete = async (id: string) => {
+    const row = stock.find(item => item.id === id)
+    const ok = await notify.confirm({
+      title: "¿Eliminar talla?",
+      description: row ? `Se eliminará «${row.articulo} talla ${row.talla}» del inventario. No se puede deshacer.` : "Se eliminará del inventario. No se puede deshacer.",
+      confirmLabel: "Eliminar",
+      tone: "destructive",
+    })
+    if (!ok) return
     try {
       await deleteUniformStockItem(id)
       setRemovedStockIds(prev => new Set(prev).add(id))

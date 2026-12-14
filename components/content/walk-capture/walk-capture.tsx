@@ -119,11 +119,10 @@ export function WalkCapture() {
   const confirmarBorrado = async () => {
     if (!abierta) return
     const confirmado = await notify.confirm({
-      title: "Borrar foto",
-      description: "La foto se borrará del teléfono y de la bandeja del equipo.",
-      confirmLabel: "Borrar",
+      title: "¿Eliminar foto?",
+      description: "Se eliminará del teléfono y de la bandeja del equipo. No se puede deshacer.",
+      confirmLabel: "Eliminar",
       tone: "destructive",
-      appearance: "minimal",
     })
     if (!confirmado) return
     try {

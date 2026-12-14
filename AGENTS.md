@@ -14,7 +14,7 @@ Material 3 Expressive, adaptado:
 - Color: contenedor tonal (--primary-container) para la ruta activa, el apartado activo y el botón secondary.
 - Tipografía y elevación: sin cambios (Sofia Sans, pesos 400/500/600, hairline + sombra floating).
 
-Override aplicado en ViñoPlastic: la aplicación tiene paletas de tema claro y oscuro. Paleta Planta (identidad de la marca): papel técnico casi neutro y tinta grafito en claro; grafito casi neutro en oscuro; nunca blanco ni negro puro. Los tintes se quedan en 3–8% de saturación: más se ve amarillo (claro) o azul (oscuro). El --primary es el navy de ViñoPlastic: #0b2c6b en claro y su versión clara #9db8f2 en oscuro; acciones y estados seleccionados usan ese token. El cian de la marca (--ring) es solo para foco y selección de texto.
+Override aplicado en ViñoPlastic: la aplicación tiene paletas de tema claro y oscuro. Paleta Planta (identidad de la marca): lienzo frío claro (#f6f8f9), tarjetas casi blancas (#fcfdfd), bordes y hover con un toque azul (#d0dae2, #e4edf6) y tinta grafito azulada en claro; grafito casi neutro en oscuro; nunca blanco ni negro puro. En claro nunca tintes cálidos: se leen amarillos. En oscuro el tinte se queda en 3–8%: más se ve azul. El --primary es el navy de ViñoPlastic: #0b2c6b en claro y su versión clara #9db8f2 en oscuro; acciones y estados seleccionados usan ese token. El cian de la marca (--ring) es solo para foco y selección de texto.
 La preferencia de tema admite claro, oscuro y sistema. Sistema sigue la preferencia de color del dispositivo y se aplica antes de hidratar; si cambia mientras está seleccionado, la interfaz se actualiza sin reemplazar esa preferencia.
 
 2. Stack esperado
@@ -39,25 +39,25 @@ Si el proyecto difiere de esto, pregunta antes de añadir dependencias nuevas.
 3. Tokens (valores canónicos)
 3.1 Color
 css
-/* Tema claro (Planta: papel técnico casi neutro) */
---background:        #f2f1f0;
---foreground:        #1c1e21;
---card:              #fbfaf9;
---popover:           #fbfaf9;
+/* Tema claro (Planta: lienzo frío claro, tarjetas casi blancas, bordes y hover con toque azul) */
+--background:        #f6f8f9;
+--foreground:        #0f1419;
+--card:              #fcfdfd;
+--popover:           #fcfdfd;
 --primary:           #0b2c6b;   /* navy de ViñoPlastic */
 --primary-foreground:#ffffff;
 --primary-text:      #1c4a9c;   /* navy como texto o ícono: usa text-primary-text, nunca text-primary */
 --primary-container: color-mix(primary 12%, card);   /* tonal M3: bg-primary-container + text-primary-text; hover al 15% */
---secondary:         #dddcd9;
---muted:             #e8e7e5;
---muted-foreground:  #4c4a47;
---accent:            var(--secondary);
+--secondary:         #dbdbdb;
+--muted:             #e5e5e6;
+--muted-foreground:  #4a4a4a;
+--accent:            #e4edf6;   /* hover y fila activa de la barra lateral */
 --accent-foreground: var(--foreground);
 --destructive:       #a82116;
---border:            #cdccc8;   /* hairline de tarjetas y divisores (decorativo) */
---input:             #83817c;   /* borde de campos: 3:1 (WCAG 1.4.11) */
+--border:            #d0dae2;   /* hairline de tarjetas y divisores (decorativo) */
+--input:             #808080;   /* borde de campos: 3:1 (WCAG 1.4.11) */
 --ring:              #0086bb;   /* cian de la marca: foco y selección de texto, 3:1 o más */
---sidebar:           var(--card);
+--sidebar:           var(--background);
 --chart-1:           #0e7c71;   /* Turquesa (12 tonos exclusivos de gráficas, >= 4.5:1 AA) */
 --chart-2:           #603acb;   /* Violeta */
 --chart-3:           #836b0b;   /* Ocre */
@@ -79,7 +79,7 @@ css
 --background:        #121315;
 --foreground:        #e8eaec;
 --card:              #1c1d1f;
---popover:           #18191b;
+--popover:           #222326;
 --primary:           #9db8f2;   /* navy de la marca aclarado para leerse en oscuro */
 --primary-foreground:#121315;
 --primary-text:      #a9c1ee;
@@ -93,7 +93,7 @@ css
 --border:            #393b3f;
 --input:             #6d7076;
 --ring:              #2bb7ee;   /* cian de la marca */
---sidebar:           var(--card);
+--sidebar:           var(--background);
 --chart-1:           #41d2c4;
 --chart-2:           #a488f2;
 --chart-3:           #e7c640;
@@ -177,7 +177,7 @@ Resumen de evaluación pendiente: max-width: 960px, centrado dentro del workspac
 
 Gutters del workspace: 16px móvil → 24px tablet → 32px laptop+.
 
-Frame del workspace: la barra lateral es el panel de la máquina (`bg-background`); header y `main` forman una sola bandeja de trabajo apenas hundida (`--workspace-tray`, medio tono bajo el fondo: 2% hacia el texto en claro, 18% hacia el negro en oscuro, calculada con color-mix para seguir a los presets; en oscuro baja hacia el negro). En escritorio, `.workspace-frame` envuelve header y `main` con hairline de 1px (`--border`), radio de panel (`--radius-stage`, 14px), sombra interior `--workspace-tray-shadow` y margen compacto `--workspace-stage-gap` (8px) arriba, a la derecha y abajo (y a la izquierda cuando la barra lateral está oculta); el header no tiene fondo propio ni línea inferior. El panel derecho (asistente, avisos) es otra bandeja igual con su encabezado adentro. `main` es el único que hace scroll y las `Card` (`bg-card`, `--floating-shadow`) resaltan sobre la bandeja. En login se conserva un panel elevado `bg-card` con hairline de 1px y radio de tarjeta. En móvil no hay bandeja enmarcada: el header queda fijo arriba con su fondo y borde inferior, y main ocupa todo el ancho debajo.
+Frame del workspace: la barra lateral es el panel de la máquina (`bg-background`); header y `main` forman una sola bandeja de trabajo apenas hundida (`--workspace-tray`, medio tono bajo el fondo: 3% hacia el texto en claro, 18% hacia el negro en oscuro, calculada con color-mix para seguir a los presets; en oscuro baja hacia el negro). En escritorio, `.workspace-frame` envuelve header y `main` con hairline de 1px (`--border`), radio de panel (`--radius-stage`, 14px), sombra interior `--workspace-tray-shadow` y margen compacto `--workspace-stage-gap` (8px) arriba, a la derecha y abajo (y a la izquierda cuando la barra lateral está oculta); el header no tiene fondo propio ni línea inferior. El panel derecho (asistente, avisos) es otra bandeja igual con su encabezado adentro. `main` es el único que hace scroll y las `Card` (`bg-card`, `--floating-shadow`) resaltan sobre la bandeja. En login se conserva un panel elevado `bg-card` con hairline de 1px y radio de tarjeta. En móvil no hay bandeja enmarcada: el header queda fijo arriba con su fondo y borde inferior, y main ocupa todo el ancho debajo.
 
 Movimiento del workspace (se apaga con "reducir movimiento"): extrusión, la firma de movimiento de Planta, con resortes de M3 Expressive para lo que cambia de posición o forma (indicador de apartados, tolva del logo, menú táctil, cambio de forma al presionar; la barra lateral cambia de ancho con --motion-ease-out). El rebote corto de esos resortes es intencional: el aviso bounce-easing de impeccable detect sobre --motion-ease-spring es una excepción aprobada. El contenido de cada página entra con un corrimiento lateral corto (page-enter, 12px, 320ms) y sus Cards se "extruyen" en cascada con un barrido de izquierda a derecha (card-enter, clip-path, 360ms), sin mover el layout. Las Cards clicables (Card interactive u onClick) y las filas con onClick se elevan al pasar el mouse (--floating-shadow-hover). La barra lateral abre y cierra con un resorte suave (--motion-ease-spring, 380ms).
 
@@ -234,7 +234,8 @@ Tablas (components/ui/table.tsx): el wrapper usa overflow-x-auto overflow-y-hidd
 DataTable (components/ui/data-table.tsx, TanStack Table v9): useDataTableVisibility + useDataTable + DataTable + DataTableColumnsMenu. Menú "Columnas" en la barra para ocultar columnas, recordado por tabla; dos tablas con las mismas columnas comparten una visibilidad. loadingRows para el estado de carga. La vista sigue filtrando y paginando. Encabezado igual al resto (eyebrow sobre bg-muted/50); celda de acciones con py-0. En uso en Plantilla y Categorías.
 TapMenu (components/ui/tap-menu.tsx, sobre DropdownMenu de Radix): acciones rápidas, solo escritorio. Botón transparente como la lupa del header, con un + que gira a × y abre de 3 a 6 filas-tarjeta (ícono, nombre, description y shortcut opcionales) debajo, alineadas a la derecha, con la pantalla desenfocada salvo un hueco sobre el botón. Filas entran cada 35 ms y salen juntas en 150 ms; sin movimiento con reduced motion. Montado en el header por QuickActions (components/quick-actions.tsx): cada workspace define sus acciones y cada una abre su modal en la página actual; la primera vez lo explica un TourPopover. Actas, incumplimientos, retardos y omisiones se capturan solo desde su asistente (Incidencias): sus páginas de Registros ya no tienen botón de crear. Para listas largas, casillas o submenús, DropdownMenu.
 Spinner (components/ui/spinner.tsx): único indicador de carga. Cuadrícula 3×3 que se llena y vacía en orden de dither, en currentColor; es un SVG y toma el tamaño de ícono (size-4 por defecto, el de los íconos dentro de Button). Sin label es decorativo; con label se anuncia. Button loading ya lo usa. No usar Loader2/LoaderCircle con animate-spin. Excepciones: recargar (RefreshCw), SaveStatus y NoticeIcon.
-Barras internas (SectionNavLayout, Ajustes, Novedades): apartados siempre en orden alfabético A-Z; lo ordena el componente, no el arreglo.
+Barras internas (SectionNavLayout, ModalNavLayout, Novedades): apartados siempre en orden alfabético A-Z; lo ordena el componente, no el arreglo.
+Ajustes es un modal (ResponsiveShell 2xl + ModalNavLayout, components/content/settings/settings-dialog.tsx), no una página: lo abre abrirAjustes() de lib/ajustes.ts; /ajustes redirige al inicio con el modal abierto. Dentro, los grupos no llevan tarjeta y las ayudas son de una frase corta o ninguna.
 Tablas paginadas: las filas por página las da useFilasQueCaben(PAGE_SIZE) (lib/hooks), con su ref en la Card de la tabla (DataTable: prop tablaRef): caben las que permite el alto de main en escritorio (mínimo 5); PAGE_SIZE queda como respaldo en el teléfono. Excepción: listas que reparten una paginación entre varias tablas (Cumpleaños, Categorías) usan PAGE_SIZE fijo.
 Combobox (components/ui/combobox.tsx): un valor de una lista larga o buscada (cursos, empleados). Mismo botón que Select; abre buscador + lista con flechas y Enter. Filtro local sin acentos por defecto (máx. 50 visibles) o búsqueda en servidor con onQueryChange/loading/error. No vuelvas a armar Popover + Input + lista a mano.
 

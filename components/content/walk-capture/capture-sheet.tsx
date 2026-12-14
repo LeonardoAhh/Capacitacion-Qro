@@ -107,7 +107,7 @@ export function CaptureSheet({ captura, estado, onAreaChange, onNoteChange, onDe
       <ModalFooter
         onConfirm={cerrar}
         confirmLabel="Listo"
-        secondaryAction={{ label: "Borrar foto", icon: <Trash2 aria-hidden="true" />, variant: "outline", onClick: onDelete }}
+        secondaryAction={{ label: "Eliminar foto", icon: <Trash2 aria-hidden="true" />, variant: "outline", onClick: onDelete }}
       />
     </ResponsiveShell>
   )

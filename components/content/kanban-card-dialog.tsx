@@ -16,12 +16,12 @@ import { ModalViews } from "@/components/ui/modal-views"
 import { cn } from "@/lib/utils"
 import {
   KANBAN_COLUMNAS, limpiarAlEscribir, normalizarTarjeta, normalizarTexto, KANBAN_PRIORIDADES, KANBAN_REPETICIONES, KANBAN_TIPOS, MAX_COLABORADORES, TIPOS_POR_TABLERO, MAX_DESCRIPCION, MAX_TITULO, validarContenido, validarTarjeta,
-  type DatosTarjeta, type KanbanEstado, type KanbanMiembro, type KanbanPrioridad, type KanbanRepeticion, type KanbanTarjeta, type KanbanTipo,
+  type DatosTarjeta, type KanbanEstado, type KanbanMiembro, type KanbanPrioridad, type KanbanRepeticion, type KanbanTipo,
 } from "@/lib/kanban"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
+/** Alta de una tarjeta en 2 pasos; editar es la ficha (KanbanCardRecord). */
 interface KanbanCardDialogProps {
-  tarjeta: KanbanTarjeta | null
   /** Columna inicial para tarjetas nuevas. */
   estadoInicial: KanbanEstado
   /** Datos de partida para una tarjeta nueva (desde otro módulo). */
@@ -221,23 +221,23 @@ export function KanbanSeguimientoFields({ form, update, miembros, invalid }: {
   )
 }
 
-export function KanbanCardDialog({ tarjeta, estadoInicial, base = null, miembros, tipos, onClose, onSave }: KanbanCardDialogProps) {
+export function KanbanCardDialog({ estadoInicial, base = null, miembros, tipos, onClose, onSave }: KanbanCardDialogProps) {
   const [form, setForm] = useState<DatosTarjeta>(base ?? {
-    tipo: tarjeta?.tipo ?? "actividad",
-    estado: tarjeta?.estado ?? estadoInicial,
-    prioridad: tarjeta?.prioridad ?? "media",
-    responsable_id: tarjeta?.responsable_id ?? null,
-    titulo: tarjeta?.titulo ?? "",
-    descripcion: tarjeta?.descripcion ?? "",
-    fecha_inicio: tarjeta?.fecha_inicio ?? null,
-    fecha_limite: tarjeta?.fecha_limite ?? null,
-    repeticion: tarjeta?.repeticion ?? "ninguna",
-    colaboradores: tarjeta?.colaboradores ?? [],
+    tipo: "actividad",
+    estado: estadoInicial,
+    prioridad: "media",
+    responsable_id: null,
+    titulo: "",
+    descripcion: "",
+    fecha_inicio: null,
+    fecha_limite: null,
+    repeticion: "ninguna",
+    colaboradores: [],
   })
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [step, setStep] = useState<Paso>(1)
-  const title = tarjeta ? "Editar tarjeta" : "Nueva tarjeta"
+  const title = "Nueva tarjeta"
 
   function update<K extends keyof DatosTarjeta>(field: K, value: DatosTarjeta[K]) {
     setForm(current => ({ ...current, [field]: value }))
@@ -309,7 +309,7 @@ export function KanbanCardDialog({ tarjeta, estadoInicial, base = null, miembros
       </form>
       <ModalFooter onCancel={step === 1 ? onClose : () => goTo(1)} cancelLabel={step === 1 ? "Cancelar" : "Atrás"}
         onConfirm={step === 1 ? handleContinue : () => void handleSave()} saving={saving}
-        confirmLabel={step === 1 ? "Continuar" : tarjeta ? "Guardar cambios" : "Crear tarjeta"} />
+        confirmLabel={step === 1 ? "Continuar" : "Crear tarjeta"} />
     </ResponsiveShell>
   )
 }

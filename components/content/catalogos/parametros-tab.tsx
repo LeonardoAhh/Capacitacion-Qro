@@ -11,6 +11,7 @@ import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/componen
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SkeletonList } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { notify } from "@/lib/notify"
@@ -44,6 +45,22 @@ function valorLegible(def: DefinicionParametro, p: ParametrosReclutamiento): str
   return String(valor)
 }
 
+// Los cuatro usos de Reclutamiento comparten pestaña; los demás son su propio módulo.
+const DE_RECLUTAMIENTO = new Set<DefinicionParametro["uso"]>(["Reporte diario", "Indicadores", "Vacaciones y permisos", "Candidatos"])
+const moduloDe = (def: DefinicionParametro) => DE_RECLUTAMIENTO.has(def.uso) ? "Reclutamiento" : def.uso
+const MODULOS: string[] = [...new Set(DEFINICIONES.map(moduloDe))]
+const CLAVE_MODULO = "parametros-modulo"
+
+/** Último módulo elegido en este navegador; el primero si no hay o ya no existe. */
+function moduloGuardado(): string {
+  try {
+    const guardado = localStorage.getItem(CLAVE_MODULO)
+    return guardado && MODULOS.includes(guardado) ? guardado : MODULOS[0]
+  } catch {
+    return MODULOS[0]
+  }
+}
+
 /**
  * Parámetros (solo dev): metas, umbrales de color, fuentes, política y festivos de Reclutamiento,
  * y las metas de Capacitación, Seguridad y Kanban, que antes estaban escritos en el código. Clic en un renglón abre su editor; se guarda uno a la vez.
@@ -52,6 +69,15 @@ export function ParametrosTab() {
   const [parametros, setParametros] = useState<ParametrosReclutamiento | null>(() => recordado("parametros"))
   const [error, setError] = useState<string | null>(null)
   const [editando, setEditando] = useState<DefinicionParametro | null>(null)
+  // Las pestañas solo se pintan con los parámetros ya cargados en el navegador: no hay render de servidor que desentone.
+  const [modulo, setModuloElegido] = useState(moduloGuardado)
+  const setModulo = (valor: string) => {
+    setModuloElegido(valor)
+    try { localStorage.setItem(CLAVE_MODULO, valor) } catch { /* sin almacenamiento, solo dura la visita */ }
+  }
+  const delModulo = DEFINICIONES.filter(def => moduloDe(def) === modulo)
+  // Fuera de Reclutamiento, "Se usa en" repetiría el nombre de la pestaña.
+  const conUso = modulo === "Reclutamiento"
 
   const cargar = useCallback(async () => {
     try {
@@ -70,18 +96,28 @@ export function ParametrosTab() {
 
   return (
     <>
+      {/* Escritorio: pestañas. Teléfono: no caben las seis, así que se elige en un select. */}
+      <Tabs value={modulo} onValueChange={setModulo} className="mb-4 max-md:hidden">
+        <TabsList aria-label="Módulo">
+          {MODULOS.map(m => <TabsTrigger key={m} value={m}>{m}</TabsTrigger>)}
+        </TabsList>
+      </Tabs>
+      <Select value={modulo} onValueChange={setModulo}>
+        <SelectTrigger aria-label="Módulo" className="mb-4 w-full md:hidden"><SelectValue /></SelectTrigger>
+        <SelectContent>{MODULOS.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
+      </Select>
       <Card className="min-w-0 overflow-hidden">
         <Table className="table-fixed">
-          <caption className="sr-only">Parámetros; elige uno para editarlo</caption>
+          <caption className="sr-only">Parámetros de {modulo}; elige uno para editarlo</caption>
           <TableHeader>
             <TableRow>
               <TableHead scope="col">Parámetro</TableHead>
-              <TableHead scope="col" className="hidden w-36 md:table-cell">Se usa en</TableHead>
+              {conUso && <TableHead scope="col" className="hidden w-36 md:table-cell">Se usa en</TableHead>}
               <TableHead scope="col" className="w-32 text-right">Valor</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {DEFINICIONES.map(def => (
+            {delModulo.map(def => (
               <TableRow key={def.clave} className="cursor-pointer" onClick={() => setEditando(def)}>
                 <TableCell>
                   <button type="button" onClick={event => { event.stopPropagation(); setEditando(def) }}
@@ -90,7 +126,7 @@ export function ParametrosTab() {
                   </button>
                   <span className="block truncate text-body-sm text-muted-foreground">{def.descripcion}</span>
                 </TableCell>
-                <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{def.uso}</TableCell>
+                {conUso && <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{def.uso}</TableCell>}
                 <TableCell className="truncate text-right text-foreground">{valorLegible(def, parametros)}</TableCell>
               </TableRow>
             ))}

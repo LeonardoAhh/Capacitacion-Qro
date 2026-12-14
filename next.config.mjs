@@ -64,6 +64,12 @@ const nextConfig = {
         destination: "/auth/redirect",
         permanent: false,
       },
+      // Ajustes ahora es un modal: el enlace viejo lleva al inicio con el modal abierto.
+      {
+        source: "/ajustes",
+        destination: "/auth/redirect?ajustes",
+        permanent: true,
+      },
       {
         source: "/capacitacion/:path*",
         destination: "/plantilla/:path*",

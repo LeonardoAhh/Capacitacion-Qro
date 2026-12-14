@@ -134,11 +134,10 @@ export default function HistorialExamenesContent() {
                         aria-label={`Eliminar examen ${folio}`}
                         onClick={async () => {
                           const confirmed = await notify.confirm({
-                            title: "Eliminar examen",
-                            description: `Esta acción no se puede deshacer. Se eliminará el historial de este examen (Folio: ${folio}).`,
+                            title: "¿Eliminar examen?",
+                            description: `Se eliminará el historial del examen «${folio}». No se puede deshacer.`,
                             confirmLabel: "Eliminar",
                             tone: "destructive",
-                            appearance: "minimal",
                           })
                           if (confirmed && await eliminar(ex.id)) setRemovingId(ex.id)
                         }}>

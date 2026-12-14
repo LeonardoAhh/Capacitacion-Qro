@@ -144,8 +144,8 @@ export function ActasSeguimientoPage({ numeroEmpleado }: ActasSeguimientoPagePro
 
   const handleDelete = async (id: string) => {
     const ok = await notify.confirm({
-      title: "Eliminar registro",
-      description: "No se puede deshacer.",
+      title: "¿Eliminar acta?",
+      description: "Se eliminará el acta de seguimiento. No se puede deshacer.",
       confirmLabel: "Eliminar",
       size: "xs",
       tone: "destructive",

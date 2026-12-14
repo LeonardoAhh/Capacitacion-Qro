@@ -92,7 +92,8 @@ export function useReglasPromocionCRUD(onChange?: () => void) {
         }
         return [...prev, row].sort((a, b) => a.puesto.localeCompare(b.puesto))
       })
-      notify.success(input.id ? "Regla actualizada" : "Regla creada")
+      // La ficha guarda sola al editar: sin aviso por cada guardado, solo al crear.
+      if (!input.id) notify.success("Regla creada")
       onChange?.()
     },
     [onChange]

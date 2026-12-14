@@ -42,9 +42,9 @@ export function DeveloperSettings({ onNavigate }: { onNavigate?: () => void }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <SettingsGroup title="Mantenimiento">
-        <SettingsRow label="Pausar la app" description="Nadie más podrá entrar hasta que lo desactives." htmlFor="maintenance-mode">
+        <SettingsRow label="Pausar la app" description="Nadie entra hasta que la reactives." htmlFor="maintenance-mode">
           {loading ? (
             <Skeleton className="h-6 w-11 rounded-md" aria-label="Cargando estado de mantenimiento" />
           ) : (
@@ -53,7 +53,7 @@ export function DeveloperSettings({ onNavigate }: { onNavigate?: () => void }) {
           )}
         </SettingsRow>
         <SettingsRow label="Tiempo estimado" htmlFor="maintenance-duration"
-          description={fin ? `Termina aprox. el ${fin.endsWith(".") ? fin : `${fin}.`}` : "Se muestra como cuenta regresiva a los usuarios."}>
+          description={fin ? `Termina aprox. el ${fin.endsWith(".") ? fin : `${fin}.`}` : "Se muestra como cuenta regresiva."}>
           <div className="flex w-full items-center gap-2 sm:w-auto">
             <Input id="maintenance-duration" type="number" min="1" step="1" value={duration} onChange={event => setDuration(event.target.value)}
               disabled={busy} aria-invalid={!validDuration} className="w-20" />
@@ -71,13 +71,13 @@ export function DeveloperSettings({ onNavigate }: { onNavigate?: () => void }) {
           </div>
         </SettingsRow>
         {!validDuration && <p role="alert" className="py-2 text-body-sm text-destructive">Escribe un tiempo de 1 minuto a 365 días.</p>}
-        <SettingsRow label="Vista previa" description="Mira la pantalla que verá el equipo, con el tiempo estimado de arriba. No activa nada.">
+        <SettingsRow label="Vista previa" description="Lo que verá el equipo. No activa nada.">
           <MaintenancePreview seconds={validDuration ? seconds : null} />
         </SettingsRow>
       </SettingsGroup>
 
       <SettingsGroup title="Evaluaciones">
-        <SettingsRow label="Asignar evaluadores" description="Qué áreas y personas evalúa cada cuenta.">
+        <SettingsRow label="Asignar evaluadores" description="Áreas y personas por cuenta.">
           <Button asChild variant="outline" size="sm">
             <Link href={ASSIGNMENTS_PATH} onClick={onNavigate}>Abrir<ArrowRight aria-hidden="true" /></Link>
           </Button>
@@ -85,7 +85,7 @@ export function DeveloperSettings({ onNavigate }: { onNavigate?: () => void }) {
       </SettingsGroup>
 
       <SettingsGroup title="Organización">
-        <SettingsRow label="Catálogos" description="Departamentos, áreas, jefes y grupos de evaluadores.">
+        <SettingsRow label="Catálogos" description="Departamentos, áreas, jefes y grupos.">
           <Button asChild variant="outline" size="sm">
             <Link href={CATALOGOS_PATH} onClick={onNavigate}>Abrir<ArrowRight aria-hidden="true" /></Link>
           </Button>

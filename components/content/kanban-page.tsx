@@ -160,7 +160,8 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
   const guardada = useLecturaNavegador(leerVista, null)
   const [elegida, setVista] = useState<Vista | null>(null)
   const vista = elegida ?? guardada ?? "tablero"
-  const [dialog, setDialog] = useState<{ tarjeta: KanbanTarjeta | null; estado: KanbanEstado; base?: DatosTarjeta } | null>(null)
+  // Alta de tarjeta; editar es la ficha (KanbanCardRecord).
+  const [dialog, setDialog] = useState<{ estado: KanbanEstado; base?: DatosTarjeta } | null>(null)
   const [nota, setNota] = useState<KanbanNotaConfig | null>(null)
   // Solo el id: la tarjeta se toma de la lista para reflejar cambios en tiempo real.
   const [detalleId, setDetalleId] = useState<string | null>(null)
@@ -195,7 +196,6 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
   // Estables para el efecto de KanbanEnlaces.
   const abrirDesdeEnlace = useCallback((id: string) => setDetalleId(id), [setDetalleId])
   const nuevaDesdeEnlace = useCallback((datos: TarjetaDesde) => setDialog({
-    tarjeta: null,
     estado: "por_hacer",
     base: {
       tipo: "actividad", estado: "por_hacer", prioridad: "media", responsable_id: null, repeticion: "ninguna", colaboradores: [],
@@ -233,18 +233,9 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
   }
 
   async function handleSave(datos: DatosTarjeta) {
-    const anterior = dialog?.tarjeta
-    if (anterior) {
-      await actualizar(anterior.id, datos)
-      const concluyoRepetible = anterior.estado !== "concluido" && datos.estado === "concluido" && datos.repeticion !== "ninguna"
-      notify.success("Tarjeta actualizada", concluyoRepetible ? { description: "Se programó el siguiente recordatorio" } : undefined)
-    } else {
-      await crear(datos)
-      notify.success("Tarjeta creada")
-    }
-    const empiezaEnProgreso = datos.estado === "en_progreso"
-      && (!anterior || anterior.estado !== "en_progreso" || anterior.responsable_id !== datos.responsable_id)
-    if (empiezaEnProgreso) avisarLimite(datos.responsable_id, anterior?.id)
+    await crear(datos)
+    notify.success("Tarjeta creada")
+    if (datos.estado === "en_progreso") avisarLimite(datos.responsable_id)
     setDialog(null)
   }
 
@@ -339,7 +330,7 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <Pista texto={"Nueva tarjeta"}><Button type="button" size="sm"
               className="w-(--control-height-sm) px-0 @3xl:w-auto @3xl:px-3" disabled={loading || Boolean(error)}
-              onClick={() => setDialog({ tarjeta: null, estado: "por_hacer" })}>
+              onClick={() => setDialog({ estado: "por_hacer" })}>
               <Plus aria-hidden="true" /><span className="sr-only @3xl:not-sr-only">Nueva tarjeta</span>
             </Button></Pista>
           </div>
@@ -384,7 +375,7 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
         )}
 
         {dialog && (
-          <KanbanCardDialog key={dialog.tarjeta?.id ?? `nueva-${dialog.estado}`} tarjeta={dialog.tarjeta}
+          <KanbanCardDialog key={`nueva-${dialog.estado}`}
             estadoInicial={dialog.estado} base={dialog.base} miembros={miembros} tipos={tipos}
             onClose={() => setDialog(null)} onSave={handleSave} />
         )}

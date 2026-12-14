@@ -70,8 +70,8 @@ export function AusenciasPage() {
 
   async function eliminar(ausencia: Ausencia) {
     const ok = await notify.confirm({
-      title: "Eliminar solicitud",
-      description: `${etiquetaTipo(ausencia.tipo)} de ${nombrePropio(ausencia.solicitante_nombre)}. No se puede deshacer.`,
+      title: "¿Eliminar solicitud?",
+      description: `Se eliminará la solicitud «${etiquetaTipo(ausencia.tipo)}» de ${nombrePropio(ausencia.solicitante_nombre)}. No se puede deshacer.`,
       confirmLabel: "Eliminar", size: "xs", tone: "destructive",
     })
     if (ok) await accion(ausencia, () => eliminarAusencia(ausencia.id), "Solicitud eliminada")

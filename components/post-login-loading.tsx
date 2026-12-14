@@ -8,6 +8,7 @@ import { useActiveWorkspace } from "@/lib/hooks/useActiveWorkspace"
 import { DESKTOP_QUERY } from "@/lib/hooks/useMediaQuery"
 import { supabase } from "@/lib/supabase/client"
 import { homeFor, ROLE_POLICIES } from "@/lib/constants/roles"
+import { AJUSTES_PARAM } from "@/lib/ajustes"
 
 export function PostLoginLoading() {
   const { role, loading: roleLoading } = useRole()
@@ -58,7 +59,9 @@ export function PostLoginLoading() {
       const { espacio, ruta } = destino()
       navegadoRef.current = true
       if (espacio) setWorkspace(espacio)
-      router.replace(ruta)
+      // Enlace viejo a /ajustes: el destino abre el modal de Ajustes.
+      const conAjustes = new URLSearchParams(window.location.search).has(AJUSTES_PARAM)
+      router.replace(conAjustes ? `${ruta}${ruta.includes("?") ? "&" : "?"}${AJUSTES_PARAM}` : ruta)
     }, prefersReducedMotion ? 0 : APP_TRANSITION_EXIT_MS)
 
     return () => window.clearTimeout(timer)

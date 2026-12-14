@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react"
 import { RefreshCw } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROLE_POLICIES, toAppRole } from "@/lib/constants/roles"
 import { supabase } from "@/lib/supabase/client"
@@ -127,13 +126,11 @@ export function UsersSettings() {
       </div>
 
       {error ? (
-        <Card className="p-(--card-padding)">
-          <p role="alert" className="text-body-md text-destructive">{error}</p>
-        </Card>
+        <p role="alert" className="text-body-md text-destructive">{error}</p>
       ) : !cuentas ? (
-        <Card role="status" aria-label="Cargando cuentas" className="grid grid-cols-1 gap-3 p-(--card-padding) sm:grid-cols-2">
+        <div role="status" aria-label="Cargando cuentas" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-18 w-full rounded-md" />)}
-        </Card>
+        </div>
       ) : (
         <>
           <SettingsGroup title={`Conectados ahora · ${conectadas.length}`}>

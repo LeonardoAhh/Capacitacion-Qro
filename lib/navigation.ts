@@ -69,7 +69,6 @@ export const HOME_PATH = "/inicio"
 export const LOGIN_PATH = "/login"
 export const ASSIGNMENTS_PATH = "/asignaciones"
 export const CATALOGOS_PATH = "/catalogos"
-export const SETTINGS_PATH = "/ajustes"
 export const ASSISTANT_SHOWCASE_PATH = "/asistente"
 export const MOBILE_NAV_ID = "workspace-mobile-navigation"
 export const DESKTOP_NAV_ID = "workspace-desktop-navigation"
@@ -203,7 +202,6 @@ const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   "/asignaciones": "Asignaciones de evaluación",
   "/catalogos": "Catálogos de la organización",
   "/sirce": "SIRCE",
-  [SETTINGS_PATH]: "Ajustes",
   [ASSISTANT_SHOWCASE_PATH]: "Asistente",
   "/desempeno": "Evaluación de Desempeño",
   "/cumplimiento": "Cumplimiento de Evaluaciones",

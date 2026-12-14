@@ -208,7 +208,10 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, previe
             <div className="text-body-md text-muted-foreground">{remove.description}</div>
             {remove.confirmText && (
               <div className="space-y-2">
-                <Label htmlFor={confirmId}>Escribe {remove.confirmText}</Label>
+                {/* Mismo texto que la confirmación compartida (confirm-dialog): un solo diseño al borrar. */}
+                <Label htmlFor={confirmId} className="text-body-sm leading-(--text-body-sm--line-height) font-normal text-muted-foreground">
+                  Escribe <span className="rounded-md bg-muted px-1 font-medium text-foreground select-all">{remove.confirmText}</span> para confirmar
+                </Label>
                 {/* Solo cabe la palabra pedida: no se puede escribir de más. */}
                 <Input id={confirmId} value={typed} autoComplete="off" autoCapitalize="characters" spellCheck={false} disabled={busy}
                   maxLength={remove.confirmText.length}
