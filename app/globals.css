@@ -30,8 +30,8 @@
    Genera las utilidades text-<token>. Los nombres se registran en
    lib/theme/typography.ts para que cn() los reconozca como tamaños. */
 @theme {
-    /* Tarjetas y paneles a 16px (rounded-xl), el radio grande de M3 Expressive. */
-    --radius-xl: 1rem;
+    /* rounded-xl sigue al radio de tarjeta (--radius-card): un solo lugar para cambiarlo. */
+    --radius-xl: var(--radius-card);
 
     /* Escala tipográfica (de mayor a menor), 6 tamaños y 3 pesos (400 texto, 500 etiquetas, 600 títulos):
        heading-xl 32 · heading-lg 24 · heading-md 20 · label-sm / body-md 15 · eyebrow / body-sm 13 (piso de
@@ -244,16 +244,17 @@
         --info: 202.9 86.8% 29.6%;
         --info-foreground: 0 0% 98%;
 
-        /* Radios canónicos de design.md (escala de forma de M3 Expressive, sin pill). */
-        /* Extra chico de M3: marcas de 16px o menos (rounded-sm), para que no se vuelvan círculos. */
+        /* Radios canónicos de design.md: escala compacta (4 · 8 · 12 · 14), sin pill. Cada nivel
+           es apenas más redondo que lo que contiene, para que las esquinas anidadas sigan concéntricas. */
+        /* Marcas de 16px o menos (rounded-sm), para que no se vuelvan círculos. */
         --radius-mark: 0.25rem;
-        --radius-control: 0.625rem;
-        /* Al presionar, el control se cierra a 6px: el cambio de forma de M3 Expressive. */
-        --radius-control-pressed: 0.375rem;
-        --radius-card: 1rem;
+        --radius-control: 0.5rem;
+        /* Al presionar, el control se cierra a 4px: el cambio de forma de M3 Expressive. */
+        --radius-control-pressed: 0.25rem;
+        --radius-card: 0.75rem;
         /* Bandeja de trabajo (header + main) y panel derecho: un paso más redonda que las Cards que contiene. */
-        --radius-stage: 1.25rem;
-        --radius-panel: 1.25rem;
+        --radius-stage: 0.875rem;
+        --radius-panel: 0.875rem;
         --radius-avatar: 9999px;
         --radius: var(--radius-control);
         --hover-primary-opacity: 0.9;

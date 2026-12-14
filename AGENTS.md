@@ -9,7 +9,7 @@ ViñoPlastic es una aplicación web interna (workspace autenticado) construida s
 Workspace: panel con sidebar, header sticky, data grids, formularios y evaluaciones. Ofrece las paletas clara y oscura definidas abajo; conserva sus colores semánticos para acciones y estados.
 
 Material 3 Expressive, adaptado:
-- Forma: escala de radios más amplia (6 marcas · 10 controles · 16 tarjetas · 20 paneles); los controles cambian de forma al presionarse (10px → 6px). Nunca pill en botones, badges ni navegación.
+- Forma: escala de radios más amplia (4 marcas · 8 controles · 12 tarjetas · 14 paneles); los controles cambian de forma al presionarse (8px → 4px). Nunca pill en botones, badges ni navegación.
 - Movimiento: resortes de M3 (espacial rápido 800/0.6, normal 380/0.8) en lib/motion.ts y --motion-ease-spring*.
 - Color: contenedor tonal (--primary-container) para la ruta activa, el apartado activo y el botón secondary.
 - Tipografía y elevación: sin cambios (Sofia Sans, pesos 400/500/600, hairline + sombra floating).
@@ -147,10 +147,10 @@ Botones: solo padding horizontal, altura por line-height (nunca vertical padding
 Token	Valor	Clase	Uso
 none	0	rounded-none	Divisores
 mark	4px	rounded-sm	Marcas de 16px o menos: casillas, puntos de leyenda, barras de progreso
-control	10px	rounded-md	Botones, inputs, selects, filas de navegación, menús
-control-pressed	6px	(automático)	Control presionado: cambio de forma con el resorte rápido (ui-press-morph)
-card	16px	rounded-xl	Cards, popovers grandes, bloques de código
-panel / stage	20px	rounded-lg	Paneles grandes y la bandeja del workspace
+control	8px	rounded-md	Botones, inputs, selects, filas de navegación, menús
+control-pressed	4px	(automático)	Control presionado: cambio de forma con el resorte rápido (ui-press-morph)
+card	12px	rounded-xl	Cards, popovers grandes, bloques de código
+panel / stage	14px	rounded-lg	Paneles grandes y la bandeja del workspace
 full	9999px	rounded-full	Solo avatares circulares y controles circulares nativos (switch, radio)
 No uses full ni pill en botones, badges ni navegación. No inventes radios intermedios.
 
@@ -169,7 +169,7 @@ Resumen de evaluación pendiente: max-width: 960px, centrado dentro del workspac
 
 Gutters del workspace: 16px móvil → 24px tablet → 32px laptop+.
 
-Frame del workspace: la barra lateral es el panel de la máquina (`bg-background`); header y `main` forman una sola bandeja de trabajo hundida (`--workspace-tray`, un tono más oscura que el fondo, calculada con color-mix para seguir a los presets; en oscuro baja hacia el negro). En escritorio, `.workspace-frame` envuelve header y `main` con hairline de 1px (`--border`), radio de panel (`--radius-stage`, 20px), sombra interior `--workspace-tray-shadow` y margen compacto `--workspace-stage-gap` (8px) arriba, a la derecha y abajo (y a la izquierda cuando la barra lateral está oculta); el header no tiene fondo propio ni línea inferior. El panel derecho (asistente, avisos) es otra bandeja igual con su encabezado adentro. `main` es el único que hace scroll y las `Card` (`bg-card`, `--floating-shadow`) resaltan sobre la bandeja. En login se conserva un panel elevado `bg-card` con hairline de 1px y radio de tarjeta. En móvil no hay bandeja enmarcada: el header queda fijo arriba con su fondo y borde inferior, y main ocupa todo el ancho debajo.
+Frame del workspace: la barra lateral es el panel de la máquina (`bg-background`); header y `main` forman una sola bandeja de trabajo hundida (`--workspace-tray`, un tono más oscura que el fondo, calculada con color-mix para seguir a los presets; en oscuro baja hacia el negro). En escritorio, `.workspace-frame` envuelve header y `main` con hairline de 1px (`--border`), radio de panel (`--radius-stage`, 14px), sombra interior `--workspace-tray-shadow` y margen compacto `--workspace-stage-gap` (8px) arriba, a la derecha y abajo (y a la izquierda cuando la barra lateral está oculta); el header no tiene fondo propio ni línea inferior. El panel derecho (asistente, avisos) es otra bandeja igual con su encabezado adentro. `main` es el único que hace scroll y las `Card` (`bg-card`, `--floating-shadow`) resaltan sobre la bandeja. En login se conserva un panel elevado `bg-card` con hairline de 1px y radio de tarjeta. En móvil no hay bandeja enmarcada: el header queda fijo arriba con su fondo y borde inferior, y main ocupa todo el ancho debajo.
 
 Movimiento del workspace (se apaga con "reducir movimiento"): extrusión, la firma de movimiento de Planta, con resortes de M3 Expressive para lo que cambia de posición o forma (indicador de apartados, barra lateral, cambio de forma al presionar). El rebote corto de esos resortes es intencional: el aviso bounce-easing de impeccable detect sobre --motion-ease-spring es una excepción aprobada. El contenido de cada página entra con un corrimiento lateral corto (page-enter, 12px, 320ms) y sus Cards se "extruyen" en cascada con un barrido de izquierda a derecha (card-enter, clip-path, 360ms), sin mover el layout. Las Cards clicables (Card interactive u onClick) y las filas con onClick se elevan al pasar el mouse (--floating-shadow-hover). La barra lateral abre y cierra con un resorte suave (--motion-ease-spring, 380ms).
 
@@ -177,7 +177,7 @@ Bienvenida de marca (components/brand-splash.tsx, estilos .brand-splash* en glob
 
 Fondo: superficie sólida neutra (`--background`) tanto en `WorkspaceBackdrop` (login, carga, selección, mantenimiento, errores, guía) como en `.workspace-stage` / `.workspace-main`. Sin cuadrícula de puntos, patrones ni fondos de color o animados.
 
-Sidebar: 44px mínimo de hit area; ruta activa en contenedor tonal (bg-primary-container, text-primary-text) con la raya del tono del espacio de trabajo. Sin divisores. Orden fijo definido en lib/navigation.ts: rutas sueltas arriba (Inicio, Kanban) y después grupos colapsables (Desempeño, Capacitación, Motivacional) con título en eyebrow uppercase y chevron, y rutas en orden alfabético dentro de cada grupo; cada grupo recuerda si quedó abierto o cerrado, el de la ruta activa se abre al entrar y un grupo sin rutas visibles para el rol no se muestra. En desktop, viewport-bound con scroll en el main; se oculta por completo con un botón de ícono en el header, antes del título, y la preferencia persiste entre rutas; las vistas sin header en escritorio (evaluador) siempre la muestran. Arriba muestra el ícono del sistema y el espacio de trabajo actual (Capacitación, Seguridad e Higiene o, para el evaluador, Desempeño); los nombres largos pasan a dos renglones, no se recortan. El drawer móvil conserva su marca y permanece expandido. Usa rounded-md (10px) en links y controles; no uses rounded-full.
+Sidebar: 44px mínimo de hit area; ruta activa en contenedor tonal (bg-primary-container, text-primary-text) con la raya del tono del espacio de trabajo. Sin divisores. Orden fijo definido en lib/navigation.ts: rutas sueltas arriba (Inicio, Kanban) y después grupos colapsables (Desempeño, Capacitación, Motivacional) con título en eyebrow uppercase y chevron, y rutas en orden alfabético dentro de cada grupo; cada grupo recuerda si quedó abierto o cerrado, el de la ruta activa se abre al entrar y un grupo sin rutas visibles para el rol no se muestra. En desktop, viewport-bound con scroll en el main; se oculta por completo con un botón de ícono en el header, antes del título, y la preferencia persiste entre rutas; las vistas sin header en escritorio (evaluador) siempre la muestran. Arriba muestra el ícono del sistema y el espacio de trabajo actual (Capacitación, Seguridad e Higiene o, para el evaluador, Desempeño); los nombres largos pasan a dos renglones, no se recortan. El drawer móvil conserva su marca y permanece expandido. Usa rounded-md (8px) en links y controles; no uses rounded-full.
 
 Navegación interna (components/ui/section-nav-layout.tsx, SECTION_NAV_*): misma densidad que el sidebar, filas de 44px en móvil y 32px desde md, texto body-md, ícono size-3.5 desde md y apartado activo en contenedor tonal y font-medium; el indicador se desliza con el resorte espacial. La comparten Plantilla y las demás páginas con apartados, Configuración, Novedades e Ideas.
 
@@ -202,10 +202,10 @@ outline	Fondo card, hairline	Acciones neutras
 ghost	Transparente hasta hover	Barras, acciones inline y botones de ícono
 destructive	Fondo --destructive	Borrar, cancelar algo que no se recupera
 link	Texto primary-text subrayado al hover	Enlaces con forma de botón
-Regla dura: una sola forma de botón (10px, 6px al presionar). Sin pills.
+Regla dura: una sola forma de botón (8px, 4px al presionar). Sin pills.
 
 Inputs
-TextInput: fondo bg-card, texto foreground, 1px solid border-input (3:1, WCAG 1.4.11; hover a muted-foreground), rounded-md (10px), padding 8px 12px, body-md. Input, Textarea, SelectTrigger, MultiSelect y WeekStripCalendar comparten este mismo borde de campo (border-input); tarjetas, badges y botones conservan el hairline. En barras de herramientas o captura horizontal en escritorio, usa md:h-(--control-height-sm) (36px) conservando 44px en movil.
+TextInput: fondo bg-card, texto foreground, 1px solid border-input (3:1, WCAG 1.4.11; hover a muted-foreground), rounded-md (8px), padding 8px 12px, body-md. Input, Textarea, SelectTrigger, MultiSelect y WeekStripCalendar comparten este mismo borde de campo (border-input); tarjetas, badges y botones conservan el hairline. En barras de herramientas o captura horizontal en escritorio, usa md:h-(--control-height-sm) (36px) conservando 44px en movil.
 
 Focus: outline: 2px solid var(--ring) (cian de la marca); outline-offset: -1px; — una sola línea nítida montada sobre el borde del elemento (reemplaza al borde, no suma otra línea afuera); nunca 1.5px (se difumina entre píxeles) ni box-shadow de glow. Enlaces dentro de texto usan offset 2px. Es una sola regla en app/globals.css; los componentes no declaran su foco, solo usan .focus-inset cuando su contenedor recorta el contorno.
 
@@ -242,7 +242,7 @@ Cargas masivas JSON: flujo compartido de 2 pasos (components/content/plantilla/j
 Novedades (lib/changelog.ts): español cotidiano sin jerga tecnica, titulos de una linea (<= 35 caracteres) y viñetas cortas que quepan en sm:h-[19rem] sin scroll vertical.
 
 Cards
-Card (components/ui/card.tsx): bg-card, hairline, rounded-xl (16px) y sombra floating. Toda superficie de contenido la usa (paneles, tarjetas de Kanban, contenedores de tablas, calendarios); con asChild viste article/section/ol sin div extra. No armes divs "rounded-xl border bg-card" a mano. Dentro de una Card, las agrupaciones internas (tablas, acordeones, recuadros) solo llevan hairline: nunca una sombra dentro de otra.
+Card (components/ui/card.tsx): bg-card, hairline, rounded-xl (12px) y sombra floating. Toda superficie de contenido la usa (paneles, tarjetas de Kanban, contenedores de tablas, calendarios); con asChild viste article/section/ol sin div extra. No armes divs "rounded-xl border bg-card" a mano. Dentro de una Card, las agrupaciones internas (tablas, acordeones, recuadros) solo llevan hairline: nunca una sombra dentro de otra.
 
 5. Reglas de oro (Do / Don't)
 ✅ Haz
@@ -250,7 +250,7 @@ Superficies neutras de la paleta activa (background, card, popover); el texto sa
 
 Color con función: primario para acciones, contenedor tonal para lo seleccionado, semánticos para estados.
 
-Una sola forma de botón: rounded-md (10px) que se cierra a 6px al presionar.
+Una sola forma de botón: rounded-md (8px) que se cierra a 4px al presionar.
 
 Controles y barras planos; contenido en Card (hairline + sombra floating).
 
