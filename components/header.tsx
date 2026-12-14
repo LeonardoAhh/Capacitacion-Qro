@@ -109,7 +109,7 @@ export default function Header({
 
   return (
     // Altura y barra de estado: .workspace-header en globals.css.
-    // Móvil: sticky con bg-background y hairline inferior; escritorio: estático y transparente sobre --workspace-tray.
+    // Móvil: sticky con bg-background y hairline inferior; escritorio: estático y transparente sobre --workspace-tray con hairline inferior.
     // viewTransitionName: el header queda fijo y encima al cambiar de página (globals.css).
     <header className={cn("workspace-header sticky top-0 z-20 shrink-0 border-b border-border bg-background md:static", mobileOnly && "md:hidden")}
       style={{ viewTransitionName: "workspace-header" }}>

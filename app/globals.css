@@ -772,9 +772,8 @@ body {
         border-right-width: 0;
     }
 
-    /* El header es parte de la bandeja: sin fondo propio ni línea inferior. */
+    /* El header es parte de la bandeja: sin fondo propio, con hairline inferior para separar de main. */
     .workspace-shell[data-layout="app"] .workspace-header {
-        border-bottom-width: 0;
         background-color: transparent;
     }
 

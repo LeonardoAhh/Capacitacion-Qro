@@ -19,7 +19,7 @@ export const SIDE_PANEL_QUERY = "(min-width: 64rem)"
  * Panel derecho del workspace (asistente y avisos). Dos formas con el mismo contenido:
  * - Escritorio (lg): panel a la derecha con el aspecto de la barra lateral. Se monta en el lugar
  *   que registra WorkspaceShell (lib/panel-derecho) y angosta main en lugar de taparlo. El encabezado
- *   mide lo mismo que el header y no lleva línea; el cuerpo es una bandeja hundida igual a main
+ *   mide lo mismo que el header y lleva la misma hairline inferior; el cuerpo es una bandeja hundida igual a main
  *   (borde, radio de panel, sombra interior y el mismo margen con la orilla).
  * - Teléfono y tablet: hoja a pantalla completa sobre el header: el encabezado sobre el fondo y el
  *   cuerpo en una hoja color tarjeta con las esquinas de arriba redondeadas. Mide lo visible de la
@@ -104,7 +104,7 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
         {/* Misma bandeja que header + main: encabezado y contenido dentro de una sola pieza. */}
         <div ref={internoRef} className="flex h-full min-h-0 w-(--assistant-panel-width) flex-col py-(--workspace-stage-gap) pr-(--workspace-stage-gap)">
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--radius-stage) border border-border bg-(--workspace-tray) text-foreground shadow-(--workspace-tray-shadow)">
-            <div className="flex h-(--workspace-header-height) shrink-0 items-center px-3 [&>*]:flex-1">{encabezado}</div>
+            <div className="flex h-(--workspace-header-height) shrink-0 items-center border-b border-border px-3 [&>*]:flex-1">{encabezado}</div>
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
           </div>
         </div>
