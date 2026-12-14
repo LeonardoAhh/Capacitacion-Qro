@@ -18,7 +18,8 @@ const Progress = React.forwardRef<
     {...props}
   >
     <ProgressPrimitive.Indicator
-      className="h-full w-full flex-1 bg-primary transition-transform duration-(--motion-base-duration)"
+      // Se llena como material entrando al molde: navy con el frente cian (.frente-material) que frena suave.
+      className="frente-material h-full w-full flex-1 bg-primary transition-transform duration-(--motion-layout-duration) ease-(--motion-ease-out)"
       style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
     />
   </ProgressPrimitive.Root>

@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Ticket, UserCheck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { Cajetin } from "@/components/ui/cajetin"
 import { Button } from "@/components/ui/button"
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox"
 import { Label } from "@/components/ui/label"
@@ -131,22 +132,26 @@ export function CandidatoRecord({ candidato, candidatos, reclutadores, open, onC
       title={nombrePropio(candidato.nombre)}
       status={<SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />}
       preview={(
-        <dl className={RECORD_FIELDS_INLINE}>
-          <RecordField inline label="Etapa"><Badge variant={etapa.variant} size="sm">{etapa.label}</Badge></RecordField>
-          <RecordField inline label="Puesto">{nombrePropio(candidato.puesto)}</RecordField>
-          <RecordField inline label="Área">{ubicacion || null}</RecordField>
-          <RecordField inline label="Entrevista">{candidato.fecha_cita ? formatDiaCompleto(candidato.fecha_cita) : null}</RecordField>
-          <RecordField inline label="Reclutador">{reclutador ? nombrePropio(reclutador.nombre) : "Sin asignar"}</RecordField>
-          <RecordField inline label="Teléfono">{candidato.telefono ? formatoTelefono(candidato.telefono) : null}</RecordField>
-          <RecordField inline label="Correo">{candidato.email}</RecordField>
-          <RecordField inline label="Fuente">{candidato.fuente}</RecordField>
-          <RecordField inline label="Contacto">{formatDiaCompleto(candidato.fecha_aplicacion)}</RecordField>
-          {candidato.numero_empleado && (
-            <RecordField inline label="Contratado">
-              #{candidato.numero_empleado}{candidato.fecha_contratacion ? ` · ${formatDiaCompleto(candidato.fecha_contratacion)}` : ""}
-            </RecordField>
-          )}
-        </dl>
+        <div className="space-y-4">
+          <Cajetin>
+            <RecordField label="Etapa"><Badge variant={etapa.variant} size="sm">{etapa.label}</Badge></RecordField>
+            <RecordField label="Puesto">{nombrePropio(candidato.puesto)}</RecordField>
+            <RecordField label="Entrevista">{candidato.fecha_cita ? formatDiaCompleto(candidato.fecha_cita) : null}</RecordField>
+            <RecordField label="Reclutador">{reclutador ? nombrePropio(reclutador.nombre) : "Sin asignar"}</RecordField>
+          </Cajetin>
+          <dl className={RECORD_FIELDS_INLINE}>
+            <RecordField inline label="Área">{ubicacion || null}</RecordField>
+            <RecordField inline label="Teléfono">{candidato.telefono ? formatoTelefono(candidato.telefono) : null}</RecordField>
+            <RecordField inline label="Correo">{candidato.email}</RecordField>
+            <RecordField inline label="Fuente">{candidato.fuente}</RecordField>
+            <RecordField inline label="Contacto">{formatDiaCompleto(candidato.fecha_aplicacion)}</RecordField>
+            {candidato.numero_empleado && (
+              <RecordField inline label="Contratado">
+                #{candidato.numero_empleado}{candidato.fecha_contratacion ? ` · ${formatDiaCompleto(candidato.fecha_contratacion)}` : ""}
+              </RecordField>
+            )}
+          </dl>
+        </div>
       )}
       previewSections={apartados}
       detail={<CandidatoCampos datos={datos} onChange={cambiar} />}

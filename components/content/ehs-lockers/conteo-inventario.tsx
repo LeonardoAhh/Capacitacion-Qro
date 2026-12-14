@@ -9,6 +9,7 @@ import { ChoiceToggle } from "@/components/ui/choice-toggle"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ErrorState } from "@/components/ui/error-state"
 import { Input } from "@/components/ui/input"
+import { Progress } from "@/components/ui/progress"
 import { SkeletonList } from "@/components/ui/skeleton"
 import { useRole } from "@/lib/hooks/useRole"
 import { notify } from "@/lib/notify"
@@ -193,9 +194,7 @@ function Contando({ articulo, indice, total, modo, valor, onValor, onAnterior, o
           {indice + 1} de {total}
           <button type="button" onClick={onRevisar} className="rounded-md text-primary-text underline-offset-4 hover:underline focus-inset">Revisar</button>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-          <div className="h-full rounded-full bg-primary transition-[width] duration-(--motion-fast-duration) ease-(--motion-ease-out)" style={{ width: `${((indice + 1) / total) * 100}%` }} />
-        </div>
+        <Progress value={((indice + 1) / total) * 100} className="h-1" aria-hidden="true" />
       </div>
 
       <Card className="space-y-4 p-(--card-padding)">

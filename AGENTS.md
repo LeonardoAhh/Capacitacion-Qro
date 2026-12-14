@@ -243,6 +243,11 @@ Cargas masivas JSON: flujo compartido de 2 pasos (components/content/plantilla/j
 Novedades (lib/changelog.ts): español cotidiano sin jerga tecnica, titulos de una linea (<= 35 caracteres) y viñetas cortas que quepan en sm:h-[19rem] sin scroll vertical.
 
 Cards
+Firmas Planta (identidad, en primitivas):
+- Cajetín (components/ui/cajetin.tsx): recuadro de datos de plano arriba de la ficha de un registro; celdas RecordField de dos en dos, rótulo eyebrow, líneas de 1px. Solo los 4 datos clave; el resto sigue en la lista de la ficha.
+- Frente de material (.frente-material, --frente-material-ancho): borde cian (--ring) del frente que avanza en Progress. Es el único uso del cian fuera del foco; las barras de avance usan Progress, no divs propios.
+- Marcas de registro (.marcas-registro): esquinas en L del EmptyState md en lugar del borde punteado.
+
 Card (components/ui/card.tsx): bg-card, hairline, rounded-xl (12px) y --card-shadow (casi plana: filo de luz arriba y 1px de contacto); solo al pasar el mouse sube a --floating-shadow-hover si es interactiva. Toda superficie de contenido la usa (paneles, tarjetas de Kanban, contenedores de tablas, calendarios); con asChild viste article/section/ol sin div extra. No armes divs "rounded-xl border bg-card" a mano. Dentro de una Card, las agrupaciones internas (tablas, acordeones, recuadros) solo llevan hairline: nunca una sombra dentro de otra.
 
 5. Reglas de oro (Do / Don't)

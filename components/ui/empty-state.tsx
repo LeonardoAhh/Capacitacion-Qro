@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils"
 import { IlustracionPlanta, type Ilustracion } from "@/components/ui/ilustraciones"
 
 /**
- * Lugar sin registros: una ranura vacía de borde punteado (el mismo lenguaje que "Agregar filtro").
+ * Lugar sin registros. En md lo delimitan marcas de registro en las esquinas (.marcas-registro, firma
+ * Planta); en sm, la ranura de borde punteado de una línea (el mismo lenguaje que "Agregar filtro").
  * - Con `title`: ícono, título en label-sm y descripción en body-sm muted.
  * - Sin título: solo el texto (`description` o `children`) en body-md muted.
  * - `size="sm"`: una sola línea, para indicadores sin registros en el periodo.
@@ -37,7 +38,7 @@ export function EmptyState({ icon, ilustracion, title, description, children, ac
   }
 
   return (
-    <div className={cn("flex flex-col items-center gap-2 rounded-xl border border-dashed px-(--card-padding) py-12 text-center", className)}>
+    <div className={cn("marcas-registro flex flex-col items-center gap-2 px-(--card-padding) py-12 text-center", className)}>
       {ilustracion ? <IlustracionPlanta nombre={ilustracion} className="mb-1" /> : icon}
       {title && <p className="text-label-sm text-foreground">{title}</p>}
       {texto && <p className={title ? "text-body-sm text-muted-foreground" : "text-body-md text-muted-foreground"}>{texto}</p>}
