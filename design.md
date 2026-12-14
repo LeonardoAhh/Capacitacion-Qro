@@ -120,7 +120,7 @@ Inter is self-hosted for print under the SIL Open Font License (`public/fonts/In
 
 ### Grid & Container
 - **Authenticated workspace** (`{layout.workspace-max}` — 1536px): shared maximum width for the application header and main content. It gives data grids and three-column layouts more room without returning to a full-bleed canvas.
-- **Space between header and content** (`--workspace-content-padding-y`, also at the bottom): equal to the container's side gutter, 16px on phones, 24px from 640px, 32px from 1024px. Compact density (automatic on screens 900px tall or less; there is no setting for it) uses 28px from 1024px, still more than the 16px between its sections.
+- **Space between header and content** (`--workspace-content-padding-y`, also at the bottom): 16px on phones, 20px from 640px, 24px from 1024px. Compact density (automatic on screens 900px tall or less; there is no setting for it) uses 20px from 1024px, still more than the 16px between its sections.
 - **Evaluation pending summary** (`{layout.evaluation-summary-max}` — 960px): centered within the authenticated workspace; the search and evaluation form keep the workspace width.
 - **Workspace gutters** (`{layout.workspace-gutter}`): 16px on mobile, 24px from tablet, and 32px from laptop upward. Header and main content must use the same gutter values and centered grid.
 - **One surface:** sidebar, header and main all use the theme background (`--background`); no dot-grid pattern. Cards (`bg-card`) inside main are the raised surfaces; the active sidebar item is a tonal container.

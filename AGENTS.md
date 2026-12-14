@@ -175,7 +175,7 @@ Workspace autenticado: max-width: 1536px.
 
 Resumen de evaluación pendiente: max-width: 960px, centrado dentro del workspace.
 
-Gutters del workspace: 16px móvil → 24px tablet → 32px laptop+.
+Gutters del workspace: 16px móvil → 24px tablet → 32px laptop+. Aire vertical header–main (`--workspace-content-padding-y`, también abajo): 16px móvil · 20px desde `sm` · 24px desde `lg` (20px en `dense` automático).
 
 Frame del workspace: la barra lateral es el panel de la máquina (`bg-background`); header y `main` forman una sola bandeja de trabajo apenas hundida (`--workspace-tray`, medio tono bajo el fondo: 3% hacia el texto en claro, 18% hacia el negro en oscuro, calculada con color-mix para seguir a los presets; en oscuro baja hacia el negro). En escritorio, `.workspace-frame` envuelve header y `main` con hairline de 1px (`--border`), radio de panel (`--radius-stage`, 14px), sombra interior `--workspace-tray-shadow` y margen compacto `--workspace-stage-gap` (8px) arriba, a la derecha y abajo (y a la izquierda cuando la barra lateral está oculta); el header no tiene fondo propio y conserva la hairline inferior (`--border`) que lo separa de `main`. El panel derecho (asistente, avisos) es otra bandeja igual con su encabezado y la misma hairline adentro. `main` es el único que hace scroll y las `Card` (`bg-card`, `--floating-shadow`) resaltan sobre la bandeja. En login se conserva un panel elevado `bg-card` con hairline de 1px y radio de tarjeta. En móvil no hay bandeja enmarcada: el header queda fijo arriba con su fondo y borde inferior, y main ocupa todo el ancho debajo.
 

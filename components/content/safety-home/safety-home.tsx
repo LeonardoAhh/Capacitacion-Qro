@@ -358,7 +358,7 @@ export function SafetyHome() {
   // Quien gestiona Seguridad e Higiene también clasifica las fotos de Walk Capture.
   if (!canEdit) {
     return (
-      <section className="flex flex-col gap-6">
+      <section className="flex flex-col gap-4">
         {hallazgosToolbar}
         {hallazgosBody}
       </section>
@@ -370,7 +370,7 @@ export function SafetyHome() {
       { id: "fotos", label: "Fotos del recorrido", icon: Camera, count: inbox.capturas.length },
     ]} value={activeTab} onValueChange={setActiveTab}>
       {activeTab === "hallazgos" ? (
-        <section className="flex flex-col gap-6">
+        <section className="flex flex-col gap-4">
           {hallazgosToolbar}
           {hallazgosBody}
         </section>

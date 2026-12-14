@@ -1093,7 +1093,7 @@ export function AsistenteShowcase() {
 
   if (reduced) {
     return (
-      <section aria-label="Capacidades del asistente" className="space-y-12 py-6">
+      <section aria-label="Capacidades del asistente" className="space-y-12">
         <style>{ORBIT_CSS}</style>
         {ACTOS.map(acto => (
           <div key={acto.id}>{renderActo(acto.id)}</div>

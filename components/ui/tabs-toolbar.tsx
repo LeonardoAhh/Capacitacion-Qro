@@ -32,6 +32,7 @@ export function TabsBar({ slotRef, children, className }: {
     // acciones bajan a su propio renglón, donde un select crece y los botones quedan a su derecha.
     <div className={cn(
       "@container mb-4 flex flex-wrap items-center gap-x-4 gap-y-3",
+      "has-[>:only-child:empty]:hidden max-md:has-[>.hidden+div:empty]:hidden",
       "[&>[role=tablist]]:w-full [&>[role=tablist]>[role=tab]]:flex-1 @xl:[&>[role=tablist]]:w-auto @xl:[&>[role=tablist]>[role=tab]]:flex-none",
       className,
     )}>

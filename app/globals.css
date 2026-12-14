@@ -145,7 +145,7 @@
         --table-cell-padding-y: 0.625rem;
         /* Relleno de Card: 16px en teléfono, 20px desde sm (el texto denso no necesita más aire). */
         --card-padding: 1rem;
-        /* Aire entre el header y el contenido: igual al margen lateral del contenedor (16 / 24 / 32px). */
+        /* Aire entre el header y el contenido: 16 / 20 / 24px (20px en dense desde lg). */
         --workspace-content-padding-y: 1rem;
         /* Card en reposo: casi plana, el borde hace el trabajo; solo un filo de luz arriba y 1px de contacto. */
         --card-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.8), 0 1px 1px hsl(0 0% 0% / 0.04);
@@ -267,7 +267,7 @@
 
     @media (min-width: 40rem) {
         :root {
-            --workspace-content-padding-y: 1.5rem;
+            --workspace-content-padding-y: 1.25rem;
             --card-padding: 1.25rem;
         }
     }
@@ -275,7 +275,7 @@
     @media (min-width: 64rem) {
         :root {
             --workspace-inset: 1.5rem;
-            --workspace-content-padding-y: 2rem;
+            --workspace-content-padding-y: 1.5rem;
         }
     }
 
@@ -295,11 +295,11 @@
         }
     }
 
-    /* Compacto en computadora: 28px arriba en lugar de 32px; mayor que los 16px entre secciones. */
+    /* Compacto en computadora: 20px arriba en lugar de 24px; mayor que los 16px entre secciones. */
     @media (min-width: 64rem) {
         :root {
             @variant dense {
-                --workspace-content-padding-y: 1.75rem;
+                --workspace-content-padding-y: 1.25rem;
             }
         }
     }
