@@ -65,14 +65,6 @@
     display: table-footer-group;
 }
 
-.pageBreakSection {
-    page-break-before: always;
-    break-before: page;
-    /* Respiro al iniciar página nueva (el margin se descarta
-       en los saltos de página; el padding NO) */
-    padding-top: var(--sp-3);
-}
-
 .headerRow {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -414,11 +406,6 @@
         background: var(--print-bg-warning) !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
-    }
-
-    .pageBreakSection {
-        page-break-before: always !important;
-        break-before: page !important;
     }
 
     .logo {

@@ -3,15 +3,19 @@
 import { esCampoEditable } from "@/components/ui/kbd"
 import { useCallback, useEffect, useState } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
-import { usePathname } from "next/navigation"
-import { LogOut, Monitor, Moon, Settings, Sun, X, type LucideIcon } from "lucide-react"
+import { usePathname, useRouter } from "next/navigation"
+import Link from "next/link"
+import { LogOut, Monitor, Moon, Settings, Sun, UserCheck, X, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
+import { LinkPendingIcon } from "@/components/ui/link-pending-icon"
 import { SidebarUpdateCard } from "@/components/sidebar-update-card"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import { congelarMain } from "@/lib/congelar-main"
-import { DESKTOP_NAV_ID, MOBILE_NAV_ID, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
+import { DESKTOP_NAV_ID, MOBILE_NAV_ID, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, isActiveRoute, type WorkspaceId } from "@/lib/navigation"
+import { RECRUITMENT_PROFILE_PATH } from "@/lib/workspace-paths"
+import { confirmUnsavedChanges, hasUnsavedChanges } from "@/lib/unsaved-changes"
 import { WorkspaceBrand } from "@/components/workspace-switcher"
 import { Guirnalda } from "@/components/navidad"
 import { ChangelogButton } from "@/components/changelog"
@@ -20,6 +24,8 @@ import { KanbanAvisos } from "@/components/kanban-avisos"
 import { useLogout } from "@/components/use-logout"
 import { useTheme } from "@/components/theme-context"
 import { useRole } from "@/lib/hooks/useRole"
+import { useUser } from "@/lib/hooks/useUser"
+import { consultarAccesoPerfil } from "@/lib/reclutamiento/perfil-datos"
 import { abrirAjustes, useAjustesAbierto } from "@/lib/ajustes"
 import { useConteosBarra } from "@/lib/hooks/useConteosBarra"
 import { THEME_MODE_LABELS, type ThemeMode } from "@/lib/theme/constants"
@@ -265,11 +271,35 @@ function PlacaMaquina({ className, children }: { className?: string; children: R
   return <div className={cn("placa-maquina relative shrink-0 rounded-md border border-sidebar-border p-1", className)}>{children}</div>
 }
 
+function PerfilRow({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+  const router = useRouter()
+  const active = isActiveRoute(pathname, RECRUITMENT_PROFILE_PATH)
+  return (
+    <Link
+      href={RECRUITMENT_PROFILE_PATH}
+      onNavigate={(event) => {
+        if (!hasUnsavedChanges()) return onNavigate?.()
+        event.preventDefault()
+        void confirmUnsavedChanges().then((confirmed) => {
+          if (!confirmed) return
+          onNavigate?.()
+          router.push(RECRUITMENT_PROFILE_PATH)
+        })
+      }}
+      aria-current={active ? "page" : undefined}
+      className={sidebarRowClass(active)}
+    >
+      <SidebarRowContent icon={<LinkPendingIcon icon={UserCheck} className={SIDEBAR_ICON} />} label="Perfil" />
+    </Link>
+  )
+}
+
 /** Todo lo que va bajo la marca, igual en el menú de celular y en la barra de escritorio. */
 function SidebarCuerpo({
   pathname,
   workspace,
   conteos,
+  showPerfil,
   showNovedades,
   placaClassName,
   onNavigate,
@@ -278,6 +308,7 @@ function SidebarCuerpo({
   pathname: string
   workspace: WorkspaceId
   conteos: ReturnType<typeof useConteosBarra>
+  showPerfil: boolean
   showNovedades: boolean
   placaClassName?: string
 } & Parameters<typeof SidebarFooter>[0]) {
@@ -285,9 +316,10 @@ function SidebarCuerpo({
     <>
       <SidebarNav key={workspace} pathname={pathname} onNavigate={onNavigate} workspace={workspace} conteos={conteos} />
       <SidebarUpdateCard />
-      {showNovedades && (
+      {(showPerfil || showNovedades) && (
         <div className="flex shrink-0 flex-col gap-0.5 px-3 pb-2">
-          <ChangelogButton onOpen={onNavigate} />
+          {showPerfil && <PerfilRow pathname={pathname} onNavigate={onNavigate} />}
+          {showNovedades && <ChangelogButton onOpen={onNavigate} />}
         </div>
       )}
       <Guirnalda className="shrink-0 px-3 pb-2" />
@@ -325,14 +357,27 @@ export default function Sidebar({
   showNovedades = true,
 }: SidebarProps) {
   const pathname = usePathname()
-  const { isEvaluador, role } = useRole()
+  const { user } = useUser()
+  const { isEvaluador, role, canAccess } = useRole()
   const { signingOut, logout } = useLogout()
   // Una sola lectura para la barra de escritorio y el menú de celular.
   const conteos = useConteosBarra(workspace, role === "dev", pathname ?? "")
   const settingsActive = useAjustesAbierto()
   const closeMobile = useCallback(() => setShowMobileSidebar(false), [setShowMobileSidebar])
+  const puedeVerRutaPerfil = canAccess(RECRUITMENT_PROFILE_PATH)
+  const [accesoPerfil, setAccesoPerfil] = useState<{ userId: string; tiene: boolean } | null>(null)
+
+  useEffect(() => {
+    if (!puedeVerRutaPerfil || role === "dev" || !user?.id) return
+    let activo = true
+    const uid = user.id
+    void consultarAccesoPerfil(uid).then(tiene => { if (activo) setAccesoPerfil({ userId: uid, tiene }) })
+    return () => { activo = false }
+  }, [puedeVerRutaPerfil, role, user?.id])
+
+  const showPerfil = puedeVerRutaPerfil && (role === "dev" || Boolean(accesoPerfil && accesoPerfil.userId === user?.id && accesoPerfil.tiene))
   // Lo que comparten el menú de celular y la barra de escritorio.
-  const cuerpo = { pathname: pathname ?? "", workspace, conteos, showNovedades, isEvaluador, showStatus, settingsActive, signingOut }
+  const cuerpo = { pathname: pathname ?? "", workspace, conteos, showPerfil, showNovedades, isEvaluador, showStatus, settingsActive, signingOut }
 
   return (
     <>

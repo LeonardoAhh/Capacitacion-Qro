@@ -31,5 +31,7 @@ export const RECRUITMENT_DEPARTURE_REASONS_PATH = `${RECRUITMENT_HOME_PATH}/moti
 export const RECRUITMENT_PAY_SCALE_PATH = `${RECRUITMENT_HOME_PATH}/tabulador`
 /** Candidatos en proceso y su contratación (Reclutamiento). */
 export const RECRUITMENT_CANDIDATES_PATH = `${RECRUITMENT_HOME_PATH}/candidatos`
+/** Perfil y onboarding ILUO 30-60-90 del equipo de Reclutamiento. */
+export const RECRUITMENT_PROFILE_PATH = `${RECRUITMENT_HOME_PATH}/perfil`
 /** Vacantes contra la plantilla autorizada (Reclutamiento). */
 export const RECRUITMENT_VACANCIES_PATH = `${RECRUITMENT_HOME_PATH}/vacantes`

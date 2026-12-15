@@ -33,7 +33,7 @@ export default function DesempenoPrint({ data, blankMode, firmas = {} }: Props) 
   const resultado = (valor: number) => blankMode ? "\u00a0" : `${valor}%`
   const tieneCompromisos = !!(data.compromisos || data.fecha_revision || data.observaciones)
 
-  const forzarSaltoCompromisos = !blankMode && pond.calificacionFinal < UMBRAL_CALIFICACION_APROBATORIA && tieneCompromisos
+  const mostrarAvisoCompromisos = !blankMode && pond.calificacionFinal < UMBRAL_CALIFICACION_APROBATORIA && tieneCompromisos
 
   const totalFilas =
     objetivos.length +
@@ -179,9 +179,9 @@ export default function DesempenoPrint({ data, blankMode, firmas = {} }: Props) 
               </div>
 
               {/* ── Bloque final ──────────────────────────────────── */}
-              <div className={forzarSaltoCompromisos ? styles.pageBreakSection : styles.finalBlock}>
+              <div className={styles.finalBlock}>
 
-                {forzarSaltoCompromisos && (
+                {mostrarAvisoCompromisos && (
                   <div className={styles.warningBox}>
                     En caso de obtener menos del {UMBRAL_CALIFICACION_APROBATORIA}% en esta evaluación, se deberán establecer compromisos y acuerdos.
                   </div>
