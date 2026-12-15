@@ -36,13 +36,12 @@ type MaintenanceSnapshot = {
   endsAt: string | null
 }
 
-function parseSnapshot(row: { value?: unknown; maintenance_ends_at?: string | null }): MaintenanceSnapshot {
-  const val = row.value
-  const isOutage = val === "outage"
-  const isMaintenance = isOutage || val === true || val === "true" || val === "maintenance"
+function parseSnapshot(row: { value?: unknown; maintenance_ends_at?: string | null; maintenance_variant?: string | null }): MaintenanceSnapshot {
+  const isMaintenance = row.value === true || row.value === "true"
+  const variant: MaintenanceVariant = row.maintenance_variant === "outage" ? "outage" : "maintenance"
   return {
     isMaintenance,
-    variant: isOutage ? "outage" : "maintenance",
+    variant,
     endsAt: row.maintenance_ends_at ?? null,
   }
 }
@@ -145,10 +144,9 @@ export function useMaintenanceMode() {
     try {
       await prepareBrowserSession()
       const deadline = needsDuration ? new Date(Date.now() + durationSeconds! * 1000).toISOString() : null
-      const storedValue = active ? (nextVariant === "outage" ? "outage" : true) : false
       const { data, error } = await supabase
         .from("system_settings")
-        .update({ value: storedValue, maintenance_ends_at: deadline })
+        .update({ value: active, maintenance_ends_at: deadline, maintenance_variant: nextVariant })
         .eq("id", "maintenance_mode")
         .select("*")
         .single()
@@ -162,7 +160,7 @@ export function useMaintenanceMode() {
       const error = err as { code?: string; message?: string }
       const missingColumn = error?.code === "42703" || error?.code === "PGRST204"
       const message = missingColumn
-        ? "Falta la columna del contador en Supabase. Ejecuta la migración 20260904_maintenance_countdown.sql en el proyecto conectado a esta aplicación."
+        ? "Falta la columna maintenance_variant en Supabase. Ejecuta la migración 202612141800_maintenance_variant.sql."
         : error?.code === "PGRST116"
           ? "No se actualizó el mantenimiento. Verifica que exista el registro maintenance_mode y que tu cuenta tenga permiso para modificarlo."
           : describeSupabaseError(err, "No se pudo guardar el mantenimiento")
