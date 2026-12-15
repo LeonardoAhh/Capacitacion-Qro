@@ -7,7 +7,7 @@ function crearReferencia(): { id: string; fecha: string } {
   const ahora = new Date()
   const hex = Math.floor(Math.random() * 0xffff_ffff).toString(16).padStart(8, "0")
   const hora = ahora.toISOString().replace("T", " ").slice(0, 19) + " UTC"
-  return { id: `qro1::${hex}-${ahora.getTime().toString(36)}`, fecha: hora }
+  return { id: `iad1::${hex}-${ahora.getTime().toString(36)}`, fecha: hora }
 }
 
 /**
@@ -20,6 +20,7 @@ export function OutageScreen() {
 
   return (
     <main
+      lang="en"
       data-layout="full"
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-description`}
@@ -29,29 +30,29 @@ export function OutageScreen() {
         <div className="space-y-3">
           <p className="font-mono text-body-sm text-muted-foreground">503 · SERVICE_UNAVAILABLE</p>
           <h1 id={`${id}-title`} className="text-balance text-heading-lg text-foreground sm:text-heading-xl">
-            Servicio no disponible
+            Service Unavailable
           </h1>
           <p id={`${id}-description`} className="text-pretty text-body-md text-muted-foreground">
-            No fue posible establecer conexión con el servidor de la aplicación. Intenta nuevamente más tarde.
+            The application server is temporarily unable to handle your request. Please try again later.
           </p>
         </div>
 
         <Card asChild className="overflow-hidden">
           <dl className="divide-y divide-border text-body-sm">
             <div className="flex items-center justify-between gap-4 px-(--card-padding) py-3">
-              <dt className="text-muted-foreground">Estado</dt>
+              <dt className="text-muted-foreground">Status</dt>
               <dd className="font-mono text-foreground">503 Service Unavailable</dd>
             </div>
             <div className="flex items-center justify-between gap-4 px-(--card-padding) py-3">
-              <dt className="text-muted-foreground">Código</dt>
+              <dt className="text-muted-foreground">Code</dt>
               <dd className="font-mono text-foreground">DEPLOYMENT_UNAVAILABLE</dd>
             </div>
             <div className="flex items-center justify-between gap-4 px-(--card-padding) py-3">
-              <dt className="text-muted-foreground">Referencia</dt>
+              <dt className="text-muted-foreground">ID</dt>
               <dd className="truncate font-mono text-foreground">{ref.id}</dd>
             </div>
             <div className="flex items-center justify-between gap-4 px-(--card-padding) py-3">
-              <dt className="text-muted-foreground">Fecha</dt>
+              <dt className="text-muted-foreground">Timestamp</dt>
               <dd className="font-mono text-foreground">{ref.fecha}</dd>
             </div>
           </dl>
