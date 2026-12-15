@@ -6,6 +6,7 @@ import Link from "next/link"
 import {
   Briefcase,
   Building2,
+  ClipboardList,
   LayoutList,
   Clock,
   EllipsisVertical,
@@ -31,7 +32,7 @@ import {
   type Filter,
   type FilterFieldDef,
 } from "@/components/ui/filter-token-bar"
-import { REGISTROS_SECCIONES, registrosEmpleadoHref } from "@/components/content/plantilla-paths"
+import { REGISTROS_SECCIONES, perfilPuestoHref, registrosEmpleadoHref } from "@/components/content/plantilla-paths"
 import { useRegresoPlantilla } from "@/components/content/plantilla-return-state"
 import { TURNOS } from "@/lib/catalogo"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
@@ -100,6 +101,7 @@ function employeeLinks(emp: Employee): { href: string; label: string; icon: Luci
     ...(emp.numero ? [
       { href: registrosEmpleadoHref(emp.numero, REGISTROS_SECCIONES[0], "plantilla"), label: "Incidencias", icon: FolderOpen },
     ] : []),
+    ...(emp.numero ? [{ href: perfilPuestoHref(emp.numero, "plantilla"), label: "Perfil de Puesto", icon: ClipboardList }] : []),
   ]
 }
 

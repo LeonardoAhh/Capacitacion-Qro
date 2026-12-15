@@ -23,7 +23,7 @@ function rememberedEvaluator(userId: string | undefined, data: DesempenoData, ca
   if (!userId || data.evaluador_nombre) return null;
   const nombre = readLastEvaluator(userId);
   if (!nombre) return null;
-  const grupos = getGruposEvaluadores({ catalogo, puesto: data.puesto, evaluado: data.nombre });
+  const grupos = getGruposEvaluadores({ catalogo, puesto: data.puesto, evaluado: data.nombre, numeroEvaluado: data.numero_empleado });
   return grupos.some(({ evaluadores }) => evaluadores.includes(nombre)) ? nombre : null;
 }
 

@@ -57,7 +57,7 @@ export function EmployeeCard({
         </FieldValue>
         <FieldValue label={DESEMPENO.fields.evaluator}>
           {canEdit
-            ? <ComboboxEvaluador value={data.evaluador_nombre ?? ""} onChange={handleEvaluadorChange} puestoEvaluado={data.puesto} nombreEvaluado={data.nombre} invalid={Boolean(stepError) && !data.evaluador_nombre} />
+            ? <ComboboxEvaluador value={data.evaluador_nombre ?? ""} onChange={handleEvaluadorChange} puestoEvaluado={data.puesto} nombreEvaluado={data.nombre} numeroEvaluado={data.numero_empleado} invalid={Boolean(stepError) && !data.evaluador_nombre} />
             : <span className="font-medium">{data.evaluador_nombre || "Sin asignar"}</span>}
         </FieldValue>
       </CardContent>

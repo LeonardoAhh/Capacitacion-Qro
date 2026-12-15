@@ -201,6 +201,7 @@ const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   "/asignaciones": "Asignaciones de evaluación",
   "/catalogos": "Catálogos de la organización",
   "/sirce": "SIRCE",
+  "/perfil-puesto": "Perfil de Puesto",
   "/desempeno": "Evaluación de Desempeño",
   "/cumplimiento": "Cumplimiento de Evaluaciones",
   [DESEMPENO.routes.pending]: DESEMPENO.pages.pending.title,

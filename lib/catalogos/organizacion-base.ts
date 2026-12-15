@@ -18,6 +18,8 @@ export interface CatalogoOrganizacional {
   departamentoPorGrupo: Record<string, string | null>
   /** Evaluador → puesto con el que firma. */
   puestoPorEvaluador: Record<string, string>
+  /** Evaluador → su número de empleado, si está ligado a Plantilla (para que nadie se evalúe a sí mismo). */
+  numeroPorEvaluador: Record<string, string>
   /** Puesto (llave de clavePuesto) → tipo de evaluación guardado en el puesto. */
   tipoPorPuesto: Record<string, TipoDesempeno>
 }
@@ -28,6 +30,7 @@ export const CATALOGO_VACIO: CatalogoOrganizacional = {
   gruposEvaluadores: {},
   departamentoPorGrupo: {},
   puestoPorEvaluador: {},
+  numeroPorEvaluador: {},
   tipoPorPuesto: {},
 }
 
@@ -84,6 +87,7 @@ async function descargar(): Promise<CatalogoOrganizacional> {
     gruposEvaluadores: {},
     departamentoPorGrupo: {},
     puestoPorEvaluador: {},
+    numeroPorEvaluador: {},
     tipoPorPuesto: {},
   }
 
@@ -120,6 +124,7 @@ async function descargar(): Promise<CatalogoOrganizacional> {
     const nombre = nombreDe(evaluador)
     if (!grupo || !nombre) continue
     catalogo.gruposEvaluadores[grupo].push(nombre)
+    if (evaluador.numero_empleado) catalogo.numeroPorEvaluador[nombre] = evaluador.numero_empleado
     if (evaluador.puesto && !(nombre in catalogo.puestoPorEvaluador)) {
       catalogo.puestoPorEvaluador[nombre] = evaluador.puesto
     }

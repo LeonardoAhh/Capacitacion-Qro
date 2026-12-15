@@ -12,16 +12,18 @@ export function ComboboxEvaluador({
   onChange,
   puestoEvaluado,
   nombreEvaluado,
+  numeroEvaluado,
   invalid
 }: {
   value: string;
   onChange: (value: string) => void;
   puestoEvaluado?: string;
   nombreEvaluado?: string;
+  numeroEvaluado?: string;
   invalid?: boolean;
 }) {
   const { catalogo, loading } = useCatalogoOrganizacional();
-  const grupos = getGruposEvaluadores({ catalogo, puesto: puestoEvaluado, evaluado: nombreEvaluado, actual: value });
+  const grupos = getGruposEvaluadores({ catalogo, puesto: puestoEvaluado, evaluado: nombreEvaluado, numeroEvaluado, actual: value });
   return <Select value={value} onValueChange={onChange}>
     <Pista texto={value || undefined}><SelectTrigger loading={loading} aria-label={DESEMPENO.fields.evaluator} aria-invalid={invalid || undefined} className="w-full min-w-0 sm:max-w-sm"><SelectValue placeholder="Selecciona evaluador…" /></SelectTrigger></Pista>
     <SelectContent>

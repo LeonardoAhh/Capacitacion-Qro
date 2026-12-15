@@ -10,6 +10,11 @@ export function puestoCursosHref(puestoId: string, origen?: "plantilla") {
   return origen ? `${base}?origen=${origen}` : base
 }
 
+/** Perfil del puesto de un empleado: la página lee el puesto de su registro. */
+export function perfilPuestoHref(numero: string, origen?: string) {
+  return `/perfil-puesto?${new URLSearchParams({ empleado: numero, ...(origen ? { origen } : {}) })}`
+}
+
 /** Apartados de la página de registros de un empleado, en el orden de su navegación interna. */
 export const REGISTROS_SECCIONES = ["incidencias", "actas", "incumplimientos", "retardos", "omisiones", "accidentes"] as const
 export type RegistrosSeccion = (typeof REGISTROS_SECCIONES)[number]

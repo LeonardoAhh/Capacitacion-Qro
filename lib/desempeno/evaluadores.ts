@@ -4,16 +4,22 @@ import {
   normalizeDepartamento,
 } from "@/lib/catalogo"
 import type { CatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
+import { mismoNombre } from "@/lib/types/desempeno"
 
 export interface GrupoEvaluadores {
   grupo: string
   evaluadores: string[]
 }
 
-function sinPersona(grupos: GrupoEvaluadores[], nombre?: string | null): GrupoEvaluadores[] {
-  if (!nombre) return grupos
+/** Quita a la persona evaluada: por número si el evaluador está ligado a Plantilla, si no por nombre. */
+function sinPersona(grupos: GrupoEvaluadores[], catalogo: CatalogoOrganizacional, nombre?: string | null, numero?: string | null): GrupoEvaluadores[] {
+  if (!nombre && !numero) return grupos
+  const esElla = (evaluador: string) => {
+    const numeroEvaluador = catalogo.numeroPorEvaluador[evaluador]
+    return (numero != null && numeroEvaluador === numero) || mismoNombre(evaluador, nombre)
+  }
   return grupos
-    .map(({ grupo, evaluadores }) => ({ grupo, evaluadores: evaluadores.filter(item => item !== nombre) }))
+    .map(({ grupo, evaluadores }) => ({ grupo, evaluadores: evaluadores.filter(item => !esElla(item)) }))
     .filter(({ evaluadores }) => evaluadores.length > 0)
 }
 
@@ -25,15 +31,16 @@ function sinPersona(grupos: GrupoEvaluadores[], nombre?: string | null): GrupoEv
  * si el puesto no tiene departamento, si no queda ningún grupo o si `actual`
  * quedaría fuera de la lista filtrada.
  */
-export function getGruposEvaluadores({ catalogo, puesto, evaluado, actual }: {
+export function getGruposEvaluadores({ catalogo, puesto, evaluado, numeroEvaluado, actual }: {
   catalogo: CatalogoOrganizacional
   puesto?: string | null
   evaluado?: string | null
+  numeroEvaluado?: string | null
   actual?: string | null
 }): GrupoEvaluadores[] {
   const grupos = Object.entries(catalogo.gruposEvaluadores)
     .map(([grupo, evaluadores]) => ({ grupo, evaluadores }))
-  const todos = sinPersona(grupos, evaluado)
+  const todos = sinPersona(grupos, catalogo, evaluado, numeroEvaluado)
   const departamento = getDepartamentoByPuesto(puesto, catalogo)
   if (departamento === DEPARTAMENTO_SIN_ASIGNAR) return todos
 

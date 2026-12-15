@@ -67,9 +67,20 @@ export interface ValidacionDesempeno {
     errores: readonly string[];
 }
 
+/** Mismo nombre sin importar mayúsculas, acentos ni espacios ("INFANTE  VÁZQUEZ" = "Infante Vazquez"). */
+export function mismoNombre(a: string | null | undefined, b: string | null | undefined): boolean {
+    const llave = (texto: string | null | undefined) => (texto ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toUpperCase();
+    return llave(a) !== "" && llave(a) === llave(b);
+}
+
+if (process.env.NODE_ENV === "development") {
+    console.assert(mismoNombre("INFANTE  VÁZQUEZ IVAN", "Infante Vazquez Ivan") && !mismoNombre("", "") && !mismoNombre("Ana", "Ana Paula"), "mismoNombre");
+}
+
 /** Fuente única para habilitar pasos y validar antes de persistir. */
 export function validarEvaluacion(data: DesempenoData): ValidacionDesempeno {
-    const datos = Boolean(data.evaluador_nombre.trim() && data.periodo.trim());
+    const autoevaluacion = mismoNombre(data.evaluador_nombre, data.nombre);
+    const datos = Boolean(data.evaluador_nombre.trim() && data.periodo.trim()) && !autoevaluacion;
     const objetivos = data.objetivos.length > 0 && data.objetivos.every(tieneRespuestaPorcentaje);
     const responsabilidades = data.cumplimiento_responsabilidades.length > 0
         && data.cumplimiento_responsabilidades.every(tieneRespuestaPorcentaje);
@@ -79,7 +90,7 @@ export function validarEvaluacion(data: DesempenoData): ValidacionDesempeno {
     const compromisos = ponderacion.calificacionFinal >= UMBRAL_CALIFICACION_APROBATORIA
         || Boolean(data.compromisos.trim());
     const pasos = [datos, objetivos, responsabilidades, competencias, compromisos] as const;
-    const etiquetas = ["Selecciona al evaluador.", "Responde todos los objetivos.", "Responde todas las responsabilidades.", "Califica todas las competencias.", `Captura compromisos para una calificación menor a ${UMBRAL_CALIFICACION_APROBATORIA}%.`];
+    const etiquetas = [autoevaluacion ? "El evaluador no puede ser la persona evaluada." : "Selecciona al evaluador.","Responde todos los objetivos.", "Responde todas las responsabilidades.", "Califica todas las competencias.", `Captura compromisos para una calificación menor a ${UMBRAL_CALIFICACION_APROBATORIA}%.`];
     return { valida: pasos.every(Boolean), pasos, errores: etiquetas.filter((_, index) => !pasos[index]) };
 }
 
