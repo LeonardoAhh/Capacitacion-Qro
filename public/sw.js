@@ -65,10 +65,13 @@ async function networkFirst(request, cacheName) {
   try {
     const response = await fetch(request)
     // Solo respuestas completas: una parcial (206, p. ej. audio o video por rangos) no se puede
-    // guardar en caché. Si guardar falla, la respuesta llega igual a la página.
+    // guardar en caché. Si el servidor responde 503 en un documento, borra su copia previa
+    // para que la PWA no abra una versión vieja desde caché.
     if (response.status === 200) {
       const cache = await caches.open(cacheName)
       cache.put(request, response.clone()).catch(() => {})
+    } else if (response.status === 503 && request.destination === "document") {
+      caches.open(cacheName).then((cache) => cache.delete(request)).catch(() => {})
     }
     return response
   } catch {
