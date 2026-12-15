@@ -169,7 +169,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
                 <SelectTrigger id={dateFieldId} className="w-full">
                   <SelectValue placeholder="Sin fechas registradas" />
                 </SelectTrigger>
-                <SelectContent matchTriggerWidth className="max-h-60">
+                <SelectContent className="max-h-60">
                   {availableDates.map(item => (
                     <SelectItem key={item.iso} value={item.iso}>
                       {item.label} ({item.count})

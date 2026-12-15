@@ -233,7 +233,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
           <SelectTrigger id="finding-status">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent matchTriggerWidth>
+          <SelectContent>
             {FINDING_STATUSES.map((option) => (
               <SelectItem key={option} value={option}>{option}</SelectItem>
             ))}
@@ -259,7 +259,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
         <SelectTrigger id="finding-deadline" aria-invalid={submitted && !deadline}>
           <SelectValue placeholder="Seleccionar plazo" />
         </SelectTrigger>
-        <SelectContent matchTriggerWidth>
+        <SelectContent>
           {FINDING_DEADLINES.map((option) => <SelectItem key={option} value={option}>{deadlineOptionLabel(option, dateIso)}</SelectItem>)}
         </SelectContent>
       </Select>

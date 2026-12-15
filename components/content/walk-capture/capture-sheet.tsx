@@ -62,7 +62,7 @@ export function CaptureSheet({ captura, estado, onAreaChange, onNoteChange, onDe
         <Field label="Área" id={`captura-${captura.id}-area`}>
           <Select value={captura.area} onValueChange={onAreaChange}>
             <SelectTrigger id={`captura-${captura.id}-area`}><SelectValue /></SelectTrigger>
-            <SelectContent matchTriggerWidth>
+            <SelectContent>
               {FINDING_DEPARTMENTS.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
             </SelectContent>
           </Select>

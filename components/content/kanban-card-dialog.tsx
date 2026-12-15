@@ -171,7 +171,7 @@ export function KanbanSeguimientoFields({ form, update, miembros, invalid }: {
           <Select value={form.responsable_id ?? SIN_ASIGNAR}
             onValueChange={value => update("responsable_id", value === SIN_ASIGNAR ? null : value)}>
             <SelectTrigger id="kanban-responsable"><SelectValue /></SelectTrigger>
-            <SelectContent matchTriggerWidth className="max-h-60">
+            <SelectContent className="max-h-60">
               <SelectItem value={SIN_ASIGNAR}>Sin asignar</SelectItem>
               {miembros.map(miembro => <SelectItem key={miembro.user_id} value={miembro.user_id}>{miembro.nombre}</SelectItem>)}
             </SelectContent>

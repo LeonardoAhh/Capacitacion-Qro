@@ -23,18 +23,20 @@ export function AvisoCierreRecepcion() {
   if (restantes < 0 || restantes >= DIAS_DE_AVISO) return null
 
   const cierre = FECHA.format(ventana.fin)
-  const titulo = restantes === 0
-    ? `Hoy, ${cierre}, es el último día para capturar las evaluaciones semestrales ${periodo}`
-    : restantes === 1
-      ? `Mañana, ${cierre}, es el último día para capturar las evaluaciones semestrales ${periodo}`
-      : `Quedan ${restantes + 1} días para capturar las evaluaciones semestrales ${periodo}: cierra el ${cierre}`
+  // shortcut: aviso temporal por la prórroga de JUN-NOV 2026 (falla del 14 dic); regresar al texto de abajo al terminar.
+  // const titulo = restantes === 0
+  //   ? `Hoy, ${cierre}, es el último día para capturar las evaluaciones semestrales ${periodo}`
+  //   : restantes === 1
+  //     ? `Mañana, ${cierre}, es el último día para capturar las evaluaciones semestrales ${periodo}`
+  //     : `Quedan ${restantes + 1} días para capturar las evaluaciones semestrales ${periodo}: cierra el ${cierre}`
+  const titulo = `Ampliamos un día el plazo: puedes capturar las evaluaciones semestrales ${periodo} hasta el ${cierre}`
 
   return (
     <Alert variant="warning" role="status" className="print:hidden">
       <CalendarClock className="size-4" aria-hidden="true" />
       <AlertTitle>{titulo}</AlertTitle>
       <AlertDescription className="text-body-sm text-muted-foreground">
-        Al cerrar el plazo, la captura se bloquea y las faltantes se regularizan en Recursos Humanos.
+        Te damos un día más por las fallas que tuvo el sistema el 14 de diciembre en la tarde y noche. Al cerrar el plazo, la captura se bloquea y las faltantes se regularizan en Recursos Humanos.
       </AlertDescription>
     </Alert>
   )

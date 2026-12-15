@@ -75,16 +75,16 @@ SelectTrigger.displayName = SelectPrimitive.Trigger.displayName
 
 const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content> & { matchTriggerWidth?: boolean }
->(({ className, children, position = "popper", sideOffset = 6, collisionPadding = 8, matchTriggerWidth = false, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
+>(({ className, children, position = "popper", sideOffset = 6, collisionPadding = 8, ...props }, ref) => (
   <SelectPrimitive.Portal>
     <SelectPrimitive.Content
       ref={ref}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       className={cn(
-        "relative z-50 max-h-[min(24rem,var(--radix-select-content-available-height))] min-w-32 max-w-[calc(100vw-1rem)] overflow-hidden ui-pop ui-floating-surface bg-popover text-body-md text-popover-foreground",
-        matchTriggerWidth && "w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1rem)]",
+        // Mide lo mismo que su campo (mínimo 8rem): así no se sale de modales ni columnas; el texto largo se trunca.
+        "relative z-50 max-h-[min(24rem,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)] min-w-32 max-w-[calc(100vw-1rem)] overflow-hidden ui-pop ui-floating-surface bg-popover text-body-md text-popover-foreground",
         className
       )}
       position={position}
@@ -94,9 +94,7 @@ const SelectContent = React.forwardRef<
       <SelectPrimitive.Viewport
         className={cn(
           "ui-select-viewport overscroll-contain p-1",
-          position === "popper" &&
-            "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]",
-          matchTriggerWidth && "min-w-0"
+          position === "popper" && "h-[var(--radix-select-trigger-height)] w-full"
         )}
       >
         {children}

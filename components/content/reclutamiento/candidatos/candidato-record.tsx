@@ -141,9 +141,7 @@ export function CandidatoRecord({ candidato, candidatos, reclutadores, open, onC
           <dl className={RECORD_FIELDS_INLINE}>
             <RecordField inline label="Área">{ubicacion || null}</RecordField>
             <RecordField inline label="Teléfono">{candidato.telefono ? formatoTelefono(candidato.telefono) : null}</RecordField>
-            <RecordField inline label="Correo">{candidato.email}</RecordField>
             <RecordField inline label="Fuente">{candidato.fuente}</RecordField>
-            <RecordField inline label="Contacto">{formatDiaCompleto(candidato.fecha_aplicacion)}</RecordField>
             {candidato.numero_empleado && (
               <RecordField inline label="Contratado">
                 #{candidato.numero_empleado}{candidato.fecha_contratacion ? ` · ${formatDiaCompleto(candidato.fecha_contratacion)}` : ""}

@@ -5,7 +5,6 @@ import { useId, type ReactNode } from "react"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { PersonNameInput } from "@/components/ui/employee-inputs"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { InlineError } from "@/components/ui/alert"
 import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -197,7 +196,6 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, required
             </SelectContent>
           </Select>
         </Field>
-        <p className="self-end text-body-sm text-muted-foreground sm:pb-2">Opcional. Se usan en Lockers y Uniformes para entregas y requisiciones.</p>
         {/* En la ficha (autoguardado) se avisa aquí; el alta lo dice al pulsar Guardar. */}
         {!required && <InlineError className="sm:col-span-2">{faltaEnPaso(form, 4)}</InlineError>}
       </div>
@@ -259,12 +257,13 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, required
       </Field>
       <ReclutadorField id={`${fieldId}-reclutador`} value={form.reclutador_id} onChange={reclutador_id => set({ reclutador_id })} />
       {showJefe && (
-        <div className="min-w-0 space-y-2">
+        <>
           {/* Automático según el departamento: no se elige, así no hay errores de captura. */}
-          <Label htmlFor={`${fieldId}-jefe`}>Jefe directo</Label>
-          <Input id={`${fieldId}-jefe`} value={form.jefe_directo || "—"} readOnly tabIndex={-1} aria-describedby={`${fieldId}-jefe-ayuda`} />
+          <Field label="Jefe directo">
+            <Input id={`${fieldId}-jefe`} value={form.jefe_directo || "—"} readOnly tabIndex={-1} aria-describedby={`${fieldId}-jefe-ayuda`} />
+          </Field>
           <p id={`${fieldId}-jefe-ayuda`} className="sr-only">Se asigna según el departamento.</p>
-        </div>
+        </>
       )}
     </div>
   )

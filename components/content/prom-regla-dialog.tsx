@@ -176,8 +176,7 @@ export function PromReglaDialog({
             ["minEval", "Cal. evaluación mín.", 0.01, 100],
             ["minCursos", "% cursos mín.", 0.01, 100],
           ] as const).map(([campo, etiqueta, step, max]) => (
-            <div key={campo} className="space-y-2">
-              <Label className="text-body-sm text-muted-foreground">{etiqueta}</Label>
+            <Field key={campo} label={etiqueta}>
               <Input
                 type="number"
                 min={0}
@@ -188,7 +187,7 @@ export function PromReglaDialog({
                 disabled={isReadOnly}
                 className="bg-muted"
               />
-            </div>
+            </Field>
           ))}
         </div>
 

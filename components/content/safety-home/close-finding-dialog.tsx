@@ -90,7 +90,7 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
                 <Pista texto={seleccionado?.title}><SelectTrigger id="close-finding-target" aria-invalid={excede || undefined}>
                   <SelectValue placeholder="Seleccionar" />
                 </SelectTrigger></Pista>
-                <SelectContent matchTriggerWidth>
+                <SelectContent>
                   {grupos.map(([grupo, lista]) => (
                     <SelectGroup key={grupo}>
                       <SelectLabel>{grupo}</SelectLabel>

@@ -146,7 +146,7 @@ export function GrupoDialog({ open, grupo, departamentos, siguienteOrden, onClos
                   guardar({ name, departamento: value })
                 }}>
                   <SelectTrigger id={deptId}><SelectValue /></SelectTrigger>
-                  <SelectContent matchTriggerWidth className="max-h-60">
+                  <SelectContent className="max-h-60">
                     <SelectItem value={GENERAL}>Todos los departamentos</SelectItem>
                     {departamentos.map(d => <SelectItem key={d.id} value={d.id}>{nombrePropio(d.name)}</SelectItem>)}
                   </SelectContent>

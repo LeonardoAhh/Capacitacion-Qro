@@ -81,11 +81,10 @@ function PreguntaFicha({ initial, departamentos, readOnly, onClose, onAutosave }
       <ModalBody className="grid gap-4">
         <CamposPregunta form={form} departamentos={departamentos} update={update} />
         {OPCIONES.map(({ field, label }) => (
-          <div key={field} className="space-y-2">
-            <Label htmlFor={`pregunta-${field}`}>{label}</Label>
+          <Field key={field} label={label}>
             <Textarea id={`pregunta-${field}`} rows={2} value={form[field]} disabled={readOnly}
               onChange={event => update(field, event.target.value)} />
-          </div>
+          </Field>
         ))}
         <RespuestaCorrecta form={form} update={update} />
       </ModalBody>
@@ -190,11 +189,10 @@ function PreguntaAsistente({ departamentos, readOnly, onClose, onSave }: Pregunt
 
         {step === 2 && <div className="grid gap-4">
           {OPCIONES.map(({ field, label }) => (
-            <div key={field} className="space-y-2">
-              <Label htmlFor={`pregunta-${field}`}>{label}</Label>
+            <Field key={field} label={label}>
               <Textarea id={`pregunta-${field}`} rows={2} placeholder={`Texto de la ${label.toLowerCase()}`} value={form[field]}
                 onChange={event => update(field, event.target.value)} />
-            </div>
+            </Field>
           ))}
         </div>}
 

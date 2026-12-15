@@ -219,7 +219,7 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete, onPhot
             <Field label="Estado" id="finding-record-status">
               <Select value={form.status} onValueChange={(value) => set("status", value as FindingStatus)}>
                 <SelectTrigger id="finding-record-status"><SelectValue /></SelectTrigger>
-                <SelectContent matchTriggerWidth>
+                <SelectContent>
                   {FINDING_STATUSES.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
                 </SelectContent>
               </Select>
@@ -235,7 +235,7 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete, onPhot
             <Field label="Plazo" id="finding-record-deadline" className="sm:col-span-2">
               <Select value={form.deadline} onValueChange={(value) => set("deadline", value as FindingDeadline)}>
                 <SelectTrigger id="finding-record-deadline"><SelectValue placeholder="Seleccionar plazo" /></SelectTrigger>
-                <SelectContent matchTriggerWidth>
+                <SelectContent>
                   {FINDING_DEADLINES.map((option) => <SelectItem key={option} value={option}>{deadlineOptionLabel(option, form.dateIso)}</SelectItem>)}
                 </SelectContent>
               </Select>

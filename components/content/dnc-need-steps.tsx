@@ -43,7 +43,7 @@ export function DncNeedIdentityStep({ form, onChange, cursos, cursosLoading, cur
               <SelectTrigger id="dnc-curso" disabled={Boolean(cursosError) || cursos.length === 0}>
                 <SelectValue placeholder="Selecciona un curso" />
               </SelectTrigger>
-              <SelectContent matchTriggerWidth className="max-h-60">
+              <SelectContent className="max-h-60">
                 {cursos.map(curso => <SelectItem key={curso.id} value={curso.id}>{curso.name}</SelectItem>)}
               </SelectContent>
             </Select>

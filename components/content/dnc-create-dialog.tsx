@@ -65,7 +65,7 @@ export function DncCreateDialog({ anios, anioInicial, departamentos, cargarOcupa
                 ? "Cargando departamentos"
                 : disponibles.length ? "Falta el departamento" : `Todos tienen DNC en ${anio}`} />
             </SelectTrigger>
-            <SelectContent matchTriggerWidth>
+            <SelectContent>
               {disponibles.map(departamento => (
                 <SelectItem key={departamento.id} value={departamento.id}>{departamento.name}</SelectItem>
               ))}

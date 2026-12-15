@@ -4,7 +4,6 @@ import { useId, useState } from "react"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { useAutosave } from "@/lib/hooks/useAutosave"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ModalBody, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
@@ -86,7 +85,7 @@ export function CapEditCourseDialog({ course, open, onClose, onSave }: CapEditCo
                 <SelectTrigger id={typeId} data-testid="edit-course-tipo-select">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent matchTriggerWidth>
+                <SelectContent>
                   {TIPOS_CURSOS.map(t => (
                     <SelectItem key={t} value={t}>{t}</SelectItem>
                   ))}
@@ -94,8 +93,7 @@ export function CapEditCourseDialog({ course, open, onClose, onSave }: CapEditCo
               </Select>
             </Field>
 
-            <div className="min-w-0 space-y-2">
-              <Label htmlFor={durationId}>Duración (horas)</Label>
+            <Field label="Duración (horas)">
               <Input
                 id={durationId}
                 data-testid="edit-course-duration-input"
@@ -108,11 +106,11 @@ export function CapEditCourseDialog({ course, open, onClose, onSave }: CapEditCo
                 aria-describedby={durationHintId}
                 onChange={e => { setDuration(e.target.value); cambiar({ name, tipo, duration: e.target.value }) }}
               />
-              {/* El texto de ejemplo desaparece al escribir: la explicación queda para lectores de pantalla. */}
-              <p id={durationHintId} className="sr-only">
-                Déjala vacía si el curso no cuenta en las horas de capacitación.
-              </p>
-            </div>
+            </Field>
+            {/* El texto de ejemplo desaparece al escribir: la explicación queda para lectores de pantalla. */}
+            <p id={durationHintId} className="sr-only">
+              Déjala vacía si el curso no cuenta en las horas de capacitación.
+            </p>
           </div>
       </ModalBody>
     </ResponsiveShell>

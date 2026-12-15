@@ -1083,7 +1083,7 @@ function FilterBarMovil({
                   ) : (
                     <Select value={filtro?.values[0] ?? ""} onValueChange={valor => fijar(field, [valor])}>
                       <SelectTrigger aria-label={field.label} className="w-full"><SelectValue placeholder="Seleccionar" /></SelectTrigger>
-                      <SelectContent matchTriggerWidth>
+                      <SelectContent>
                         {opciones.map(opcion => <SelectItem key={opcion.value} value={opcion.value}>{opcion.label}</SelectItem>)}
                       </SelectContent>
                     </Select>

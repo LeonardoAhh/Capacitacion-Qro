@@ -61,7 +61,7 @@ export function PlanAnualCourseFields({ curso, form, onChange, catalog, catalogL
             <SelectTrigger id="plan-curso-nombre" disabled={Boolean(catalogError) || catalog.length === 0}>
               <SelectValue placeholder="Selecciona un curso del catálogo" />
             </SelectTrigger>
-            <SelectContent matchTriggerWidth className="max-h-60">
+            <SelectContent className="max-h-60">
               {catalog.map(item => <Pista texto={item.name} key={item.id}><SelectItem value={item.id}>{item.name}</SelectItem></Pista>)}
             </SelectContent>
           </Select>

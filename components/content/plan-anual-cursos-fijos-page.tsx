@@ -155,7 +155,7 @@ export function PlanAnualCursosFijosPage({ anio }: { anio: number }) {
                       <Field label={<>Curso {index + 1}</>} id={`${id}-curso`} labelClassName={ETIQUETA} className="sm:col-span-2 lg:col-span-1">
                         <Select value={fila.course_id} onValueChange={value => actualizar(fila.key, { course_id: value })}>
                           <SelectTrigger id={`${id}-curso`}><SelectValue placeholder="Selecciona un curso" /></SelectTrigger>
-                          <SelectContent matchTriggerWidth className="max-h-60">
+                          <SelectContent className="max-h-60">
                             {catalogo.cursos.filter(curso => !usados.has(curso.id)).map(curso => <SelectItem key={curso.id} value={curso.id}>{curso.name}</SelectItem>)}
                           </SelectContent>
                         </Select>

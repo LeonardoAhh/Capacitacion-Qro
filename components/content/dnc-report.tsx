@@ -134,7 +134,7 @@ export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, acc
                   <SelectTrigger ref={firstFieldRef} id="dnc-responsable" size="sm" loading={catalogoLoading} aria-busy={savingField === "responsable_nombre" || undefined}>
                     <SelectValue placeholder="Selecciona al responsable" />
                   </SelectTrigger>
-                  <SelectContent matchTriggerWidth>
+                  <SelectContent>
                     {responsables.map(responsable => (
                       <SelectItem key={responsable} value={responsable}>{responsable}</SelectItem>
                     ))}

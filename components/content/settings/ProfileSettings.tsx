@@ -8,7 +8,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Field } from "@/components/ui/field"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useProfile } from "@/lib/hooks/useProfile"
@@ -96,15 +95,10 @@ export function ProfileSettings() {
       <div className="grid gap-3 sm:grid-cols-2">
         {FIELDS.map(({ name, label, hint }) => {
           const error = errors[name]?.message
-          const describedBy = error ? `${name}-error` : hint ? `${name}-hint` : undefined
           return (
-            <div key={name} className="space-y-2">
-              <Label htmlFor={name} className="text-label-sm text-foreground">{label}</Label>
-              <Input id={name} {...register(name)} aria-invalid={Boolean(error)} aria-describedby={describedBy} />
-              {error
-                ? <p id={`${name}-error`} className="text-body-sm text-destructive">{error}</p>
-                : hint && <p id={`${name}-hint`} className="text-body-sm text-muted-foreground">{hint}</p>}
-            </div>
+            <Field key={name} label={label} error={error} hint={error ? undefined : hint}>
+              <Input id={name} {...register(name)} />
+            </Field>
           )
         })}
         <Field label="Correo">

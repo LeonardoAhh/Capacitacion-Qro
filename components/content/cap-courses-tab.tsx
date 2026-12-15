@@ -67,7 +67,8 @@ export function CapCoursesTab({
   }, [courses, selectedCourseId])
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
+      {/* gap y no space-y: SectionNavFiltros es display:contents y no toma margen. */}
       {/* Nuevo curso y paginación a la derecha (Auditoría, Reporte y Formato IT están en las acciones rápidas). */}
       {!selectedCourse && (
         <>

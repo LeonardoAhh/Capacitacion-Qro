@@ -24,7 +24,7 @@ export function ComboboxEvaluador({
   const grupos = getGruposEvaluadores({ catalogo, puesto: puestoEvaluado, evaluado: nombreEvaluado, actual: value });
   return <Select value={value} onValueChange={onChange}>
     <Pista texto={value || undefined}><SelectTrigger loading={loading} aria-label={DESEMPENO.fields.evaluator} aria-invalid={invalid || undefined} className="w-full min-w-0 sm:max-w-sm"><SelectValue placeholder="Selecciona evaluador…" /></SelectTrigger></Pista>
-    <SelectContent matchTriggerWidth>
+    <SelectContent>
       {grupos.map(({ grupo, evaluadores }) => <SelectGroup key={grupo}>
           <SelectLabel>{grupo}</SelectLabel>
           {evaluadores.map(name => <SelectItem key={name} value={name}>{name}</SelectItem>)}

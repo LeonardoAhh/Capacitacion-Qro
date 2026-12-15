@@ -87,7 +87,7 @@ export function CapNewCourseDialog({ open, saving, onClose, onSave }: CapNewCour
               <SelectTrigger id={typeId} data-testid="new-course-tipo-select">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent matchTriggerWidth>
+              <SelectContent>
                 {TIPOS_CURSOS.map(t => (
                   <SelectItem key={t} value={t}>{t}</SelectItem>
                 ))}

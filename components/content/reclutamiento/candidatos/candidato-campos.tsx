@@ -54,9 +54,6 @@ export function CandidatoCampos({ datos, onChange, paso }: { datos: DatosCandida
       {campo("telefono", "Teléfono",
         <Input id={`${id}-telefono`} type="tel" inputMode="numeric" autoComplete="off" maxLength={10}
           value={datos.telefono ?? ""} onChange={event => set({ telefono: event.target.value.replace(/\D/g, "") })} />)}
-      {campo("email", "Correo (opcional)",
-        <Input id={`${id}-email`} type="email" autoComplete="off" maxLength={254}
-          value={datos.email ?? ""} onChange={event => set({ email: event.target.value })} />)}
       </>}
 
       {ver(2) && <>
@@ -64,7 +61,7 @@ export function CandidatoCampos({ datos, onChange, paso }: { datos: DatosCandida
         lista("departamento", datos.departamento, nombres(conActual(Object.keys(catalogo.jerarquia), datos.departamento)),
           departamento => set({ departamento, area: null, puesto: "" }), loading))}
       {campo("area", "Área", lista("area", datos.area, nombres(conActual(areas, datos.area)), area => set({ area }), loading))}
-      {campo("puesto", "Puesto", lista("puesto", datos.puesto, nombres(conActual(puestos, datos.puesto || null)), puesto => set({ puesto }), loading), true)}
+      {campo("puesto", "Puesto", lista("puesto", datos.puesto, nombres(conActual(puestos, datos.puesto || null)), puesto => set({ puesto }), loading))}
       </>}
 
       {ver(3) && <>
@@ -75,8 +72,6 @@ export function CandidatoCampos({ datos, onChange, paso }: { datos: DatosCandida
           (reclutadores ?? []).filter(r => r.activo || r.id === datos.reclutador_id).map(r => ({ value: r.id, label: nombrePropio(r.nombre) })),
           reclutador_id => set({ reclutador_id }), !reclutadores))}
       {campo("fuente", "Fuente", lista("fuente", datos.fuente, conActual(parametros?.fuentes ?? [], datos.fuente).map(f => ({ value: f, label: f })), fuente => set({ fuente }), !parametros))}
-      {campo("aplicacion", "Fecha de contacto",
-        <DateTextInput id={`${id}-aplicacion`} value={datos.fecha_aplicacion} onValueChange={fecha_aplicacion => set({ fecha_aplicacion })} className="min-w-0" />)}
       {campo("cita", "Fecha de entrevista",
         <DateTextInput id={`${id}-cita`} value={datos.fecha_cita ?? ""} onValueChange={fecha_cita => set({ fecha_cita: fecha_cita || null })} className="min-w-0" />)}
       </>}

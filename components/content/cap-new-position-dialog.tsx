@@ -152,7 +152,7 @@ export function CapNewPositionDialog({
                 <SelectTrigger id={departmentId} aria-invalid={error === "Falta el departamento" || undefined}>
                   <SelectValue placeholder="Selecciona departamento" />
                 </SelectTrigger>
-                <SelectContent matchTriggerWidth>
+                <SelectContent>
                   {departments.map(d => <SelectItem key={d.id} value={d.id}>{nombrePropio(d.name)}</SelectItem>)}
                 </SelectContent>
               </Select>
@@ -164,7 +164,7 @@ export function CapNewPositionDialog({
                 if (editando) guardarCambios({ name, deptId, tipo: siguiente })
               }}>
                 <SelectTrigger id={tipoId}><SelectValue /></SelectTrigger>
-                <SelectContent matchTriggerWidth>
+                <SelectContent>
                   {TIPOS.map(valor => <SelectItem key={valor} value={valor}>{TIPO_LABEL[valor]}</SelectItem>)}
                 </SelectContent>
               </Select>

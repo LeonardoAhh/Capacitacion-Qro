@@ -10,7 +10,6 @@ export function IncidenciasPage({ numeroEmpleado }: { numeroEmpleado: string }) 
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <IncidenciasMesNav captura={captura} />
-        <p className="text-body-sm text-muted-foreground">Se cargan al guardar el mes en Reclutamiento › Reporte diario.</p>
       </div>
       <IncidenciasMesResumen captura={captura} />
     </div>
