@@ -14,9 +14,9 @@ interface KanbanCardProps {
   miembros: Map<string, KanbanMiembro>
 }
 
-/** Tarjeta compacta: título (con campana si es recordatorio), bloqueo, descripción en una línea, fechas, prioridad alta y personas. Arrastrable entre columnas. */
+/** Tarjeta compacta: título (con campana si es recordatorio), bloqueo, fechas, prioridad alta y personas; la descripción está en la ficha. Arrastrable entre columnas. */
 export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
-  const { ver, removingId, quitar, faltantes } = useKanbanAcciones()
+  const { ver, removingId, quitar, faltantes, bloquear } = useKanbanAcciones()
   // Vacante: lo que falta hoy en su puesto, leído de la plantilla (no se guarda en la tarjeta).
   const faltan = tarjeta.tipo === "vacante" && tarjeta.plantilla_id ? faltantes?.get(tarjeta.plantilla_id) : undefined
   const concluida = tarjeta.estado === "concluido"
@@ -36,10 +36,13 @@ export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
       {/* El menú ⋮ flota en la esquina; el título le deja su lugar (pr-6). */}
       <KanbanTarjetaMenu tarjeta={tarjeta} className="absolute right-1.5 top-1.5" />
 
-      {/* Casi todas son actividades: solo el recordatorio lleva marca, una campana antes del título. */}
+      {/* Casi todas son actividades: solo el recordatorio lleva marca, una campana antes del título.
+          Sin menú ⋮ (Reclutamiento), las personas van en esa esquina, junto al título. */}
+      <div className="flex items-start gap-2">
       <button type="button" onClick={() => ver(tarjeta)}
         className={cn(
-          "line-clamp-2 break-words rounded-md pr-6 text-left text-label-sm",
+          "line-clamp-2 min-w-0 flex-1 break-words rounded-md text-left text-label-sm",
+          bloquear && "pr-6",
           concluida ? "text-muted-foreground" : "text-foreground",
         )}>
         {tarjeta.tipo === "recordatorio" && (
@@ -50,6 +53,8 @@ export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
         )}
         {tarjeta.titulo}
       </button>
+      {!bloquear && <KanbanPersonas tarjeta={tarjeta} miembros={miembros} />}
+      </div>
 
       {!concluida && <KanbanBloqueo tarjeta={tarjeta} />}
 
@@ -59,18 +64,16 @@ export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
         </p>
       )}
 
-      {tarjeta.descripcion && (
-        <p className="line-clamp-1 break-words text-body-sm text-muted-foreground">{tarjeta.descripcion}</p>
-      )}
-
+      {(bloquear || tarjeta.fecha_inicio || tarjeta.fecha_limite || tarjeta.prioridad === "alta") && (
       <div className="mt-0.5 flex min-h-6 items-center gap-2">
         <KanbanFechas tarjeta={tarjeta} />
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {/* Solo Alta se marca en el tablero: si todas llevan bandera, el rojo deja de avisar. */}
           {tarjeta.prioridad === "alta" && <KanbanPrioridadFlag prioridad={tarjeta.prioridad} />}
-          <KanbanPersonas tarjeta={tarjeta} miembros={miembros} />
+          {bloquear && <KanbanPersonas tarjeta={tarjeta} miembros={miembros} />}
         </div>
       </div>
+      )}
     </article>
     </Card>
   )

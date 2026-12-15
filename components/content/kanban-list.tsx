@@ -26,7 +26,7 @@ const PAGE_SIZE = 10
 
 /** Vista de lista: una fila por tarjeta, con las mismas piezas que la vista de tablero. */
 export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
-  const { ver, removingId, quitar } = useKanbanAcciones()
+  const { ver, removingId, quitar, bloquear } = useKanbanAcciones()
   const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
   const { rows, page, total, setPage } = usePaginacion(tarjetas, pageSize)
   if (tarjetas.length === 0) {
@@ -48,13 +48,13 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
             <TableHead scope="col" className="w-24">Prioridad</TableHead>
             <TableHead scope="col" className="w-44">Responsable</TableHead>
             <TableHead scope="col" className="w-40">Fechas</TableHead>
-            <TableHead scope="col" className="w-14"><span className="sr-only">Acciones</span></TableHead>
+            {bloquear && <TableHead scope="col" className="w-14"><span className="sr-only">Acciones</span></TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map(tarjeta => {
             if (tarjeta.id === removingId) {
-              return <RemovedTableRow key={tarjeta.id} colSpan={7} label="Tarjeta eliminada" onDone={() => quitar(tarjeta.id)} />
+              return <RemovedTableRow key={tarjeta.id} colSpan={bloquear ? 7 : 6} label="Tarjeta eliminada" onDone={() => quitar(tarjeta.id)} />
             }
             const responsable = tarjeta.responsable_id ? miembros.get(tarjeta.responsable_id) ?? null : null
             return (
@@ -89,9 +89,11 @@ export function KanbanList({ tarjetas, miembros }: KanbanListProps) {
                 <TableCell>
                   <KanbanFechas tarjeta={tarjeta} />
                 </TableCell>
-                <TableCell className="text-right">
-                  <KanbanTarjetaMenu tarjeta={tarjeta} />
-                </TableCell>
+                {bloquear && (
+                  <TableCell className="text-right">
+                    <KanbanTarjetaMenu tarjeta={tarjeta} />
+                  </TableCell>
+                )}
               </TableRow>
             )
           })}

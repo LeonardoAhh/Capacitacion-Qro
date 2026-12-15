@@ -19,8 +19,10 @@ import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import {
   DEFINICIONES, cargarParametrosReclutamiento, guardarParametro, validarParametro,
-  type ClaveParametro, type DefinicionParametro, type ParametrosReclutamiento, type ReglaFestivo,
+  type ClaveParametro, type DefinicionParametro, type DiasTurno, type ParametrosReclutamiento, type ReglaFestivo,
 } from "@/lib/reclutamiento/parametros"
+import { TURNOS } from "@/lib/catalogos/personal"
+import { Checkbox } from "@/components/ui/checkbox"
 import type { DiaMes } from "@/lib/temporada-navidad"
 import { recordado, recordar } from "@/lib/reclutamiento/memoria"
 
@@ -43,6 +45,10 @@ function valorLegible(def: DefinicionParametro, p: ParametrosReclutamiento): str
   if (def.tipo === "lista") return `${(valor as string[]).length} ${def.clave === "fuentes" ? "fuentes" : "textos"}`
   if (def.tipo === "festivos") return `${(valor as ReglaFestivo[]).length} festivos`
   if (def.tipo === "dia_mes") return `${(valor as DiaMes).dia} de ${MES.format(Date.UTC(2026, (valor as DiaMes).mes - 1, 1))}`
+  if (def.tipo === "dias_turno") {
+    const capturados = TURNOS.filter(turno => (valor as DiasTurno)[turno]?.length).length
+    return `${capturados} de ${TURNOS.length} turnos`
+  }
   return String(valor)
 }
 
@@ -141,13 +147,14 @@ export function ParametrosTab() {
 }
 
 /** Borrador del editor: números como texto (se escriben a medias), listas como renglones. */
-type Borrador = string | ReglaFestivo[] | DiaMes
+type Borrador = string | ReglaFestivo[] | DiaMes | DiasTurno
 
 function aBorrador(def: DefinicionParametro, p: ParametrosReclutamiento): Borrador {
   const valor = p[def.clave]
   if (def.tipo === "lista") return (valor as string[]).join("\n")
   if (def.tipo === "festivos") return (valor as ReglaFestivo[]).map(regla => ({ ...regla }))
   if (def.tipo === "dia_mes") return { ...(valor as DiaMes) }
+  if (def.tipo === "dias_turno") return Object.fromEntries(TURNOS.map(turno => [turno, [...((valor as DiasTurno)[turno] ?? [])]]))
   return String(valor)
 }
 
@@ -155,6 +162,7 @@ function deBorrador(def: DefinicionParametro, borrador: Borrador): ParametrosRec
   if (def.tipo === "lista") return (borrador as string).split("\n").map(t => t.trim()).filter(Boolean)
   if (def.tipo === "festivos") return (borrador as ReglaFestivo[]).map(regla => ({ ...regla, label: regla.label.trim() }))
   if (def.tipo === "dia_mes") return borrador as DiaMes
+  if (def.tipo === "dias_turno") return borrador as DiasTurno
   if (def.tipo === "fuente") return borrador as string
   return (borrador as string).trim() === "" ? Number.NaN : Number(borrador)
 }
@@ -196,6 +204,8 @@ function ParametroDialog({ def, parametros, onClose, onGuardado }: {
 
   const cambiar = (valor: Borrador) => { setBorrador(valor); setProblema(null) }
   const campoId = `${id}-valor`
+  // Al cambiar de parámetro, el primer render aún trae el borrador anterior.
+  const diaMes = def?.tipo === "dia_mes" && typeof borrador === "object" && !Array.isArray(borrador) ? borrador as DiaMes : null
 
   return (
     <ResponsiveShell open={def !== null} onClose={onClose} size={def?.tipo === "festivos" ? "lg" : "sm"}
@@ -228,18 +238,21 @@ function ParametroDialog({ def, parametros, onClose, onGuardado }: {
           </Field>
         )}
         {def?.tipo === "festivos" && Array.isArray(borrador) && <EditorFestivos reglas={borrador} onChange={cambiar} />}
-        {def?.tipo === "dia_mes" && typeof borrador === "object" && !Array.isArray(borrador) && (
+        {def?.tipo === "dias_turno" && typeof borrador === "object" && !Array.isArray(borrador) && (
+          <EditorDiasTurno dias={borrador as DiasTurno} onChange={cambiar} />
+        )}
+        {def?.tipo === "dia_mes" && diaMes && (
           <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
             <Field label="Mes" id={campoId}>
-              <Select value={String(borrador.mes)} onValueChange={mes => cambiar({ ...borrador, mes: Number(mes) })}>
+              <Select value={String(diaMes.mes)} onValueChange={mes => cambiar({ ...diaMes, mes: Number(mes) })}>
                 <SelectTrigger id={campoId}><SelectValue /></SelectTrigger>
                 <SelectContent className="max-h-60">{MESES.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
             <Field label="Día">
-              <Input id={`${campoId}-dia`} type="number" min={1} max={31} inputMode="numeric" value={String(borrador.dia)}
+              <Input id={`${campoId}-dia`} type="number" min={1} max={31} inputMode="numeric" value={String(diaMes.dia)}
                 aria-invalid={Boolean(problema) || undefined}
-                onChange={event => cambiar({ ...borrador, dia: Number(event.target.value) })}
+                onChange={event => cambiar({ ...diaMes, dia: Number(event.target.value) })}
                 onKeyDown={event => { if (event.key === "Enter") void guardar() }} />
             </Field>
           </div>
@@ -248,6 +261,39 @@ function ParametroDialog({ def, parametros, onClose, onGuardado }: {
       </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} saving={guardando} />
     </ResponsiveShell>
+  )
+}
+
+// 2026-01-05 fue lunes: sumando días se obtiene cada nombre de la semana (ISO: 1 = lunes).
+const DIAS_ISO = Array.from({ length: 7 }, (_, i) => ({ iso: i + 1, label: capitalizar(DIA_SEMANA.format(Date.UTC(2026, 0, 5 + i))) }))
+
+/** Un renglón por turno de Plantilla con los días que trabaja. */
+function EditorDiasTurno({ dias, onChange }: { dias: DiasTurno; onChange: (dias: DiasTurno) => void }) {
+  const id = useId()
+  const marcar = (turno: string, iso: number, marcado: boolean) => {
+    const actuales = dias[turno] ?? []
+    onChange({ ...dias, [turno]: (marcado ? [...actuales, iso] : actuales.filter(d => d !== iso)).sort((a, b) => a - b) })
+  }
+  return (
+    <ul aria-label="Días por turno" className="space-y-4">
+      {TURNOS.map(turno => (
+        <li key={turno} role="group" aria-labelledby={`${id}-${turno}`} className="space-y-2">
+          <p id={`${id}-${turno}`} className="text-label-sm text-foreground">{turno === "Mixto" ? "Mixto" : `Turno ${turno}`}</p>
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+            {DIAS_ISO.map(dia => {
+              const campo = `${id}-${turno}-${dia.iso}`
+              return (
+                <label key={dia.iso} htmlFor={campo} className="flex items-center gap-2 text-body-sm text-foreground">
+                  <Checkbox id={campo} checked={(dias[turno] ?? []).includes(dia.iso)}
+                    onCheckedChange={marcado => marcar(turno, dia.iso, marcado === true)} />
+                  {dia.label.slice(0, 3)}
+                </label>
+              )
+            })}
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }
 

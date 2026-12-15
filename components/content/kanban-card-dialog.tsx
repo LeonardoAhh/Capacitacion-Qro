@@ -13,6 +13,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { FichaLateral } from "./ficha-lateral"
 import { ModalViews } from "@/components/ui/modal-views"
 import { cn } from "@/lib/utils"
 import {
@@ -32,6 +33,10 @@ interface KanbanCardDialogProps {
   tipos?: readonly KanbanTipo[]
   onClose: () => void
   onSave: (datos: DatosTarjeta) => Promise<void>
+  /** Prueba (Reclutamiento): en la ficha junto al tablero (FichaLateral) en lugar del modal. */
+  enFicha?: boolean
+  /** Solo con enFicha: false la encoge sin desmontarla. */
+  open?: boolean
 }
 
 const SIN_ASIGNAR = "sin-asignar"
@@ -103,10 +108,12 @@ export function KanbanContenidoFields({ form, update, invalid, tipos = TIPOS_POR
   invalid: boolean
   tipos?: readonly KanbanTipo[]
 }) {
-  const opciones = KANBAN_TIPOS.filter(opcion => form.tipo === "vacante" ? opcion.tipo === "vacante" : tipos.includes(opcion.tipo))
+  // El tipo actual siempre aparece, aunque el tablero ya no lo ofrezca (un recordatorio viejo en Reclutamiento).
+  const opciones = KANBAN_TIPOS.filter(opcion => form.tipo === "vacante" ? opcion.tipo === "vacante" : tipos.includes(opcion.tipo) || opcion.tipo === form.tipo)
   return (
     <>
-      <div role="group" aria-labelledby="kanban-tipo-label" className="grid gap-2">
+      {/* Con una sola opción (una vacante) no hay nada que elegir: no se muestra. */}
+      {opciones.length > 1 && <div role="group" aria-labelledby="kanban-tipo-label" className="grid gap-2">
         <p id="kanban-tipo-label" className="text-label-sm text-foreground">Tipo</p>
         <RadioGroup value={form.tipo} onValueChange={value => update("tipo", value as KanbanTipo)}
           aria-labelledby="kanban-tipo-label" className="grid grid-cols-2 gap-2">
@@ -118,7 +125,7 @@ export function KanbanContenidoFields({ form, update, invalid, tipos = TIPOS_POR
             </label>
           ))}
         </RadioGroup>
-      </div>
+      </div>}
 
       <Field label="Título">
         <Input id="kanban-titulo" value={form.titulo} maxLength={MAX_TITULO} autoComplete="off"
@@ -209,7 +216,7 @@ export function KanbanSeguimientoFields({ form, update, miembros, invalid }: {
   )
 }
 
-export function KanbanCardDialog({ estadoInicial, base = null, miembros, tipos, onClose, onSave }: KanbanCardDialogProps) {
+export function KanbanCardDialog({ estadoInicial, base = null, miembros, tipos, onClose, onSave, enFicha = false, open = true }: KanbanCardDialogProps) {
   const [form, setForm] = useState<DatosTarjeta>(base ?? {
     tipo: "actividad",
     estado: estadoInicial,
@@ -266,9 +273,8 @@ export function KanbanCardDialog({ estadoInicial, base = null, miembros, tipos, 
     }
   }
 
-  return (
-    <ResponsiveShell open onClose={onClose} size="sm" title={title}>
-      <ModalHeader title={title} step={{ current: step, total: 2 }} onClose={onClose} />
+  const contenido = (
+    <>
       {/* Asistente en el mismo modal: el paso vive en el encabezado y cada vista entra deslizándose (ModalViews).
           Al abrir, el foco va al título del modal; al cambiar de paso, a su primer campo. */}
       <form className="flex min-h-0 flex-1 flex-col"
@@ -298,6 +304,22 @@ export function KanbanCardDialog({ estadoInicial, base = null, miembros, tipos, 
       <ModalFooter onCancel={step === 1 ? onClose : () => goTo(1)} cancelLabel={step === 1 ? "Cancelar" : "Atrás"}
         onConfirm={step === 1 ? handleContinue : () => void handleSave()} saving={saving}
         confirmLabel={step === 1 ? "Continuar" : "Crear tarjeta"} />
+    </>
+  )
+
+  if (enFicha) {
+    return (
+      <FichaLateral open={open} titulo={title} onClose={onClose}
+        aside={<span className="shrink-0 text-body-sm text-muted-foreground" aria-live="polite">Paso {step} de 2</span>}>
+        {contenido}
+      </FichaLateral>
+    )
+  }
+
+  return (
+    <ResponsiveShell open onClose={onClose} size="sm" title={title}>
+      <ModalHeader title={title} step={{ current: step, total: 2 }} onClose={onClose} />
+      {contenido}
     </ResponsiveShell>
   )
 }

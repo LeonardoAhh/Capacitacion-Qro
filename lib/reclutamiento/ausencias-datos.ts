@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase/client"
 import type { Ausencia, EstadoAusencia, TipoAusencia } from "@/lib/reclutamiento/ausencias"
 
-const COLUMNAS = "id, solicitante_id, solicitante_nombre, tipo, inicio, fin, solicitada_en, requiere_excepcion, estado, revisada_en"
+const COLUMNAS = "id, solicitante_id, solicitante_nombre, tipo, inicio, fin, solicitada_en, requiere_excepcion, estado, revisada_en, dias_descontados"
 
 /** Aviso en window cuando cambia una solicitud: la campana vuelve a contar. */
 export const AUSENCIAS_EVENT = "ausencias:cambio"

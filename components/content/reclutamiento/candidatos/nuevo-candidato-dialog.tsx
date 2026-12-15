@@ -12,6 +12,7 @@ import { crearCandidato } from "@/lib/reclutamiento/candidatos-datos"
 import { validarCandidato, type Candidato, type DatosCandidato } from "@/lib/reclutamiento/candidatos"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { CandidatoCampos } from "./candidato-campos"
+import { FichaLateral } from "@/components/content/ficha-lateral"
 
 type Paso = 1 | 2 | 3
 
@@ -22,7 +23,10 @@ const vacio = (): DatosCandidato => ({
 
 const SUBTITULO: Record<Paso, string> = { 1: "Contacto", 2: "Puesto", 3: "Seguimiento y cita" }
 
-/** En escritorio, un solo formulario; en el teléfono, un asistente de 3 pasos en el mismo modal. */
+/**
+ * Prueba: en PC, un solo formulario en la tarjeta junto a la tabla; en tablet, el mismo en una hoja
+ * desde abajo; en el teléfono, un asistente de 3 pasos en esa hoja.
+ */
 export function NuevoCandidatoDialog({ open, candidatos, onClose, onCreado }: {
   open: boolean
   /** Para avisar si el teléfono ya lo tiene otro candidato. */
@@ -77,7 +81,7 @@ export function NuevoCandidatoDialog({ open, candidatos, onClose, onCreado }: {
 
   if (porPasos) {
     return (
-      <ResponsiveShell open={open} onClose={onClose} size="md" title="Nuevo candidato" description={SUBTITULO[paso]}>
+      <ResponsiveShell open={open} onClose={onClose} size="md" placement="bottom" title="Nuevo candidato" description={SUBTITULO[paso]}>
         <ModalHeader title="Nuevo candidato" subtitle={SUBTITULO[paso]} step={{ current: paso, total: 3 }} onClose={onClose} />
         <ModalViews view={`paso-${paso}`} direction={direccion} focusOnEnter>
           <div className="space-y-4">
@@ -92,13 +96,12 @@ export function NuevoCandidatoDialog({ open, candidatos, onClose, onCreado }: {
   }
 
   return (
-    <ResponsiveShell open={open} onClose={onClose} size="md" title="Nuevo candidato" description="Datos de contacto, puesto y cita de entrevista">
-      <ModalHeader title="Nuevo candidato" subtitle="Datos de contacto, puesto y cita de entrevista" onClose={onClose} />
+    <FichaLateral open={open} titulo="Nuevo candidato" onClose={onClose}>
       <ModalBody className="space-y-4">
         <CandidatoCampos datos={datos} onChange={cambiar} />
         {aviso}
       </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} confirmLabel="Agregar candidato" saving={guardando} />
-    </ResponsiveShell>
+    </FichaLateral>
   )
 }

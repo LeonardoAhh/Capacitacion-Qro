@@ -78,7 +78,8 @@ export const KANBAN_TIPOS: { tipo: KanbanTipo; label: string; plural: string }[]
 /** Tipos que se eligen al crear una tarjeta en cada tablero (las vacantes se asignan desde Vacantes). */
 export const TIPOS_POR_TABLERO: Record<KanbanTablero, readonly KanbanTipo[]> = {
   general: ["actividad", "recordatorio"],
-  reclutamiento: ["actividad", "recordatorio", "responsabilidad"],
+  // Reclutamiento no usa recordatorios: los que ya existan se conservan, pero no se eligen.
+  reclutamiento: ["actividad", "responsabilidad"],
 }
 
 /** Enlace que abre la ficha de una tarjeta en su tablero. */

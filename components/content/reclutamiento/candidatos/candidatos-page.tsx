@@ -10,6 +10,7 @@ import { ErrorState } from "@/components/ui/error-state"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { SkeletonList } from "@/components/ui/skeleton"
 import { EmployeeCell } from "@/components/ui/employee-cell"
+import { RemovedTableRow } from "@/components/ui/removed-item"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { TablePagination } from "@/components/ui/table-pagination"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -18,13 +19,14 @@ import { formatFechaCorta } from "@/lib/fechas"
 import { useRole } from "@/lib/hooks"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { SIDE_PANEL_QUERY } from "@/components/ui/side-panel"
 import { notify } from "@/lib/notify"
 import { borrarCandidato, cargarCandidatos, contratarCandidato, guardarCandidato } from "@/lib/reclutamiento/candidatos-datos"
 import { buscarCandidatos, enGrupo, etapaDe, type Candidato, type DatosCandidato, type Grupo } from "@/lib/reclutamiento/candidatos"
 import { useReclutadores } from "@/lib/reclutamiento/reclutadores"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import { CandidatoRecord } from "./candidato-record"
+import { CandidatoPanel } from "./candidato-panel"
 import { NuevoCandidatoDialog } from "./nuevo-candidato-dialog"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
@@ -53,11 +55,20 @@ export function CandidatosPage() {
   const [busqueda, setBusqueda] = useRecordado("candidatos.busqueda", "")
   const [page, setPage] = useRecordado("candidatos.page", 1)
   const [abiertoId, setAbiertoId] = useState<string | null>(null)
+  // La ficha y el alta comparten el lugar junto a la tabla: abrir una cierra la otra.
+  const [agregando, setAgregando] = useState(false)
   // La última fila abierta queda marcada al cerrar el expediente o al volver a la pantalla.
   const [ultimoId, setUltimoId] = useRecordado<string | null>("candidatos.ultimo", null)
-  const abrir = (id: string) => { setAbiertoId(id); setUltimoId(id) }
-  const [agregando, setAgregando] = useState(false)
+  const abrir = (id: string) => { setAgregando(false); setAbiertoId(id); setUltimoId(id) }
+  const cerrar = () => setAbiertoId(null)
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
+  // Borrado: la ficha se cierra y su fila muestra "Candidato eliminado" y cae (RemovedTableRow);
+  // al terminar, el candidato sale de la lista.
+  const [removingId, setRemovingId] = useState<string | null>(null)
+  const quitar = (id: string) => {
+    setCandidatos(actual => actual && actual.filter(c => c.id !== id))
+    setRemovingId(actual => actual === id ? null : actual)
+  }
 
   const cargar = useCallback(async () => {
     try {
@@ -83,6 +94,8 @@ export function CandidatosPage() {
   const currentPage = Math.min(page, totalPages)
   const visibles = filtrados.slice((currentPage - 1) * pageSize, currentPage * pageSize)
   const abierto = lista.find(c => c.id === abiertoId) ?? null
+  // Con la ficha o el alta al lado (solo desde lg), la tabla se angosta a Candidato, Entrevista y Etapa.
+  const conFicha = useMediaQuery(SIDE_PANEL_QUERY) && (abierto !== null || agregando)
   useContextoAsistente("candidatos", {
     "Pestaña de Candidatos": GRUPOS.find(g => g.value === grupo)?.label,
     "Búsqueda": busqueda,
@@ -106,7 +119,7 @@ export function CandidatosPage() {
     try {
       reemplazar(await contratarCandidato(candidato.id, numero))
       notify.success("Candidato contratado")
-      setAbiertoId(null)
+      cerrar()
       return true
     } catch (err) {
       notify.error(describeSupabaseError(err, "No se pudo contratar al candidato"))
@@ -117,7 +130,7 @@ export function CandidatosPage() {
   async function borrar(candidato: Candidato) {
     try {
       await borrarCandidato(candidato.id)
-      setCandidatos(actual => actual && actual.filter(c => c.id !== candidato.id))
+      setRemovingId(candidato.id)
       return true
     } catch (err) {
       notify.error(describeSupabaseError(err, "No se pudo eliminar el candidato"))
@@ -141,11 +154,14 @@ export function CandidatosPage() {
       </Tabs>
       <TabsToolbar>
         <HeaderSearch label="Buscar candidatos" placeholder="Buscar nombre, puesto o teléfono…" value={busqueda} onValueChange={valor => { setBusqueda(valor); setPage(1) }} />
-        <Button size="sm" className="max-md:w-full" onClick={() => setAgregando(true)} aria-label="Nuevo candidato">
+        <Button size="sm" className="max-md:w-full" onClick={() => { setAbiertoId(null); setAgregando(true) }} aria-label="Nuevo candidato">
           <UserPlus aria-hidden="true" /><span className="md:hidden">Nuevo</span><span className="hidden @3xl:inline">Nuevo candidato</span>
         </Button>
       </TabsToolbar>
 
+      {/* La ficha abierta va a la derecha de la tabla, dentro de la página. */}
+      <div className="flex items-start">
+      <div className="min-w-0 flex-1">
       {error ? (
         <ErrorState fullScreen={false} title="No se pudieron cargar los candidatos" description={error} primaryAction={{ label: "Reintentar", onClick: () => void cargar() }} />
       ) : !candidatos ? (
@@ -159,16 +175,17 @@ export function CandidatosPage() {
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">Candidato</TableHead>
-                <TableHead scope="col" className="hidden sm:table-cell">Puesto</TableHead>
-                <TableHead scope="col" className="hidden w-52 lg:table-cell">Área</TableHead>
+                {!conFicha && <TableHead scope="col" className="hidden sm:table-cell">Puesto</TableHead>}
+                {!conFicha && <TableHead scope="col" className="hidden w-52 lg:table-cell">Área</TableHead>}
                 <TableHead scope="col" className="hidden w-32 sm:table-cell">Entrevista</TableHead>
-                <TableHead scope="col" className="hidden w-36 md:table-cell">Reclutador</TableHead>
+                {!conFicha && <TableHead scope="col" className="hidden w-36 md:table-cell">Reclutador</TableHead>}
                 {/* Ancho para el badge más largo ("Entrega de documentos" con ícono): los badges no se cortan. */}
                 <TableHead scope="col" className="hidden w-56 sm:table-cell">Etapa</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {visibles.map(c => {
+                if (c.id === removingId) return <RemovedTableRow key={c.id} colSpan={conFicha ? 3 : 6} label="Candidato eliminado" onDone={() => quitar(c.id)} />
                 const etapa = etapaDe(c.etapa)
                 return (
                   <TableRow key={c.id} marca={JSON.stringify(c)} data-state={c.id === ultimoId ? "selected" : undefined} className="cursor-pointer" onClick={() => abrir(c.id)}>
@@ -179,10 +196,10 @@ export function CandidatosPage() {
                         <EmployeeCell numero={c.numero_empleado} nombre={c.nombre} />
                       </button>
                     </TableCell>
-                    <TableCell className="hidden truncate text-body-sm text-muted-foreground sm:table-cell">{nombrePropio(c.puesto)}</TableCell>
-                    <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{c.area ? nombrePropio(c.area) : "-"}</TableCell>
+                    {!conFicha && <TableCell className="hidden truncate text-body-sm text-muted-foreground sm:table-cell">{nombrePropio(c.puesto)}</TableCell>}
+                    {!conFicha && <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{c.area ? nombrePropio(c.area) : "-"}</TableCell>}
                     <TableCell className="hidden text-body-sm sm:table-cell">{c.fecha_cita ? formatFechaCorta(c.fecha_cita) : "-"}</TableCell>
-                    <TableCell className="hidden truncate text-body-sm md:table-cell">{nombreReclutador(c.reclutador_id)}</TableCell>
+                    {!conFicha && <TableCell className="hidden truncate text-body-sm md:table-cell">{nombreReclutador(c.reclutador_id)}</TableCell>}
                     <TableCell className="hidden sm:table-cell"><Badge variant={etapa.variant} size="sm">{etapa.label}</Badge></TableCell>
                   </TableRow>
                 )
@@ -193,9 +210,12 @@ export function CandidatosPage() {
         </Card>
       )}
 
-      <NuevoCandidatoDialog open={agregando} candidatos={lista} onClose={() => setAgregando(false)} onCreado={reemplazar} />
-      <CandidatoRecord candidato={abierto} candidatos={lista} reclutadores={reclutadores ?? []} open={abierto !== null}
-        onClose={() => setAbiertoId(null)} onSave={guardar} onContratar={contratar} onDelete={role === "dev" ? borrar : undefined} />
+      </div>
+      <NuevoCandidatoDialog open={agregando} candidatos={lista} onClose={() => setAgregando(false)}
+        onCreado={candidato => { reemplazar(candidato); abrir(candidato.id) }} />
+      <CandidatoPanel candidato={abierto} candidatos={lista} reclutadores={reclutadores ?? []} open={abierto !== null}
+        onClose={cerrar} onSave={guardar} onContratar={contratar} onDelete={role === "dev" ? borrar : undefined} />
+      </div>
     </TabsToolbarProvider>
   )
 }

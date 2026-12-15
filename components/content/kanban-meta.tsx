@@ -131,8 +131,9 @@ export function KanbanBloqueo({ tarjeta }: { tarjeta: KanbanTarjeta }) {
 export interface KanbanAcciones {
   /** Abre la ficha: vista previa, edición y eliminar. */
   ver: (tarjeta: KanbanTarjeta) => void
-  bloquear: (tarjeta: KanbanTarjeta) => void
-  desbloquear: (tarjeta: KanbanTarjeta) => void
+  /** Sin ellas (tablero de Reclutamiento) las tarjetas no llevan menú ⋮: el título ya abre la ficha. */
+  bloquear?: (tarjeta: KanbanTarjeta) => void
+  desbloquear?: (tarjeta: KanbanTarjeta) => void
   /** Tarjeta recién eliminada: muestra el aviso y cae antes de salir del tablero. */
   removingId: string | null
   quitar: (id: string) => void
@@ -151,8 +152,9 @@ export function useKanbanAcciones(): KanbanAcciones {
 
 /** Menú ⋮: Editar (la ficha, que también elimina) y bloqueo. Para cambiar de columna se arrastra. */
 export function KanbanTarjetaMenu({ tarjeta, className }: { tarjeta: KanbanTarjeta; className?: string }) {
-  const acciones = useKanbanAcciones()
+  const { ver, bloquear, desbloquear } = useKanbanAcciones()
   const concluida = tarjeta.estado === "concluido"
+  if (!bloquear || !desbloquear) return null
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -162,14 +164,14 @@ export function KanbanTarjetaMenu({ tarjeta, className }: { tarjeta: KanbanTarje
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => acciones.ver(tarjeta)}><Pencil aria-hidden="true" />Editar</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => ver(tarjeta)}><Pencil aria-hidden="true" />Editar</DropdownMenuItem>
         {!concluida && (
           <>
             <DropdownMenuSeparator />
             {tarjeta.bloqueo_motivo ? (
-              <DropdownMenuItem onSelect={() => acciones.desbloquear(tarjeta)}><CircleSlash aria-hidden="true" />Desbloquear</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => desbloquear(tarjeta)}><CircleSlash aria-hidden="true" />Desbloquear</DropdownMenuItem>
             ) : (
-              <DropdownMenuItem onSelect={() => acciones.bloquear(tarjeta)}><CircleSlash aria-hidden="true" />Marcar bloqueada</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => bloquear(tarjeta)}><CircleSlash aria-hidden="true" />Marcar bloqueada</DropdownMenuItem>
             )}
           </>
         )}

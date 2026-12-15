@@ -19,6 +19,8 @@ interface KanbanColumnProps {
   onDropCard: (id: string, estado: KanbanEstado) => void
   /** Contenido opcional al pie de la columna (p. ej. "Ver anteriores"). */
   footer?: ReactNode
+  /** Menú ⋯ del encabezado (mover u ocultar la columna). */
+  menu?: ReactNode
 }
 
 function KanbanColumnEmpty() {
@@ -26,7 +28,7 @@ function KanbanColumnEmpty() {
 }
 
 /** Columna del tablero: encabezado con conteo, lista de tarjetas y zona para soltar. */
-export function KanbanColumn({ estado, label, tarjetas, miembros, onDropCard, footer }: KanbanColumnProps) {
+export function KanbanColumn({ estado, label, tarjetas, miembros, onDropCard, footer, menu }: KanbanColumnProps) {
   const [dragOver, setDragOver] = useState(false)
   const [page, setPage] = useState(1)
   const titleId = `kanban-columna-${estado}`
@@ -57,14 +59,15 @@ export function KanbanColumn({ estado, label, tarjetas, miembros, onDropCard, fo
         dragOver ? "outline outline-primary" : "outline-transparent",
       )}
     >
-      {/* Izquierda: título y conteo (se agrega con Nueva tarjeta de la barra). Derecha: páginas de la columna (solo si hay más de una). */}
+      {/* Izquierda: título y conteo (se agrega con Nueva tarjeta de la barra). Derecha: páginas de la columna (solo si hay más de una) y el menú ⋯. */}
       <header className="flex min-h-(--control-height) items-center gap-1 rounded-md border border-border bg-card pl-3 pr-1">
         <h2 id={titleId} className="text-label-sm text-foreground">{label}</h2>
         <span className="ml-1 text-body-sm text-muted-foreground">
           {tarjetas.length}<span className="sr-only"> {tarjetas.length === 1 ? "tarjeta" : "tarjetas"}</span>
         </span>
+        <div className="ml-auto flex items-center gap-0.5">
         {totalPages > 1 && (
-          <nav aria-label={`Páginas de ${label}`} className="ml-auto flex items-center gap-0.5">
+          <nav aria-label={`Páginas de ${label}`} className="flex items-center gap-0.5">
             <span className="sr-only" aria-live="polite">Página {currentPage} de {totalPages}</span>
             <Button type="button" variant="ghost" size="xs" className="px-1 text-muted-foreground" disabled={currentPage === 1}
               onClick={() => setPage(currentPage - 1)} aria-label="Página anterior">
@@ -77,6 +80,8 @@ export function KanbanColumn({ estado, label, tarjetas, miembros, onDropCard, fo
             </Button>
           </nav>
         )}
+        {menu}
+        </div>
       </header>
 
       {tarjetas.length ? (

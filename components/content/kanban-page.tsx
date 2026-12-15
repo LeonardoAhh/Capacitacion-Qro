@@ -3,7 +3,8 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { BadgeAlert, List, Plus, RotateCw, SquareKanban } from "lucide-react"
+import { BadgeAlert, ClipboardList, List, Plus, RotateCw, SquareKanban } from "lucide-react"
+import { EmptyState } from "@/components/ui/empty-state"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -11,7 +12,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { KanbanCardDialog } from "@/components/content/kanban-card-dialog"
 import { KanbanColumn } from "@/components/content/kanban-column"
+import { KanbanColumnaMenu, KanbanColumnasMenu, useColumnasKanban } from "@/components/content/kanban-columnas"
 import { KanbanCardRecord } from "@/components/content/kanban-card-record"
+import { KanbanCardPanel } from "@/components/content/kanban-card-panel"
 import { KanbanList } from "@/components/content/kanban-list"
 import { KanbanAccionesProvider, KanbanAvatar, type KanbanAcciones } from "@/components/content/kanban-meta"
 import { KanbanNotaDialog, type KanbanNotaConfig } from "@/components/content/kanban-nota-dialog"
@@ -31,13 +34,22 @@ import { cargarMetas } from "@/lib/reclutamiento/parametros"
 import { Pista } from "@/components/ui/tooltip"
 import { SectionTitle } from "@/components/ui/section-title"
 
-type Vista = "tablero" | "lista"
+type Vista = "tablero" | "lista" | "responsabilidades"
+/** Rejilla por columnas visibles, según el ancho de la página (@container): nunca un hueco a la derecha. */
+const REJILLA: Record<number, string> = {
+  1: "",
+  2: "@lg:grid-cols-2",
+  3: "@lg:grid-cols-2 @4xl:grid-cols-3",
+  4: "@lg:grid-cols-2 @4xl:grid-cols-4",
+}
 /** Más que la animación de la tarjeta borrada (aviso, caída y cierre del hueco). */
 const RESPALDO_BORRADO_MS = 2500
 
 const VISTAS: { value: Vista; label: string; icon: typeof List }[] = [
   { value: "tablero", label: "Tablero", icon: SquareKanban },
   { value: "lista", label: "Lista", icon: List },
+  // Solo en Reclutamiento: las responsabilidades no avanzan de columna, van aparte del tablero.
+  { value: "responsabilidades", label: "Responsabilidades", icon: ClipboardList },
 ]
 
 const esVista = (value: string | null): value is Vista => VISTAS.some(item => item.value === value)
@@ -102,8 +114,8 @@ function useFaltantesVacantes(activo: boolean): ReadonlyMap<string, number> | un
 }
 
 /**
- * Responsabilidades (tablero de Reclutamiento): no avanzan de columna; quedan siempre a la vista,
- * las propias primero. Se abren en su ficha como cualquier tarjeta.
+ * Responsabilidades (tablero de Reclutamiento, en su propia pestaña): no avanzan de columna; las
+ * propias primero. Se abren en su ficha como cualquier tarjeta.
  */
 function Responsabilidades({ tarjetas, miembros, userId, onAbrir }: {
   tarjetas: KanbanTarjeta[]
@@ -111,7 +123,7 @@ function Responsabilidades({ tarjetas, miembros, userId, onAbrir }: {
   userId: string | null
   onAbrir: (id: string) => void
 }) {
-  if (!tarjetas.length) return null
+  if (!tarjetas.length) return <EmptyState>Sin responsabilidades.</EmptyState>
   const ordenadas = [...tarjetas].sort((a, b) =>
     Number(b.responsable_id === userId) - Number(a.responsable_id === userId)
     || (miembros.get(a.responsable_id ?? "")?.nombre ?? "").localeCompare(miembros.get(b.responsable_id ?? "")?.nombre ?? "", "es")
@@ -159,9 +171,16 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
   // La vista guardada se lee al hidratar; la que se elija después manda.
   const guardada = useLecturaNavegador(leerVista, null)
   const [elegida, setVista] = useState<Vista | null>(null)
-  const vista = elegida ?? guardada ?? "tablero"
+  // La vista se guarda una sola vez para ambos tableros: el general no tiene Responsabilidades.
+  const vistas = tablero === "reclutamiento" ? VISTAS : VISTAS.filter(item => item.value !== "responsabilidades")
+  const preferida = elegida ?? guardada ?? "tablero"
+  const vista = vistas.some(item => item.value === preferida) ? preferida : "tablero"
   // Alta de tarjeta; editar es la ficha (KanbanCardRecord).
   const [dialog, setDialog] = useState<{ estado: KanbanEstado; base?: DatosTarjeta } | null>(null)
+  // Reclutamiento: la ficha de Nueva tarjeta se queda montada al cerrar para encogerse; cada apertura
+  // cambia `vez` (su key) y parte de cero.
+  const [nueva, setNueva] = useState<{ datos: NonNullable<typeof dialog>; vez: number } | null>(null)
+  if (dialog && dialog !== nueva?.datos) setNueva({ datos: dialog, vez: (nueva?.vez ?? 0) + 1 })
   const [nota, setNota] = useState<KanbanNotaConfig | null>(null)
   // Solo el id: la tarjeta se toma de la lista para reflejar cambios en tiempo real.
   const [detalleId, setDetalleId] = useState<string | null>(null)
@@ -189,6 +208,12 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
       tarjetas: ordenarTarjetas(visibles.filter(tarjeta => tarjeta.estado === columna.estado)),
     }))
   }, [tarjetas, verAnteriores])
+  // Orden y ocultas solo cambian el tablero; la lista conserva todas en su orden de siempre.
+  const { columnas, visibles: estadosVisibles, mover: moverColumna, mostrar: mostrarColumna } = useColumnasKanban(tablero)
+  const enTablero = useMemo(
+    () => estadosVisibles.map(estado => porColumna.find(columna => columna.estado === estado)!),
+    [estadosVisibles, porColumna],
+  )
   // La lista sigue el orden de las columnas y, dentro de cada estado, el mismo orden del tablero.
   const enLista = useMemo(() => porColumna.flatMap(columna => columna.tarjetas), [porColumna])
   const detalle = detalleId ? todas.find(tarjeta => tarjeta.id === detalleId) ?? null : null
@@ -233,10 +258,12 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
   }
 
   async function handleSave(datos: DatosTarjeta) {
-    await crear(datos)
+    const creada = await crear(datos)
     notify.success("Tarjeta creada")
     if (datos.estado === "en_progreso") avisarLimite(datos.responsable_id)
     setDialog(null)
+    // Reclutamiento: la ficha de Nueva tarjeta pasa a la ficha de la tarjeta creada.
+    if (tablero === "reclutamiento") setDetalleId(creada.id)
   }
 
   // Al arrastrar, el cambio ya es visible: solo se avisa si falla o si conviene saber algo más.
@@ -293,18 +320,21 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
 
   const acciones: KanbanAcciones = {
     ver: tarjeta => setDetalleId(tarjeta.id),
-    bloquear: tarjeta => setNota({
-      title: "Marcar bloqueada",
-      description: tarjeta.titulo,
-      label: "¿Qué o a quién esperas?",
-      required: true,
-      confirmLabel: "Marcar bloqueada",
-      onSave: async motivo => {
-        await actualizar(tarjeta.id, { bloqueo_motivo: motivo })
-        notify.success("Tarjeta marcada como bloqueada")
-      },
-    }),
-    desbloquear: tarjeta => void cambiar(tarjeta, { bloqueo_motivo: null }, "Tarjeta desbloqueada"),
+    // Reclutamiento no bloquea tarjetas: sin estas acciones sus tarjetas no llevan menú ⋮.
+    ...(tablero === "general" ? {
+      bloquear: tarjeta => setNota({
+        title: "Marcar bloqueada",
+        description: tarjeta.titulo,
+        label: "¿Qué o a quién esperas?",
+        required: true,
+        confirmLabel: "Marcar bloqueada",
+        onSave: async motivo => {
+          await actualizar(tarjeta.id, { bloqueo_motivo: motivo })
+          notify.success("Tarjeta marcada como bloqueada")
+        },
+      }),
+      desbloquear: tarjeta => void cambiar(tarjeta, { bloqueo_motivo: null }, "Tarjeta desbloqueada"),
+    } : {}),
     removingId,
     quitar: terminarBorrado,
     faltantes,
@@ -319,7 +349,7 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Tabs value={vista} onValueChange={value => cambiarVista(value as Vista)}>
             <TabsList aria-label="Vista">
-              {VISTAS.map(item => (
+              {vistas.map(item => (
                 <Pista texto={item.label} key={item.value}><TabsTrigger value={item.value} className="gap-1.5 px-2.5 max-sm:w-(--control-height) max-sm:px-0">
                   <item.icon className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">{item.label}</span>
                 </TabsTrigger></Pista>
@@ -328,6 +358,7 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
           </Tabs>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
+            {vista === "tablero" && <KanbanColumnasMenu columnas={columnas} onMostrar={mostrarColumna} />}
             <Pista texto={"Nueva tarjeta"}><Button type="button" size="icon-sm"
               className="@3xl:w-auto @3xl:px-3" disabled={loading || Boolean(error)}
               onClick={() => setDialog({ estado: "por_hacer" })}>
@@ -336,6 +367,10 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
           </div>
         </div>
 
+        {/* En Reclutamiento la ficha va a la derecha del tablero (desde lg); el tablero mide su
+            propio ancho (@container) y baja de columnas al abrirla. */}
+        <div className="flex items-start">
+        <div className="@container min-w-0 flex-1 space-y-4">
         {error ? (
           <Alert variant="destructive" className="grid gap-3 p-4 [&>svg]:left-4 [&>svg]:top-4">
             <BadgeAlert className="size-4" aria-hidden="true" />
@@ -353,19 +388,23 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
           </div>
         ) : (
           <>
-            <Responsabilidades tarjetas={responsabilidades} miembros={miembrosPorId} userId={userId} onAbrir={setDetalleId} />
-            {vista === "lista" ? (
+            {vista === "responsabilidades" ? (
+              <Responsabilidades tarjetas={responsabilidades} miembros={miembrosPorId} userId={userId} onAbrir={setDetalleId} />
+            ) : vista === "lista" ? (
               <div className="grid gap-2">
                 <KanbanList tarjetas={enLista} miembros={miembrosPorId} />
                 {verAnterioresBoton}
               </div>
             ) : (
-              <div className="grid items-start gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">
+              <div className={`grid items-start gap-3 ${REJILLA[enTablero.length] ?? REJILLA[4]}`}>
                 {/* Columnas por el ancho de la página (@container), no de la pantalla: con el panel
                     derecho abierto bajan a 2 o 1 en lugar de quedar 4 angostas. */}
-                {porColumna.map(columna => (
+                {enTablero.map((columna, i) => (
                   <KanbanColumn key={columna.estado} estado={columna.estado} label={columna.label} tarjetas={columna.tarjetas}
                     miembros={miembrosPorId}
+                    menu={<KanbanColumnaMenu label={columna.label} primera={i === 0} ultima={i === enTablero.length - 1}
+                      unica={enTablero.length === 1} onMover={paso => moverColumna(columna.estado, paso)}
+                      onOcultar={() => mostrarColumna(columna.estado, false)} />}
                     footer={columna.estado === "concluido" ? verAnterioresBoton : undefined}
                     onDropCard={(id, estado) => void handleMove(id, estado)} />
                 ))}
@@ -373,13 +412,24 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
             )}
           </>
         )}
+        </div>
+        {tablero === "reclutamiento" && nueva && (
+          <KanbanCardDialog key={nueva.vez} enFicha open={dialog !== null}
+            estadoInicial={nueva.datos.estado} base={nueva.datos.base} miembros={miembros} tipos={tipos}
+            onClose={() => setDialog(null)} onSave={handleSave} />
+        )}
+        {tablero === "reclutamiento" && (
+          <KanbanCardPanel tarjeta={detalle} open={!dialog && detalle !== null} miembros={miembros} miembrosPorId={miembrosPorId} tipos={tipos}
+            onClose={() => setDetalleId(null)} onSave={saveFromFicha} onDelete={deleteFromFicha} />
+        )}
+        </div>
 
-        {dialog && (
+        {dialog && tablero !== "reclutamiento" && (
           <KanbanCardDialog key={`nueva-${dialog.estado}`}
             estadoInicial={dialog.estado} base={dialog.base} miembros={miembros} tipos={tipos}
             onClose={() => setDialog(null)} onSave={handleSave} />
         )}
-        {!dialog && (
+        {!dialog && tablero !== "reclutamiento" && (
           <KanbanCardRecord key={detalle?.id ?? "sin-ficha"} tarjeta={detalle} miembros={miembros} miembrosPorId={miembrosPorId} tipos={tipos}
             onClose={() => setDetalleId(null)}
             onSave={saveFromFicha}

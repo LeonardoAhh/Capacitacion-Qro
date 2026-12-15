@@ -1,13 +1,17 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { BadgeAlert } from "lucide-react"
 import { Alert, AlertDescription, InlineError } from "@/components/ui/alert"
 import { ChoiceToggle } from "@/components/ui/choice-toggle"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Field } from "@/components/ui/field"
-import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
-import { hoyISO } from "@/lib/fechas"
+import { ModalBody, ModalFooter } from "@/components/ui/responsive-shell"
+import { FichaLateral } from "@/components/content/ficha-lateral"
+import { RECORD_FIELDS_INLINE, RecordField } from "@/components/ui/record-field"
+import { Skeleton } from "@/components/ui/skeleton"
+import { resumenVacaciones, textoDias, type ResumenVacaciones } from "@/lib/reclutamiento/vacaciones"
+import { formatFechaTabla, hoyISO } from "@/lib/fechas"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { notify } from "@/lib/notify"
 import { solicitarAusencia } from "@/lib/reclutamiento/ausencias-datos"
@@ -19,10 +23,52 @@ import {
 
 const VACIO: BorradorAusencia = { tipo: "", inicio: "", fin: "" }
 
+/**
+ * Lo que se descontaría de estas fechas y cómo queda el saldo; lo calcula la base. Va con key por
+ * fechas: cambiar una vuelve a consultar desde cero.
+ */
+function ResumenDias({ inicio, fin }: { inicio: string; fin: string }) {
+  const [resultado, setResultado] = useState<{ resumen: ResumenVacaciones } | { error: string } | null>(null)
+  useEffect(() => {
+    let vigente = true
+    resumenVacaciones(inicio, fin).then(
+      resumen => { if (vigente) setResultado({ resumen }) },
+      err => { if (vigente) setResultado({ error: err instanceof Error ? err.message : "No se pudieron calcular los días" }) },
+    )
+    return () => { vigente = false }
+  }, [inicio, fin])
+
+  if (!resultado) return <Skeleton aria-label="Calculando días" className="h-16 w-full rounded-md" />
+  if ("error" in resultado) {
+    return (
+      <Alert variant="warning" role="status">
+        <BadgeAlert className="size-4" aria-hidden="true" />
+        <AlertDescription className="text-body-sm">{resultado.error}</AlertDescription>
+      </Alert>
+    )
+  }
+  const r = resultado.resumen
+  const quedarian = r.saldo === null ? null : r.saldo - r.por_autorizar - r.descontar
+  return (
+    <dl className={RECORD_FIELDS_INLINE}>
+      <RecordField inline label="Se descuentan">{textoDias(r.descontar)}</RecordField>
+      {r.sabado_libre && <RecordField inline label="Sábado libre">{formatFechaTabla(r.sabado_libre)}, no se descuenta</RecordField>}
+      {r.festivos > 0 && <RecordField inline label="Festivos">{textoDias(r.festivos)} sin descontar</RecordField>}
+      {r.por_autorizar > 0 && <RecordField inline label="Por autorizar">{textoDias(r.por_autorizar)} de otras solicitudes</RecordField>}
+      <RecordField inline label="Saldo">
+        {r.saldo === null || quedarian === null ? "Dev aún no captura tu saldo" : (
+          <>{textoDias(r.saldo)} → <span className={quedarian < 0 ? "text-warning-deep" : undefined}>te quedarían {textoDias(quedarian)}</span></>
+        )}
+      </RecordField>
+    </dl>
+  )
+}
+
 export function SolicitarAusenciaDialog({ open, onClose, onEnviada }: {
   open: boolean
   onClose: () => void
-  onEnviada: () => Promise<void> | void
+  /** Recibe el id de la solicitud enviada (p. ej. para abrir su ficha). */
+  onEnviada: (id: string) => Promise<void> | void
 }) {
   const id = useId()
   const [borrador, setBorrador] = useState<BorradorAusencia>(VACIO)
@@ -52,7 +98,7 @@ export function SolicitarAusenciaDialog({ open, onClose, onEnviada }: {
     try {
       await solicitarAusencia(solicitudId, borrador.tipo as TipoAusencia, borrador.inicio, borrador.fin)
       notify.success("Solicitud enviada")
-      await onEnviada()
+      await onEnviada(solicitudId)
       onClose()
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo enviar la solicitud")
@@ -62,8 +108,8 @@ export function SolicitarAusenciaDialog({ open, onClose, onEnviada }: {
   }
 
   return (
-    <ResponsiveShell open={open} onClose={onClose} size="sm" title="Solicitar ausencia" description="Pide autorización para vacaciones o un permiso">
-      <ModalHeader title="Solicitar ausencia" subtitle="Pide autorización para vacaciones o un permiso" onClose={onClose} />
+    // Prueba: junto a la tabla desde lg (FichaLateral); en tablet y celular, hoja desde abajo.
+    <FichaLateral open={open} titulo="Solicitar ausencia" onClose={onClose}>
       <ModalBody className="space-y-4">
         <ChoiceToggle id={`${id}-tipo`} label="Tipo" value={borrador.tipo} options={TIPOS_AUSENCIA}
           onChange={tipo => cambiar({ tipo })} />
@@ -75,6 +121,10 @@ export function SolicitarAusenciaDialog({ open, onClose, onEnviada }: {
             <DateTextInput id={`${id}-fin`} value={borrador.fin} onValueChange={fin => cambiar({ fin })} />
           </Field>
         </div>
+
+        {borrador.tipo === "vacaciones" && validarAusencia(borrador, hoy) === null && (
+          <ResumenDias key={`${borrador.inicio}|${borrador.fin}`} inicio={borrador.inicio} fin={borrador.fin} />
+        )}
 
         {parametros && requiereExcepcion(borrador, hoy, parametros.dias_anticipacion) && (
           <Alert variant="warning" role="status">
@@ -99,6 +149,6 @@ export function SolicitarAusenciaDialog({ open, onClose, onEnviada }: {
         )}
       </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={() => void enviar()} confirmLabel="Enviar solicitud" saving={enviando} />
-    </ResponsiveShell>
+    </FichaLateral>
   )
 }

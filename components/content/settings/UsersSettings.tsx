@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useId, useState } from "react"
 import { RefreshCw } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { InlineError } from "@/components/ui/alert"
@@ -12,6 +12,12 @@ import { describeSupabaseError } from "@/lib/supabase/errors"
 import { CONECTADO_MS, formatoVersion, leerVersionPublicada } from "@/lib/version-app"
 import { SettingsGroup } from "./SettingsPrimitives"
 import { Pista } from "@/components/ui/tooltip"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { notify } from "@/lib/notify"
+import { formatFechaCorta } from "@/lib/fechas"
+import { saldosCapturados, textoDias, vincularEmpleado } from "@/lib/reclutamiento/vacaciones"
 
 type Cuenta = {
   user_id: string
@@ -20,7 +26,10 @@ type Cuenta = {
   role: string | null
   visto_en: string | null
   version_app: string | null
+  numero_empleado: string | null
 }
+
+type Saldos = Map<string, { dias: number; al: string }>
 
 const NOTE = "py-2 text-body-md text-muted-foreground"
 const ACCOUNTS_GRID = "grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2"
@@ -40,7 +49,9 @@ function ultimaVez(vistoEn: string | null, ahora: number): string {
 }
 
 /** Celda de cuenta en cuadrícula 2x2: nombre/rol a la izquierda, estatus/tiempo a la derecha. */
-function CuentaItem({ cuenta, ahora, publicada }: { cuenta: Cuenta; ahora: number; publicada: string }) {
+function CuentaItem({ cuenta, ahora, publicada, saldos, onVincular }: {
+  cuenta: Cuenta; ahora: number; publicada: string; saldos: Saldos; onVincular: (cuenta: Cuenta) => void
+}) {
   const nombre = cuenta.display_name?.trim() || cuenta.email || "Sin nombre"
   const rol = ROLE_POLICIES[toAppRole(cuenta.role)].label
   const enLinea = Boolean(cuenta.visto_en && ahora - new Date(cuenta.visto_en).getTime() < CONECTADO_MS)
@@ -70,7 +81,79 @@ function CuentaItem({ cuenta, ahora, publicada }: { cuenta: Cuenta; ahora: numbe
         <span className="min-w-0 truncate">{rol}</span>
         <span className="shrink-0">{tiempo}</span>
       </div>
+      {/* Vacaciones: la cuenta se liga con su número de empleado (evaluador no lleva). */}
+      {cuenta.role !== "evaluador" && (
+        <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-body-sm">
+          <span className="min-w-0 truncate text-muted-foreground">
+            {cuenta.numero_empleado ? (
+              <>Empleado <span className="text-foreground">#{cuenta.numero_empleado}</span>
+                {saldos.get(cuenta.numero_empleado) && ` · ${textoDias(saldos.get(cuenta.numero_empleado)!.dias)} al ${formatFechaCorta(saldos.get(cuenta.numero_empleado)!.al)}`}</>
+            ) : "Sin número de empleado"}
+          </span>
+          <Button type="button" variant="ghost" size="xs" className="shrink-0" onClick={() => onVincular(cuenta)}>
+            {cuenta.numero_empleado ? "Editar" : "Vincular"}
+          </Button>
+        </div>
+      )}
     </li></Pista>
+  )
+}
+
+/** Número de empleado de la cuenta y, si se escribe, los días de vacaciones que le quedan hoy. */
+function VincularDialog({ cuenta, saldos, onClose, onGuardado }: {
+  cuenta: Cuenta | null; saldos: Saldos; onClose: () => void; onGuardado: () => Promise<void>
+}) {
+  const id = useId()
+  const [numero, setNumero] = useState("")
+  const [dias, setDias] = useState("")
+  const [problema, setProblema] = useState<string | null>(null)
+  const [guardando, setGuardando] = useState(false)
+  const [abiertaPara, setAbiertaPara] = useState<string | null>(null)
+  if ((cuenta?.user_id ?? null) !== abiertaPara) {
+    setAbiertaPara(cuenta?.user_id ?? null)
+    setNumero(cuenta?.numero_empleado ?? "")
+    setDias("")
+    setProblema(null)
+  }
+  const nombre = cuenta?.display_name?.trim() || cuenta?.email || "Cuenta"
+  const capturado = cuenta?.numero_empleado ? saldos.get(cuenta.numero_empleado) : undefined
+
+  async function guardar(quitar = false) {
+    if (!cuenta) return
+    const n = dias.trim() === "" ? null : Number(dias)
+    if (!quitar && !numero.trim()) { setProblema("Escribe el número de empleado"); return }
+    if (!quitar && n !== null && (!Number.isInteger(n) || n < 0)) { setProblema("Los días deben ser un número entero de 0 en adelante"); return }
+    setGuardando(true)
+    try {
+      await vincularEmpleado(cuenta.user_id, quitar ? null : numero.trim(), quitar ? null : n)
+      notify.success(quitar ? "Vínculo quitado" : "Cuenta vinculada")
+      await onGuardado()
+      onClose()
+    } catch (err) {
+      setProblema(err instanceof Error ? err.message : "No se pudo vincular la cuenta")
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  return (
+    <ResponsiveShell open={cuenta !== null} onClose={onClose} size="xs" title={`Vacaciones de ${nombre}`}>
+      <ModalHeader title={nombre} onClose={onClose} />
+      <ModalBody className="space-y-4">
+        <Field label="Número de empleado">
+          <Input id={`${id}-numero`} value={numero} inputMode="numeric" autoComplete="off"
+            onChange={event => { setNumero(event.target.value); setProblema(null) }} />
+        </Field>
+        <Field label={<>Días de vacaciones que le quedan hoy <span className="text-muted-foreground">(opcional)</span></>}
+          hint={capturado ? `Capturado: ${textoDias(capturado.dias)} al ${formatFechaCorta(capturado.al)}. Vacío lo deja igual.` : "Desde aquí se suman sus aniversarios y se restan las vacaciones autorizadas."}>
+          <Input id={`${id}-dias`} type="number" min={0} step={1} inputMode="numeric" value={dias}
+            onChange={event => { setDias(event.target.value); setProblema(null) }} />
+        </Field>
+        <InlineError>{problema}</InlineError>
+      </ModalBody>
+      <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} saving={guardando}
+        secondaryAction={cuenta?.numero_empleado ? { label: "Quitar vínculo", onClick: () => void guardar(true), variant: "ghost", destructive: true } : undefined} />
+    </ResponsiveShell>
   )
 }
 
@@ -84,18 +167,22 @@ export function UsersSettings() {
   const [ahora, setAhora] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [cargando, setCargando] = useState(false)
+  const [saldos, setSaldos] = useState<Saldos>(new Map())
+  const [vinculando, setVinculando] = useState<Cuenta | null>(null)
 
   const cargar = useCallback(async () => {
     setCargando(true)
     try {
-      const [{ data, error: consulta }, version] = await Promise.all([
-        supabase.from("profiles").select("user_id, display_name, email, role, visto_en, version_app")
+      const [{ data, error: consulta }, version, capturados] = await Promise.all([
+        supabase.from("profiles").select("user_id, display_name, email, role, visto_en, version_app, numero_empleado")
           .order("visto_en", { ascending: false, nullsFirst: false }),
         leerVersionPublicada(),
+        saldosCapturados(),
       ])
       if (consulta) throw consulta
       setCuentas((data ?? []) as Cuenta[])
       setPublicada(version)
+      setSaldos(capturados)
       setAhora(Date.now())
       setError(null)
     } catch (err) {
@@ -140,7 +227,7 @@ export function UsersSettings() {
             ) : (
               <ul className={ACCOUNTS_GRID}>
                 {conectadas.map(cuenta => (
-                  <CuentaItem key={cuenta.user_id} cuenta={cuenta} ahora={ahora} publicada={publicada} />
+                  <CuentaItem key={cuenta.user_id} cuenta={cuenta} ahora={ahora} publicada={publicada} saldos={saldos} onVincular={setVinculando} />
                 ))}
               </ul>
             )}
@@ -150,13 +237,14 @@ export function UsersSettings() {
             <SettingsGroup title={`Sin actividad reciente · ${inactivas.length}`}>
               <ul className={ACCOUNTS_GRID}>
                 {inactivas.map(cuenta => (
-                  <CuentaItem key={cuenta.user_id} cuenta={cuenta} ahora={ahora} publicada={publicada} />
+                  <CuentaItem key={cuenta.user_id} cuenta={cuenta} ahora={ahora} publicada={publicada} saldos={saldos} onVincular={setVinculando} />
                 ))}
               </ul>
             </SettingsGroup>
           )}
         </>
       )}
+      <VincularDialog cuenta={vinculando} saldos={saldos} onClose={() => setVinculando(null)} onGuardado={cargar} />
     </div>
   )
 }

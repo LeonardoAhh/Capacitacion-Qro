@@ -10,6 +10,9 @@ import { olvidarRecepcionFisicos } from "@/lib/hooks/useRecepcionFisicos"
 /** Regla de un día festivo: fecha fija o "n-ésimo día de la semana del mes". */
 export type ReglaFestivo = { label: string; mes: number } & ({ dia: number } | { dia_semana: number; ocurrencia: number })
 
+/** Días que trabaja cada turno de Plantilla (ISO: 1 = lunes … 7 = domingo); vacío = sin capturar. */
+export type DiasTurno = Record<string, number[]>
+
 /** Metas, umbrales y listas de Reclutamiento, más las metas de los otros tableros (tabla parametros_reclutamiento). */
 export interface ParametrosReclutamiento extends Metas {
   meta_ausentismo: number
@@ -23,6 +26,7 @@ export interface ParametrosReclutamiento extends Metas {
   fuente_pauta: string
   fuentes: string[]
   festivos: ReglaFestivo[]
+  dias_turno: DiasTurno
   eficiencia_meta_dias: number
   eficiencia_alta: number
   eficiencia_media: number
@@ -37,7 +41,7 @@ export interface ParametrosReclutamiento extends Metas {
 export type ClaveParametro = keyof ParametrosReclutamiento
 
 /** Cómo se edita cada valor en Catálogos › Parámetros. */
-export type TipoParametro = "porcentaje" | "dias" | "numero" | "fuente" | "lista" | "festivos" | "dia_mes"
+export type TipoParametro = "porcentaje" | "dias" | "numero" | "fuente" | "lista" | "festivos" | "dia_mes" | "dias_turno"
 
 export interface DefinicionParametro {
   clave: ClaveParametro
@@ -57,7 +61,7 @@ export const DEFINICIONES: readonly DefinicionParametro[] = [
   { clave: "area_critica", nombre: "Crítico por área", uso: "Reporte diario", tipo: "porcentaje",
     descripcion: "En el detalle de un día, un área con más incidencias que este % se marca en rojo." },
   { clave: "festivos", nombre: "Días festivos", uso: "Reporte diario", tipo: "festivos",
-    descripcion: "Se marcan en el calendario del reporte." },
+    descripcion: "Se marcan en el calendario del reporte y no se descuentan de las vacaciones." },
   { clave: "retencion_favorable", nombre: "Retención favorable", uso: "Indicadores", tipo: "porcentaje",
     descripcion: "Desde este % de contratados que siguen activos, el reclutador sale en Favorable." },
   { clave: "eficiencia_meta_dias", nombre: "Meta de permanencia", uso: "Indicadores", tipo: "dias",
@@ -74,6 +78,8 @@ export const DEFINICIONES: readonly DefinicionParametro[] = [
     descripcion: "Con menos días, la solicitud se envía como excepción de anticipación." },
   { clave: "politica_ausencias", nombre: "Política de ausencias", uso: "Vacaciones y permisos", tipo: "lista",
     descripcion: "Se lee al solicitar. {dias} se cambia por los días de anticipación." },
+  { clave: "dias_turno", nombre: "Días por turno", uso: "Vacaciones y permisos", tipo: "dias_turno",
+    descripcion: "Días que trabaja cada turno: son los que se descuentan de las vacaciones. Un turno sin días no puede pedir vacaciones." },
   { clave: "fuentes", nombre: "Fuentes de candidatos", uso: "Candidatos", tipo: "lista",
     descripcion: "Opciones de Fuente al registrar un candidato." },
   { clave: "fuente_pauta", nombre: "Fuente que cuenta como Pauta", uso: "Candidatos", tipo: "fuente",

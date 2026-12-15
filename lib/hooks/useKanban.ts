@@ -95,10 +95,13 @@ export function useKanban(tablero: KanbanTablero = "general") {
     }
   }, [leer, tablero])
 
-  const crear = useCallback(async (datos: DatosTarjeta) => {
+  /** Devuelve la tarjeta creada (p. ej. para abrir su ficha). */
+  const crear = useCallback(async (datos: DatosTarjeta): Promise<KanbanTarjeta> => {
     const { data, error: dbError } = await supabase.from(TABLA).insert({ ...datos, tablero }).select(KANBAN_COLUMNS_SELECT).single()
     if (dbError) throw new Error(describeSupabaseError(dbError, "No se pudo crear la tarjeta"))
-    setTarjetas(current => upsert(current, data as unknown as KanbanTarjeta))
+    const creada = data as unknown as KanbanTarjeta
+    setTarjetas(current => upsert(current, creada))
+    return creada
   }, [tablero])
 
   const actualizar = useCallback(async (id: string, datos: CambiosTarjeta) => {

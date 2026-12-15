@@ -29,6 +29,8 @@ export interface Ausencia {
   requiere_excepcion: boolean
   estado: EstadoAusencia
   revisada_en: string | null
+  /** Vacaciones: días que se descuentan del saldo (se recalcula al autorizar). null en permisos. */
+  dias_descontados: number | null
 }
 
 export interface BorradorAusencia {

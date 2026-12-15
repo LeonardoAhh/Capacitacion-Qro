@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Ticket, UserCheck } from "lucide-react"
+import { Copy, Ticket, UserCheck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Cajetin } from "@/components/ui/cajetin"
 import { Button } from "@/components/ui/button"
@@ -20,12 +20,12 @@ import { etapaDe, formatoTelefono, validarCandidato, type Candidato, type DatosC
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import type { Reclutador } from "@/lib/reclutamiento/reclutadores"
 import { CandidatoCampos } from "./candidato-campos"
-import { PaseEntrevista } from "./pase-entrevista"
+import { PaseEntrevista, usePaseEntrevista } from "./pase-entrevista"
 
-const aDatos = ({ id: _id, fecha_contratacion: _f, numero_empleado: _n, ...datos }: Candidato): DatosCandidato => datos
+export const aDatos = ({ id: _id, fecha_contratacion: _f, numero_empleado: _n, ...datos }: Candidato): DatosCandidato => datos
 
 /** Vincula al candidato con el empleado que ya se dio de alta en Plantilla o Nuevo ingreso. */
-function Contratar({ candidato, onContratar }: { candidato: Candidato; onContratar: (numero: string) => Promise<boolean> }) {
+export function Contratar({ candidato, onContratar }: { candidato: Candidato; onContratar: (numero: string) => Promise<boolean> }) {
   const [opciones, setOpciones] = useState<ComboboxOption[]>([])
   const [buscando, setBuscando] = useState(false)
   const [numero, setNumero] = useState<string | null>(null)
@@ -85,6 +85,9 @@ export function CandidatoRecord({ candidato, candidatos, reclutadores, open, onC
   const [datos, setDatos] = useState<DatosCandidato | null>(() => candidato && aDatos(candidato))
   const [falta, setFalta] = useState<string | null>(null)
   const autosave = useAutosave<{ candidato: Candidato; datos: DatosCandidato }>(({ candidato: c, datos: d }) => onSave(c, d))
+  const reclutador = reclutadores.find(r => r.id === candidato?.reclutador_id) ?? null
+  // RecordDialog no avisa qué apartado está abierto: el pase se genera mientras la ficha está abierta.
+  const pase = usePaseEntrevista(candidato, reclutador, open)
 
   // Cada apertura parte de los datos actuales del candidato.
   const [abiertoPara, setAbiertoPara] = useState<string | null>(open ? candidato?.id ?? null : null)
@@ -115,9 +118,9 @@ export function CandidatoRecord({ candidato, candidatos, reclutadores, open, onC
 
   const etapa = etapaDe(candidato.etapa)
   const ubicacion = [candidato.departamento, candidato.area].filter(Boolean).map(t => nombrePropio(t!)).join(" › ")
-  const reclutador = reclutadores.find(r => r.id === candidato.reclutador_id) ?? null
   const apartados: RecordDialogSection[] = [
-    { id: "pase", title: "Pase de entrevista", label: "Pase", icon: <Ticket aria-hidden="true" />, content: <PaseEntrevista candidato={candidato} reclutador={reclutador} /> },
+    { id: "pase", title: "Pase de entrevista", label: "Pase", icon: <Ticket aria-hidden="true" />, content: <PaseEntrevista pase={pase} candidato={candidato} reclutador={reclutador} />,
+      action: { label: "Copiar", icon: <Copy aria-hidden="true" />, onClick: () => void pase.copiar(), disabled: !pase.imagen } },
     ...(candidato.etapa === "contratado" ? [] : [{
       id: "contratar", title: "Contratar", icon: <UserCheck aria-hidden="true" />,
       content: <Contratar candidato={candidato} onContratar={numero => onContratar(candidato, numero)} />,

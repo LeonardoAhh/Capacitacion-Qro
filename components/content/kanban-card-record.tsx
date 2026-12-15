@@ -14,7 +14,7 @@ import {
 import { COLOR_PRIORIDAD, KanbanBloqueo, KanbanFechas } from "./kanban-meta"
 import { KanbanContenidoFields, KanbanSeguimientoFields } from "./kanban-card-dialog"
 
-const formDe = (tarjeta: KanbanTarjeta): DatosTarjeta => ({
+export const formDe = (tarjeta: KanbanTarjeta): DatosTarjeta => ({
   tipo: tarjeta.tipo,
   estado: tarjeta.estado,
   prioridad: tarjeta.prioridad,
@@ -26,6 +26,40 @@ const formDe = (tarjeta: KanbanTarjeta): DatosTarjeta => ({
   repeticion: tarjeta.repeticion,
   colaboradores: tarjeta.colaboradores,
 })
+
+/** Vista previa de solo lectura de la tarjeta (ficha en modal o junto al tablero). */
+export function KanbanFichaPreview({ tarjeta, miembrosPorId }: { tarjeta: KanbanTarjeta; miembrosPorId: Map<string, KanbanMiembro> }) {
+  const nombreDe = (id: string | null) => (id && miembrosPorId.get(id)?.nombre) || null
+  const colaboradores = tarjeta.colaboradores.map(nombreDe).filter(Boolean).join(", ")
+  const avisos = tarjeta.estado !== "concluido" && <KanbanBloqueo tarjeta={tarjeta} />
+  return (
+    // La descripción es el contenido; debajo, los datos en filas compactas. Lo vacío no se muestra.
+    <div className="grid gap-4">
+      {avisos}
+      {tarjeta.descripcion && (
+        <p className="whitespace-pre-line break-words text-body-md text-foreground">{tarjeta.descripcion}</p>
+      )}
+      <dl className={cn(RECORD_FIELDS_INLINE, tarjeta.descripcion && "border-t border-border pt-4")}>
+        <RecordField inline label="Estado">{etiquetaEstado(tarjeta.estado)}</RecordField>
+        <RecordField inline label="Prioridad">
+          <span className="inline-flex items-center gap-1.5">
+            <Flag className={cn("size-3.5 shrink-0 fill-current", COLOR_PRIORIDAD[tarjeta.prioridad])} aria-hidden="true" />
+            {etiquetaPrioridad(tarjeta.prioridad)}
+          </span>
+        </RecordField>
+        <RecordField inline label="Responsable">{nombreDe(tarjeta.responsable_id) ?? "Sin asignar"}</RecordField>
+        {colaboradores && <RecordField inline label="Colaboradores">{colaboradores}</RecordField>}
+        {(tarjeta.fecha_inicio || tarjeta.fecha_limite) && (
+          <RecordField inline label="Fechas"><KanbanFechas tarjeta={tarjeta} /></RecordField>
+        )}
+        {tarjeta.repeticion !== "ninguna" && (
+          <RecordField inline label="Repetir">{KANBAN_REPETICIONES.find(item => item.repeticion === tarjeta.repeticion)?.label}</RecordField>
+        )}
+        <RecordField inline label="Tipo">{etiquetaTipo(tarjeta.tipo)}</RecordField>
+      </dl>
+    </div>
+  )
+}
 
 /**
  * Ficha de la tarjeta (RecordDialog): abre en vista previa de solo lectura con todos sus datos.
@@ -82,11 +116,7 @@ export function KanbanCardRecord({
     onClose()
   }
 
-  const concluida = tarjeta.estado === "concluido"
-  const nombreDe = (id: string | null) => (id && miembrosPorId.get(id)?.nombre) || null
-  const colaboradores = tarjeta.colaboradores.map(nombreDe).filter(Boolean).join(", ")
-
-  const avisos = !concluida && <KanbanBloqueo tarjeta={tarjeta} />
+  const avisos = tarjeta.estado !== "concluido" && <KanbanBloqueo tarjeta={tarjeta} />
 
   return (
     <RecordDialog
@@ -95,31 +125,7 @@ export function KanbanCardRecord({
       title={tarjeta.titulo || "Tarjeta"}
       status={<SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />}
       preview={(
-        // La descripción es el contenido; debajo, los datos en filas compactas. Lo vacío no se muestra.
-        <div className="grid gap-4">
-          {avisos}
-          {tarjeta.descripcion && (
-            <p className="whitespace-pre-line break-words text-body-md text-foreground">{tarjeta.descripcion}</p>
-          )}
-          <dl className={cn(RECORD_FIELDS_INLINE, tarjeta.descripcion && "border-t border-border pt-4")}>
-            <RecordField inline label="Estado">{etiquetaEstado(tarjeta.estado)}</RecordField>
-            <RecordField inline label="Prioridad">
-              <span className="inline-flex items-center gap-1.5">
-                <Flag className={cn("size-3.5 shrink-0 fill-current", COLOR_PRIORIDAD[tarjeta.prioridad])} aria-hidden="true" />
-                {etiquetaPrioridad(tarjeta.prioridad)}
-              </span>
-            </RecordField>
-            <RecordField inline label="Responsable">{nombreDe(tarjeta.responsable_id) ?? "Sin asignar"}</RecordField>
-            {colaboradores && <RecordField inline label="Colaboradores">{colaboradores}</RecordField>}
-            {(tarjeta.fecha_inicio || tarjeta.fecha_limite) && (
-              <RecordField inline label="Fechas"><KanbanFechas tarjeta={tarjeta} /></RecordField>
-            )}
-            {tarjeta.repeticion !== "ninguna" && (
-              <RecordField inline label="Repetir">{KANBAN_REPETICIONES.find(item => item.repeticion === tarjeta.repeticion)?.label}</RecordField>
-            )}
-            <RecordField inline label="Tipo">{etiquetaTipo(tarjeta.tipo)}</RecordField>
-          </dl>
-        </div>
+        <KanbanFichaPreview tarjeta={tarjeta} miembrosPorId={miembrosPorId} />
       )}
       detail={(
         <div className="grid gap-5">
