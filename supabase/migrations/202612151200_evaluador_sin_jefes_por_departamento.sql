@@ -2,7 +2,8 @@
 -- departamento (department_heads, ligados por número): el jefe suele usar esa misma cuenta y
 -- se podía evaluar a sí mismo. Las asignaciones individuales no cambian: para que una cuenta
 -- (p. ej. Gerencia) evalúe a un jefe, se le asigna esa persona en Asignaciones.
--- Igual que 20261017_evaluator_assignments.sql salvo el bloque marcado.
+-- Igual que la función vigente (20261017_evaluator_assignments.sql con los roles que le agregaron
+-- 202611211000 y 202611211100) salvo el bloque marcado.
 
 CREATE OR REPLACE FUNCTION public.can_evaluate_employee(p_numero text)
 RETURNS boolean
@@ -28,7 +29,8 @@ BEGIN
   SELECT role, departamentos INTO v_role, v_departamentos
   FROM public.profiles WHERE user_id = auth.uid() LIMIT 1;
 
-  IF v_role IN ('dev', 'admin') THEN
+  -- Lista vigente tras 202611211000 (analista) y 202611211100 (auxiliar); debe coincidir con lib/constants/roles.ts.
+  IF v_role IN ('dev', 'analista', 'admin', 'auxiliar') THEN
     RETURN true;
   END IF;
   IF v_role IS DISTINCT FROM 'evaluador' THEN

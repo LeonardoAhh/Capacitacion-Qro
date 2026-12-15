@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Calendar, Megaphone, UserCheck, UserMinus, UserPlus, UserRound, UserSearch } from "lucide-react"
+import { Calendar, ClipboardList, Megaphone, UserCheck, UserMinus, UserPlus, UserRound, UserSearch } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { EmployeeCell } from "@/components/ui/employee-cell"
@@ -25,13 +25,15 @@ import { cn } from "@/lib/utils"
 import type { Candidato } from "@/lib/reclutamiento/candidatos"
 import { cargarCandidatos } from "@/lib/reclutamiento/candidatos-datos"
 import { CandidatosPorReclutador, PautaSemanal } from "./candidatos-indicadores"
+import { calcularPerfilPuesto, cargarPerfilesDelSemestre, META_PERFIL_PUESTO, semestreDelMes, type PerfilIngreso } from "@/lib/reclutamiento/perfil-puesto-indicador"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 
-type Apartado = "contrataciones" | "retencion" | "bajas" | "candidatos" | "pauta"
+type Apartado = "contrataciones" | "retencion" | "bajas" | "candidatos" | "pauta" | "perfil"
 
 const APARTADOS: readonly SectionNavItem<Apartado>[] = [
   { id: "contrataciones", label: "Contrataciones", icon: UserPlus },
+  { id: "perfil", label: "Perfil de puesto", icon: ClipboardList },
   { id: "retencion", label: "Retención", icon: UserCheck },
   { id: "bajas", label: "Bajas", icon: UserMinus },
   { id: "candidatos", label: "Candidatos", icon: UserSearch },
@@ -167,6 +169,9 @@ export function IndicadoresPage() {
             <PautaSemanal candidatos={candidatos} mes={mes} soloReclutador={soloReclutador}
               nombreReclutador={datos.reclutadores.find(r => r.id === soloReclutador)?.nombre ?? null} parametros={parametros} />
           )
+        ) : apartado === "perfil" ? (
+          !datos ? <SkeletonList label="Cargando indicadores" />
+            : <PerfilPuestoSemestral key={semestreDelMes(mes).periodo} mes={mes} reclutadores={datos.reclutadores} soloReclutador={soloReclutador} />
         ) : error ? (
           <ErrorState fullScreen={false} title="No se pudieron cargar los indicadores" description={error} primaryAction={{ label: "Reintentar", onClick: () => void cargar() }} />
         ) : !ind ? (
@@ -295,6 +300,74 @@ function Retencion({ ind, favorable }: { ind: Calculo; favorable: number }) {
                   )}
                 </TableCell>
                 <TableCell className="hidden text-right md:table-cell">{r.bajas ? r.diasPromedio : "-"}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+    </div>
+  )
+}
+
+/**
+ * Perfil de Puesto del semestre de desempeño (DIC-MAY / JUN-NOV) que contiene el mes elegido: promedio
+ * de cumplimiento de los perfiles capturados de quienes ingresaron en él, contra la meta de 70%.
+ */
+function PerfilPuestoSemestral({ mes, reclutadores, soloReclutador }: { mes: string; reclutadores: Reclutador[]; soloReclutador: string | null }) {
+  const semestre = semestreDelMes(mes)
+  const [ingresos, setIngresos] = useState<PerfilIngreso[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const cargar = useCallback(async () => {
+    try {
+      setIngresos(await cargarPerfilesDelSemestre(semestre.desde, semestre.hasta))
+      setError(null)
+    } catch (err) {
+      setError(describeSupabaseError(err, "No se pudieron cargar los perfiles de puesto"))
+    }
+  }, [semestre.desde, semestre.hasta])
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- cargar solo cambia el estado después de un await; el análisis no lo distingue.
+  useEffect(() => { void cargar() }, [cargar])
+
+  const calculo = useMemo(() => ingresos && calcularPerfilPuesto(ingresos, reclutadores, soloReclutador), [ingresos, reclutadores, soloReclutador])
+
+  if (error) return <ErrorState fullScreen={false} title="No se pudieron cargar los perfiles de puesto" description={error} primaryAction={{ label: "Reintentar", onClick: () => void cargar() }} />
+  if (!calculo) return <SkeletonList label="Cargando perfiles de puesto" />
+  if (calculo.capturados === 0) {
+    return <EmptyState ilustracion="credencial" title={`Sin perfiles de puesto en ${semestre.periodo}`} description="Aún no se captura el perfil de quienes ingresaron en este semestre." />
+  }
+
+  const tono = (valor: number | null) => valor === null ? "text-muted-foreground" : valor >= META_PERFIL_PUESTO ? "text-success" : "text-warning-deep"
+  return (
+    <div className="space-y-4">
+      <SummaryStrip items={[
+        { label: "Promedio general", value: calculo.promedio ?? 0, detail: `% de cumplimiento · Meta ${META_PERFIL_PUESTO}% · ${semestre.periodo}`, tone: tono(calculo.promedio) },
+        { label: "Perfiles capturados", value: calculo.capturados, detail: `de ${calculo.ingresos} ingresos del semestre` },
+      ]} />
+
+      <Card className="min-w-0 overflow-hidden">
+        <Table>
+          <caption className="sr-only">Promedio del Perfil de Puesto por reclutador en {semestre.periodo}</caption>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">Reclutador</TableHead>
+              <TableHead scope="col" className="hidden w-32 text-right sm:table-cell">Capturados</TableHead>
+              <TableHead scope="col" className="w-36 text-right">Promedio</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {calculo.porReclutador.map(r => (
+              <TableRow key={r.id}>
+                <TableCell className="text-label-sm text-foreground">{nombrePropio(r.nombre)}</TableCell>
+                <TableCell className="hidden text-right sm:table-cell">{r.capturados} de {r.ingresos}</TableCell>
+                <TableCell className="text-right">
+                  {r.promedio === null ? "-" : (
+                    <Badge variant={r.promedio >= META_PERFIL_PUESTO ? "success" : "warning"} size="sm">
+                      {r.promedio}% · {r.promedio >= META_PERFIL_PUESTO ? "En meta" : "Bajo meta"}
+                    </Badge>
+                  )}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
