@@ -1,8 +1,6 @@
 "use client"
 
 import { useId, useState } from "react"
-import { RotateCw } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 
 function crearReferencia(): { id: string; fecha: string } {
@@ -14,20 +12,11 @@ function crearReferencia(): { id: string; fecha: string } {
 
 /**
  * Pantalla de indisponibilidad de servicio (503): aspecto neutro de falla de infraestructura,
- * sin identidad visual de la app ni cuenta regresiva. En vista previa, Reintentar solo regenera
- * la referencia sin recargar la página.
+ * sin identidad visual de la app ni cuenta regresiva.
  */
-export function OutageScreen({ preview = false }: { preview?: boolean }) {
+export function OutageScreen() {
   const id = useId()
-  const [ref, setRef] = useState(crearReferencia)
-
-  const reintentar = () => {
-    if (preview) {
-      setRef(crearReferencia())
-      return
-    }
-    window.location.reload()
-  }
+  const [ref] = useState(crearReferencia)
 
   return (
     <main
@@ -67,12 +56,6 @@ export function OutageScreen({ preview = false }: { preview?: boolean }) {
             </div>
           </dl>
         </Card>
-
-        <div>
-          <Button type="button" variant="outline" size="sm" onClick={reintentar}>
-            <RotateCw aria-hidden="true" />Reintentar
-          </Button>
-        </div>
       </div>
     </main>
   )

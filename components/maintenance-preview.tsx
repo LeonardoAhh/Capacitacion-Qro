@@ -30,7 +30,7 @@ export function MaintenancePreview({ seconds, variant = "maintenance" }: { secon
         <DialogTitle className="sr-only">
           {variant === "outage" ? "Vista previa de servicio no disponible" : "Vista previa de la pantalla de mantenimiento"}
         </DialogTitle>
-        {variant === "outage" ? <OutageScreen preview /> : <MaintenanceScreen endsAt={endsAt} />}
+        {variant === "outage" ? <OutageScreen /> : <MaintenanceScreen endsAt={endsAt} />}
         <DialogClose asChild>
           <Button type="button" variant="outline" size="sm" className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-10 md:right-8 md:top-8">
             <X aria-hidden="true" />Cerrar vista previa
