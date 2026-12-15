@@ -4,7 +4,8 @@ import { useId, useState } from "react"
 import { Trash2 } from "lucide-react"
 import { ChoiceToggle } from "@/components/ui/choice-toggle"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { InlineError } from "@/components/ui/alert"
+import { Field } from "@/components/ui/field"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { ModalViews } from "@/components/ui/modal-views"
 import { SaveStatus } from "@/components/ui/save-status"
@@ -119,30 +120,26 @@ export function TabuladorPuestoDialog({ puesto, anio, tipo, areas, onClose, onGu
         ) : (
           <div className="space-y-4">
             <ChoiceToggle id={`${id}-tipo`} label="Tipo" value={borrador.tipo} options={TIPOS_TABULADOR} onChange={valor => cambiar({ tipo: valor })} />
-            <div className="space-y-2">
-              <Label htmlFor={`${id}-area`}>Área</Label>
+            <Field label="Área">
               <Input id={`${id}-area`} list={`${id}-areas`} autoComplete="off" maxLength={80} value={borrador.area}
                 onChange={event => cambiar({ area: event.target.value })} />
-              <datalist id={`${id}-areas`}>{areas.map(a => <option key={a} value={a} />)}</datalist>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={`${id}-puesto`}>Puesto</Label>
+            </Field>
+            <datalist id={`${id}-areas`}>{areas.map(a => <option key={a} value={a} />)}</datalist>
+            <Field label="Puesto">
               <Input id={`${id}-puesto`} autoComplete="off" maxLength={120} value={borrador.puesto}
                 onChange={event => cambiar({ puesto: event.target.value })} />
-            </div>
+            </Field>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label htmlFor={`${id}-diario`}>Sueldo diario</Label>
+              <Field label="Sueldo diario">
                 <Input id={`${id}-diario`} inputMode="decimal" autoComplete="off" placeholder="0.00"
                   value={borrador.diario} onChange={event => cambiar({ diario: event.target.value })} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor={`${id}-mensual`}>Sueldo mensual</Label>
+              </Field>
+              <Field label="Sueldo mensual">
                 <Input id={`${id}-mensual`} inputMode="decimal" autoComplete="off" placeholder="0.00"
                   value={borrador.mensual} onChange={event => cambiar({ mensual: event.target.value })} />
-              </div>
+              </Field>
             </div>
-            {nuevo && error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+            {nuevo && <InlineError>{error}</InlineError>}
           </div>
         )}
       </ModalViews>

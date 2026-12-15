@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+import { BadgeAlert } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -58,4 +59,19 @@ const AlertDescription = React.forwardRef<
 ))
 AlertDescription.displayName = "AlertDescription"
 
-export { Alert, AlertTitle, AlertDescription }
+/** Error en línea de guardado o carga (no ligado a un campo): tamaño único, ícono BadgeAlert y role="alert". */
+function InlineError({ className, children, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
+  if (!children) return null
+  return (
+    <p
+      role="alert"
+      className={cn("flex items-start gap-1.5 text-body-sm text-destructive", className)}
+      {...props}
+    >
+      <BadgeAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+      <span>{children}</span>
+    </p>
+  )
+}
+
+export { Alert, AlertTitle, AlertDescription, InlineError }

@@ -87,7 +87,7 @@ export function IngresosSemana({ catalogo }: { catalogo: CatalogoRutas }) {
   if (!empleados) return <SkeletonList label="Cargando ingresos" />
 
   const imprimir = (formato: FormatoIngreso, etiqueta: string) => (
-    <Button size="sm" variant="outline" className="touch-target" disabled={elegidos.length === 0}
+    <Button size="sm" variant="outline" disabled={elegidos.length === 0}
       onClick={() => setImprimiendo(formato)} aria-label={`Imprimir ${etiqueta} de ${elegidos.length} ${elegidos.length === 1 ? "empleado" : "empleados"}`}>
       <Printer aria-hidden="true" /><span className="hidden @3xl:inline">{etiqueta}</span>
     </Button>

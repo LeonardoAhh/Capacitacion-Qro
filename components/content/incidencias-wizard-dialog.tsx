@@ -6,7 +6,7 @@ import { createPortal } from "react-dom"
 import { ChoiceToggle, type ChoiceOption } from "@/components/ui/choice-toggle"
 import { EmployeeNumberInput } from "@/components/ui/employee-inputs"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalViews } from "@/components/ui/modal-views"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { ActaForm, blankActaForm, guardarActa } from "@/components/content/acta-form"
@@ -188,8 +188,7 @@ export function IncidenciasWizardDialog({ open, onClose }: { open: boolean; onCl
         {paso === "empleado" ? (
           <div>
             <div className="grid gap-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
-              <div className="min-w-0 space-y-2">
-                <Label htmlFor={`${id}-numero`} className="whitespace-nowrap">No. empleado</Label>
+              <Field label="No. empleado" labelClassName="whitespace-nowrap">
                 <EmployeeNumberInput
                   id={`${id}-numero`}
                   autoFocus
@@ -204,15 +203,14 @@ export function IncidenciasWizardDialog({ open, onClose }: { open: boolean; onCl
                     aTipo()
                   }}
                 />
-              </div>
-              <div className="min-w-0 space-y-2">
-                <Label htmlFor={`${id}-nombre`}>Nombre</Label>
+              </Field>
+              <Field label="Nombre" id={`${id}-nombre`}>
                 <div className="relative">
                   <Input id={`${id}-nombre`} readOnly tabIndex={-1} value={nombre} placeholder="Se llena con el número"
                     aria-busy={buscando || undefined} className={buscando ? "pr-9" : undefined} />
                   {buscando && <Spinner className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />}
                 </div>
-              </div>
+              </Field>
             </div>
             <p id={`${id}-mensaje`} aria-live="polite" className="mt-2 text-body-sm text-destructive empty:mt-0">
               {mensaje}

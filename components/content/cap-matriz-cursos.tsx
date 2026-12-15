@@ -92,9 +92,8 @@ export function CursosRequeridos({ progress, flat = false }: { progress: Employe
       </TableBody>
     </Table>
   )
-  return flat
-    ? <div className="overflow-hidden rounded-xl border border-border bg-card">{table}</div>
-    : <Card className="overflow-hidden">{table}</Card>
+  // flat: dentro de un modal solo lleva hairline, nunca una sombra dentro de otra.
+  return <Card className={cn("overflow-hidden", flat && "shadow-none")}>{table}</Card>
 }
 
 /** Último intento de cada curso registrado, incluidos los que no pide el puesto. */
@@ -127,7 +126,6 @@ export function HistorialCursos({ courses, flat = false }: { courses: EmployeeCo
       </TableBody>
     </Table>
   )
-  return flat
-    ? <div className="overflow-hidden rounded-xl border border-border bg-card">{table}</div>
-    : <Card className="overflow-hidden">{table}</Card>
+  // flat: dentro de un modal solo lleva hairline, nunca una sombra dentro de otra.
+  return <Card className={cn("overflow-hidden", flat && "shadow-none")}>{table}</Card>
 }

@@ -16,7 +16,7 @@ export function ObjectivesCard({
     ponderacion,
   } = context;
   return <Card>
-    <CardHeader className="p-(--card-padding) pb-3">
+    <CardHeader>
       <SectionTitle>{`${DESEMPENO.sections.objetivos} (${EVALUATION_WEIGHTS.objetivos * 100}%)`}</SectionTitle>
       <p className={evaluationStyles.description}>{DESEMPENO.descriptions.objetivos}</p>
     </CardHeader>

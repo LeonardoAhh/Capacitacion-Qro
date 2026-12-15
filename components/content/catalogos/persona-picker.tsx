@@ -4,7 +4,7 @@ import { useId, useState } from "react"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { PersonNameInput } from "@/components/ui/employee-inputs"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { SearchInput } from "@/components/ui/search-input"
 import { EmployeeLine } from "@/components/content/desempeno/evaluator-people"
 import { searchEmployees, type AssignableEmployee } from "@/lib/desempeno/evaluator-assignments"
@@ -91,8 +91,7 @@ export function PersonaPicker({ etiqueta, ocupados, disabled, onAgregar }: {
       )}
 
       {/* Personal de otra planta: no está en Plantilla, se guarda por nombre. */}
-      <div className="space-y-2">
-        <Label htmlFor={nombreId}>¿No está en Plantilla? Escribe su nombre</Label>
+      <Field label="¿No está en Plantilla? Escribe su nombre" id={nombreId}>
         <div className="flex gap-2">
           <PersonNameInput id={nombreId} value={nombre} onValueChange={setNombre} placeholder="Apellidos y nombre"
             onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); void agregarPorNombre() } }} />
@@ -100,7 +99,7 @@ export function PersonaPicker({ etiqueta, ocupados, disabled, onAgregar }: {
             <Plus aria-hidden="true" />Agregar
           </Button>
         </div>
-      </div>
+      </Field>
     </div>
   )
 }

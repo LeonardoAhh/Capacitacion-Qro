@@ -10,7 +10,7 @@ import { ErrorState } from "@/components/ui/error-state"
 import { FloatingDetailPanel, type FloatingDetailNavigation } from "@/components/ui/floating-detail-panel"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { TablePagination } from "@/components/ui/table-pagination"
@@ -286,7 +286,7 @@ function FilaPlantilla({ fila, selected, onVerPersonas, onGuardar, onQuitar }: {
 
   const campo = (valor: string, cambiar: (v: string) => void, nombre: string) => (
     <Input type="number" min={0} step={1} inputMode="numeric" aria-label={`${nombre} de ${puesto} en ${ubicacion}`}
-      className="ml-auto w-20 text-right md:h-(--control-height-sm)" value={valor}
+      className="ml-auto w-20 text-right" value={valor}
       onChange={event => cambiar(event.target.value)} onBlur={() => void guardar()}
       onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur() }} />
   )
@@ -312,7 +312,7 @@ function FilaPlantilla({ fila, selected, onVerPersonas, onGuardar, onQuitar }: {
         {dif?.texto ?? "-"}
       </TableCell>
       <TableCell className="px-1 py-0 text-center">
-        <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive"
+        <Button destructive type="button" variant="ghost" size="icon"
           onClick={onQuitar} aria-label={`Quitar ${puesto} de ${ubicacion}`}>
           <Trash2 aria-hidden="true" />
         </Button>
@@ -371,31 +371,22 @@ function AgregarPuestoDialog({ open, catalogo, puestos, filas, onClose, onAgrega
     <ResponsiveShell open={open} onClose={onClose} size="sm" title="Agregar puesto" description="Agrega un puesto a la plantilla autorizada de un área">
       <ModalHeader title="Agregar puesto" subtitle="Agrega un puesto a la plantilla autorizada de un área" onClose={onClose} />
       <ModalBody className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor={`${id}-area`}>Área</Label>
+        <Field label="Área">
           <Combobox id={`${id}-area`} modal options={areas} value={areaId} placeholder="Elige un área" searchLabel="Buscar área"
             loading={!catalogo} onSelect={valor => { setAreaId(valor); setPuestoId(null) }} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor={`${id}-puesto`}>Puesto</Label>
+        </Field>
+        <Field label="Puesto" hint={area && "Sin nivel: cuenta A, B, C… juntos. Solo puestos del mismo departamento; si falta uno, créalo en Plantilla › Puestos."}>
           <Combobox id={`${id}-puesto`} modal options={opcionesPuesto} value={puestoId} disabled={!area}
             placeholder={area ? "Elige un puesto" : "Primero elige el área"} searchLabel="Buscar puesto"
             emptyLabel="Sin puestos libres en este departamento." onSelect={setPuestoId} />
-          {area && (
-            <p className="text-body-sm text-muted-foreground">
-              Sin nivel: cuenta A, B, C… juntos. Solo puestos del mismo departamento; si falta uno, créalo en Plantilla › Puestos.
-            </p>
-          )}
-        </div>
+        </Field>
         <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-2">
-            <Label htmlFor={`${id}-autorizados`}>Autorizados</Label>
+          <Field label="Autorizados">
             <Input id={`${id}-autorizados`} type="number" min={0} step={1} inputMode="numeric" value={autorizados} onChange={e => setAutorizados(e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor={`${id}-respaldo`}>Respaldo</Label>
+          </Field>
+          <Field label="Respaldo">
             <Input id={`${id}-respaldo`} type="number" min={0} step={1} inputMode="numeric" value={respaldo} onChange={e => setRespaldo(e.target.value)} />
-          </div>
+          </Field>
         </div>
       </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} saving={guardando} confirmLabel="Agregar puesto" />

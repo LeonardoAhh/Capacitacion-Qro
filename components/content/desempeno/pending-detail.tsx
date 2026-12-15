@@ -1,7 +1,7 @@
 "use client";
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell";
 import { useRouter } from "next/navigation";
 import { type EmployeePending } from "@/lib/hooks/usePendingEvals";
@@ -12,15 +12,8 @@ import { pendingEvalStatus } from "@/lib/hooks/usePendingEvals";
 import { cn } from "@/lib/utils";
 import { periodoLabel } from "./pending-presentation";
 import { SECTION_TITLE } from "@/components/ui/section-title"
+import { RecordField } from "@/components/ui/record-field"
 
-
-/** Dato de la ficha: etiqueta gris y valor, igual que la ficha de empleado de Plantilla. */
-function Field({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
-  return <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
-    <dt className="text-body-sm text-muted-foreground">{label}</dt>
-    <dd className="mt-0.5 break-words text-label-sm text-foreground">{children}</dd>
-  </div>;
-}
 
 /** Detalle de pendientes, con el encabezado de la ficha de empleado ("Empleado 4414"): datos y luego sus evaluaciones. */
 export function DetailModal({ item, onClose, onEvaluate }: {
@@ -44,15 +37,15 @@ export function DetailModal({ item, onClose, onEvaluate }: {
     <ModalHeader title={titulo} onClose={onClose} />
     <ModalBody className="space-y-6">
     <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Field label="Nombre completo" wide>{nombrePropio(item.nombre)}</Field>
-      <Field label="Fecha de ingreso">{formatDate(item.fecha_ingreso)}</Field>
-      <Field label="Término de contrato">{formatDate(item.termino_contrato)}</Field>
-      <Field label="Plan de formación" wide>
+      <RecordField label="Nombre completo" wide>{nombrePropio(item.nombre)}</RecordField>
+      <RecordField label="Fecha de ingreso">{formatDate(item.fecha_ingreso)}</RecordField>
+      <RecordField label="Término de contrato">{formatDate(item.termino_contrato)}</RecordField>
+      <RecordField label="Plan de formación" wide>
         <span className={cn(planEntregado ? "text-success" : planVencido && "text-destructive")}>{planEntregado ? "Entregado" : "Pendiente"}</span>
         {!planEntregado && item.fecha_vencimiento_rg && item.rg_dias_diff !== null && <span className="text-body-sm font-normal text-muted-foreground">
           {" "}· {formatDate(item.fecha_vencimiento_rg)} · {dias(item.rg_dias_diff)}
         </span>}
-      </Field>
+      </RecordField>
     </dl>
 
     <section aria-labelledby={evaluationsId} className="min-w-0 space-y-2">

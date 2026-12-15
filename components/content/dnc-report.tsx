@@ -5,7 +5,7 @@ import { Pencil, Plus, Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { DateTextInput } from "@/components/ui/date-text-input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { notify } from "@/lib/notify"
 import { DncNeedsTable } from "@/components/content/dnc-needs-table"
@@ -125,8 +125,7 @@ export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, acc
                 event.preventDefault()
                 finishEditing()
               }}>
-              <div className="grid w-full min-w-0 gap-2 sm:w-80">
-                <Label htmlFor="dnc-responsable">Responsable de área</Label>
+              <Field label="Responsable de área" id="dnc-responsable" className="w-full sm:w-80">
                 <Select value={nombre}
                   onValueChange={value => {
                     setNombre(value)
@@ -141,14 +140,12 @@ export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, acc
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-              <div className="grid w-full min-w-0 gap-2 sm:w-48">
-                <Label htmlFor="dnc-fecha">Fecha de elaboración</Label>
-                {/* Al salir se guarda la fecha ya convertida (AAAA-MM-DD), no el texto del campo. */}
+              </Field>
+              <Field label="Fecha de elaboración" className="w-full sm:w-48">
                 <DateTextInput id="dnc-fecha" className="h-(--control-height-sm)" value={fecha} onValueChange={setFecha}
                   onBlur={() => void saveField("fecha_elaboracion", fecha)}
                   aria-busy={savingField === "fecha_elaboracion" || undefined} />
-              </div>
+              </Field>
               {headerComplete && (
                 <Button type="submit" variant="outline" size="sm">Listo</Button>
               )}
@@ -170,7 +167,7 @@ export function DncReport({ reporte, necesidades, puestos, canEdit, filtros, acc
                 </div>
               )}
               {canEdit && (
-                <Button ref={editButtonRef} type="button" variant="ghost" size="icon" className="text-muted-foreground"
+                <Button ref={editButtonRef} type="button" variant="ghost" size="icon"
                   aria-label="Editar responsable y fecha" onClick={startEditing}>
                   <Pencil aria-hidden="true" />
                 </Button>

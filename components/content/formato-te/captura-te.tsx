@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { EmployeeNumberInput } from "@/components/ui/employee-inputs"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { horasDe, textoHoras, type FilaTE, type ValoresCaptura } from "@/lib/formato-te"
 import { notify } from "@/lib/notify"
 import { JornadaInput } from "./jornada-input"
@@ -12,8 +12,6 @@ import type { EmpleadoTE } from "./use-empleados-por-numero"
 
 /** Los números de la plantilla son de 4 dígitos: al completarlos se agrega sin pulsar nada. */
 const DIGITOS_AUTO = 4
-const CAMPO = "min-w-0 space-y-2"
-const CONTROL = "md:h-(--control-height-sm)"
 
 interface CapturaTEProps {
   empleados: ReadonlyMap<string, EmpleadoTE> | null
@@ -60,14 +58,12 @@ export function CapturaTE({ empleados, valores, onValoresChange, filas, onAgrega
     // Desde tablet, número, fecha y jornadas en una fila y horas y motivos en la segunda; en
     // pantallas anchas, todo en una línea con los motivos tomando el espacio que sobra.
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 xl:grid-cols-[repeat(4,minmax(0,10rem))_minmax(0,7rem)_minmax(0,1fr)]">
-      <div className={CAMPO}>
-        <Label htmlFor={`${id}-numero`}>Número de empleado</Label>
+      <Field label="Número de empleado">
         <EmployeeNumberInput
           ref={numeroRef}
           id={`${id}-numero`}
           autoFocus
           disabled={!empleados}
-          className={CONTROL}
           aria-busy={!empleados || undefined}
           value={numero}
           onValueChange={valor => {
@@ -80,31 +76,26 @@ export function CapturaTE({ empleados, valores, onValoresChange, filas, onAgrega
             intentar(numero, true)
           }}
         />
-      </div>
-      <div className={CAMPO}>
-        <Label htmlFor={`${id}-fecha`}>Fecha</Label>
-        <DateTextInput id={`${id}-fecha`} className={CONTROL} value={valores.fecha} onValueChange={fecha => onValoresChange({ ...valores, fecha })} />
-      </div>
-      <div className={CAMPO}>
-        <Label htmlFor={`${id}-ordinaria`}>Jornada ordinaria</Label>
-        <JornadaInput id={`${id}-ordinaria`} className={CONTROL} value={valores.ordinaria}
+      </Field>
+      <Field label="Fecha">
+        <DateTextInput id={`${id}-fecha`} value={valores.fecha} onValueChange={fecha => onValoresChange({ ...valores, fecha })} />
+      </Field>
+      <Field label="Jornada ordinaria">
+        <JornadaInput id={`${id}-ordinaria`} value={valores.ordinaria}
           onValueChange={ordinaria => onValoresChange({ ...valores, ordinaria })} />
-      </div>
-      <div className={CAMPO}>
-        <Label htmlFor={`${id}-extra`}>Jornada extraordinaria</Label>
-        <JornadaInput id={`${id}-extra`} className={CONTROL} value={valores.extraordinaria}
+      </Field>
+      <Field label="Jornada extraordinaria">
+        <JornadaInput id={`${id}-extra`} value={valores.extraordinaria}
           onValueChange={extraordinaria => onValoresChange({ ...valores, extraordinaria })} />
-      </div>
+      </Field>
       {/* Se calcula con la jornada extraordinaria. */}
-      <div className={CAMPO}>
-        <Label htmlFor={`${id}-horas`}>Horas extras</Label>
-        <Input id={`${id}-horas`} readOnly tabIndex={-1} className={`${CONTROL}`} value={horasExtra ? textoHoras(horasExtra) : ""} />
-      </div>
-      <div className={`${CAMPO} col-span-2 sm:col-span-3 xl:col-span-1`}>
-        <Label htmlFor={`${id}-motivos`}>Motivos</Label>
-        <Input id={`${id}-motivos`} className={CONTROL} value={motivos} onChange={event => onMotivosChange(event.target.value)}
+      <Field label="Horas extras">
+        <Input id={`${id}-horas`} readOnly tabIndex={-1} value={horasExtra ? textoHoras(horasExtra) : ""} />
+      </Field>
+      <Field label="Motivos" className="col-span-2 sm:col-span-3 xl:col-span-1">
+        <Input id={`${id}-motivos`} value={motivos} onChange={event => onMotivosChange(event.target.value)}
           placeholder="Por qué es necesario el tiempo extra" />
-      </div>
+      </Field>
     </div>
   )
 }

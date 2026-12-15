@@ -68,7 +68,7 @@ export function PendientesLista({ items, onSelect }: {
                 <time dateTime={item.fecha_limite}>{formatDate(item.fecha_limite)}</time>
               </TableCell>
               <TableCell className="text-right">
-                <Button type="button" size="sm" variant="outline" className="touch-target" onClick={event => { event.stopPropagation(); onSelect(item) }}
+                <Button type="button" size="sm" variant="outline" onClick={event => { event.stopPropagation(); onSelect(item) }}
                   aria-label={`Capturar ${item.hito_nuevo_ingreso ? `${tipo} de ` : ""}${item.periodo} de ${nombrePropio(item.nombre)}`}>
                   Capturar
                 </Button>

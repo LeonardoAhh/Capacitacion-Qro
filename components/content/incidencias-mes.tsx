@@ -57,11 +57,11 @@ export function IncidenciasMesNav({ captura }: { captura: IncidenciasMes }) {
   const { selectedMonth, selectMonth } = captura
   return (
     <nav aria-label="Cambiar mes" className="flex items-center gap-1">
-      <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" onClick={() => selectMonth(shiftMonth(selectedMonth, -1))} aria-label="Mes anterior">
+      <Button type="button" variant="ghost" size="icon" onClick={() => selectMonth(shiftMonth(selectedMonth, -1))} aria-label="Mes anterior">
         <ChevronLeft aria-hidden="true" />
       </Button>
       <span aria-live="polite" className="min-w-32 text-center text-label-sm text-foreground">{formatMes(selectedMonth)}</span>
-      <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" onClick={() => selectMonth(shiftMonth(selectedMonth, 1))} aria-label="Mes siguiente">
+      <Button type="button" variant="ghost" size="icon" onClick={() => selectMonth(shiftMonth(selectedMonth, 1))} aria-label="Mes siguiente">
         <ChevronRight aria-hidden="true" />
       </Button>
     </nav>

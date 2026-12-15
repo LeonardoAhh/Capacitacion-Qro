@@ -87,7 +87,7 @@ export function SearchPanel({
               {suggestions.length === 0 ? <div className="px-3 py-2 text-body-md text-muted-foreground">Sin coincidencias</div> : suggestions.map((s, idx) => <button key={s.numero} type="button" id={`${listId}-${idx}`} role="option" tabIndex={-1} aria-selected={idx === activeIdx} onMouseDown={e => e.preventDefault()} onClick={() => {
                 setNumeroBuscado(s.numero);
                 doBuscar(s.numero);
-              }} onMouseEnter={() => setActiveIdx(idx)} className={`flex min-h-(--control-height) w-full items-center gap-2 px-3 py-2 text-left transition-colors focus-inset ${idx === activeIdx ? "bg-accent" : "hover:bg-accent"}`}>
+              }} onMouseEnter={() => setActiveIdx(idx)} className={`flex min-h-(--control-height) w-full items-center gap-2 px-3 py-2 text-left transition-colors focus-inset ${idx === activeIdx ? "bg-row-hover" : "hover:bg-row-hover"}`}>
                   <span className="shrink-0 text-body-sm text-muted-foreground">{s.numero}</span>
                   <span className="min-w-0 truncate text-label-sm text-foreground">{nombrePropio(s.nombre) || "Sin nombre"}</span>
                   {nombrePropio(s.puesto) && <span className="ml-auto max-w-[40%] truncate text-body-sm text-muted-foreground">{nombrePropio(s.puesto)}</span>}

@@ -3,7 +3,7 @@
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
 import { Download, Users } from "lucide-react"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Combobox } from "@/components/ui/combobox"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import type { Course, Employee, EmployeeCourse } from "@/lib/hooks"
@@ -74,8 +74,7 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
       />
 
       <ModalBody className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="audit-course-picker">Curso</Label>
+        <Field label="Curso">
           <Combobox
             id="audit-course-picker"
             modal
@@ -88,7 +87,7 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
             searchPlaceholder="Buscar curso…"
             emptyLabel="No se encontraron cursos."
           />
-        </div>
+        </Field>
 
         {selectedCourseId && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 px-4 py-3">

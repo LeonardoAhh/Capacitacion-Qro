@@ -1,10 +1,10 @@
 "use client"
 
+import { Field } from "@/components/ui/field"
 import { useId, useState } from "react"
 import { Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { ModalViews } from "@/components/ui/modal-views"
 import { SaveStatus } from "@/components/ui/save-status"
@@ -133,8 +133,7 @@ export function DepartamentoDialog({ open, departamento, onClose, onCambio }: {
           </p>
         ) : (
           <div className="space-y-6">
-            <div className="min-w-0 space-y-2">
-              <Label htmlFor={nameId}>Nombre del departamento</Label>
+            <Field label="Nombre del departamento" hint={departamento && clave(name) !== departamento.name && name.trim() !== "" && "Empleados, exámenes, cuentas y hallazgos con este departamento pasarán al nombre nuevo."}>
               <Input id={nameId} placeholder="Ej. Producción" value={name} onChange={event => setName(event.target.value)}
                 onBlur={departamento ? guardarNombre : undefined}
                 onKeyDown={event => {
@@ -143,10 +142,7 @@ export function DepartamentoDialog({ open, departamento, onClose, onCambio }: {
                   else void crear()
                 }}
                 aria-invalid={Boolean(error) || undefined} />
-              {departamento && clave(name) !== departamento.name && name.trim() !== "" && (
-                <p className="text-body-sm text-muted-foreground">Empleados, exámenes, cuentas y hallazgos con este departamento pasarán al nombre nuevo.</p>
-              )}
-            </div>
+            </Field>
 
             {departamento && (
               <>
@@ -191,7 +187,7 @@ export function DepartamentoDialog({ open, departamento, onClose, onCambio }: {
                                   <span className="block truncate text-label-sm text-foreground">{nombrePropio(jefe.nombre)}</span>
                                   <span className="block truncate text-body-sm text-muted-foreground">Otra planta</span>
                                 </span>}
-                            <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive"
+                            <Button destructive type="button" variant="ghost" size="icon"
                               disabled={ocupado} onClick={() => void cambiar(() => quitarJefe(jefe.id))} aria-label={`Quitar a ${nombrePropio(jefe.nombre)} como jefe`}>
                               <Trash2 aria-hidden="true" />
                             </Button>
@@ -240,7 +236,7 @@ function AreaRow({ area, disabled, onRenombrar, onEliminar }: {
       <Input aria-label={`Nombre del área ${nombrePropio(area.name)}`} value={valor} disabled={disabled}
         onChange={event => setValor(event.target.value)} onBlur={() => void guardar()}
         onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur() } }} />
-      <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive"
+      <Button destructive type="button" variant="ghost" size="icon"
         disabled={disabled} onClick={() => void onEliminar()} aria-label={`Eliminar el área ${nombrePropio(area.name)}`}>
         <Trash2 aria-hidden="true" />
       </Button>

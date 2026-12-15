@@ -1,5 +1,6 @@
 "use client"
 
+import { Field } from "@/components/ui/field"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
 import { BadgeAlert, Save, Trash2 } from "lucide-react"
@@ -148,31 +149,24 @@ export function PromReglaDialog({
         ) : (
       <div className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-2">
-            <Label className="text-body-sm text-muted-foreground">Puesto actual</Label>
+          <Field label="Puesto actual" error={puestoDuplicado && "Ya existe una regla para ese puesto"}>
             <Input
               type="text"
               placeholder="Ej. OPERADOR D"
               value={b.puesto}
               onChange={(e) => cambiar({ puesto: e.target.value })}
               disabled={isEdit || isReadOnly}
-              className="bg-muted"
             />
-            {puestoDuplicado && (
-              <p className="text-body-sm text-destructive">Ya existe una regla para ese puesto</p>
-            )}
-          </div>
-          <div className="space-y-2">
-            <Label className="text-body-sm text-muted-foreground">Promoción a (opcional)</Label>
+          </Field>
+          <Field label="Promoción a (opcional)">
             <Input
               type="text"
               placeholder="Ej. OPERADOR C"
               value={b.promocionA}
               onChange={(e) => cambiar({ promocionA: e.target.value })}
               disabled={isReadOnly}
-              className="bg-muted"
             />
-          </div>
+          </Field>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -198,17 +192,15 @@ export function PromReglaDialog({
           ))}
         </div>
 
-        <div className="space-y-2">
-          <Label className="text-body-sm text-muted-foreground">Descripción (opcional)</Label>
+        <Field label="Descripción (opcional)">
           <Input
             type="text"
             placeholder="Notas internas sobre la regla"
             value={b.descripcion}
             onChange={(e) => cambiar({ descripcion: e.target.value })}
             disabled={isReadOnly}
-            className="bg-muted"
           />
-        </div>
+        </Field>
 
         <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/40 px-3 py-2.5">
           <div className="space-y-0.5">

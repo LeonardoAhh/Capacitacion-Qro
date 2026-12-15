@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalViews } from "@/components/ui/modal-views"
 import { MultiSelect } from "@/components/ui/multi-select"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
@@ -191,11 +191,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
 
   const titleAndDescriptionFields = (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="finding-title">Título</Label>
-          <span className="text-body-sm text-muted-foreground">{title.length}/{MAX_FINDING_TITLE_LENGTH}</span>
-        </div>
+      <Field label="Título" aside={<span className="text-body-sm text-muted-foreground">{title.length}/{MAX_FINDING_TITLE_LENGTH}</span>}>
         <Input
           id="finding-title"
           autoFocus={isFromCaptures}
@@ -205,13 +201,9 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
           onChange={(event) => setTitle(event.target.value)}
           aria-invalid={submitted && (!title.trim() || title.trim().length > MAX_FINDING_TITLE_LENGTH)}
         />
-      </div>
+      </Field>
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="finding-description">Descripción</Label>
-          <span className="text-body-sm text-muted-foreground">{description.length}/{MAX_FINDING_DESCRIPTION_LENGTH}</span>
-        </div>
+      <Field label="Descripción" aside={<span className="text-body-sm text-muted-foreground">{description.length}/{MAX_FINDING_DESCRIPTION_LENGTH}</span>}>
         <Textarea
           id="finding-description"
           value={description}
@@ -220,26 +212,23 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
           onChange={(event) => setDescription(event.target.value)}
           aria-invalid={submitted && (!description.trim() || description.length > MAX_FINDING_DESCRIPTION_LENGTH)}
         />
-      </div>
+      </Field>
     </div>
   )
 
   const assignmentFields = (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div className="space-y-2">
-        <Label htmlFor="finding-department">Departamentos</Label>
+      <Field label="Departamentos">
         <MultiSelect id="finding-department" options={departmentOptions} value={departments} loading={catalogoLoading}
           onValueChange={handleDepartmentsChange} disabled={saving} aria-invalid={submitted && !departments.length} />
-      </div>
+      </Field>
 
-      <div className="space-y-2">
-        <Label htmlFor="finding-responsible">Responsables</Label>
+      <Field label="Responsables">
         <MultiSelect id="finding-responsible" options={responsibleOptions} value={responsibles}
           onValueChange={setResponsibles} disabled={saving || !departments.length} aria-invalid={submitted && !responsibles.length} />
-      </div>
+      </Field>
 
-      <div className="space-y-2">
-        <Label htmlFor="finding-status">Estado</Label>
+      <Field label="Estado" id="finding-status">
         <Select value={status} onValueChange={(value) => setStatus(value as FindingStatus)} disabled={saving}>
           <SelectTrigger id="finding-status">
             <SelectValue />
@@ -250,10 +239,9 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </Field>
 
-      <div className="space-y-2">
-        <Label htmlFor="finding-date">{FINDING_DATE_LABEL}</Label>
+      <Field label={<>{FINDING_DATE_LABEL}</>}>
         <DateTextInput
           id="finding-date"
           value={dateIso}
@@ -261,13 +249,12 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
           onValueChange={(nextIso) => setDateIso(nextIso)}
           aria-invalid={submitted && !isFindingDateValid(dateIso)}
         />
-      </div>
+      </Field>
     </div>
   )
 
   const deadlineField = (
-    <div className="space-y-2">
-      <Label htmlFor="finding-deadline">Plazo</Label>
+    <Field label="Plazo" id="finding-deadline">
       <Select value={deadline} onValueChange={(value) => setDeadline(value as FindingDeadline)} disabled={saving}>
         <SelectTrigger id="finding-deadline" aria-invalid={submitted && !deadline}>
           <SelectValue placeholder="Seleccionar plazo" />
@@ -276,7 +263,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
           {FINDING_DEADLINES.map((option) => <SelectItem key={option} value={option}>{deadlineOptionLabel(option, dateIso)}</SelectItem>)}
         </SelectContent>
       </Select>
-    </div>
+    </Field>
   )
 
   const captureStrip = capturePhotos.length > 0 && (

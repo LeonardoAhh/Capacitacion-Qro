@@ -74,7 +74,7 @@ function FindingDetail({
               />
               <span
                 aria-hidden="true"
-                className="absolute bottom-2.5 right-2.5 grid size-(--control-height-sm) place-items-center rounded-md border border-border bg-card text-foreground transition-colors group-hover:bg-accent group-active:bg-accent"
+                className="absolute bottom-2.5 right-2.5 grid size-(--control-height-sm) place-items-center rounded-md border border-border bg-card text-foreground transition-colors group-hover:bg-row-hover group-active:bg-row-hover"
               >
                 <Maximize2 className="size-4" />
               </span>

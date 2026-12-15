@@ -328,8 +328,8 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
           </Tabs>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <Pista texto={"Nueva tarjeta"}><Button type="button" size="sm"
-              className="w-(--control-height-sm) px-0 @3xl:w-auto @3xl:px-3" disabled={loading || Boolean(error)}
+            <Pista texto={"Nueva tarjeta"}><Button type="button" size="icon-sm"
+              className="@3xl:w-auto @3xl:px-3" disabled={loading || Boolean(error)}
               onClick={() => setDialog({ estado: "por_hacer" })}>
               <Plus aria-hidden="true" /><span className="sr-only @3xl:not-sr-only">Nueva tarjeta</span>
             </Button></Pista>

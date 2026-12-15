@@ -50,7 +50,7 @@ export function PanelHeader({ description, stats, actions, children }: {
   // Sin descripción ni cifras, controles y acciones quedan en una sola línea centrada.
   const singleLine = !description && !stats?.length
   return (
-    <CardHeader className={cn("flex flex-col gap-3 space-y-0 p-(--card-padding) pb-3 sm:flex-row sm:justify-between", singleLine ? "sm:items-center" : "sm:items-start")}>
+    <CardHeader className={cn("flex flex-col gap-3 space-y-0 sm:flex-row sm:justify-between", singleLine ? "sm:items-center" : "sm:items-start")}>
       <div className="min-w-0 flex-1 space-y-2">
         {description && <p className="text-body-sm text-muted-foreground">{description}</p>}
         {stats && stats.length > 0 && <PanelStats items={stats} />}
@@ -120,8 +120,8 @@ export function BotonFranja({ pista, label, onClick, children }: {
 }) {
   return (
     <Pista texto={pista}>
-      <Button type="button" variant="ghost" size="sm" aria-label={label} onClick={onClick}
-        className="w-(--control-height-sm) shrink-0 px-0 text-muted-foreground hover:text-foreground">
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={label} onClick={onClick}
+        className="shrink-0 hover:text-foreground">
         {children}
       </Button>
     </Pista>

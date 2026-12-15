@@ -212,7 +212,7 @@ function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProp
               disabled={saving || row.cantidad <= 0}
               aria-label={`Restar 1 a ${row.articulo} talla ${row.talla}`}
               onClick={() => stepQty(-1)}
-              className="relative touch-target w-8 px-0"
+              className="relative w-8 px-0"
             >
               <Minus className="size-3.5" aria-hidden="true" />
             </Button>
@@ -233,7 +233,7 @@ function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProp
                 e.currentTarget.blur()
               }
             }}
-            className="w-14 px-1.5 text-center md:h-(--control-height-sm)"
+            className="w-14 px-1.5 text-center"
           />
           {canEdit && (
             <Button
@@ -243,7 +243,7 @@ function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProp
               disabled={saving}
               aria-label={`Sumar 1 a ${row.articulo} talla ${row.talla}`}
               onClick={() => stepQty(1)}
-              className="relative touch-target w-8 px-0"
+              className="relative w-8 px-0"
             >
               <Plus className="size-3.5" aria-hidden="true" />
             </Button>
@@ -268,7 +268,7 @@ function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProp
               e.currentTarget.blur()
             }
           }}
-          className="w-14 px-1.5 text-center md:h-(--control-height-sm)"
+          className="w-14 px-1.5 text-center"
         />
       </TableCell>
       <TableCell className="px-2">
@@ -283,14 +283,14 @@ function StockInlineRow({ row, canEdit, onUpdate, onDelete }: StockInlineRowProp
       {canEdit && (
         <TableCell className="px-1 py-0 text-right">
           <Pista texto="Eliminar talla del inventario">
-            <Button
+            <Button destructive
               type="button"
               variant="ghost"
-              size="sm"
+              size="icon-sm"
               disabled={saving}
               aria-label={`Eliminar ${row.articulo} talla ${row.talla}`}
               onClick={() => onDelete(row.id)}
-              className="relative touch-target w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive"
+              className="relative"
             >
               <Trash2 className="size-4" aria-hidden="true" />
             </Button>
@@ -321,14 +321,14 @@ function StockMobileItem({ row, canEdit, onUpdate, onDelete }: StockInlineRowPro
           {variantDetail && <p className="truncate text-body-sm text-muted-foreground">{variantDetail}</p>}
         </div>
         {canEdit && (
-          <Button
+          <Button destructive
             type="button"
             variant="ghost"
-            size="sm"
+            size="icon-sm"
             disabled={saving}
             aria-label={`Eliminar ${row.articulo} talla ${row.talla}`}
             onClick={() => onDelete(row.id)}
-            className="relative touch-target w-(--control-height-sm) shrink-0 px-0 text-muted-foreground hover:text-destructive"
+            className="relative shrink-0"
           >
             <Trash2 className="size-4" aria-hidden="true" />
           </Button>
@@ -346,7 +346,7 @@ function StockMobileItem({ row, canEdit, onUpdate, onDelete }: StockInlineRowPro
               disabled={saving || row.cantidad <= 0}
               aria-label={`Restar 1 a ${row.articulo} talla ${row.talla}`}
               onClick={() => stepQty(-1)}
-              className="relative touch-target w-8 px-0"
+              className="relative w-8 px-0"
             >
               <Minus className="size-3.5" aria-hidden="true" />
             </Button>
@@ -374,7 +374,7 @@ function StockMobileItem({ row, canEdit, onUpdate, onDelete }: StockInlineRowPro
               disabled={saving}
               aria-label={`Sumar 1 a ${row.articulo} talla ${row.talla}`}
               onClick={() => stepQty(1)}
-              className="relative touch-target w-8 px-0"
+              className="relative w-8 px-0"
             >
               <Plus className="size-3.5" aria-hidden="true" />
             </Button>
@@ -469,7 +469,7 @@ function LastDeliveryDateInput({
             e.currentTarget.blur()
           }
         }}
-        className="w-28 px-2 text-center md:h-(--control-height-sm)"
+        className="w-28 px-2 text-center"
       />
       {saving && <Spinner className="size-3.5 text-muted-foreground" label="Guardando fecha" />}
     </div>
@@ -1121,7 +1121,7 @@ export function UniformStockTab({
                       : raw.toUpperCase().replace(/[^A-Z23]/g, "").slice(0, 3),
                   )
                 }}
-                className={isCalzado ? "md:h-(--control-height-sm)" : "uppercase md:h-(--control-height-sm)"}
+                className={isCalzado ? undefined : "uppercase"}
               />
             </div>
             <div className="flex w-full flex-col gap-1 lg:w-24">
@@ -1136,7 +1136,6 @@ export function UniformStockTab({
                 value={cantidad}
                 disabled={adding}
                 onChange={e => setCantidad(e.target.value)}
-                className="md:h-(--control-height-sm)"
               />
             </div>
             <div className="flex w-full flex-col gap-1 lg:w-24">
@@ -1151,7 +1150,6 @@ export function UniformStockTab({
                 value={minimo}
                 disabled={adding}
                 onChange={e => setMinimo(e.target.value)}
-                className="md:h-(--control-height-sm)"
               />
             </div>
             <Button
@@ -1265,7 +1263,7 @@ export function UniformStockTab({
           Agregar artículo
         </Button>
       ) : (
-        <Card className="p-3">{formularioAlta}</Card>
+        <Card className="p-(--card-padding)">{formularioAlta}</Card>
       ))}
 
       {groupedStock.length === 0 ? (
@@ -1436,10 +1434,10 @@ export function UniformStockTab({
                                 <Button
                                   type="button"
                                   variant="ghost"
-                                  size="sm"
+                                  size="icon-sm"
                                   disabled={!canDeliverAny}
                                   aria-label={`Entregar uniforme a ${nombrePropio(emp.nombre)}`}
-                                  className="relative touch-target w-(--control-height-sm) px-0 text-muted-foreground hover:text-foreground"
+                                  className="relative hover:text-foreground"
                                 >
                                   <PackageCheck className="size-4" aria-hidden="true" />
                                 </Button>
@@ -1637,10 +1635,10 @@ export function UniformStockTab({
                                   <Button
                                     type="button"
                                     variant="ghost"
-                                    size="sm"
+                                    size="icon-sm"
                                     disabled={!canDeliverAny}
                                     aria-label={`Entregar uniforme a ${nombrePropio(emp.nombre)}`}
-                                    className="relative touch-target w-(--control-height-sm) px-0 text-muted-foreground hover:text-foreground"
+                                    className="relative hover:text-foreground"
                                   >
                                     <PackageCheck className="size-4" aria-hidden="true" />
                                   </Button>
@@ -1754,14 +1752,14 @@ export function UniformStockTab({
                           <EmployeeCell numero={group.employeeNumero} nombre={group.employeeNombre} />
                         </div>
                         {canEdit && (
-                          <Button
+                          <Button destructive
                             type="button"
                             variant="ghost"
-                            size="sm"
+                            size="icon-sm"
                             disabled={isCanceling}
                             aria-label={`Anular entrega de ${nombrePropio(group.employeeNombre)}`}
                             onClick={() => handleCancelDeliveryGroup(group)}
-                            className="relative touch-target w-(--control-height-sm) shrink-0 px-0 text-muted-foreground hover:text-destructive"
+                            className="relative shrink-0"
                           >
                             {isCanceling ? (
                               <Spinner className="size-4" label="Anulando entrega" />
@@ -1882,14 +1880,14 @@ export function UniformStockTab({
                         {canEdit && (
                           <TableCell className="px-1 py-0 text-right">
                             <Pista texto="Anular entrega y devolver piezas al stock">
-                              <Button
+                              <Button destructive
                                 type="button"
                                 variant="ghost"
-                                size="sm"
+                                size="icon-sm"
                                 disabled={isCanceling}
                                 aria-label={`Anular entrega de ${nombrePropio(group.employeeNombre)}`}
                                 onClick={() => handleCancelDeliveryGroup(group)}
-                                className="relative touch-target w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive"
+                                className="relative"
                               >
                                 {isCanceling ? (
                                   <Spinner className="size-4" label="Anulando entrega" />

@@ -4,7 +4,7 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useId, useMemo, useState } from "react"
 import { Download, Users } from "lucide-react"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Combobox } from "@/components/ui/combobox"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -131,8 +131,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
       <ModalHeader title="Exportar formato IT" onClose={handleClose} />
 
       <ModalBody className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="it-course-picker">Curso</Label>
+        <Field label="Curso">
           <Combobox
             id="it-course-picker"
             modal
@@ -145,12 +144,11 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
             searchPlaceholder="Buscar curso…"
             emptyLabel="No se encontraron cursos."
           />
-        </div>
+        </Field>
 
         {selectedCourse && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor={codeFieldId}>CodCurso</Label>
+            <Field label="CodCurso">
               <Input
                 id={codeFieldId}
                 autoComplete="off"
@@ -160,10 +158,9 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
                 onChange={event => setCodCurso(event.target.value)}
                
               />
-            </div>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor={dateFieldId}>Fecha de aplicación</Label>
+            <Field label="Fecha de aplicación" id={dateFieldId}>
               <Select
                 value={activeDate}
                 onValueChange={setSelectedDate}
@@ -180,7 +177,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
           </div>
         )}
 

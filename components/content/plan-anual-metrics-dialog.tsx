@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { InlineError } from "@/components/ui/alert"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { nombreCursoPlan, type CursoPlan } from "@/lib/plan-anual"
 import { cargarMetricasCurso, type CourseMetrics } from "@/lib/plan-anual-metrics"
@@ -38,7 +39,7 @@ export function PlanAnualMetricsDialog({ curso, onClose }: PlanAnualMetricsDialo
         {!curso.course_id ? (
           <p className="text-body-md text-muted-foreground">Este curso aún no está vinculado al catálogo de Plantilla.</p>
         ) : error ? (
-          <p role="alert" className="text-body-md text-destructive">{error}</p>
+          <InlineError>{error}</InlineError>
         ) : metrics ? (
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <div className="grid gap-1">

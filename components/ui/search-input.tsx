@@ -67,7 +67,7 @@ export function SearchInput({
       />
       {value && (
         <button type="button" aria-label="Limpiar búsqueda"
-          className={cn("absolute right-1 top-1/2 grid -translate-y-1/2", size === "sm" ? "size-7" : "size-8", "place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground")}
+          className={cn("absolute right-1 top-1/2 grid -translate-y-1/2", size === "sm" ? "size-7" : "size-8", "place-items-center rounded-md text-muted-foreground transition-colors hover:bg-row-hover hover:text-foreground")}
           onClick={() => {
             onValueChange("")
             searchNow("")

@@ -4,7 +4,8 @@ import { Info } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { InlineError } from "@/components/ui/alert"
+import { Field } from "@/components/ui/field"
 import { formatCount, formatMinutes, MAX_CANTIDAD, tipoLabels } from "@/lib/plantilla/registros-por-dia"
 import type { CapturaPorDia } from "@/components/content/registro-por-dia-captura"
 
@@ -34,8 +35,7 @@ export function RegistroPorDiaFields({ captura, formId }: { captura: CapturaPorD
       className="space-y-4"
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className={config.conMinutos || config.tipos ? "min-w-0 space-y-2 sm:col-span-2" : "min-w-0 space-y-2"}>
-          <Label htmlFor={`${formId}-fecha`}>Fecha</Label>
+        <Field label="Fecha" className={config.conMinutos || config.tipos ? "sm:col-span-2" : undefined}>
           <DateTextInput
             id={`${formId}-fecha`}
             required
@@ -43,7 +43,7 @@ export function RegistroPorDiaFields({ captura, formId }: { captura: CapturaPorD
             onValueChange={selectDate}
             disabled={saving}
           />
-        </div>
+        </Field>
         {config.tipos ? (
           // Un tipo por omisión: la cantidad del día es cuántos se marcan.
           <fieldset className="min-w-0 space-y-2 sm:col-span-2" aria-describedby={describedBy}>
@@ -68,8 +68,7 @@ export function RegistroPorDiaFields({ captura, formId }: { captura: CapturaPorD
             </div>
           </fieldset>
         ) : (
-          <div className="min-w-0 space-y-2">
-            <Label htmlFor={`${formId}-cantidad`}>Cantidad total del día</Label>
+          <Field label="Cantidad total del día">
             <Input
               id={`${formId}-cantidad`}
               type="number"
@@ -85,10 +84,9 @@ export function RegistroPorDiaFields({ captura, formId }: { captura: CapturaPorD
               aria-describedby={describedBy}
              
             />
-          </div>
+          </Field>
         )}
-        {config.conMinutos && <div className="min-w-0 space-y-2">
-          <Label htmlFor={`${formId}-minutos`}>Minutos totales del día</Label>
+        {config.conMinutos && <Field label="Minutos totales del día">
           <Input
             id={`${formId}-minutos`}
             type="number"
@@ -104,7 +102,7 @@ export function RegistroPorDiaFields({ captura, formId }: { captura: CapturaPorD
             aria-describedby={describedBy}
            
           />
-        </div>}
+        </Field>}
       </div>
 
       {existingLabel && (
@@ -113,7 +111,7 @@ export function RegistroPorDiaFields({ captura, formId }: { captura: CapturaPorD
           Ya hay {existingLabel} este día. {config.tipos ? "Marca todos los tipos del día." : "Si hubo reincidencia, captura el nuevo total."}
         </p>
       )}
-      {error && <p id={errorId} role="alert" className="text-body-sm text-destructive">{error}</p>}
+      <InlineError id={errorId}>{error}</InlineError>
       {/* Enter en un campo envía el formulario. */}
       <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
     </form>

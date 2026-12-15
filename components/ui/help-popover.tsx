@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 export function HelpPopover({ label, children }: { label: string; children: ReactNode }) {
   return <Popover>
     <PopoverTrigger asChild>
-      <Button type="button" variant="outline" size="sm" aria-label={label} className="w-(--control-height-sm) shrink-0 px-0">
+      <Button type="button" variant="outline" size="icon-sm" aria-label={label} className="shrink-0">
         <CircleHelp aria-hidden="true" />
       </Button>
     </PopoverTrigger>

@@ -17,7 +17,7 @@ export function AccionMensaje({ onClick, children, className, ...aria }: {
       onClick={onClick}
       {...aria}
       className={cn(
-        "relative touch-target inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-body-sm text-muted-foreground transition-colors duration-(--motion-fast-duration) hover:bg-muted hover:text-foreground",
+        "relative touch-target inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-body-sm text-muted-foreground transition-colors duration-(--motion-fast-duration) hover:bg-row-hover hover:text-foreground",
         className,
       )}
     >

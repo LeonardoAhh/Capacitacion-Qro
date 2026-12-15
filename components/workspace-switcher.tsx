@@ -128,7 +128,7 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
             }
           }}
           className={cn(
-            "group flex min-h-(--control-height-sm) min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1 text-left transition-colors duration-(--motion-fast-duration) hover:bg-row-hover data-[state=open]:bg-muted/60 focus-inset",
+            "group flex min-h-(--control-height-sm) min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1 text-left transition-colors duration-(--motion-fast-duration) hover:bg-row-hover data-[state=open]:bg-row-hover focus-inset",
             mobile && "mr-11",
           )}
         >
@@ -173,7 +173,7 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
               className={cn(
                 "min-h-(--control-height) gap-2 rounded-md px-2.5 text-body-sm md:min-h-(--control-height-sm)",
                 active
-                  ? "bg-muted font-medium text-foreground focus:bg-muted"
+                  ? "ui-seleccion font-medium text-primary-text"
                   : "font-normal text-muted-foreground hover:text-foreground focus:text-foreground",
               )}
             >

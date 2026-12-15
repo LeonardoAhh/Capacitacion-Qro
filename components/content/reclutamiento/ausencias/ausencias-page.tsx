@@ -88,7 +88,7 @@ export function AusenciasPage() {
         <p className="text-body-sm text-muted-foreground">{esDev ? "Solicitudes de todo el equipo" : "Tus solicitudes de vacaciones y permisos"}</p>
       </TabsBar>
       <TabsToolbar>
-        <Button size="sm" className="touch-target" onClick={() => setSolicitando(true)} aria-label="Solicitar ausencia">
+        <Button size="sm" onClick={() => setSolicitando(true)} aria-label="Solicitar ausencia">
           <CalendarPlus aria-hidden="true" /><span className="hidden @3xl:inline">Solicitar ausencia</span>
         </Button>
       </TabsToolbar>
@@ -135,7 +135,7 @@ export function AusenciasPage() {
                       {(puedeEliminar || (esDev && pendiente)) && (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-muted-foreground" disabled={ocupada === ausencia.id}
+                            <Button variant="ghost" size="icon" disabled={ocupada === ausencia.id}
                               aria-label={`Acciones de la solicitud de ${nombrePropio(ausencia.solicitante_nombre)}`}>
                               <EllipsisVertical aria-hidden="true" />
                             </Button>

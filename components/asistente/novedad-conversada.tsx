@@ -9,17 +9,17 @@ import { Button } from "@/components/ui/button"
 import { SPRINGS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
-const NOMBRE_ASISTENTE = "다리오"
+const NOMBRE_ASISTENTE = "Darío"
 
-/** Un tema de la novedad: se reproduce como una conversación corta con 다리오 (datos de ejemplo, nada se guarda). */
+/** Un tema de la novedad: se reproduce como una conversación corta con Darío (datos de ejemplo, nada se guarda). */
 export interface TemaConversado {
   id: string
   icon: ComponentType<{ className?: string }>
   titulo: string
-  /** Lo que preguntaría la persona; sin pregunta, 다리오 habla primero. */
+  /** Lo que preguntaría la persona; sin pregunta, Darío habla primero. */
   pregunta: string | null
   respuesta: string
-  /** Lo que entrega o muestra 다리오 bajo la respuesta (tarjeta, lista, botón de ejemplo). */
+  /** Lo que entrega o muestra Darío bajo la respuesta (tarjeta, lista, botón de ejemplo). */
   entrega?: ReactNode
   /** Con consulta aparece "Probar ahora", que abre el asistente real con esa pregunta. */
   consulta?: string
@@ -30,7 +30,7 @@ const TIEMPOS = { escribiendo: 450, respuesta: 1200, entrega: 1700 } as const
 
 /**
  * Novedad en forma de conversación: a la izquierda los temas; a la derecha, el elegido se
- * reproduce como una pregunta y la respuesta de 다리오 con lo que entrega.
+ * reproduce como una pregunta y la respuesta de Darío con lo que entrega.
  */
 export function NovedadConversada({ temas, etiqueta, onProbar }: {
   temas: readonly TemaConversado[]
@@ -116,7 +116,7 @@ export function NovedadConversada({ temas, etiqueta, onProbar }: {
                     {paso === 1 ? (
                       <span className="flex h-7 items-center gap-1" aria-label={`${NOMBRE_ASISTENTE} está escribiendo`}>
                         {[0, 1, 2].map(i => (
-                          <motion.span key={i} className="size-1.5 rounded-full bg-muted-foreground"
+                          <motion.span key={i} className="size-1.5 rounded-sm bg-muted-foreground"
                             animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }} />
                         ))}
                       </span>

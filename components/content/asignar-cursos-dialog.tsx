@@ -178,7 +178,7 @@ export function AsignarCursosDialog({ open, onClose }: { open: boolean; onClose:
                     <ul>
                       {positions.map(position => (
                         <li key={position.id}>
-                          <button type="button" className={`${FILA} hover:bg-accent focus-inset`} onClick={() => elegirPuesto(position)}>
+                          <button type="button" className={`${FILA} hover:bg-row-hover focus-inset`} onClick={() => elegirPuesto(position)}>
                             <span className="min-w-0 truncate text-foreground">{nombrePropio(position.name)}</span>
                           </button>
                         </li>
@@ -201,7 +201,7 @@ export function AsignarCursosDialog({ open, onClose }: { open: boolean; onClose:
                   const checkboxId = `${id}-curso-${course.id}`
                   return (
                     <li key={course.id}>
-                      <label htmlFor={checkboxId} className={`${FILA} ${yaTiene ? "cursor-default" : "cursor-pointer hover:bg-accent"}`}>
+                      <label htmlFor={checkboxId} className={`${FILA} ${yaTiene ? "cursor-default" : "cursor-pointer hover:bg-row-hover"}`}>
                         <Checkbox id={checkboxId} checked={yaTiene || elegidos.has(course.id)} disabled={yaTiene || saving}
                           onCheckedChange={value => alternar(course.id, value === true)} />
                         <span className={`min-w-0 flex-1 truncate ${yaTiene ? "text-muted-foreground" : "text-foreground"}`}>{nombrePropio(course.name)}</span>

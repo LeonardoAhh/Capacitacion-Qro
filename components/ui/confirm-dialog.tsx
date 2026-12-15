@@ -2,10 +2,11 @@
 
 import * as React from "react"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell, type ModalSize } from "@/components/ui/responsive-shell"
 
-export type ConfirmTone = "default" | "destructive" | "warning" | "info" | "success"
+/** Una sola confirmación: botón principal, o rojo para lo que se pierde (Eliminar). */
+export type ConfirmTone = "default" | "destructive"
 
 /**
  * Un solo diseño de confirmación en todo el sistema, igual a la vista de borrar dentro de una ficha
@@ -59,7 +60,7 @@ export function ConfirmationDialog({
   const normalizedInput = inputValue.trim().toLocaleUpperCase("es-MX")
   const normalizedTarget = requireInputText?.trim().toLocaleUpperCase("es-MX") ?? ""
   const confirmDisabled = Boolean(requireInputText && normalizedInput !== normalizedTarget)
-  const confirmVariant = tone === "destructive" ? "destructive" : tone === "warning" ? "warning" : "primary"
+  const confirmVariant = tone === "destructive" ? "destructive" : "primary"
   const isUppercaseTarget = Boolean(requireInputText && requireInputText === normalizedTarget)
 
   React.useEffect(() => {
@@ -81,10 +82,7 @@ export function ConfirmationDialog({
         {description && <p className="text-body-md text-muted-foreground">{description}</p>}
         {requireInputText && (
           // Etiqueta con su alto de línea: el contorno de foco del campo no la toca.
-          <div className="grid gap-2">
-            <Label htmlFor="confirm-required-text" className="text-body-sm leading-(--text-body-sm--line-height) font-normal text-muted-foreground">
-              Escribe <span className="rounded-md bg-muted px-1 font-medium text-foreground select-all">{requireInputText}</span> para confirmar
-            </Label>
+          <Field label={<>Escribe <span className="rounded-md bg-muted px-1 font-medium text-foreground select-all">{requireInputText}</span> para confirmar</>}>
             <Input
               ref={inputRef}
               id="confirm-required-text"
@@ -101,7 +99,7 @@ export function ConfirmationDialog({
               autoCapitalize={isUppercaseTarget ? "characters" : "off"}
               spellCheck={false}
             />
-          </div>
+          </Field>
         )}
       </ModalBody>
       <ModalFooter

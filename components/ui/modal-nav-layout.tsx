@@ -67,7 +67,7 @@ export function ModalNavLayout<T extends string>({ label, items: itemsSinOrden, 
         </nav>
       </div>
 
-      <section aria-label={active.label} className="min-h-0 overflow-y-auto overscroll-contain px-4 py-4 [scrollbar-gutter:stable] sm:px-6">
+      <section aria-label={active.label} className="min-h-0 overflow-y-auto overscroll-contain p-(--card-padding) [scrollbar-gutter:stable]">
         <div key={value} className="step-enter">{children}</div>
       </section>
     </div>

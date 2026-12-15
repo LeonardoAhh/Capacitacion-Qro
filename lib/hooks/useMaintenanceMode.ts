@@ -28,9 +28,23 @@ async function readMaintenanceMode() {
   return result
 }
 
+export type MaintenanceVariant = "maintenance" | "outage"
+
 type MaintenanceSnapshot = {
   isMaintenance: boolean
+  variant: MaintenanceVariant
   endsAt: string | null
+}
+
+function parseSnapshot(row: { value?: unknown; maintenance_ends_at?: string | null }): MaintenanceSnapshot {
+  const val = row.value
+  const isOutage = val === "outage"
+  const isMaintenance = isOutage || val === true || val === "true" || val === "maintenance"
+  return {
+    isMaintenance,
+    variant: isOutage ? "outage" : "maintenance",
+    endsAt: row.maintenance_ends_at ?? null,
+  }
 }
 
 let cachedSnapshot: MaintenanceSnapshot | null = null
@@ -43,6 +57,7 @@ function publishSnapshot(next: MaintenanceSnapshot) {
 
 export function useMaintenanceMode() {
   const [isMaintenance, setIsMaintenance] = useState(() => cachedSnapshot?.isMaintenance ?? false)
+  const [variant, setVariant] = useState<MaintenanceVariant>(() => cachedSnapshot?.variant ?? "maintenance")
   const [loading, setLoading] = useState(() => cachedSnapshot === null)
   const [endsAt, setEndsAt] = useState<string | null>(() => cachedSnapshot?.endsAt ?? null)
   const [saving, setSaving] = useState(false)
@@ -54,6 +69,7 @@ export function useMaintenanceMode() {
     const onSnapshot = (next: MaintenanceSnapshot) => {
       if (!mounted) return
       setIsMaintenance(next.isMaintenance)
+      setVariant(next.variant)
       setEndsAt(next.endsAt)
       setLoading(false)
     }
@@ -72,10 +88,7 @@ export function useMaintenanceMode() {
         }
 
         if (mounted && data) {
-          publishSnapshot({
-            isMaintenance: data.value === "true" || data.value === true,
-            endsAt: data.maintenance_ends_at ?? null,
-          })
+          publishSnapshot(parseSnapshot(data))
         }
       } catch (err) {
         console.error("Error fetching maintenance mode:", err)
@@ -100,10 +113,7 @@ export function useMaintenanceMode() {
           { event: "UPDATE", schema: "public", table: "system_settings", filter: "id=eq.maintenance_mode" },
           (payload) => {
             if (mounted) {
-              publishSnapshot({
-                isMaintenance: payload.new.value === "true" || payload.new.value === true,
-                endsAt: payload.new.maintenance_ends_at ?? null,
-              })
+              publishSnapshot(parseSnapshot(payload.new))
             }
           }
         )
@@ -127,16 +137,18 @@ export function useMaintenanceMode() {
     }
   }, [])
 
-  const toggleMaintenance = async (active: boolean, durationSeconds?: number) => {
+  const toggleMaintenance = async (active: boolean, durationSeconds?: number, nextVariant: MaintenanceVariant = "maintenance") => {
     setSaveError(null)
-    if (active && (durationSeconds === undefined || !Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > 365 * 86400)) return false
+    const needsDuration = active && nextVariant === "maintenance"
+    if (needsDuration && (durationSeconds === undefined || !Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > 365 * 86400)) return false
     setSaving(true)
     try {
       await prepareBrowserSession()
-      const deadline = active ? new Date(Date.now() + durationSeconds! * 1000).toISOString() : null
+      const deadline = needsDuration ? new Date(Date.now() + durationSeconds! * 1000).toISOString() : null
+      const storedValue = active ? (nextVariant === "outage" ? "outage" : true) : false
       const { data, error } = await supabase
         .from("system_settings")
-        .update({ value: active, maintenance_ends_at: deadline })
+        .update({ value: storedValue, maintenance_ends_at: deadline })
         .eq("id", "maintenance_mode")
         .select("*")
         .single()
@@ -144,10 +156,7 @@ export function useMaintenanceMode() {
       if (error) {
         throw error
       }
-      publishSnapshot({
-        isMaintenance: data.value === "true" || data.value === true,
-        endsAt: data.maintenance_ends_at ?? null,
-      })
+      publishSnapshot(parseSnapshot(data))
       return true
     } catch (err) {
       const error = err as { code?: string; message?: string }
@@ -165,5 +174,5 @@ export function useMaintenanceMode() {
     }
   }
 
-  return { isMaintenance, endsAt, loading, saving, saveError, toggleMaintenance }
+  return { isMaintenance, variant, endsAt, loading, saving, saveError, toggleMaintenance }
 }

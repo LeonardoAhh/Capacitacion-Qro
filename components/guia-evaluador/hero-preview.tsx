@@ -70,7 +70,7 @@ export function HeroPreview() {
             })}
           </ol>
           {!reducedMotion && (
-            <Button type="button" variant="ghost" size="icon" className="shrink-0 text-muted-foreground"
+            <Button type="button" variant="ghost" size="icon" className="shrink-0"
               aria-label={playing ? "Pausar recorrido" : "Reanudar recorrido"} onClick={() => setPlaying(value => !value)}>
               {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
             </Button>

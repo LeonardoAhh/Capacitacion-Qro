@@ -6,7 +6,7 @@ import { useState, useEffect } from "react"
 import { Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Badge } from "@/components/ui/badge"
 import { ModalBody, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -94,11 +94,10 @@ function ActaDetalle({ acta, canEdit, canDelete, onClose, onChangeEstatus, onDel
         </div>}
       </dl>
       {canEdit && <div className="flex items-end gap-2 border-t pt-4">
-        <div className="min-w-0 flex-1 space-y-2 sm:max-w-56">
-          <Label htmlFor={`acta-estatus-${acta.id}`}>Estatus</Label>
+        <Field label="Estatus" className="flex-1 sm:max-w-56">
           <EstatusSelect id={`acta-estatus-${acta.id}`} value={acta.estatus} onChange={estatus => onChangeEstatus(acta.id, estatus)} />
-        </div>
-        {canDelete && <Button type="button" variant="ghost" size="icon" className="ml-auto text-destructive hover:text-destructive"
+        </Field>
+        {canDelete && <Button destructive type="button" variant="ghost" size="icon" className="ml-auto"
           onClick={() => onDelete(acta.id)} aria-label="Eliminar registro">
           <Trash2 aria-hidden="true" />
         </Button>}

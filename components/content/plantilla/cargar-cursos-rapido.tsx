@@ -10,7 +10,7 @@ import { TablePagination } from "@/components/ui/table-pagination"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { EmployeeNumberInput } from "@/components/ui/employee-inputs"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Combobox } from "@/components/ui/combobox"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -19,7 +19,6 @@ import { normalizeCourseName, type Course, type CourseMatch } from "@/lib/hooks/
 import { notify } from "@/lib/notify"
 import { guardarCursos, leerCalificacion, type FilaCurso } from "@/lib/plantilla/cursos-import"
 import { describeSupabaseError } from "@/lib/supabase/errors"
-import { cn } from "@/lib/utils"
 import { Pista } from "@/components/ui/tooltip"
 import { SectionTitle } from "@/components/ui/section-title"
 
@@ -28,8 +27,6 @@ const DIGITOS_AUTO = 4
 const FILAS_POR_PAGINA = 10
 const STORAGE_KEY = "cargar-cursos:borrador"
 
-const CAMPO = "min-w-0 space-y-2"
-const CONTROL = "md:h-(--control-height-sm)"
 
 export interface EmpleadoResumen {
   id: string
@@ -264,22 +261,18 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
   return (
     <div className="step-enter space-y-4">
       <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4 sm:gap-4 xl:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_minmax(0,7.5rem)_minmax(0,10rem)_auto]">
-        <div className={cn(CAMPO, "col-span-2 sm:col-span-1")}>
-          <Label htmlFor={`${id}-fecha`}>Fecha</Label>
+        <Field label="Fecha" className="col-span-2 sm:col-span-1">
           <DateTextInput
             id={`${id}-fecha`}
             disabled={saving}
-            className={CONTROL}
             value={fecha}
             onValueChange={setFecha}
           />
-        </div>
+        </Field>
 
-        <div className={cn(CAMPO, "col-span-2 sm:col-span-3 xl:col-span-1")}>
-          <Label htmlFor={`${id}-curso`}>Curso</Label>
+        <Field label="Curso" className="col-span-2 sm:col-span-3 xl:col-span-1">
           <Combobox
             id={`${id}-curso`}
-            className={CONTROL}
             options={opcionesCurso}
             value={cursoId || null}
             onSelect={setCursoId}
@@ -290,10 +283,9 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
             searchPlaceholder="Buscar curso…"
             emptyLabel="Sin cursos que coincidan."
           />
-        </div>
+        </Field>
 
-        <div className={CAMPO}>
-          <Label htmlFor={`${id}-calificacion`}>Calificación</Label>
+        <Field label="Calificación">
           <Input
             id={`${id}-calificacion`}
             inputMode="decimal"
@@ -301,7 +293,6 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
             placeholder="0 a 10"
             disabled={saving}
             aria-invalid={calificacionInvalida || undefined}
-            className={CONTROL}
             value={calificacion}
             onChange={event => setCalificacion(limpiarCalificacionInput(event.target.value))}
             onKeyDown={event => {
@@ -310,17 +301,15 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
               intentar(numero, true)
             }}
           />
-        </div>
+        </Field>
 
-        <div className={CAMPO}>
-          <Label htmlFor={`${id}-numero`}>Número de empleado</Label>
+        <Field label="Número de empleado">
           <EmployeeNumberInput
             ref={numeroRef}
             id={`${id}-numero`}
             autoFocus
             disabled={!empleados || saving}
             aria-busy={!empleados || undefined}
-            className={CONTROL}
             value={numero}
             onValueChange={valor => {
               setNumero(valor)
@@ -332,7 +321,7 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
               intentar(numero, true)
             }}
           />
-        </div>
+        </Field>
 
         <Button
           type="button"
@@ -353,12 +342,11 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
           </SectionTitle>
           {filas.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <Button
+              <Button destructive
                 type="button"
                 variant="outline"
                 size="sm"
                 disabled={saving}
-                className="text-muted-foreground hover:text-destructive"
                 onClick={() => void vaciar()}
               >
                 <Trash2 aria-hidden="true" />
@@ -420,12 +408,11 @@ export function CargarCursosRapido({ empleados, catalogo, loading, onSaved }: Ca
                         />
                       </TableCell>
                       <TableCell className="px-1 py-0 text-center">
-                        <Button
+                        <Button destructive
                           type="button"
                           variant="ghost"
-                          size="sm"
+                          size="icon-sm"
                           disabled={saving}
-                          className="w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive"
                           aria-label={`Quitar a ${nombrePropio(fila.nombre)}`}
                           onClick={() => quitarFila(fila.id)}
                         >

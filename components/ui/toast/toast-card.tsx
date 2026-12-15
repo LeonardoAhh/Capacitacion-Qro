@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react"
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { NOTICE_TONE_CLASS, type NoticeTone } from "@/components/ui/notice-icon"
@@ -24,6 +24,10 @@ const TONE: Record<ToastKind, NoticeTone> = {
 const EXIT_MS = MOTION.fast * 1000
 /** Lo que tarda la tarjeta en tramarse al llegar con `materialize`. */
 const MATERIALIZE_MS = MOTION.layout * 1000
+/** Arrastre de lado que descarta el toast; un gesto rápido (px/ms) descarta con menos. */
+const DESCARTE_PX = 80
+const DESCARTE_VELOCIDAD = 0.5
+const DESCARTE_MIN_PX = 16
 
 export interface ToastPlacement {
   /** 0 es el de enfrente. */
@@ -61,6 +65,34 @@ export function ToastCard({ toast, effect, placement, paused, reducedMotion, onH
   const remaining = useRef({ version: toast.version, ms: toast.duration })
   /** Desde cuándo corre el tiempo; null en pausa. */
   const corriendoDesde = useRef<number | null>(null)
+  /** Desplazamiento lateral al deslizar para descartar; `activo` mientras el dedo o el puntero lo lleva. */
+  const [arrastre, setArrastre] = useState({ x: 0, activo: false })
+  const inicioArrastre = useRef<{ x: number; t: number; puntero: number } | null>(null)
+
+  // Solo el de enfrente se desliza; los botones de adentro conservan su clic.
+  const empezarArrastre = (event: PointerEvent<HTMLLIElement>) => {
+    if (placement.index !== 0 || toast.leaving || (event.target as HTMLElement).closest("button")) return
+    inicioArrastre.current = { x: event.clientX, t: event.timeStamp, puntero: event.pointerId }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  const moverArrastre = (event: PointerEvent<HTMLLIElement>) => {
+    const inicio = inicioArrastre.current
+    if (inicio?.puntero === event.pointerId) setArrastre({ x: event.clientX - inicio.x, activo: true })
+  }
+  const soltarArrastre = (event: PointerEvent<HTMLLIElement>) => {
+    const inicio = inicioArrastre.current
+    if (inicio?.puntero !== event.pointerId) return
+    inicioArrastre.current = null
+    const dx = event.clientX - inicio.x
+    const velocidad = Math.abs(dx) / Math.max(1, event.timeStamp - inicio.t)
+    if (Math.abs(dx) > DESCARTE_PX || (velocidad > DESCARTE_VELOCIDAD && Math.abs(dx) > DESCARTE_MIN_PX)) {
+      // Sale por el lado al que se lanzó, con el resorte, mientras su texto se disuelve.
+      setArrastre({ x: Math.sign(dx) * window.innerWidth, activo: false })
+      closeToast(toast.id)
+    } else {
+      setArrastre({ x: 0, activo: false })
+    }
+  }
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setMounted(true))
@@ -140,8 +172,9 @@ export function ToastCard({ toast, effect, placement, paused, reducedMotion, onH
   const style: CSSProperties = {
     zIndex: 10 - placement.index,
     height: placement.height,
-    opacity: visible ? 1 : 0,
-    transform: materialize || mounted ? `translateY(${placement.y}px) scale(${placement.scale})` : "translateY(-50%) scale(0.96)",
+    // Al deslizarlo se va apagando, para que se lea que soltarlo lo descarta.
+    opacity: visible ? Math.max(0.3, 1 - Math.abs(arrastre.x) / (DESCARTE_PX * 3)) : 0,
+    transform: materialize || mounted ? `translate(${arrastre.x}px, ${placement.y}px) scale(${placement.scale})` : "translateY(-50%) scale(0.96)",
     transition: reducedMotion ? "none" : undefined,
   }
 
@@ -151,9 +184,15 @@ export function ToastCard({ toast, effect, placement, paused, reducedMotion, onH
       role={toast.kind === "error" ? "alert" : "status"}
       aria-atomic="true"
       style={style}
+      data-arrastre={arrastre.activo || undefined}
+      onPointerDown={empezarArrastre}
+      onPointerMove={moverArrastre}
+      onPointerUp={soltarArrastre}
+      onPointerCancel={soltarArrastre}
       className={cn(
         "group pointer-events-auto absolute inset-x-0 top-0 box-content origin-bottom overflow-hidden rounded-(--notice-radius) border bg-card text-card-foreground shadow-(--floating-shadow)",
-        "transition-[transform,height,opacity] duration-(--motion-layout-duration) ease-(--motion-ease-out)",
+        // Movimiento en .toast-card (globals.css): resorte espacial; touch-pan-y deja el gesto lateral al toast.
+        "toast-card touch-pan-y",
         // Al ancho de su texto hasta --notice-width; en celular, a lo ancho para no apretar el texto.
         "sm:mx-auto sm:w-max sm:max-w-(--notice-width)",
         // Puente entre toasts separados: el puntero no sale de la pila al pasar de uno a otro.

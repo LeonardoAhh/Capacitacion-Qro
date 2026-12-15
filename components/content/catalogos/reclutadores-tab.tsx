@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useState } from "react"
 import { Badge } from "@/components/ui/badge"
+import { InlineError } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { PersonNameInput } from "@/components/ui/employee-inputs"
 import { EmptyState } from "@/components/ui/empty-state"
@@ -9,6 +10,7 @@ import { ErrorState } from "@/components/ui/error-state"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SkeletonList } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
@@ -179,26 +181,21 @@ function ReclutadorDialog({ reclutador, onClose, onGuardado }: {
       <ModalHeader title={titulo} onClose={cerrar}
         aside={nuevo ? undefined : <SaveStatus status={error ? "error" : autosave.status} error={error ?? undefined} />} />
       <ModalBody className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor={`${id}-nombre`}>Nombre completo</Label>
+        <Field label="Nombre completo">
           <PersonNameInput id={`${id}-nombre`} value={datos.nombre} onValueChange={nombre => cambiar({ nombre })} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor={`${id}-corto`}>Nombre corto</Label>
+        </Field>
+        <Field label="Nombre corto" hint="El que sale en Indicadores, filtros y mensajes.">
           <Input id={`${id}-corto`} maxLength={40} autoComplete="off" value={datos.nombre_corto}
-            onChange={event => cambiar({ nombre_corto: event.target.value })} aria-describedby={`${id}-corto-ayuda`} />
-          <p id={`${id}-corto-ayuda`} className="text-body-sm text-muted-foreground">El que sale en Indicadores, filtros y mensajes.</p>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor={`${id}-pase`}>Nombre en el pase de entrevista</Label>
+            onChange={event => cambiar({ nombre_corto: event.target.value })} />
+        </Field>
+        <Field label="Nombre en el pase de entrevista" hint="Vacío: «Lic.» con su primer nombre y apellido.">
           <Input id={`${id}-pase`} maxLength={60} autoComplete="off" value={datos.nombre_pase ?? ""}
             placeholder={datos.nombre.trim() ? nombreEnPase(null, nombrePropio(datos.nombre)) : "Lic. Nombre Apellido"}
-            onChange={event => cambiar({ nombre_pase: event.target.value })} aria-describedby={`${id}-pase-ayuda`} />
-          <p id={`${id}-pase-ayuda`} className="text-body-sm text-muted-foreground">Vacío: «Lic.» con su primer nombre y apellido.</p>
-        </div>
+            onChange={event => cambiar({ nombre_pase: event.target.value })} />
+        </Field>
         {interruptor("metricas", "Cuenta en Indicadores", "Sus contrataciones y candidatos entran a las metas y resúmenes.", datos.en_metricas, en_metricas => cambiar({ en_metricas }))}
         {interruptor("activo", "Activo", "Apagado: ya no aparece para elegirlo; lo ya registrado lo conserva.", datos.activo, activo => cambiar({ activo }))}
-        {nuevo && error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+        {nuevo && <InlineError>{error}</InlineError>}
       </ModalBody>
       {nuevo && <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} confirmLabel="Agregar" saving={guardando} />}
     </ResponsiveShell>

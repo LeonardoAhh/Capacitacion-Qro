@@ -7,7 +7,7 @@ import { ArrowLeft, Dot, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { DESKTOP_NAV_ID, getRouteLabel, MOBILE_NAV_ID } from "@/lib/navigation"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { confirmUnsavedChanges, hasUnsavedChanges } from "@/lib/unsaved-changes"
 import { WorkspaceContainer } from "@/components/ui/workspace-container"
 import { KanbanAvisos } from "@/components/kanban-avisos"
@@ -123,32 +123,30 @@ export default function Header({
           aria-label="Abrir menú de navegación"
           aria-controls={showMobileSidebar ? MOBILE_NAV_ID : undefined}
           aria-expanded={showMobileSidebar}
-          className="shrink-0 text-muted-foreground md:hidden"
+          className="shrink-0 md:hidden"
         >
-          <Menu className="size-5" aria-hidden="true" />
+          <Menu aria-hidden="true" />
         </Button>
         {/* Escritorio: muestra u oculta la barra lateral, antes del título. */}
-        <TooltipProvider delayDuration={300}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                onClick={onToggleSidebar}
-                aria-label={sidebarLabel}
-                aria-controls={DESKTOP_NAV_ID}
-                aria-expanded={!sidebarCollapsed}
-                className="-ml-2 hidden shrink-0 text-muted-foreground md:inline-flex"
-              >
-                <SidebarToggleIcon collapsed={sidebarCollapsed} />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="flex items-center gap-2">
-              {sidebarLabel}<Kbd>{teclaMod} B</Kbd>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={onToggleSidebar}
+              aria-label={sidebarLabel}
+              aria-controls={DESKTOP_NAV_ID}
+              aria-expanded={!sidebarCollapsed}
+              className="-ml-2 hidden shrink-0 md:inline-flex"
+            >
+              <SidebarToggleIcon collapsed={sidebarCollapsed} />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" className="flex items-center gap-2">
+            {sidebarLabel}<Kbd>{teclaMod} B</Kbd>
+          </TooltipContent>
+        </Tooltip>
 
         {/* Ruta: niveles anteriores como enlaces, la página y lo que la página abrió dentro de ella
             (apartado, detalle). El último es el actual. En celular solo cabe la flecha y el actual. */}
@@ -163,21 +161,22 @@ export default function Header({
                 ? <h1 className={estilo}>{segmento.label}</h1>
                 : <span className={estilo}>{segmento.label}</span>
               const enlace = !actual && (segmento.href || segmento.onSelect)
+              // En celular solo la flecha; desde md, el nombre del nivel.
+              const volver = (
+                <>
+                  <ArrowLeft className="size-4 shrink-0 md:hidden" aria-hidden="true" />
+                  <span className="hidden min-w-0 md:flex">{texto}</span>
+                </>
+              )
               return (
                 <li key={`${index}-${segmento.label}`} aria-current={actual ? "page" : undefined}
                   className={cn("min-w-0 items-center gap-1", actual || previo ? "flex" : "hidden md:flex")}>
                   {enlace ? (
                     segmento.href ? (
                       <Link href={segmento.href} onNavigate={event => navegar(event, segmento)}
-                        aria-label={`Volver a ${segmento.label}`} className={CRUMB_LINK}>
-                        <ArrowLeft className="size-4 shrink-0 md:hidden" aria-hidden="true" />
-                        <span className="hidden min-w-0 md:flex">{texto}</span>
-                      </Link>
+                        aria-label={`Volver a ${segmento.label}`} className={CRUMB_LINK}>{volver}</Link>
                     ) : (
-                      <button type="button" onClick={segmento.onSelect} aria-label={`Volver a ${segmento.label}`} className={CRUMB_LINK}>
-                        <ArrowLeft className="size-4 shrink-0 md:hidden" aria-hidden="true" />
-                        <span className="hidden min-w-0 md:flex">{texto}</span>
-                      </button>
+                      <button type="button" onClick={segmento.onSelect} aria-label={`Volver a ${segmento.label}`} className={CRUMB_LINK}>{volver}</button>
                     )
                   ) : (
                     // flex y no inline: un texto suelto hereda la altura de línea del cuerpo y queda 1–2px más abajo
@@ -199,28 +198,27 @@ export default function Header({
 
         {!mobileOnly && quickActions}
         {!mobileOnly && (
-          <TooltipProvider delayDuration={300}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm-label"
-                  onClick={() => alternarPanel("asistente")}
-                  aria-controls={asistenteAbierto ? ASISTENTE_PANEL_ID : undefined}
-                  aria-expanded={asistenteAbierto}
-                  aria-keyshortcuts="Control+J Meta+J"
-                  className="shrink-0 text-muted-foreground aria-expanded:bg-accent aria-expanded:text-foreground"
-                >
-                  <IconoRana />
-                  <span>Pregúntale</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="flex items-center gap-2">
-                Asistente<Kbd>{teclaMod} J</Kbd>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm-label"
+                onClick={() => alternarPanel("asistente")}
+                aria-controls={asistenteAbierto ? ASISTENTE_PANEL_ID : undefined}
+                aria-expanded={asistenteAbierto}
+                aria-keyshortcuts="Control+J Meta+J"
+                // Abierto se ve seleccionado (.ui-seleccion), no como el hover.
+                className={cn("shrink-0", asistenteAbierto ? "ui-seleccion text-primary-text hover:text-primary-text" : "text-muted-foreground")}
+              >
+                <IconoRana />
+                <span>Pregúntale</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="flex items-center gap-2">
+              Asistente<Kbd>{teclaMod} J</Kbd>
+            </TooltipContent>
+          </Tooltip>
         )}
         {!mobileOnly && <KanbanAvisos />}
       </WorkspaceContainer>

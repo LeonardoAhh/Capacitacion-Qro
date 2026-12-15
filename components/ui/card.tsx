@@ -21,7 +21,7 @@ const Card = React.forwardRef<
         // En reposo casi plana (borde + --card-shadow); solo menús y modales flotan con --floating-shadow.
         "rounded-xl border bg-card text-card-foreground shadow-(--card-shadow)",
         (interactive ?? Boolean(props.onClick)) &&
-          "transition-[box-shadow,transform,border-color] duration-(--motion-fast-duration) hover:-translate-y-px hover:shadow-(--floating-shadow-hover) motion-reduce:hover:translate-y-0",
+          "transition-[box-shadow,transform,border-color] duration-(--motion-fast-duration) hover:-translate-y-px hover:shadow-(--floating-shadow-hover)",
         className
       )}
       {...props}
@@ -30,41 +30,22 @@ const Card = React.forwardRef<
 })
 Card.displayName = "Card"
 
+/**
+ * Encabezado de tarjeta. Por defecto: título y descripción con el relleno de la tarjeta y 12px abajo,
+ * antes de CardContent. `divided`: franja con línea inferior (filtros, avance, título con acción) a la
+ * misma altura en todas las tarjetas; la disposición de adentro la pone quien la usa.
+ */
 const CardHeader = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
+  React.HTMLAttributes<HTMLDivElement> & { divided?: boolean }
+>(({ className, divided, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-(--card-padding)", className)}
+    className={cn(divided ? "border-b px-(--card-padding) py-3" : "flex flex-col space-y-1.5 p-(--card-padding) pb-3", className)}
     {...props}
   />
 ))
 CardHeader.displayName = "CardHeader"
-
-const CardTitle = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("text-heading-md", className)}
-    {...props}
-  />
-))
-CardTitle.displayName = "CardTitle"
-
-const CardDescription = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("text-body-md text-muted-foreground", className)}
-    {...props}
-  />
-))
-CardDescription.displayName = "CardDescription"
 
 const CardContent = React.forwardRef<
   HTMLDivElement,
@@ -74,16 +55,4 @@ const CardContent = React.forwardRef<
 ))
 CardContent.displayName = "CardContent"
 
-const CardFooter = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("flex items-center p-(--card-padding) pt-0", className)}
-    {...props}
-  />
-))
-CardFooter.displayName = "CardFooter"
-
-export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent }
+export { Card, CardHeader, CardContent }

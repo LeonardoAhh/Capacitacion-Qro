@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { Label } from "@/components/ui/label"
+import { InlineError } from "@/components/ui/alert"
+import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { YearChoice } from "@/components/ui/year-choice"
@@ -57,8 +58,7 @@ export function DncCreateDialog({ anios, anioInicial, departamentos, cargarOcupa
       <ModalHeader title="Crear DNC" subtitle={`Año ${anio}`} onClose={onClose} />
       <ModalBody className="grid gap-4">
         <YearChoice id="dnc-anio-nuevo" years={anios} value={anio} onChange={elegirAnio} />
-        <div className="grid gap-2">
-          <Label htmlFor="dnc-departamento-nuevo">Departamento</Label>
+        <Field label="Departamento" id="dnc-departamento-nuevo">
           <Select value={departmentId} onValueChange={setDepartmentId} disabled={!listo || disponibles.length === 0}>
             <SelectTrigger id="dnc-departamento-nuevo">
               <SelectValue placeholder={!listo
@@ -71,8 +71,8 @@ export function DncCreateDialog({ anios, anioInicial, departamentos, cargarOcupa
               ))}
             </SelectContent>
           </Select>
-        </div>
-        {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+        </Field>
+        <InlineError>{error}</InlineError>
       </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={handleCreate} confirmLabel="Crear reporte" saving={saving} />
     </ResponsiveShell>

@@ -8,6 +8,7 @@ import { PWARegister } from "@/components/pwa-register"
 import { ActivityReporter } from "@/components/activity-reporter"
 import { Toaster } from "@/components/ui/toast/toaster"
 import { ConfirmProvider } from "@/components/ui/confirm-dialog"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { ConnectionStatus } from "@/components/connection-status"
 import { AsistentePanel } from "@/components/asistente/asistente-panel"
 import { UpdateBanner } from "@/components/update-banner"
@@ -16,7 +17,6 @@ import { ViewportFix } from "@/components/viewport-fix"
 import { UserProvider } from "@/lib/hooks/useUser"
 import { RoleProvider } from "@/lib/hooks/useRole"
 import { SignOutProvider } from "@/components/signout-overlay"
-import { WorkspaceSwitchProvider } from "@/components/workspace-switch-overlay"
 import {
   buildThemeBootstrapScript,
   APP_THEME_COLORS,
@@ -92,8 +92,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ViewportFix />
         <ThemeProvider>
           <AppMotionConfig>
+          <TooltipProvider>
           <SignOutProvider>
-            <WorkspaceSwitchProvider>
             <UserProvider>
               <RoleProvider>
                 <MaintenanceGuard>{children}</MaintenanceGuard>
@@ -107,8 +107,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <AsistentePanel />
               </RoleProvider>
             </UserProvider>
-            </WorkspaceSwitchProvider>
           </SignOutProvider>
+          </TooltipProvider>
           </AppMotionConfig>
         </ThemeProvider>
       </body>

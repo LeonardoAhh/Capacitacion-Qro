@@ -105,7 +105,7 @@ export function TabuladorPage() {
           </Select>
         )}
         {puedeEditar && delAnio.length > 0 && !anios.includes(anio + 1) && (
-          <Button size="sm" variant="outline" className="touch-target" disabled={copiando} onClick={() => void copiarAlSiguiente()}
+          <Button size="sm" variant="outline" disabled={copiando} onClick={() => void copiarAlSiguiente()}
             aria-label={`Copiar el tabulador a ${anio + 1}`}>
             <CopyPlus aria-hidden="true" /><span className="hidden @3xl:inline">Copiar a {anio + 1}</span>
           </Button>
@@ -130,7 +130,7 @@ export function TabuladorPage() {
                 <Table className="table-fixed">
                   <caption className="sr-only">Sueldos {anio} de {nombrePropio(area)}</caption>
                   <TableHeader>
-                    <TableRow className="hover:bg-transparent">
+                    <TableRow>
                       <TableHead scope="col">Puesto</TableHead>
                       <TableHead scope="col" className="w-32 text-right sm:w-40">Diario</TableHead>
                       <TableHead scope="col" className="w-32 text-right sm:w-40">Mensual</TableHead>

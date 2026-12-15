@@ -243,7 +243,7 @@ export default function GeneradorExamenContent() {
                   )}
                 </p>
               </div>
-              <Button type="button" variant="ghost" size="icon-sm" className="shrink-0 text-muted-foreground hover:text-foreground"
+              <Button type="button" variant="ghost" size="icon-sm" className="shrink-0 hover:text-foreground"
                 onClick={() => setEmpleadoSeleccionado(null)} aria-label="Quitar empleado seleccionado">
                 <X aria-hidden="true" />
               </Button>

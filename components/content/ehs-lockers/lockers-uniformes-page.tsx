@@ -27,7 +27,7 @@ function LoadingSkeleton() {
         <Skeleton className="h-(--control-height-sm) w-64 rounded-md" />
         <Skeleton className="h-(--control-height-sm) w-40 rounded-md" />
       </div>
-      <Card className="space-y-2 p-4">
+      <Card className="space-y-2 p-(--card-padding)">
         {Array.from({ length: 8 }).map((_, i) => (
           <Skeleton key={i} className="h-(--control-height) w-full rounded-md" />
         ))}

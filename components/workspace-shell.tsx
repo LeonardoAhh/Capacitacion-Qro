@@ -16,9 +16,8 @@ import { Nieve } from "@/components/navidad"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { AppTransition } from "@/components/app-transition"
 import { useActiveWorkspace } from "@/lib/hooks/useActiveWorkspace"
-import { LOGIN_PATH, MAIN_CONTENT_ID, WORKSPACE_OPTIONS, type WorkspaceId } from "@/lib/navigation"
+import { LOGIN_PATH, MAIN_CONTENT_ID, type WorkspaceId } from "@/lib/navigation"
 import { useSignOut } from "@/components/signout-overlay"
-import { useWorkspaceSwitch } from "@/components/workspace-switch-overlay"
 import { HeaderSearchSlot } from "@/components/ui/header-search"
 import { HeaderTrailContext, type HeaderTrailSetter, type TrailLevel } from "@/components/ui/header-trail"
 import { QuickActions } from "@/components/quick-actions"
@@ -89,7 +88,6 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     ? workspaces[0] ?? "training"
     : storedWorkspace
   const allowed = canAccess(pathname ?? "")
-  const showWorkspaceSwitch = useWorkspaceSwitch()
 
   const handleWorkspaceChange = async (nextWorkspace: WorkspaceId) => {
     if (nextWorkspace === workspace || !workspaces.includes(nextWorkspace)) return
@@ -101,13 +99,10 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       return
     }
     const targetPath = homeFor(role, nextWorkspace, { mobile: !desktop })
-    const label = WORKSPACE_OPTIONS.find(option => option.id === nextWorkspace)?.label ?? ""
-    if (pathname !== targetPath) router.prefetch(targetPath)
-    // La capa cubre primero la pantalla; el cambio de barra lateral y de ruta ocurre ya tapado.
-    showWorkspaceSwitch(label, targetPath, () => {
-      setWorkspace(nextWorkspace)
-      if (pathname !== targetPath) router.push(targetPath)
-    })
+    // Sin capa de carga: el marco se queda, la barra lateral funde sus rutas nuevas (step-enter) y
+    // la página cambia con el mismo fundido que cualquier navegación.
+    setWorkspace(nextWorkspace)
+    if (pathname !== targetPath) router.push(targetPath)
   }
 
   // El tono del espacio (--workspace-tone) va en <html> para que también lo lean el menú móvil y
@@ -169,7 +164,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           showNovedades
         />
 
-        <div className="workspace-frame">
+        <div className="workspace-frame ui-bandeja">
           <Header
             title={headerTitle}
             parents={headerParents}

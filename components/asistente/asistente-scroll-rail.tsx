@@ -162,7 +162,7 @@ export function AsistenteScrollArea({
                   {[0, 1, 2].map(i => (
                     <motion.span
                       key={i}
-                      className="size-1 rounded-full bg-primary"
+                      className="size-1 rounded-sm bg-primary"
                       animate={reduced ? undefined : { opacity: [0.35, 1, 0.35] }}
                       transition={{ duration: 1, repeat: Infinity, delay: i * 0.15, ease: "easeInOut" }}
                     />

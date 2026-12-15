@@ -16,7 +16,7 @@ export function CompetenciesCard({
     ponderacion,
   } = context;
   return <Card>
-    <CardHeader className="p-(--card-padding) pb-3">
+    <CardHeader>
       <SectionTitle>{`${DESEMPENO.sections.competencias} (${EVALUATION_WEIGHTS.competencias * 100}%)`}</SectionTitle>
       <p className={evaluationStyles.description}>{DESEMPENO.descriptions.competencias}</p>
   </CardHeader>

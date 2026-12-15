@@ -11,10 +11,10 @@ Workspace: panel con sidebar, header sticky, data grids, formularios y evaluacio
 Material 3 Expressive, adaptado:
 - Forma: escala de radios más amplia (4 marcas · 8 controles · 12 tarjetas · 14 paneles); los controles cambian de forma al presionarse (8px → 4px). Nunca pill en botones, badges ni navegación.
 - Movimiento: resortes de M3 (espacial rápido 800/0.6, normal 380/0.8) en lib/motion.ts y --motion-ease-spring*.
-- Color: contenedor tonal (--primary-container) para la ruta activa, el apartado activo y el botón secondary.
+- Color: contenedor tonal (--primary-container) para el botón secondary. Lo seleccionado (ruta activa, espacio actual en su menú, apartado activo) usa la selección elevada (.ui-seleccion: relleno de tarjeta, hairline, sombra de tarjeta y canto inferior; texto en text-primary-text).
 - Tipografía y elevación: sin cambios (Sofia Sans, pesos 400/500/600, hairline + sombra floating).
 
-Override aplicado en ViñoPlastic: la aplicación tiene paletas de tema claro y oscuro. Paleta Planta (identidad de la marca): lienzo frío claro (#f6f8f9), tarjetas casi blancas (#fcfdfd), bordes y hover con un toque azul (#d0dae2, #e4edf6) y tinta grafito azulada en claro; grafito casi neutro en oscuro; nunca blanco ni negro puro. En claro nunca tintes cálidos: se leen amarillos. En oscuro el tinte se queda en 3–8%: más se ve azul. El --primary es el navy de ViñoPlastic: #0b2c6b en claro y su versión clara #9db8f2 en oscuro; acciones y estados seleccionados usan ese token. El cian de la marca (--ring) es solo para foco y selección de texto.
+Override aplicado en ViñoPlastic: la aplicación tiene paletas de tema claro y oscuro. Paleta Planta (identidad de la marca): lienzo frío claro (#f6f8f9), tarjetas casi blancas (#fcfdfd), bordes con un toque azul (#d0dae2) y tinta grafito azulada en claro; grafito casi neutro en oscuro; nunca blanco ni negro puro. En claro nunca tintes cálidos: se leen amarillos; los grises (secondary, muted, input) llevan el mismo tono frío del lienzo, porque un gris neutro junto a él se lee amarillento. En oscuro los neutros quedan en 2% de saturación: más tinte se ve azul. El --primary es el navy de ViñoPlastic: #0b2c6b en claro y su versión clara #9db8f2 en oscuro; acciones y estados seleccionados usan ese token. El cian de la marca (--ring) es solo para foco y selección de texto.
 La preferencia de tema admite claro, oscuro y sistema. Sistema sigue la preferencia de color del dispositivo y se aplica antes de hidratar; si cambia mientras está seleccionado, la interfaz se actualiza sin reemplazar esa preferencia.
 
 2. Stack esperado
@@ -48,14 +48,13 @@ css
 --primary-foreground:#ffffff;
 --primary-text:      #1c4a9c;   /* navy como texto o ícono: usa text-primary-text, nunca text-primary */
 --primary-container: color-mix(primary 12%, card);   /* tonal M3: bg-primary-container + text-primary-text; hover al 15% */
---secondary:         #dbdbdb;
---muted:             #e5e5e6;
---muted-foreground:  #4a4a4a;
---accent:            #e4edf6;   /* hover y fila activa de la barra lateral */
---accent-foreground: var(--foreground);
+--secondary:         #d8dbdf;
+--muted:             #e2e6e9;
+--muted-foreground:  #434a51;
+--row-hover:         color-mix(muted 55%, card);   /* único hover del sistema */
 --destructive:       #a82116;
 --border:            #d0dae2;   /* hairline de tarjetas y divisores (decorativo) */
---input:             #808080;   /* borde de campos: 3:1 (WCAG 1.4.11) */
+--input:             #788087;   /* borde de campos: 3:1 (WCAG 1.4.11) */
 --ring:              #0086bb;   /* cian de la marca: foco y selección de texto, 3:1 o más */
 --sidebar:           var(--background);
 --chart-1:           #0e7c71;   /* Turquesa (12 tonos exclusivos de gráficas, >= 4.5:1 AA) */
@@ -75,23 +74,22 @@ css
 --warning-deep:      #8f3e0e;
 --info:              #0a5b8d;
 
-/* Tema oscuro (Planta de noche: grafito casi neutro) */
---background:        #121315;
---foreground:        #e8eaec;
---card:              #1c1d1f;
---popover:           #222326;
+/* Tema oscuro (Planta de noche: grafito neutro) */
+--background:        #131314;
+--foreground:        #e9eaeb;
+--card:              #1d1d1e;
+--popover:           #232324;
 --primary:           #9db8f2;   /* navy de la marca aclarado para leerse en oscuro */
---primary-foreground:#121315;
+--primary-foreground:#131314;
 --primary-text:      #a9c1ee;
 --primary-container: color-mix(primary 16%, card);   /* hover al 20% */
---secondary:         #2b2d30;
---muted:             #232527;
---muted-foreground:  #b5b7bc;
---accent:            var(--secondary);
---accent-foreground: var(--foreground);
+--secondary:         #2c2d2e;
+--muted:             #242526;
+--muted-foreground:  #b7b8ba;
+--row-hover:         color-mix(secondary 70%, card);
 --destructive:       #f79d95;
---border:            #393b3f;
---input:             #6d7076;
+--border:            #3b3c3d;
+--input:             #6f7174;
 --ring:              #2bb7ee;   /* cian de la marca */
 --sidebar:           var(--background);
 --chart-1:           #41d2c4;
@@ -113,7 +111,7 @@ css
 /* Estados: solo destructive / warning / success (verde = aprobado/cerrado) / info; nunca primary.
    Texto de estado saturado, nunca pastel; badges opacos (sin tintes con transparencia). */
 /* Sidebar: misma superficie que el fondo; sus tokens --sidebar-* apuntan a los del tema.
-   Ruta activa: contenedor tonal (bg-primary-container, text-primary-text). */
+   Ruta activa: selección elevada (.ui-seleccion: relleno de tarjeta, hairline, sombra de tarjeta y canto inferior; texto en text-primary-text). */
 3.2 Tipografía
 Token	Size	Weight	Line Height	Letter Spacing	Uso
 heading-xl	32px	600	40px	-0.48px	Titular del login en pantalla grande, números de indicador
@@ -139,11 +137,11 @@ Sofia Sans es la familia tipográfica de la interfaz, incluido el código (Brico
 3.3 Espaciado
 Base 4px. Escala: 4 · 8 · 12 · 16 · 24 · 32 · 40 · 64 · 96 · 128.
 
-Interiores de card: --card-padding, 16px en teléfono y 20px desde sm (16px en densidad compacta).
+Interiores de card: --card-padding, 16px en todos los tamaños y densidades; ninguna tarjeta escribe su relleno a mano (p-3, p-4). Franja con línea inferior arriba de una tarjeta: CardHeader divided.
 
 Íconos: 16px (size-4) junto a texto de 15px (controles, filas, menús, navegación); 14px (size-3.5) solo junto a texto de 13px (badges, fichas de filtro, metadatos). Las primitivas ya lo fijan.
 
-Hover y foco de filas y opciones: bg-row-hover (--row-hover, sólido); no uses hover:bg-muted/NN.
+Hover: un solo color en todo el sistema, bg-row-hover (--row-hover, sólido): filas, opciones de menú y Select, resalte con teclado, botones ghost y outline, fichas de filtro, apartados y filas de tabla clicables. No existe --accent; no uses hover:bg-muted, hover:bg-card ni opacidades (/60). Lo seleccionado es .ui-seleccion, no un hover.
 
 Títulos de sección con conteo: SectionTitle con count (número atenuado).
 
@@ -175,21 +173,21 @@ Workspace autenticado: max-width: 1536px.
 
 Resumen de evaluación pendiente: max-width: 960px, centrado dentro del workspace.
 
-Gutters del workspace: 16px móvil → 24px tablet → 32px laptop+. Aire vertical header–main (`--workspace-content-padding-y`, también abajo): 16px móvil · 20px desde `sm` · 24px desde `lg` (20px en `dense` automático).
+Gutters del workspace: 16px móvil → 24px tablet → 32px laptop+. Aire vertical header–main (`--workspace-content-padding-y`, también abajo): 16px en todos los tamaños y densidades, lo mismo que separa las secciones de una página. Los paneles del header abiertos (Pregúntale, Avisos) se ven con .ui-seleccion, no con el hover.
 
-Frame del workspace: la barra lateral es el panel de la máquina (`bg-background`); header y `main` forman una sola bandeja de trabajo apenas hundida (`--workspace-tray`, medio tono bajo el fondo: 3% hacia el texto en claro, 18% hacia el negro en oscuro, calculada con color-mix para seguir a los presets; en oscuro baja hacia el negro). En escritorio, `.workspace-frame` envuelve header y `main` con hairline de 1px (`--border`), radio de panel (`--radius-stage`, 14px), sombra interior `--workspace-tray-shadow` y margen compacto `--workspace-stage-gap` (8px) arriba, a la derecha y abajo (y a la izquierda cuando la barra lateral está oculta); el header no tiene fondo propio y conserva la hairline inferior (`--border`) que lo separa de `main`. El panel derecho (asistente, avisos) es otra bandeja igual con su encabezado y la misma hairline adentro. `main` es el único que hace scroll y las `Card` (`bg-card`, `--floating-shadow`) resaltan sobre la bandeja. En login se conserva un panel elevado `bg-card` con hairline de 1px y radio de tarjeta. En móvil no hay bandeja enmarcada: el header queda fijo arriba con su fondo y borde inferior, y main ocupa todo el ancho debajo.
+Frame del workspace: la barra lateral es el panel de la máquina (`bg-background`); header y `main` forman una sola bandeja de trabajo apenas hundida (`--workspace-tray`, medio tono bajo el fondo: 3% hacia el texto en claro, 18% hacia el negro en oscuro, calculada con color-mix para seguir a los presets; en oscuro baja hacia el negro). En escritorio, `.workspace-frame` envuelve header y `main` con hairline de 1px (`--border`), radio de panel (`--radius-stage`, 14px), sombra interior `--workspace-tray-shadow` y margen compacto `--workspace-stage-gap` (8px) arriba, a la derecha y abajo (y a la izquierda cuando la barra lateral está oculta); borde, radio, relleno y sombra salen de una sola raíz, `.ui-bandeja`, que comparte el panel derecho; el header no tiene fondo propio y su hairline inferior (`--border`) solo aparece cuando el contenido pasa por debajo (scroll de main, o del documento en celular) y se va al volver arriba; mientras main tenga más contenido abajo, su borde inferior se desvanece 12px. El panel derecho (asistente, avisos) es otra bandeja igual con su encabezado y la misma hairline adentro. `main` es el único que hace scroll y las `Card` (`bg-card`, `--floating-shadow`) resaltan sobre la bandeja. En login se conserva un panel elevado `bg-card` con hairline de 1px y radio de tarjeta. En móvil no hay bandeja enmarcada: el header queda fijo arriba con su fondo y borde inferior, y main ocupa todo el ancho debajo.
 
-Movimiento del workspace (se apaga con "reducir movimiento"): extrusión, la firma de movimiento de Planta, con resortes de M3 Expressive para lo que cambia de posición o forma (indicador de apartados, tolva del logo, menú táctil, cambio de forma al presionar; la barra lateral cambia de ancho con --motion-ease-out). El rebote corto de esos resortes es intencional: el aviso bounce-easing de impeccable detect sobre --motion-ease-spring es una excepción aprobada. El contenido de cada página entra con un corrimiento lateral corto (page-enter, 12px, 320ms) y sus Cards se "extruyen" en cascada con un barrido de izquierda a derecha (card-enter, clip-path, 360ms), sin mover el layout. Las Cards clicables (Card interactive u onClick) y las filas con onClick se elevan al pasar el mouse (--floating-shadow-hover). La barra lateral abre y cierra con un resorte suave (--motion-ease-spring, 380ms).
+Movimiento del workspace (se apaga con "reducir movimiento"): extrusión, la firma de movimiento de Planta, con resortes de M3 Expressive para lo que cambia de posición o forma (indicador de apartados, tolva del logo, menú táctil, cambio de forma al presionar; la barra lateral cambia de ancho con --motion-ease-out). El rebote corto de esos resortes es intencional: el aviso bounce-easing de impeccable detect sobre --motion-ease-spring es una excepción aprobada. El contenido de cada página entra con un corrimiento lateral corto (page-enter, 12px, --motion-layout-duration) y sus Cards se "extruyen" en cascada por orden de aparición en la página con un barrido de izquierda a derecha (card-enter, clip-path, --motion-layout-duration, 50ms entre cada una hasta la quinta), sin mover el layout. Al volver con atrás/adelante la página solo se funde, sin corrimiento ni cascada. Los modales que suben (hoja en celular, placement="bottom") lo hacen con el resorte espacial; el centrado de escritorio sube 8px mientras crece. Skeleton espera 150ms antes de asomarse y lo que llega en su lugar entra con un fundido corto (--motion-fast-duration). Las Cards clicables (Card interactive u onClick) se elevan al pasar el mouse (--floating-shadow-hover); las filas con onClick solo toman el hover de fila y el cursor de mano, sin sombra (ya están dentro de una Card). Carga y vacío de tablas: TableLoadingRows y TableEmptyRow de components/ui/table.tsx, nunca filas de esqueleto ni celdas "No hay…" a mano. La barra lateral abre y cierra con un resorte suave (--motion-ease-spring, 380ms).
 
 Reglas de movimiento: duraciones y curvas solo de tokens (--motion-* en CSS; MOTION y SPRINGS de lib/motion.ts en framer-motion, sin alias ni literales como [0.22, 1, 0.36, 1]); transiciones con propiedades explícitas, nunca transition-all. "Reducir movimiento" (sistema o Apariencia) se resuelve en un solo lugar: la regla global de globals.css para CSS y AppMotionConfig (components/app-transition.tsx) para framer-motion; no agregues motion-reduce:transition-none ni motion-reduce:animate-none.
 
-Bienvenida de marca (components/brand-splash.tsx, estilos .brand-splash* en globals.css): lo primero que se ve antes del login en cualquier dispositivo. Capa fija sobre /login en z-(--z-transicion), con el mismo WorkspaceBackdrop y el logo de ViñoPlastic al centro. El logo se arma en ~1.5s (tolva con --motion-ease-spring, tornillo en cascada, cilindro que se dibuja, boquilla y texto con --motion-ease-out), se sostiene 500ms y se desvanece hacia el login. Una vez por sesión del navegador (sessionStorage, marcado al salir para que la recarga del service worker en la primera visita no la corte, + script previo a hidratar en app/layout.tsx); al cerrar sesión no se repite. Tocar o cualquier tecla la salta. Con movimiento reducido el logo aparece completo y quieto 900ms. Los colores del logo (--brand-logo-navy, --brand-logo-cyan, --brand-logo-red; en oscuro el navy pasa a #A9C1EE) solo viven en el logo, nunca en el chrome.
+Bienvenida de marca (components/brand-splash.tsx, estilos .brand-splash* en globals.css): lo primero que se ve antes del login en cualquier dispositivo. Capa fija sobre /login en z-(--z-transicion), con el mismo WorkspaceBackdrop y el logo de ViñoPlastic al centro. El logo se arma en ~1.5s (tolva con --motion-ease-spring, tornillo en cascada, cilindro que se dibuja, boquilla y texto con --motion-ease-out), se sostiene 500ms y se desvanece hacia el login. Una vez por dispositivo (localStorage, marcado al salir para que la recarga del service worker en la primera visita no la corte, + script previo a hidratar en app/layout.tsx); al cerrar sesión no se repite. Pantallas de carga completas solo hay dos más, ambas con AppTransition: la entrada (/auth/redirect, "Preparando tu espacio…", sin tiempo mínimo: navega en cuanto el rol y el acceso están listos) y "Cerrando sesión…". Cambiar de espacio no tiene capa: el marco se queda, la barra lateral funde sus rutas nuevas (SidebarNav con key del espacio y step-enter) y la página cambia con el fundido normal. Tocar o cualquier tecla la salta. Con movimiento reducido el logo aparece completo y quieto 900ms. Los colores del logo (--brand-logo-navy, --brand-logo-cyan, --brand-logo-red; en oscuro el navy pasa a #A9C1EE) solo viven en el logo, nunca en el chrome.
 
 Fondo: superficie sólida neutra (`--background`) tanto en `WorkspaceBackdrop` (login, carga, selección, mantenimiento, errores, guía) como en `.workspace-stage` / `.workspace-main`. Sin cuadrícula de puntos, patrones ni fondos de color o animados.
 
-Sidebar: 44px mínimo de hit area; ruta activa en contenedor tonal (bg-primary-container, text-primary-text) con la raya del tono del espacio de trabajo. Sin divisores. Orden fijo definido en lib/navigation.ts: rutas sueltas arriba (Inicio, Kanban) y después grupos colapsables (Desempeño, Capacitación, Motivacional) con título en eyebrow uppercase y chevron, y rutas en orden alfabético dentro de cada grupo; cada grupo recuerda si quedó abierto o cerrado, el de la ruta activa se abre al entrar y un grupo sin rutas visibles para el rol no se muestra. En desktop, viewport-bound con scroll en el main; se oculta por completo con un botón de ícono en el header, antes del título, y la preferencia persiste entre rutas; las vistas sin header en escritorio (evaluador) siempre la muestran. Arriba muestra el ícono del sistema y el espacio de trabajo actual (Capacitación, Seguridad e Higiene o, para el evaluador, Desempeño); los nombres largos pasan a dos renglones, no se recortan. El drawer móvil conserva su marca y permanece expandido. Usa rounded-md (8px) en links y controles; no uses rounded-full.
+Sidebar: 44px mínimo de hit area; ruta activa en selección elevada (.ui-seleccion: relleno de tarjeta, hairline, sombra de tarjeta y canto inferior; texto en text-primary-text), sin raya de color. Sin divisores. Orden fijo definido en lib/navigation.ts: rutas sueltas arriba (Inicio, Kanban) y después grupos colapsables (Desempeño, Capacitación, Motivacional) con título en texto chico atenuado sin mayúsculas (body-sm, como KICKER) y chevron, con el mismo hover de fila; cerrado, el grupo de la página actual pone su título en text-primary-text para que se sepa dónde estás. Todo renglón de la barra (rutas, Novedades, Avisos, Ajustes, Tema, Cerrar sesión) sale de sidebarRowClass + SidebarRowContent (components/sidebar-row.tsx), y el menú de celular y la barra de escritorio comparten el mismo cuerpo (SidebarCuerpo); y rutas en orden alfabético dentro de cada grupo; cada grupo recuerda si quedó abierto o cerrado, el de la ruta activa se abre al entrar y un grupo sin rutas visibles para el rol no se muestra. En desktop, viewport-bound con scroll en el main; se oculta por completo con un botón de ícono en el header, antes del título, y la preferencia persiste entre rutas; las vistas sin header en escritorio (evaluador) siempre la muestran. Arriba muestra el ícono del sistema y el espacio de trabajo actual (Capacitación, Seguridad e Higiene o, para el evaluador, Desempeño); los nombres largos pasan a dos renglones, no se recortan. El drawer móvil conserva su marca y permanece expandido. Usa rounded-md (8px) en links y controles; no uses rounded-full.
 
-Navegación interna (components/ui/section-nav-layout.tsx, SECTION_NAV_*): misma densidad que el sidebar, filas de 44px en móvil y 32px desde md, texto body-md, ícono de 16px y apartado activo en contenedor tonal y font-medium; el indicador se desliza con el resorte espacial. La comparten Plantilla y las demás páginas con apartados, Configuración, Novedades e Ideas.
+Navegación interna (components/ui/section-nav-layout.tsx, SECTION_NAV_*): misma densidad que el sidebar, filas de 44px en móvil y 32px desde md, texto body-md, ícono de 16px y apartado activo con la misma .ui-seleccion y font-medium; el indicador se desliza con el resorte espacial. La comparten Plantilla y las demás páginas con apartados, Configuración, Novedades e Ideas.
 
 Header: altura de 48px; comparte grid y gutters con el main; título a la izquierda, cuenta a la derecha. Controles con 44px mínimo.
 
@@ -209,13 +207,15 @@ variant	Apariencia	Cuándo
 default	Fondo --primary (navy), texto de alto contraste, canto de tecla	Acción principal de la vista
 secondary	Contenedor tonal: bg-primary-container, text-primary-text	Acción que sigue a la principal
 outline	Fondo card, hairline	Acciones neutras
-ghost	Transparente hasta hover	Barras, acciones inline y botones de ícono
+ghost	Transparente hasta hover; con tamaño de ícono va en gris (muted-foreground) por defecto	Barras, acciones inline y botones de ícono
 destructive	Fondo --destructive	Borrar, cancelar algo que no se recupera
 link	Texto primary-text subrayado al hover	Enlaces con forma de botón
 Regla dura: una sola forma de botón (8px, 4px al presionar). Sin pills.
+Borrar o quitar: prop destructive (texto rojo; con solo ícono, gris que se vuelve rojo al pasar el mouse), nunca text-destructive ni hover:text-destructive a mano. Solo ícono: size="icon" o "icon-sm", nunca size="sm" con w-(--control-height-sm) px-0. No repitas touch-target: los tamaños xs, sm, icon e icon-sm ya lo traen.
 
 Inputs
-TextInput: fondo bg-card, texto foreground, 1px solid border-input (3:1, WCAG 1.4.11; hover a muted-foreground), rounded-md (8px), padding 8px 12px, body-md. Input, Textarea, SelectTrigger, MultiSelect y WeekStripCalendar comparten este mismo borde de campo (border-input); tarjetas, badges y botones conservan el hairline. En barras de herramientas o captura horizontal en escritorio, usa md:h-(--control-height-sm) (36px) conservando 44px en movil.
+Field (components/ui/field.tsx): todo campo con etiqueta va dentro de Field: label, required (asterisco rojo y "(obligatorio)" para lectores de pantalla), hint (ayuda gris), error (rojo chico con role="alert") y aside (dato a la derecha de la etiqueta, p. ej. el contador). Pone 8px entre etiqueta y control y le pasa al control su id, aria-invalid y aria-describedby. Si el control real va adentro (Select, un picker), pasa id con el suyo. Nunca armes Label + control + <p> de ayuda o error a mano, ni constantes locales de envoltorio (FIELD, CAMPO); la etiqueta no se re-estiliza (solo disposición en labelClassName, p. ej. lg:sr-only). Errores en línea de guardado o carga que no pertenecen a un campo usan `InlineError` (components/ui/alert.tsx: tamaño único body-sm, BadgeAlert y role="alert"), nunca `<p role="alert" className="text-body-* text-destructive">` a mano.
+TextInput: fondo bg-card, texto foreground, 1px solid border-input (3:1, WCAG 1.4.11; hover a muted-foreground), rounded-md (8px), padding 8px 12px, body-md. Input, Textarea, SelectTrigger, MultiSelect y WeekStripCalendar comparten este mismo borde de campo (border-input); tarjetas, badges y botones conservan el hairline. Altura de campos y botones: la da --control-height desde la raíz (globals.css): 44px al tacto (celular y tablet) y 36px con mouse desde md (34px en densidad compacta), igual que los controles de barra. No pongas md:h-(--control-height-sm) ni alturas a mano en las vistas.
 
 Focus: outline: 2px solid var(--ring) (cian de la marca); outline-offset: -1px; — una sola línea nítida montada sobre el borde del elemento (reemplaza al borde, no suma otra línea afuera); nunca 1.5px (se difumina entre píxeles) ni box-shadow de glow. Enlaces dentro de texto usan offset 2px. Es una sola regla en app/globals.css; los componentes no declaran su foco, solo usan .focus-inset cuando su contenedor recorta el contorno.
 
@@ -232,7 +232,7 @@ Popovers, tablas y paneles de detalle
 Superficies flotantes (Popover, Tooltip, menus, barras flotantes): ui-floating-surface (hairline + --floating-shadow + radius 6px), sideOffset={6}, overflow-hidden y transicion de 130ms. Todo popover custom con role="dialog" debe llevar data-side="bottom" o "top".
 Tablas (components/ui/table.tsx): el wrapper usa overflow-x-auto overflow-y-hidden para que touch-target::after no genere scroll vertical fantasma.
 DataTable (components/ui/data-table.tsx, TanStack Table v9): useDataTableVisibility + useDataTable + DataTable + DataTableColumnsMenu. Menú "Columnas" en la barra para ocultar columnas, recordado por tabla; dos tablas con las mismas columnas comparten una visibilidad. loadingRows para el estado de carga. La vista sigue filtrando y paginando. Encabezado igual al resto (eyebrow sobre bg-muted/50); celda de acciones con py-0. En uso en Plantilla y Categorías.
-TapMenu (components/ui/tap-menu.tsx, sobre DropdownMenu de Radix): acciones rápidas, solo escritorio. Botón transparente como la lupa del header, con un + que gira a × y abre de 3 a 6 filas-tarjeta (ícono, nombre, description y shortcut opcionales) debajo, alineadas a la derecha, con la pantalla desenfocada salvo un hueco sobre el botón. Filas entran cada 35 ms y salen juntas en 150 ms; sin movimiento con reduced motion. Montado en el header por QuickActions (components/quick-actions.tsx): cada workspace define sus acciones y cada una abre su modal en la página actual; la primera vez lo explica un TourPopover. Actas, incumplimientos, retardos y omisiones se capturan solo desde su asistente (Incidencias): sus páginas de Registros ya no tienen botón de crear. Para listas largas, casillas o submenús, DropdownMenu.
+TapMenu (components/ui/tap-menu.tsx, sobre DropdownMenu de Radix): acciones rápidas, solo escritorio. Botón transparente como la lupa del header, con un + que gira a × y abre de 3 a 6 filas-tarjeta (ícono, nombre, description y shortcut opcionales) debajo, alineadas a la derecha, con la pantalla desenfocada salvo un hueco sobre el botón. Filas entran una tras otra (un cuarto de --motion-menu-duration) con el resorte rápido y salen juntas en 150 ms; sin movimiento con reduced motion. Montado en el header por QuickActions (components/quick-actions.tsx): cada workspace define sus acciones y cada una abre su modal en la página actual; la primera vez lo explica un TourPopover. Actas, incumplimientos, retardos y omisiones se capturan solo desde su asistente (Incidencias): sus páginas de Registros ya no tienen botón de crear. Para listas largas, casillas o submenús, DropdownMenu.
 Spinner (components/ui/spinner.tsx): único indicador de carga. Cuadrícula 3×3 que se llena y vacía en orden de dither, en currentColor; es un SVG y toma el tamaño de ícono (size-4 por defecto, el de los íconos dentro de Button). Sin label es decorativo; con label se anuncia. Button loading ya lo usa. No usar Loader2/LoaderCircle con animate-spin. Excepciones: recargar (RefreshCw), SaveStatus y NoticeIcon.
 Barras internas (SectionNavLayout, ModalNavLayout, Novedades): apartados siempre en orden alfabético A-Z; lo ordena el componente, no el arreglo.
 Ajustes es un modal (ResponsiveShell 2xl + ModalNavLayout, components/content/settings/settings-dialog.tsx), no una página: lo abre abrirAjustes() de lib/ajustes.ts; /ajustes redirige al inicio con el modal abierto. Dentro, los grupos no llevan tarjeta y las ayudas son de una frase corta o ninguna.
@@ -263,7 +263,7 @@ Card (components/ui/card.tsx): bg-card, hairline, rounded-xl (12px) y --card-sha
 ✅ Haz
 Superficies neutras de la paleta activa (background, card, popover); el texto sale de foreground y muted-foreground.
 
-Color con función: primario para acciones, contenedor tonal para lo seleccionado, semánticos para estados.
+Color con función: primario para acciones, selección elevada (.ui-seleccion) para lo seleccionado, semánticos para estados.
 
 Una sola forma de botón: rounded-md (8px) que se cierra a 4px al presionar.
 
@@ -301,7 +301,7 @@ No cargues las fuentes con <link> ni desde una API en tiempo de ejecución; usa 
 No uses --primary para texto largo ni para fills decorativos. Solo acciones primarias y estados seleccionados.
 
 6. Accesibilidad
-Hit area mínimo 44×44px en todo control interactivo (botones, nav, icon buttons). Se consigue vía line-height + min-height (o touch-target en controles compactos), nunca con padding vertical que rompa la regla de "padding solo horizontal".
+Hit area mínimo 44×44px al tacto en todo control interactivo (botones, nav, icon buttons); con mouse (pointer: fine) los controles miden 36px, por encima del mínimo de 24px de WCAG 2.5.8. Se consigue vía line-height + min-height (o touch-target en controles compactos), nunca con padding vertical que rompa la regla de "padding solo horizontal".
 
 Focus visible siempre: outline: 2px solid var(--ring); outline-offset: -1px; definido una sola vez en app/globals.css. No elimines el outline ni agregues clases de foco por componente.
 

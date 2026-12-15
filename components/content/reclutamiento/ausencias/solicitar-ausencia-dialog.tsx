@@ -2,10 +2,10 @@
 
 import { useId, useState } from "react"
 import { BadgeAlert } from "lucide-react"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Alert, AlertDescription, InlineError } from "@/components/ui/alert"
 import { ChoiceToggle } from "@/components/ui/choice-toggle"
 import { DateTextInput } from "@/components/ui/date-text-input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { hoyISO } from "@/lib/fechas"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
@@ -68,14 +68,12 @@ export function SolicitarAusenciaDialog({ open, onClose, onEnviada }: {
         <ChoiceToggle id={`${id}-tipo`} label="Tipo" value={borrador.tipo} options={TIPOS_AUSENCIA}
           onChange={tipo => cambiar({ tipo })} />
         <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-2">
-            <Label htmlFor={`${id}-inicio`}>Desde</Label>
+          <Field label="Desde">
             <DateTextInput id={`${id}-inicio`} value={borrador.inicio} onValueChange={inicio => cambiar({ inicio })} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor={`${id}-fin`}>Hasta</Label>
+          </Field>
+          <Field label="Hasta">
             <DateTextInput id={`${id}-fin`} value={borrador.fin} onValueChange={fin => cambiar({ fin })} />
-          </div>
+          </Field>
         </div>
 
         {parametros && requiereExcepcion(borrador, hoy, parametros.dias_anticipacion) && (
@@ -86,7 +84,7 @@ export function SolicitarAusenciaDialog({ open, onClose, onEnviada }: {
             </AlertDescription>
           </Alert>
         )}
-        {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+        <InlineError>{error}</InlineError>
 
         {parametros && (
           <section aria-labelledby={`${id}-politica`} className="space-y-1.5">

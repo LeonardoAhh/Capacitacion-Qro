@@ -68,7 +68,7 @@ export function EvaluatorPeople({
               return (
                 <li key={number} className={ROW}>
                   <EmployeeLine nombre={nombre} numero={number} detalle={employee?.puesto} />
-                  <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive"
+                  <Button destructive type="button" variant="ghost" size="icon"
                     disabled={pendingNumber !== null} onClick={() => removeEmployee(number)} aria-label={`Quitar asignación de ${nombre}`}>
                     <Trash2 aria-hidden="true" />
                   </Button>

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { ModalViews } from "@/components/ui/modal-views"
+import { InlineError } from "@/components/ui/alert"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { hoyISO } from "@/lib/fechas"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
@@ -72,7 +73,7 @@ export function NuevoCandidatoDialog({ open, candidatos, onClose, onCreado }: {
   }
 
   const cambiar = (cambios: DatosCandidato) => { setDatos(cambios); setError(null) }
-  const aviso = error && <p role="alert" className="text-body-sm text-destructive">{error}</p>
+  const aviso = <InlineError>{error}</InlineError>
 
   if (porPasos) {
     return (

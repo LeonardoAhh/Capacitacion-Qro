@@ -766,7 +766,7 @@ export interface FrogMascotProps {
 export function FrogMascot({
   state = "idle",
   size = 180,
-  name = "다리오",
+  name = "Darío",
   showTag = true,
   statusLabels,
   animate = true,

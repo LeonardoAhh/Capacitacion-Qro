@@ -14,8 +14,7 @@ import { folioExamen, formatFechaExamen, useHistorialExamenes } from "@/lib/hook
 import { HeaderSearch } from "@/components/ui/header-search"
 import { TabsToolbar } from "@/components/ui/tabs-toolbar"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableLoadingRows } from "@/components/ui/table"
 import { RemovedTableRow } from "@/components/ui/removed-item"
 import { examenHojaHref } from "@/components/content/examenes-tabs"
 import { notify } from "@/lib/notify"
@@ -70,19 +69,7 @@ export default function HistorialExamenesContent() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {Array.from({ length: pageSize }, (_, index) => (
-                <TableRow key={index} aria-hidden="true" className="hover:bg-transparent">
-                  <TableCell>
-                    <Skeleton className="h-4 w-48 max-w-full" />
-                    <Skeleton className="mt-1.5 h-3.5 w-36 max-w-full" />
-                  </TableCell>
-                  <TableCell className="hidden w-44 md:table-cell"><Skeleton className="h-3.5 w-32" /></TableCell>
-                  <TableCell className="w-28"><Skeleton className="h-3.5 w-20" /></TableCell>
-                  <TableCell className="hidden w-44 lg:table-cell"><Skeleton className="h-3.5 w-32" /></TableCell>
-                  <TableCell className="hidden w-28 sm:table-cell"><Skeleton className="ml-auto h-3.5 w-8" /></TableCell>
-                  <TableCell className="w-14 px-1 text-center"><Skeleton className="mx-auto size-4 rounded-sm" /></TableCell>
-                </TableRow>
-              ))}
+              <TableLoadingRows rows={pageSize} columns={[undefined, "hidden w-44 md:table-cell", "w-28", "hidden w-44 lg:table-cell", "hidden w-28 text-right sm:table-cell", "w-14 px-1 text-center"]} />
             </TableBody>
           </Table>
         </Card>
@@ -130,7 +117,7 @@ export default function HistorialExamenesContent() {
                     <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{formatFechaExamen(ex.created_at)}</TableCell>
                     <TableCell className="hidden text-right text-body-sm text-foreground sm:table-cell">{ex.preguntas.length}</TableCell>
                     <TableCell className="px-1 text-center" onClick={event => event.stopPropagation()}>
-                      <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive"
+                      <Button destructive variant="ghost" size="icon"
                         aria-label={`Eliminar examen ${folio}`}
                         onClick={async () => {
                           const confirmed = await notify.confirm({

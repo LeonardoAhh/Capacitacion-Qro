@@ -3,6 +3,8 @@
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react"
 import { Label } from "@/components/ui/label"
+import { InlineError } from "@/components/ui/alert"
+import { Field } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -95,20 +97,18 @@ function CamposPregunta({ form, departamentos, update }: {
   form: PreguntaInsert; departamentos: readonly string[]; update: (field: keyof PreguntaInsert, value: string) => void
 }) {
   return <>
-    <div className="space-y-2">
-      <Label htmlFor="pregunta-departamento">Departamento</Label>
+    <Field label="Departamento" id="pregunta-departamento">
       <Select value={form.departamento} onValueChange={value => update("departamento", value)}>
         <SelectTrigger id="pregunta-departamento"><SelectValue placeholder="Falta el departamento" /></SelectTrigger>
         <SelectContent>
           {departamentos.map(dep => <SelectItem key={dep} value={dep}>{nombrePropio(dep)}</SelectItem>)}
         </SelectContent>
       </Select>
-    </div>
-    <div className="space-y-2">
-      <Label htmlFor="pregunta-texto">Pregunta</Label>
+    </Field>
+    <Field label="Pregunta">
       <Textarea id="pregunta-texto" rows={3} placeholder="Escribe la pregunta…" value={form.pregunta}
         onChange={event => update("pregunta", event.target.value)} />
-    </div>
+    </Field>
   </>
 }
 
@@ -200,7 +200,7 @@ function PreguntaAsistente({ departamentos, readOnly, onClose, onSave }: Pregunt
 
         {step === 3 && <RespuestaCorrecta form={form} update={update} legend={form.pregunta} />}
 
-        {error && <p role="alert" className="-mt-2 text-body-sm text-destructive">{error}</p>}
+        <InlineError className="-mt-2">{error}</InlineError>
       </div>
       </ModalViews>
       <ModalFooter onCancel={step === 1 ? onClose : () => goTo(step === 3 ? 2 : 1)}

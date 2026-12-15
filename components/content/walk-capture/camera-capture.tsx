@@ -98,15 +98,15 @@ export function CameraCapture({ area, onAreaChange, total, ultima, onShot, onNot
       {vistaPermiso ? <CameraPermission vista={vistaPermiso} onClose={onClose} onFallback={onFallback}
         onPrimary={() => vistaPermiso === "explicar" ? setSolicitada(true) : setIntento(n => n + 1)} /> : <>
       {/* Destello breve al disparar; con movimiento reducido no se muestra. */}
-      <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 bg-foreground transition-opacity duration-(--motion-fast-duration) motion-reduce:hidden",
+      <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 bg-foreground transition-opacity duration-(--motion-fast-duration)",
         destello ? "opacity-70" : "opacity-0")} />
 
       <div className="relative z-10 flex items-center justify-between gap-3 px-4 safe-top-content">
-        <Button ref={cerrarRef} type="button" variant="outline" size="sm" className="w-(--control-height-sm) shrink-0 px-0" onClick={onClose} aria-label="Cerrar cámara">
+        <Button ref={cerrarRef} type="button" variant="outline" size="icon-sm" className="shrink-0" onClick={onClose} aria-label="Cerrar cámara">
           <X aria-hidden="true" />
         </Button>
         {linterna.disponible && (
-          <Button type="button" variant="outline" size="sm" className="w-(--control-height-sm) shrink-0 px-0" aria-pressed={linterna.encendida}
+          <Button type="button" variant="outline" size="icon-sm" className="shrink-0" aria-pressed={linterna.encendida}
             aria-label={linterna.encendida ? "Apagar linterna" : "Encender linterna"} onClick={() => void alternarLinterna()}>
             {linterna.encendida ? <Flashlight aria-hidden="true" /> : <FlashlightOff aria-hidden="true" />}
           </Button>
@@ -145,8 +145,7 @@ export function CameraCapture({ area, onAreaChange, total, ultima, onShot, onNot
               <Pista texto={dictado.escuchando ? "Detener dictado" : "Dictar nota"}><Button
                 type="button"
                 variant={dictado.escuchando ? "destructive" : "outline"}
-                size="sm"
-                className="w-(--control-height-sm) px-0"
+                size="icon-sm"
                 aria-pressed={dictado.escuchando}
                 aria-label={dictado.escuchando ? "Detener dictado" : "Dictar nota para la última foto"}
                 onClick={dictado.alternar}

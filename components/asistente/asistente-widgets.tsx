@@ -106,7 +106,7 @@ function BotonExportar({ spec }: { spec: AsistenteExportacion }) {
       type="button"
       onClick={() => void manejarClick()}
       disabled={estado === "loading"}
-      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-body-sm font-medium text-foreground transition-colors duration-(--motion-fast-duration) hover:border-input hover:bg-muted disabled:opacity-60"
+      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-body-sm font-medium text-foreground transition-colors duration-(--motion-fast-duration) hover:border-input hover:bg-row-hover disabled:opacity-60"
     >
       {estado === "loading" ? (
         <Spinner className="size-3.5" />
@@ -145,7 +145,7 @@ export function AccesosRespuesta({
           key={action.href}
           type="button"
           onClick={() => onNavigate(action.href)}
-          className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-body-sm text-foreground transition-colors duration-(--motion-fast-duration) hover:border-input hover:bg-muted"
+          className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-body-sm text-foreground transition-colors duration-(--motion-fast-duration) hover:border-input hover:bg-row-hover"
         >
           <span>{action.label}</span>
           <ArrowUpRight className="size-3.5 text-muted-foreground" aria-hidden="true" />

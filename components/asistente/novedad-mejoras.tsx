@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 import { IconoRana } from "./icono-rana"
 import { NovedadConversada, type TemaConversado } from "./novedad-conversada"
 
-/** Arriba a la derecha: el +, 다리오 (marcado) y la campana. */
+/** Arriba a la derecha: el +, Darío (marcado) y la campana. */
 function MuestraBotones() {
   const boton = "grid size-8 place-items-center rounded-md text-muted-foreground"
   return (
@@ -102,7 +102,7 @@ const TEMAS: readonly TemaConversado[] = [
   {
     id: "asistente",
     icon: IconoRana,
-    titulo: "다리오 arriba",
+    titulo: "Darío arriba",
     pregunta: "¿Dónde quedó la rana?",
     respuesta: "Ahora estoy arriba, junto a la campana. Tócame y me abro a un lado sin tapar tu página.",
     entrega: <MuestraBotones />,
@@ -150,7 +150,7 @@ const TEMAS: readonly TemaConversado[] = [
   },
 ]
 
-/** Novedad del 7 de diciembre: mejoras del sistema contadas por 다리오, con ejemplos que se pueden tocar. */
+/** Novedad del 7 de diciembre: mejoras del sistema contadas por Darío, con ejemplos que se pueden tocar. */
 export function NovedadMejoras({ onProbar }: { onProbar: (consulta?: string) => void }) {
   return <NovedadConversada etiqueta="Mejoras" temas={TEMAS} onProbar={onProbar} />
 }

@@ -34,7 +34,7 @@ export function AsistenteMensajes({
   const ultimaPregunta = [...messages].reverse().find(m => m.role === "user")?.id
 
   return (
-    <ol aria-label="Conversación con 다리오" className="flex flex-col px-1 py-2">
+    <ol aria-label="Conversación con Darío" className="flex flex-col px-1 py-2">
       <AnimatePresence initial={false}>
         {messages.map((msg, index) => {
           const isUser = msg.role === "user"

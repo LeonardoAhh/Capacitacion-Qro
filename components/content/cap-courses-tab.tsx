@@ -4,20 +4,17 @@ import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useMemo } from "react"
 import { EllipsisVertical, Pencil, Plus } from "lucide-react"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { SectionNavFiltros } from "@/components/ui/section-nav-layout"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { cn } from "@/lib/utils"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableLoadingRows } from "@/components/ui/table"
 import { CapCourseDetailView } from "@/components/content/cap-course-detail-view"
 import type { Course, Position, PositionCourse, Employee, EmployeeCourse } from "@/lib/hooks"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const PAGE_SIZE = 12
-const SKELETON_COURSE_WIDTHS = ["w-64", "w-48", "w-72", "w-52", "w-40", "w-56"] as const
 
 interface CapCoursesTabProps {
   courses: Course[]
@@ -44,20 +41,7 @@ function CoursesTableSkeleton({ rows = PAGE_SIZE }: { rows?: number }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {Array.from({ length: rows }, (_, index) => (
-            <TableRow key={index} aria-hidden="true" className="hover:bg-transparent">
-              <TableCell>
-                <Skeleton className={cn("h-4 max-w-full", SKELETON_COURSE_WIDTHS[index % SKELETON_COURSE_WIDTHS.length])} />
-                <Skeleton className="mt-1.5 h-3.5 w-24 sm:hidden" />
-              </TableCell>
-              <TableCell className="hidden w-40 sm:table-cell">
-                <Skeleton className="h-3.5 w-20" />
-              </TableCell>
-              <TableCell className="hidden w-24 md:table-cell">
-                <Skeleton className="ml-auto h-3.5 w-10" />
-              </TableCell>
-            </TableRow>
-          ))}
+          <TableLoadingRows rows={rows} columns={[undefined, "hidden w-40 sm:table-cell", "hidden w-24 text-right md:table-cell"]} />
         </TableBody>
       </Table>
     </Card>
@@ -97,7 +81,7 @@ export function CapCoursesTab({
           {!isReadOnly && (
             <SectionNavFiltros>
               <div className="@container flex items-center justify-end gap-2">
-                <Button size="sm" className="touch-target" onClick={onNewCourse} aria-label="Nuevo curso">
+                <Button size="sm" onClick={onNewCourse} aria-label="Nuevo curso">
                   <Plus aria-hidden="true" />
                   <span className="hidden @3xl:inline">Nuevo curso</span>
                 </Button>
@@ -158,7 +142,7 @@ export function CapCoursesTab({
                         <TableCell className="px-1 py-0 text-center" onClick={event => event.stopPropagation()}>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={`Más opciones para ${nombrePropio(course.name)}`}>
+                              <Button variant="ghost" size="icon" aria-label={`Más opciones para ${nombrePropio(course.name)}`}>
                                 <EllipsisVertical aria-hidden="true" />
                               </Button>
                             </DropdownMenuTrigger>

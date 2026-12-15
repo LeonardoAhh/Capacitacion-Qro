@@ -10,11 +10,11 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalViews } from "@/components/ui/modal-views"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { RecordDialogNavigation } from "@/components/ui/record-dialog"
 import DesempenoPrint from "@/components/content/desempeno-print"
 import { useFirmasEvaluacion } from "@/lib/desempeno/firmas"
@@ -316,7 +316,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
   const confirmReady = typed.trim() === CONFIRM_WORD
 
   return (
-    <TooltipProvider>
+    <>
       <ResponsiveShell
         open
         onClose={close}
@@ -333,8 +333,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
               <p className="text-body-md text-muted-foreground">
                 Se eliminará la evaluación <span className="font-medium text-foreground">{etiquetaPeriodo(deletingTarget)}</span> de {heading}. No se puede deshacer.
               </p>
-              <div className="space-y-2">
-                <Label htmlFor={confirmId}>Escribe {CONFIRM_WORD}</Label>
+              <Field label={<>Escribe {CONFIRM_WORD}</>}>
                 <Input
                   id={confirmId}
                   value={typed}
@@ -345,7 +344,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
                   maxLength={CONFIRM_WORD.length}
                   onChange={event => setTyped(event.target.value.toUpperCase())}
                 />
-              </div>
+              </Field>
             </div>
           ) : (
             <div>
@@ -456,11 +455,11 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
                               </IconAction>
                               {canEdit && (
                                 <IconAction label="Eliminar">
-                                  <Button
+                                  <Button destructive
                                     type="button"
                                     variant="ghost"
-                                    size="sm"
-                                    className="w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive focus-inset"
+                                    size="icon-sm"
+                                    className="focus-inset"
                                     aria-label={`Eliminar: ${periodoLabel}`}
                                     onClick={() => { setTyped(""); setDeletingTarget(ev) }}
                                   >
@@ -519,6 +518,6 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
         </div>,
         document.body,
       )}
-    </TooltipProvider>
+    </>
   )
 }

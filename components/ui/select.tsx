@@ -20,7 +20,7 @@ const SelectValue = SelectPrimitive.Value
  */
 const TRIGGER_VARIANTS = {
   default: "ui-field w-full border border-input bg-card px-3 hover:border-muted-foreground",
-  ghost: "w-auto border border-transparent bg-transparent px-2 hover:bg-accent/60 data-[state=open]:bg-accent/70",
+  ghost: "w-auto border border-transparent bg-transparent px-2 hover:bg-row-hover data-[state=open]:bg-row-hover",
 } as const
 
 /**
@@ -125,7 +125,7 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex min-h-(--menu-item-height) w-full cursor-pointer select-none items-center rounded-md py-1.5 pl-2 pr-8 outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[state=checked]:font-medium data-[state=checked]:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex min-h-(--menu-item-height) w-full cursor-pointer select-none items-center rounded-md py-1.5 pl-2 pr-8 outline-none transition-colors focus:bg-row-hover focus:text-foreground data-[state=checked]:font-medium data-[state=checked]:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}
     {...props}

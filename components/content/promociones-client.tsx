@@ -23,7 +23,7 @@ export default function PromocionesClient() {
           <BadgeAlert className="size-4 shrink-0" aria-hidden="true" />
           <AlertDescription>Error al cargar datos: {error}</AlertDescription>
         </div>
-        <Button type="button" variant="outline" size="sm" className="touch-target shrink-0" onClick={() => { void recargar() }}>
+        <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => { void recargar() }}>
           Reintentar
         </Button>
       </Alert>

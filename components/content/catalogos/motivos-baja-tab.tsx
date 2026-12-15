@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useId, useState } from "react"
 import { Badge } from "@/components/ui/badge"
+import { InlineError } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ErrorState } from "@/components/ui/error-state"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SkeletonList } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
@@ -70,7 +72,7 @@ export function MotivosBajaTab() {
                 <Table className="table-fixed">
                   <caption className="sr-only">Motivos de {tipo}</caption>
                   <TableHeader>
-                    <TableRow className="hover:bg-transparent">
+                    <TableRow>
                       <TableHead scope="col">Motivo</TableHead>
                       <TableHead scope="col" className="w-28">Estado</TableHead>
                     </TableRow>
@@ -163,17 +165,15 @@ function MotivoBajaDialog({ motivo, tipos, siguienteOrden, onClose, onGuardado }
       <ModalHeader title={titulo} onClose={cerrar}
         aside={nuevo ? undefined : <SaveStatus status={error ? "error" : autosave.status} error={error ?? undefined} />} />
       <ModalBody className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor={`${id}-tipo`}>Tipo de baja</Label>
+        <Field label="Tipo de baja">
           <Input id={`${id}-tipo`} list={`${id}-tipos`} autoComplete="off" maxLength={60} value={datos.tipo}
             onChange={event => cambiar({ tipo: event.target.value })} />
-          <datalist id={`${id}-tipos`}>{tipos.map(t => <option key={t} value={t} />)}</datalist>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor={`${id}-motivo`}>Motivo</Label>
+        </Field>
+        <datalist id={`${id}-tipos`}>{tipos.map(t => <option key={t} value={t} />)}</datalist>
+        <Field label="Motivo">
           <Input id={`${id}-motivo`} autoComplete="off" maxLength={120} value={datos.motivo}
             onChange={event => cambiar({ motivo: event.target.value })} />
-        </div>
+        </Field>
         {!nuevo && (
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
@@ -183,7 +183,7 @@ function MotivoBajaDialog({ motivo, tipos, siguienteOrden, onClose, onGuardado }
             <Switch id={`${id}-activo`} checked={datos.activo} onCheckedChange={activo => cambiar({ activo })} aria-describedby={`${id}-activo-ayuda`} />
           </div>
         )}
-        {nuevo && error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+        {nuevo && <InlineError>{error}</InlineError>}
       </ModalBody>
       {nuevo && <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} confirmLabel="Agregar" saving={guardando} />}
     </ResponsiveShell>

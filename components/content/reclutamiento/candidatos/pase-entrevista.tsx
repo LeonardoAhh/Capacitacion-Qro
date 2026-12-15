@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Copy, Download, Share2 } from "lucide-react"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { formatDiaCompleto } from "@/components/ui/month-calendar"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -50,7 +51,7 @@ export function PaseEntrevista({ candidato, reclutador }: { candidato: Candidato
   }, [candidato.nombre, candidato.puesto, candidato.fecha_cita, reclutador])
 
   if (!reclutador) return <p className="text-body-md text-muted-foreground">Asigna un reclutador al candidato para generar su pase.</p>
-  if (error) return <p role="alert" className="text-body-md text-destructive">{error}</p>
+  if (error) return <InlineError>{error}</InlineError>
 
   const archivoPng = imagen && new File([imagen.blob], archivo, { type: "image/png" })
   const puedeCompartir = Boolean(archivoPng && navigator.canShare?.({ files: [archivoPng] }))

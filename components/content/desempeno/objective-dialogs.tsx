@@ -4,7 +4,8 @@ import { useId, useState } from "react"
 import { Trash2 } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { InlineError } from "@/components/ui/alert"
+import { Field } from "@/components/ui/field"
 import { ModalViews } from "@/components/ui/modal-views"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SaveStatus } from "@/components/ui/save-status"
@@ -167,8 +168,7 @@ export function ObjectiveFormDialog({
           </p>
         ) : (
           <div className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor={descId}>Descripción del objetivo SMART</Label>
+            <Field label="Descripción del objetivo SMART">
               <Textarea
                 id={descId}
                 rows={4}
@@ -184,9 +184,8 @@ export function ObjectiveFormDialog({
                 aria-invalid={Boolean(error?.includes("descripción")) || undefined}
                 autoFocus={!editando}
               />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor={metaId}>Meta esperada</Label>
+            </Field>
+            <Field label="Meta esperada" hint="Aparece en la columna Objetivo al evaluar y al imprimir el formato.">
               <Input
                 id={metaId}
                 value={resultado}
@@ -205,10 +204,7 @@ export function ObjectiveFormDialog({
                 disabled={saving}
                 aria-invalid={Boolean(error?.includes("meta")) || undefined}
               />
-              <p className="text-body-sm text-muted-foreground">
-                Aparece en la columna Objetivo al evaluar y al imprimir el formato.
-              </p>
-            </div>
+            </Field>
           </div>
         )}
       </ModalViews>
@@ -327,8 +323,7 @@ export function PrepareYearDialog({
         className="flex min-h-0 flex-1 flex-col"
       >
         <ModalBody className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="objetivos-anio-destino">Año nuevo</Label>
+          <Field label="Año nuevo">
             <Input
               id="objetivos-anio-destino"
               type="number"
@@ -339,9 +334,8 @@ export function PrepareYearDialog({
               onChange={event => setAnioDestino(event.target.value)}
               disabled={saving}
             />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="objetivos-anio-origen">Base inicial</Label>
+          </Field>
+          <Field label="Base inicial" id="objetivos-anio-origen" hint={<>Los puestos que ya tengan objetivos en {destinoValido ? destinoNum : "ese año"} no se sobrescriben.</>}>
             <Select value={anioOrigen} onValueChange={setAnioOrigen} disabled={saving}>
               <SelectTrigger id="objetivos-anio-origen">
                 <SelectValue placeholder="Selecciona un año base" />
@@ -355,14 +349,11 @@ export function PrepareYearDialog({
                 <SelectItem value="vacio">Empezar sin copiar (heredar por puesto)</SelectItem>
               </SelectContent>
             </Select>
-            <p className="text-body-sm text-muted-foreground">
-              Los puestos que ya tengan objetivos en {destinoValido ? destinoNum : "ese año"} no se sobrescriben.
-            </p>
-          </div>
+          </Field>
           {mismosAnios && (
-            <p role="alert" className="text-body-sm text-destructive">
+            <InlineError>
               Elige un año destino distinto al año de origen.
-            </p>
+            </InlineError>
           )}
         </ModalBody>
         <ModalFooter

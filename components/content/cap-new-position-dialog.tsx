@@ -3,7 +3,7 @@
 import { useId, useState } from "react"
 import { Trash2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { ModalViews } from "@/components/ui/modal-views"
 import { SaveStatus } from "@/components/ui/save-status"
@@ -129,8 +129,7 @@ export function CapNewPositionDialog({
           </p>
         ) : (
           <div className="space-y-4">
-            <div className="min-w-0 space-y-2">
-              <Label htmlFor={nameId}>Nombre del puesto</Label>
+            <Field label="Nombre del puesto">
               <Input
                 id={nameId}
                 placeholder="Ej. Operador de producción"
@@ -144,34 +143,32 @@ export function CapNewPositionDialog({
                 }}
                 aria-invalid={Boolean(error?.includes("nombre")) || undefined}
               />
-            </div>
-            <div className="min-w-0 space-y-2">
-              <Label id={departmentId}>Departamento</Label>
+            </Field>
+            <Field label="Departamento" id={departmentId}>
               <Select value={deptId} onValueChange={value => {
                 setDeptId(value)
                 if (editando) guardarCambios({ name, deptId: value, tipo })
               }}>
-                <SelectTrigger aria-labelledby={departmentId} aria-invalid={error === "Falta el departamento" || undefined}>
+                <SelectTrigger id={departmentId} aria-invalid={error === "Falta el departamento" || undefined}>
                   <SelectValue placeholder="Selecciona departamento" />
                 </SelectTrigger>
                 <SelectContent matchTriggerWidth>
                   {departments.map(d => <SelectItem key={d.id} value={d.id}>{nombrePropio(d.name)}</SelectItem>)}
                 </SelectContent>
               </Select>
-            </div>
-            <div className="min-w-0 space-y-2">
-              <Label id={tipoId}>Tipo de evaluación</Label>
+            </Field>
+            <Field label="Tipo de evaluación" id={tipoId}>
               <Select value={tipo} onValueChange={value => {
                 const siguiente = value as TipoDesempeno
                 setTipoElegido(siguiente)
                 if (editando) guardarCambios({ name, deptId, tipo: siguiente })
               }}>
-                <SelectTrigger aria-labelledby={tipoId}><SelectValue /></SelectTrigger>
+                <SelectTrigger id={tipoId}><SelectValue /></SelectTrigger>
                 <SelectContent matchTriggerWidth>
                   {TIPOS.map(valor => <SelectItem key={valor} value={valor}>{TIPO_LABEL[valor]}</SelectItem>)}
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
             {renombra && empleadosConPuesto > 0 && (
               <p role="status" className="rounded-md bg-muted p-3 text-body-sm text-muted-foreground">
                 {empleadosConPuesto === 1 ? "El empleado con este puesto pasará" : `Los ${empleadosConPuesto} empleados con este puesto pasarán`} al nombre nuevo y conservarán sus cursos requeridos.

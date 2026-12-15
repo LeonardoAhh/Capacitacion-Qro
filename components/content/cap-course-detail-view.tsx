@@ -8,9 +8,8 @@ import { Card } from "@/components/ui/card"
 import { Badge, type BadgeProps } from "@/components/ui/badge"
 import { useHeaderTrail } from "@/components/ui/header-trail"
 import { HeaderSearch } from "@/components/ui/header-search"
-import { Skeleton } from "@/components/ui/skeleton"
 import { SummaryStrip } from "@/components/ui/summary-strip"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSortButton, tableAriaSort, type TableSortDirection } from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSortButton, tableAriaSort, type TableSortDirection, TableLoadingRows } from "@/components/ui/table"
 import { empleadosAsignadosAlCurso } from "@/lib/capacitacion/course-metrics"
 import { formatDate } from "@/lib/hooks/useNuevoIngreso"
 import type { Course, Position, PositionCourse, Employee, EmployeeCourse } from "@/lib/hooks"
@@ -112,15 +111,7 @@ export function CapCourseDetailView({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {Array.from({ length: 6 }, (_, index) => (
-                <TableRow key={index} aria-hidden="true" className="hover:bg-transparent">
-                  <TableCell><Skeleton className="h-4 w-48 max-w-full" /></TableCell>
-                  <TableCell className="hidden md:table-cell"><Skeleton className="h-3.5 w-36 max-w-full" /></TableCell>
-                  <TableCell className="hidden w-28 sm:table-cell"><Skeleton className="h-3.5 w-20" /></TableCell>
-                  <TableCell className="hidden w-36 sm:table-cell"><Skeleton className="ml-auto h-3.5 w-8" /></TableCell>
-                  <TableCell className="w-28"><Skeleton className="h-6 w-20 rounded-md" /></TableCell>
-                </TableRow>
-              ))}
+              <TableLoadingRows rows={6} columns={[undefined, "hidden md:table-cell", "hidden w-28 sm:table-cell", "hidden w-36 text-right sm:table-cell", "w-28"]} />
             </TableBody>
           </Table>
         </Card>

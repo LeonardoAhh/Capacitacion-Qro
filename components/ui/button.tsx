@@ -18,11 +18,11 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive text-destructive-foreground ui-hover-destructive ui-raised",
         outline:
-          "border border-border bg-card ui-raised-soft hover:border-input hover:bg-accent hover:text-accent-foreground",
+          "border border-border bg-card ui-raised-soft hover:border-input hover:bg-row-hover hover:text-foreground",
         // Tonal de M3 Expressive: el primario apenas tintado, para la acción que sigue a la principal.
         secondary:
           "bg-primary-container text-primary-text hover:bg-primary-container-hover",
-        ghost: "hover:bg-accent hover:text-accent-foreground active:bg-secondary",
+        ghost: "hover:bg-row-hover hover:text-foreground active:bg-secondary",
         link: "text-primary-text underline-offset-4 hover:underline",
       },
       size: {
@@ -36,10 +36,17 @@ const buttonVariants = cva(
         // Ícono cuadrado en pantallas chicas; desde lg, ícono + texto. El <span> del texto queda como
         // nombre accesible (sr-only) mientras no se ve, así no hace falta aria-label.
         "icon-sm-label": "relative touch-target h-(--control-height-sm) w-(--control-height-sm) text-body-md max-lg:[&>span]:sr-only lg:w-auto lg:px-3",
-        marketing: "h-11 px-3.5 text-body-md",
-        nav: "relative touch-target h-9 px-1.5 text-body-md",
+      },
+      // Borrar o quitar: rojo con texto; con solo ícono, gris que se vuelve rojo al pasar (design.md).
+      destructive: {
+        true: "text-destructive hover:text-destructive",
       },
     },
+    compoundVariants: [
+      // Los botones de solo ícono transparentes van en gris y toman el texto al pasar el mouse.
+      { variant: "ghost", size: ["icon", "icon-sm", "icon-sm-label"], className: "text-muted-foreground" },
+      { destructive: true, size: ["icon", "icon-sm"], className: "text-muted-foreground hover:text-destructive" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -59,8 +66,8 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, loading = false, children, ...props }, ref) => {
-    const classes = cn(buttonVariants({ variant, size, className }))
+  ({ className, variant, size, destructive, asChild = false, loading = false, children, ...props }, ref) => {
+    const classes = cn(buttonVariants({ variant, size, destructive, className }))
     if (asChild) return <Slot className={classes} ref={ref} {...props}>{children}</Slot>
     return (
       <button

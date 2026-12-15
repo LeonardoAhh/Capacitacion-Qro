@@ -5,7 +5,7 @@ import { BadgeCheck, CircleDashed, BadgeAlert, EllipsisVertical, Pencil } from "
 import { Button } from "@/components/ui/button"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmptyRow } from "@/components/ui/table"
 import { TruncatedText } from "@/components/ui/truncated-text"
 import { RemovedTableRow } from "@/components/ui/removed-item"
 import { cn } from "@/lib/utils"
@@ -142,11 +142,9 @@ export function DncNeedsTable({ necesidades, puestos, departmentName, anio, canE
         <DncTableHeader canEdit={canEdit} />
         <TableBody>
           {necesidades.length === 0 && (
-            <TableRow className="hover:bg-transparent">
-              <TableCell colSpan={canEdit ? 9 : 8} className="py-10 text-center text-body-md normal-case text-muted-foreground">
-                Aún no hay necesidades registradas en este departamento.
-              </TableCell>
-            </TableRow>
+            <TableEmptyRow colSpan={canEdit ? 9 : 8} ilustracion="carpeta">
+              Aún no hay necesidades registradas en este departamento.
+            </TableEmptyRow>
           )}
           {necesidades.map(necesidad => necesidad.id === removingId ? (
             <RemovedTableRow key={necesidad.id} colSpan={canEdit ? 9 : 8} label="Necesidad eliminada" onDone={() => onRemoved?.(necesidad.id)} />

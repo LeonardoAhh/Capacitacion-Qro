@@ -332,7 +332,7 @@ export function CapHistorialTab({
         return (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={`Más opciones para ${nombrePropio(emp.nombre)}`}>
+              <Button variant="ghost" size="icon" aria-label={`Más opciones para ${nombrePropio(emp.nombre)}`}>
                 <EllipsisVertical aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>

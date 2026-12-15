@@ -48,7 +48,7 @@ function HojaSkeleton() {
 
       <div aria-hidden="true" className="grid gap-3">
         <span className={SECTION_TITLE}>Datos del examen</span>
-        <Card className="grid grid-cols-2 gap-x-6 gap-y-4 p-4 dense:gap-y-3 dense:p-3 sm:grid-cols-4">
+        <Card className="grid grid-cols-2 gap-x-6 gap-y-4 p-(--card-padding) dense:gap-y-3 sm:grid-cols-4">
           {["w-12", "w-12", "w-32", "w-10"].map((width, index) => (
             <div key={index} className="grid gap-1.5">
               <Skeleton className="h-3.5 w-24" />
@@ -160,7 +160,6 @@ export function ExamenHojaRespuestasPage({ id }: { id: string }) {
             <Button
               type="button"
               size="sm"
-              className="touch-target"
               onClick={() => {
                 void cargar(true).catch(() => {
                   setEstado({ status: "missing", message: "No se pudo cargar el examen.", retryable: true })
@@ -170,7 +169,7 @@ export function ExamenHojaRespuestasPage({ id }: { id: string }) {
               Reintentar
             </Button>
           )}
-          <Button asChild variant="outline" size="sm" className="touch-target"><Link href={EXAMENES_HISTORIAL_HREF}>Volver al historial</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link href={EXAMENES_HISTORIAL_HREF}>Volver al historial</Link></Button>
         </div>
       </Alert>
     )
@@ -189,7 +188,7 @@ export function ExamenHojaRespuestasPage({ id }: { id: string }) {
 
       <section aria-labelledby="hoja-datos" className="grid gap-3">
         <h3 id="hoja-datos" className={SECTION_TITLE}>Datos del examen</h3>
-        <Card asChild className="grid grid-cols-2 gap-x-6 gap-y-4 p-4 dense:gap-y-3 dense:p-3 sm:grid-cols-4"><dl>
+        <Card asChild className="grid grid-cols-2 gap-x-6 gap-y-4 p-(--card-padding) dense:gap-y-3 sm:grid-cols-4"><dl>
           <Dato label="Categoría actual" value={examen.categoria_actual || "-"} />
           <Dato label="Categoría destino" value={examen.categoria_destino || "-"} />
           <Dato label="Fecha" value={formatFechaExamen(examen.created_at)} />

@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Cajetin } from "@/components/ui/cajetin"
 import { Button } from "@/components/ui/button"
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { formatDiaCompleto } from "@/components/ui/month-calendar"
 import { RecordDialog, type RecordDialogSection } from "@/components/ui/record-dialog"
 import { RECORD_FIELDS_INLINE, RecordField } from "@/components/ui/record-field"
@@ -49,12 +49,11 @@ function Contratar({ candidato, onContratar }: { candidato: Candidato; onContrat
       <p className="text-body-md text-muted-foreground">
         Elige al empleado con el que quedó {nombrePropio(candidato.nombre)}. Pasa a Contratado con su número y su fecha de ingreso.
       </p>
-      <div className="space-y-2">
-        <Label htmlFor="contratar-empleado">Empleado</Label>
+      <Field label="Empleado">
         <Combobox id="contratar-empleado" modal options={opciones} value={numero} onSelect={setNumero}
           placeholder="Busca por número o nombre" searchLabel="Buscar empleado" idleLabel="Escribe al menos 2 letras o números."
           onQueryChange={texto => void buscar(texto)} loading={buscando} />
-      </div>
+      </Field>
       <Button type="button" disabled={!numero || guardando} onClick={async () => {
         if (!numero) return
         setGuardando(true)

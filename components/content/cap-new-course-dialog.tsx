@@ -3,7 +3,7 @@
 import React, { useId, useState } from "react"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import {
   Select,
   SelectContent,
@@ -69,8 +69,7 @@ export function CapNewCourseDialog({ open, saving, onClose, onSave }: CapNewCour
       />
 
       <ModalBody className="space-y-4">
-        <div className="min-w-0 space-y-2">
-          <Label htmlFor={nameId}>Nombre del curso</Label>
+        <Field label="Nombre del curso">
           <Input
             id={nameId}
             data-testid="new-course-name-input"
@@ -80,13 +79,12 @@ export function CapNewCourseDialog({ open, saving, onClose, onSave }: CapNewCour
             onKeyDown={e => { if (e.key === 'Enter') handleConfirm() }}
             aria-invalid={error?.startsWith("El nombre") || undefined}
           />
-        </div>
+        </Field>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="min-w-0 space-y-2">
-            <Label id={typeId}>Tipo de curso</Label>
+          <Field label="Tipo de curso" id={typeId}>
             <Select value={tipo} onValueChange={setTipo}>
-              <SelectTrigger data-testid="new-course-tipo-select" aria-labelledby={typeId}>
+              <SelectTrigger id={typeId} data-testid="new-course-tipo-select">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent matchTriggerWidth>
@@ -95,10 +93,9 @@ export function CapNewCourseDialog({ open, saving, onClose, onSave }: CapNewCour
                 ))}
               </SelectContent>
             </Select>
-          </div>
+          </Field>
 
-          <div className="min-w-0 space-y-2">
-            <Label htmlFor={durationId}>Duración (horas)</Label>
+          <Field label="Duración (horas)">
             <Input
               id={durationId}
               data-testid="new-course-duration-input"
@@ -112,7 +109,7 @@ export function CapNewCourseDialog({ open, saving, onClose, onSave }: CapNewCour
               onKeyDown={e => { if (e.key === 'Enter') handleConfirm() }}
               aria-invalid={error?.startsWith("La duración") || undefined}
             />
-          </div>
+          </Field>
         </div>
       </ModalBody>
 

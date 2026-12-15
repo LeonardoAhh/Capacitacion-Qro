@@ -77,7 +77,7 @@ export function RegistrosPorDiaPage({ config, numeroEmpleado }: RegistrosPorDiaP
           <BadgeAlert className="size-4" aria-hidden="true" />
           <AlertDescription>{error}</AlertDescription>
           <div>
-            <Button type="button" variant="outline" size="sm" className="touch-target" onClick={() => void load()}>Reintentar</Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => void load()}>Reintentar</Button>
           </div>
         </Alert>
       ) : records.length === 0 ? (

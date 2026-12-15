@@ -100,7 +100,7 @@ function MenuFila({ nombre, onEditar }: { nombre: string; onEditar: () => void }
     <TableCell className="px-1 py-0 text-center" onClick={event => event.stopPropagation()}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={`Más opciones para ${nombre}`}>
+          <Button variant="ghost" size="icon" aria-label={`Más opciones para ${nombre}`}>
             <EllipsisVertical aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>

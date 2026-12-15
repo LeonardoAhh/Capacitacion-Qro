@@ -26,8 +26,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableLoadingRows } from "@/components/ui/table"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { cn } from "@/lib/utils"
 
@@ -136,7 +135,7 @@ export function useDataTable<T extends RowData>({ data, columns, getRowId, visib
 export type DataTablePagination = TablePaginationProps
 
 /**
- * Superficie de la tabla: Card con encabezado eyebrow sobre fondo gris, como el resto del sistema.
+ * Superficie de la tabla: Card con encabezado eyebrow sin fondo, como el resto del sistema.
  * `rowOverride` sustituye una fila completa (p. ej. `RemovedTableRow` mientras sale) y recibe
  * cuántas columnas se ven para su `colSpan`. Con `loadingRows`, la tabla muestra ese número de
  * filas de carga con las mismas columnas, en lugar de sus datos. Con `pagination`, la tabla termina
@@ -187,15 +186,9 @@ export function DataTable<T extends RowData>({ table, caption, rowOverride, load
           ))}
         </TableHeader>
         <TableBody>
-          {loadingRows ? Array.from({ length: loadingRows }, (_, index) => (
-            <TableRow key={index} aria-hidden="true" className="hover:bg-transparent">
-              {visibles.map(column => (
-                <TableCell key={column.id} className={cn(soloDesdeMd(column), column.columnDef.meta?.cellClassName)}>
-                  <Skeleton className="h-4 w-3/4 max-w-full" />
-                </TableCell>
-              ))}
-            </TableRow>
-          )) : table.getRowModel().rows.map(row => rowOverride?.(row, colSpan) ?? (
+          {loadingRows ? (
+            <TableLoadingRows rows={loadingRows} columns={visibles.map(column => cn(soloDesdeMd(column), column.columnDef.meta?.cellClassName))} />
+          ) : table.getRowModel().rows.map(row => rowOverride?.(row, colSpan) ?? (
             <TableRow key={row.id}>
               {row.getVisibleCells().map(cell => (
                 <TableCell key={cell.id} className={cn(soloDesdeMd(cell.column), cell.column.columnDef.meta?.cellClassName)}>
@@ -219,7 +212,7 @@ export function DataTableColumnsMenu<T extends RowData>({ table }: { table: Data
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="touch-target">
+        <Button type="button" variant="outline" size="sm">
           <SlidersHorizontal aria-hidden="true" />
           Columnas
         </Button>

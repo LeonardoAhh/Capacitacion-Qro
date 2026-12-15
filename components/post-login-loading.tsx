@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { AppTransition, APP_TRANSITION_EXIT_MS, APP_TRANSITION_MIN_MS, useAppReducedMotion } from "@/components/app-transition"
+import { AppTransition, APP_TRANSITION_EXIT_MS, useAppReducedMotion } from "@/components/app-transition"
 import { useRole } from "@/lib/hooks"
 import { useActiveWorkspace } from "@/lib/hooks/useActiveWorkspace"
 import { DESKTOP_QUERY } from "@/lib/hooks/useMediaQuery"
@@ -16,7 +16,6 @@ export function PostLoginLoading() {
   const prefersReducedMotion = useAppReducedMotion()
   const [ultimoEspacio, setWorkspace] = useActiveWorkspace()
 
-  const [ready, setReady] = useState(false)
   // Solo el login (?acceso) registra el acceso, que Inicio muestra como el anterior; abrir la raíz o
   // un acceso guardado no cuenta como iniciar sesión.
   const [accessSaved, setAccessSaved] = useState(
@@ -28,11 +27,6 @@ export function PostLoginLoading() {
     if (accessSaved) return
     void Promise.resolve(supabase.rpc("registrar_acceso")).finally(() => setAccessSaved(true))
   }, [accessSaved])
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setReady(true), prefersReducedMotion ? 0 : APP_TRANSITION_MIN_MS)
-    return () => window.clearTimeout(timer)
-  }, [prefersReducedMotion])
 
   // Directo al último espacio que usó la persona, si su rol aún lo tiene; si no, al primero de su
   // rol. Después cambia de espacio desde el selector de la barra lateral. Sin espacios
@@ -49,8 +43,8 @@ export function PostLoginLoading() {
     if (!roleLoading) router.prefetch(destino().ruta)
   }, [roleLoading, router, destino])
 
-  // Con rol, tiempo mínimo y acceso registrado, la transición sale y luego se navega.
-  const exiting = !roleLoading && ready && accessSaved
+  // Con rol y acceso registrado, la transición sale y luego se navega: sin tiempo mínimo.
+  const exiting = !roleLoading && accessSaved
 
   useEffect(() => {
     if (!exiting || navegadoRef.current) return
@@ -67,7 +61,6 @@ export function PostLoginLoading() {
     return () => window.clearTimeout(timer)
   }, [exiting, router, prefersReducedMotion, destino, setWorkspace])
 
-  const statusLabel = roleLoading ? "Verificando acceso…" : ready ? "Redirigiendo…" : "Preparando tu espacio de trabajo…"
-
-  return <AppTransition message={statusLabel} leaving={exiting} />
+  // Un solo mensaje: varios en menos de un segundo se leen como parpadeo.
+  return <AppTransition message="Preparando tu espacio…" leaving={exiting} />
 }

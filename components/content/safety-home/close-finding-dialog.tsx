@@ -1,9 +1,9 @@
 "use client"
+import { Field } from "@/components/ui/field"
 import { EmptyState } from "@/components/ui/empty-state"
 
 import { useMemo, useState, type FormEvent } from "react"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
-import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cerrarHallazgoConCapturas, type CapturaBandeja } from "@/lib/recorrido/bandeja"
 import { notify } from "@/lib/notify"
@@ -85,8 +85,7 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
               No hay hallazgos abiertos ni en seguimiento.
             </EmptyState>
           ) : (
-            <div className="space-y-2">
-              <Label htmlFor="close-finding-target">Hallazgo</Label>
+            <Field label="Hallazgo" id="close-finding-target" error={excede && <>Ese hallazgo ya tiene {seleccionado?.completionEvidencePaths.length} evidencias; solo caben {lugares} fotos más.</>}>
               <Select value={elegido} onValueChange={setElegido} disabled={guardando}>
                 <Pista texto={seleccionado?.title}><SelectTrigger id="close-finding-target" aria-invalid={excede || undefined}>
                   <SelectValue placeholder="Seleccionar" />
@@ -102,12 +101,7 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
                   ))}
                 </SelectContent>
               </Select>
-              {excede && (
-                <p role="alert" className="text-body-sm text-destructive">
-                  Ese hallazgo ya tiene {seleccionado?.completionEvidencePaths.length} evidencias; solo caben {lugares} fotos más.
-                </p>
-              )}
-            </div>
+            </Field>
           )}
         </form>
       </ModalBody>

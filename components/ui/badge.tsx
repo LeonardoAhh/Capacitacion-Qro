@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils"
  * se recortan: la columna o el contenedor se dimensiona para la etiqueta más larga.
  * Dentro de una celda de tabla pierden borde, fondo y relleno lateral (globals.css): ícono y texto
  * de color, alineados con la columna; 20 cajitas en una tabla serían ruido.
+ * `solid` (solo destructive): el único badge con relleno, para lo que ya se pasó (Vencido). Conserva
+ * su relleno también en tablas y sobre fotos.
  */
 const badgeVariants = cva(
   "inline-flex items-center whitespace-nowrap rounded-md border border-border bg-card [&_svg]:shrink-0",
@@ -24,6 +26,9 @@ const badgeVariants = cva(
         success: "text-success",
         warning: "text-warning-deep",
         info: "text-info",
+      },
+      solid: {
+        true: "border-destructive bg-destructive text-destructive-foreground",
       },
       size: {
         default: "gap-1.5 px-2.5 py-0.5 text-body-sm [&_svg]:size-3.5",
@@ -52,10 +57,10 @@ export interface BadgeProps
   icon?: LucideIcon
 }
 
-function Badge({ className, variant, size, icon, children, ...props }: BadgeProps) {
+function Badge({ className, variant, size, solid, icon, children, ...props }: BadgeProps) {
   const Icon = icon ?? (variant ? STATE_ICON[variant] : undefined)
   return (
-    <span data-slot="badge" className={cn(badgeVariants({ variant, size }), className)} {...props}>
+    <span data-slot="badge" data-solid={solid || undefined} className={cn(badgeVariants({ variant, size, solid }), className)} {...props}>
       {Icon && <Icon aria-hidden="true" />}
       {children}
     </span>

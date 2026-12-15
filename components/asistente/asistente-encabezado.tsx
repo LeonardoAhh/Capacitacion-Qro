@@ -13,7 +13,6 @@ function BotonEncabezado({ label, onClick, children }: { label: string; onClick:
       type="button"
       variant="ghost"
       size="icon-sm"
-      className="text-muted-foreground"
       aria-label={label}
       onClick={onClick}
     >

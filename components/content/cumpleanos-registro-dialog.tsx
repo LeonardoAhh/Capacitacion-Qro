@@ -4,14 +4,14 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useId, useRef, useState } from "react"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { InlineError } from "@/components/ui/alert"
+import { Field } from "@/components/ui/field"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { normalizeBirthdayDate } from "@/lib/cumpleanos"
 import { notify } from "@/lib/notify"
 import { EmployeeNumberInput } from "@/components/ui/employee-inputs"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
-const FIELD = "grid min-w-0 gap-2"
 
 interface CumpleanosRegistroDialogProps {
   open: boolean
@@ -115,23 +115,20 @@ export function CumpleanosRegistroDialog({
       <ModalBody>
         <form key={version} id={formId} className="grid gap-4 sm:grid-cols-2"
           onSubmit={event => { event.preventDefault(); void save() }}>
-          <div className={FIELD}>
-            <Label htmlFor={`${formId}-numero`}>Número de empleado</Label>
+          <Field label="Número de empleado">
             <EmployeeNumberInput ref={numeroRef} id={`${formId}-numero`} required
               value={numero} onValueChange={setNumero} disabled={saving}
               aria-invalid={Boolean(error) || undefined} aria-describedby={error ? errorId : undefined} />
-          </div>
-          <div className={FIELD}>
-            <Label htmlFor={`${formId}-fecha`}>Fecha de nacimiento</Label>
+          </Field>
+          <Field label="Fecha de nacimiento">
             <DateTextInput id={`${formId}-fecha`} required value={fecha} onValueChange={setFecha} disabled={saving}
               aria-invalid={Boolean(error) || undefined} aria-describedby={error ? errorId : undefined} />
-          </div>
-          <div className={`${FIELD} sm:col-span-2`}>
-            <Label htmlFor={`${formId}-email`}>Correo</Label>
+          </Field>
+          <Field label="Correo" className="sm:col-span-2">
             <Input id={`${formId}-email`} type="email" required maxLength={254} autoComplete="off"
               value={email} onChange={event => setEmail(event.target.value)} disabled={saving} />
-          </div>
-          {error && <p id={errorId} role="alert" className="text-body-sm text-destructive sm:col-span-2">{error}</p>}
+          </Field>
+          <InlineError id={errorId} className="sm:col-span-2">{error}</InlineError>
           {/* Enter en un campo envía el formulario. */}
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
         </form>

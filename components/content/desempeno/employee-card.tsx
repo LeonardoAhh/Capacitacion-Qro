@@ -27,7 +27,7 @@ export function EmployeeCard({
   } = context;
   const tipoLabel = getTipoLabel(data.tipo);
   return <Card className="@container">
-      <CardHeader className="space-y-3 p-(--card-padding)">
+      <CardHeader className="space-y-3 pb-(--card-padding)">
         <details className="group text-body-sm text-muted-foreground">
           <summary className="w-fit cursor-pointer rounded-md font-medium text-foreground">Instrucciones</summary>
           <p className="mt-1">{DESEMPENO.instructions}</p>

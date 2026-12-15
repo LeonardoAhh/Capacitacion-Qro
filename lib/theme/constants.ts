@@ -113,7 +113,7 @@ export const LIGHT_PRESET_THEME_COLORS: Record<LightPreset, string> = {
 }
 
 export const DARK_PRESET_THEME_COLORS: Record<DarkPreset, string> = {
-  graphite: "#121315",
+  graphite: "#131314",
   obsidian: "#0a0a0a",
 }
 

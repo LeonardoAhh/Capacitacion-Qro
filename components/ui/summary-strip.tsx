@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import { ArrowDown, ArrowUp } from "lucide-react"
-import { Card } from "@/components/ui/card"
+import { Card, CardHeader } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { useResalteCambio } from "@/components/ui/resalte-cambio"
@@ -33,7 +33,7 @@ export function SummaryStrip({ items, loading = false, verticalXl = false, heade
   const tres = items.length === 3
   return (
     <Card className="@container overflow-hidden">
-      {header && <div className="min-w-0 border-b px-(--card-padding) py-3">{header}</div>}
+      {header && <CardHeader divided className="min-w-0">{header}</CardHeader>}
       <dl className={cn("grid", tres ? "grid-cols-3" : "grid-cols-2 @xl:grid-cols-4", verticalXl && "xl:grid-cols-1")}>
         {items.map(({ label, value, detail, tone, cambio }, index) => (
           <SummaryCell key={label} resalte={loading ? undefined : `${value}|${detail}`} className={cn(

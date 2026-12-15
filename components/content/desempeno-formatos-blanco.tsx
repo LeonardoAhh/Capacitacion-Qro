@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Briefcase, HardHat, Printer, UserCog } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
+import { Card, CardHeader } from "@/components/ui/card"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import DesempenoPrint from "./desempeno-print"
 import {
@@ -68,7 +68,7 @@ export default function FormatosBlanco() {
       onValueChange={setSelected}
     >
       <Card className="overflow-hidden print:overflow-visible">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-(--card-padding) py-3 print:hidden">
+        <CardHeader divided className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <div className="min-w-0">
             <h3 className="truncate text-heading-md text-foreground">{activeFormat.label}</h3>
             <p className="text-body-sm text-muted-foreground">Formato de evaluación en blanco</p>
@@ -77,7 +77,7 @@ export default function FormatosBlanco() {
             <Printer aria-hidden="true" />
             Imprimir
           </Button>
-        </div>
+        </CardHeader>
         <div className="overflow-x-auto p-(--card-padding) print:overflow-visible print:p-0">
           <DesempenoPrint data={data} blankMode />
         </div>

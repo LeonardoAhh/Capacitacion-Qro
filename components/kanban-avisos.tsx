@@ -10,7 +10,7 @@ import { SAFETY_HOME_PATH } from "@/lib/navigation"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { SIDE_PANEL_QUERY, SidePanel } from "@/components/ui/side-panel"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useRole, useUser } from "@/lib/hooks"
 import { useKanbanAvisos } from "@/lib/hooks/useKanbanAvisos"
@@ -30,11 +30,12 @@ import { useAusenciasAvisos } from "@/lib/reclutamiento/use-ausencias-avisos"
 import { ESTADO_AUSENCIA, etiquetaTipo } from "@/lib/reclutamiento/ausencias"
 import { formatFechaCorta } from "@/lib/fechas"
 import { describeSupabaseError } from "@/lib/supabase/errors"
-import { SIDEBAR_ICON, SIDEBAR_ICON_BOX, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_BASE, SIDEBAR_ROW_IDLE } from "@/components/sidebar-density"
+import { SIDEBAR_ICON } from "@/components/sidebar-density"
+import { SidebarRowContent, sidebarRowClass } from "@/components/sidebar-row"
 import { Pista } from "@/components/ui/tooltip"
 
 const SECCION = "px-3 pb-1 pt-3 text-eyebrow text-muted-foreground"
-const ITEM = "flex min-h-(--menu-item-height) w-full min-w-0 items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-accent focus-inset"
+const ITEM = "flex min-h-(--menu-item-height) w-full min-w-0 items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-row-hover focus-inset"
 const PANEL_ID = "panel-avisos"
 
 /** Vencimientos de la campana (del pulso): a dónde lleva cada uno y su ícono. */
@@ -167,20 +168,20 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
           aria-controls={open ? PANEL_ID : undefined}
           aria-expanded={open}
           aria-label={pendientes ? `Notificaciones, ${pendientes} pendientes` : "Notificaciones"}
-          className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, open ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE)}
+          className={sidebarRowClass(open)}
         >
-          <span className={cn("grid shrink-0 place-items-center", SIDEBAR_ICON_BOX)} aria-hidden="true">
-            <Bell className={SIDEBAR_ICON} />
-          </span>
-          <span className="min-w-0 flex-1 truncate text-left">Notificaciones</span>
-          {pendientes > 0 && (
-            <span
-              aria-hidden="true"
-              className="flex min-w-5 shrink-0 items-center justify-center rounded-sm bg-destructive px-1 text-eyebrow text-destructive-foreground"
-            >
-              {pendientes > 9 ? "9+" : pendientes}
-            </span>
-          )}
+          <SidebarRowContent
+            icon={<Bell className={SIDEBAR_ICON} />}
+            label="Notificaciones"
+            aside={pendientes > 0 && (
+              <span
+                aria-hidden="true"
+                className="flex min-w-5 shrink-0 items-center justify-center rounded-sm bg-destructive px-1 text-eyebrow text-destructive-foreground"
+              >
+                {pendientes > 9 ? "9+" : pendientes}
+              </span>
+            )}
+          />
         </button>
       )
     }
@@ -189,7 +190,8 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="relative shrink-0 text-muted-foreground aria-expanded:bg-accent aria-expanded:text-foreground"
+        // Abierto se ve seleccionado (.ui-seleccion), igual que la fila de Avisos en la barra lateral.
+        className={cn("relative shrink-0", open ? "ui-seleccion text-primary-text hover:text-primary-text" : "text-muted-foreground")}
         onClick={() => cambiarAbierto(!open)}
         aria-controls={open ? PANEL_ID : undefined}
         aria-expanded={open}
@@ -208,12 +210,12 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
 
   // El ícono del header dice qué es al pasar el cursor; la fila de la barra lateral ya trae su texto.
   const conTooltip = (disparador: ReactNode) => variant === "row" ? disparador : (
-    <TooltipProvider delayDuration={300}>
+    <>
       <Tooltip>
         <TooltipTrigger asChild>{disparador}</TooltipTrigger>
         <TooltipContent side="bottom" align="end">Avisos</TooltipContent>
       </Tooltip>
-    </TooltipProvider>
+    </>
   )
 
   const acciones = (
@@ -396,7 +398,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
 
   // Mismo encabezado que el asistente: en el teléfono cerrar va a la izquierda.
   const cerrar = (
-    <Pista texto="Cerrar avisos"><Button type="button" variant="ghost" size="icon-sm" className="text-muted-foreground"
+    <Pista texto="Cerrar avisos"><Button type="button" variant="ghost" size="icon-sm"
       aria-label="Cerrar avisos" onClick={() => cambiarAbierto(false)}>
       <X className="size-4" aria-hidden="true" />
     </Button></Pista>

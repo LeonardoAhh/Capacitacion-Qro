@@ -158,7 +158,7 @@ export function ReporteInicio({ resumenes, ultimo, errorLista, puedeEditar, onRe
                   {puedeEditar && (
                     <TableCell className="px-1 py-0 text-center" onClick={event => event.stopPropagation()}>
                       <Pista texto={`Eliminar reporte de ${formatMes(resumen.mes)}`}>
-                        <Button type="button" variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive"
+                        <Button destructive type="button" variant="ghost" size="icon-sm"
                           aria-label={`Eliminar reporte de ${formatMes(resumen.mes)}`} onClick={() => onBorrar(resumen)}>
                           <Trash2 aria-hidden="true" />
                         </Button>

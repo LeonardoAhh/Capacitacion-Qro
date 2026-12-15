@@ -21,7 +21,6 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-  TooltipProvider,
 } from "@/components/ui/tooltip"
 import { useRole } from "@/lib/hooks"
 import { HeaderSearch } from "@/components/ui/header-search"
@@ -166,7 +165,7 @@ export default function PromocionesContent({
   })
 
   return (
-    <TooltipProvider delayDuration={300}>
+    <>
     <div className="space-y-4">
 
       {/* Hidden file inputs */}
@@ -209,7 +208,7 @@ export default function PromocionesContent({
         <div className="ml-auto flex shrink-0 items-center gap-2">
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button asChild variant="outline" size="sm" className="touch-target">
+                <Button asChild variant="outline" size="sm">
                   <Link href="/promociones/reglas" aria-label="Reglas">
                     <SlidersHorizontal aria-hidden="true" />
                     <span className="hidden @xl:inline">Reglas</span>
@@ -280,6 +279,6 @@ export default function PromocionesContent({
         />
       )}
     </div>
-    </TooltipProvider>
+    </>
   )
 }

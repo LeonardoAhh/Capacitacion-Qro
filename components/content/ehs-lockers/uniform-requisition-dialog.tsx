@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ChoiceToggle } from "@/components/ui/choice-toggle"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalViews } from "@/components/ui/modal-views"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import {
@@ -877,7 +877,7 @@ export function UniformRequisitionDialog({
                           onChange={e => updateLine(line.id, { cantidad: e.target.value.replace(/[^\d]/g, "") })}
                           placeholder="Cant."
                           aria-label={`Cantidad partida ${index + 1}`}
-                          className="col-span-4 px-2 text-center sm:col-span-1 md:h-(--control-height-sm)"
+                          className="col-span-4 px-2 text-center sm:col-span-1"
                         />
                         <div className="col-span-6 sm:col-span-2">
                           <Select
@@ -898,7 +898,7 @@ export function UniformRequisitionDialog({
                           onChange={e => updateLine(line.id, { descripcion: e.target.value })}
                           placeholder="Descripción de la partida…"
                           aria-label={`Descripción partida ${index + 1}`}
-                          className="col-span-12 sm:col-span-5 md:h-(--control-height-sm)"
+                          className="col-span-12 sm:col-span-5"
                         />
                         <Input
                           inputMode="decimal"
@@ -906,16 +906,15 @@ export function UniformRequisitionDialog({
                           onChange={e => updateLine(line.id, { costoUnitario: e.target.value.replace(/[^\d.]/g, "") })}
                           placeholder="$ unitario"
                           aria-label={`Costo unitario partida ${index + 1}`}
-                          className="col-span-10 px-2 text-right sm:col-span-2 md:h-(--control-height-sm)"
+                          className="col-span-10 px-2 text-right sm:col-span-2"
                         />
                         <div className="col-span-2 flex justify-end sm:col-span-1">
-                          <Button
+                          <Button destructive
                             type="button"
                             variant="ghost"
-                            size="sm"
+                            size="icon-sm"
                             aria-label={`Quitar partida ${index + 1}`}
                             onClick={() => removeLine(line.id)}
-                            className="w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive"
                           >
                             <Trash2 className="size-4" aria-hidden="true" />
                           </Button>
@@ -954,31 +953,23 @@ export function UniformRequisitionDialog({
               />
 
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="req-folio" className="text-body-sm text-muted-foreground">
-                    Folio (QRO · SEH)
-                  </Label>
+                <Field label="Folio (QRO · SEH)">
                   <Input
                     id="req-folio"
                     inputMode="numeric"
                     value={folioNumero}
                     onChange={e => setFolioNumero(e.target.value.replace(/[^\d]/g, ""))}
                     placeholder="135"
-                    className="md:h-(--control-height-sm)"
                   />
-                </div>
-                <div className="flex flex-col gap-1 sm:col-span-2">
-                  <Label htmlFor="req-proveedor" className="text-body-sm text-muted-foreground">
-                    Proveedor
-                  </Label>
+                </Field>
+                <Field label="Proveedor" className="sm:col-span-2">
                   <Input
                     id="req-proveedor"
                     value={proveedor}
                     onChange={e => setProveedor(e.target.value)}
                     placeholder="UNIFORMES MATICES"
-                    className="md:h-(--control-height-sm)"
                   />
-                </div>
+                </Field>
               </div>
 
               {/* Motivo de la solicitud */}
@@ -1003,17 +994,14 @@ export function UniformRequisitionDialog({
                     value={motivoOtro}
                     onChange={e => setMotivoOtro(e.target.value)}
                     placeholder="Especifica otro motivo…"
-                    className="max-w-sm md:h-(--control-height-sm)"
+                    className="max-w-sm"
                   />
                 )}
               </div>
 
               {/* Observaciones y condiciones de pago */}
               <div className="grid gap-3 md:grid-cols-2">
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="req-obs" className="text-body-sm text-muted-foreground">
-                    Observaciones
-                  </Label>
+                <Field label="Observaciones">
                   <Textarea
                     id="req-obs"
                     rows={2}
@@ -1021,11 +1009,8 @@ export function UniformRequisitionDialog({
                     onChange={e => setObservaciones(e.target.value)}
                     placeholder="Se anexa detalle de tallas"
                   />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="req-pago" className="text-body-sm text-muted-foreground">
-                    Condiciones de pago
-                  </Label>
+                </Field>
+                <Field label="Condiciones de pago">
                   <Textarea
                     id="req-pago"
                     rows={2}
@@ -1033,47 +1018,35 @@ export function UniformRequisitionDialog({
                     onChange={e => setCondicionesPago(e.target.value)}
                     placeholder="Ej. 50% anticipo y 50% contra entrega"
                   />
-                </div>
+                </Field>
               </div>
 
               {/* Cotización opcional + Anexo de tallas */}
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="req-cot-num" className="text-body-sm text-muted-foreground">
-                    No. Cotización (opcional)
-                  </Label>
+                <Field label="No. Cotización (opcional)">
                   <Input
                     id="req-cot-num"
                     value={quote.numero}
                     onChange={e => setQuote(prev => ({ ...prev, numero: e.target.value }))}
                     placeholder="COT-001"
-                    className="md:h-(--control-height-sm)"
                   />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="req-cot-fecha" className="text-body-sm text-muted-foreground">
-                    Fecha cotización
-                  </Label>
+                </Field>
+                <Field label="Fecha cotización">
                   <Input
                     id="req-cot-fecha"
                     value={quote.fecha}
                     onChange={e => setQuote(prev => ({ ...prev, fecha: e.target.value }))}
                     placeholder="dd/mm/aaaa"
-                    className="md:h-(--control-height-sm)"
                   />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="req-cot-prov" className="text-body-sm text-muted-foreground">
-                    Proveedor cotización
-                  </Label>
+                </Field>
+                <Field label="Proveedor cotización">
                   <Input
                     id="req-cot-prov"
                     value={quote.proveedor}
                     onChange={e => setQuote(prev => ({ ...prev, proveedor: e.target.value }))}
                     placeholder={proveedor || "UNIFORMES MATICES"}
-                    className="md:h-(--control-height-sm)"
                   />
-                </div>
+                </Field>
               </div>
 
               {initialSuggestion.breakdown.length > 0 && (

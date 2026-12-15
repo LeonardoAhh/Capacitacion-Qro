@@ -150,7 +150,7 @@ export function MotivosBajaPage() {
                   <Table className="table-fixed">
                     <caption className="sr-only">Motivo de cada baja</caption>
                     <TableHeader>
-                      <TableRow className="hover:bg-transparent">
+                      <TableRow>
                         <TableHead scope="col">Empleado</TableHead>
                         <TableHead scope="col" className="hidden w-36 md:table-cell">Tipo</TableHead>
                         <TableHead scope="col">Motivo</TableHead>

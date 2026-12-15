@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { BookPlus, ClipboardPen, Download, FileSpreadsheet, FileUp, TrendingUp, UserPlus } from "lucide-react"
 import { TapMenu } from "@/components/ui/tap-menu"
 import { esCampoEditable, Kbd } from "@/components/ui/kbd"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { CreateEmployeeDialog } from "@/components/content/create-employee-dialog"
 import { IncidenciasWizardDialog } from "@/components/content/incidencias-wizard-dialog"
 import { AsignarCursosDialog } from "@/components/content/asignar-cursos-dialog"
@@ -135,14 +135,14 @@ export function QuickActions({ workspace }: { workspace: WorkspaceId }) {
   return (
     <div className="hidden md:flex">
       <TapMenu open={menuAbierto} onOpenChange={cambiarMenu}>
-        <TooltipProvider delayDuration={300}>
+        <>
           <Tooltip>
             <TooltipTrigger asChild>
               <TapMenu.Trigger size="icon-sm-label" aria-label="Acciones rápidas" aria-keyshortcuts="N"><span>Acciones</span></TapMenu.Trigger>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="flex items-center gap-2">Acciones rápidas<Kbd>N</Kbd></TooltipContent>
           </Tooltip>
-        </TooltipProvider>
+        </>
         <TapMenu.Content>
           {/* Sin fragmentos: rótulos y filas deben ser hijos directos para entrar en cascada. */}
           {grupos.flatMap(({ grupo, acciones }) => [

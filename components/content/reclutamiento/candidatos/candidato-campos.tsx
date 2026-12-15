@@ -1,10 +1,10 @@
 "use client"
 
-import { useId, type ReactNode } from "react"
+import { Field } from "@/components/ui/field"
+import { useId, type ReactElement } from "react"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { PersonNameInput } from "@/components/ui/employee-inputs"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { departamentoEn } from "@/lib/catalogos/organizacion"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
@@ -32,11 +32,8 @@ export function CandidatoCampos({ datos, onChange, paso }: { datos: DatosCandida
   const areas = llave ? catalogo.jerarquia[llave].areas : []
   const puestos = llave ? catalogo.jerarquia[llave].puestos : []
 
-  const campo = (sufijo: string, label: string, control: ReactNode, ancho = false) => (
-    <div className={ancho ? "min-w-0 space-y-2 sm:col-span-2" : "min-w-0 space-y-2"}>
-      <Label htmlFor={`${id}-${sufijo}`}>{label}</Label>
-      {control}
-    </div>
+  const campo = (sufijo: string, label: string, control: ReactElement<{ id?: string }>, ancho = false) => (
+    <Field label={label} id={`${id}-${sufijo}`} className={ancho ? "sm:col-span-2" : undefined}>{control}</Field>
   )
   const lista = (sufijo: string, valor: string | null, opciones: { value: string; label: string }[], elegir: (v: string) => void, cargando = false) => (
     <Select value={valor ?? ""} onValueChange={elegir} disabled={!cargando && opciones.length === 0}>

@@ -2,7 +2,8 @@
 
 import { useId, useState } from "react"
 import { DateTextInput } from "@/components/ui/date-text-input"
-import { Label } from "@/components/ui/label"
+import { InlineError } from "@/components/ui/alert"
+import { Field } from "@/components/ui/field"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
@@ -50,20 +51,18 @@ export function AsignarVacanteDialog({ vacante, miembros, onClose, onAsignada }:
     <ResponsiveShell open={vacante !== null} onClose={onClose} size="sm" title="Asignar vacante" description={subtitulo}>
       <ModalHeader title="Asignar vacante" subtitle={subtitulo} onClose={onClose} />
       <ModalBody className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor={`${id}-responsable`}>Responsable</Label>
+        <Field label="Responsable" id={`${id}-responsable`}>
           <Select value={responsable} onValueChange={valor => { setResponsable(valor); setError(null) }}>
             <SelectTrigger id={`${id}-responsable`}><SelectValue placeholder="Selecciona" /></SelectTrigger>
             <SelectContent className="max-h-60">
               {miembros.map(m => <SelectItem key={m.user_id} value={m.user_id}>{m.nombre}</SelectItem>)}
             </SelectContent>
           </Select>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor={`${id}-limite`}>Fecha límite <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+        </Field>
+        <Field label={<>Fecha límite <span className="font-normal text-muted-foreground">(opcional)</span></>}>
           <DateTextInput id={`${id}-limite`} value={limite} onValueChange={valor => { setLimite(valor); setError(null) }} />
-        </div>
-        {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+        </Field>
+        <InlineError>{error}</InlineError>
       </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={() => void asignar()} confirmLabel="Asignar" saving={guardando} />
     </ResponsiveShell>

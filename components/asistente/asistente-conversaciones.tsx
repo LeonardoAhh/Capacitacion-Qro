@@ -62,11 +62,11 @@ export function AsistenteConversaciones({
                     {actual ? "Abierta · " : ""}{hace(conversacion.actualizada)}
                   </span>
                 </button>
-                <Pista texto={"Eliminar"}><Button
+                <Pista texto={"Eliminar"}><Button destructive
                   type="button"
                   variant="ghost"
-                  size="sm"
-                  className="size-8 shrink-0 px-0 text-muted-foreground hover:text-destructive"
+                  size="icon-sm"
+                  className="shrink-0"
                   aria-label={`Eliminar «${conversacion.titulo}»`}
                   onClick={() => onEliminar(conversacion.id)}
                 >

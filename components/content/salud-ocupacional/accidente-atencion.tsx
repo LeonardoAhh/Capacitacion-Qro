@@ -48,7 +48,7 @@ export function AccidenteAtencion({ form, cambiar }: { form: FormularioAccidente
           const marcada = form.atenciones.includes(atencion.value)
           return (
             <div key={atencion.value} className={cn("rounded-md border", marcada ? "border-primary" : "border-border")}>
-              <label className="flex min-h-(--control-height) cursor-pointer items-center gap-3 rounded-md px-3 text-body-md text-foreground hover:bg-muted">
+              <label className="flex min-h-(--control-height) cursor-pointer items-center gap-3 rounded-md px-3 text-body-md text-foreground hover:bg-row-hover">
                 <Checkbox id={`accidente-atencion-${index}`} checked={marcada}
                   onCheckedChange={checked => cambiar("atenciones", checked === true
                     ? [...form.atenciones, atencion.value]

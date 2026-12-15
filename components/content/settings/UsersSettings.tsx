@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { RefreshCw } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROLE_POLICIES, toAppRole } from "@/lib/constants/roles"
@@ -126,7 +127,7 @@ export function UsersSettings() {
       </div>
 
       {error ? (
-        <p role="alert" className="text-body-md text-destructive">{error}</p>
+        <InlineError>{error}</InlineError>
       ) : !cuentas ? (
         <div role="status" aria-label="Cargando cuentas" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-18 w-full rounded-md" />)}

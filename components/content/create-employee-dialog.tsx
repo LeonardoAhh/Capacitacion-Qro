@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { EmployeeNumberInput } from "@/components/ui/employee-inputs"
-import { Label } from "@/components/ui/label"
+import { InlineError } from "@/components/ui/alert"
+import { Field } from "@/components/ui/field"
 import { ModalViews } from "@/components/ui/modal-views"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { fechasDeIngreso } from "@/lib/hooks/useNuevoIngreso"
@@ -168,16 +169,13 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
               required
               showJefe={false}
               numberField={
-                <div className="min-w-0 space-y-2">
-                  <Label htmlFor="nuevo-empleado-numero">
-                    Número de empleado<span aria-hidden="true" className="text-destructive"> *</span><span className="sr-only"> (obligatorio)</span>
-                  </Label>
+                <Field label="Número de empleado" required>
                   <EmployeeNumberInput id="nuevo-empleado-numero" required aria-invalid={numeroRepetido || undefined} value={numero}
                     onValueChange={value => { setNumero(value); setNumeroRepetido(false); setError(null) }} />
-                </div>
+                </Field>
               }
             />
-            {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+            <InlineError>{error}</InlineError>
           </div>
         )}
       </ModalViews>

@@ -6,7 +6,6 @@ import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
 import { cn } from "@/lib/utils"
 import { MOTION } from "@/lib/motion"
 
-export const APP_TRANSITION_MIN_MS = 600
 export const APP_TRANSITION_EXIT_MS = 220
 const APP_MARK_MASK = "url('/icons/icon.svg') center / contain no-repeat"
 

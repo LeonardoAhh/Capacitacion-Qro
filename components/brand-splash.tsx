@@ -67,7 +67,7 @@ export function BrandSplash() {
   const markSeen = () => {
     document.documentElement.setAttribute(BRAND_SPLASH_ATTR, BRAND_SPLASH_SEEN)
     try {
-      sessionStorage.setItem(BRAND_SPLASH_KEY, BRAND_SPLASH_SEEN)
+      localStorage.setItem(BRAND_SPLASH_KEY, BRAND_SPLASH_SEEN)
     } catch {
       // Sin almacenamiento se vuelve a ver en cada carga completa.
     }

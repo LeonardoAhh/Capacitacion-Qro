@@ -7,10 +7,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableLoadingRows } from "@/components/ui/table"
 import { TabsToolbar } from "@/components/ui/tabs-toolbar"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import {
@@ -196,19 +195,7 @@ export default function ReglasExamenContent() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {Array.from({ length: 8 }, (_, index) => (
-                <TableRow key={index} aria-hidden="true" className="hover:bg-transparent">
-                  <TableCell><Skeleton className="h-4 w-44 max-w-full" /></TableCell>
-                  {TRANSICION_ORDEN.map(t => (
-                    <TableCell key={t} className="w-44">
-                      <div className="flex items-center gap-2">
-                        <Skeleton className="h-5 w-9 rounded-md" />
-                        <Skeleton className="h-8 w-16 rounded-md" />
-                      </div>
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
+              <TableLoadingRows rows={8} columns={[undefined, ...TRANSICION_ORDEN.map(() => "w-44")]} />
             </TableBody>
           </Table>
         </Card>
@@ -275,7 +262,7 @@ export default function ReglasExamenContent() {
                               aria-label={`Preguntas para ${depLabel} ${TRANSICION_LABEL[t]}`}
                               disabled={isReadOnly || !activa || isSaving}
                               className={cn(
-                                "w-16 text-center md:h-(--control-height-sm)",
+                                "w-16 text-center",
                                 !activa && "opacity-50",
                               )}
                             />

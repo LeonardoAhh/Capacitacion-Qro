@@ -365,7 +365,7 @@ function OptionList({
               onClick={() => onPick(item.value)}
               className={cn(
                 "flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-body-sm text-foreground transition-colors",
-                isActive ? "bg-accent text-accent-foreground" : "bg-transparent",
+                isActive ? "bg-row-hover" : "bg-transparent",
               )}
             >
               {multi && (
@@ -443,7 +443,7 @@ function Segment({
         "focus-inset relative flex items-center gap-1.5 whitespace-nowrap px-2.5 text-body-sm transition-colors",
         role === "value" ? "min-w-0" : "shrink-0",
         muted ? "text-muted-foreground" : "text-foreground",
-        active ? "bg-accent" : "hover:bg-accent/60",
+        active ? "bg-row-hover" : "hover:bg-row-hover",
         role === "field" && "rounded-l-md font-medium",
         flash && "fb-flash-active",
       )}
@@ -919,7 +919,7 @@ function FilterBarTokens({
                     onFocus={removeItem.onFocus}
                     onClick={() => removeFilter(filter.id, removeItem.idx)}
                     aria-label={`Quitar filtro de ${field?.label ?? filter.field}`}
-                    className="focus-inset flex shrink-0 items-center px-2 text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+                    className="focus-inset flex shrink-0 items-center px-2 text-muted-foreground transition-colors hover:bg-row-hover hover:text-foreground"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                   </button>
@@ -944,7 +944,7 @@ function FilterBarTokens({
             aria-haspopup="listbox"
             aria-expanded={open?.kind === "add"}
             onClick={handleAddClick}
-            className="relative touch-target flex h-(--control-height-sm) items-center gap-1.5 rounded-md border border-dashed border-border bg-transparent px-2.5 text-body-sm font-medium text-muted-foreground transition-colors hover:border-input hover:bg-accent/60 hover:text-foreground"
+            className="relative touch-target flex h-(--control-height-sm) items-center gap-1.5 rounded-md border border-dashed border-border bg-transparent px-2.5 text-body-sm font-medium text-muted-foreground transition-colors hover:border-input hover:bg-row-hover hover:text-foreground"
           >
             <Plus className="size-3.5" aria-hidden="true" />
             <span>{isEmpty ? emptyLabel : addLabel}</span>
@@ -956,7 +956,7 @@ function FilterBarTokens({
         <button
           type="button"
           onClick={clearAll}
-          className="relative touch-target flex h-(--control-height-sm) items-center gap-1 rounded-md px-2 text-body-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+          className="relative touch-target flex h-(--control-height-sm) items-center gap-1 rounded-md px-2 text-body-sm text-muted-foreground transition-colors hover:bg-row-hover hover:text-foreground"
         >
           <X className="size-3.5" aria-hidden="true" />
           <span>{clearLabel}</span>

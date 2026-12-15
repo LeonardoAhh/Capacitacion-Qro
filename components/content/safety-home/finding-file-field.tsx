@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type ChangeEvent } from "react"
 import { FileText, Image as ImageIcon, X } from "lucide-react"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { MAX_FINDING_IMAGES } from "./finding-constraints"
@@ -71,7 +72,7 @@ export function FindingFileField({ label, files, onChange, disabled, required, e
       ) : required && existingCount === 0 ? (
         <p className="text-body-sm text-muted-foreground">Agrega al menos una imagen.</p>
       ) : null}
-      {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+      <InlineError>{error}</InlineError>
     </div>
   )
 }

@@ -135,8 +135,8 @@ export function AsistenteComposer({
               if (canSend) enviarLimpio()
             }
           }}
-          placeholder={escuchando ? "Escuchando…" : "Pregúntale a 다리오…"}
-          aria-label="Pregunta para 다리오"
+          placeholder={escuchando ? "Escuchando…" : "Pregúntale a Darío"}
+          aria-label="Pregunta para Darío"
           className="block max-h-28 min-h-8 w-full resize-none border-0 bg-transparent py-1 text-body-lg text-foreground placeholder:text-muted-foreground disabled:opacity-60 md:text-body-md"
         />
 
@@ -149,8 +149,8 @@ export function AsistenteComposer({
             className={cn(
               "relative touch-target grid size-8 shrink-0 place-items-center rounded-md transition-colors duration-(--motion-fast-duration)",
               escuchando
-                ? "bg-destructive/15 text-destructive"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? "bg-card text-destructive ring-1 ring-inset ring-destructive"
+                : "text-muted-foreground hover:bg-row-hover hover:text-foreground",
             )}
           >
             {escuchando ? <MicOff className="size-4" aria-hidden="true" /> : <Mic className="size-4" aria-hidden="true" />}

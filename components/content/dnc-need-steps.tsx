@@ -1,5 +1,5 @@
 import { Checkbox } from "@/components/ui/checkbox"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ChoiceToggle } from "@/components/ui/choice-toggle"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -25,7 +25,6 @@ interface IdentityStepProps extends StepProps {
 
 // Crecen con el contenido (sin scroll interno); `rows` es el respaldo donde field-sizing no existe.
 const AUTO_TEXTAREA = "min-h-(--control-height) resize-none field-sizing-content"
-const FIELD = "grid min-w-0 content-start gap-2"
 
 export function DncNeedIdentityStep({ form, onChange, cursos, cursosLoading, cursosError, puestos, departmentName, onPositionsChange }: IdentityStepProps) {
   const selectedCount = puestos.filter(puesto => form.position_ids.includes(puesto.id)).length
@@ -34,13 +33,11 @@ export function DncNeedIdentityStep({ form, onChange, cursos, cursosLoading, cur
   return (
     <div className="grid gap-5 dense:gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className={FIELD}>
-          <Label htmlFor="dnc-necesidad">Necesidad identificada</Label>
+        <Field label="Necesidad identificada">
           <Textarea id="dnc-necesidad" rows={1} className={AUTO_TEXTAREA} value={form.necesidad}
             onChange={event => onChange("necesidad", event.target.value)} maxLength={1000} />
-        </div>
-        <div className={FIELD}>
-          <Label htmlFor="dnc-curso">Curso</Label>
+        </Field>
+        <Field label="Curso" id="dnc-curso" hint={!cursosLoading && !cursosError && cursos.length === 0 && "No hay cursos en Plantilla."} error={cursosError}>
           {cursosLoading ? <Skeleton className="h-(--control-height) w-full" /> : (
             <Select value={form.course_id ?? ""} onValueChange={value => onChange("course_id", value)}>
               <SelectTrigger id="dnc-curso" disabled={Boolean(cursosError) || cursos.length === 0}>
@@ -51,11 +48,7 @@ export function DncNeedIdentityStep({ form, onChange, cursos, cursosLoading, cur
               </SelectContent>
             </Select>
           )}
-          {!cursosLoading && !cursosError && cursos.length === 0 && (
-            <p className="text-body-sm text-muted-foreground">No hay cursos en Plantilla.</p>
-          )}
-          {cursosError && <p role="alert" className="text-body-sm text-destructive">{cursosError}</p>}
-        </div>
+        </Field>
       </div>
 
       <div role="group" aria-labelledby="dnc-puestos-label" className="grid min-w-0 gap-2">
@@ -75,7 +68,7 @@ export function DncNeedIdentityStep({ form, onChange, cursos, cursosLoading, cur
         {puestos.length ? (
           <div className="grid gap-x-4 border-t border-border pt-1 sm:grid-cols-2 lg:grid-cols-3">
             {puestos.map(puesto => (
-              <label key={puesto.id} className="flex min-h-(--control-height) min-w-0 cursor-pointer items-center gap-3 rounded-md px-2 text-body-md text-foreground hover:bg-muted">
+              <label key={puesto.id} className="flex min-h-(--control-height) min-w-0 cursor-pointer items-center gap-3 rounded-md px-2 text-body-md text-foreground hover:bg-row-hover">
                 <Checkbox checked={form.position_ids.includes(puesto.id)}
                   onCheckedChange={checked => onPositionsChange(checked === true
                     ? [...form.position_ids, puesto.id]
@@ -102,7 +95,7 @@ function ProgramacionHint({ programacion, form, onChange }: StepProps & { progra
   return (
     <p className="flex flex-wrap items-center gap-x-1 text-body-sm text-warning-deep sm:col-span-2">
       Al guardar, el mes y el tipo también se actualizarán en la DNC de {origen}.
-      <Button type="button" variant="link" size="xs" className="touch-target h-auto px-0" onClick={() => {
+      <Button type="button" variant="link" size="xs" className="h-auto px-0" onClick={() => {
         onChange("mes_sugerido", programacion.mes_sugerido)
         onChange("tipo", programacion.tipo)
       }}>
@@ -115,32 +108,27 @@ function ProgramacionHint({ programacion, form, onChange }: StepProps & { progra
 export function DncNeedDetailsStep({ form, onChange, programacion }: StepProps & { programacion: ProgramacionCurso | null }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <div className={FIELD}>
-        <Label htmlFor="dnc-funcion">Función o actividad relacionada</Label>
+      <Field label="Función o actividad relacionada">
         <Textarea id="dnc-funcion" rows={3} className={AUTO_TEXTAREA} value={form.funcion_actividad}
           onChange={event => onChange("funcion_actividad", event.target.value)} maxLength={1000} />
-      </div>
-      <div className={FIELD}>
-        <Label htmlFor="dnc-motivo">Motivo de la necesidad</Label>
+      </Field>
+      <Field label="Motivo de la necesidad">
         <Textarea id="dnc-motivo" rows={3} className={AUTO_TEXTAREA} value={form.motivo}
           onChange={event => onChange("motivo", event.target.value)} maxLength={1000} />
-      </div>
-      <div className={`${FIELD} sm:col-span-2`}>
-        <Label htmlFor="dnc-beneficio">Beneficio para el área o empresa</Label>
+      </Field>
+      <Field label="Beneficio para el área o empresa" className="sm:col-span-2">
         <Textarea id="dnc-beneficio" rows={2} className={AUTO_TEXTAREA} value={form.beneficio}
           onChange={event => onChange("beneficio", event.target.value)} maxLength={1000} />
-      </div>
-      <div className={FIELD}>
-        <Label htmlFor="dnc-mes">Mes sugerido</Label>
+      </Field>
+      <Field label="Mes sugerido" id="dnc-mes">
         <Select value={String(form.mes_sugerido)} onValueChange={value => onChange("mes_sugerido", Number(value))}>
           <SelectTrigger id="dnc-mes"><SelectValue /></SelectTrigger>
           <SelectContent className="max-h-60">
             {MESES.map((mes, index) => <SelectItem key={mes} value={String(index + 1)}>{mes}</SelectItem>)}
           </SelectContent>
         </Select>
-      </div>
-      <div className={FIELD}>
-        <Label htmlFor="dnc-tipo">Tipo de capacitación</Label>
+      </Field>
+      <Field label="Tipo de capacitación" id="dnc-tipo">
         <Select value={form.tipo} onValueChange={value => onChange("tipo", value)}>
           <SelectTrigger id="dnc-tipo"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -148,7 +136,7 @@ export function DncNeedDetailsStep({ form, onChange, programacion }: StepProps &
             <SelectItem value="externo">{TIPO_LABEL.externo}</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </Field>
       {programacion && <ProgramacionHint programacion={programacion} form={form} onChange={onChange} />}
     </div>
   )
@@ -165,12 +153,11 @@ export function DncNeedAuthorizationStep({ form, onChange }: StepProps) {
       <ChoiceToggle id="dnc-autorizacion" label="Autorización" value={form.autorizacion} options={OPCIONES_AUTORIZACION}
         onChange={value => onChange("autorizacion", value)} />
       {form.autorizacion === "no_autorizado" && (
-        <div className={FIELD}>
-          <Label htmlFor="dnc-motivo-no-autorizado">Motivo de no autorización</Label>
+        <Field label="Motivo de no autorización">
           <Textarea id="dnc-motivo-no-autorizado" rows={3} className={AUTO_TEXTAREA}
             value={form.motivo_no_autorizado ?? ""}
             onChange={event => onChange("motivo_no_autorizado", event.target.value)} maxLength={1000} />
-        </div>
+        </Field>
       )}
     </div>
   )

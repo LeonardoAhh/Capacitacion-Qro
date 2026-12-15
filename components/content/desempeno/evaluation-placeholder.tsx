@@ -19,7 +19,7 @@ export function EvaluationPlaceholder() {
   return <section aria-labelledby="evaluation-placeholder-title" className="relative isolate print:hidden">
       <div aria-hidden="true" className="pointer-events-none space-y-4 opacity-70 select-none [mask-image:linear-gradient(to_bottom,black_45%,transparent)]">
         <Card>
-          <CardHeader className="space-y-3 p-(--card-padding)">
+          <CardHeader className="space-y-3 pb-(--card-padding)">
             <Skeleton className={cn(GHOST, "h-4 w-full max-w-2xl")} />
             <div className="flex items-center gap-2">
               <Skeleton className={cn(GHOST, "h-6 w-2/3 max-w-md")} />
@@ -36,7 +36,7 @@ export function EvaluationPlaceholder() {
 
         <div className="grid gap-4 md:grid-cols-2">
           {SECTIONS.map(title => <Card key={title}>
-              <CardHeader className="space-y-3 p-(--card-padding)">
+              <CardHeader className="space-y-3 pb-(--card-padding)">
                 <p className="text-label-sm text-foreground">{title}</p>
                 <Skeleton className={cn(GHOST, "h-4 w-full")} />
                 <Skeleton className={cn(GHOST, "h-4 w-2/3")} />

@@ -198,7 +198,7 @@ export function ReportesSeguridadPage() {
               hideAdd
             />
           </SectionNavFiltros>
-          <Button type="button" size="sm" className="touch-target w-full sm:ml-auto sm:w-auto" onClick={descargar} disabled={generando || Boolean(error)} aria-busy={generando || undefined}>
+          <Button type="button" size="sm" className="w-full sm:ml-auto sm:w-auto" onClick={descargar} disabled={generando || Boolean(error)} aria-busy={generando || undefined}>
             <Download aria-hidden="true" />Descargar PDF
           </Button>
         </div>

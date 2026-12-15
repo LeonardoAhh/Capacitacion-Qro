@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Pista } from "@/components/ui/tooltip"
+import type { MaintenanceVariant } from "@/lib/hooks/useMaintenanceMode"
 
 const COPY = {
   label: "Mantenimiento activo: ver estado del entorno local",
@@ -17,19 +18,20 @@ const COPY = {
   productionStatus: "Acceso bloqueado",
 } as const
 
-export function MaintenanceLocalIndicator() {
+export function MaintenanceLocalIndicator({ variant = "maintenance" }: { variant?: MaintenanceVariant }) {
   const titleId = useId()
   const descriptionId = useId()
+  const title = variant === "outage" ? "Servicio no disponible (503)" : COPY.title
 
   return (
     <div className="fixed bottom-24 right-(--notice-edge) z-(--z-flotante) mb-[env(safe-area-inset-bottom)] md:bottom-(--notice-edge) print:hidden">
       <Popover>
         <PopoverTrigger asChild>
-          <Pista texto={COPY.title}><Button
+          <Pista texto={title}><Button
             type="button"
             variant="outline"
-            size="sm"
-            className="relative touch-target w-(--control-height-sm) px-0 ui-floating-surface text-warning-deep hover:text-warning-deep"
+            size="icon-sm"
+            className="relative ui-floating-surface text-warning-deep hover:text-warning-deep"
             aria-label={COPY.label}
           >
             <Wrench aria-hidden="true" />
@@ -47,7 +49,7 @@ export function MaintenanceLocalIndicator() {
               <Wrench className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 space-y-0.5">
-              <h2 id={titleId} className="text-label-sm text-foreground">{COPY.title}</h2>
+              <h2 id={titleId} className="text-label-sm text-foreground">{title}</h2>
               <p id={descriptionId} className="text-body-sm text-muted-foreground">{COPY.description}</p>
             </div>
           </div>

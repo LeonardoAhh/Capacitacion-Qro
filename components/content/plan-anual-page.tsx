@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Calendar, CalendarDays, CalendarPlus, FileInput, Pin, Plus, Printer, type LucideIcon } from "lucide-react"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useRole } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
 import { useCatalogoCursos } from "@/lib/hooks/useCatalogoCursos"
@@ -264,7 +265,7 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
             }}
           />
           {ready && (
-            <TooltipProvider delayDuration={300}>
+            <>
               <div className="ml-auto flex flex-wrap items-center gap-2">
                 {/* Imprime el año completo; lo puede hacer quien consulta el plan. */}
                 <ToolbarAction icon={Printer} label="Imprimir" disabled={courses.length === 0} onClick={() => window.print()} />
@@ -273,12 +274,12 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
                 {canEdit && monthStarted && <ToolbarAction icon={Plus} label="Agregar curso" onClick={openAddCourse} />}
                 {canEdit && <ToolbarAction icon={CalendarPlus} label="Iniciar mes" variant="default" onClick={() => setStartOpen(true)} />}
               </div>
-            </TooltipProvider>
+            </>
           )}
         </div>
       </div>
 
-      {error && <p role="alert" className="text-body-md text-destructive">{error}</p>}
+      <InlineError>{error}</InlineError>
       {loading && <Skeleton className="h-32 w-full rounded-xl" aria-label="Cargando plan anual" />}
 
       {ready && (

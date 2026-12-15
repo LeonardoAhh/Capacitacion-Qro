@@ -141,7 +141,7 @@ export function CandidatosPage() {
       </Tabs>
       <TabsToolbar>
         <HeaderSearch label="Buscar candidatos" placeholder="Buscar nombre, puesto o teléfono…" value={busqueda} onValueChange={valor => { setBusqueda(valor); setPage(1) }} />
-        <Button size="sm" className="touch-target max-md:w-full" onClick={() => setAgregando(true)} aria-label="Nuevo candidato">
+        <Button size="sm" className="max-md:w-full" onClick={() => setAgregando(true)} aria-label="Nuevo candidato">
           <UserPlus aria-hidden="true" /><span className="md:hidden">Nuevo</span><span className="hidden @3xl:inline">Nuevo candidato</span>
         </Button>
       </TabsToolbar>

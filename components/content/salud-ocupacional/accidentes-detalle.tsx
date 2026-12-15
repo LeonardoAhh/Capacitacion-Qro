@@ -48,7 +48,7 @@ export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onB
     // título, Crear y el modal de detalle fuera de la pantalla).
     <section aria-labelledby="accidentes-detalle-title" className="grid grid-cols-[minmax(0,1fr)] content-start gap-4">
       <header className="flex items-center gap-2">
-        <Button type="button" variant="ghost" size="sm" className="w-(--control-height-sm) shrink-0 px-0 text-muted-foreground" aria-label="Volver al calendario" onClick={onBack}>
+        <Button type="button" variant="ghost" size="icon-sm" className="shrink-0" aria-label="Volver al calendario" onClick={onBack}>
           <ArrowLeft aria-hidden="true" />
         </Button>
         <div className="min-w-0 flex-1">
@@ -119,7 +119,7 @@ export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onB
                       <TableCell className="px-1 py-0 text-center" onClick={event => event.stopPropagation()}>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={`Acciones del accidente de ${accidente.colaborador}`}>
+                            <Button variant="ghost" size="icon" aria-label={`Acciones del accidente de ${accidente.colaborador}`}>
                               <EllipsisVertical aria-hidden="true" />
                             </Button>
                           </DropdownMenuTrigger>

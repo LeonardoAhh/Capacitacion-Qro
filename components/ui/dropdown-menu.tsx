@@ -25,7 +25,7 @@ const PANEL_CLASSES = cn(
 )
 
 const ITEM_BASE =
-  "relative flex min-h-(--menu-item-height) cursor-pointer select-none items-center gap-2 rounded-md px-2.5 py-1.5 outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 md:min-h-8"
+  "relative flex min-h-(--menu-item-height) cursor-pointer select-none items-center gap-2 rounded-md px-2.5 py-1.5 outline-none transition-colors focus:bg-row-hover focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 md:min-h-8"
 
 const DropdownMenuSubTrigger = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger>,
@@ -37,7 +37,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       ITEM_BASE,
-      "font-medium text-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
+      "font-medium text-foreground data-[state=open]:bg-row-hover data-[state=open]:text-foreground",
       // Las acciones en menú van solo en texto; conserva únicamente la flecha derecha del submenú.
       "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&>svg:first-child]:hidden",
       inset && "pl-7",
@@ -115,7 +115,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
     className={cn(
       // Como RadioItem: el texto alinea con las demás opciones y cada marcada lleva ✓ a la derecha.
       "relative flex min-h-(--menu-item-height) cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 outline-none",
-      "transition-colors focus:bg-accent focus:text-accent-foreground data-[state=checked]:font-medium data-[state=checked]:text-foreground",
+      "transition-colors focus:bg-row-hover focus:text-foreground data-[state=checked]:font-medium data-[state=checked]:text-foreground",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}

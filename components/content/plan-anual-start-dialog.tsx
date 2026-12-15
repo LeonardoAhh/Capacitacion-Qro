@@ -1,7 +1,8 @@
 "use client"
 
+import { InlineError } from "@/components/ui/alert"
+import { Field } from "@/components/ui/field"
 import { useState } from "react"
-import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { YearChoice } from "@/components/ui/year-choice"
@@ -59,8 +60,7 @@ export function PlanAnualStartDialog({ anios, anioInicial, preferredMonth, carga
       <ModalHeader title="Iniciar mes" subtitle={`Plan anual ${anio}`} onClose={onClose} />
       <ModalBody className="grid gap-4">
         <YearChoice id="plan-anio" years={anios} value={anio} onChange={elegirAnio} />
-        <div className="grid gap-2">
-          <Label htmlFor="plan-mes">Mes de {anio}</Label>
+        <Field label={`Mes de ${anio}`} id="plan-mes" hint="El mes quedará listo para agregar cursos.">
           <Select value={mes === null ? "" : String(mes)} onValueChange={valor => setElegido(Number(valor))}
             disabled={!listo || disponibles.length === 0}>
             <SelectTrigger id="plan-mes">
@@ -74,9 +74,8 @@ export function PlanAnualStartDialog({ anios, anioInicial, preferredMonth, carga
               ))}
             </SelectContent>
           </Select>
-          <p className="text-body-sm text-muted-foreground">El mes quedará listo para agregar cursos.</p>
-        </div>
-        {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+        </Field>
+        <InlineError>{error}</InlineError>
       </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={handleStart} confirmLabel="Iniciar mes" saving={saving} />
     </ResponsiveShell>

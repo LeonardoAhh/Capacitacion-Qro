@@ -14,7 +14,7 @@ export function CommitmentsCard({
     data,
   } = context;
   return <Card>
-    <CardHeader className="p-(--card-padding) pb-3">
+    <CardHeader>
       <SectionTitle>{DESEMPENO.sections.compromisos}</SectionTitle>
       <p className={evaluationStyles.description}>{DESEMPENO.descriptions.compromisos}</p>
   </CardHeader>

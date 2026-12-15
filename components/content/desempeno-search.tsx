@@ -15,7 +15,6 @@ import { Suspense, useEffect, useState } from "react";
 import { ClipboardClock, X } from "lucide-react";
 import { notify } from "@/lib/notify";
 import { nombrePropio } from "@/lib/texto/nombre-propio";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { UMBRAL_CALIFICACION_APROBATORIA } from "@/lib/types/desempeno";
 import DesempenoPrint from "./desempeno-print";
 import { DesempenoForm } from "./desempeno-form-operativo";
@@ -49,7 +48,7 @@ function EvaluationLoadingSkeleton() {
           <Skeleton className="h-(--control-height) w-28" />
           <Skeleton className="h-(--control-height) w-24" />
         </div>
-        <Card className="p-4 sm:p-(--card-padding)">
+        <Card className="p-(--card-padding)">
           <div className="space-y-3">
             <Skeleton className="h-4 w-full max-w-2xl" />
             <Skeleton className="h-4 w-3/4 max-w-xl" />
@@ -184,7 +183,7 @@ function DesempenoSearchContent() {
         {data && <ActionButton icon={<X />} label="Cerrar" tooltip="Cerrar evaluación" onClick={context.closeEvaluation} variant="outline" />}
       </>;
 
-  return <TooltipProvider>
+  return <>
     <EvaluationWorkspace start={data ? start : undefined} actions={data ? actions : undefined}>
 
       {!data && <AvisoCierreRecepcion />}
@@ -245,7 +244,7 @@ function DesempenoSearchContent() {
           return false;
         }
       }} />}
-</TooltipProvider>;
+</>;
 }
 
 export default function DesempenoSearch() {

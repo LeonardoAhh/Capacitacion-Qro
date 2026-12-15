@@ -221,10 +221,10 @@ export default function ExamenesContent({
                   <TableCell className="text-center text-label-sm text-foreground">{RESPUESTA_LABELS[p.respuesta_correcta]}</TableCell>
                   <TableCell className="px-1 py-0">
                     <div className="flex justify-end">
-                      <Button variant="ghost" size="icon" className="text-muted-foreground" onClick={() => openEdit(p)} disabled={isReadOnly} aria-label="Editar pregunta">
+                      <Button variant="ghost" size="icon" onClick={() => openEdit(p)} disabled={isReadOnly} aria-label="Editar pregunta">
                         <Pencil aria-hidden="true" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => void handleDelete(p.id)} disabled={isReadOnly} aria-label="Eliminar pregunta">
+                      <Button destructive variant="ghost" size="icon" onClick={() => void handleDelete(p.id)} disabled={isReadOnly} aria-label="Eliminar pregunta">
                         <Trash2 aria-hidden="true" />
                       </Button>
                     </div>

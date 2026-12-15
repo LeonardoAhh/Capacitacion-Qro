@@ -5,6 +5,7 @@ import { Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { ModalViews } from "@/components/ui/modal-views"
 import { SaveStatus } from "@/components/ui/save-status"
@@ -129,8 +130,7 @@ export function GrupoDialog({ open, grupo, departamentos, siguienteOrden, onClos
         ) : (
           <div className="space-y-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="min-w-0 space-y-2">
-                <Label htmlFor={nameId}>Nombre del grupo</Label>
+              <Field label="Nombre del grupo">
                 <Input id={nameId} placeholder="Ej. Producción" value={name} onChange={event => setName(event.target.value)}
                   onBlur={grupo && name.trim() !== grupo.name ? () => guardar({ name, departamento }) : undefined}
                   onKeyDown={event => {
@@ -139,20 +139,19 @@ export function GrupoDialog({ open, grupo, departamentos, siguienteOrden, onClos
                     else void crear()
                   }}
                   aria-invalid={Boolean(error) || undefined} />
-              </div>
-              <div className="min-w-0 space-y-2">
-                <Label id={deptId}>Evalúa a</Label>
+              </Field>
+              <Field label="Evalúa a" id={deptId}>
                 <Select value={departamento} onValueChange={value => {
                   setDepartamento(value)
                   guardar({ name, departamento: value })
                 }}>
-                  <SelectTrigger aria-labelledby={deptId}><SelectValue /></SelectTrigger>
+                  <SelectTrigger id={deptId}><SelectValue /></SelectTrigger>
                   <SelectContent matchTriggerWidth className="max-h-60">
                     <SelectItem value={GENERAL}>Todos los departamentos</SelectItem>
                     {departamentos.map(d => <SelectItem key={d.id} value={d.id}>{nombrePropio(d.name)}</SelectItem>)}
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
             </div>
             <p className="text-body-sm text-muted-foreground">
               Al evaluar, primero se ofrecen los grupos del departamento de la persona y después los que evalúan a todos.
@@ -220,7 +219,7 @@ function EvaluadorRow({ evaluador, disabled, onPuesto, onQuitar }: {
         <span className="block truncate text-label-sm text-foreground">{nombrePropio(evaluador.nombre)}</span>
         <span className="block truncate text-body-sm text-muted-foreground">{evaluador.numero_empleado ? `#${evaluador.numero_empleado}` : "Otra planta"}</span>
       </span>
-      <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive sm:order-last"
+      <Button destructive type="button" variant="ghost" size="icon" className="sm:order-last"
         disabled={disabled} onClick={() => void onQuitar()} aria-label={`Quitar a ${nombrePropio(evaluador.nombre)} del grupo`}>
         <Trash2 aria-hidden="true" />
       </Button>

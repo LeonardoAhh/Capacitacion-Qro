@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -185,7 +186,7 @@ export function EvaluationTutorial({ onFinish, onStepChange }: {
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input id="tutorial-search" value={query} onChange={event => { setQuery(event.target.value); setSelected(false); resetSimulation(); }} placeholder="Escribe 0000" className="pl-9" />
         </div>
-        {matchesDemo && <button type="button" data-tutorial-result onClick={() => { setSelected(true); resetSimulation(); }} aria-pressed={selected} className="flex min-h-(--control-height) w-full items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2 text-left text-body-md transition-colors hover:bg-muted">
+        {matchesDemo && <button type="button" data-tutorial-result onClick={() => { setSelected(true); resetSimulation(); }} aria-pressed={selected} className="flex min-h-(--control-height) w-full items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2 text-left text-body-md transition-colors hover:bg-row-hover">
           <span className="min-w-0"><span className="block font-medium">{DEMO.name}</span><span className="block text-body-sm text-muted-foreground">#{DEMO.number} · {DEMO.position}</span></span>
           {selected && <BadgeCheck className="size-4 shrink-0" aria-hidden="true" />}
         </button>}
@@ -199,12 +200,12 @@ export function EvaluationTutorial({ onFinish, onStepChange }: {
           <div><p className="text-body-sm text-muted-foreground">Puesto</p><p className="text-body-md font-medium">{DEMO.position}</p></div>
           <div><p className="text-body-sm text-muted-foreground">Periodo asignado</p><p className="text-body-md font-medium">Semestral · {period}</p></div>
         </CardContent></Card>
-        <div className="space-y-2"><Label htmlFor="tutorial-evaluator">Evaluador</Label>
+        <Field label="Evaluador" id="tutorial-evaluator">
           <Select value={evaluator} onValueChange={value => { setEvaluator(value); resetSimulation(); }}>
             <SelectTrigger id="tutorial-evaluator" className="w-full"><SelectValue placeholder="Selecciona al evaluador" /></SelectTrigger>
             <SelectContent><SelectItem value={DEMO.evaluator}>{DEMO.evaluator}</SelectItem></SelectContent>
           </Select>
-        </div>
+        </Field>
       </div>}
 
       {step === 2 && <div className="space-y-3">
@@ -244,9 +245,9 @@ export function EvaluationTutorial({ onFinish, onStepChange }: {
               {needsCommitments && <p className="text-body-sm text-muted-foreground">Obligatorios si es menor a {UMBRAL_CALIFICACION_APROBATORIA}%.</p>}
               <Textarea id="tutorial-commitments" value={commitments} onChange={event => { setCommitments(event.target.value); resetSimulation(); }} className="h-20 resize-none" />
             </div>
-            <div className="space-y-1"><Label htmlFor="tutorial-observations">Observaciones</Label>
+            <Field label="Observaciones">
               <Textarea id="tutorial-observations" value={observations} onChange={event => { setObservations(event.target.value); resetSimulation(); }} className="h-20 resize-none" />
-            </div>
+            </Field>
           </div>
         </div>
         {saved && <p role="status" className="flex items-center gap-2 text-body-md font-medium"><BadgeCheck className="size-4" aria-hidden="true" /> Evaluación de práctica guardada</p>}

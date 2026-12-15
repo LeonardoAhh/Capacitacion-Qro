@@ -22,8 +22,9 @@ import { AsistenteMensajes } from "./asistente-mensajes"
 import { AsistenteScrollArea } from "./asistente-scroll-rail"
 import { AsistenteVentana } from "./asistente-ventana"
 import { useConversacion } from "./use-conversacion"
+import { MOTION } from "@/lib/motion"
 
-const NOMBRE_ASISTENTE = "다리오"
+const NOMBRE_ASISTENTE = "Darío"
 const HIDDEN_ROUTES = [LOGIN_PATH, "/guia-evaluador"]
 /** Sin pulso a tiempo, el inicio sale sin la sección de pendientes. */
 const ESPERA_PULSO_MS = 4000
@@ -158,8 +159,8 @@ export function AsistentePanel() {
         key={verConversaciones ? "conversaciones" : tieneMensajes ? "chat" : "inicio"}
         className="flex min-h-0 flex-1 flex-col"
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0.1 : 0.18, ease: [0.22, 1, 0.36, 1] } }}
-        exit={{ opacity: 0, transition: { duration: 0.1 } }}
+        animate={{ opacity: 1, y: 0, transition: { duration: reduced ? MOTION.fast : MOTION.base, ease: MOTION.easeOut } }}
+        exit={{ opacity: 0, transition: { duration: MOTION.fast, ease: MOTION.easeIn } }}
       >
       {verConversaciones ? (
         <AsistenteConversaciones

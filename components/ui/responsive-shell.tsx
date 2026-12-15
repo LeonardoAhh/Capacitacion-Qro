@@ -18,6 +18,8 @@ import {
 
 export interface ModalHeaderProps {
   title: string
+  /** Línea chica arriba del título (p. ej. "Novedades · 3 dic"). */
+  kicker?: React.ReactNode
   subtitle?: string
   /** Indicador de asistente por pasos junto al botón de cerrar ("Paso X de Y"). */
   step?: { current: number; total: number }
@@ -51,10 +53,11 @@ export function ModalBody({ className, bodyClassName, flush = false, children }:
   )
 }
 
-export function ModalHeader({ title, subtitle, step, aside, onClose }: ModalHeaderProps) {
+export function ModalHeader({ title, kicker, subtitle, step, aside, onClose }: ModalHeaderProps) {
   return (
-    <DialogHeader className="sticky top-0 z-10 mb-0 flex-row items-center justify-between gap-4 border-b bg-card px-4 py-1 text-left sm:px-6">
+    <DialogHeader className="sticky top-0 z-10 mb-0 flex-row items-center justify-between gap-4 border-b bg-card px-(--card-padding) py-1 text-left">
       <div className="flex-1 min-w-0">
+        {kicker && <p className="text-body-sm text-muted-foreground">{kicker}</p>}
         <h2 className="break-words text-heading-md text-foreground">{title}</h2>
         {subtitle && (
           <p className="sr-only">{subtitle}</p>
@@ -96,7 +99,7 @@ export interface ModalFooterProps {
   confirmLabel?: string
   confirmIcon?: React.ReactNode
   confirmDisabled?: boolean
-  confirmVariant?: 'primary' | 'destructive' | 'warning'
+  confirmVariant?: 'primary' | 'destructive'
   saving?: boolean
   secondaryAction?: ModalSecondaryAction
   /** Botones de navegación a la derecha, antes de Cancelar/Confirmar (p. ej. abrir un apartado). */
@@ -117,12 +120,10 @@ export function ModalFooter({
   secondaryAction,
   actions,
 }: ModalFooterProps) {
-  // Button no tiene variante warning; se aplica con tokens semánticos.
   const confirmButtonVariant = confirmVariant === 'destructive' ? "destructive" : "default"
-  const confirmWarningClasses = confirmVariant === 'warning' ? "bg-warning text-warning-foreground hover:bg-warning/90" : undefined
 
   return (
-    <DialogFooter detached className={cn("mt-auto shrink-0 items-stretch border-t bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:pb-3", className)}>
+    <DialogFooter detached className={cn("mt-auto shrink-0 items-stretch border-t bg-card px-(--card-padding) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:items-center sm:justify-between sm:gap-3 sm:pb-3", className)}>
       <div className="sm:flex-1">
         {secondaryAction && (
           <Button
@@ -131,7 +132,8 @@ export function ModalFooter({
             size="sm"
             onClick={secondaryAction.onClick}
             disabled={saving || secondaryAction.disabled}
-            className={cn("touch-target w-full sm:w-auto", secondaryAction.destructive && "text-destructive hover:text-destructive")}
+            destructive={secondaryAction.destructive}
+            className="w-full sm:w-auto"
           >
             {secondaryAction.icon}
             {secondaryAction.label}
@@ -140,14 +142,14 @@ export function ModalFooter({
       </div>
       <div className="flex items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
         {actions?.map(action => (
-          <Button key={action.label} type="button" variant={action.variant ?? "outline"} size="sm" className="touch-target"
+          <Button key={action.label} type="button" variant={action.variant ?? "outline"} size="sm"
             onClick={action.onClick} disabled={saving || action.disabled}>
             {action.icon}
             {action.label}
           </Button>
         ))}
         {onCancel && (
-          <Button type="button" variant="outline" size="sm" className="touch-target" onClick={onCancel} disabled={saving || cancelDisabled}>
+          <Button type="button" variant="outline" size="sm" onClick={onCancel} disabled={saving || cancelDisabled}>
             {cancelLabel}
           </Button>
         )}
@@ -159,7 +161,6 @@ export function ModalFooter({
             onClick={onConfirm}
             disabled={confirmDisabled}
             loading={saving}
-            className={cn("touch-target", confirmWarningClasses)}
           >
             {confirmIcon}
             {confirmLabel}
@@ -184,10 +185,12 @@ export interface ResponsiveShellProps {
   description?: string
   /** "bottom": hoja que sube desde abajo, centrada, también en tablet y computadora. */
   placement?: "center" | "bottom"
+  /** false: un clic fuera no cierra (avance que se perdería); Escape y la ✕ sí. */
+  cerrarAlTocarFuera?: boolean
 }
 
 export function ResponsiveShell({
-  open, onClose, children, size, contentClassName, title, description, placement,
+  open, onClose, children, size, contentClassName, title, description, placement, cerrarAlTocarFuera = true,
 }: ResponsiveShellProps) {
   const previousFocus = React.useRef<HTMLElement | null>(null)
   const titleRef = React.useRef<HTMLHeadingElement>(null)
@@ -198,6 +201,7 @@ export function ResponsiveShell({
         raw
         size={size}
         placement={placement}
+        onPointerDownOutside={cerrarAlTocarFuera ? undefined : event => event.preventDefault()}
         onOpenAutoFocus={event => {
           previousFocus.current = document.activeElement as HTMLElement | null
           event.preventDefault()

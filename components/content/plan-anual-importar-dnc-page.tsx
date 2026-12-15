@@ -4,9 +4,10 @@ import { EmptyState } from "@/components/ui/empty-state"
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Checkbox } from "@/components/ui/checkbox"
+import { InlineError } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PlanAnualCapturaBarra } from "@/components/content/plan-anual-captura-barra"
@@ -130,9 +131,9 @@ export function PlanAnualImportarDncPage({ anio }: { anio: number }) {
         confirmDisabled={seleccionadas.length === 0}
         confirmLabel={seleccionadas.length ? `Agregar ${plural(seleccionadas.length, "curso", "cursos")}` : "Agregar cursos"}
         descripcion={`Cursos autorizados en las DNC ${anio}. Ajusta cada uno antes de agregarlo; las DNC no se modifican.`} />
-      {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+      <InlineError>{error}</InlineError>
 
-      {loadError ? <p role="alert" className="text-body-md text-destructive">{loadError}</p>
+      {loadError ? <InlineError>{loadError}</InlineError>
         : !datos ? (
           <div role="status" aria-label="Cargando cursos de las DNC" className="grid gap-2">
             {[0, 1, 2].map(row => <Skeleton key={row} className="h-14 w-full rounded-xl" />)}
@@ -143,11 +144,11 @@ export function PlanAnualImportarDncPage({ anio }: { anio: number }) {
           </EmptyState>
         ) : (
           <Card asChild className="overflow-hidden"><section aria-label="Cursos autorizados en las DNC">
-            <div className={cn("flex items-center gap-3 border-b bg-muted/50 px-(--card-padding) py-2 lg:grid", COLUMNAS)}>
+            <div className={cn("flex items-center gap-3 border-b px-(--card-padding) py-2 lg:grid", COLUMNAS)}>
               <label className={cn("flex items-center gap-3 text-body-sm text-muted-foreground", disponibles.length ? "cursor-pointer" : "cursor-default")}>
                 <Checkbox checked={todas ? true : seleccionadas.length ? "indeterminate" : false} disabled={disponibles.length === 0}
                   onCheckedChange={checked => marcarTodas(checked === true)} aria-label="Seleccionar todos los cursos" />
-                Curso <span className="normal-case tracking-normal">· {plural(seleccionadas.length, "seleccionado", "seleccionados")}</span>
+                Curso <span>· {plural(seleccionadas.length, "seleccionado", "seleccionados")}</span>
               </label>
               {/* Encabezados de las demás columnas solo cuando la fila va en una línea. */}
               {["Mes", "Tipo", "Área que solicita", "Aplica para"].map(titulo => (
@@ -173,11 +174,12 @@ function PropuestaFila({ propuesta, fila, onChange }: {
 }) {
   const id = `plan-dnc-${propuesta.course_id}`
   const enPlan = propuesta.enPlan
-  // Los campos siguen visibles al descartar un curso (se leen todos igual), pero no se editan.
+  // Los campos siguen visibles al descartar un curso (se leen todos igual), pero no se editan; sin tinte:
+  // lo no editable ya se lee en el nombre atenuado y los campos deshabilitados.
   const editable = !enPlan && fila.incluir
 
   return (
-    <li className={cn("grid gap-3 px-(--card-padding) py-3 sm:grid-cols-2 lg:items-center lg:py-2", COLUMNAS, !editable && "bg-muted/30")}>
+    <li className={cn("grid gap-3 px-(--card-padding) py-3 sm:grid-cols-2 lg:items-center lg:py-2", COLUMNAS)}>
       <label className={cn("flex min-h-(--control-height) min-w-0 items-center gap-3 sm:col-span-2 lg:col-span-1 lg:min-h-0", enPlan ? "cursor-default" : "cursor-pointer")}>
         <Checkbox checked={editable} disabled={Boolean(enPlan)} onCheckedChange={checked => onChange({ incluir: checked === true })}
           aria-describedby={enPlan ? `${id}-en-plan` : undefined} />
@@ -191,17 +193,15 @@ function PropuestaFila({ propuesta, fila, onChange }: {
         <p aria-hidden="true" className="hidden text-body-sm text-muted-foreground lg:col-span-4 lg:block">Ya en el plan · {MESES[enPlan.mes - 1]}</p>
       ) : (
         <>
-          <div className="grid min-w-0 gap-1.5">
-            <Label htmlFor={`${id}-mes`} className={ETIQUETA}>Mes</Label>
+          <Field label="Mes" id={`${id}-mes`} labelClassName={ETIQUETA}>
             <Select value={String(fila.mes)} disabled={!editable} onValueChange={value => onChange({ mes: Number(value) })}>
               <SelectTrigger id={`${id}-mes`}><SelectValue /></SelectTrigger>
               <SelectContent className="max-h-60">
                 {MESES.map((mes, index) => <SelectItem key={mes} value={String(index + 1)}>{mes}</SelectItem>)}
               </SelectContent>
             </Select>
-          </div>
-          <div className="grid min-w-0 gap-1.5">
-            <Label htmlFor={`${id}-tipo`} className={ETIQUETA}>Tipo</Label>
+          </Field>
+          <Field label="Tipo" id={`${id}-tipo`} labelClassName={ETIQUETA}>
             <Select value={fila.tipo} disabled={!editable} onValueChange={value => onChange({ tipo: value as TipoCurso })}>
               <SelectTrigger id={`${id}-tipo`}><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -209,17 +209,15 @@ function PropuestaFila({ propuesta, fila, onChange }: {
                 <SelectItem value="externo">Externo</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-          <div className="grid min-w-0 gap-1.5">
-            <Label htmlFor={`${id}-area`} className={ETIQUETA}>Área que solicita</Label>
+          </Field>
+          <Field label="Área que solicita" labelClassName={ETIQUETA}>
             <Input id={`${id}-area`} value={fila.area_solicitante} disabled={!editable} maxLength={150}
               onChange={event => onChange({ area_solicitante: event.target.value })} />
-          </div>
-          <div className="grid min-w-0 gap-1.5">
-            <Label htmlFor={`${id}-aplica`} className={ETIQUETA}>Aplica para</Label>
+          </Field>
+          <Field label="Aplica para" labelClassName={ETIQUETA}>
             <Input id={`${id}-aplica`} value={fila.aplica_para} disabled={!editable} maxLength={150}
               onChange={event => onChange({ aplica_para: event.target.value })} />
-          </div>
+          </Field>
         </>
       )}
     </li>

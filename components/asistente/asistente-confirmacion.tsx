@@ -1,10 +1,11 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { BadgeAlert, BadgeCheck, CalendarClock, CalendarOff, ClipboardPen, KeyRound, UserCog, UserPlus } from "lucide-react"
+import { BadgeCheck, CalendarClock, CalendarOff, ClipboardPen, KeyRound, UserCog, UserPlus } from "lucide-react"
 import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { etiquetaPrioridad, normalizarTarjeta, validarTarjeta, type DatosTarjeta } from "@/lib/kanban"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import type { AsistenteAusencia, AsistenteCandidato, AsistenteEtapa, AsistenteConfirmacion, AsistenteLocker, AsistenteRecordatorio } from "@/lib/asistente/conocimiento"
 import { revisarAusencia, solicitarAusencia } from "@/lib/reclutamiento/ausencias-datos"
@@ -71,11 +72,7 @@ function TarjetaConfirmacion({ icono: Icono, titulo, estado, error, guardadoLabe
         </div>
       </div>
 
-      {error && (
-        <p role="alert" className="mt-2 flex items-start gap-1.5 text-body-sm text-destructive">
-          <BadgeAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{error}
-        </p>
-      )}
+      <InlineError className="mt-2">{error}</InlineError>
 
       <div className="mt-3 flex items-center justify-end gap-2" aria-live="polite">
         {cerrada ? (

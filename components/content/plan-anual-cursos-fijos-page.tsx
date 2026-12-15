@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Plus, Trash2 } from "lucide-react"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { EmptyState } from "@/components/ui/empty-state"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PlanAnualCapturaBarra } from "@/components/content/plan-anual-captura-barra"
 import { useRole } from "@/lib/hooks"
@@ -126,9 +128,9 @@ export function PlanAnualCursosFijosPage({ anio }: { anio: number }) {
         acciones={<Button type="button" variant="outline" size="sm" onClick={agregar} disabled={cargando || Boolean(errorCarga)}><Plus aria-hidden="true" />Agregar curso</Button>}
         descripcion={`Se programan todos los meses y se listan primero. Al guardar, los que falten se agregan a los meses ya iniciados de ${anio}.`} />
       {/* Junto a la acción que lo provocó. */}
-      {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+      <InlineError>{error}</InlineError>
 
-      {errorCarga ? <p role="alert" className="text-body-md text-destructive">{errorCarga}</p>
+      {errorCarga ? <InlineError>{errorCarga}</InlineError>
         : cargando ? (
           <div role="status" aria-label="Cargando cursos fijos" className="grid gap-2">
             {[0, 1, 2].map(row => <Skeleton key={row} className="h-14 w-full rounded-xl" />)}
@@ -136,11 +138,13 @@ export function PlanAnualCursosFijosPage({ anio }: { anio: number }) {
         ) : (
           <Card asChild className="overflow-hidden"><section aria-label="Cursos fijos">
             {/* Encabezados de columna solo cuando la fila va en una línea; antes, cada campo lleva su etiqueta. */}
-            <div aria-hidden="true" className={`hidden gap-3 border-b px-(--card-padding) py-2 text-eyebrow uppercase text-muted-foreground lg:grid ${COLUMNAS}`}>
-              <span>Curso</span><span>Área que solicita</span><span>Aplica para</span><span>Tipo</span><span />
-            </div>
+            {filas.length > 0 && (
+              <div aria-hidden="true" className={`hidden gap-3 border-b px-(--card-padding) py-2 text-eyebrow uppercase text-muted-foreground lg:grid ${COLUMNAS}`}>
+                <span>Curso</span><span>Área que solicita</span><span>Aplica para</span><span>Tipo</span><span />
+              </div>
+            )}
             {filas.length === 0 ? (
-              <p className="px-(--card-padding) py-10 text-center text-body-md text-muted-foreground">Aún no hay cursos fijos.</p>
+              <EmptyState ilustracion="libro">Aún no hay cursos fijos.</EmptyState>
             ) : (
               <ol className="divide-y">
                 {filas.map((fila, index) => {
@@ -148,26 +152,22 @@ export function PlanAnualCursosFijosPage({ anio }: { anio: number }) {
                   const usados = new Set(filas.filter(otra => otra.key !== fila.key).map(otra => otra.course_id))
                   return (
                     <li key={fila.key} className={`grid gap-3 px-(--card-padding) py-3 sm:grid-cols-2 lg:items-center lg:py-2 ${COLUMNAS}`}>
-                      <div className="grid min-w-0 gap-1.5 sm:col-span-2 lg:col-span-1">
-                        <Label htmlFor={`${id}-curso`} className={ETIQUETA}>Curso {index + 1}</Label>
+                      <Field label={<>Curso {index + 1}</>} id={`${id}-curso`} labelClassName={ETIQUETA} className="sm:col-span-2 lg:col-span-1">
                         <Select value={fila.course_id} onValueChange={value => actualizar(fila.key, { course_id: value })}>
                           <SelectTrigger id={`${id}-curso`}><SelectValue placeholder="Selecciona un curso" /></SelectTrigger>
                           <SelectContent matchTriggerWidth className="max-h-60">
                             {catalogo.cursos.filter(curso => !usados.has(curso.id)).map(curso => <SelectItem key={curso.id} value={curso.id}>{curso.name}</SelectItem>)}
                           </SelectContent>
                         </Select>
-                      </div>
-                      <div className="grid min-w-0 gap-1.5">
-                        <Label htmlFor={`${id}-area`} className={ETIQUETA}>Área que solicita</Label>
+                      </Field>
+                      <Field label="Área que solicita" labelClassName={ETIQUETA}>
                         <Input id={`${id}-area`} value={fila.area_solicitante} maxLength={TEXTO_MAX} onChange={event => actualizar(fila.key, { area_solicitante: event.target.value })} />
-                      </div>
-                      <div className="grid min-w-0 gap-1.5">
-                        <Label htmlFor={`${id}-aplica`} className={ETIQUETA}>Aplica para</Label>
+                      </Field>
+                      <Field label="Aplica para" labelClassName={ETIQUETA}>
                         <Input id={`${id}-aplica`} value={fila.aplica_para} maxLength={TEXTO_MAX} onChange={event => actualizar(fila.key, { aplica_para: event.target.value })} />
-                      </div>
+                      </Field>
                       <div className="flex min-w-0 items-end gap-2 sm:col-span-2 lg:contents">
-                        <div className="grid min-w-0 flex-1 gap-1.5">
-                          <Label htmlFor={`${id}-tipo`} className={ETIQUETA}>Tipo</Label>
+                        <Field label="Tipo" id={`${id}-tipo`} labelClassName={ETIQUETA} className="flex-1">
                           <Select value={fila.tipo} onValueChange={value => actualizar(fila.key, { tipo: value as TipoCurso })}>
                             <SelectTrigger id={`${id}-tipo`}><SelectValue /></SelectTrigger>
                             <SelectContent>
@@ -175,8 +175,8 @@ export function PlanAnualCursosFijosPage({ anio }: { anio: number }) {
                               <SelectItem value="externo">Externo</SelectItem>
                             </SelectContent>
                           </Select>
-                        </div>
-                        <Button type="button" variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:text-destructive"
+                        </Field>
+                        <Button destructive type="button" variant="ghost" size="icon" className="shrink-0"
                           aria-label={`Quitar curso fijo ${index + 1}`} onClick={() => cambiarFilas(current => current.filter(otra => otra.key !== fila.key))}>
                           <Trash2 aria-hidden="true" />
                         </Button>

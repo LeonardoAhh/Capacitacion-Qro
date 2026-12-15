@@ -6,6 +6,8 @@ import { DateTextInput } from "@/components/ui/date-text-input"
 import { PersonNameInput } from "@/components/ui/employee-inputs"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { InlineError } from "@/components/ui/alert"
+import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { departamentoEn, TURNOS } from "@/lib/catalogo"
 import type { CatalogoOrganizacional } from "@/lib/catalogos/organizacion-base"
@@ -134,15 +136,6 @@ export function faltaEnPaso(form: EditEmployeeForm, paso: PasoEmpleado): string 
   return null
 }
 
-function FieldLabel({ htmlFor, required, children }: { htmlFor: string; required?: boolean; children: ReactNode }) {
-  return (
-    <Label htmlFor={htmlFor}>
-      {children}
-      {required && <><span aria-hidden="true" className="text-destructive"> *</span><span className="sr-only"> (obligatorio)</span></>}
-    </Label>
-  )
-}
-
 /**
  * Campos del empleado de un paso (datos personales, puesto o transporte), compartidos por la ficha y
  * el alta, en dos columnas. El jefe directo sale del departamento. En la ficha el número va en el
@@ -169,39 +162,33 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, required
   // Lo guardado se muestra aunque ya no esté en el catálogo, para no dejar el campo en blanco.
   const conActual = (opciones: string[], actual: string) => actual && !opciones.includes(actual) ? [actual, ...opciones] : opciones
   const fecha = (
-    <div className="min-w-0 space-y-2">
-      <FieldLabel htmlFor={`${fieldId}-fecha`} required={required}>Fecha de ingreso</FieldLabel>
+    <Field label="Fecha de ingreso" required={required}>
       <DateTextInput id={`${fieldId}-fecha`} value={form.fecha_ingreso} onValueChange={fecha_ingreso => set({ fecha_ingreso })} className="min-w-0" />
-    </div>
+    </Field>
   )
   const nacimiento = (
-    <div className="min-w-0 space-y-2">
-      <FieldLabel htmlFor={`${fieldId}-nacimiento`} required={required}>Fecha de nacimiento</FieldLabel>
+    <Field label="Fecha de nacimiento" required={required}>
       <DateTextInput id={`${fieldId}-nacimiento`} required={required} value={form.fecha_nacimiento} onValueChange={fecha_nacimiento => set({ fecha_nacimiento })} className="min-w-0" />
-    </div>
+    </Field>
   )
   const correo = (
-    <div className="min-w-0 space-y-2">
-      <FieldLabel htmlFor={`${fieldId}-email`} required={required}>Correo</FieldLabel>
+    <Field label="Correo" required={required}>
       <Input id={`${fieldId}-email`} type="email" required={required} maxLength={254} autoComplete="off" value={form.email} onChange={event => set({ email: event.target.value })} />
-    </div>
+    </Field>
   )
 
   if (paso === 4) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="min-w-0 space-y-2">
-          <FieldLabel htmlFor={`${fieldId}-playera`}>Talla de playera</FieldLabel>
+        <Field label="Talla de playera">
           <Input id={`${fieldId}-playera`} autoComplete="off" placeholder="S, M, L, XL…" maxLength={4} value={form.talla_playera}
             onChange={event => set({ talla_playera: event.target.value.toUpperCase() })} className="uppercase" />
-        </div>
-        <div className="min-w-0 space-y-2">
-          <FieldLabel htmlFor={`${fieldId}-calzado`}>Talla de calzado</FieldLabel>
+        </Field>
+        <Field label="Talla de calzado">
           <Input id={`${fieldId}-calzado`} inputMode="numeric" autoComplete="off" placeholder={`${SHOE_MIN} a ${SHOE_MAX}`} maxLength={5} value={form.talla_calzado}
             onChange={event => set({ talla_calzado: event.target.value })} />
-        </div>
-        <div className="min-w-0 space-y-2">
-          <FieldLabel htmlFor={`${fieldId}-corte`}>Corte de playera</FieldLabel>
+        </Field>
+        <Field label="Corte de playera" id={`${fieldId}-corte`}>
           <Select value={form.genero} onValueChange={genero => set({ genero: genero as EmployeeGender })}>
             <SelectTrigger id={`${fieldId}-corte`}><SelectValue placeholder="Selecciona" /></SelectTrigger>
             <SelectContent>
@@ -209,10 +196,10 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, required
               <SelectItem value="Mujer">Mujer</SelectItem>
             </SelectContent>
           </Select>
-        </div>
+        </Field>
         <p className="self-end text-body-sm text-muted-foreground sm:pb-2">Opcional. Se usan en Lockers y Uniformes para entregas y requisiciones.</p>
         {/* En la ficha (autoguardado) se avisa aquí; el alta lo dice al pulsar Guardar. */}
-        {!required && faltaEnPaso(form, 4) && <p role="alert" className="text-body-sm text-destructive sm:col-span-2">{faltaEnPaso(form, 4)}</p>}
+        {!required && <InlineError className="sm:col-span-2">{faltaEnPaso(form, 4)}</InlineError>}
       </div>
     )
   }
@@ -226,10 +213,9 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, required
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Nombre y fecha de ingreso arriba; nacimiento y correo debajo. En el alta, el número va antes, a lo ancho. */}
         {numberField && <div className="min-w-0 sm:col-span-2 sm:max-w-[calc(50%-0.5rem)]">{numberField}</div>}
-        <div className="min-w-0 space-y-2">
-          <FieldLabel htmlFor={`${fieldId}-nombre`} required>Nombre completo</FieldLabel>
+        <Field label="Nombre completo" required>
           <PersonNameInput id={`${fieldId}-nombre`} value={form.nombre} onValueChange={nombre => set({ nombre })} required />
-        </div>
+        </Field>
         {fecha}
         {nacimiento}
         {correo}
@@ -239,42 +225,38 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, required
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div className="min-w-0 space-y-2">
-        <FieldLabel htmlFor={`${fieldId}-departamento`} required={required}>Departamento</FieldLabel>
+      <Field label="Departamento" id={`${fieldId}-departamento`} required={required}>
         <Select value={form.departamento} onValueChange={departamento => set({ departamento, area: "", puesto: "", jefe_directo: jefeDeDepartamento(catalogo, departamento) })}>
           <SelectTrigger id={`${fieldId}-departamento`} loading={loading}><SelectValue placeholder="Selecciona" /></SelectTrigger>
           <SelectContent className="max-h-60">
             {conActual(departamentos, form.departamento).map(d => <SelectItem key={d} value={d}>{nombrePropio(d)}</SelectItem>)}
           </SelectContent>
         </Select>
-      </div>
-      <div className="min-w-0 space-y-2">
-        <FieldLabel htmlFor={`${fieldId}-area`} required={required}>Área</FieldLabel>
+      </Field>
+      <Field label="Área" id={`${fieldId}-area`} required={required}>
         <Select value={form.area} onValueChange={area => set({ area })} disabled={!loading && areas.length === 0}>
           <SelectTrigger id={`${fieldId}-area`} loading={loading}><SelectValue placeholder="Selecciona" /></SelectTrigger>
           <SelectContent className="max-h-60">
             {conActual(areas, form.area).map(a => <SelectItem key={a} value={a}>{nombrePropio(a)}</SelectItem>)}
           </SelectContent>
         </Select>
-      </div>
-      <div className="min-w-0 space-y-2">
-        <FieldLabel htmlFor={`${fieldId}-puesto`} required={required}>Puesto</FieldLabel>
+      </Field>
+      <Field label="Puesto" id={`${fieldId}-puesto`} required={required}>
         <Select value={form.puesto} onValueChange={puesto => set({ puesto })} disabled={!loading && puestos.length === 0}>
           <SelectTrigger id={`${fieldId}-puesto`} loading={loading}><SelectValue placeholder="Selecciona" /></SelectTrigger>
           <SelectContent className="max-h-60">
             {conActual(puestos, form.puesto).map(p => <SelectItem key={p} value={p}>{nombrePropio(p)}</SelectItem>)}
           </SelectContent>
         </Select>
-      </div>
-      <div className="min-w-0 space-y-2">
-        <FieldLabel htmlFor={`${fieldId}-turno`} required={required}>Turno</FieldLabel>
+      </Field>
+      <Field label="Turno" id={`${fieldId}-turno`} required={required}>
         <Select value={form.turno} onValueChange={turno => set({ turno })}>
           <SelectTrigger id={`${fieldId}-turno`}><SelectValue placeholder="Selecciona" /></SelectTrigger>
           <SelectContent>
             {TURNOS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
           </SelectContent>
         </Select>
-      </div>
+      </Field>
       <ReclutadorField id={`${fieldId}-reclutador`} value={form.reclutador_id} onChange={reclutador_id => set({ reclutador_id })} />
       {showJefe && (
         <div className="min-w-0 space-y-2">
@@ -293,8 +275,7 @@ function ReclutadorField({ id, value, onChange }: { id: string; value: string; o
   const reclutadores = useReclutadores()
   const opciones = (reclutadores ?? []).filter(r => r.activo || r.id === value)
   return (
-    <div className="min-w-0 space-y-2">
-      <Label htmlFor={id}>Reclutador</Label>
+    <Field label="Reclutador" id={id}>
       <Select value={value || SIN_RECLUTADOR} onValueChange={elegido => onChange(elegido === SIN_RECLUTADOR ? "" : elegido)}>
         <SelectTrigger id={id} loading={!reclutadores}><SelectValue placeholder="Selecciona" /></SelectTrigger>
         <SelectContent className="max-h-60">
@@ -302,7 +283,7 @@ function ReclutadorField({ id, value, onChange }: { id: string; value: string; o
           {opciones.map(r => <SelectItem key={r.id} value={r.id}>{nombrePropio(r.nombre)}</SelectItem>)}
         </SelectContent>
       </Select>
-    </div>
+    </Field>
   )
 }
 
@@ -328,8 +309,7 @@ function TransporteFields({ id, form, set, required }: { id: string; form: EditE
 
   return (
     <>
-      <div className="min-w-0 space-y-2">
-        <FieldLabel htmlFor={`${id}-ruta`} required={required}>Ruta</FieldLabel>
+      <Field label="Ruta" id={`${id}-ruta`} required={required}>
         <Select value={form.ruta || SIN_ASIGNAR}
           onValueChange={elegida => set({ ruta: elegida === SIN_ASIGNAR ? "" : elegida, parada: "", colonia: "" })}>
           <SelectTrigger id={`${id}-ruta`} loading={!catalogo}><SelectValue placeholder="Selecciona" /></SelectTrigger>
@@ -340,9 +320,8 @@ function TransporteFields({ id, form, set, required }: { id: string; form: EditE
               .map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
           </SelectContent>
         </Select>
-      </div>
-      <div className="min-w-0 space-y-2">
-        <FieldLabel htmlFor={`${id}-clave`} required={required && usaTransporte}>Clave de horario</FieldLabel>
+      </Field>
+      <Field label="Clave de horario" id={`${id}-clave`} required={required && usaTransporte}>
         <Select value={form.clave_horario || SIN_ASIGNAR} onValueChange={clave => set({ clave_horario: clave === SIN_ASIGNAR ? "" : clave })}>
           <SelectTrigger id={`${id}-clave`} loading={!catalogo}><SelectValue placeholder="Selecciona" /></SelectTrigger>
           <SelectContent className="max-h-60">
@@ -353,9 +332,8 @@ function TransporteFields({ id, form, set, required }: { id: string; form: EditE
             {claves.map(c => <SelectItem key={c.clave} value={c.clave}>{etiquetaClave(c)}</SelectItem>)}
           </SelectContent>
         </Select>
-      </div>
-      <div className="min-w-0 space-y-2 sm:col-span-2">
-        <FieldLabel htmlFor={`${id}-parada`} required={required && usaTransporte}>Parada</FieldLabel>
+      </Field>
+      <Field label="Parada" id={`${id}-parada`} required={required && usaTransporte} className="sm:col-span-2">
         <Select value={actual} disabled={!usaTransporte}
           onValueChange={elegida => {
             const parada = paradas.find(([valor]) => valor === elegida)?.[1]
@@ -371,7 +349,7 @@ function TransporteFields({ id, form, set, required }: { id: string; form: EditE
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </Field>
     </>
   )
 }

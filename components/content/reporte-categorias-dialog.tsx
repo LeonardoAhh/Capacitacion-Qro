@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { FileSpreadsheet, FileText } from "lucide-react"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { ModalBody, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Spinner } from "@/components/ui/spinner"
@@ -39,7 +40,7 @@ function ReporteCategorias() {
       {loading ? (
         <p role="status" className="flex items-center gap-2 text-body-md text-muted-foreground"><Spinner />Cargando categorías…</p>
       ) : error ? (
-        <p role="alert" className="text-body-md text-destructive">{error}</p>
+        <InlineError>{error}</InlineError>
       ) : (
         <p className="text-body-md text-muted-foreground">
           Todos los empleados con su estado de promoción: <span className="text-foreground">{lista.length}</span> registros.

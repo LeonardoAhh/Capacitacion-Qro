@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react"
 import { AppTransition } from "@/components/app-transition"
 import { useMaintenanceMode } from "@/lib/hooks/useMaintenanceMode"
 import { MaintenanceScreen } from "./maintenance-screen"
+import { OutageScreen } from "./outage-screen"
 import { MaintenanceLocalIndicator } from "./maintenance-local-indicator"
 
 /**
@@ -23,18 +24,18 @@ const noopSubscribe = () => () => {}
 const SERVER_SNAPSHOT = false
 
 export function MaintenanceGuard({ children }: { children: React.ReactNode }) {
-  const { isMaintenance, endsAt, loading } = useMaintenanceMode()
+  const { isMaintenance, variant, endsAt, loading } = useMaintenanceMode()
   const isLocal = useSyncExternalStore(noopSubscribe, getIsLocal, () => SERVER_SNAPSHOT)
 
   if (loading) return <AppTransition message="Cargando espacio de trabajo…" />
 
   if (isMaintenance) {
-    if (!isLocal) return <MaintenanceScreen endsAt={endsAt} />
+    if (!isLocal) return variant === "outage" ? <OutageScreen /> : <MaintenanceScreen endsAt={endsAt} />
 
     return (
       <>
         {children}
-        <MaintenanceLocalIndicator />
+        <MaintenanceLocalIndicator variant={variant} />
       </>
     )
   }

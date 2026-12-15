@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { InlineError } from "@/components/ui/alert"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { limpiarAlEscribir, MAX_NOTA, normalizarTexto } from "@/lib/kanban"
 import { describeSupabaseError } from "@/lib/supabase/errors"
@@ -70,7 +71,7 @@ export function KanbanNotaDialog({ config, onClose }: { config: KanbanNotaConfig
               void handleSave()
             }
           }} />
-        {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+        <InlineError>{error}</InlineError>
       </form>
 </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={() => void handleSave()} saving={saving} confirmLabel={config.confirmLabel} />

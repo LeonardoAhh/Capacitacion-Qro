@@ -87,7 +87,7 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
           {estado.status === "not-found" ? "No se encontró el puesto." : estado.message}
         </AlertDescription>
         <div>
-          <Button asChild variant="outline" size="sm" className="touch-target"><Link href={PLANTILLA_PUESTOS_PATH}>Volver a puestos</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link href={PLANTILLA_PUESTOS_PATH}>Volver a puestos</Link></Button>
         </div>
       </Alert>
     )
@@ -133,7 +133,7 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
                 <Pista texto={nombrePropio(item.course.name)}><span className="min-w-0 flex-1 truncate text-label-sm text-foreground">{nombrePropio(item.course.name)}</span></Pista>
                 {item.course.tipo && <span className="hidden shrink-0 text-body-sm text-muted-foreground sm:inline">{item.course.tipo}</span>}
                 {!isReadOnly && (
-                  <Button type="button" variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:text-destructive"
+                  <Button destructive type="button" variant="ghost" size="icon" className="shrink-0"
                     disabled={removingId === item.id} aria-label={`Quitar ${nombrePropio(item.course.name)}`} onClick={() => quitar(item)}>
                     {removingId === item.id ? <Spinner /> : <X aria-hidden="true" />}
                   </Button>

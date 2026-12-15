@@ -2,10 +2,12 @@
 
 import { useState } from "react"
 import { Plus, X } from "lucide-react"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { MESES, nombreCursoPlan, type CursoSeguimiento, type DatosSeguimiento } from "@/lib/plan-anual"
@@ -98,16 +100,14 @@ export function PlanAnualProgressDialog({ curso, canEdit, onClose, onSave }: Pla
           </div>
           {reprogramado && (
             <>
-              <div className="grid gap-2">
-                <Label htmlFor="plan-fecha-reprogramada">Nueva fecha programada</Label>
+              <Field label="Nueva fecha programada">
                 <DateTextInput id="plan-fecha-reprogramada" value={fechaReprogramada}
                   onValueChange={setFechaReprogramada} />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="plan-motivo">Motivo de reprogramación</Label>
+              </Field>
+              <Field label="Motivo de reprogramación">
                 <Textarea id="plan-motivo" value={motivo} onChange={event => setMotivo(event.target.value)}
                   maxLength={1000} placeholder="Describe el motivo" />
-              </div>
+              </Field>
             </>
           )}
           {impartido && (
@@ -133,7 +133,7 @@ export function PlanAnualProgressDialog({ curso, canEdit, onClose, onSave }: Pla
               ))}
             </div>
           )}
-          {error && <p role="alert" className="text-body-sm text-destructive sm:col-span-2">{error}</p>}
+          <InlineError className="sm:col-span-2">{error}</InlineError>
         </ModalBody>
       ) : (
         <ModalBody>

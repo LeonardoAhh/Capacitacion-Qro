@@ -5,6 +5,7 @@ import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { useAutosave } from "@/lib/hooks/useAutosave"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ModalBody, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SaveStatus } from "@/components/ui/save-status"
@@ -69,22 +70,20 @@ export function CapEditCourseDialog({ course, open, onClose, onSave }: CapEditCo
         aside={<SaveStatus status={error ? 'error' : autosave.status} error={error ?? undefined} />} />
 
       <ModalBody className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor={nameId}>Nombre del curso</Label>
+          <Field label="Nombre del curso">
             <Input
               id={nameId}
               data-testid="edit-course-name-input"
               value={name}
               onChange={e => { setName(e.target.value); cambiar({ name: e.target.value, tipo, duration }) }}
             />
-          </div>
+          </Field>
 
           {/* Tipo y duración en una fila. */}
           <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-            <div className="min-w-0 space-y-2">
-              <Label id={typeId}>Tipo de curso</Label>
+            <Field label="Tipo de curso" id={typeId}>
               <Select value={tipo} onValueChange={valor => { setTipo(valor); cambiar({ name, tipo: valor, duration }) }}>
-                <SelectTrigger data-testid="edit-course-tipo-select" aria-labelledby={typeId}>
+                <SelectTrigger id={typeId} data-testid="edit-course-tipo-select">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent matchTriggerWidth>
@@ -93,7 +92,7 @@ export function CapEditCourseDialog({ course, open, onClose, onSave }: CapEditCo
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
 
             <div className="min-w-0 space-y-2">
               <Label htmlFor={durationId}>Duración (horas)</Label>

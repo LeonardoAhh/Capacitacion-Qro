@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Building2, Calendar, FilePlus2 } from "lucide-react"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
@@ -225,7 +226,7 @@ export default function DncPage() {
     <div className="space-y-4">
       {!(ready && selectedReport) && <div className="flex flex-wrap items-center gap-2">{filtros}<div className="ml-auto">{crearDnc}</div></div>}
 
-      {loadError && <p role="alert" className="text-body-md text-destructive">{loadError}</p>}
+      <InlineError>{loadError}</InlineError>
       {!ready && !loadError && <Skeleton className="h-32 w-full rounded-xl" aria-label="Cargando DNC" />}
       {ready && selectedReport && (
         <DncReport key={selectedReport.id} reporte={selectedReport} necesidades={reportNeeds}

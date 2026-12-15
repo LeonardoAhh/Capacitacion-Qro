@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type ChangeEvent } from "react"
 import { ImageOff, ImagePlus, RefreshCw, Trash2 } from "lucide-react"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
@@ -185,7 +186,7 @@ export function FindingPhotosEditor({
                         replaceTargetRef.current = path
                         replaceInputRef.current?.click()
                       }}
-                      className="grid size-7 place-items-center rounded-md border border-border bg-card/95 text-foreground transition-colors duration-(--motion-fast-duration) hover:bg-accent disabled:opacity-50"
+                      className="grid size-7 place-items-center rounded-md border border-border bg-card/95 text-foreground transition-colors duration-(--motion-fast-duration) hover:bg-row-hover disabled:opacity-50"
                     >
                       <RefreshCw className="size-3.5" aria-hidden="true" />
                     </button></Pista>
@@ -194,7 +195,7 @@ export function FindingPhotosEditor({
                       disabled={busy}
                       aria-label={`Borrar fotografía ${index + 1}`}
                       onClick={() => void handleRemove(path)}
-                      className="grid size-7 place-items-center rounded-md border border-border bg-card/95 text-destructive transition-colors duration-(--motion-fast-duration) hover:bg-accent disabled:opacity-50"
+                      className="grid size-7 place-items-center rounded-md border border-border bg-card/95 text-destructive transition-colors duration-(--motion-fast-duration) hover:bg-row-hover disabled:opacity-50"
                     >
                       <Trash2 className="size-3.5" aria-hidden="true" />
                     </button></Pista>
@@ -210,7 +211,7 @@ export function FindingPhotosEditor({
         </p>
       )}
 
-      {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+      <InlineError>{error}</InlineError>
     </div>
   )
 }

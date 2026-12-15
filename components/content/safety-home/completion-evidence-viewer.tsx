@@ -1,9 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowLeft, ExternalLink, FileText, Image as ImageIcon } from "lucide-react"
+import { ExternalLink, FileText, Image as ImageIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { EmptyState } from "@/components/ui/empty-state"
+import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { cn } from "@/lib/utils"
 import type { FindingPreview } from "./finding-constraints"
 import { isPdfPath } from "./finding-file-types"
@@ -26,35 +27,32 @@ export function CompletionEvidenceViewer({ finding, onClose, onOpenImage }: Comp
     .filter((item) => Boolean(item.url))
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
-      <DialogContent size={activePdfUrl ? "xl" : "sm"} className={cn(activePdfUrl && "h-[85dvh] sm:h-[80dvh]")}>
-        <div className="flex h-full min-h-0 flex-col">
-          <DialogHeader className="flex-row items-center gap-2">
-            {activePdfUrl && (
-              <Button type="button" variant="ghost" size="icon" className="-ml-2 shrink-0"
-                aria-label="Volver a las evidencias" onClick={() => setActivePdfIndex(null)}>
-                <ArrowLeft aria-hidden="true" />
-              </Button>
-            )}
-            <DialogTitle className="min-w-0 flex-1 truncate">Evidencia de cumplimiento</DialogTitle>
-            {activePdfUrl && (
-              <Button asChild variant="outline" size="sm" className="shrink-0">
-                <a href={activePdfUrl} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink aria-hidden="true" />Abrir PDF
-                </a>
-              </Button>
-            )}
-            <DialogDescription className="sr-only">{finding.title}</DialogDescription>
-          </DialogHeader>
-          {activePdfUrl ? (
-            <iframe
-              src={activePdfUrl}
-              title={`PDF ${(activePdfIndex ?? 0) + 1} de ${finding.title}`}
-              className="mt-2 min-h-0 w-full flex-1 rounded-md border border-border bg-card"
-              referrerPolicy="no-referrer"
-            />
-          ) : availableItems.length > 0 ? (
-            <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <ResponsiveShell open onClose={onClose} size={activePdfUrl ? "xl" : "sm"} contentClassName={cn(activePdfUrl && "h-[85dvh] sm:h-[80dvh]")}
+      title="Evidencia de cumplimiento" description={finding.title}>
+      <ModalHeader
+        title="Evidencia de cumplimiento"
+        aside={activePdfUrl && (
+          <Button asChild variant="outline" size="sm" className="shrink-0">
+            <a href={activePdfUrl} target="_blank" rel="noopener noreferrer">
+              <ExternalLink aria-hidden="true" />Abrir PDF
+            </a>
+          </Button>
+        )}
+        onClose={onClose}
+      />
+      {activePdfUrl ? (
+        <ModalBody flush className="h-full">
+          <iframe
+            src={activePdfUrl}
+            title={`PDF ${(activePdfIndex ?? 0) + 1} de ${finding.title}`}
+            className="size-full min-h-[60dvh] bg-card"
+            referrerPolicy="no-referrer"
+          />
+        </ModalBody>
+      ) : (
+        <ModalBody>
+          {availableItems.length > 0 ? (
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {availableItems.map(({ path, index, url }) => {
                 const isPdf = isPdfPath(path)
                 return (
@@ -70,10 +68,12 @@ export function CompletionEvidenceViewer({ finding, onClose, onOpenImage }: Comp
               })}
             </ul>
           ) : (
-            <p className="mt-4 text-body-md text-muted-foreground">No hay evidencias disponibles para mostrar.</p>
+            <EmptyState size="sm">No hay evidencias disponibles para mostrar.</EmptyState>
           )}
-        </div>
-      </DialogContent>
-    </Dialog>
+        </ModalBody>
+      )}
+      {/* Volver a la lista va al pie como "Atrás" (design.md), nunca una flecha en el encabezado. */}
+      {activePdfUrl && <ModalFooter onCancel={() => setActivePdfIndex(null)} cancelLabel="Atrás" />}
+    </ResponsiveShell>
   )
 }

@@ -103,7 +103,7 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
       >
         {/* Misma bandeja que header + main: encabezado y contenido dentro de una sola pieza. */}
         <div ref={internoRef} className="flex h-full min-h-0 w-(--assistant-panel-width) flex-col py-(--workspace-stage-gap) pr-(--workspace-stage-gap)">
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--radius-stage) border border-border bg-(--workspace-tray) text-foreground shadow-(--workspace-tray-shadow)">
+          <div className="ui-bandeja flex min-h-0 flex-1 flex-col overflow-hidden text-foreground">
             <div className="flex h-(--workspace-header-height) shrink-0 items-center border-b border-border px-3 [&>*]:flex-1">{encabezado}</div>
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
           </div>

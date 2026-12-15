@@ -4,7 +4,7 @@ import { useId, type ReactNode } from "react"
 import { BadgeAlert, ArrowLeft, RotateCcw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { PanelStats, type PanelStat } from "@/components/dashboard-panel"
@@ -66,8 +66,7 @@ export function JsonPasteStep({
 
   return (
     <section aria-label="Captura de datos en JSON" className="step-enter max-w-3xl space-y-3">
-      <div className="space-y-2">
-        <Label htmlFor={textareaId}>Datos en JSON</Label>
+      <Field label="Datos en JSON">
         <Textarea
           id={textareaId}
           spellCheck={false}
@@ -78,7 +77,7 @@ export function JsonPasteStep({
           onChange={(event) => onChange(event.target.value)}
           className="h-64 resize-none overflow-y-auto text-body-sm"
         />
-      </div>
+      </Field>
 
       {errorSlot}
 

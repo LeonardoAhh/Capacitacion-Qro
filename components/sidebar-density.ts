@@ -12,8 +12,8 @@ export const SIDEBAR_GROUP_TRIGGER = "min-h-11 gap-3 px-3 text-body-sm md:min-h-
 /** Estados de fila compartidos por la navegación y los accesos al pie de la barra. */
 export const SIDEBAR_ROW_BASE = "flex w-full items-center rounded-md border border-transparent transition-[background-color,border-color,box-shadow,color] duration-(--motion-fast-duration) focus-inset"
 export const SIDEBAR_ROW_IDLE = "text-muted-foreground hover:bg-row-hover hover:text-foreground"
-// La raya corta a la izquierda lleva el tono del espacio de trabajo: dice dónde estás.
-export const SIDEBAR_ROW_ACTIVE = "relative bg-primary-container font-medium text-primary-text before:absolute before:left-0 before:top-1/2 before:h-3.5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-workspace"
+// Misma selección que los apartados (.ui-seleccion en globals.css): tecla levantada, texto en primario.
+export const SIDEBAR_ROW_ACTIVE = "ui-seleccion font-medium text-primary-text"
 /** Opciones de los menús desplegables de la barra lateral. */
 export const SIDEBAR_MENU_ROW = "min-h-11 text-body-md font-normal md:min-h-8"
 export const SIDEBAR_MENU_ITEM = `${SIDEBAR_MENU_ROW} gap-2.5 px-2 md:gap-2`

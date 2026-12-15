@@ -1,4 +1,4 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmptyRow } from "@/components/ui/table"
 import { TruncatedText } from "@/components/ui/truncated-text"
 import { RemovedTableRow } from "@/components/ui/removed-item"
 import { nombreCursoPlan, type CursoPlan } from "@/lib/plan-anual"
@@ -36,11 +36,9 @@ export function PlanAnualTable({ cursos, onOpen, onMetrics, onView, canEdit, rem
       </TableHeader>
       <TableBody>
         {cursos.length === 0 && (
-          <TableRow className="hover:bg-transparent">
-            <TableCell colSpan={6} className="py-10 text-center text-body-md text-muted-foreground">
-              Aún no hay cursos programados en este mes.
-            </TableCell>
-          </TableRow>
+          <TableEmptyRow colSpan={6} ilustracion="calendario">
+            Aún no hay cursos programados en este mes.
+          </TableEmptyRow>
         )}
         {cursos.map(curso => curso.id === removingId ? (
           <RemovedTableRow key={curso.id} colSpan={6} label="Curso eliminado" onDone={() => onRemoved?.(curso.id)} />

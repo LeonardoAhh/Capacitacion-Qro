@@ -9,9 +9,8 @@ import { useAppReducedMotion } from "@/components/app-transition"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
 import { Button } from "@/components/ui/button"
 import { CompactPager } from "@/components/ui/compact-pager"
-import { DialogClose, DialogHeader } from "@/components/ui/dialog"
 import { NoticeIcon } from "@/components/ui/notice-icon"
-import { ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SECTION_NAV_ACTIVE, SECTION_NAV_ICON, SECTION_NAV_IDLE, SECTION_NAV_ITEM } from "@/components/ui/section-nav-layout"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { NovedadAsistente } from "@/components/asistente/novedad-asistente"
@@ -23,6 +22,8 @@ import { NovedadAsistenteFunciones } from "@/components/asistente/novedad-asiste
 import { abrirAsistente, abrirChangelog, CHANGELOG, cerrarChangelog, type Novedad, type SeccionNovedad } from "@/lib/changelog"
 import { useChangelog } from "@/lib/hooks/useChangelog"
 import { cn } from "@/lib/utils"
+import { SIDEBAR_ICON } from "@/components/sidebar-density"
+import { SidebarRowContent, sidebarRowClass } from "@/components/sidebar-row"
 
 /** No aparece en cuanto carga la página. */
 const AVISO_DESPUES_MS = 2_000
@@ -64,11 +65,7 @@ export function PuntoNuevo() {
 }
 
 /** Renglón "Novedades" de la barra lateral con globo flotante de la ranita cuando hay un aviso nuevo. */
-export function ChangelogButton({ triggerClassName, iconBoxClassName, iconClassName, onOpen }: {
-  /** Mismo estilo que los renglones de la navegación. */
-  triggerClassName: string
-  iconBoxClassName: string
-  iconClassName: string
+export function ChangelogButton({ onOpen }: {
   /** Al abrir (cierra el menú móvil). */
   onOpen?: () => void
 }) {
@@ -93,7 +90,7 @@ export function ChangelogButton({ triggerClassName, iconBoxClassName, iconClassN
             <button
               type="button"
               onClick={handleOpen}
-              className="group ui-floating-surface relative flex w-full items-center gap-2.5 px-2.5 py-2 text-left transition-colors hover:bg-muted"
+              className="group ui-floating-surface relative flex w-full items-center gap-2.5 px-2.5 py-2 text-left transition-colors hover:bg-row-hover"
             >
               <FrogMascotLazy state="idle" tamano="chica" showTag={false} className="pointer-events-none shrink-0" />
               <span className="min-w-0 flex-1">
@@ -102,7 +99,7 @@ export function ChangelogButton({ triggerClassName, iconBoxClassName, iconClassN
               </span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-1.5 left-5 size-2.5 rotate-45 border-b border-r border-border bg-card transition-colors group-hover:bg-muted"
+                className="pointer-events-none absolute -bottom-1.5 left-5 size-2.5 rotate-45 border-b border-r border-border bg-card transition-colors group-hover:bg-row-hover"
               />
             </button>
           </motion.div>
@@ -111,15 +108,11 @@ export function ChangelogButton({ triggerClassName, iconBoxClassName, iconClassN
 
       <button
         type="button"
-        className={triggerClassName}
+        className={sidebarRowClass()}
         aria-label={nuevo ? "Novedades, hay un aviso importante sin leer" : "Novedades"}
         onClick={handleOpen}
       >
-        <span className={cn("relative grid shrink-0 place-items-center rounded-md text-muted-foreground", iconBoxClassName)}>
-          <Megaphone className={iconClassName} aria-hidden="true" />
-          {nuevo && <PuntoNuevo />}
-        </span>
-        <span className="truncate">Novedades</span>
+        <SidebarRowContent icon={<><Megaphone className={SIDEBAR_ICON} />{nuevo && <PuntoNuevo />}</>} label="Novedades" />
       </button>
     </div>
   )
@@ -184,7 +177,7 @@ export function Changelog() {
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                className="shrink-0 text-muted-foreground hover:text-foreground"
+                className="shrink-0 hover:text-foreground"
                 aria-label="Cerrar aviso de novedades"
                 onClick={() => setCerradoAviso(true)}
               >
@@ -204,19 +197,11 @@ export function Changelog() {
       >
         {novedad && (
           <>
-            <DialogHeader className="sticky top-0 z-10 mb-0 flex-row items-start justify-between gap-4 border-b border-border bg-card px-4 py-3 text-left sm:px-6">
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <p className="text-body-sm text-muted-foreground">
-                  Novedades · <time dateTime={novedad.fecha}>{formatFecha(novedad.fecha)}</time>
-                </p>
-                <h2 className="break-words text-heading-md text-foreground">{novedad.titulo}</h2>
-              </div>
-              <DialogClose asChild>
-                <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label="Cerrar modal">
-                  <X aria-hidden="true" />
-                </Button>
-              </DialogClose>
-            </DialogHeader>
+            <ModalHeader
+              kicker={<>Novedades · <time dateTime={novedad.fecha}>{formatFecha(novedad.fecha)}</time></>}
+              title={novedad.titulo}
+              onClose={cerrarChangelog}
+            />
 
             {novedad.interactiva ? (
               // Presentación interactiva: mismo alto que las demás para que el modal no salte al paginar.

@@ -97,7 +97,6 @@ export function useCapturaPorDia({ config, numeroEmpleado, records, saving, guar
         title: "¿Actualizar registro del día?",
         description: `Ya hay ${describe(existing)} el ${date}. Confirma que el nuevo total sea ${describe({ cantidad, minutos, tipos: tiposOrdenados })}.`,
         confirmLabel: "Actualizar",
-        tone: "warning",
       })
       if (!confirmed) return false
     }

@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useId, useState } from "react"
 import { Plus, Trash2 } from "lucide-react"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { ErrorState } from "@/components/ui/error-state"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SkeletonList } from "@/components/ui/skeleton"
@@ -202,53 +203,48 @@ function ParametroDialog({ def, parametros, onClose, onGuardado }: {
       <ModalHeader title={def?.nombre ?? ""} subtitle={def?.descripcion} onClose={onClose} />
       <ModalBody className="space-y-4">
         {def && (def.tipo === "porcentaje" || def.tipo === "dias" || def.tipo === "numero") && (
-          <div className="space-y-2">
-            <Label htmlFor={campoId}>{def.tipo === "porcentaje" ? "Porcentaje" : def.tipo === "dias" ? "Días" : "Cantidad"}</Label>
+          <Field label={<>{def.tipo === "porcentaje" ? "Porcentaje" : def.tipo === "dias" ? "Días" : "Cantidad"}</>}>
             <Input id={campoId} type="number" min={0} max={def.tipo === "porcentaje" ? 100 : undefined}
               step={def.tipo === "porcentaje" ? 0.1 : 1} inputMode="decimal" value={borrador as string}
               aria-invalid={Boolean(problema) || undefined}
               onChange={event => cambiar(event.target.value)}
               onKeyDown={event => { if (event.key === "Enter") void guardar() }} />
-          </div>
+          </Field>
         )}
         {def?.tipo === "fuente" && (
-          <div className="space-y-2">
-            <Label htmlFor={campoId}>Fuente</Label>
+          <Field label="Fuente" id={campoId}>
             <Select value={borrador as string} onValueChange={cambiar}>
               <SelectTrigger id={campoId}><SelectValue placeholder="Selecciona" /></SelectTrigger>
               <SelectContent>
                 {parametros.fuentes.map(fuente => <SelectItem key={fuente} value={fuente}>{fuente}</SelectItem>)}
               </SelectContent>
             </Select>
-          </div>
+          </Field>
         )}
         {def?.tipo === "lista" && (
-          <div className="space-y-2">
-            <Label htmlFor={campoId}>Un renglón por {def.clave === "fuentes" ? "fuente" : "texto"}</Label>
+          <Field label={<>Un renglón por {def.clave === "fuentes" ? "fuente" : "texto"}</>}>
             <Textarea id={campoId} value={borrador as string} rows={8} aria-invalid={Boolean(problema) || undefined}
               onChange={event => cambiar(event.target.value)} />
-          </div>
+          </Field>
         )}
         {def?.tipo === "festivos" && Array.isArray(borrador) && <EditorFestivos reglas={borrador} onChange={cambiar} />}
         {def?.tipo === "dia_mes" && typeof borrador === "object" && !Array.isArray(borrador) && (
           <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
-            <div className="space-y-2">
-              <Label htmlFor={campoId}>Mes</Label>
+            <Field label="Mes" id={campoId}>
               <Select value={String(borrador.mes)} onValueChange={mes => cambiar({ ...borrador, mes: Number(mes) })}>
                 <SelectTrigger id={campoId}><SelectValue /></SelectTrigger>
                 <SelectContent className="max-h-60">{MESES.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}</SelectContent>
               </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={`${campoId}-dia`}>Día</Label>
+            </Field>
+            <Field label="Día">
               <Input id={`${campoId}-dia`} type="number" min={1} max={31} inputMode="numeric" value={String(borrador.dia)}
                 aria-invalid={Boolean(problema) || undefined}
                 onChange={event => cambiar({ ...borrador, dia: Number(event.target.value) })}
                 onKeyDown={event => { if (event.key === "Enter") void guardar() }} />
-            </div>
+            </Field>
           </div>
         )}
-        {problema && <p role="alert" className="text-body-sm text-destructive">{problema}</p>}
+        <InlineError>{problema}</InlineError>
       </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} saving={guardando} />
     </ResponsiveShell>
@@ -296,7 +292,7 @@ function EditorFestivos({ reglas, onChange }: { reglas: ReglaFestivo[]; onChange
                   </Select>
                 </div>
               )}
-              <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive max-sm:col-start-2 max-sm:row-start-1"
+              <Button destructive type="button" variant="ghost" size="icon" className="max-sm:col-start-2 max-sm:row-start-1"
                 aria-label={`Quitar ${nombre}`} onClick={() => onChange(reglas.filter((_, i) => i !== index))}>
                 <Trash2 aria-hidden="true" />
               </Button>

@@ -4,7 +4,7 @@ import { useState } from "react"
 import { ArrowUpRight, BadgeAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DateTextInput } from "@/components/ui/date-text-input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { PROMOTION_DIALOG_COPY, PROMOTION_DIALOG_TYPE, todayAsLocalDate } from "@/lib/promociones/dialog-config"
 import type { ConfirmarPromocionInput, EmpleadoPromocion } from "@/lib/promociones/types"
@@ -79,17 +79,14 @@ function PromPromoverDialogContent({
         <PromPositionChange empleado={empleado} />
         <PromPromotionCriteria empleado={empleado} />
 
-        <div className="grid gap-2 rounded-xl border p-3 xs:grid-cols-2 xs:items-center sm:p-4">
-          <Label htmlFor="fecha-inicio" className={PROMOTION_DIALOG_TYPE.sectionTitle}>
-            {PROMOTION_DIALOG_COPY.dateLabel}
-          </Label>
+        <Field label={<>{PROMOTION_DIALOG_COPY.dateLabel}</>} labelClassName={PROMOTION_DIALOG_TYPE.sectionTitle} className="rounded-xl border p-3 xs:grid-cols-2 xs:items-center sm:p-4">
           <DateTextInput
             id="fecha-inicio"
             value={fechaInicio}
             onValueChange={setFechaInicio}
             disabled={guardando || isReadOnly}
           />
-        </div>
+        </Field>
         {!apto && <Alert variant="destructive">
           <BadgeAlert aria-hidden="true" className={PROMOTION_ICON.control} />
           <AlertDescription>{PROMOTION_DIALOG_COPY.notEligible}</AlertDescription>

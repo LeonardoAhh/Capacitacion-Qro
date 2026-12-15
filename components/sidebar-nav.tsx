@@ -6,15 +6,8 @@ import { useRouter } from "next/navigation"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { LinkPendingIcon } from "@/components/ui/link-pending-icon"
 import { Pista } from "@/components/ui/tooltip"
-import {
-  SIDEBAR_GROUP_TRIGGER,
-  SIDEBAR_ICON,
-  SIDEBAR_ICON_BOX,
-  SIDEBAR_ROW,
-  SIDEBAR_ROW_ACTIVE,
-  SIDEBAR_ROW_BASE,
-  SIDEBAR_ROW_IDLE,
-} from "@/components/sidebar-density"
+import { SIDEBAR_GROUP_TRIGGER, SIDEBAR_ICON } from "@/components/sidebar-density"
+import { SidebarRowContent, sidebarRowClass } from "@/components/sidebar-row"
 import { cn } from "@/lib/utils"
 import { findActiveLeaf, getWorkspaceNavSections, type NavLeaf, type WorkspaceId } from "@/lib/navigation"
 import { useOpenNavGroup } from "@/lib/hooks/useOpenNavGroup"
@@ -57,31 +50,21 @@ function NavLink({
         })
       }}
       aria-current={active ? "page" : undefined}
-      className={cn(
-        SIDEBAR_ROW_BASE,
-        SIDEBAR_ROW,
-        active ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE,
-      )}
+      className={sidebarRowClass(active)}
     >
-      <span
-        className={cn(
-          "grid shrink-0 place-items-center rounded-md",
-          SIDEBAR_ICON_BOX,
-          active ? "text-sidebar-primary" : "text-muted-foreground",
+      <SidebarRowContent
+        // Si la página tarda, el ícono pasa a spinner: el clic sí entró.
+        icon={<LinkPendingIcon icon={leaf.icon} className={SIDEBAR_ICON} />}
+        label={leaf.label}
+        aside={conteo && conteo.n > 0 && (
+          <Pista texto={conteo.texto} side="right">
+            <span className={cn("shrink-0 pl-2 text-label-sm", conteo.urgente ? "text-destructive" : "text-muted-foreground")}>
+              <span aria-hidden="true">{conteo.n}</span>
+              <span className="sr-only">, {conteo.texto}</span>
+            </span>
+          </Pista>
         )}
-      >
-        {/* Si la página tarda, el ícono pasa a spinner: el clic sí entró. */}
-        <LinkPendingIcon icon={leaf.icon} className={SIDEBAR_ICON} />
-      </span>
-      <span className="truncate">{leaf.label}</span>
-      {conteo && conteo.n > 0 && (
-        <Pista texto={conteo.texto} side="right">
-          <span className={cn("ml-auto shrink-0 pl-2 text-label-sm", conteo.urgente ? "text-destructive" : "text-muted-foreground")}>
-            <span aria-hidden="true">{conteo.n}</span>
-            <span className="sr-only">, {conteo.texto}</span>
-          </span>
-        </Pista>
-      )}
+      />
     </Link>
   )
 }
@@ -160,7 +143,8 @@ export function SidebarNav({
   return (
     <nav
       aria-label="Secciones"
-      className="flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto px-3 pb-2"
+      // Va con key={workspace}: al cambiar de espacio, las rutas nuevas entran con la extrusión corta.
+      className="step-enter flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto px-3 pb-2"
     >
       {flat.length > 0 && (
         <NavList items={flat} activeHref={activeHref} conteos={conteos} onNavigate={onNavigate} />
@@ -173,21 +157,29 @@ export function SidebarNav({
           onValueChange={setOpenGroup}
           className="flex flex-col gap-1"
         >
-          {groups.map((group) => (
+          {groups.map((group) => {
+            // Cerrado, el grupo de la página actual lo dice en su título: sigue sabiéndose dónde estás.
+            const contieneActual = group.label === activeGroup && openGroup !== group.label
+            return (
             <AccordionItem key={group.label} value={group.label} className="border-0">
               <AccordionTrigger
                 className={cn(
                   SIDEBAR_GROUP_TRIGGER,
-                  "rounded-md py-0 text-muted-foreground hover:text-foreground hover:no-underline",
+                  "rounded-md py-0 hover:bg-row-hover hover:no-underline",
+                  contieneActual ? "text-primary-text" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {group.label}
+                <span>
+                  {group.label}
+                  {contieneActual && <span className="sr-only">, contiene la página actual</span>}
+                </span>
               </AccordionTrigger>
               <AccordionContent className="pb-1">
                 <NavList items={group.items} activeHref={activeHref} conteos={conteos} onNavigate={onNavigate} />
               </AccordionContent>
             </AccordionItem>
-          ))}
+            )
+          })}
         </Accordion>
       )}
     </nav>

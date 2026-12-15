@@ -1,5 +1,5 @@
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { DIAS_MAX } from "@/lib/salud-ocupacional"
 
 /** Piezas compartidas por los pasos del modal de accidente. */
@@ -18,10 +18,9 @@ export function CampoDias({ id, label, hint, value, onChange }: {
   onChange: (value: string) => void
 }) {
   return (
-    <div className={FIELD}>
-      <Label htmlFor={id}>{label}{hint && <span className="font-normal text-muted-foreground"> · {hint}</span>}</Label>
+    <Field label={<>{label}{hint && <span className="font-normal text-muted-foreground"> · {hint}</span>}</>}>
       <Input id={id} inputMode="numeric" autoComplete="off" maxLength={String(DIAS_MAX).length} className="w-24"
         value={value} onChange={event => onChange(event.target.value.replace(/\D/g, ""))} />
-    </div>
+    </Field>
   )
 }

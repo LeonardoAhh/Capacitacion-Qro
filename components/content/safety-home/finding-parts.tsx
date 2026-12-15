@@ -39,8 +39,6 @@ const DEADLINE_VARIANT: Record<FindingDeadline, BadgeVariant> = {
   "15 días": "outline",
 }
 
-/** Vencido: relleno sólido, el único badge que grita (también legible sobre foto). */
-const OVERDUE_CLASS = "border-destructive bg-destructive text-destructive-foreground"
 
 /** Estatus y plazo del hallazgo. */
 export function FindingBadges({ finding, className }: {
@@ -58,7 +56,7 @@ export function FindingBadges({ finding, className }: {
       </Badge></Pista>
       {/* Vencido reemplaza al plazo: lo que importa es que ya se pasó, no cuánto tenía. */}
       {overdue ? (
-        <Pista texto={`Venció el ${dueText}`}><Badge variant="destructive" size="sm" icon={Hourglass} className={OVERDUE_CLASS}>
+        <Pista texto={`Venció el ${dueText}`}><Badge variant="destructive" solid size="sm" icon={Hourglass}>
           Vencido<span className="sr-only"> el {dueText}</span>
         </Badge></Pista>
       ) : finding.deadline && (
@@ -103,7 +101,7 @@ function FindingImageLoader({ src, alt, sizes }: FindingImageProps) {
       <Image src={src} alt={alt} fill unoptimized sizes={sizes}
         onLoad={() => setLoaded(true)} onError={() => { setLoaded(true); setFailed(true) }}
         className={cn(
-          "object-cover transition-[opacity,transform] duration-(--motion-base-duration) ease-(--motion-ease-out) group-hover:scale-[1.02] group-focus-visible:scale-[1.02] motion-reduce:transform-none",
+          "object-cover transition-[opacity,transform] duration-(--motion-base-duration) ease-(--motion-ease-out) group-hover:scale-[1.02] group-focus-visible:scale-[1.02]",
           loaded ? "opacity-100" : "opacity-0",
         )} />
     </>

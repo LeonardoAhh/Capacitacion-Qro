@@ -5,9 +5,11 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useProfile } from "@/lib/hooks/useProfile"
 import { useUser } from "@/lib/hooks/useUser"
@@ -105,13 +107,12 @@ export function ProfileSettings() {
             </div>
           )
         })}
-        <div className="space-y-2">
-          <Label htmlFor="email" className="text-label-sm text-foreground">Correo</Label>
+        <Field label="Correo">
           <Input id="email" type="email" value={user?.email || ""} readOnly className="bg-muted/40 text-muted-foreground" />
-        </div>
+        </Field>
       </div>
 
-      {saveError && <p role="alert" className="text-body-sm text-destructive">{saveError}</p>}
+      <InlineError>{saveError}</InlineError>
 
       <div className="flex justify-end gap-2">
         {isDirty && <Button type="button" variant="ghost" size="sm" onClick={() => reset()} disabled={isSubmitting}>Descartar</Button>}

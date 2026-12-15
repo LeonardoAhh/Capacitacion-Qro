@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { InlineError } from "@/components/ui/alert"
+import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
@@ -54,8 +55,7 @@ export function PlanAnualCourseFields({ curso, form, onChange, catalog, catalogL
   const set = <K extends keyof CursoPlanForm>(key: K, value: CursoPlanForm[K]) => onChange({ ...form, [key]: value })
   return (
     <div className="grid gap-4">
-      <div className="grid gap-2">
-        <Label htmlFor="plan-curso-nombre">Nombre del curso</Label>
+      <Field label="Nombre del curso" id="plan-curso-nombre" hint={(curso && !curso.course_id && `Nombre anterior: ${curso.nombre}. Selecciona su curso del catálogo para vincularlo.`) || (!catalogLoading && catalog.length === 0 && !catalogError && "No hay cursos en el catálogo de Plantilla.")} error={catalogError}>
         {catalogLoading ? <Skeleton className="h-(--control-height) w-full" /> : (
           <Select value={form.courseId} onValueChange={value => set("courseId", value)}>
             <SelectTrigger id="plan-curso-nombre" disabled={Boolean(catalogError) || catalog.length === 0}>
@@ -66,26 +66,16 @@ export function PlanAnualCourseFields({ curso, form, onChange, catalog, catalogL
             </SelectContent>
           </Select>
         )}
-        {curso && !curso.course_id && (
-          <p className="text-body-sm text-muted-foreground">Nombre anterior: {curso.nombre}. Selecciona su curso del catálogo para vincularlo.</p>
-        )}
-        {!catalogLoading && catalog.length === 0 && !catalogError && (
-          <p className="text-body-sm text-muted-foreground">No hay cursos en el catálogo de Plantilla.</p>
-        )}
-        {catalogError && <p role="alert" className="text-body-sm text-destructive">{catalogError}</p>}
-      </div>
+      </Field>
       <div className="grid gap-2 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="plan-curso-area">Área que solicita</Label>
+        <Field label="Área que solicita">
           <Input id="plan-curso-area" value={form.area} onChange={event => set("area", event.target.value)} maxLength={150} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="plan-curso-aplica">Aplica para</Label>
+        </Field>
+        <Field label="Aplica para">
           <Input id="plan-curso-aplica" value={form.aplicaPara} onChange={event => set("aplicaPara", event.target.value)} maxLength={150} />
-        </div>
+        </Field>
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="plan-curso-tipo">Tipo de curso</Label>
+      <Field label="Tipo de curso" id="plan-curso-tipo">
         <Select value={form.tipo} onValueChange={value => set("tipo", value as TipoCurso)}>
           <SelectTrigger id="plan-curso-tipo"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -93,7 +83,7 @@ export function PlanAnualCourseFields({ curso, form, onChange, catalog, catalogL
             <SelectItem value="externo">Externo</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </Field>
     </div>
   )
 }
@@ -131,7 +121,7 @@ export function PlanAnualCourseDialog({ mes, catalog, catalogLoading, catalogErr
       <ModalBody className="grid gap-4">
         <PlanAnualCourseFields curso={null} form={form} onChange={next => { setForm(next); setError(null) }}
           catalog={catalog} catalogLoading={catalogLoading} catalogError={catalogError} />
-        {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+        <InlineError>{error}</InlineError>
       </ModalBody>
       <ModalFooter onCancel={onClose} onConfirm={handleSave} saving={saving}
         confirmDisabled={catalogLoading || Boolean(catalogError) || catalog.length === 0} confirmLabel="Guardar curso" />

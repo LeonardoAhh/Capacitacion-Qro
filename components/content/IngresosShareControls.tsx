@@ -3,6 +3,7 @@
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useId } from "react"
 import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -70,8 +71,7 @@ export function ShareFilters({
   return (
     <div className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className={FIELD}>
-          <Label htmlFor={deptId}>Departamento</Label>
+        <Field label="Departamento" id={deptId}>
           <Select value={filterDept} onValueChange={onDeptChange}>
             <SelectTrigger id={deptId}><SelectValue /></SelectTrigger>
             <SelectContent className="max-h-72">
@@ -79,9 +79,8 @@ export function ShareFilters({
               {departments.map(department => <SelectItem key={department} value={department}>{nombrePropio(department)}</SelectItem>)}
             </SelectContent>
           </Select>
-        </div>
-        <div className={FIELD}>
-          <Label htmlFor={turnoId}>Turno</Label>
+        </Field>
+        <Field label="Turno" id={turnoId}>
           <Select value={filterTurno} onValueChange={onTurnoChange}>
             <SelectTrigger id={turnoId}><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -89,7 +88,7 @@ export function ShareFilters({
               {turnos.map(turno => <SelectItem key={turno} value={turno}>{etiquetaTurno(turno)}</SelectItem>)}
             </SelectContent>
           </Select>
-        </div>
+        </Field>
       </div>
       <div className="grid">
         <SwitchRow label="Priorizar vencidas" checked={urgencySort} onCheckedChange={onUrgencySortChange} />

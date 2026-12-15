@@ -48,7 +48,7 @@ export default function GlobalError({
               lineHeight: "18px",
               letterSpacing: 0,
               textTransform: "uppercase",
-              color: "#4a4a4a",
+              color: "#434a51",
               margin: 0,
             }}
           >
@@ -65,7 +65,7 @@ export default function GlobalError({
           >
             No pudimos cargar la aplicación
           </h1>
-          <p style={{ fontSize: 15, lineHeight: "22px", color: "#4a4a4a", margin: 0 }}>
+          <p style={{ fontSize: 15, lineHeight: "22px", color: "#434a51", margin: 0 }}>
             Intenta recargar la página. Si el problema continúa, cierra sesión y vuelve a entrar.
           </p>
           <button

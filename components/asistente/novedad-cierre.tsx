@@ -45,7 +45,7 @@ function RollingDigit({ digit, reduced }: { digit: string; reduced: boolean }) {
           initial={reduced ? false : { y: "100%" }}
           animate={{ y: "0%" }}
           exit={reduced ? undefined : { y: "-100%" }}
-          transition={{ duration: 0.12, ease: MOTION.easeOut }}
+          transition={{ duration: MOTION.menu, ease: MOTION.easeOut }}
           className="absolute inset-0 text-center"
         >
           {digit}

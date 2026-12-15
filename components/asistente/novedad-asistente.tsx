@@ -9,11 +9,11 @@ import type { FrogMascotState } from "@/components/ui/ai-agent-mascot"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
 import { Button } from "@/components/ui/button"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
-import { SPRINGS } from "@/lib/motion"
+import { MOTION, SPRINGS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { KICKER } from "@/components/ui/section-title"
 
-const NOMBRE_ASISTENTE = "다리오"
+const NOMBRE_ASISTENTE = "Darío"
 
 /**
  * Ejemplos de lo que se le puede pedir. La respuesta describe lo que hace (no inventa datos):
@@ -131,11 +131,11 @@ export function NovedadAsistente({ onProbar }: { onProbar: (consulta?: string) =
                 onClick={() => elegir(index)}
                 initial={reduced ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={reduced ? { duration: 0 } : { delay: 0.15 + index * 0.05, duration: 0.2 }}
+                transition={reduced ? { duration: 0 } : { delay: 0.15 + index * 0.05, duration: MOTION.base, ease: MOTION.easeOut }}
                 className={cn(
-                  "flex min-h-(--control-height-sm) items-center gap-1.5 rounded-md border px-2.5 text-body-sm transition-colors",
+                  "flex min-h-(--control-height-sm) items-center gap-1.5 rounded-md border px-2.5 text-body-sm transition-colors duration-(--motion-fast-duration)",
                   elegido === index
-                    ? "border-primary/40 bg-primary/10 text-foreground"
+                    ? "border-primary bg-primary-container text-primary-text"
                     : "border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground",
                 )}
               >

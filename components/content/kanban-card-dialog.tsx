@@ -2,12 +2,13 @@
 
 import { useState } from "react"
 import { ChevronDown } from "lucide-react"
+import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
@@ -38,7 +39,6 @@ type Paso = 1 | 2
 // Campo que recibe el foco al entrar a cada paso.
 const PRIMER_CAMPO: Record<Paso, string> = { 1: "kanban-titulo", 2: "kanban-estado" }
 
-const FIELD = "grid min-w-0 content-start gap-2"
 
 interface ColaboradoresFieldProps {
   miembros: KanbanMiembro[]
@@ -57,8 +57,7 @@ function ColaboradoresField({ miembros, responsableId, value, onChange }: Colabo
   const lleno = value.length >= MAX_COLABORADORES
 
   return (
-    <div className={FIELD}>
-      <Label htmlFor="kanban-colaboradores">Colaboradores <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+    <Field label={<>Colaboradores <span className="font-normal text-muted-foreground">(opcional)</span></>} id="kanban-colaboradores">
       <Popover>
         <PopoverTrigger asChild>
           <Button id="kanban-colaboradores" type="button" variant="outline" disabled={!opciones.length}
@@ -75,7 +74,7 @@ function ColaboradoresField({ miembros, responsableId, value, onChange }: Colabo
               return (
                 <li key={miembro.user_id}>
                   <label htmlFor={id}
-                    className="flex min-h-(--menu-item-height) cursor-pointer items-center gap-3 rounded-md px-2 text-body-md text-foreground transition-colors hover:bg-muted has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
+                    className="flex min-h-(--menu-item-height) cursor-pointer items-center gap-3 rounded-md px-2 text-body-md text-foreground transition-colors hover:bg-row-hover has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
                     <Checkbox id={id} checked={checked} disabled={!checked && lleno}
                       onCheckedChange={next => onChange(next === true
                         ? [...value, miembro.user_id]
@@ -88,7 +87,7 @@ function ColaboradoresField({ miembros, responsableId, value, onChange }: Colabo
           </ul>
         </PopoverContent>
       </Popover>
-    </div>
+    </Field>
   )
 }
 
@@ -113,7 +112,7 @@ export function KanbanContenidoFields({ form, update, invalid, tipos = TIPOS_POR
           aria-labelledby="kanban-tipo-label" className="grid grid-cols-2 gap-2">
           {opciones.map(opcion => (
             <label key={opcion.tipo} htmlFor={`kanban-tipo-${opcion.tipo}`}
-              className="flex min-h-(--control-height) cursor-pointer items-center gap-3 rounded-md border border-border px-3 text-body-md text-foreground transition-colors hover:bg-muted has-[[data-state=checked]]:border-primary">
+              className="flex min-h-(--control-height) cursor-pointer items-center gap-3 rounded-md border border-border px-3 text-body-md text-foreground transition-colors hover:bg-row-hover has-[[data-state=checked]]:border-primary">
               <RadioGroupItem id={`kanban-tipo-${opcion.tipo}`} value={opcion.tipo} />
               {opcion.label}
             </label>
@@ -121,21 +120,19 @@ export function KanbanContenidoFields({ form, update, invalid, tipos = TIPOS_POR
         </RadioGroup>
       </div>
 
-      <div className={FIELD}>
-        <Label htmlFor="kanban-titulo">Título</Label>
+      <Field label="Título">
         <Input id="kanban-titulo" value={form.titulo} maxLength={MAX_TITULO} autoComplete="off"
           aria-invalid={invalid}
           onChange={event => update("titulo", limpiarAlEscribir(event.target.value))}
           onBlur={event => update("titulo", normalizarTexto(event.target.value))} />
-      </div>
+      </Field>
 
-      <div className={FIELD}>
-        <Label htmlFor="kanban-descripcion">Descripción <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+      <Field label={<>Descripción <span className="font-normal text-muted-foreground">(opcional)</span></>}>
         <Textarea id="kanban-descripcion" rows={2} className="min-h-(--control-height) resize-none field-sizing-content"
           value={form.descripcion} maxLength={MAX_DESCRIPCION}
           onChange={event => update("descripcion", limpiarAlEscribir(event.target.value, true))}
           onBlur={event => update("descripcion", normalizarTexto(event.target.value, true))} />
-      </div>
+      </Field>
     </>
   )
 }
@@ -151,29 +148,26 @@ export function KanbanSeguimientoFields({ form, update, miembros, invalid }: {
     <div className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         {/* Una responsabilidad no avanza de columna: no tiene estado que elegir. */}
-        {form.tipo !== "responsabilidad" && <div className={FIELD}>
-          <Label htmlFor="kanban-estado">Estado</Label>
+        {form.tipo !== "responsabilidad" && <Field label="Estado" id="kanban-estado">
           <Select value={form.estado} onValueChange={value => update("estado", value as KanbanEstado)}>
             <SelectTrigger id="kanban-estado"><SelectValue /></SelectTrigger>
             <SelectContent>
               {KANBAN_COLUMNAS.map(columna => <SelectItem key={columna.estado} value={columna.estado}>{columna.label}</SelectItem>)}
             </SelectContent>
           </Select>
-        </div>}
-        <div className={FIELD}>
-          <Label htmlFor="kanban-prioridad">Prioridad</Label>
+        </Field>}
+        <Field label="Prioridad" id="kanban-prioridad">
           <Select value={form.prioridad} onValueChange={value => update("prioridad", value as KanbanPrioridad)}>
             <SelectTrigger id="kanban-prioridad"><SelectValue /></SelectTrigger>
             <SelectContent>
               {KANBAN_PRIORIDADES.map(item => <SelectItem key={item.prioridad} value={item.prioridad}>{item.label}</SelectItem>)}
             </SelectContent>
           </Select>
-        </div>
+        </Field>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className={FIELD}>
-          <Label htmlFor="kanban-responsable">Responsable</Label>
+        <Field label="Responsable" id="kanban-responsable">
           <Select value={form.responsable_id ?? SIN_ASIGNAR}
             onValueChange={value => update("responsable_id", value === SIN_ASIGNAR ? null : value)}>
             <SelectTrigger id="kanban-responsable"><SelectValue /></SelectTrigger>
@@ -182,7 +176,7 @@ export function KanbanSeguimientoFields({ form, update, miembros, invalid }: {
               {miembros.map(miembro => <SelectItem key={miembro.user_id} value={miembro.user_id}>{miembro.nombre}</SelectItem>)}
             </SelectContent>
           </Select>
-        </div>
+        </Field>
 
         <ColaboradoresField miembros={miembros} responsableId={form.responsable_id}
           value={form.colaboradores.filter(id => id !== form.responsable_id)}
@@ -190,32 +184,26 @@ export function KanbanSeguimientoFields({ form, update, miembros, invalid }: {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className={FIELD}>
-          <Label htmlFor="kanban-inicio">Inicio <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+        <Field label={<>Inicio <span className="font-normal text-muted-foreground">(opcional)</span></>}>
           <DateTextInput id="kanban-inicio" value={form.fecha_inicio ?? ""}
             onValueChange={fecha => update("fecha_inicio", fecha || null)} />
-        </div>
-        <div className={FIELD}>
-          <Label htmlFor="kanban-limite">Fecha límite <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+        </Field>
+        <Field label={<>Fecha límite <span className="font-normal text-muted-foreground">(opcional)</span></>}>
           <DateTextInput id="kanban-limite" value={form.fecha_limite ?? ""}
             aria-invalid={invalid}
             onValueChange={fecha => update("fecha_limite", fecha || null)} />
-        </div>
+        </Field>
       </div>
 
       {form.tipo === "recordatorio" && (
-        <div className={FIELD}>
-          <Label htmlFor="kanban-repeticion">Repetir</Label>
+        <Field label="Repetir" id="kanban-repeticion" hint={form.repeticion !== "ninguna" && "Al concluir, se programa el siguiente automáticamente."}>
           <Select value={form.repeticion} onValueChange={value => update("repeticion", value as KanbanRepeticion)}>
             <SelectTrigger id="kanban-repeticion"><SelectValue /></SelectTrigger>
             <SelectContent>
               {KANBAN_REPETICIONES.map(item => <SelectItem key={item.repeticion} value={item.repeticion}>{item.label}</SelectItem>)}
             </SelectContent>
           </Select>
-          {form.repeticion !== "ninguna" && (
-            <p className="text-body-sm text-muted-foreground">Al concluir, se programa el siguiente automáticamente.</p>
-          )}
-        </div>
+        </Field>
       )}
     </div>
   )
@@ -301,7 +289,7 @@ export function KanbanCardDialog({ estadoInicial, base = null, miembros, tipos, 
             <KanbanSeguimientoFields form={form} update={update} miembros={miembros} invalid={Boolean(error) && step === 2} />
           )}
 
-          {error && <p role="alert" className="text-body-sm text-destructive">{error}</p>}
+          <InlineError>{error}</InlineError>
           </div>
         </ModalViews>
         {/* Enter en un campo envía el formulario. */}

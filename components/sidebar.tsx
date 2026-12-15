@@ -2,22 +2,19 @@
 
 import { esCampoEditable } from "@/components/ui/kbd"
 import { useCallback, useEffect, useState } from "react"
-import Link from "next/link"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { usePathname } from "next/navigation"
 import { LogOut, Monitor, Moon, Settings, Sun, X, type LucideIcon } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
 import { SidebarUpdateCard } from "@/components/sidebar-update-card"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import { congelarMain } from "@/lib/congelar-main"
-import { ASSISTANT_SHOWCASE_PATH, DESKTOP_NAV_ID, isActiveRoute, MOBILE_NAV_ID, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
+import { DESKTOP_NAV_ID, MOBILE_NAV_ID, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, type WorkspaceId } from "@/lib/navigation"
 import { WorkspaceBrand } from "@/components/workspace-switcher"
 import { Guirnalda } from "@/components/navidad"
 import { ChangelogButton } from "@/components/changelog"
-import { IconoRana } from "@/components/asistente/icono-rana"
 import { SidebarNav } from "@/components/sidebar-nav"
 import { KanbanAvisos } from "@/components/kanban-avisos"
 import { useLogout } from "@/components/use-logout"
@@ -26,7 +23,8 @@ import { useRole } from "@/lib/hooks/useRole"
 import { abrirAjustes, useAjustesAbierto } from "@/lib/ajustes"
 import { useConteosBarra } from "@/lib/hooks/useConteosBarra"
 import { THEME_MODE_LABELS, type ThemeMode } from "@/lib/theme/constants"
-import { SIDEBAR_ICON, SIDEBAR_ICON_BOX, SIDEBAR_ROW, SIDEBAR_ROW_ACTIVE, SIDEBAR_ROW_BASE, SIDEBAR_ROW_IDLE } from "@/components/sidebar-density"
+import { SIDEBAR_ICON } from "@/components/sidebar-density"
+import { SidebarRowContent, sidebarRowClass } from "@/components/sidebar-row"
 // Mismo límite que `md`; la visibilidad del panel sigue en CSS.
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import type { ReactNode } from "react"
@@ -175,10 +173,10 @@ function SidebarBrand({
         <Button
           type="button"
           variant="ghost"
-          size="sm"
+          size="icon-sm"
           onClick={onClose}
           aria-label="Cerrar menú"
-          className="absolute right-0 w-(--control-height-sm) px-0 text-muted-foreground hover:text-foreground"
+          className="absolute right-0 hover:text-foreground"
         >
           <X aria-hidden="true" />
         </Button>
@@ -190,83 +188,70 @@ function SidebarBrand({
 const THEME_ORDER: readonly ThemeMode[] = ["system", "light", "dark"]
 const THEME_ICON: Record<ThemeMode, LucideIcon> = { system: Monitor, light: Sun, dark: Moon }
 
-function SidebarEvaluadorFooter({
-  showStatus,
-  signingOut,
-  onLogout,
-}: {
-  showStatus: boolean
-  signingOut: boolean
-  onLogout: () => void
-}) {
+/** Tema en la barra (solo el evaluador, que no tiene Ajustes): cada toque pasa al siguiente modo. */
+function TemaRow() {
   const { themeMode, setThemeMode } = useTheme()
   const nextTheme = THEME_ORDER[(THEME_ORDER.indexOf(themeMode) + 1) % THEME_ORDER.length]
   const ThemeIcon = THEME_ICON[themeMode]
-
   return (
-    <div className="space-y-0.5">
-      {showStatus && <KanbanAvisos variant="row" />}
-      <button
-        type="button"
-        onClick={() => setThemeMode(nextTheme)}
-        aria-label={`Tema: ${THEME_MODE_LABELS[themeMode]}. Cambiar a ${THEME_MODE_LABELS[nextTheme]}`}
-        className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)}
-      >
-        <span className={cn("grid shrink-0 place-items-center", SIDEBAR_ICON_BOX)} aria-hidden="true">
-          <ThemeIcon className={SIDEBAR_ICON} />
-        </span>
-        <span className="min-w-0 flex-1 truncate text-left">Tema</span>
-        <span className="shrink-0 text-body-sm text-muted-foreground">{THEME_MODE_LABELS[themeMode]}</span>
-      </button>
-      <button
-        type="button"
-        disabled={signingOut}
-        onClick={onLogout}
-        className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE, "disabled:pointer-events-none disabled:opacity-50")}
-      >
-        <span className={cn("grid shrink-0 place-items-center", SIDEBAR_ICON_BOX)} aria-hidden="true">
-          {signingOut ? <Spinner className={SIDEBAR_ICON} /> : <LogOut className={SIDEBAR_ICON} />}
-        </span>
-        <span className="truncate">Cerrar sesión</span>
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={() => setThemeMode(nextTheme)}
+      aria-label={`Tema: ${THEME_MODE_LABELS[themeMode]}. Cambiar a ${THEME_MODE_LABELS[nextTheme]}`}
+      className={sidebarRowClass()}
+    >
+      <SidebarRowContent
+        icon={<ThemeIcon className={SIDEBAR_ICON} />}
+        label="Tema"
+        aside={<span className="shrink-0 text-body-sm text-muted-foreground">{THEME_MODE_LABELS[themeMode]}</span>}
+      />
+    </button>
   )
 }
 
-function SidebarFooterActions({
+/** Pie de la barra dentro de la placa: Ajustes (o Avisos y Tema para el evaluador) y Cerrar sesión. */
+function SidebarFooter({
+  isEvaluador,
+  showStatus,
   settingsActive,
-  onNavigate,
   signingOut,
+  onNavigate,
   onLogout,
 }: {
+  isEvaluador: boolean
+  showStatus: boolean
   settingsActive: boolean
-  onNavigate?: () => void
   signingOut: boolean
+  onNavigate?: () => void
   onLogout: () => void
 }) {
   return (
     <div className="space-y-0.5">
-      <button
-        type="button"
-        onClick={() => { onNavigate?.(); abrirAjustes() }}
-        aria-haspopup="dialog"
-        className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, settingsActive ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE)}
-      >
-        <span className={cn("grid shrink-0 place-items-center", SIDEBAR_ICON_BOX)} aria-hidden="true">
-          <Settings className={SIDEBAR_ICON} />
-        </span>
-        <span className="truncate">Ajustes</span>
-      </button>
+      {isEvaluador ? (
+        <>
+          {showStatus && <KanbanAvisos variant="row" />}
+          <TemaRow />
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => { onNavigate?.(); abrirAjustes() }}
+          aria-haspopup="dialog"
+          className={sidebarRowClass(settingsActive)}
+        >
+          <SidebarRowContent icon={<Settings className={SIDEBAR_ICON} />} label="Ajustes" />
+        </button>
+      )}
       <button
         type="button"
         disabled={signingOut}
         onClick={onLogout}
-        className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE, "disabled:pointer-events-none disabled:opacity-50")}
+        className={sidebarRowClass(false, "disabled:pointer-events-none disabled:opacity-50")}
       >
-        <span className={cn("grid shrink-0 place-items-center", SIDEBAR_ICON_BOX)} aria-hidden="true">
-          {signingOut ? <Spinner className={SIDEBAR_ICON} /> : <LogOut className={SIDEBAR_ICON} />}
-        </span>
-        <span className="truncate">Cerrar sesión</span>
+        <SidebarRowContent
+          icon={signingOut ? <Spinner className={SIDEBAR_ICON} /> : <LogOut className={SIDEBAR_ICON} />}
+          label="Cerrar sesión"
+        />
       </button>
     </div>
   )
@@ -278,6 +263,39 @@ function SidebarFooterActions({
  */
 function PlacaMaquina({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn("placa-maquina relative shrink-0 rounded-md border border-sidebar-border p-1", className)}>{children}</div>
+}
+
+/** Todo lo que va bajo la marca, igual en el menú de celular y en la barra de escritorio. */
+function SidebarCuerpo({
+  pathname,
+  workspace,
+  conteos,
+  showNovedades,
+  placaClassName,
+  onNavigate,
+  ...footer
+}: {
+  pathname: string
+  workspace: WorkspaceId
+  conteos: ReturnType<typeof useConteosBarra>
+  showNovedades: boolean
+  placaClassName?: string
+} & Parameters<typeof SidebarFooter>[0]) {
+  return (
+    <>
+      <SidebarNav key={workspace} pathname={pathname} onNavigate={onNavigate} workspace={workspace} conteos={conteos} />
+      <SidebarUpdateCard />
+      {showNovedades && (
+        <div className="flex shrink-0 flex-col gap-0.5 px-3 pb-2">
+          <ChangelogButton onOpen={onNavigate} />
+        </div>
+      )}
+      <Guirnalda className="shrink-0 px-3 pb-2" />
+      <PlacaMaquina className={cn("mx-3 mb-3", placaClassName)}>
+        <SidebarFooter {...footer} onNavigate={onNavigate} />
+      </PlacaMaquina>
+    </>
+  )
 }
 
 /** Fecha, hora y avisos sobre la cuenta (vista sin encabezado). */
@@ -312,8 +330,9 @@ export default function Sidebar({
   // Una sola lectura para la barra de escritorio y el menú de celular.
   const conteos = useConteosBarra(workspace, role === "dev", pathname ?? "")
   const settingsActive = useAjustesAbierto()
-  const asistenteActive = isActiveRoute(pathname, ASSISTANT_SHOWCASE_PATH)
   const closeMobile = useCallback(() => setShowMobileSidebar(false), [setShowMobileSidebar])
+  // Lo que comparten el menú de celular y la barra de escritorio.
+  const cuerpo = { pathname: pathname ?? "", workspace, conteos, showNovedades, isEvaluador, showStatus, settingsActive, signingOut }
 
   return (
     <>
@@ -338,43 +357,12 @@ export default function Sidebar({
               onWorkspaceChange={isEvaluador ? undefined : onWorkspaceChange}
               showDivider={isEvaluador}
             />
-            <SidebarNav pathname={pathname} onNavigate={closeMobile} workspace={workspace} conteos={conteos} />
-            <SidebarUpdateCard />
-            {showNovedades && (
-              <div className="flex shrink-0 flex-col gap-0.5 px-3 pb-2">
-                <Link
-                  href={ASSISTANT_SHOWCASE_PATH}
-                  onClick={closeMobile}
-                  aria-current={asistenteActive ? "page" : undefined}
-                  className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, asistenteActive ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE)}
-                >
-                  <span className={cn("grid shrink-0 place-items-center rounded-md", SIDEBAR_ICON_BOX, asistenteActive ? "text-primary-text" : "text-muted-foreground")}>
-                    <IconoRana className={SIDEBAR_ICON} />
-                  </span>
-                  <span className="min-w-0 flex-1 truncate">Asistente</span>
-                  <Badge size="sm" className="ml-auto shrink-0">Nuevo</Badge>
-                </Link>
-                <ChangelogButton onOpen={closeMobile}
-                  triggerClassName={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)} iconBoxClassName={SIDEBAR_ICON_BOX} iconClassName={SIDEBAR_ICON} />
-              </div>
-            )}
-            <Guirnalda className="shrink-0 px-3 pb-2" />
-            <PlacaMaquina className="safe-bottom-content mx-3 mb-3">
-              {isEvaluador ? (
-                <SidebarEvaluadorFooter
-                  showStatus={showStatus}
-                  signingOut={signingOut}
-                  onLogout={() => { closeMobile(); void logout() }}
-                />
-              ) : (
-                <SidebarFooterActions
-                  settingsActive={settingsActive}
-                  onNavigate={closeMobile}
-                  signingOut={signingOut}
-                  onLogout={() => { closeMobile(); void logout() }}
-                />
-              )}
-            </PlacaMaquina>
+            <SidebarCuerpo
+              {...cuerpo}
+              placaClassName="safe-bottom-content"
+              onNavigate={closeMobile}
+              onLogout={() => { closeMobile(); void logout() }}
+            />
           </div>
         </DrawerContent>
       </Drawer>
@@ -400,41 +388,7 @@ export default function Sidebar({
         >
           <WorkspaceBrand workspace={workspace} onWorkspaceChange={isEvaluador ? undefined : onWorkspaceChange} />
         </div>
-        <SidebarNav pathname={pathname} workspace={workspace} conteos={conteos} />
-        <SidebarUpdateCard />
-        {showNovedades && (
-          <div className="flex shrink-0 flex-col gap-0.5 px-3 pb-2">
-            <Link
-              href={ASSISTANT_SHOWCASE_PATH}
-              aria-current={asistenteActive ? "page" : undefined}
-              className={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, asistenteActive ? SIDEBAR_ROW_ACTIVE : SIDEBAR_ROW_IDLE)}
-            >
-              <span className={cn("grid shrink-0 place-items-center rounded-md", SIDEBAR_ICON_BOX, asistenteActive ? "text-primary-text" : "text-muted-foreground")}>
-                <IconoRana className={SIDEBAR_ICON} />
-              </span>
-              <span className="min-w-0 flex-1 truncate">Asistente</span>
-              <Badge size="sm" className="ml-auto shrink-0">Nuevo</Badge>
-            </Link>
-            <ChangelogButton
-              triggerClassName={cn(SIDEBAR_ROW_BASE, SIDEBAR_ROW, SIDEBAR_ROW_IDLE)} iconBoxClassName={SIDEBAR_ICON_BOX} iconClassName={SIDEBAR_ICON} />
-          </div>
-        )}
-        <Guirnalda className="shrink-0 px-3 pb-2" />
-        <PlacaMaquina className="mx-3 mb-3">
-          {isEvaluador ? (
-            <SidebarEvaluadorFooter
-              showStatus={showStatus}
-              signingOut={signingOut}
-              onLogout={() => { void logout() }}
-            />
-          ) : (
-            <SidebarFooterActions
-              settingsActive={settingsActive}
-              signingOut={signingOut}
-              onLogout={() => { void logout() }}
-            />
-          )}
-        </PlacaMaquina>
+        <SidebarCuerpo {...cuerpo} onLogout={() => { void logout() }} />
         </div>
       </aside>
     </>

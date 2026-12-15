@@ -75,7 +75,7 @@ export function ListaTE({ filas, onQuitar }: ListaTEProps) {
                 <TableCell className="text-body-sm text-foreground">{textoJornada(fila.extraordinaria)}</TableCell>
                 <TableCell className="text-right text-body-sm text-foreground">{extra ? textoHoras(extra) : "-"}</TableCell>
                 <TableCell className="px-1 py-0 text-center">
-                  <Button type="button" variant="ghost" size="sm" className="w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive"
+                  <Button destructive type="button" variant="ghost" size="icon-sm"
                     aria-label={`Quitar a ${nombrePropio(fila.nombre)}`} onClick={() => onQuitar(fila.id)}>
                     <X aria-hidden="true" />
                   </Button>

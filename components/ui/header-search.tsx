@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Kbd, useTeclaMod } from "@/components/ui/kbd"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { SearchInput } from "@/components/ui/search-input"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 
 /**
@@ -108,11 +108,11 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
   const active = value !== ""
   const toggle = (
     <Popover open={hint} onOpenChange={next => { if (!next) setHint(false) }}>
-      <TooltipProvider delayDuration={300}>
+      <>
         <Tooltip open={hover && !hint} onOpenChange={setHover}>
           <TooltipTrigger asChild>
             <PopoverAnchor asChild>
-              <Button ref={toggleRef} type="button" variant="ghost" size="icon" className="relative shrink-0 text-muted-foreground"
+              <Button ref={toggleRef} type="button" variant="ghost" size="icon" className="relative shrink-0"
                 aria-label={active ? `${label}. Filtrando por: ${value}` : label} aria-keyshortcuts="Control+K Meta+K" aria-expanded={open} onClick={openSearch}>
                 <Search aria-hidden="true" />
                 {active && <span aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-sm bg-primary ring-2 ring-card" />}
@@ -123,7 +123,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
           </TooltipTrigger>
           <TooltipContent side="bottom" align="end" className="flex items-center gap-2">Buscar<Kbd>{teclaMod} K</Kbd></TooltipContent>
         </Tooltip>
-      </TooltipProvider>
+      </>
       {/* No roba el foco: quien está trabajando sigue donde estaba. */}
       <PopoverContent side="bottom" align="end" sideOffset={8} aria-label="La búsqueda está aquí" className="w-auto"
         onOpenAutoFocus={event => event.preventDefault()}>
@@ -172,7 +172,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
   // vuelve el campo real, del mismo ancho, en su lugar.
   const campo = (
     <button ref={toggleRef} type="button" onClick={openSearch} aria-label={label} aria-keyshortcuts="Control+K Meta+K" aria-expanded={open}
-      className="header-search flex h-(--control-height-sm) items-center gap-2 rounded-md border border-border bg-background px-3 text-left text-body-md text-muted-foreground transition-colors hover:border-muted-foreground hover:bg-muted hover:text-foreground md:text-body-sm">
+      className="header-search flex h-(--control-height-sm) items-center gap-2 rounded-md border border-border bg-background px-3 text-left text-body-md text-muted-foreground transition-colors hover:border-muted-foreground hover:bg-row-hover hover:text-foreground md:text-body-sm">
       <Search className="size-4 shrink-0" aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate">{props.placeholder ?? "Buscar…"}</span>
       <Kbd>{teclaMod} K</Kbd>

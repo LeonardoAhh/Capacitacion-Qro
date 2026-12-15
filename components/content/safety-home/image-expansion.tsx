@@ -9,6 +9,7 @@ import { useAppReducedMotion } from "@/components/app-transition"
 import { AspectRatio } from "@/components/ui/aspect-ratio"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { MOTION } from "@/lib/motion"
 
 interface ImageExpansionProps {
   src: string
@@ -139,7 +140,7 @@ export function ImageExpansion({ src, alt, ratio, evidences, thumbs, label = "Im
               initial={reducedMotion ? false : { opacity: 0, scale: 0.995 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={reducedMotion ? undefined : { opacity: 0, scale: 0.995 }}
-              transition={{ duration: reducedMotion ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: reducedMotion ? 0 : MOTION.base, ease: MOTION.easeOut }}
               className="flex min-w-0 max-w-full justify-center"
             >
               <Image

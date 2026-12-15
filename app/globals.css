@@ -143,9 +143,10 @@
         --table-cell-padding-x: 1rem;
         /* Filas de dos líneas (nombre + detalle) compactas: el texto ya da la altura. */
         --table-cell-padding-y: 0.625rem;
-        /* Relleno de Card: 16px en teléfono, 20px desde sm (el texto denso no necesita más aire). */
+        /* Relleno de Card: 16px en todos los tamaños y densidades, el mismo ritmo que el resto de la página. */
         --card-padding: 1rem;
-        /* Aire entre el header y el contenido: 16 / 20 / 24px (20px en dense desde lg). */
+        /* Aire entre el header y el contenido (y al final): 16px en todos los tamaños, lo mismo que
+           separa las secciones de una página; lo más compacto sin que la página se vea apretada arriba. */
         --workspace-content-padding-y: 1rem;
         /* Card en reposo: casi plana, el borde hace el trabajo; solo un filo de luz arriba y 1px de contacto. */
         --card-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.8), 0 1px 1px hsl(0 0% 0% / 0.04);
@@ -185,20 +186,17 @@
         --primary-container: color-mix(in srgb, hsl(var(--primary)) 12%, hsl(var(--card)));
         --primary-container-hover: color-mix(in srgb, hsl(var(--primary)) 15%, hsl(var(--card)));
 
-        --secondary: 0 0% 86%;
+        --secondary: 210 10% 86%;
         --secondary-foreground: 210 25% 8%;
 
-        --muted: 240 2% 90%;
-        --muted-foreground: 0 0% 28.8%;
-
-        --accent: 212 51% 93%;
-        --accent-foreground: var(--foreground);
+        --muted: 210 12% 90%;
+        --muted-foreground: 210 9% 29%;
 
         --destructive: 4.5 76.8% 37.3%;
         --destructive-foreground: 0 0% 100%;
 
         --border: 205 24% 85%;
-        --input: 0 0% 50%;
+        --input: 210 6% 50%;
         /* Foco y selección en el cian de la marca (más profundo en claro): 3.6:1 sobre fondo, 3.9:1 sobre tarjeta. */
         --ring: 197 100% 36.7%;
 
@@ -217,8 +215,8 @@
         --chart-11: 320 66% 42%;
         --chart-12: 30 44% 34%;
 
-        /* Tono de cada espacio de trabajo: solo en la marca del selector y en el indicador de la
-           fila activa de la barra lateral; nunca como relleno ni como color de estado. */
+        /* Tono de cada espacio de trabajo: solo en la marca del selector de la barra lateral;
+           nunca como relleno ni como color de estado. */
         --workspace-training: 256 58% 51%;
         --workspace-safety: 22 85% 42%;
         --workspace-recruitment: 174 80% 27%;
@@ -228,8 +226,6 @@
         --sidebar-foreground: var(--foreground);
         --sidebar-primary: var(--primary);
         --sidebar-primary-foreground: var(--primary-foreground);
-        --sidebar-accent: var(--accent);
-        --sidebar-accent-foreground: var(--foreground);
         --sidebar-border: var(--border);
         --sidebar-ring: var(--ring);
 
@@ -265,17 +261,9 @@
 
     }
 
-    @media (min-width: 40rem) {
-        :root {
-            --workspace-content-padding-y: 1.25rem;
-            --card-padding: 1.25rem;
-        }
-    }
-
     @media (min-width: 64rem) {
         :root {
             --workspace-inset: 1.5rem;
-            --workspace-content-padding-y: 1.5rem;
         }
     }
 
@@ -291,16 +279,15 @@
             --control-height-sm: 2.125rem;
             --menu-item-height: 2.625rem;
             --table-cell-padding-x: 0.875rem;
-            --card-padding: 1rem;
         }
     }
 
-    /* Compacto en computadora: 20px arriba en lugar de 24px; mayor que los 16px entre secciones. */
-    @media (min-width: 64rem) {
+    /* Controles compactos con mouse: campos (Input, Select, MultiSelect, Combobox, fechas) y botones
+       miden lo mismo que los de barra (36px, 34px en densidad compacta). Al tacto (celular y tablet)
+       se quedan en 44px; el ancho se pide también para no compactar una ventana angosta de escritorio. */
+    @media (min-width: 48rem) and (pointer: fine) {
         :root {
-            @variant dense {
-                --workspace-content-padding-y: 1.25rem;
-            }
+            --control-height: var(--control-height-sm);
         }
     }
 
@@ -322,13 +309,13 @@
         --workspace-tray: color-mix(in srgb, hsl(var(--background)) 82%, black);
         --workspace-tray-shadow: inset 0 1px 2px hsl(0 0% 0% / 0.45);
 
-        /* Planta de noche: grafito casi neutro con un frío leve. */
-        --background: 220 7% 7.6%;
-        --foreground: 220 8% 91.8%;
+        /* Planta de noche: grafito neutro (2% de saturación: más tinte se lee azul). */
+        --background: 220 2% 7.6%;
+        --foreground: 220 3% 91.8%;
 
         /* En oscuro, "más arriba" se lee como "más claro": la tarjeta sube un paso sobre el fondo (8%). */
-        --card: 220 6% 11.6%;
-        --card-foreground: 220 8% 91.8%;
+        --card: 220 2% 11.6%;
+        --card-foreground: 220 3% 91.8%;
 
         /*
          * Elevación en oscuro: la sombra del tema claro (negro al 4–6%) no se ve sobre un fondo casi
@@ -341,31 +328,29 @@
         --composer-shadow-focus: inset 0 1px 0 hsl(0 0% 100% / 0.06), 0 2px 4px hsl(0 0% 0% / 0.4), 0 6px 16px -8px hsl(0 0% 0% / 0.6);
 
         /* Por encima de --card (11.6%) para conservar la elevación en oscuro. */
-        --popover: 220 6% 14%;
-        --popover-foreground: 220 8% 91.8%;
+        --popover: 220 2% 14%;
+        --popover-foreground: 220 3% 91.8%;
 
         /* El navy de la marca no se lee en oscuro: su versión clara (#9DB8F2), con texto oscuro. */
         --primary: 220.9 76.6% 78.2%;
-        --primary-foreground: 220 7% 7.6%;
+        --primary-foreground: 220 2% 7.6%;
         --primary-text: 219.1 67% 79.8%;
         --primary-container: color-mix(in srgb, hsl(var(--primary)) 16%, hsl(var(--card)));
         --primary-container-hover: color-mix(in srgb, hsl(var(--primary)) 20%, hsl(var(--card)));
 
-        --secondary: 220 5% 17.8%;
-        --secondary-foreground: 220 8% 91.8%;
+        --secondary: 220 2% 17.8%;
+        --secondary-foreground: 220 3% 91.8%;
 
-        --muted: 220 5% 14.6%;
-        --muted-foreground: 220 5% 72.2%;
+        --muted: 220 2% 14.6%;
+        --muted-foreground: 220 2% 72.2%;
         --row-hover: color-mix(in srgb, hsl(var(--secondary)) 70%, hsl(var(--card)));
 
-        --accent: var(--secondary);
-        --accent-foreground: var(--foreground);
 
         --destructive: 4.9 86% 77.6%;
-        --destructive-foreground: 220 7% 7.6%;
+        --destructive-foreground: 220 2% 7.6%;
 
-        --border: 220 5% 23.5%;
-        --input: 220 4% 44.5%;
+        --border: 220 2% 23.5%;
+        --input: 220 2% 44.5%;
         /* Cian de la marca para foco y selección. */
         --ring: 196.9 85.2% 55.1%;
 
@@ -391,9 +376,7 @@
         --sidebar-foreground: var(--foreground);
         --sidebar-primary: var(--primary);
         --sidebar-primary-foreground: var(--primary-foreground);
-        --sidebar-accent: var(--secondary);
-        --sidebar-accent-foreground: var(--foreground);
-        --sidebar-border: 220 5% 23.5%;
+        --sidebar-border: var(--border);
         --sidebar-ring: var(--ring);
         --control-thumb-shadow: 0 1px 2px hsl(0 0% 0% / 0.5);
 
@@ -432,7 +415,6 @@
         --popover-foreground: 222 24% 13%;
         --secondary: 215 18% 88%;
         --secondary-foreground: 222 24% 13%;
-        --accent: var(--secondary);
         --muted: 215 20% 92%;
         --muted-foreground: 218 14% 35%;
         --border: 215 16% 80%;
@@ -527,7 +509,7 @@
     /* Muestras de color para selectores de Ajustes › Apariencia (sin hex en JSX). */
     .swatch-light-graphite { background-color: hsl(204 20% 97.2%); }
     .swatch-light-slate { background-color: hsl(215 24% 95.5%); }
-    .swatch-dark-graphite { background-color: hsl(220 7% 7.6%); }
+    .swatch-dark-graphite { background-color: hsl(220 2% 7.6%); }
     .swatch-dark-obsidian { background-color: hsl(0 0% 4%); }
     .swatch-accent-light-blue { background-color: hsl(219.4 81.4% 23.1%); }
     .swatch-accent-light-violet { background-color: hsl(266 64% 48%); }
@@ -745,6 +727,35 @@ body {
     );
 }
 
+/*
+ * Header de la bandeja (M3, barra superior "al hacer scroll"): en reposo no tiene línea; aparece
+ * en cuanto el contenido pasa por debajo y se va al volver arriba. En celular sigue el scroll del
+ * documento; en escritorio, el de main (--scroll-main, abajo). Sin soporte, la línea queda fija.
+ */
+@property --desvanecido-inferior {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+@keyframes desvanecido-inferior {
+    from { --desvanecido-inferior: 0.75rem; }
+    to { --desvanecido-inferior: 0px; }
+}
+
+@keyframes linea-header {
+    to { border-bottom-color: hsl(var(--border)); }
+}
+
+@supports (animation-timeline: scroll()) {
+    .workspace-header {
+        border-bottom-color: transparent;
+        animation: linea-header linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 1rem;
+    }
+}
+
 @media (min-width: 48rem) {
     html:has(.workspace-shell),
     body:has(.workspace-shell) {
@@ -777,12 +788,17 @@ body {
         background-color: transparent;
     }
 
-    .workspace-shell[data-layout="app"] .workspace-frame {
-        margin: var(--workspace-stage-gap) var(--workspace-stage-gap) var(--workspace-stage-gap) 0;
+    /* Bandeja de trabajo (única raíz): header + main (.workspace-frame) y el panel derecho
+       (side-panel.tsx). Solo en escritorio: en celular no hay bandeja. */
+    .ui-bandeja {
         border: 1px solid hsl(var(--border));
         border-radius: var(--radius-stage);
         background-color: var(--workspace-tray);
         box-shadow: var(--workspace-tray-shadow);
+    }
+
+    .workspace-shell[data-layout="app"] .workspace-frame {
+        margin: var(--workspace-stage-gap) var(--workspace-stage-gap) var(--workspace-stage-gap) 0;
     }
 
     /* La marca baja lo mismo que el header dentro de la bandeja (margen + borde): quedan en la misma línea. */
@@ -856,6 +872,27 @@ body {
         overscroll-behavior: contain;
         /* Reserva el carril de la barra de scroll: el contenido no se recorre cuando aparece. */
         scrollbar-gutter: stable;
+    }
+
+    /* El scroll de main lo leen el header (línea) y main (desvanecido); los dos están dentro de la bandeja. */
+    @supports (animation-timeline: scroll()) {
+        .workspace-frame {
+            timeline-scope: --scroll-main;
+        }
+
+        .workspace-stage > .workspace-main {
+            scroll-timeline: --scroll-main block;
+            /* Desvanecido inferior: avisa que hay más contenido abajo y se quita al llegar al final.
+               Si main no hace scroll, la línea de tiempo está inactiva y no hay máscara. */
+            mask-image: linear-gradient(to bottom, #000 calc(100% - var(--desvanecido-inferior)), transparent);
+            animation: desvanecido-inferior linear both;
+            animation-timeline: --scroll-main;
+            animation-range: calc(100% - 2rem) 100%;
+        }
+
+        .workspace-frame > .workspace-header {
+            animation-timeline: --scroll-main;
+        }
     }
 
     .workspace-sidebar {
@@ -1008,8 +1045,9 @@ li a:focus-visible {
     to { opacity: 0; }
 }
 
+/* Sube 8px mientras crece: se monta sobre la página en lugar de solo encenderse. */
 @keyframes modal-in {
-    from { opacity: 0; transform: scale(0.98); }
+    from { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
 }
 
 @keyframes modal-out {
@@ -1033,7 +1071,7 @@ li a:focus-visible {
 }
 
 [role="dialog"][data-dialog-placement="center"][data-state="open"] {
-    animation: hoja-sube var(--motion-base-duration) var(--motion-ease-out);
+    animation: hoja-sube var(--motion-spring-duration) var(--motion-ease-spring);
 }
 
 [role="dialog"][data-dialog-placement="center"][data-state="closed"] {
@@ -1093,15 +1131,27 @@ li a:focus-visible {
 /* Modal desde abajo (DialogContent placement="bottom"): sube al abrir y baja al cerrar. Radix espera
    el fin de la animación de salida antes de desmontarlo. */
 [role="dialog"][data-dialog-placement="bottom"][data-state="open"] {
-    animation: hoja-sube var(--motion-base-duration) var(--motion-ease-out);
+    animation: hoja-sube var(--motion-spring-duration) var(--motion-ease-spring);
 }
 
 [role="dialog"][data-dialog-placement="bottom"][data-state="closed"] {
     animation: hoja-baja var(--motion-fast-duration) var(--motion-ease-out) forwards;
 }
 
+/* Hoja que sube con el resorte espacial. El resorte la pasa ~1.5% hacia arriba: la sombra sólida
+   de 1rem bajo el borde inferior (fuera de pantalla en reposo) tapa ese hueco. */
 @keyframes hoja-sube {
     from { transform: translateY(100%); }
+}
+
+[role="dialog"]:is([data-dialog-placement="bottom"], [data-dialog-placement="center"]) {
+    box-shadow: var(--floating-shadow), 0 1rem 0 hsl(var(--card));
+}
+
+@media (min-width: 40rem) {
+    [role="dialog"][data-dialog-placement="center"] {
+        box-shadow: var(--floating-shadow);
+    }
 }
 
 @keyframes hoja-baja {
@@ -1228,6 +1278,21 @@ input[type="color"]::-webkit-color-swatch {
     box-shadow: inset 0 -1px 0 hsl(var(--border)), 0 1px 1px hsl(var(--foreground) / 0.05);
 }
 
+/*
+ * Selección (única raíz): fila activa de la barra lateral, espacio actual en su menú, apartado activo de SectionNavLayout y
+ * pestañas verticales. Una tecla levantada sobre su superficie: relleno sólido de tarjeta, hairline,
+ * la sombra de tarjeta y el canto inferior de ui-raised-soft. Sin raya ni tinte: lo dice la elevación.
+ */
+.ui-seleccion {
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--card));
+    box-shadow: var(--card-shadow), inset 0 -1px 0 hsl(var(--border)), 0 1px 2px hsl(var(--foreground) / 0.06);
+}
+
+.dark .ui-seleccion {
+    box-shadow: var(--card-shadow), inset 0 -1px 0 hsl(0 0% 0% / 0.35), 0 1px 3px hsl(0 0% 0% / 0.4);
+}
+
 .ui-raised:active:not(:disabled),
 .ui-raised-soft:active:not(:disabled) {
     transform: translateY(1px);
@@ -1247,7 +1312,8 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 /* Badge dentro de una celda de tabla: sin caja (ver components/ui/badge.tsx). Fuera de capa para ganarle a las utilidades. */
-td [data-slot="badge"] {
+/* El badge sólido (Vencido) conserva su relleno: sin él, su texto claro quedaría sobre la tarjeta. */
+td [data-slot="badge"]:not([data-solid]) {
     border-color: transparent;
     background-color: transparent;
     padding-inline: 0;
@@ -1428,7 +1494,13 @@ td [data-slot="badge"] {
     background-image: linear-gradient(90deg, transparent 30%, var(--skeleton-shine) 50%, transparent 70%);
     background-size: 200% 100%;
     background-repeat: no-repeat;
-    animation: skeleton-sweep calc(var(--motion-layout-duration) * 5) var(--motion-ease-out) infinite;
+    /* Espera un cambio de estado antes de asomarse: si los datos llegan antes, no parpadea. */
+    animation: skeleton-sweep calc(var(--motion-layout-duration) * 5) var(--motion-ease-out) infinite,
+        skeleton-asoma var(--motion-fast-duration) var(--motion-ease-out) var(--motion-fast-duration) backwards;
+}
+
+@keyframes skeleton-asoma {
+    from { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1487,6 +1559,42 @@ td [data-slot="badge"] {
     animation: toast-text-enter var(--motion-base-duration) var(--motion-ease-out) var(--motion-menu-duration) backwards;
 }
 
+/* Toast: entra y se reacomoda en la pila con el resorte espacial; alto y transparencia con la
+   curva de la app. Mientras se arrastra para descartarlo sigue al dedo sin transición. */
+.toast-card {
+    transition: transform var(--motion-spring-duration) var(--motion-ease-spring),
+        height var(--motion-layout-duration) var(--motion-ease-out),
+        opacity var(--motion-layout-duration) var(--motion-ease-out);
+}
+.toast-card[data-arrastre] {
+    transition: none;
+}
+
+/* Casilla (components/ui/checkbox.tsx): la palomita se traza desde el trazo corto al marcar.
+   23 es el largo del trazo de Check de lucide; el desfase negativo la dibuja desde su final. */
+@keyframes palomita-traza {
+    from {
+        stroke-dashoffset: -23;
+    }
+}
+.ui-palomita path {
+    stroke-dasharray: 23;
+    animation: palomita-traza var(--motion-base-duration) var(--motion-ease-out) backwards;
+}
+
+/* Switch (components/ui/switch.tsx): la bolita se desliza con el resorte rápido y, al presionar,
+   se estira hacia donde va (M3 Expressive); marcada, se corre 4px para no salirse del riel. */
+.ui-switch-thumb {
+    transition: translate var(--motion-spring-fast-duration) var(--motion-ease-spring-fast),
+        width var(--motion-spring-fast-duration) var(--motion-ease-spring-fast);
+}
+.ui-switch:active:not(:disabled) .ui-switch-thumb {
+    width: 1.5rem;
+}
+.ui-switch:active:not(:disabled) .ui-switch-thumb[data-state="checked"] {
+    translate: 1rem 0;
+}
+
 /* Marca de un toast que carga: sus celdas se encienden por turnos mientras espera. */
 @keyframes toast-mark-cycle {
     0%,
@@ -1519,7 +1627,7 @@ td [data-slot="badge"] {
 }
 
 .surface-enter {
-    animation: surface-enter 220ms var(--motion-ease-out) backwards;
+    animation: surface-enter var(--motion-base-duration) var(--motion-ease-out) backwards;
 }
 
 /*
@@ -1546,18 +1654,24 @@ td [data-slot="badge"] {
 }
 
 .page-enter {
-    animation: page-enter 320ms var(--motion-ease-out) backwards;
+    animation: page-enter var(--motion-layout-duration) var(--motion-ease-out) backwards;
 }
 
+/* Cascada por orden de aparición en toda la página (Dashboard pone --orden-tarjeta), no por
+   hermanas: 50ms entre cada una, hasta la quinta. Las que llegan después de cargar entran con la primera. */
 .page-enter [data-slot="card"] {
-    animation: card-enter 360ms var(--motion-ease-out) backwards;
-    animation-delay: 60ms;
+    animation: card-enter var(--motion-layout-duration) var(--motion-ease-out) backwards;
+    animation-delay: calc(var(--motion-base-duration) / 4 * (min(var(--orden-tarjeta, 0), 4) + 1));
 }
 
-.page-enter [data-slot="card"]:nth-child(2) { animation-delay: 110ms; }
-.page-enter [data-slot="card"]:nth-child(3) { animation-delay: 160ms; }
-.page-enter [data-slot="card"]:nth-child(4) { animation-delay: 210ms; }
-.page-enter [data-slot="card"]:nth-child(n + 5) { animation-delay: 250ms; }
+/* Al volver con atrás o adelante la página ya se vio: solo el fundido, sin corrimiento ni cascada. */
+.page-enter[data-regreso] {
+    animation-name: ui-fade-in;
+}
+
+.page-enter[data-regreso] [data-slot="card"] {
+    animation: none;
+}
 
 /*
  * Spinner (components/ui/spinner.tsx): cada celda se llena en su turno de dither y se vacía en el
@@ -1587,7 +1701,7 @@ td [data-slot="badge"] {
 
 /*
  * Acciones rápidas (components/ui/tap-menu.tsx): el fondo se atenúa, las filas y sus rótulos entran
- * una tras otra (35 ms entre cada una) creciendo desde la esquina del botón (arriba a la derecha),
+ * una tras otra (un cuarto de --motion-menu-duration entre cada una) creciendo desde la esquina del botón (arriba a la derecha),
  * y al cerrar se van juntas en 150 ms, con el fondo al mismo ritmo.
  */
 @keyframes tap-menu-fade {
@@ -1629,8 +1743,8 @@ td [data-slot="badge"] {
 }
 
 .tap-menu-content[data-state="open"] .tap-menu-anim {
-    animation: tap-menu-item-enter 260ms var(--motion-ease-spring) backwards;
-    animation-delay: calc(var(--tap-menu-index, 0) * 35ms);
+    animation: tap-menu-item-enter var(--motion-spring-fast-duration) var(--motion-ease-spring-fast) backwards;
+    animation-delay: calc(var(--tap-menu-index, 0) * var(--motion-menu-duration) / 4);
 }
 
 .tap-menu-content[data-state="closed"] {

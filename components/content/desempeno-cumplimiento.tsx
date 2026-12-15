@@ -5,7 +5,7 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
 import { BadgeCheck, BadgeAlert, CircleDot, Clock, Clock3, EllipsisVertical, FileText, MapPin, PenLine } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Card } from "@/components/ui/card"
+import { Card, CardHeader } from "@/components/ui/card"
 import { EmployeeCell } from "@/components/ui/employee-cell"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -220,7 +220,7 @@ export default function DesempenoCumplimientoContent() {
     <div className="min-w-0 space-y-6 dense:space-y-4">
 
       <div className="grid items-start gap-6 dense:gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_16rem_minmax(0,1fr)]">
-        <Card asChild className="flex min-w-0 flex-col gap-3 p-3 md:max-lg:flex-row md:max-lg:items-center xl:order-2 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-var(--workspace-header-height)-2*var(--workspace-inset))]">
+        <Card asChild className="flex min-w-0 flex-col gap-3 p-(--card-padding) md:max-lg:flex-row md:max-lg:items-center xl:order-2 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-var(--workspace-header-height)-2*var(--workspace-inset))]">
         <aside>
           <Tabs value={mode} onValueChange={(value) => setMode(value as PeriodoModo)} className="md:max-lg:w-56 md:max-lg:shrink-0">
             <TabsList aria-label="Modalidad de evaluación" className="grid w-full grid-cols-2">
@@ -299,7 +299,7 @@ export default function DesempenoCumplimientoContent() {
           ) : (
             <Card ref={tablaRef} className="@container overflow-hidden">
               {/* Avance del departamento elegido. */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-(--card-padding) py-3">
+              <CardHeader divided className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <p className="min-w-0 flex-1 text-body-sm text-muted-foreground">
                   {active.entregadas} de {active.total} evaluados · {active.fisicos} físicos recibidos
                 </p>
@@ -307,7 +307,7 @@ export default function DesempenoCumplimientoContent() {
                   <Progress value={active.porcentajeEntregadas} className="w-24 sm:w-32" aria-hidden="true" />
                   <span className="w-10 text-right text-label-sm text-foreground">{active.porcentajeEntregadas}%</span>
                 </span>
-              </div>
+              </CardHeader>
               <Table className="table-fixed">
                 <caption className="sr-only">Cumplimiento de {nombrePropio(active.departamento)}</caption>
                 <TableHeader>

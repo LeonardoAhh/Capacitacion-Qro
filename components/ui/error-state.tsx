@@ -104,14 +104,12 @@ export function ErrorState({
   if (!fullScreen) return card
 
   return (
-    <main className="workspace-shell bg-background text-foreground">
-      <div className="workspace-panel min-h-0 overflow-hidden bg-card md:rounded-xl md:border md:border-border">
-        <WorkspaceBackdrop className="sm:min-h-dvh md:h-full md:min-h-0">
-          <div className="flex h-full min-h-dvh items-center justify-center px-4 py-10 sm:px-6 md:min-h-0">
-            {card}
-          </div>
-        </WorkspaceBackdrop>
-      </div>
+    <main data-layout="full" className="workspace-shell overflow-hidden bg-background text-foreground">
+      <WorkspaceBackdrop className="sm:min-h-dvh md:h-full md:min-h-0">
+        <div className="flex h-full min-h-dvh items-center justify-center px-4 py-10 sm:px-6 md:min-h-0">
+          {card}
+        </div>
+      </WorkspaceBackdrop>
     </main>
   )
 }

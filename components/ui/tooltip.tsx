@@ -6,7 +6,13 @@ import { Slot } from "@radix-ui/react-slot"
 
 import { cn } from "@/lib/utils"
 
-const TooltipProvider = TooltipPrimitive.Provider
+/**
+ * Un solo proveedor para toda la app (app/layout.tsx): la primera pista espera 300ms y, mientras
+ * una sigue abierta o acaba de cerrarse, la del botón vecino aparece de inmediato. No se anida otro.
+ */
+function TooltipProvider({ children }: { children: React.ReactNode }) {
+  return <TooltipPrimitive.Provider delayDuration={300} skipDelayDuration={400}>{children}</TooltipPrimitive.Provider>
+}
 
 const Tooltip = TooltipPrimitive.Root
 
@@ -47,12 +53,10 @@ const Pista = React.forwardRef<HTMLElement, {
     return <Slot ref={ref} {...props}>{children}</Slot>
   }
   return (
-    <TooltipProvider delayDuration={400} skipDelayDuration={200}>
-      <Tooltip>
-        <TooltipTrigger asChild ref={ref as React.Ref<HTMLButtonElement>} {...props}>{children}</TooltipTrigger>
-        <TooltipContent side={side} align={align}>{texto}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger asChild ref={ref as React.Ref<HTMLButtonElement>} {...props}>{children}</TooltipTrigger>
+      <TooltipContent side={side} align={align}>{texto}</TooltipContent>
+    </Tooltip>
   )
 })
 Pista.displayName = "Pista"

@@ -102,7 +102,7 @@ export function CapPositionsTab({
         />
         <div className="ml-auto flex items-center gap-2">
           {!isReadOnly && (
-            <Button size="sm" className="touch-target" onClick={onNewPosition} aria-label="Nuevo puesto">
+            <Button size="sm" onClick={onNewPosition} aria-label="Nuevo puesto">
               <Plus aria-hidden="true" />
               <span className="hidden @3xl:inline">Nuevo puesto</span>
             </Button>
@@ -150,7 +150,7 @@ export function CapPositionsTab({
                       <TableCell className="px-1 py-0 text-center" onClick={event => event.stopPropagation()}>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={`Más opciones para ${nombrePropio(pos.name)}`}>
+                            <Button variant="ghost" size="icon" aria-label={`Más opciones para ${nombrePropio(pos.name)}`}>
                               <EllipsisVertical aria-hidden="true" />
                             </Button>
                           </DropdownMenuTrigger>

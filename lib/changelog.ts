@@ -87,7 +87,7 @@ export const CHANGELOG: readonly Novedad[] = [
     titulo: "Mejoras en todo el sistema",
     interactiva: "mejoras",
     cambios: [
-      { seccion: "General", texto: "다리오 ahora está arriba, junto a la campana: tócalo y se abre a un lado sin tapar tu página." },
+      { seccion: "General", texto: "Darío ahora está arriba, junto a la campana: tócalo y se abre a un lado sin tapar tu página." },
       { seccion: "General", texto: "La campana abre tus avisos en el mismo lugar, a la derecha. Si abres uno, el otro se cierra." },
       { seccion: "General", texto: "Las fichas de Kanban, Plantilla, Plan Anual, DNC y accidentes primero se ven completas; toca Editar para cambiar algo y Listo al terminar." },
       { seccion: "General", texto: "Las tarjetas de Kanban se leen más fácil y para cambiarlas de columna se arrastran. Ya no están checklist, comentarios, plantillas, Mi día ni pedir apoyo." },
@@ -98,7 +98,7 @@ export const CHANGELOG: readonly Novedad[] = [
   {
     id: "2026-12-04-3",
     fecha: "2026-12-04",
-    titulo: "다리오 ahora también hace cosas",
+    titulo: "Darío ahora también hace cosas",
     interactiva: "asistente-funciones",
     cambios: [
       { seccion: "General", texto: "Descarga los reportes oficiales: Safe Walk y Accidentes con fotos, Auditoría, Formato IT, Reporte general y Categorías." },
@@ -110,7 +110,7 @@ export const CHANGELOG: readonly Novedad[] = [
   {
     id: "2026-12-04-2",
     fecha: "2026-12-04",
-    titulo: "Conoce a 다리오, tu nuevo asistente",
+    titulo: "Conoce a Darío, tu nuevo asistente",
     interactiva: "asistente",
     cambios: [
       { seccion: "General", texto: "Consulta datos al instante desde cualquier pantalla: personal, cursos, contratos, evaluaciones, hallazgos y Kanban." },

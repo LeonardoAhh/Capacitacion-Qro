@@ -7,6 +7,7 @@ import { MOTION } from "@/lib/motion"
 import { MaintenanceCountdown } from "@/components/maintenance-countdown"
 import { WorkspaceBackdrop } from "@/components/workspace-backdrop"
 import { KICKER } from "@/components/ui/section-title"
+import { Card } from "@/components/ui/card"
 
 /**
  * Pantalla de mantenimiento (producción): la misma superficie de las pantallas de acceso
@@ -19,9 +20,8 @@ export function MaintenanceScreen({ endsAt = null }: { endsAt?: string | null })
   const deadline = endsAt ? Date.parse(endsAt) : NaN
 
   return (
-    <main aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} className="workspace-shell bg-background text-foreground">
-      <div className="workspace-panel min-h-0 overflow-hidden bg-card md:rounded-xl md:border md:border-border">
-        <WorkspaceBackdrop className="sm:min-h-dvh md:h-full md:min-h-0">
+    <main data-layout="full" aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} className="workspace-shell overflow-hidden bg-background text-foreground">
+      <WorkspaceBackdrop className="sm:min-h-dvh md:h-full md:min-h-0">
           {/* Dos columnas desde md: mensaje a la izquierda y tiempo estimado a la derecha;
               en celular, una debajo de la otra y centradas. */}
           <motion.div
@@ -39,15 +39,14 @@ export function MaintenanceScreen({ endsAt = null }: { endsAt?: string | null })
                 Volverás automáticamente en cuanto termine.
               </p>
             </div>
-            <section aria-label="Tiempo estimado" className="grid justify-items-center gap-4 rounded-xl border bg-card p-(--card-padding) text-center">
+            <Card asChild className="grid justify-items-center gap-4 p-(--card-padding) text-center"><section aria-label="Tiempo estimado">
               <p className={KICKER}>Tiempo estimado</p>
               {Number.isFinite(deadline)
                 ? <MaintenanceCountdown deadline={deadline} />
                 : <p className="text-body-md text-muted-foreground">Aún no hay hora de regreso.</p>}
-            </section>
+            </section></Card>
           </motion.div>
-        </WorkspaceBackdrop>
-      </div>
+      </WorkspaceBackdrop>
     </main>
   )
 }

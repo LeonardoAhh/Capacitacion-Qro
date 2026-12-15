@@ -6,7 +6,7 @@ import { Mic, MicOff, Trash2 } from "lucide-react"
 import { BlobImage } from "@/components/ui/blob-image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { FINDING_DEPARTMENTS } from "@/components/content/safety-home/finding-constraints"
@@ -59,20 +59,15 @@ export function CaptureSheet({ captura, estado, onAreaChange, onNoteChange, onDe
           className="aspect-[4/3] w-full rounded-md border border-border bg-muted object-cover"
         />
         <p className="text-body-sm text-muted-foreground">{resumen}</p>
-        <div className="grid gap-2">
-          <Label htmlFor={`captura-${captura.id}-area`}>Área</Label>
+        <Field label="Área" id={`captura-${captura.id}-area`}>
           <Select value={captura.area} onValueChange={onAreaChange}>
             <SelectTrigger id={`captura-${captura.id}-area`}><SelectValue /></SelectTrigger>
             <SelectContent matchTriggerWidth>
               {FINDING_DEPARTMENTS.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
             </SelectContent>
           </Select>
-        </div>
-        <div className="grid gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <Label htmlFor={`captura-${captura.id}-nota`}>Nota (opcional)</Label>
-            <span className="text-body-sm text-muted-foreground">{nota.length}/{MAX_NOTA_CAPTURA}</span>
-          </div>
+        </Field>
+        <Field label="Nota (opcional)" id={`captura-${captura.id}-nota`} aside={<span className="text-body-sm text-muted-foreground">{nota.length}/{MAX_NOTA_CAPTURA}</span>}>
           <div className="flex items-center gap-2">
             <Input
               id={`captura-${captura.id}-nota`}
@@ -92,8 +87,8 @@ export function CaptureSheet({ captura, estado, onAreaChange, onNoteChange, onDe
               <Pista texto={dictado.escuchando ? "Detener dictado" : "Dictar nota"}><Button
                 type="button"
                 variant={dictado.escuchando ? "destructive" : "outline"}
-                size="sm"
-                className="w-(--control-height-sm) shrink-0 px-0"
+                size="icon-sm"
+                className="shrink-0"
                 aria-pressed={dictado.escuchando}
                 aria-label={dictado.escuchando ? "Detener dictado" : "Dictar nota"}
                 onClick={dictado.alternar}
@@ -102,7 +97,7 @@ export function CaptureSheet({ captura, estado, onAreaChange, onNoteChange, onDe
               </Button></Pista>
             )}
           </div>
-        </div>
+        </Field>
       </ModalBody>
       <ModalFooter
         onConfirm={cerrar}

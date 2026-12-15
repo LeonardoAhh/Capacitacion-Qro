@@ -35,7 +35,7 @@ export function GuiaButton({
 }: GuiaButtonProps) {
   return <Tooltip>
     <TooltipTrigger asChild>
-      <Button type="button" variant="outline" size="sm" onClick={onClick} aria-label="Practicar evaluación con ejemplo" aria-haspopup="dialog" className="w-(--control-height-sm) shrink-0 px-0 sm:w-auto sm:px-3">
+      <Button type="button" variant="outline" size="icon-sm" onClick={onClick} aria-label="Practicar evaluación con ejemplo" aria-haspopup="dialog" className="shrink-0 sm:w-auto sm:px-3">
         <GraduationCap aria-hidden="true" />
         <span className="sr-only sm:not-sr-only">Practicar</span>
       </Button>

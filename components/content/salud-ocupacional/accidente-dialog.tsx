@@ -2,13 +2,12 @@
 
 import { useState } from "react"
 import { DateTextInput } from "@/components/ui/date-text-input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalViews } from "@/components/ui/modal-views"
 import { Textarea } from "@/components/ui/textarea"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { DESCRIPCION_ACCIDENTE_MAX, type DatosAccidente } from "@/lib/salud-ocupacional"
 import { describeSupabaseError } from "@/lib/supabase/errors"
-import { FIELD } from "./accidente-campos"
 import { AccidenteAtencion } from "./accidente-atencion"
 import { AccidenteClasificacion } from "./accidente-clasificacion"
 import { aDatos, errorDelPaso, FECHA_ACCIDENTE_LABEL, fechaAccidenteValida, formularioInicial, type FormularioAccidente, type Paso } from "./accidente-form"
@@ -29,29 +28,23 @@ export function AccidenteHecho({ form, cambiar, invalid, disabled }: {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
-        <div className={FIELD}>
-          <Label htmlFor="accidente-fecha">{FECHA_ACCIDENTE_LABEL}</Label>
+        <Field label={<>{FECHA_ACCIDENTE_LABEL}</>}>
           <DateTextInput id="accidente-fecha" value={form.fecha} disabled={disabled}
             aria-invalid={invalid && !fechaAccidenteValida(form.fecha)}
             onValueChange={value => cambiar("fecha", value)} />
-        </div>
-        <div className={FIELD}>
-          <Label htmlFor="accidente-colaborador">Colaborador <span className="font-normal text-muted-foreground">· por número de empleado</span></Label>
+        </Field>
+        <Field label={<>Colaborador <span className="font-normal text-muted-foreground">· por número de empleado</span></>}>
           <EmpleadoSelect id="accidente-colaborador" value={form.empleado}
             invalid={invalid && !form.empleado}
             onChange={value => cambiar("empleado", value)} />
-        </div>
+        </Field>
       </div>
-      <div className={FIELD}>
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="accidente-descripcion">¿Qué ocurrió?</Label>
-          <span className="text-body-sm text-muted-foreground">{form.descripcion.length}/{DESCRIPCION_ACCIDENTE_MAX}</span>
-        </div>
+      <Field label="¿Qué ocurrió?" aside={<span className="text-body-sm text-muted-foreground">{form.descripcion.length}/{DESCRIPCION_ACCIDENTE_MAX}</span>}>
         <Textarea id="accidente-descripcion" rows={3} value={form.descripcion} maxLength={DESCRIPCION_ACCIDENTE_MAX}
           disabled={disabled} aria-invalid={invalid && !form.descripcion.trim()}
           className="min-h-20 resize-none field-sizing-content"
           onChange={event => cambiar("descripcion", event.target.value)} />
-      </div>
+      </Field>
     </>
   )
 }

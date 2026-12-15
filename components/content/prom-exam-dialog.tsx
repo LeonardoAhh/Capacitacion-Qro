@@ -6,7 +6,7 @@ import { ClipboardCheck, Trash2, BadgeAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { notify } from "@/lib/notify"
 import {
@@ -142,8 +142,7 @@ export function PromExamDialog({
 
         <form id="prom-exam-form" noValidate className="space-y-4" onSubmit={event => { event.preventDefault(); guardar() }}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="prom-exam-date">{EXAM_DIALOG_COPY.dateLabel}</Label>
+            <Field label={<>{EXAM_DIALOG_COPY.dateLabel}</>}>
               <DateTextInput
                 ref={dateRef}
                 id="prom-exam-date"
@@ -155,9 +154,8 @@ export function PromExamDialog({
                 aria-invalid={errorField === "date" || undefined}
                 disabled={disabled}
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="prom-exam-score">{EXAM_DIALOG_COPY.scoreLabel}</Label>
+            </Field>
+            <Field label={<>{EXAM_DIALOG_COPY.scoreLabel}</>}>
               <Input
                 ref={scoreRef}
                 id="prom-exam-score"
@@ -175,7 +173,7 @@ export function PromExamDialog({
                 aria-invalid={errorField === "score" || undefined}
                 disabled={disabled}
               />
-            </div>
+            </Field>
           </div>
 
           <dl className="flex flex-wrap gap-x-6 gap-y-1.5 text-body-sm text-muted-foreground">

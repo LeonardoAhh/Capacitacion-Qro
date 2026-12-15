@@ -336,8 +336,7 @@ export function ObjectivesCatalog() {
                         <Button
                           type="button"
                           variant="ghost"
-                          size="sm"
-                          className="w-(--control-height-sm) px-0 text-muted-foreground"
+                          size="icon-sm"
                           disabled={index === 0 || Boolean(busyId)}
                           aria-label={`Subir objetivo ${obj.numero}`}
                           onClick={() => void handleReorder(obj, "arriba")}
@@ -347,8 +346,7 @@ export function ObjectivesCatalog() {
                         <Button
                           type="button"
                           variant="ghost"
-                          size="sm"
-                          className="w-(--control-height-sm) px-0 text-muted-foreground"
+                          size="icon-sm"
                           disabled={index === resolucion.filas.length - 1 || Boolean(busyId)}
                           aria-label={`Bajar objetivo ${obj.numero}`}
                           onClick={() => void handleReorder(obj, "abajo")}
@@ -358,8 +356,7 @@ export function ObjectivesCatalog() {
                         <Button
                           type="button"
                           variant="ghost"
-                          size="sm"
-                          className="w-(--control-height-sm) px-0 text-muted-foreground"
+                          size="icon-sm"
                           disabled={Boolean(busyId)}
                           aria-label={`Editar objetivo ${obj.numero}`}
                           onClick={() => {

@@ -317,7 +317,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
                 e.currentTarget.blur()
               }
             }}
-            className="w-24 px-2 md:h-(--control-height-sm)"
+            className="w-24 px-2"
           />
           {savingField === "locker" && <Spinner className="size-3.5 text-muted-foreground" label="Guardando locker" />}
         </div>
@@ -362,7 +362,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
               e.currentTarget.blur()
             }
           }}
-          className="w-14 px-2 text-center uppercase md:h-(--control-height-sm)"
+          className="w-14 px-2 text-center uppercase"
         />
       </TableCell>
       <TableCell className="px-2">
@@ -383,7 +383,7 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
                 e.currentTarget.blur()
               }
             }}
-            className="w-14 px-2 text-center md:h-(--control-height-sm)"
+            className="w-14 px-2 text-center"
           />
           {savingField === "sizes" && <Spinner className="size-3.5 text-muted-foreground" label="Guardando tallas" />}
         </div>
@@ -396,10 +396,10 @@ function EmployeeInlineRow(props: EmployeeInlineRowProps) {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="sm"
+                  size="icon-sm"
                   disabled={!hasAnySize}
                   aria-label={`Entregar uniforme a ${nombrePropio(employee.nombre)}`}
-                  className="relative touch-target w-(--control-height-sm) px-0 text-muted-foreground hover:text-foreground"
+                  className="relative hover:text-foreground"
                 >
                   <PackageCheck className="size-4" aria-hidden="true" />
                 </Button>
@@ -568,10 +568,10 @@ function EmployeeMobileItem(props: EmployeeInlineRowProps) {
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
+                size="icon-sm"
                 disabled={!hasAnySize}
                 aria-label={`Entregar uniforme a ${nombrePropio(employee.nombre)}`}
-                className="relative touch-target w-(--control-height-sm) shrink-0 px-0 text-muted-foreground hover:text-foreground"
+                className="relative shrink-0 hover:text-foreground"
               >
                 <PackageCheck className="size-4" aria-hidden="true" />
               </Button>
@@ -1071,7 +1071,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                 placeholder="Locker (ej. 505)"
                 aria-label="Número de locker disponible"
                 disabled={addingLocker}
-                className="min-w-0 flex-1 sm:w-36 sm:flex-none md:h-(--control-height-sm)"
+                className="min-w-0 flex-1 sm:w-36 sm:flex-none"
               />
               <Button type="submit" size="sm" loading={addingLocker} disabled={!newLockerNum.trim()}>
                 <Plus aria-hidden="true" />
@@ -1334,14 +1334,14 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                           <Badge variant="info" size="sm">Disponible</Badge>
                         </div>
                         {canEdit && (
-                          <Button
+                          <Button destructive
                             type="button"
                             variant="ghost"
-                            size="sm"
+                            size="icon-sm"
                             disabled={isBusy}
                             aria-label={`Eliminar locker ${locker.numero}`}
                             onClick={() => handleDeleteLocker(locker.numero)}
-                            className="relative touch-target w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive"
+                            className="relative"
                           >
                             <Trash2 className="size-4" aria-hidden="true" />
                           </Button>
@@ -1447,14 +1447,14 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                         {canEdit && (
                           <TableCell className="py-0 text-right">
                             <Pista texto="Eliminar locker del catálogo">
-                              <Button
+                              <Button destructive
                                 type="button"
                                 variant="ghost"
-                                size="sm"
+                                size="icon-sm"
                                 disabled={isBusy}
                                 aria-label={`Eliminar locker ${locker.numero}`}
                                 onClick={() => handleDeleteLocker(locker.numero)}
-                                className="relative touch-target w-(--control-height-sm) px-0 text-muted-foreground hover:text-destructive"
+                                className="relative"
                               >
                                 <Trash2 className="size-4" aria-hidden="true" />
                               </Button>

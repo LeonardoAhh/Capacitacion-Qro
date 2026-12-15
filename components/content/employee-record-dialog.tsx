@@ -9,7 +9,7 @@ import { CalendarCheck, Printer } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { hoyISO } from "@/lib/fechas"
 import { ChoiceToggle } from "@/components/ui/choice-toggle"
 import { RecordDialog, type RecordDialogNavigation, type RecordDialogSection } from "@/components/ui/record-dialog"
@@ -314,12 +314,10 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
             <div className="space-y-4">
               <p>Se dará de baja {employee.numero ? `al empleado ${employee.numero}` : `a ${nombrePropio(employee.nombre)}`}{ingreso ? " con su seguimiento de ingreso" : ""}. No se puede deshacer.</p>
               <div className="grid gap-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
-                <div className="space-y-2">
-                  <Label htmlFor="baja-fecha">Fecha de baja</Label>
+                <Field label="Fecha de baja">
                   <DateTextInput id="baja-fecha" value={baja.fecha} onValueChange={fecha => setBaja(actual => ({ ...actual, fecha }))} />
-                </div>
-                <div className="min-w-0 space-y-2">
-                  <Label htmlFor="baja-tipo-motivo">Motivo de baja</Label>
+                </Field>
+                <Field label="Motivo de baja" id="baja-tipo-motivo">
                   <Select value={baja.motivoId} onValueChange={motivoId => setBaja(actual => ({ ...actual, motivoId }))}>
                     <SelectTrigger id="baja-tipo-motivo" loading={!motivosBaja}><SelectValue placeholder="Selecciona" /></SelectTrigger>
                     <SelectContent className="max-h-72">
@@ -331,12 +329,11 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
+                </Field>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="baja-motivo">Detalle (opcional)</Label>
+              <Field label="Detalle (opcional)">
                 <Input id="baja-motivo" value={baja.motivo} maxLength={200} onChange={event => setBaja(actual => ({ ...actual, motivo: event.target.value }))} />
-              </div>
+              </Field>
             </div>
           ),
           confirmText: "ELIMINAR",

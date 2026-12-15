@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Trash2 } from "lucide-react"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { ModalViews } from "@/components/ui/modal-views"
 import { MultiSelect } from "@/components/ui/multi-select"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
@@ -172,11 +172,7 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete, onPhot
       <ModalViews view={`vista-${view}`} direction={direction} focusOnEnter={view !== 1}>
         {view === 1 && (
           <div className="space-y-4">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="finding-record-title">Título</Label>
-                <span className="text-body-sm text-muted-foreground">{form.title.length}/{MAX_FINDING_TITLE_LENGTH}</span>
-              </div>
+            <Field label="Título" aside={<span className="text-body-sm text-muted-foreground">{form.title.length}/{MAX_FINDING_TITLE_LENGTH}</span>}>
               <Input
                 id="finding-record-title"
                 value={form.title}
@@ -184,12 +180,8 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete, onPhot
                 aria-invalid={!form.title.trim() || undefined}
                 onChange={(event) => set("title", event.target.value)}
               />
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="finding-record-description">Descripción</Label>
-                <span className="text-body-sm text-muted-foreground">{form.description.length}/{MAX_FINDING_DESCRIPTION_LENGTH}</span>
-              </div>
+            </Field>
+            <Field label="Descripción" aside={<span className="text-body-sm text-muted-foreground">{form.description.length}/{MAX_FINDING_DESCRIPTION_LENGTH}</span>}>
               <Textarea
                 id="finding-record-description"
                 value={form.description}
@@ -197,14 +189,13 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete, onPhot
                 aria-invalid={!form.description.trim() || undefined}
                 onChange={(event) => set("description", event.target.value)}
               />
-            </div>
+            </Field>
           </div>
         )}
 
         {view === 2 && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="finding-record-department">Departamentos</Label>
+            <Field label="Departamentos">
               <MultiSelect
                 id="finding-record-department"
                 options={findingDepartments(jefes)}
@@ -213,9 +204,8 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete, onPhot
                 aria-invalid={!form.areas.length || undefined}
                 onValueChange={(next) => change({ ...form, areas: next, responsibles: reconcileResponsibles(jefes, next, form.responsibles) })}
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="finding-record-responsible">Responsables</Label>
+            </Field>
+            <Field label="Responsables">
               <MultiSelect
                 id="finding-record-responsible"
                 options={responsibleOptionsFor(jefes, form.areas)}
@@ -225,34 +215,31 @@ export function FindingRecord({ finding, open, onClose, onSave, onDelete, onPhot
                 aria-invalid={!form.responsibles.length || undefined}
                 onValueChange={(next) => set("responsibles", next)}
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="finding-record-status">Estado</Label>
+            </Field>
+            <Field label="Estado" id="finding-record-status">
               <Select value={form.status} onValueChange={(value) => set("status", value as FindingStatus)}>
                 <SelectTrigger id="finding-record-status"><SelectValue /></SelectTrigger>
                 <SelectContent matchTriggerWidth>
                   {FINDING_STATUSES.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
                 </SelectContent>
               </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="finding-record-date">{FINDING_DATE_LABEL}</Label>
+            </Field>
+            <Field label={<>{FINDING_DATE_LABEL}</>}>
               <DateTextInput
                 id="finding-record-date"
                 value={form.dateIso}
                 aria-invalid={!isFindingDateValid(form.dateIso) || undefined}
                 onValueChange={(nextIso) => set("dateIso", nextIso)}
               />
-            </div>
-            <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="finding-record-deadline">Plazo</Label>
+            </Field>
+            <Field label="Plazo" id="finding-record-deadline" className="sm:col-span-2">
               <Select value={form.deadline} onValueChange={(value) => set("deadline", value as FindingDeadline)}>
                 <SelectTrigger id="finding-record-deadline"><SelectValue placeholder="Seleccionar plazo" /></SelectTrigger>
                 <SelectContent matchTriggerWidth>
                   {FINDING_DEADLINES.map((option) => <SelectItem key={option} value={option}>{deadlineOptionLabel(option, form.dateIso)}</SelectItem>)}
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
           </div>
         )}
 

@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SegmentControl, ShareFilters } from "@/components/content/IngresosShareControls"
 import { IngresosSharePreview } from "@/components/content/IngresosSharePreview"
@@ -94,15 +94,14 @@ export function IngresosSharePage() {
         <section aria-labelledby="share-mensaje" className="grid gap-4">
           <h2 id="share-mensaje" className={SECTION_TITLE}>Mensaje</h2>
           <SegmentControl label="Documento" value={topic} onValueChange={changeTopic} options={TOPIC_OPTIONS} />
-          <div className="grid gap-2">
-            <Label htmlFor={templateId}>Plantilla</Label>
+          <Field label="Plantilla" id={templateId}>
             <Select value={template} onValueChange={value => setTemplate(value as TemplateType)}>
               <SelectTrigger id={templateId}><SelectValue /></SelectTrigger>
               <SelectContent>
                 {TEMPLATE_OPTIONS.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
               </SelectContent>
             </Select>
-          </div>
+          </Field>
         </section>
 
         <section aria-labelledby="share-destinatarios" className="grid gap-4 border-t border-border pt-6">

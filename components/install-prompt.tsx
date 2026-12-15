@@ -141,7 +141,7 @@ export function InstallPrompt({ waitForChangelog = true }: {
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                className="shrink-0 text-muted-foreground hover:text-foreground"
+                className="shrink-0 hover:text-foreground"
                 aria-label="Cerrar invitación para instalar"
                 onClick={dismiss}
               >

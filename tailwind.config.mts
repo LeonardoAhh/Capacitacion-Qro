@@ -57,15 +57,11 @@ const config: Config = {
           DEFAULT:    "hsl(var(--destructive) / <alpha-value>)",
           foreground: "hsl(var(--destructive-foreground))",
         },
-        // Hover y foco de filas y opciones: sólido, se ve igual sobre tarjeta, bandeja o barra lateral.
+        // Único hover del sistema (filas, opciones, menús, botones ghost y outline): sólido, igual sobre tarjeta, bandeja o barra lateral.
         "row-hover": "var(--row-hover)",
         muted: {
           DEFAULT:    "hsl(var(--muted) / <alpha-value>)",
           foreground: "hsl(var(--muted-foreground) / <alpha-value>)",
-        },
-        accent: {
-          DEFAULT:    "hsl(var(--accent) / <alpha-value>)",
-          foreground: "hsl(var(--accent-foreground))",
         },
         popover: {
           DEFAULT:    "hsl(var(--popover) / <alpha-value>)",
@@ -82,8 +78,6 @@ const config: Config = {
           foreground: "hsl(var(--sidebar-foreground))",
           primary:    "hsl(var(--sidebar-primary) / <alpha-value>)",
           "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
-          accent:     "hsl(var(--sidebar-accent) / <alpha-value>)",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
           border:     "hsl(var(--sidebar-border))",
           ring:       "hsl(var(--sidebar-ring))",
         },
@@ -146,8 +140,8 @@ const config: Config = {
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up":   "accordion-up 0.2s ease-out",
+        "accordion-down": "accordion-down var(--motion-base-duration) var(--motion-ease-out)",
+        "accordion-up":   "accordion-up var(--motion-fast-duration) var(--motion-ease-out)",
       },
     },
   },

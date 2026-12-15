@@ -6,6 +6,9 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useResalteCambio } from "@/components/ui/resalte-cambio"
 import { Pista } from "@/components/ui/tooltip"
+import { Skeleton } from "@/components/ui/skeleton"
+import { EmptyState } from "@/components/ui/empty-state"
+import type { Ilustracion } from "@/components/ui/ilustraciones"
 
 const Table = React.forwardRef<
   HTMLTableElement,
@@ -25,7 +28,7 @@ const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  // Banda de encabezado de design.md: fondo muted/50 y rótulos de plano (TableHead).
+  // Encabezado sin fondo, solo su hairline inferior; los rótulos de plano los pone TableHead.
   // Las filas de encabezado no se resaltan al pasar el mouse: no son seleccionables.
   <thead ref={ref} className={cn("[&_tr]:border-b [&_tr]:hover:bg-transparent", className)} {...props} />
 ))
@@ -58,7 +61,7 @@ const TableFooter = React.forwardRef<
 ))
 TableFooter.displayName = "TableFooter"
 
-/** Con `onClick`, la fila se eleva al pasar el mouse: toma el fondo de tarjeta y una sombra suave. */
+/** Con `onClick`, la fila se abre al tocarla: cursor de mano y el mismo hover de fila, sin sombra (ya está dentro de una Card). */
 const TableRow = React.forwardRef<
   HTMLTableRowElement,
   React.HTMLAttributes<HTMLTableRowElement> & {
@@ -72,7 +75,7 @@ const TableRow = React.forwardRef<
       ref={ref}
       className={cn(
         "border-b transition-[background-color,box-shadow] duration-(--motion-fast-duration) hover:bg-row-hover data-[state=selected]:bg-muted",
-        props.onClick && "relative cursor-pointer hover:bg-card hover:shadow-(--floating-shadow-hover)",
+        props.onClick && "cursor-pointer",
         resalte,
         className
       )}
@@ -122,6 +125,34 @@ const TableCaption = React.forwardRef<
 ))
 TableCaption.displayName = "TableCaption"
 
+/**
+ * Filas de carga: tantas como `rows`, con las mismas columnas que la tabla real (`columns`: la clase de
+ * cada celda, para ocultarla por tamaño y alinearla), así al llegar los datos nada brinca. Van en TableBody.
+ */
+function TableLoadingRows({ rows, columns }: { rows: number; columns: readonly (string | undefined)[] }) {
+  return Array.from({ length: rows }, (_, index) => (
+    <TableRow key={index} aria-hidden="true" className="hover:bg-transparent">
+      {columns.map((columna, col) => (
+        <TableCell key={col} className={columna}>
+          {/* En línea: sigue la alineación de la celda (text-right, text-center). */}
+          <Skeleton className="inline-block h-4 w-3/4 max-w-full align-middle" />
+        </TableCell>
+      ))}
+    </TableRow>
+  ))
+}
+
+/** Tabla sin registros: una fila con EmptyState a todo lo ancho. `ilustracion` solo si la lista aún no tiene nada. */
+function TableEmptyRow({ colSpan, ilustracion, children }: { colSpan: number; ilustracion?: Ilustracion; children: React.ReactNode }) {
+  return (
+    <TableRow className="hover:bg-transparent">
+      <TableCell colSpan={colSpan} className="p-0 normal-case">
+        <EmptyState ilustracion={ilustracion}>{children}</EmptyState>
+      </TableCell>
+    </TableRow>
+  )
+}
+
 export type TableSortDirection = "asc" | "desc" | null
 
 /** `aria-sort` del encabezado según la dirección de su orden. */
@@ -163,5 +194,7 @@ export {
   TableCell,
   TableCaption,
   TableSortButton,
+  TableLoadingRows,
+  TableEmptyRow,
   tableAriaSort,
 }

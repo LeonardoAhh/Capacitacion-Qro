@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { InlineError } from "@/components/ui/alert"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { ModalViews } from "@/components/ui/modal-views"
 import { DncNeedAuthorizationStep, DncNeedDetailsStep, DncNeedIdentityStep } from "@/components/content/dnc-need-steps"
@@ -136,7 +137,7 @@ export function DncNeedDialog({ cursos, cursosLoading, cursosError, puestos, dep
             ) : step === 2
               ? <DncNeedDetailsStep form={form} onChange={update} programacion={programacion} />
               : <DncNeedAuthorizationStep form={form} onChange={update} />}
-            {error && <p role="alert" className="-mt-2 text-body-sm text-destructive">{error}</p>}
+            <InlineError className="-mt-2">{error}</InlineError>
           </div>
       </ModalViews>
       <ModalFooter onCancel={step === 1 ? onClose : () => goTo(step === 3 ? 2 : 1)}

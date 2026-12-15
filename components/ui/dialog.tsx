@@ -84,7 +84,7 @@ const DialogContent = React.forwardRef<
           <>
             {/* Área scrollable; su alto sigue al contenido con transición, como ModalBody. */}
             <div
-              className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 sm:px-6 sm:pt-4", footer ? "pb-4 sm:pb-6" : "safe-bottom-content")}
+              className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--card-padding) pt-3 sm:pt-4", footer ? "pb-4 sm:pb-6" : "safe-bottom-content")}
               style={{ scrollbarGutter: "stable" }}
             >
               <AutoHeight>{children}</AutoHeight>
@@ -94,7 +94,7 @@ const DialogContent = React.forwardRef<
 
             {/* Botón cerrar */}
             {!hideClose && (
-              <DialogPrimitive.Close className="absolute right-2 top-2 z-50 touch-target flex size-(--control-height) items-center justify-center rounded-md bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none">
+              <DialogPrimitive.Close className="absolute right-2 top-2 z-50 touch-target flex size-(--control-height) items-center justify-center rounded-md bg-card text-muted-foreground transition-colors hover:bg-row-hover hover:text-foreground disabled:pointer-events-none">
                 <X className="size-4" aria-hidden="true" />
                 <span className="sr-only">Cerrar</span>
               </DialogPrimitive.Close>
@@ -132,7 +132,7 @@ const DialogFooter = ({
       detached
         ? "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
         : [
-            "mt-auto shrink-0 border-t bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 sm:pb-3",
+            "mt-auto shrink-0 border-t bg-card px-(--card-padding) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:pb-3",
             "flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-end",
           ],
       className,

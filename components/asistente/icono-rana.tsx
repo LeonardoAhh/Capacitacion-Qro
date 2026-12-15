@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils"
 
 /**
- * Cara de la rana (다리오) en trazo de 24px, como Lucide: el acceso al asistente en el header
+ * Cara de la rana (Darío) en trazo de 24px, como Lucide: el acceso al asistente en el header
  * sin cargar la mascota 3D en cada página.
  */
 export function IconoRana({ className }: { className?: string }) {
