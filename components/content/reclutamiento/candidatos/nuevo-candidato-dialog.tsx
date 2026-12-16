@@ -101,7 +101,7 @@ export function NuevoCandidatoDialog({ open, candidatos, onClose, onCreado }: {
         <CandidatoCampos datos={datos} onChange={cambiar} />
         {aviso}
       </ModalBody>
-      <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} confirmLabel="Agregar candidato" saving={guardando} />
+      <ModalFooter onCancel={onClose} onConfirm={() => void guardar()} confirmLabel="Agregar" saving={guardando} />
     </FichaLateral>
   )
 }

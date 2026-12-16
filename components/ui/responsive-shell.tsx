@@ -80,6 +80,17 @@ export function ModalHeader({ title, kicker, subtitle, step, aside, onClose }: M
   )
 }
 
+/** Botón secundario del pie. */
+function AccionPie({ action, disabled, className }: { action: ModalSecondaryAction; disabled?: boolean; className?: string }) {
+  return (
+    <Button type="button" variant={action.variant ?? "outline"} size="sm" onClick={action.onClick}
+      disabled={disabled || action.disabled} destructive={action.destructive} className={className}>
+      {action.icon}
+      {action.label}
+    </Button>
+  )
+}
+
 export interface ModalSecondaryAction {
   icon?: React.ReactNode
   label: string
@@ -126,28 +137,11 @@ export function ModalFooter({
     <DialogFooter detached className={cn("mt-auto shrink-0 items-stretch border-t bg-card px-(--card-padding) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:items-center sm:justify-between sm:gap-3 sm:pb-3", className)}>
       <div className="sm:flex-1">
         {secondaryAction && (
-          <Button
-            type="button"
-            variant={secondaryAction.variant ?? "secondary"}
-            size="sm"
-            onClick={secondaryAction.onClick}
-            disabled={saving || secondaryAction.disabled}
-            destructive={secondaryAction.destructive}
-            className="w-full sm:w-auto"
-          >
-            {secondaryAction.icon}
-            {secondaryAction.label}
-          </Button>
+          <AccionPie action={{ ...secondaryAction, variant: secondaryAction.variant ?? "secondary" }} disabled={saving} className="w-full sm:w-auto" />
         )}
       </div>
       <div className="flex items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
-        {actions?.map(action => (
-          <Button key={action.label} type="button" variant={action.variant ?? "outline"} size="sm"
-            onClick={action.onClick} disabled={saving || action.disabled}>
-            {action.icon}
-            {action.label}
-          </Button>
-        ))}
+        {actions?.map(action => <AccionPie key={action.label} action={action} disabled={saving} />)}
         {onCancel && (
           <Button type="button" variant="outline" size="sm" onClick={onCancel} disabled={saving || cancelDisabled}>
             {cancelLabel}

@@ -4,7 +4,8 @@ import { useId, useState } from "react"
 import { Trash2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Field } from "@/components/ui/field"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalFooter } from "@/components/ui/responsive-shell"
+import { FichaLateral } from "@/components/content/ficha-lateral"
 import { ModalViews } from "@/components/ui/modal-views"
 import { SaveStatus } from "@/components/ui/save-status"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -26,10 +27,10 @@ export interface CapNewPositionDialogProps {
   /** Empleados con este puesto: al renombrarlo pasan al nombre nuevo, y se avisa cuántos. */
   empleadosConPuesto?: number
   onClose: () => void
-  /** Alta: Guardar puesto en el pie. */
+  /** Alta: Guardar en el pie. */
   onSave: (name: string, departmentId: string, tipo: TipoDesempeno) => void
   /** Edición: cada cambio se guarda solo; `true` si se guardó. */
-  onAutosave?: (name: string, departmentId: string, tipo: TipoDesempeno) => Promise<boolean>
+  onAutosave?: (positionId: string, name: string, departmentId: string, tipo: TipoDesempeno) => Promise<boolean>
   /** Edición: Eliminar en el pie y su confirmación dentro del mismo modal (como la ficha de Plantilla). */
   onDelete?: () => Promise<boolean>
 }
@@ -38,7 +39,7 @@ const clave = (nombre: string) => nombre.trim().toLocaleUpperCase("es-MX")
 const TIPOS = Object.keys(TIPO_LABEL) as TipoDesempeno[]
 
 /**
- * Alta y edición de un puesto del catálogo. El alta guarda con Guardar puesto; la edición se guarda
+ * Alta y edición de un puesto del catálogo. El alta guarda con Guardar; la edición se guarda
  * sola, como la ficha de Plantilla: el departamento al elegirlo y el nombre al salir del campo o con
  * Enter (no mientras se escribe: un nombre a medias podría ser el de otro puesto y, al renombrar,
  * mezclar a sus empleados).
@@ -58,19 +59,20 @@ export function CapNewPositionDialog({
   const [error, setError] = useState<string | null>(null)
   const editando = Boolean(position && onAutosave)
   const tipo: TipoDesempeno = tipoElegido || getTipoDesempenoByPuesto(name)
-  const autosave = useAutosave<{ name: string; deptId: string; tipo: TipoDesempeno }>(
-    value => onAutosave ? onAutosave(value.name, value.deptId, value.tipo) : Promise.resolve(false),
+  const autosave = useAutosave<{ positionId: string; name: string; deptId: string; tipo: TipoDesempeno }>(
+    value => onAutosave ? onAutosave(value.positionId, value.name, value.deptId, value.tipo) : Promise.resolve(false),
     0,
   )
 
-  useAlCambiar(open, abierto => {
+  // Al abrir o al elegir otro puesto con la ficha abierta, parte de ese puesto; lo pendiente del anterior se guarda ya.
+  useAlCambiar(open ? position?.id ?? "nuevo" : null, abierto => {
     if (!abierto) return
+    void autosave.flush()
     setName(position?.name ?? "")
     setDeptId(position?.department_id ?? "")
     setTipoElegido(position?.tipo_desempeno ?? "")
     setError(null)
     setVista("form")
-    autosave.reset()
   })
 
   /** Mensaje si el nombre no se puede usar; null si sirve. */
@@ -85,7 +87,7 @@ export function CapNewPositionDialog({
     const problema = problemaNombre(siguiente.name)
     setError(problema)
     if (problema) { autosave.reset(); return }
-    autosave.schedule(siguiente)
+    if (position) autosave.schedule({ positionId: position.id, ...siguiente })
   }
 
   const guardarNombre = () => {
@@ -114,13 +116,11 @@ export function CapNewPositionDialog({
   }
 
   const titulo = vista === "eliminar" ? "¿Eliminar puesto?" : position ? nombrePropio(position.name) : "Nuevo puesto"
-  const subtitulo = position ? undefined : "Agrega un puesto al catálogo"
   const renombra = Boolean(position) && name.trim() !== "" && clave(name) !== clave(position?.name ?? "")
 
   return (
-    <ResponsiveShell open={open} onClose={close} size="xs" title={titulo} description={subtitulo}>
-      <ModalHeader title={titulo} subtitle={subtitulo} onClose={close}
-        aside={editando && vista === "form" ? <SaveStatus status={error ? "error" : autosave.status} error={error ?? undefined} /> : undefined} />
+    <FichaLateral open={open} titulo={titulo} onClose={close}
+      aside={editando && vista === "form" ? <SaveStatus status={error ? "error" : autosave.status} error={error ?? undefined} /> : undefined}>
 
       <ModalViews view={vista} direction={vista === "eliminar" ? 1 : -1} focusOnEnter={vista === "eliminar"}>
         {vista === "eliminar" ? (
@@ -185,8 +185,8 @@ export function CapNewPositionDialog({
         // Como la ficha de Plantilla: sin Guardar; solo Eliminar a la izquierda.
         onDelete && <ModalFooter secondaryAction={{ label: "Eliminar", icon: <Trash2 aria-hidden="true" />, onClick: () => setVista("eliminar"), variant: "ghost", destructive: true }} />
       ) : (
-        <ModalFooter onCancel={close} onConfirm={handleConfirm} saving={saving} confirmLabel="Guardar puesto" />
+        <ModalFooter onCancel={close} onConfirm={handleConfirm} saving={saving} confirmLabel="Guardar" />
       )}
-    </ResponsiveShell>
+    </FichaLateral>
   )
 }

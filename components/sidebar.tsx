@@ -3,6 +3,8 @@
 import { esCampoEditable } from "@/components/ui/kbd"
 import { useCallback, useEffect, useState } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
+import { useHayFichaAbierta } from "@/lib/ficha-abierta"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
 import { LogOut, Monitor, Moon, Settings, Sun, UserCheck, X, type LucideIcon } from "lucide-react"
@@ -96,20 +98,27 @@ export function useSidebar({ allowToggle = true }: { allowToggle?: boolean } = {
   const guardada = useLecturaNavegador(leerPreferencia, null)
   const compact = useMediaQuery(SIDEBAR_COMPACT_MEDIA)
   const [elegida, setElegida] = useState<boolean | null>(null)
-  const isSidebarCollapsed = elegida !== null
+  const preferida = elegida !== null
     ? elegida
     : guardada === "true"
       ? true
       : guardada === "false"
         ? false
         : compact
+  // Con una ficha lateral abierta la barra se oculta sola (sin guardarlo); si la persona la abre
+  // a mano en ese rato, se respeta hasta que la ficha se cierre.
+  const hayFicha = useHayFichaAbierta()
+  const [abiertaConFicha, setAbiertaConFicha] = useState(false)
+  useAlCambiar(hayFicha, abierta => { if (!abierta) setAbiertaConFicha(false) })
+  const isSidebarCollapsed = preferida || (hayFicha && !abiertaConFicha)
   const preferenceLoaded = guardada !== null
 
   const openMobileSidebar = useCallback(() => setShowMobileSidebar(true), [])
   const toggleSidebar = useCallback(() => {
     freezeMainDuringToggle()
+    if (hayFicha) setAbiertaConFicha(isSidebarCollapsed)
     setElegida(!isSidebarCollapsed)
-  }, [isSidebarCollapsed])
+  }, [hayFicha, isSidebarCollapsed])
 
   useEffect(() => {
     if (!preferenceLoaded) return

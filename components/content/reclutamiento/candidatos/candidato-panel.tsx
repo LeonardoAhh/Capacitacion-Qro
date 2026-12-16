@@ -1,17 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Check, Copy, Pencil, Ticket, Trash2 } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Cajetin } from "@/components/ui/cajetin"
-import { formatDiaCompleto } from "@/components/ui/month-calendar"
-import { RECORD_FIELDS_INLINE, RecordField } from "@/components/ui/record-field"
+import { Copy, Ticket, Trash2 } from "lucide-react"
 import { ModalBody, ModalFooter } from "@/components/ui/responsive-shell"
 import { FichaLateral } from "@/components/content/ficha-lateral"
 import { SaveStatus } from "@/components/ui/save-status"
-import { formatFechaTabla, hoyISO } from "@/lib/fechas"
+import { hoyISO } from "@/lib/fechas"
 import { useAutosave } from "@/lib/hooks/useAutosave"
-import { etapaDe, formatoTelefono, validarCandidato, type Candidato, type DatosCandidato } from "@/lib/reclutamiento/candidatos"
+import { etapaDe, validarCandidato, type Candidato, type DatosCandidato } from "@/lib/reclutamiento/candidatos"
 import type { Reclutador } from "@/lib/reclutamiento/reclutadores"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { CandidatoCampos } from "./candidato-campos"
@@ -39,12 +35,11 @@ export function CandidatoPanel({ candidato, candidatos, reclutadores, open, onCl
   const [datos, setDatos] = useState<DatosCandidato | null>(null)
   const [falta, setFalta] = useState<string | null>(null)
   const [vista, setVista] = useState<Vista>("ficha")
-  const [editando, setEditando] = useState(false)
   const [borrando, setBorrando] = useState(false)
   const autosave = useAutosave<{ candidato: Candidato; datos: DatosCandidato }>(({ candidato: c, datos: d }) => onSave(c, d))
   const { flush } = autosave
 
-  // Cada candidato que se abre parte de sus datos actuales, en su ficha de solo lectura.
+  // Cada candidato que se abre parte de sus datos actuales, directo en sus campos.
   const actual = open ? candidato?.id ?? null : null
   const [abiertoPara, setAbiertoPara] = useState<string | null>(null)
   if (actual !== abiertoPara) {
@@ -53,7 +48,6 @@ export function CandidatoPanel({ candidato, candidatos, reclutadores, open, onCl
       setDatos(aDatos(candidato))
       setFalta(null)
       setVista("ficha")
-      setEditando(false)
     }
   }
   // Al cambiar de candidato o cerrar, lo pendiente del anterior se guarda ya: el siguiente cambio lo reemplazaría.
@@ -77,30 +71,11 @@ export function CandidatoPanel({ candidato, candidatos, reclutadores, open, onCl
     else autosave.schedule({ candidato: c, datos: siguiente })
   }
 
-  const estado = vista === "ficha" && editando && <SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />
+  const estado = vista === "ficha" && <SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />
 
   const cuerpo = c && etapa && datos && <>
         <ModalBody>
-          {vista === "ficha" && (editando ? <CandidatoCampos datos={datos} onChange={cambiar} /> : (
-            <div className="space-y-4">
-              <Cajetin>
-                <RecordField label="Etapa"><Badge variant={etapa.variant} size="sm">{etapa.label}</Badge></RecordField>
-                <RecordField label="Puesto">{nombrePropio(c.puesto)}</RecordField>
-                <RecordField label="Entrevista">{c.fecha_cita ? formatFechaTabla(c.fecha_cita) : null}</RecordField>
-                <RecordField label="Reclutador">{reclutador ? nombrePropio(reclutador.nombre) : "Sin asignar"}</RecordField>
-              </Cajetin>
-              <dl className={RECORD_FIELDS_INLINE}>
-                <RecordField inline label="Área">{[c.departamento, c.area].filter(Boolean).map(t => nombrePropio(t!)).join(" › ") || null}</RecordField>
-                <RecordField inline label="Teléfono">{c.telefono ? formatoTelefono(c.telefono) : null}</RecordField>
-                <RecordField inline label="Fuente">{c.fuente}</RecordField>
-                {c.numero_empleado && (
-                  <RecordField inline label="Contratado">
-                    #{c.numero_empleado}{c.fecha_contratacion ? ` · ${formatDiaCompleto(c.fecha_contratacion)}` : ""}
-                  </RecordField>
-                )}
-              </dl>
-            </div>
-          ))}
+          {vista === "ficha" && <CandidatoCampos datos={datos} onChange={cambiar} />}
           {vista === "pase" && <PaseEntrevista pase={pase} candidato={c} reclutador={reclutador} />}
           {vista === "contratar" && <Contratar candidato={c} onContratar={numero => onContratar(c, numero)} />}
           {vista === "eliminar" && (
@@ -109,11 +84,8 @@ export function CandidatoPanel({ candidato, candidatos, reclutadores, open, onCl
         </ModalBody>
         {vista === "ficha" ? (
           <ModalFooter
-            secondaryAction={onDelete && !editando ? { label: "Eliminar", icon: <Trash2 aria-hidden="true" />, onClick: () => setVista("eliminar"), variant: "ghost", destructive: true } : undefined}
-            actions={editando ? [] : [{ label: "Pase", icon: <Ticket aria-hidden="true" />, onClick: () => setVista("pase") }]}
-            onConfirm={() => setEditando(!editando)}
-            confirmLabel={editando ? "Listo" : "Editar"}
-            confirmIcon={editando ? <Check aria-hidden="true" /> : <Pencil aria-hidden="true" />}
+            secondaryAction={onDelete ? { label: "Eliminar", icon: <Trash2 aria-hidden="true" />, onClick: () => setVista("eliminar"), variant: "ghost", destructive: true } : undefined}
+            actions={[{ label: "Pase", icon: <Ticket aria-hidden="true" />, onClick: () => setVista("pase") }]}
           />
         ) : vista === "eliminar" && onDelete ? (
           <ModalFooter onCancel={() => setVista("ficha")} cancelLabel="Atrás" confirmLabel="Eliminar" confirmVariant="destructive" saving={borrando}

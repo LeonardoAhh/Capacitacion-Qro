@@ -15,7 +15,7 @@ const UNIDADES = [
 const FIN = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
 
 /** Segundos que faltan; null hasta el primer tic (el servidor no conoce la hora del cliente). */
-function useRestante(deadline: number) {
+export function useRestante(deadline: number) {
   const [now, setNow] = useState<number | null>(null)
   useEffect(() => {
     const tick = () => setNow(Date.now())

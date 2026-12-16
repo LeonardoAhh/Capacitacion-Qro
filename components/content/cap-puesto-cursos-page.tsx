@@ -5,7 +5,7 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { Spinner } from "@/components/ui/spinner"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { BadgeAlert, X } from "lucide-react"
+import { BadgeAlert, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -39,7 +39,11 @@ function PuestoSkeleton() {
 }
 
 /** Cursos requeridos de un puesto, en orden; quien edita puede quitarlos. Se asignan con Asignar cursos de las acciones rápidas. */
-export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
+export function CapPuestoCursosPage({ puestoId, junto = false }: {
+  puestoId: string
+  /** Junto a la lista de Puestos, que ya muestra nombre y departamento: el encabezado queda solo para lectores de pantalla. */
+  junto?: boolean
+}) {
   const { isReadOnly } = useRole()
   const [estado, setEstado] = useState<Estado>({ status: "loading" })
   const [removingId, setRemovingId] = useState<string | null>(null)
@@ -109,7 +113,7 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
 
   return (
     <div className="grid gap-6 dense:gap-4">
-      <header>
+      <header className={junto ? "sr-only" : undefined}>
         <div className="grid min-w-0 gap-1">
           {position.department?.name && <p className="text-body-sm text-muted-foreground">{nombrePropio(position.department.name)}</p>}
           <h2 className="break-words text-heading-md text-foreground">{nombrePropio(position.name)}</h2>
@@ -135,7 +139,7 @@ export function CapPuestoCursosPage({ puestoId }: { puestoId: string }) {
                 {!isReadOnly && (
                   <Button destructive type="button" variant="ghost" size="icon" className="shrink-0"
                     disabled={removingId === item.id} aria-label={`Quitar ${nombrePropio(item.course.name)}`} onClick={() => quitar(item)}>
-                    {removingId === item.id ? <Spinner /> : <X aria-hidden="true" />}
+                    {removingId === item.id ? <Spinner /> : <Trash2 aria-hidden="true" />}
                   </Button>
                 )}
               </li>

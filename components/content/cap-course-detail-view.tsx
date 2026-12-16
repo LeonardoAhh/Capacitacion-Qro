@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card"
 import { Badge, type BadgeProps } from "@/components/ui/badge"
 import { useHeaderTrail } from "@/components/ui/header-trail"
 import { HeaderSearch } from "@/components/ui/header-search"
+import { SearchInput } from "@/components/ui/search-input"
 import { SummaryStrip } from "@/components/ui/summary-strip"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableSortButton, tableAriaSort, type TableSortDirection, TableLoadingRows } from "@/components/ui/table"
 import { empleadosAsignadosAlCurso } from "@/lib/capacitacion/course-metrics"
@@ -38,10 +39,15 @@ interface CapCourseDetailViewProps {
   loadingDetails?: boolean
   onBack: () => void
   isReadOnly?: boolean
+  /**
+   * Junto a la lista de Cursos: la lupa del header sigue buscando cursos, así que la búsqueda de
+   * empleados va aquí y el curso no se suma a la ruta (la fila resaltada dice cuál es).
+   */
+  junto?: boolean
 }
 
 export function CapCourseDetailView({
-  course, employees, positions, positionCourses, empCourses, loadingDetails = false, onBack,
+  course, employees, positions, positionCourses, empCourses, loadingDetails = false, onBack, junto = false,
 }: CapCourseDetailViewProps) {
   const [search, setSearch] = useState("")
   const [page, setPage] = useState(1)
@@ -81,17 +87,22 @@ export function CapCourseDetailView({
 
 
   // En la ruta del header: "Cursos" (el apartado) se vuelve clic para regresar a la lista.
-  useHeaderTrail(2, [{ label: nombrePropio(course.name) }], onBack)
+  useHeaderTrail(2, junto ? [] : [{ label: nombrePropio(course.name) }], junto ? undefined : onBack)
 
   return (
     <div className="space-y-4">
       {/* La búsqueda vive en la lupa del header, como en el resto de /plantilla (design.md). */}
-      <HeaderSearch
-        label="Buscar empleado del curso"
-        placeholder="Buscar empleado…"
-        value={search}
-        onValueChange={(value) => { setSearch(value); setPage(1) }}
-      />
+      {junto ? (
+        <SearchInput label="Buscar empleado del curso" placeholder="Buscar empleado…" value={search}
+          onValueChange={(value) => { setSearch(value); setPage(1) }} />
+      ) : (
+        <HeaderSearch
+          label="Buscar empleado del curso"
+          placeholder="Buscar empleado…"
+          value={search}
+          onValueChange={(value) => { setSearch(value); setPage(1) }}
+        />
+      )}
 
       {/* El nombre del curso y el regreso a la lista van en la ruta del header (Plantilla / Cursos / curso). */}
       <h2 className="sr-only">{nombrePropio(course.name)}</h2>

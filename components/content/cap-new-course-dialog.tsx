@@ -11,7 +11,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter } from "@/components/ui/responsive-shell"
+import { FichaLateral } from "@/components/content/ficha-lateral"
 import { TIPOS_CURSOS } from "@/lib/catalogo"
 import { notify } from "@/lib/notify"
 
@@ -55,18 +56,7 @@ export function CapNewCourseDialog({ open, saving, onClose, onSave }: CapNewCour
   }
 
   return (
-    <ResponsiveShell
-      open={open}
-      onClose={onClose}
-      size="xs"
-      title="Nuevo curso"
-      description="Agrega un curso al catálogo"
-    >
-      <ModalHeader
-        title="Nuevo curso"
-        subtitle="Agrega un curso al catálogo"
-        onClose={onClose}
-      />
+    <FichaLateral open={open} titulo="Nuevo curso" onClose={onClose}>
 
       <ModalBody className="space-y-4">
         <Field label="Nombre del curso">
@@ -117,8 +107,8 @@ export function CapNewCourseDialog({ open, saving, onClose, onSave }: CapNewCour
         onCancel={onClose}
         onConfirm={handleConfirm}
         saving={saving}
-        confirmLabel="Guardar curso"
+        confirmLabel="Guardar"
       />
-    </ResponsiveShell>
+    </FichaLateral>
   )
 }

@@ -148,7 +148,7 @@ export function SolicitarAusenciaDialog({ open, onClose, onEnviada }: {
           </section>
         )}
       </ModalBody>
-      <ModalFooter onCancel={onClose} onConfirm={() => void enviar()} confirmLabel="Enviar solicitud" saving={enviando} />
+      <ModalFooter onCancel={onClose} onConfirm={() => void enviar()} confirmLabel="Enviar" saving={enviando} />
     </FichaLateral>
   )
 }

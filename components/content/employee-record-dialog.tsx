@@ -41,9 +41,9 @@ async function imagenesListas(root: HTMLElement) {
 }
 
 /**
- * Ficha del empleado (RecordDialog): ver, editar, seguimiento, imprimir formato y eliminar en un
- * solo modal. Quien edita cambia los campos directamente y se guardan solos tras una pausa; quien
- * solo consulta ve los datos. Si es nuevo ingreso, el pie abre Seguimiento e Imprimir formato
+ * Ficha del empleado (RecordDialog en FichaLateral): ver, editar, seguimiento, imprimir formato y
+ * eliminar en una sola ficha junto a la tabla. Quien edita cambia los campos directamente y se guardan solos tras una pausa; quien
+ * solo consulta ve los datos. Si es nuevo ingreso, el pie abre Seguimiento e Imprimir
  * dentro del mismo modal. Borrar pide la fecha de baja (se guarda para los indicadores de
  * Reclutamiento) y elimina de verdad tras escribir ELIMINAR.
  */
@@ -101,9 +101,10 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
       setBaja({ fecha: hoyISO(), motivo: "", motivoId: "" })
       setDocumento(null)
       setPreparandoImpresion(false)
-      autosave.reset()
-      autosaveSeguimiento.reset()
-      autosaveTallas.reset()
+      // Otra fila cambia la ficha sin cerrarla: lo pendiente del empleado anterior se guarda ya.
+      void autosave.flush()
+      void autosaveSeguimiento.flush()
+      void autosaveTallas.flush()
     }
   }
 
@@ -228,7 +229,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
     ? {
         id: "imprimir-formato",
         title: "Imprimir formato",
-        label: "Imprimir formato",
+        label: "Imprimir",
         icon: <Printer aria-hidden="true" />,
         hideStatus: true,
         content: (
@@ -269,6 +270,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
   return (
     <>
       <RecordDialog
+        enFicha
         open={open}
         onClose={close}
         title={employee.numero ? `Empleado ${employee.numero}` : "Empleado"}

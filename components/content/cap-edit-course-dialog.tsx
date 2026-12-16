@@ -6,7 +6,8 @@ import { useAutosave } from "@/lib/hooks/useAutosave"
 import { Input } from "@/components/ui/input"
 import { Field } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ModalBody, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody } from "@/components/ui/responsive-shell"
+import { FichaLateral } from "@/components/content/ficha-lateral"
 import { SaveStatus } from "@/components/ui/save-status"
 import { TIPOS_CURSOS } from "@/lib/catalogo"
 import type { Course } from "@/lib/hooks"
@@ -33,14 +34,14 @@ export function CapEditCourseDialog({ course, open, onClose, onSave }: CapEditCo
   const [error, setError] = useState<string | null>(null)
   const autosave = useAutosave<DatosCurso>(data => course ? onSave(course.id, data) : Promise.resolve(false))
 
-  // Al abrir (o cambiar de curso con el diálogo abierto) el formulario parte del curso.
+  // Al abrir (o cambiar de curso con la ficha abierta) el formulario parte del curso; lo pendiente del anterior se guarda ya.
   useAlCambiar(open ? course : null, (abierto) => {
     if (abierto) {
+      void autosave.flush()
       setName(abierto.name)
       setTipo(abierto.tipo ?? 'INDUCCIÓN')
       setDuration(abierto.duration_hours != null ? String(abierto.duration_hours) : '')
       setError(null)
-      autosave.reset()
     }
   })
 
@@ -64,9 +65,8 @@ export function CapEditCourseDialog({ course, open, onClose, onSave }: CapEditCo
   const titulo = course?.name ?? 'Curso'
 
   return (
-    <ResponsiveShell open={open} onClose={cerrar} size="xs" title={titulo}>
-      <ModalHeader title={titulo} onClose={cerrar}
-        aside={<SaveStatus status={error ? 'error' : autosave.status} error={error ?? undefined} />} />
+    <FichaLateral open={open} titulo={titulo} onClose={cerrar}
+      aside={<SaveStatus status={error ? 'error' : autosave.status} error={error ?? undefined} />}>
 
       <ModalBody className="space-y-4">
           <Field label="Nombre del curso">
@@ -113,6 +113,6 @@ export function CapEditCourseDialog({ course, open, onClose, onSave }: CapEditCo
             </p>
           </div>
       </ModalBody>
-    </ResponsiveShell>
+    </FichaLateral>
   )
 }

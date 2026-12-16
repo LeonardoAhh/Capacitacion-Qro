@@ -6,6 +6,7 @@ import { InlineError } from "@/components/ui/alert"
 import { Field } from "@/components/ui/field"
 import { ModalViews } from "@/components/ui/modal-views"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { FichaLateral } from "@/components/content/ficha-lateral"
 import { fechasDeIngreso } from "@/lib/hooks/useNuevoIngreso"
 import type { NuevoIngreso } from "@/lib/hooks"
 import { hoyISO } from "@/lib/fechas"
@@ -22,6 +23,8 @@ export interface CreateEmployeeDialogProps {
   /** Guarda en Plantilla y crea su seguimiento de ingreso; `true` si se registró. */
   /** `transporte` solo va a Plantilla (el seguimiento de ingreso no lo guarda). */
   onCreate: (data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>, transporte: TransporteEmpleado, tallas: TallasEmpleado) => Promise<boolean>
+  /** En la ficha junto a la tabla de Plantilla (FichaLateral) en lugar del modal. */
+  enFicha?: boolean
 }
 
 /**
@@ -32,7 +35,7 @@ export interface CreateEmployeeDialogProps {
  * Tras guardar, el modal vuelve al primer paso para capturar al siguiente: se limpia todo salvo la
  * fecha de ingreso (un grupo suele entrar el mismo día) y el foco vuelve al número. Se cierra a mano.
  */
-export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: CreateEmployeeDialogProps) {
+export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha = false }: CreateEmployeeDialogProps) {
   const [numero, setNumero] = useState("")
   const [form, setForm] = useState<EditEmployeeForm>(() => emptyEmployeeForm(hoyISO()))
   const [paso, setPaso] = useState<PasoEmpleado>(1)
@@ -147,12 +150,9 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
     requestAnimationFrame(() => document.getElementById("nuevo-empleado-numero")?.focus())
   }
 
-  return (
-    <ResponsiveShell open={open} onClose={onClose} size="md" title="Nuevo empleado">
-      <ModalHeader title={enPlantilla ? "Ya está en Plantilla" : "Nuevo empleado"}
-        subtitle={enPlantilla ? undefined : PASOS_EMPLEADO[paso - 1].label}
-        step={enPlantilla ? undefined : { current: paso, total: PASOS_EMPLEADO.length }} onClose={onClose} />
-
+  const titulo = enPlantilla ? "Ya está en Plantilla" : "Nuevo empleado"
+  const contenido = (
+    <>
       <ModalViews view={enPlantilla ? "confirmar" : `paso-${paso}`} direction={direccion} focusOnEnter={Boolean(enPlantilla)}>
         {enPlantilla ? (
           <p className="text-body-md text-muted-foreground">
@@ -185,7 +185,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
           onCancel={() => { setDireccion(-1); setEnPlantilla(null); setNumeroRepetido(true) }}
           cancelLabel="Atrás"
           onConfirm={() => { setEnPlantilla(null); irA(2) }}
-          confirmLabel="Continuar como nuevo ingreso"
+          confirmLabel="Continuar"
         />
       ) : (
         <ModalFooter
@@ -196,6 +196,24 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate }: Create
           saving={paso === 4 ? saving : checking}
         />
       )}
+    </>
+  )
+
+  if (enFicha) {
+    return (
+      <FichaLateral open={open} titulo={titulo} onClose={onClose}
+        aside={enPlantilla ? undefined : <span className="shrink-0 text-body-sm text-muted-foreground" aria-live="polite">Paso {paso} de {PASOS_EMPLEADO.length}</span>}>
+        {contenido}
+      </FichaLateral>
+    )
+  }
+
+  return (
+    <ResponsiveShell open={open} onClose={onClose} size="md" title="Nuevo empleado">
+      <ModalHeader title={titulo}
+        subtitle={enPlantilla ? undefined : PASOS_EMPLEADO[paso - 1].label}
+        step={enPlantilla ? undefined : { current: paso, total: PASOS_EMPLEADO.length }} onClose={onClose} />
+      {contenido}
     </ResponsiveShell>
   )
 }

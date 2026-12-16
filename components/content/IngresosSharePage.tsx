@@ -89,7 +89,10 @@ export function IngresosSharePage() {
   }
 
   return (
-    <div className="grid min-w-0 gap-6 dense:gap-4 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+    <div className="flex min-w-0 items-start">
+    {/* Columnas según el espacio que deja la ficha, no según la pantalla. */}
+    <div className="@container min-w-0 flex-1">
+    <div className="grid min-w-0 gap-6 dense:gap-4 @4xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
       <Card className="grid min-w-0 content-start gap-6 p-(--card-padding) dense:gap-4">
         <section aria-labelledby="share-mensaje" className="grid gap-4">
           <h2 id="share-mensaje" className={SECTION_TITLE}>Mensaje</h2>
@@ -139,8 +142,10 @@ export function IngresosSharePage() {
           copied={copied} onCopy={() => void copy()} onDownload={download} />
       </div>
 
-      {selecting && (
+    </div>
+    </div>
         <IngresosEmployeeSelectionDialog
+          open={selecting}
           employees={filtered}
           selectedIds={selectedIds ?? new Set(filtered.map(employee => employee.dbId))}
           topic={topic}
@@ -150,7 +155,6 @@ export function IngresosSharePage() {
             setSelectedIds(ids.size === filtered.length ? null : ids)
             setSelecting(false)
           }} />
-      )}
     </div>
   )
 }

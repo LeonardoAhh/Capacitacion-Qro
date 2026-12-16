@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useState, type ReactNode } from "react"
-import { Check, ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import type { ModalSize } from "@/components/ui/dialog"
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Field } from "@/components/ui/field"
 import { ModalViews } from "@/components/ui/modal-views"
 import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { FichaLateral } from "@/components/content/ficha-lateral"
 
 const NAV_BUTTON = "w-(--control-height-sm) px-0 text-muted-foreground hover:text-foreground focus-inset"
 
@@ -69,14 +70,14 @@ export interface RecordDialogProps {
   /** Nombre del registro: título del detalle. */
   title: string
   size?: ModalSize
-  /** Detalle editable: campos que se guardan solos. Sin él (quien no puede editar) solo hay vista previa. */
+  /** Detalle editable: campos que se guardan solos. Con él, el modal abre directo aquí. */
   detail?: ReactNode
-  /**
-   * Vista previa de solo lectura. Si se da, el modal abre aquí; Editar pasa al detalle y Listo
-   * regresa. En la previa solo se ofrecen los `previewSections`; `sections`, mientras se edita.
-   */
+  /** Vista de solo lectura para quien no puede editar (sin `detail`). */
   preview?: ReactNode
-  /** Apartados que se ofrecen en la vista previa: de solo lectura o acciones como imprimir. */
+  /**
+   * Apartados de la vista de solo lectura. Quien edita los ve también, junto a `sections`
+   * (si comparten id, gana el de `sections`).
+   */
   previewSections?: RecordDialogSection[]
   /** Estado del autoguardado junto al título (p. ej. SaveStatus); también en las secciones. */
   status?: ReactNode
@@ -85,21 +86,22 @@ export interface RecordDialogProps {
   /** Navegación ‹ › en el encabezado del detalle para pasar entre registros sin cerrar. */
   navigation?: RecordDialogNavigation
   remove?: RecordDialogRemove
+  /** En la ficha junto a la lista (FichaLateral) en lugar del modal. */
+  enFicha?: boolean
 }
 
 /**
- * Un solo modal para ver, editar y borrar un registro. El detalle se edita en sus propios campos;
- * con `preview`, primero se ve de solo lectura y se edita con Editar. Los apartados secundarios y borrar entran deslizándose a su propia
+ * Un solo modal para ver, editar y borrar un registro. Quien puede editar entra directo a los campos
+ * (sin vista previa ni botón Editar); quien no, ve `preview`. Los apartados secundarios y borrar entran deslizándose a su propia
  * vista dentro del mismo modal; el alto se ajusta solo. Al borrar, el modal se cierra y quien lo usa
  * anima la salida del registro en su lista. Con movimiento reducido, las vistas cambian sin desplazarse.
  */
-export function RecordDialog({ open, onClose, title, size = "md", detail, preview, previewSections = [], status, sections = [], navigation, remove }: RecordDialogProps) {
+export function RecordDialog({ open, onClose, title, size = "md", detail, preview, previewSections = [], status, sections = [], navigation, remove, enFicha = false }: RecordDialogProps) {
   const confirmId = useId()
   const [view, setView] = useState<RecordView>("detail")
   const [direction, setDirection] = useState(1)
   const [busy, setBusy] = useState(false)
   const [typed, setTyped] = useState("")
-  const [editing, setEditing] = useState(false)
 
   // Cada apertura empieza en el detalle.
   const [wasOpen, setWasOpen] = useState(open)
@@ -107,7 +109,6 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, previe
     setWasOpen(open)
     if (open) {
       setView("detail")
-      setEditing(false)
       setTyped("")
       setBusy(false)
     }
@@ -119,13 +120,10 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, previe
   }
 
   const canEdit = detail !== undefined && detail !== null
-  const previewing = Boolean(preview) && (!editing || !canEdit)
-  // Los apartados de la vista en curso: los de la previa o los de edición.
-  const visibleSections = previewing ? previewSections : sections
-  const toggleEditing = (next: boolean) => {
-    setDirection(next ? 1 : -1)
-    setEditing(next)
-  }
+  const previewing = Boolean(preview) && !canEdit
+  // Quien edita ve sus apartados y también los de solo lectura que no tienen versión editable.
+  const visibleSections = previewing ? previewSections
+    : [...sections, ...previewSections.filter(item => !sections.some(propio => propio.id === item.id))]
 
   const section = view.startsWith("section:") ? visibleSections.find(item => `section:${item.id}` === view) : undefined
   const headerTitle = section ? section.title : view === "delete" && remove ? remove.title : title
@@ -192,14 +190,8 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, previe
     </>
   )
 
-  return (
-    <ResponsiveShell open={open} onClose={close} size={size} title={title}>
-      <ModalHeader
-        title={headerTitle}
-        aside={headerAside}
-        onClose={close}
-      />
-
+  const contenido = (
+    <>
       <ModalViews view={previewing && view === "detail" ? "preview" : view} direction={direction} focusOnEnter={view !== "detail"}>
         {view === "detail" && (previewing ? preview : detail)}
         {section?.content}
@@ -218,14 +210,10 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, previe
       </ModalViews>
 
       {/* Toda la navegación vive en el pie: Eliminar a la izquierda, los apartados a la derecha. */}
-      {/* Con vista previa: Editar en la previa y Listo al editar, siempre a la derecha. */}
-      {view === "detail" && (remove || visibleSections.length > 0 || (preview && canEdit)) && (
+      {view === "detail" && (remove || visibleSections.length > 0) && (
         <ModalFooter
           secondaryAction={remove ? { label: "Eliminar", icon: <Trash2 aria-hidden="true" />, onClick: () => go("delete"), variant: "ghost", destructive: true } : undefined}
           actions={visibleSections.map(item => ({ label: item.label ?? item.title, icon: item.icon, onClick: () => go(`section:${item.id}`) }))}
-          onConfirm={preview && canEdit ? () => toggleEditing(!editing) : undefined}
-          confirmLabel={editing ? "Listo" : "Editar"}
-          confirmIcon={editing ? <Check aria-hidden="true" /> : <Pencil aria-hidden="true" />}
         />
       )}
       {/* Las subvistas regresan igual que la confirmación de borrado: "Atrás" en el pie. */}
@@ -252,6 +240,17 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, previe
           saving={busy}
         />
       )}
+    </>
+  )
+
+  if (enFicha) {
+    return <FichaLateral open={open} titulo={headerTitle} aside={headerAside} onClose={close}>{contenido}</FichaLateral>
+  }
+
+  return (
+    <ResponsiveShell open={open} onClose={close} size={size} title={title}>
+      <ModalHeader title={headerTitle} aside={headerAside} onClose={close} />
+      {contenido}
     </ResponsiveShell>
   )
 }

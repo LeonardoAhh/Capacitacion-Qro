@@ -125,7 +125,15 @@ interface CapHistorialTabProps {
   /** Empleado recién eliminado: su fila muestra el aviso y cae antes de salir de la tabla. */
   removingId?: string | null
   onRemoved?: (id: string) => void
+  /** Con la ficha abierta junto a la tabla quedan solo empleado, ingreso y acciones; lo elegido en Columnas no cambia. */
+  conFicha?: boolean
+  /** Ficha abierta junto al contenido, debajo de la barra de búsqueda y acciones. */
+  ficha?: ReactNode
 }
+
+const OCULTAS_CON_FICHA = Object.fromEntries(
+  ["puesto", "departamento", "area", "fin-contrato", "eval-1", "eval-2", "eval-3"].map(id => [id, false]),
+)
 
 function ingresoDeEmpleado(ingresos: ReadonlyMap<string, NuevoIngreso>, emp: Employee) {
   return emp.numero ? ingresos.get(emp.numero) : undefined
@@ -150,7 +158,7 @@ function FechaEvaluacion({ ingreso, numero }: { ingreso: NuevoIngreso | undefine
 }
 
 export function CapHistorialTab({
-  employees, ingresos, compromisosNumeros, loadingEmployees, acciones, onViewEmployee, onViewMatriz, onViewEvaluations, canEdit, removingId = null, onRemoved,
+  employees, ingresos, compromisosNumeros, loadingEmployees, acciones, onViewEmployee, onViewMatriz, onViewEvaluations, canEdit, removingId = null, onRemoved, conFicha = false, ficha,
 }: CapHistorialTabProps) {
   const { canAccess } = useRole()
   const includeCommitments = compromisosNumeros !== undefined
@@ -370,7 +378,8 @@ export function CapHistorialTab({
       },
     }),
   ]
-  const visibility = useDataTableVisibility("plantilla-empleados")
+  const elegidas = useDataTableVisibility("plantilla-empleados")
+  const visibility = conFicha ? { ...elegidas, columnVisibility: { ...elegidas.columnVisibility, ...OCULTAS_CON_FICHA } } : elegidas
   const table = useDataTable({ data: paginated, columns, getRowId: emp => emp.id, visibility })
 
   return (
@@ -394,6 +403,9 @@ export function CapHistorialTab({
         </div>
       </div>
 
+      {/* La ficha empieza a la altura del contenido, no de la barra. */}
+      <div className="flex min-w-0 items-start">
+      <div className="min-w-0 flex-1">
       {loadingEmployees ? (
         <div className="space-y-2" role="status" aria-label="Cargando empleados">
           {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
@@ -414,6 +426,9 @@ export function CapHistorialTab({
             : null}
         />
       )}
+      </div>
+      {ficha}
+      </div>
     </div>
   )
 }

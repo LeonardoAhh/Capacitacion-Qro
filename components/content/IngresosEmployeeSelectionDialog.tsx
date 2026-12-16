@@ -4,12 +4,15 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useId, useMemo, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
-import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalBody, ModalFooter } from "@/components/ui/responsive-shell"
+import { FichaLateral } from "@/components/content/ficha-lateral"
+import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { SearchInput } from "@/components/ui/search-input"
 import type { EmployeePending } from "@/lib/hooks/usePendingEvals"
 import { etiquetaTurno, SEARCH_MAX_LENGTH, tieneVencida, type ShareTopic } from "@/lib/ingresos/share-messages"
 
 interface IngresosEmployeeSelectionDialogProps {
+  open: boolean
   employees: EmployeePending[]
   selectedIds: Set<string>
   topic: ShareTopic
@@ -21,12 +24,18 @@ function coincide(employee: EmployeePending, query: string) {
   return employee.nombre.toLocaleLowerCase("es-MX").includes(query) || Boolean(employee.numero?.includes(query))
 }
 
-/** Elegir a quién incluir. Los cambios se aplican solo al confirmar. */
+/** Elegir a quién incluir, en la ficha junto al mensaje. Los cambios se aplican solo al confirmar. */
 export function IngresosEmployeeSelectionDialog({
-  employees, selectedIds, topic, onClose, onApply,
+  open, employees, selectedIds, topic, onClose, onApply,
 }: IngresosEmployeeSelectionDialogProps) {
   const [draftIds, setDraftIds] = useState(() => new Set(selectedIds))
   const [query, setQuery] = useState("")
+  // Cada apertura parte de la selección vigente.
+  useAlCambiar(open, abierto => {
+    if (!abierto) return
+    setDraftIds(new Set(selectedIds))
+    setQuery("")
+  })
   const allId = useId()
 
   const visibles = useMemo(() => {
@@ -58,9 +67,7 @@ export function IngresosEmployeeSelectionDialog({
   }
 
   return (
-    <ResponsiveShell open onClose={onClose} size="md" title="Seleccionar empleados"
-      description="Elige quiénes aparecerán en el mensaje">
-      <ModalHeader title="Seleccionar empleados" onClose={onClose} />
+    <FichaLateral open={open} titulo="Seleccionar empleados" onClose={onClose}>
 
       {/* Búsqueda y "Todos" fijos sobre la lista, con el mismo margen lateral que el cuerpo. */}
       <div className="grid shrink-0 gap-2 border-b border-border px-(--card-padding) py-3">
@@ -104,7 +111,7 @@ export function IngresosEmployeeSelectionDialog({
         )}
       </ModalBody>
 
-      <ModalFooter onCancel={onClose} onConfirm={() => onApply(draftIds)} confirmLabel="Aplicar selección" />
-    </ResponsiveShell>
+      <ModalFooter onCancel={onClose} onConfirm={() => onApply(draftIds)} confirmLabel="Aplicar" />
+    </FichaLateral>
   )
 }

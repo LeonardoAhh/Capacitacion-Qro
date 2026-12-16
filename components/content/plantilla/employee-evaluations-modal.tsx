@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Field } from "@/components/ui/field"
 import { ModalViews } from "@/components/ui/modal-views"
-import { ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
+import { ModalFooter } from "@/components/ui/responsive-shell"
+import { FichaLateral } from "@/components/content/ficha-lateral"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { RecordDialogNavigation } from "@/components/ui/record-dialog"
@@ -109,10 +110,11 @@ function etiquetaPeriodo(ev: EvaluacionHistorial): string {
 /**
  * Historial de evaluaciones de desempeño de un empleado dentro de /plantilla.
  * Permite editar, imprimir y eliminar (con confirmación escribiendo ELIMINAR dentro del
- * mismo modal vía ModalViews) y recorrer empleados con ‹ › sin cerrar.
+ * misma ficha vía ModalViews) y recorrer empleados con ‹ › sin cerrar. Va en la ficha junto a la tabla.
  */
-export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onCommitmentsChange, onClose }: {
+export function EmployeeEvaluationsModal({ employee, open, canEdit, navigation, onCommitmentsChange, onClose }: {
   employee: Employee
+  open: boolean
   canEdit: boolean
   navigation?: RecordDialogNavigation
   onCommitmentsChange?: (numero: string, hasCommitments: boolean) => void
@@ -205,7 +207,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
   const hasNavigation = Boolean(navigation && navigation.total > 1)
 
   useEffect(() => {
-    if (inDelete || !hasNavigation || !navigation || deleting || showPrintDialog) return
+    if (!open || inDelete || !hasNavigation || !navigation || deleting || showPrintDialog) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey || isInteractiveInput(event.target)) return
       if (event.key === "ArrowLeft" && navigation.index > 1) {
@@ -218,7 +220,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
     }
     document.addEventListener("keydown", onKeyDown)
     return () => document.removeEventListener("keydown", onKeyDown)
-  }, [inDelete, hasNavigation, navigation, deleting, showPrintDialog])
+  }, [open, inDelete, hasNavigation, navigation, deleting, showPrintDialog])
 
   // Cuando la evaluación cargada para imprimir se bloquea por falta de compromisos, avisa y no abre impresión.
   const requiereCompromisos = printData ? printData.calificacion_final < UMBRAL_CALIFICACION_APROBATORIA : false
@@ -317,15 +319,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
 
   return (
     <>
-      <ResponsiveShell
-        open
-        onClose={close}
-        size="sm"
-        title={`Evaluaciones de ${nombrePropio(employee.nombre)}`}
-        description="Historial de evaluaciones de desempeño del empleado."
-        contentClassName="print:hidden"
-      >
-        <ModalHeader title={headerTitle} aside={headerAside} onClose={close} />
+      <FichaLateral open={open} titulo={headerTitle} aside={headerAside} onClose={close}>
 
         <ModalViews view={inDelete ? "delete" : "list"} direction={inDelete ? 1 : -1} focusOnEnter={inDelete}>
           {inDelete && deletingTarget ? (
@@ -502,7 +496,7 @@ export function EmployeeEvaluationsModal({ employee, canEdit, navigation, onComm
             saving={deleting}
           />
         )}
-      </ResponsiveShell>
+      </FichaLateral>
 
       <PrintInstructionDialog
         open={showPrintDialog && Boolean(printData) && !loadingEval && !bloqueadoImpresion}

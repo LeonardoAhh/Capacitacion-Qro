@@ -15,6 +15,9 @@ import { fetchAllRows } from "@/lib/supabase/fetchAll"
 
 import { EmployeeRecordDialog } from "@/components/content/employee-record-dialog"
 import { CapMatrizModal } from "@/components/content/cap-matriz-modal"
+import { CreateEmployeeDialog } from "@/components/content/create-employee-dialog"
+import { SIDE_PANEL_QUERY } from "@/components/ui/side-panel"
+import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { EmployeeEvaluationsModal } from "@/components/content/plantilla/employee-evaluations-modal"
 import { transporteDe, type EditEmployeeForm } from "@/components/content/employee-edit-fields"
 import type { SeguimientoValue } from "@/components/content/plantilla/seguimiento-ingreso-fields"
@@ -142,26 +145,12 @@ export default function CapacitacionContent() {
   const [removingId, setRemovingId] = useState<string | null>(null)
   const closeFicha = useCallback(() => setFichaOpen(false), [])
 
-  // Matriz de capacitación en panel flotante (requeridos e historial) navegando sobre los visibles.
+  // Matriz de capacitación en la ficha (requeridos e historial); otra fila la cambia sin cerrarla.
+  // Al cerrar se conserva el empleado para que la ficha se encoja con su contenido.
   const [matrizId, setMatrizId] = useState<string | null>(null)
-  const [matrizIds, setMatrizIds] = useState<string[]>([])
+  const [matrizOpen, setMatrizOpen] = useState(false)
   const matrizEmployee = useMemo(() => employees.find(emp => emp.id === matrizId) ?? null, [employees, matrizId])
-  const matrizListaIds = useMemo(() => {
-    const vigentes = new Set(employees.map(emp => emp.id))
-    return matrizIds.filter(id => vigentes.has(id))
-  }, [employees, matrizIds])
-  const matrizIndex = matrizId ? matrizListaIds.indexOf(matrizId) : -1
-  const matrizNavigation = useMemo(() => (
-    matrizIndex >= 0 && matrizListaIds.length > 1
-      ? {
-          index: matrizIndex + 1,
-          total: matrizListaIds.length,
-          onPrevious: () => { if (matrizIndex > 0) setMatrizId(matrizListaIds[matrizIndex - 1]) },
-          onNext: () => { if (matrizIndex < matrizListaIds.length - 1) setMatrizId(matrizListaIds[matrizIndex + 1]) },
-        }
-      : undefined
-  ), [matrizIndex, matrizListaIds])
-  const closeMatriz = useCallback(() => setMatrizId(null), [])
+  const closeMatriz = useCallback(() => setMatrizOpen(false), [])
 
   // Evaluaciones de desempeño en modal (sin salir de Plantilla) navegando sobre los visibles con número.
   const [evalsId, setEvalsId] = useState<string | null>(null)
@@ -182,7 +171,22 @@ export default function CapacitacionContent() {
         }
       : undefined
   ), [evalsIndex, evalsListaIds])
-  const closeEvals = useCallback(() => setEvalsId(null), [])
+  const [evalsOpen, setEvalsOpen] = useState(false)
+  const closeEvals = useCallback(() => setEvalsOpen(false), [])
+  const [nuevoEmpleadoOpen, setNuevoEmpleadoOpen] = useState(false)
+  // Con una ficha de empleado junto a la tabla, la tabla deja solo sus columnas clave.
+  const conFicha = useMediaQuery(SIDE_PANEL_QUERY) && (fichaOpen || matrizOpen || evalsOpen || nuevoEmpleadoOpen)
+
+  // Una sola ficha a la vez junto a la tabla.
+  const cerrarFichas = useCallback(() => {
+    setFichaOpen(false)
+    setMatrizOpen(false)
+    setEvalsOpen(false)
+    setNewPosOpen(false)
+    setNewCourseOpen(false)
+    setEditCourseOpen(false)
+    setNuevoEmpleadoOpen(false)
+  }, [])
   const handleCommitmentsChange = useCallback((numero: string, hasCommitments: boolean) => {
     setCompromisosNumeros(prev => {
       if (prev.has(numero) === hasCommitments) return prev
@@ -370,19 +374,23 @@ export default function CapacitacionContent() {
    * abrió): si se renombra dos veces, la segunda mueve a los empleados desde el nombre de la primera.
    */
   const editPosRef = useRef<Position | null>(null)
-  const handleAutosavePos = useCallback(async (name: string, departmentId: string, tipo: TipoDesempeno) => {
-    const actual = editPosRef.current
+  const handleAutosavePos = useCallback(async (positionId: string, name: string, departmentId: string, tipo: TipoDesempeno) => {
+    // Si ya se abrió otro puesto en la ficha, lo pendiente es del anterior: se toma de la lista.
+    const abierto = editPosRef.current?.id === positionId
+    const actual = abierto ? editPosRef.current : positions.find(position => position.id === positionId) ?? null
     if (!actual) return false
     const result = await updatePosition(actual, name, departmentId, tipo)
     if (!result.success) { notify.error(result.error ?? 'No se pudo guardar el puesto'); return false }
     const guardado = { ...actual, name: name.trim().toLocaleUpperCase('es-MX'), department_id: departmentId, tipo_desempeno: tipo }
-    editPosRef.current = guardado
-    setEditPos(guardado)
+    if (abierto) {
+      editPosRef.current = guardado
+      setEditPos(guardado)
+    }
     loadPositionData(true)
     // Al renombrar, los empleados cambiaron de puesto: Plantilla y sus cursos se vuelven a leer.
     if (guardado.name !== actual.name) { invalidateCoursesTabData(); void loadEmployees(true) }
     return true
-  }, [invalidateCoursesTabData, loadEmployees, loadPositionData, updatePosition])
+  }, [invalidateCoursesTabData, loadEmployees, loadPositionData, positions, updatePosition])
 
   const nombresDePuestos = useMemo(() => new Set(positions.map(position => position.name.toLocaleUpperCase("es-MX"))), [positions])
 
@@ -494,13 +502,91 @@ export default function CapacitacionContent() {
     else if (currentTab === "cargar-cursos" && !coursesLoaded.current) void loadCoursesData()
   }, [currentTab, loadCoursesData, loadCoursesTabData])
 
+  // Cada ficha va junto al contenido de su apartado, debajo de su barra de búsqueda y acciones.
+  const fichasEmpleado = (
+    <>
+      <EmployeeRecordDialog
+        employee={fichaEmployee}
+        ingreso={fichaEmployee?.numero ? ingresosPorNumero.get(fichaEmployee.numero) ?? null : null}
+        open={fichaOpen}
+        canEdit={canEdit && !isReadOnly}
+        navigation={fichaNavigation}
+        onClose={closeFicha}
+        onSave={autosaveEmployee}
+        onSaveSeguimiento={autosaveSeguimiento}
+        onDelete={deleteFromFicha}
+      />
+
+      {matrizEmployee && (
+        <CapMatrizModal
+          employee={matrizEmployee}
+          open={matrizOpen}
+          onClose={closeMatriz}
+        />
+      )}
+
+      {evalsEmployee && (
+        <EmployeeEvaluationsModal
+          employee={evalsEmployee}
+          open={evalsOpen}
+          canEdit={canEdit && !isReadOnly}
+          navigation={evalsNavigation}
+          onCommitmentsChange={handleCommitmentsChange}
+          onClose={closeEvals}
+        />
+      )}
+      {canEdit && (
+        <CreateEmployeeDialog
+          enFicha
+          open={nuevoEmpleadoOpen}
+          saving={ingresoSaving}
+          onClose={() => setNuevoEmpleadoOpen(false)}
+          onCreate={handleCreateIngreso}
+        />
+      )}
+    </>
+  )
+  const fichaPuesto = (
+    <>
+      <CapNewPositionDialog
+        open={newPosOpen}
+        saving={newPosSaving}
+        departments={departments}
+        position={editPos}
+        empleadosConPuesto={editPos ? employees.filter(employee => employee.puesto === editPos.name).length : 0}
+        onClose={() => setNewPosOpen(false)}
+        onSave={handleSaveNewPos}
+        nombresOcupados={nombresDePuestos}
+        onAutosave={editPos ? handleAutosavePos : undefined}
+        onDelete={editPos ? () => handleDeletePos(editPos) : undefined}
+      />
+    </>
+  )
+  const fichasCurso = (
+    <>
+      <CapNewCourseDialog
+        open={newCourseOpen}
+        saving={newCourseSaving}
+        onClose={() => setNewCourseOpen(false)}
+        onSave={handleSaveNewCourse}
+      />
+
+      <CapEditCourseDialog
+        course={editCourseTarget}
+        open={editCourseOpen}
+        onClose={() => setEditCourseOpen(false)}
+        onSave={handleSaveEditCourse}
+      />
+    </>
+  )
+
   return (
     <>
       <SectionNavLayout
         label="Apartados de plantilla"
         items={secciones}
         value={currentTab}
-        onValueChange={value => void handleTabChange(value)}
+        onValueChange={value => { cerrarFichas(); void handleTabChange(value) }}
         showNav={!employeesOnly}
       >
         {currentTab === "compartir-pendientes" ? (
@@ -519,8 +605,10 @@ export default function CapacitacionContent() {
             positions={positions}
             loadingPositions={loadingPositions}
             isReadOnly={isReadOnly}
-            onNewPosition={() => { editPosRef.current = null; setEditPos(null); setNewPosOpen(true) }}
-            onEditPosition={position => { editPosRef.current = position; setEditPos(position); setNewPosOpen(true) }}
+            onNewPosition={() => { cerrarFichas(); editPosRef.current = null; setEditPos(null); setNewPosOpen(true) }}
+            onEditPosition={position => { cerrarFichas(); editPosRef.current = position; setEditPos(position); setNewPosOpen(true) }}
+            ficha={fichaPuesto}
+            conFicha={newPosOpen}
           />
         ) : currentTab === "cursos" ? (
           <CapCoursesTab
@@ -532,8 +620,10 @@ export default function CapacitacionContent() {
             positionCourses={positionCourses}
             employees={employees}
             empCourses={empCourses}
-            onNewCourse={() => setNewCourseOpen(true)}
-            onEditCourse={(c) => { setEditCourseTarget(c); setEditCourseOpen(true) }}
+            onNewCourse={() => { cerrarFichas(); setNewCourseOpen(true) }}
+            onEditCourse={(c) => { cerrarFichas(); setEditCourseTarget(c); setEditCourseOpen(true) }}
+            ficha={fichasCurso}
+            conFicha={newCourseOpen || editCourseOpen}
           />
         ) : (
           <CapHistorialTab
@@ -541,85 +631,32 @@ export default function CapacitacionContent() {
             ingresos={ingresosPorNumero}
             compromisosNumeros={supervisesEvaluations ? compromisosNumeros : undefined}
             loadingEmployees={loadingEmployees}
-            acciones={canEdit ? <IngresoAcciones saving={ingresoSaving} onCreate={handleCreateIngreso} /> : undefined}
+            acciones={canEdit ? <IngresoAcciones onNuevo={() => { cerrarFichas(); setNuevoEmpleadoOpen(true) }} /> : undefined}
             onViewEmployee={(emp, visibleIds) => {
+              cerrarFichas()
               setFichaId(emp.id)
               setFichaIds(visibleIds ?? [emp.id])
               setFichaOpen(true)
             }}
-            onViewMatriz={(emp, visibleIds) => {
+            onViewMatriz={emp => {
+              cerrarFichas()
               setMatrizId(emp.id)
-              setMatrizIds(visibleIds ?? [emp.id])
+              setMatrizOpen(true)
             }}
             onViewEvaluations={supervisesEvaluations ? (emp, visibleIds) => {
+              cerrarFichas()
               setEvalsId(emp.id)
               setEvalsIds(visibleIds ?? [emp.id])
+              setEvalsOpen(true)
             } : undefined}
             canEdit={canEdit && !isReadOnly}
             removingId={removingId}
             onRemoved={quitarEmpleado}
+            conFicha={conFicha}
+            ficha={fichasEmpleado}
           />
         )}
       </SectionNavLayout>
-
-
-      <EmployeeRecordDialog
-        employee={fichaEmployee}
-        ingreso={fichaEmployee?.numero ? ingresosPorNumero.get(fichaEmployee.numero) ?? null : null}
-        open={fichaOpen}
-        canEdit={canEdit && !isReadOnly}
-        navigation={fichaNavigation}
-        onClose={closeFicha}
-        onSave={autosaveEmployee}
-        onSaveSeguimiento={autosaveSeguimiento}
-        onDelete={deleteFromFicha}
-      />
-
-      {matrizEmployee && (
-        <CapMatrizModal
-          employee={matrizEmployee}
-          navigation={matrizNavigation}
-          onClose={closeMatriz}
-        />
-      )}
-
-      {evalsEmployee && (
-        <EmployeeEvaluationsModal
-          employee={evalsEmployee}
-          canEdit={canEdit && !isReadOnly}
-          navigation={evalsNavigation}
-          onCommitmentsChange={handleCommitmentsChange}
-          onClose={closeEvals}
-        />
-      )}
-
-      <CapNewPositionDialog
-        open={newPosOpen}
-        saving={newPosSaving}
-        departments={departments}
-        position={editPos}
-        empleadosConPuesto={editPos ? employees.filter(employee => employee.puesto === editPos.name).length : 0}
-        onClose={() => setNewPosOpen(false)}
-        onSave={handleSaveNewPos}
-        nombresOcupados={nombresDePuestos}
-        onAutosave={editPos ? handleAutosavePos : undefined}
-        onDelete={editPos ? () => handleDeletePos(editPos) : undefined}
-      />
-
-      <CapNewCourseDialog
-        open={newCourseOpen}
-        saving={newCourseSaving}
-        onClose={() => setNewCourseOpen(false)}
-        onSave={handleSaveNewCourse}
-      />
-
-      <CapEditCourseDialog
-        course={editCourseTarget}
-        open={editCourseOpen}
-        onClose={() => { setEditCourseOpen(false); setEditCourseTarget(null) }}
-        onSave={handleSaveEditCourse}
-      />
-
     </>
   )
 }

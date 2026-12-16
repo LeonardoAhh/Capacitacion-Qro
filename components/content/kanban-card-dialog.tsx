@@ -303,7 +303,7 @@ export function KanbanCardDialog({ estadoInicial, base = null, miembros, tipos, 
       </form>
       <ModalFooter onCancel={step === 1 ? onClose : () => goTo(1)} cancelLabel={step === 1 ? "Cancelar" : "Atrás"}
         onConfirm={step === 1 ? handleContinue : () => void handleSave()} saving={saving}
-        confirmLabel={step === 1 ? "Continuar" : "Crear tarjeta"} />
+        confirmLabel={step === 1 ? "Continuar" : "Crear"} />
     </>
   )
 

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Check, Pencil, Trash2 } from "lucide-react"
+import { Trash2 } from "lucide-react"
 import { ModalBody, ModalFooter } from "@/components/ui/responsive-shell"
 import { SaveStatus } from "@/components/ui/save-status"
 import { useAutosave } from "@/lib/hooks/useAutosave"
@@ -11,18 +11,17 @@ import {
 } from "@/lib/kanban"
 import { FichaLateral } from "./ficha-lateral"
 import { KanbanContenidoFields, KanbanSeguimientoFields } from "./kanban-card-dialog"
-import { formDe, KanbanFichaPreview } from "./kanban-card-record"
+import { formDe } from "./kanban-card-record"
 import { KanbanBloqueo } from "./kanban-meta"
 
 /**
  * Prueba (Kanban de Reclutamiento): la ficha de la tarjeta en FichaLateral en lugar de RecordDialog,
  * como en Candidatos. Otra tarjeta la cambia sin cerrarla; lo pendiente de la anterior se guarda antes.
  */
-export function KanbanCardPanel({ tarjeta, open, miembros, miembrosPorId, tipos, onClose, onSave, onDelete }: {
+export function KanbanCardPanel({ tarjeta, open, miembros, tipos, onClose, onSave, onDelete }: {
   tarjeta: KanbanTarjeta | null
   open: boolean
   miembros: KanbanMiembro[]
-  miembrosPorId: Map<string, KanbanMiembro>
   tipos?: readonly KanbanTipo[]
   onClose: () => void
   /** Guarda sin aviso de éxito; devuelve false si falló (y ya avisó el error). */
@@ -35,12 +34,11 @@ export function KanbanCardPanel({ tarjeta, open, miembros, miembrosPorId, tipos,
   const [form, setForm] = useState<DatosTarjeta | null>(null)
   const [falta, setFalta] = useState<string | null>(null)
   const [eliminando, setEliminando] = useState(false)
-  const [editando, setEditando] = useState(false)
   const [borrando, setBorrando] = useState(false)
   const autosave = useAutosave<{ tarjeta: KanbanTarjeta; datos: DatosTarjeta }>(({ tarjeta: t, datos }) => onSave(t, datos))
   const { flush } = autosave
 
-  // Cada tarjeta que se abre parte de sus datos actuales, en su vista previa.
+  // Cada tarjeta que se abre parte de sus datos actuales, directo en sus campos.
   const actual = open ? tarjeta?.id ?? null : null
   const [abiertaPara, setAbiertaPara] = useState<string | null>(null)
   if (actual !== abiertaPara) {
@@ -49,7 +47,6 @@ export function KanbanCardPanel({ tarjeta, open, miembros, miembrosPorId, tipos,
       setForm(formDe(tarjeta))
       setFalta(null)
       setEliminando(false)
-      setEditando(false)
     }
   }
   // Al cambiar de tarjeta o cerrar, lo pendiente de la anterior se guarda ya.
@@ -70,7 +67,7 @@ export function KanbanCardPanel({ tarjeta, open, miembros, miembrosPorId, tipos,
   }
 
   const titulo = eliminando ? "¿Eliminar tarjeta?" : t?.titulo || "Tarjeta"
-  const estado = !eliminando && editando && <SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />
+  const estado = !eliminando && <SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />
 
   return (
     <FichaLateral open={open && Boolean(t && form)} titulo={titulo} aside={estado} onClose={onClose}>
@@ -78,7 +75,7 @@ export function KanbanCardPanel({ tarjeta, open, miembros, miembrosPorId, tipos,
         <ModalBody>
           {eliminando ? (
             <p className="text-body-md text-muted-foreground">Se eliminará «{t.titulo}» para todo el equipo. No se puede deshacer.</p>
-          ) : editando ? (
+          ) : (
             <div className="grid gap-5">
               {t.estado !== "concluido" && <KanbanBloqueo tarjeta={t} />}
               <div className="grid gap-4">
@@ -86,8 +83,6 @@ export function KanbanCardPanel({ tarjeta, open, miembros, miembrosPorId, tipos,
               </div>
               <KanbanSeguimientoFields form={form} update={update} miembros={miembros} invalid={Boolean(falta)} />
             </div>
-          ) : (
-            <KanbanFichaPreview tarjeta={t} miembrosPorId={miembrosPorId} />
           )}
         </ModalBody>
         {eliminando ? (
@@ -102,10 +97,7 @@ export function KanbanCardPanel({ tarjeta, open, miembros, miembrosPorId, tipos,
             }} />
         ) : (
           <ModalFooter
-            secondaryAction={editando ? undefined : { label: "Eliminar", icon: <Trash2 aria-hidden="true" />, onClick: () => setEliminando(true), variant: "ghost", destructive: true }}
-            onConfirm={() => setEditando(!editando)}
-            confirmLabel={editando ? "Listo" : "Editar"}
-            confirmIcon={editando ? <Check aria-hidden="true" /> : <Pencil aria-hidden="true" />}
+            secondaryAction={{ label: "Eliminar", icon: <Trash2 aria-hidden="true" />, onClick: () => setEliminando(true), variant: "ghost", destructive: true }}
           />
         )}
       </>}

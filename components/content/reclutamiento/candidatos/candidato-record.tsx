@@ -2,21 +2,17 @@
 
 import { useState } from "react"
 import { Copy, Ticket, UserCheck } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Cajetin } from "@/components/ui/cajetin"
 import { Button } from "@/components/ui/button"
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox"
 import { Field } from "@/components/ui/field"
-import { formatDiaCompleto } from "@/components/ui/month-calendar"
 import { RecordDialog, type RecordDialogSection } from "@/components/ui/record-dialog"
-import { RECORD_FIELDS_INLINE, RecordField } from "@/components/ui/record-field"
 import { SaveStatus } from "@/components/ui/save-status"
 import { searchEmployees } from "@/lib/desempeno/evaluator-assignments"
 import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { hoyISO } from "@/lib/fechas"
 import { useAutosave } from "@/lib/hooks/useAutosave"
-import { etapaDe, formatoTelefono, validarCandidato, type Candidato, type DatosCandidato } from "@/lib/reclutamiento/candidatos"
+import { validarCandidato, type Candidato, type DatosCandidato } from "@/lib/reclutamiento/candidatos"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import type { Reclutador } from "@/lib/reclutamiento/reclutadores"
 import { CandidatoCampos } from "./candidato-campos"
@@ -116,8 +112,6 @@ export function CandidatoRecord({ candidato, candidatos, reclutadores, open, onC
     onClose()
   }
 
-  const etapa = etapaDe(candidato.etapa)
-  const ubicacion = [candidato.departamento, candidato.area].filter(Boolean).map(t => nombrePropio(t!)).join(" › ")
   const apartados: RecordDialogSection[] = [
     { id: "pase", title: "Pase de entrevista", label: "Pase", icon: <Ticket aria-hidden="true" />, content: <PaseEntrevista pase={pase} candidato={candidato} reclutador={reclutador} />,
       action: { label: "Copiar", icon: <Copy aria-hidden="true" />, onClick: () => void pase.copiar(), disabled: !pase.imagen } },
@@ -133,27 +127,7 @@ export function CandidatoRecord({ candidato, candidatos, reclutadores, open, onC
       onClose={close}
       title={nombrePropio(candidato.nombre)}
       status={<SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />}
-      preview={(
-        <div className="space-y-4">
-          <Cajetin>
-            <RecordField label="Etapa"><Badge variant={etapa.variant} size="sm">{etapa.label}</Badge></RecordField>
-            <RecordField label="Puesto">{nombrePropio(candidato.puesto)}</RecordField>
-            <RecordField label="Entrevista">{candidato.fecha_cita ? formatDiaCompleto(candidato.fecha_cita) : null}</RecordField>
-            <RecordField label="Reclutador">{reclutador ? nombrePropio(reclutador.nombre) : "Sin asignar"}</RecordField>
-          </Cajetin>
-          <dl className={RECORD_FIELDS_INLINE}>
-            <RecordField inline label="Área">{ubicacion || null}</RecordField>
-            <RecordField inline label="Teléfono">{candidato.telefono ? formatoTelefono(candidato.telefono) : null}</RecordField>
-            <RecordField inline label="Fuente">{candidato.fuente}</RecordField>
-            {candidato.numero_empleado && (
-              <RecordField inline label="Contratado">
-                #{candidato.numero_empleado}{candidato.fecha_contratacion ? ` · ${formatDiaCompleto(candidato.fecha_contratacion)}` : ""}
-              </RecordField>
-            )}
-          </dl>
-        </div>
-      )}
-      previewSections={apartados}
+      sections={apartados}
       detail={<CandidatoCampos datos={datos} onChange={cambiar} />}
       remove={onDelete && {
         title: "¿Eliminar candidato?",

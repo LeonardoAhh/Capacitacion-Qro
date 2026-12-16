@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 export default function PlantillaPage() {
   return (
     <Dashboard
+      fullWidth
       content={<CapacitacionContent />}
     />
   )

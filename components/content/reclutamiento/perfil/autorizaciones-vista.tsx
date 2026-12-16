@@ -50,10 +50,11 @@ export function AutorizacionesVista({
   const reglasActivas = lineasRojas.filter(r => r.activo)
   const pruebasActivas = pruebas.filter(p => p.activo)
   const ritmoActivo = reglasOperativas.filter(r => r.activo)
+  const hayPendientes = conAutorizacion.length + enInduccion.length > 0
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 xl:grid-cols-2">
+    <div className="@container space-y-4">
+      <div className={hayPendientes ? "grid gap-4 @6xl:grid-cols-2" : "grid gap-4"}>
         <Card className="overflow-hidden">
           <CardHeader divided>
             <SectionTitle as="h3" count={sinAutorizacion.length}>
@@ -95,24 +96,17 @@ export function AutorizacionesVista({
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden">
-          <CardHeader divided>
-            <SectionTitle as="h3" count={conAutorizacion.length + enInduccion.length}>
-              Requieren visto bueno o supervisión
-            </SectionTitle>
-            <p className="text-body-sm text-muted-foreground">
-              En nivel L ejecutas con revisión previa del Coordinador; en nivel I o sin evaluar solo observas y practicas.
-            </p>
-          </CardHeader>
-          <CardContent className="p-0">
-            {conAutorizacion.length === 0 && enInduccion.length === 0 ? (
-              <EmptyState
-                size="sm"
-                className="rounded-none border-0"
-                title="Todo tu catálogo está en autonomía"
-                description="Recuerda revisar siempre las líneas rojas del bloque inferior antes de casos atípicos."
-              />
-            ) : (
+        {hayPendientes && (
+          <Card className="overflow-hidden">
+            <CardHeader divided>
+              <SectionTitle as="h3" count={conAutorizacion.length + enInduccion.length}>
+                Requieren visto bueno o supervisión
+              </SectionTitle>
+              <p className="text-body-sm text-muted-foreground">
+                En nivel L ejecutas con revisión previa del Coordinador; en nivel I o sin evaluar solo observas y practicas.
+              </p>
+            </CardHeader>
+            <CardContent className="p-0">
               <ul className="divide-y">
                 {conAutorizacion.map(({ proceso, etiqueta }) => (
                   <li key={proceso.id}>
@@ -145,9 +139,9 @@ export function AutorizacionesVista({
                   </li>
                 ))}
               </ul>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       <Card className="overflow-hidden">

@@ -371,6 +371,9 @@ export function PerfilPage() {
           </div>
       )}
 
+      {/* La ficha va junto a las vistas y no junto al selector: así empieza a la altura de las tarjetas. */}
+      <div className="flex min-w-0 items-start">
+      <div className="min-w-0 flex-1">
       {apartadoActivo === "matriz" && (
         <div className="space-y-4">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
@@ -537,23 +540,6 @@ export function PerfilPage() {
           onEliminarPrueba={manejarEliminarPrueba}
         />
       )}
-    </div>
-  )
-
-  return (
-    <div className="flex min-w-0 items-start">
-      <div className="min-w-0 flex-1">
-        <SectionNavLayout
-          label="Apartados de Perfil"
-          items={apartados}
-          value={apartadoActivo}
-          onValueChange={next => {
-            setApartado(next)
-            if (next === "catalogo" || next === "evaluacion") setProcesoAbiertoId(null)
-          }}
-        >
-          {contenidoPrincipal}
-        </SectionNavLayout>
       </div>
 
       <ProcesoPanel
@@ -567,6 +553,21 @@ export function PerfilPage() {
         onGuardarEvaluacion={manejarGuardarEvaluacion}
         onSolicitarRevision={manejarSolicitarRevision}
       />
+      </div>
     </div>
+  )
+
+  return (
+    <SectionNavLayout
+      label="Apartados de Perfil"
+      items={apartados}
+      value={apartadoActivo}
+      onValueChange={next => {
+        setApartado(next)
+        if (next === "catalogo" || next === "evaluacion") setProcesoAbiertoId(null)
+      }}
+    >
+      {contenidoPrincipal}
+    </SectionNavLayout>
   )
 }

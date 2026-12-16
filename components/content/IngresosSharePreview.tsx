@@ -35,7 +35,7 @@ export function IngresosSharePreview({
   const CopyIcon = copied ? BadgeCheck : Copy
 
   return (
-    <Card asChild className="flex min-w-0 flex-col overflow-hidden lg:absolute lg:inset-0"><section aria-labelledby="share-preview-title">
+    <Card asChild className="flex min-w-0 flex-col overflow-hidden @4xl:absolute @4xl:inset-0"><section aria-labelledby="share-preview-title">
       <header className="flex min-h-(--control-height) flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-1 pl-4 pr-1">
         <h2 id="share-preview-title" className={SECTION_TITLE}>Vista previa</h2>
         <div className="flex items-center gap-1.5">
@@ -54,7 +54,7 @@ export function IngresosSharePreview({
 
       {/* El mensaje se desplaza aquí y las acciones quedan a la vista; en escritorio toma el alto del formulario. */}
       <div role="region" aria-label="Mensaje generado" tabIndex={0}
-        className="max-h-[70dvh] min-h-64 flex-1 overflow-y-auto p-4 lg:max-h-none lg:min-h-0 focus-inset">
+        className="max-h-[70dvh] min-h-64 flex-1 overflow-y-auto p-4 @4xl:max-h-none @4xl:min-h-0 focus-inset">
         {loading ? (
           <div role="status" aria-label="Cargando pendientes" className="grid gap-2">
             <Skeleton className="h-4 w-3/4" />

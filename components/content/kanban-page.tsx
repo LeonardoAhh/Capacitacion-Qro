@@ -419,7 +419,7 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
             onClose={() => setDialog(null)} onSave={handleSave} />
         )}
         {tablero === "reclutamiento" && (
-          <KanbanCardPanel tarjeta={detalle} open={!dialog && detalle !== null} miembros={miembros} miembrosPorId={miembrosPorId} tipos={tipos}
+          <KanbanCardPanel tarjeta={detalle} open={!dialog && detalle !== null} miembros={miembros} tipos={tipos}
             onClose={() => setDetalleId(null)} onSave={saveFromFicha} onDelete={deleteFromFicha} />
         )}
         </div>
@@ -430,7 +430,7 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
             onClose={() => setDialog(null)} onSave={handleSave} />
         )}
         {!dialog && tablero !== "reclutamiento" && (
-          <KanbanCardRecord key={detalle?.id ?? "sin-ficha"} tarjeta={detalle} miembros={miembros} miembrosPorId={miembrosPorId} tipos={tipos}
+          <KanbanCardRecord key={detalle?.id ?? "sin-ficha"} tarjeta={detalle} miembros={miembros} tipos={tipos}
             onClose={() => setDetalleId(null)}
             onSave={saveFromFicha}
             onDelete={deleteFromFicha} />

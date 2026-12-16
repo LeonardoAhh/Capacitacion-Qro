@@ -6,10 +6,10 @@ import { BookOpen, BadgeAlert, ClipboardList, FileText, RotateCw } from "lucide-
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { AutoHeight } from "@/components/ui/auto-height"
 import { Button } from "@/components/ui/button"
-import { FloatingDetailPanel, type FloatingDetailNavigation } from "@/components/ui/floating-detail-panel"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CursosRequeridos, HistorialCursos } from "@/components/content/cap-matriz-cursos"
+import { FichaLateral } from "@/components/content/ficha-lateral"
 import { descargarMatrizPdf } from "@/lib/capacitacion/matriz-pdf"
 import { useCapacitacion } from "@/lib/hooks"
 import { getLatestEmployeeCourseAttempts } from "@/lib/hooks/useCapacitacion"
@@ -62,13 +62,12 @@ function CourseListSkeleton() {
 }
 
 /**
- * Matriz de capacitación en panel flotante sin encabezado ni pie de modal:
- * ‹ › recorre los empleados visibles en Plantilla y las pestañas alternan entre
- * Requeridos e Historial.
+ * Matriz de capacitación en la ficha junto a la tabla: otra fila la cambia sin cerrarla y las
+ * pestañas alternan entre Requeridos e Historial.
  */
-export function CapMatrizModal({ employee, navigation, onClose }: {
+export function CapMatrizModal({ employee, open, onClose }: {
   employee: Employee
-  navigation?: FloatingDetailNavigation
+  open: boolean
   onClose: () => void
 }) {
   const [tab, setTab] = useState<"requeridos" | "historial">("requeridos")
@@ -83,7 +82,7 @@ export function CapMatrizModal({ employee, navigation, onClose }: {
   useLayoutEffect(() => { capacitacionRef.current = capacitacion })
   const requestIdRef = useRef(0)
 
-  // Al cambiar de empleado con ‹ ›, parte de su caché si existe sin esperar al efecto.
+  // Al cambiar de empleado, parte de su caché si existe sin esperar al efecto.
   const [estadoDe, setEstadoDe] = useState(employee.id)
   if (estadoDe !== employee.id) {
     setEstadoDe(employee.id)
@@ -148,29 +147,18 @@ export function CapMatrizModal({ employee, navigation, onClose }: {
   }
 
   return (
-    <FloatingDetailPanel
-      title={`Matriz de capacitación de ${nombrePropio(employee.nombre)}`}
-      description="Cursos requeridos por puesto e historial de capacitación del empleado."
-      size="md"
-      navigation={navigation ? { ...navigation, showCount: false } : undefined}
-      onClose={onClose}
-      header={
-        <h2 className="truncate text-heading-md text-foreground">{heading}</h2>
-      }
-    >
-      <div className="px-(--card-padding) pb-(--card-padding)">
+    <FichaLateral open={open} titulo={heading} onClose={onClose}>
+      <div className="p-(--card-padding)">
         <Tabs value={tab} onValueChange={value => setTab(value as "requeridos" | "historial")}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <TabsList aria-label="Apartados de la matriz de capacitación">
               <TabsTrigger value="requeridos">
                 <ClipboardList aria-hidden="true" />
                 Requeridos
-                {ready && <span className="text-muted-foreground">· {ready.progress.totalRequired}</span>}
               </TabsTrigger>
               <TabsTrigger value="historial">
                 <BookOpen aria-hidden="true" />
                 Historial
-                {ready && <span className="text-muted-foreground">· {ready.courses.length}</span>}
               </TabsTrigger>
             </TabsList>
             {ready && (
@@ -234,6 +222,6 @@ export function CapMatrizModal({ employee, navigation, onClose }: {
           </div>
         </Tabs>
       </div>
-    </FloatingDetailPanel>
+    </FichaLateral>
   )
 }
