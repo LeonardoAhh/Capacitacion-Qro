@@ -314,7 +314,29 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
           // El número es lo que identifica al empleado en la ficha (y es corto); el nombre solo si no tiene número.
           description: (
             <div className="space-y-4">
-              <p>Se dará de baja {employee.numero ? `al empleado ${employee.numero}` : `a ${nombrePropio(employee.nombre)}`}{ingreso ? " con su seguimiento de ingreso" : ""}. No se puede deshacer.</p>
+              <p>Se dará de baja {employee.numero ? `al empleado ${employee.numero}` : `a ${nombrePropio(employee.nombre)}`}. No se puede deshacer.</p>
+              {/* Refleja dar_de_baja_empleado y las llaves de employees: si cambian, cambia esta lista. */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <h3 className="text-label-sm text-foreground">Se borra</h3>
+                  <ul className="list-disc space-y-1 pl-4 text-body-sm text-muted-foreground">
+                    <li>Su ficha y sus tallas de uniforme</li>
+                    {ingreso && <li>Su seguimiento de ingreso</li>}
+                    <li>Sus datos de promoción</li>
+                    <li>Su locker, que queda libre</li>
+                  </ul>
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-label-sm text-foreground">Se conserva</h3>
+                  <ul className="list-disc space-y-1 pl-4 text-body-sm text-muted-foreground">
+                    <li>La baja con su fecha y motivo</li>
+                    <li>Sus cursos tomados</li>
+                    <li>Sus evaluaciones de desempeño</li>
+                    <li>Incidencias, retardos y actas</li>
+                    <li>Vacaciones, accidentes y entregas de uniforme</li>
+                  </ul>
+                </div>
+              </div>
               <div className="grid gap-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
                 <Field label="Fecha de baja">
                   <DateTextInput id="baja-fecha" value={baja.fecha} onValueChange={fecha => setBaja(actual => ({ ...actual, fecha }))} />
