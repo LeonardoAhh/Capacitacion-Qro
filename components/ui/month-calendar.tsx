@@ -13,7 +13,10 @@ export interface CalendarEvent {
   title: string
   /** Ícono del marcador; sin él, un punto. */
   icon?: LucideIcon
-  /** Color del marcador: texto para el ícono (p. ej. "text-chart-5") o fondo para el punto; por defecto, el primario. */
+  /**
+   * Color del marcador: texto para el ícono (p. ej. "text-chart-5") o fondo para el punto; por defecto,
+   * el primario. Sin ícono, un color de texto también pinta el punto (bg-current).
+   */
   tone?: string
 }
 
@@ -173,7 +176,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
                       <span aria-hidden="true" className={cn("flex items-center gap-0.5 md:gap-1", markersOnly ? "md:min-h-7" : "md:hidden")}>
                         {delDia.slice(0, MARCADORES_VISIBLES).map(event => event.icon
                           ? <event.icon key={event.id} className={cn("size-3.5 shrink-0 md:size-4", event.tone ?? "text-primary-text")} />
-                          : <span key={event.id} className={cn("size-1.5 rounded-sm md:size-2", event.tone ?? "bg-primary")} />)}
+                          : <span key={event.id} className={cn("size-1.5 rounded-sm md:size-2", event.tone?.startsWith("text-") ? ["bg-current", event.tone] : event.tone ?? "bg-primary")} />)}
                         {delDia.length > MARCADORES_VISIBLES && <span className="text-body-sm text-muted-foreground">+{delDia.length - MARCADORES_VISIBLES}</span>}
                       </span>
                     )}
@@ -181,7 +184,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
                     {!markersOnly && delDia.length > 0 && (
                       <span aria-hidden="true" className="hidden min-h-0 min-w-0 gap-1 md:grid">
                         {delDia.slice(0, EVENTOS_VISIBLES).map(event => {
-                          const hasDot = Boolean(event.tone && event.tone.startsWith("bg-"))
+                          const hasDot = Boolean(event.tone && (event.tone.startsWith("bg-") || !event.icon))
                           return (
                             <span
                               key={event.id}
@@ -190,7 +193,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
                               {event.icon ? (
                                 <event.icon className={cn("size-3.5 shrink-0", !hasDot && event.tone ? event.tone : "text-primary-text")} />
                               ) : hasDot ? (
-                                <span className={cn("size-2 shrink-0 rounded-xs", event.tone)} />
+                                <span className={cn("size-2 shrink-0 rounded-xs", event.tone?.startsWith("text-") && "bg-current", event.tone)} />
                               ) : null}
                               <span className="truncate">{event.title}</span>
                             </span>

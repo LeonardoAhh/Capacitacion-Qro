@@ -48,10 +48,19 @@ export const CHANGELOG: readonly Novedad[] = [
     titulo: "Nuestro sistema está completo",
     interactiva: "cierre",
     cambios: [
-      { seccion: "General", texto: "Terminé de construir y ajustar el sistema para ViñoPlastic Inyección, S.A. de C.V. Después de 548 días de trabajo, hoy funciona bien en celular, tablet y computadora, abre rápido y tiene el diseño final que preparé para ustedes." },
-      { seccion: "General", texto: "Este camino tuvo muchos retos y cambios; me confirmó que cualquier objetivo se puede lograr con disciplina y ganas de superarse." },
-      { seccion: "General", texto: "Disfruten este proyecto hecho con pasión, dedicación y cariño. Diseñado por LAHH." },
-    ],
+  {
+    seccion: "General",
+    texto: "Hoy concluyo el desarrollo y la implementación del sistema para ViñoPlastic Inyección, S.A. de C.V. Después de 548 días de trabajo, ajustes y mejoras, el proyecto está listo: funciona en celular, tablet y computadora, ofrece una navegación ágil y cuenta con el diseño que buscamos desde el inicio."
+  },
+  {
+    seccion: "General",
+    texto: "Ha sido un camino de retos, aprendizajes y cambios que hicieron posible llegar a este resultado."
+  },
+  {
+    seccion: "General",
+    texto: "Espero que disfruten este proyecto tanto como disfruté construirlo. Está hecho con dedicación, compromiso y mucho cariño. Diseñado por LAHH."
+  },
+],
   },
   {
     id: "2026-12-09-2",

@@ -20,7 +20,7 @@ import type { RecordDialogNavigation } from "@/components/ui/record-dialog"
 import DesempenoPrint from "@/components/content/desempeno-print"
 import { useFirmasEvaluacion } from "@/lib/desempeno/firmas"
 import { ScoreBadge } from "@/components/content/desempeno-score-badge"
-import { PrintInstructionDialog } from "@/components/content/print-instruction-dialog"
+import { PRINT_GUIDE_TITLE, PrintInstructions } from "@/components/content/print-instruction-dialog"
 import { esPeriodoSemestral } from "@/lib/desempeno/elegibilidad"
 import { HITOS_NUEVO_INGRESO } from "@/lib/desempeno/hitos-nuevo-ingreso"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
@@ -285,9 +285,11 @@ export function EmployeeEvaluationsModal({ employee, open, canEdit, navigation, 
   }
 
   const heading = employee.numero ? `Empleado ${employee.numero}` : nombrePropio(employee.nombre)
-  const headerTitle = inDelete ? "¿Eliminar evaluación?" : heading
+  // Preparar impresión es una vista más de la ficha, como la confirmación de borrado.
+  const enImpresion = !inDelete && showPrintDialog && Boolean(printData) && !loadingEval && !bloqueadoImpresion
+  const headerTitle = inDelete ? "¿Eliminar evaluación?" : enImpresion ? PRINT_GUIDE_TITLE : heading
 
-  const headerAside = !inDelete && hasNavigation && navigation ? (
+  const headerAside = !inDelete && !enImpresion && hasNavigation && navigation ? (
     <nav aria-label="Cambiar de empleado" className="flex shrink-0 items-center">
       <Button
         type="button"
@@ -321,8 +323,10 @@ export function EmployeeEvaluationsModal({ employee, open, canEdit, navigation, 
     <>
       <FichaLateral open={open} titulo={headerTitle} aside={headerAside} onClose={close}>
 
-        <ModalViews view={inDelete ? "delete" : "list"} direction={inDelete ? 1 : -1} focusOnEnter={inDelete}>
-          {inDelete && deletingTarget ? (
+        <ModalViews view={inDelete ? "delete" : enImpresion ? "print" : "list"} direction={inDelete || enImpresion ? 1 : -1} focusOnEnter={inDelete || enImpresion}>
+          {enImpresion ? (
+            <PrintInstructions />
+          ) : inDelete && deletingTarget ? (
             <div className="space-y-4">
               <p className="text-body-md text-muted-foreground">
                 Se eliminará la evaluación <span className="font-medium text-foreground">{etiquetaPeriodo(deletingTarget)}</span> de {heading}. No se puede deshacer.
@@ -496,15 +500,20 @@ export function EmployeeEvaluationsModal({ employee, open, canEdit, navigation, 
             saving={deleting}
           />
         )}
+        {enImpresion && (
+          <ModalFooter
+            onCancel={() => setShowPrintDialog(false)}
+            cancelLabel="Atrás"
+            onConfirm={() => {
+              // window.print() bloquea hasta cerrar la ventana de impresión; después la ficha vuelve a la lista.
+              window.print()
+              setShowPrintDialog(false)
+            }}
+            confirmLabel="Continuar"
+            confirmIcon={<Printer aria-hidden="true" />}
+          />
+        )}
       </FichaLateral>
-
-      <PrintInstructionDialog
-        open={showPrintDialog && Boolean(printData) && !loadingEval && !bloqueadoImpresion}
-        onOpenChange={setShowPrintDialog}
-        onConfirm={() => {
-          if (printData && !loadingEval && !bloqueadoImpresion) window.print()
-        }}
-      />
 
       {printData && !loadingEval && typeof document !== "undefined" && createPortal(
         <div className="print-area hidden print:block">

@@ -1,10 +1,10 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { SkeletonList } from "@/components/ui/skeleton"
-import { CATEGORY_META } from "@/lib/constants/incidencias"
+import { CATEGORY_META, categoriaPorCodigo } from "@/lib/constants/incidencias"
+import { cargarReporte } from "@/lib/reclutamiento/reporte-diario-datos"
+import type { CalendarEvent } from "@/components/ui/month-calendar"
 import {
   formatMes, INCIDENCIA_CATEGORIES, useIncidencias,
   type IncidenciaCategory, type IncidenciaRecord,
@@ -13,12 +13,6 @@ import {
 function currentMonth(): string {
   const date = new Date()
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`
-}
-
-function shiftMonth(month: string, offset: number): string {
-  const [year, number] = month.split("-").map(Number)
-  const date = new Date(Date.UTC(year, number - 1 + offset, 1))
-  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`
 }
 
 /**
@@ -47,26 +41,34 @@ export function useIncidenciasMes(numeroEmpleado: string) {
     return { values, notes }
   }, [records, selectedMonth])
 
-  return { loading, selectedMonth, selectMonth: setSelectedMonth, ...delMes }
+  // Días del mes desde el Reporte diario (la tabla incidencias solo guarda totales).
+  // shortcut: baja el reporte de toda la plantilla para leer una fila; pasar a una consulta por empleado si pesa.
+  const [dias, setDias] = useState<{ mes: string; codigos: Record<string, string> } | null>(null)
+  useEffect(() => {
+    let active = true
+    cargarReporte(selectedMonth)
+      .then(filas => {
+        if (!active) return
+        const fila = filas?.find(item => item.numero_empleado === numeroEmpleado)
+        setDias({ mes: selectedMonth, codigos: fila?.days ?? {} })
+      })
+      // Sin reporte o sin permiso para leerlo: el calendario queda sin marcas y el resumen sigue.
+      .catch(() => { if (active) setDias({ mes: selectedMonth, codigos: {} }) })
+    return () => { active = false }
+  }, [numeroEmpleado, selectedMonth])
+
+  const eventos = useMemo<CalendarEvent[]>(() => {
+    if (dias?.mes !== selectedMonth) return []
+    return Object.entries(dias.codigos).flatMap(([dia, codigo]) => {
+      const meta = categoriaPorCodigo(codigo)
+      return meta ? [{ id: dia, date: `${selectedMonth}-${dia}`, title: meta.shortLabel, tone: meta.color }] : []
+    })
+  }, [dias, selectedMonth])
+
+  return { loading, selectedMonth, selectMonth: setSelectedMonth, eventos, ...delMes }
 }
 
 export type IncidenciasMes = ReturnType<typeof useIncidenciasMes>
-
-/** Flechas de mes con el nombre del mes en medio. */
-export function IncidenciasMesNav({ captura }: { captura: IncidenciasMes }) {
-  const { selectedMonth, selectMonth } = captura
-  return (
-    <nav aria-label="Cambiar mes" className="flex items-center gap-1">
-      <Button type="button" variant="ghost" size="icon" onClick={() => selectMonth(shiftMonth(selectedMonth, -1))} aria-label="Mes anterior">
-        <ChevronLeft aria-hidden="true" />
-      </Button>
-      <span aria-live="polite" className="min-w-32 text-center text-label-sm text-foreground">{formatMes(selectedMonth)}</span>
-      <Button type="button" variant="ghost" size="icon" onClick={() => selectMonth(shiftMonth(selectedMonth, 1))} aria-label="Mes siguiente">
-        <ChevronRight aria-hidden="true" />
-      </Button>
-    </nav>
-  )
-}
 
 /** Cantidad por categoría y total del mes, y las notas que tenga. */
 export function IncidenciasMesResumen({ captura }: { captura: IncidenciasMes }) {
@@ -77,8 +79,8 @@ export function IncidenciasMesResumen({ captura }: { captura: IncidenciasMes }) 
 
   return (
     <div className="space-y-4">
-      {/* Rejilla de 12 celdas (11 categorías + total): cabe en 2, 3 o 4 columnas sin huecos. */}
-      <dl aria-label={`Incidencias de ${formatMes(selectedMonth)}`} className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3 lg:grid-cols-4">
+      {/* Rejilla de 12 celdas (11 categorías + total): 2 o 3 columnas, y una sola junto al calendario. */}
+      <dl aria-label={`Incidencias de ${formatMes(selectedMonth)}`} className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3 lg:grid-cols-1">
         {INCIDENCIA_CATEGORIES.map(category => (
           <div key={category} className="flex min-h-(--control-height) min-w-0 items-center justify-between gap-2 bg-card px-3 py-2 sm:gap-3 sm:px-4">
             <dt className="min-w-0 truncate text-label-sm text-foreground">{CATEGORY_META[category].shortLabel}</dt>
@@ -94,7 +96,7 @@ export function IncidenciasMesResumen({ captura }: { captura: IncidenciasMes }) 
       {notes.length > 0 && (
         <section aria-label="Notas" className="space-y-2">
           <h3 className="text-label-sm text-foreground">Notas</h3>
-          <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+          <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-1">
             {notes.map(({ category, nota }) => (
               <div key={category} className="min-w-0">
                 <dt className="text-body-sm text-muted-foreground">{CATEGORY_META[category].shortLabel}</dt>

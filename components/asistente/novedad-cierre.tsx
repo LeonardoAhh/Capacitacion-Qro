@@ -218,10 +218,10 @@ export function NovedadCierre() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: MOTION.layout, delay: delay(0.15), ease: MOTION.easeOut }}
         >
-          Terminé de construir y ajustar el sistema para{" "}
+
+          Hoy concluyo el desarrollo y la implementación del sistema para{" "}
           <span className="font-semibold">ViñoPlastic Inyección, S.A. de C.V.</span> Después de{" "}
-          <span className="font-semibold text-primary-text">{days} días</span> de trabajo, hoy funciona
-          bien en celular, tablet y computadora, abre rápido y tiene el diseño final que preparé para ustedes.
+          <span className="font-semibold text-primary-text">{days} días</span> de trabajo, ajustes y mejoras, el proyecto está listo: funciona en celular, tablet y computadora, ofrece una navegación ágil y cuenta con el diseño que buscamos desde el inicio.
         </motion.p>
 
         <motion.p

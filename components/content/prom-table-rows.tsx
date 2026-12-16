@@ -65,13 +65,12 @@ function columnas(conCategoria: boolean, handlers: Handlers): DataTableColumnDef
         const visible = (id: string) => table.getColumn(id)?.getIsVisible() ?? false
         const detalle = conCategoria ? view(emp) : null
         return <>
-          {/* Debajo del nombre, mientras su columna no cabe: puesto, departamento y sección, si la persona no los ocultó. */}
+          {/* Debajo del nombre, mientras su columna no cabe: puesto y departamento, si la persona no los ocultó. La sección no baja. */}
           {/* Botón para abrir la ficha con teclado; con mouse basta el clic en la fila. */}
           <button type="button" onClick={() => handlers.onVerDetalle(emp)} className="block w-full rounded-md text-left">
             <EmployeeCell numero={emp.numero ?? null} nombre={emp.nombre} hidden={[
               ...(visible("puesto") ? [{ text: emp.puesto, from: "@5xl" as const }] : []),
               ...(visible("departamento") ? [{ text: emp.departamento, from: "@6xl" as const }] : []),
-              ...(visible("seccion") ? [{ text: emp.area, from: "@[82rem]" as const }] : []),
             ]} />
           </button>
           {/* En celular la fila es una sola columna: el estado y los criterios bajan aquí y se acomodan en vez de cortarse. */}
