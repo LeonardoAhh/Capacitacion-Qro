@@ -13,8 +13,8 @@ import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { useAvisarFichaAbierta } from "@/lib/ficha-abierta"
 import { MOTION } from "@/lib/motion"
 
-/** Abrir y cerrar con la misma curva del panel del asistente. */
-const ANCHO: Transition = { duration: MOTION.base, ease: MOTION.easeOut }
+/** Abrir y cerrar con la misma duración y curva del panel del asistente y de la barra lateral. */
+const ANCHO: Transition = { duration: MOTION.layout, ease: MOTION.easeOut }
 const FUNDIDO: Transition = { duration: MOTION.fast }
 
 /**
