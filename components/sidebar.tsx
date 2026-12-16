@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { useHayFichaAbierta } from "@/lib/ficha-abierta"
+import { useHayPanelAbierto } from "@/lib/panel-derecho"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
 import { LogOut, Monitor, Moon, Settings, Sun, UserCheck, X, type LucideIcon } from "lucide-react"
@@ -105,20 +106,22 @@ export function useSidebar({ allowToggle = true }: { allowToggle?: boolean } = {
       : guardada === "false"
         ? false
         : compact
-  // Con una ficha lateral abierta la barra se oculta sola (sin guardarlo); si la persona la abre
-  // a mano en ese rato, se respeta hasta que la ficha se cierre.
+  // Con una ficha lateral o el panel derecho (asistente, avisos) abiertos la barra se oculta sola
+  // (sin guardarlo); si la persona la abre a mano en ese rato, se respeta hasta que se cierren.
   const hayFicha = useHayFichaAbierta()
+  const hayPanel = useHayPanelAbierto()
+  const hayLateral = hayFicha || hayPanel
   const [abiertaConFicha, setAbiertaConFicha] = useState(false)
-  useAlCambiar(hayFicha, abierta => { if (!abierta) setAbiertaConFicha(false) })
-  const isSidebarCollapsed = preferida || (hayFicha && !abiertaConFicha)
+  useAlCambiar(hayLateral, abierta => { if (!abierta) setAbiertaConFicha(false) })
+  const isSidebarCollapsed = preferida || (hayLateral && !abiertaConFicha)
   const preferenceLoaded = guardada !== null
 
   const openMobileSidebar = useCallback(() => setShowMobileSidebar(true), [])
   const toggleSidebar = useCallback(() => {
     freezeMainDuringToggle()
-    if (hayFicha) setAbiertaConFicha(isSidebarCollapsed)
+    if (hayLateral) setAbiertaConFicha(isSidebarCollapsed)
     setElegida(!isSidebarCollapsed)
-  }, [hayFicha, isSidebarCollapsed])
+  }, [hayLateral, isSidebarCollapsed])
 
   useEffect(() => {
     if (!preferenceLoaded) return
