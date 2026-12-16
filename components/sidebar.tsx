@@ -1,7 +1,7 @@
 "use client"
 
 import { esCampoEditable } from "@/components/ui/kbd"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
 import { useHayFichaAbierta } from "@/lib/ficha-abierta"
@@ -62,14 +62,20 @@ export interface SidebarApi {
 
 let limpiarToggle: (() => void) | null = null
 
-/** La barra lateral se anima con CSS (transition de width): se suelta al terminar esa transición. */
-function freezeMainDuringToggle() {
-  limpiarToggle?.()
+/**
+ * La barra lateral se anima con CSS (transition de width): se suelta al terminar esa transición.
+ * Se llama después de cambiar data-collapsed, con la transición recién empezada (main aún mide lo de antes).
+ */
+function freezeMainDuringToggle(opening: boolean) {
+  // El anterior se suelta al final: si se interrumpe a medias, main no se descongela en medio.
+  const anterior = limpiarToggle
   const sidebar = document.getElementById(DESKTOP_NAV_ID)
   const inner = sidebar?.firstElementChild
-  if (!sidebar || !(inner instanceof HTMLElement) || !sidebar.offsetParent) return
+  if (!sidebar || !(inner instanceof HTMLElement) || !sidebar.offsetParent) {
+    anterior?.()
+    return
+  }
 
-  const opening = sidebar.dataset.collapsed === "true"
   // Con la barra cerrada la bandeja se separa del borde (margen izquierdo = el derecho): main gana o
   // pierde el ancho de la barra menos ese margen, no el ancho completo.
   const bandeja = sidebar.parentElement?.querySelector(".workspace-frame")
@@ -89,6 +95,7 @@ function freezeMainDuringToggle() {
   sidebar.addEventListener("transitioncancel", release)
   soltar = congelarMain(opening ? -cambio : cambio, cleanup)
   limpiarToggle = soltar
+  anterior?.()
 }
 
 export function useSidebar({ allowToggle = true }: { allowToggle?: boolean } = {}): SidebarApi & {
@@ -118,10 +125,18 @@ export function useSidebar({ allowToggle = true }: { allowToggle?: boolean } = {
 
   const openMobileSidebar = useCallback(() => setShowMobileSidebar(true), [])
   const toggleSidebar = useCallback(() => {
-    freezeMainDuringToggle()
     if (hayLateral) setAbiertaConFicha(isSidebarCollapsed)
     setElegida(!isSidebarCollapsed)
   }, [hayLateral, isSidebarCollapsed])
+
+  // Cada cambio animado (a mano, o solo al abrir una ficha o el panel derecho) fija el ancho final
+  // de header y main antes de pintar; el panel derecho suma el suyo si se abre a la vez.
+  const previaRef = useRef({ collapsed: isSidebarCollapsed, ready: preferenceLoaded })
+  useLayoutEffect(() => {
+    const previa = previaRef.current
+    previaRef.current = { collapsed: isSidebarCollapsed, ready: preferenceLoaded }
+    if (previa.ready && preferenceLoaded && previa.collapsed !== isSidebarCollapsed) freezeMainDuringToggle(!isSidebarCollapsed)
+  }, [isSidebarCollapsed, preferenceLoaded])
 
   useEffect(() => {
     if (!preferenceLoaded) return

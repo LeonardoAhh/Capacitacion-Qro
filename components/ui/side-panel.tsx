@@ -9,8 +9,11 @@ import { MOTION, SPRINGS } from "@/lib/motion"
 import { congelarMain } from "@/lib/congelar-main"
 import { ultimoCambio, useLugarPanel } from "@/lib/panel-derecho"
 
-/** Abrir y cerrar con la misma curva: si un panel reemplaza a otro, el ancho total no cambia. */
-const ANCHO: Transition = { duration: MOTION.base, ease: MOTION.easeOut }
+/**
+ * Abrir y cerrar con la misma curva: si un panel reemplaza a otro, el ancho total no cambia. Misma
+ * duración y curva que la barra lateral (--motion-layout-duration), que se cierra a la par al abrirlo.
+ */
+const ANCHO: Transition = { duration: MOTION.layout, ease: MOTION.easeOut }
 
 /** Desde lg el panel cabe junto a main; debajo, la página quedaría demasiado angosta. */
 export const SIDE_PANEL_QUERY = "(min-width: 64rem)"
@@ -53,8 +56,10 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
     const { de, a } = ultimoCambio()
     if (de && a) return
     const ancho = internoRef.current?.offsetWidth ?? 0
-    soltarRef.current?.()
+    // Primero el nuevo y luego se suelta el anterior: si se interrumpe a medias, main no se descongela en medio.
+    const anterior = soltarRef.current
     soltarRef.current = congelarMain(open ? -ancho : ancho)
+    anterior?.()
   }, [lateral, lugar, open])
   const soltar = () => {
     soltarRef.current?.()
@@ -90,8 +95,8 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
     // initial={false}: al cambiar de página el panel abierto aparece ya abierto en la nueva, sin crecer de nuevo.
     return createPortal(
       <AnimatePresence initial={false}>
-      {/* El ancho se abre desde 0, como la barra lateral. Por dentro el ancho es fijo, así el
-          contenido se recorta y no se reacomoda mientras se anima. */}
+      {/* El ancho se abre desde 0, como la barra lateral. Por dentro el ancho es fijo y va pegado a
+          la orilla derecha: el contenido entra deslizándose con el borde, no se destapa ni se reacomoda. */}
       {open && <motion.aside
         key={id}
         {...region}
@@ -99,10 +104,10 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
         animate={reduced ? { opacity: 1, transition: entrada } : { width: "auto", transition: ANCHO }}
         exit={reduced ? { opacity: 0, transition: salida } : { width: 0, transition: ANCHO }}
         onAnimationComplete={soltar}
-        className="h-full min-h-0 flex-none overflow-hidden bg-sidebar text-sidebar-foreground print:hidden"
+        className="flex h-full min-h-0 flex-none justify-end overflow-hidden bg-sidebar text-sidebar-foreground print:hidden"
       >
         {/* Misma bandeja que header + main: encabezado y contenido dentro de una sola pieza. */}
-        <div ref={internoRef} className="flex h-full min-h-0 w-(--assistant-panel-width) flex-col py-(--workspace-stage-gap) pr-(--workspace-stage-gap)">
+        <div ref={internoRef} className="flex h-full min-h-0 w-(--assistant-panel-width) shrink-0 flex-col py-(--workspace-stage-gap) pr-(--workspace-stage-gap)">
           <div className="ui-bandeja flex min-h-0 flex-1 flex-col overflow-hidden text-foreground">
             <div className="flex h-(--workspace-header-height) shrink-0 items-center border-b border-border px-3 [&>*]:flex-1">{encabezado}</div>
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
