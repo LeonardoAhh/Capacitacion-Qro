@@ -1859,11 +1859,11 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
           activo: boolean | null
         }>(supabase, "reglas_promocion", "puesto, promocion_a, min_temporalidad_meses, min_calificacion_examen, min_calificacion_evaluacion, min_porcentaje_cursos, activo"),
         numero
-          ? leerTodas<{ numero: string; fecha_inicio_puesto: string | null; periodo_evaluacion: string | null; ultima_calificacion_examen: number | null; intentos_examen: number }>(
+          ? leerTodas<{ numero: string; fecha_inicio_puesto: string | null; ultima_calificacion_examen: number | null; intentos_examen: number }>(
               supabase,
               "datos_promocion",
-              "numero, fecha_inicio_puesto, periodo_evaluacion, ultima_calificacion_examen, intentos_examen",
-              t => t.select("numero, fecha_inicio_puesto, periodo_evaluacion, ultima_calificacion_examen, intentos_examen").eq("numero", numero),
+              "numero, fecha_inicio_puesto, ultima_calificacion_examen, intentos_examen",
+              t => t.select("numero, fecha_inicio_puesto, ultima_calificacion_examen, intentos_examen").eq("numero", numero),
             )
           : Promise.resolve([]),
       ])

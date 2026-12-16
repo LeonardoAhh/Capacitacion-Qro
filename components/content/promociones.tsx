@@ -24,33 +24,28 @@ import {
 } from "@/components/ui/tooltip"
 import { useRole } from "@/lib/hooks"
 import { HeaderSearch } from "@/components/ui/header-search"
-import type { ConfirmarPromocionInput, EmpleadoPromocion, ExamenPromocionInput } from "@/lib/promociones/types"
+import type { ConfirmarPromocionInput, EmpleadoPromocion, ExamenPromocionInput, RegistrarPromocionInput } from "@/lib/promociones/types"
+import { PROMOTION_DIALOG_COPY } from "@/lib/promociones/dialog-config"
+import { notify } from "@/lib/notify"
 
 import {
   isHabilitado,
   calcularAptitud,
 } from "@/lib/promociones/utils"
-import { PromPromoverDialog } from "./prom-promover-dialog"
-import { PromExamDialog } from "./prom-exam-dialog"
-import { PromDetalleModal } from "./prom-detalle-modal"
-import { PromReglasPreview, PromDatosPreview } from "./prom-import-tab"
-import { usePromocionesImport } from "@/lib/hooks/usePromocionesImport"
+import { PromFicha } from "./prom-ficha"
+import { SIDE_PANEL_QUERY } from "@/components/ui/side-panel"
+import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { PromotionTable, PromotionTableSkeleton, usePromotionTables } from "./prom-table-rows"
-import { DataTableColumnsMenu } from "@/components/ui/data-table"
+import { DataTableColumnsMenu, type DataTableSort } from "@/components/ui/data-table"
+import { getPromotionSortValue } from "@/lib/promociones/table-view"
+import { APTITUD_LABEL } from "@/lib/promociones/table-config"
 
 // Re-export types for backward compat (page.tsx may import from here)
 export type { AptitudStatus, CursoRequerido, ReglaPromocion, EvaluacionDesempeño, EmpleadoPromocion } from "@/lib/promociones/types"
 
 const PAGE_SIZE = 12
 
-const ESTADOS_FILTRO = [
-  { value: "apto", label: "Apto" },
-  { value: "no_apto", label: "No Apto" },
-  { value: "pendiente", label: "Espera" },
-  { value: "pendiente_examen", label: "Examen" },
-  { value: "en_revision", label: "Revisión" },
-  { value: "bloqueado_examen", label: "Penalizado" },
-]
+const ESTADOS_FILTRO = Object.entries(APTITUD_LABEL).map(([value, label]) => ({ value, label }))
 
 const PROMOCION_FILTER_FIELDS: FilterFieldDef[] = [
   {
@@ -65,30 +60,20 @@ const PROMOCION_FILTER_FIELDS: FilterFieldDef[] = [
 export default function PromocionesContent({
   empleados,
   loading = false,
-  onDatosActualizados,
   promoverEmpleado,
   guardarExamen,
 }: {
   empleados: EmpleadoPromocion[]
   loading?: boolean
-  onDatosActualizados?: () => void
   promoverEmpleado: (empleadoId: string, numero: string | undefined, nuevoPuesto: string, datos: ConfirmarPromocionInput) => Promise<void>
   guardarExamen: (numero: string, datos: ExamenPromocionInput) => Promise<void>
 }) {
   const { isReadOnly } = useRole()
   const [busqueda, setBusqueda] = useState("")
   const [filters, setFilters] = useState<Filter[]>([])
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [pagina, setPagina] = useState(1)
-  const [empleadoPromover, setEmpleadoPromover] = useState<EmpleadoPromocion | null>(null)
-  const [empleadoExamen, setEmpleadoExamen] = useState<EmpleadoPromocion | null>(null)
   const [detalleId, setDetalleId] = useState<string | null>(null)
-  // Desestructurado: los refs de los inputs viajan en el mismo objeto que el estado, y leer el
-  // estado a través de ese objeto en el render cuenta como leer un ref.
-  const {
-    fileInputRef, datosFileInputRef, handleFileChange, handleDatosFileChange,
-    reglasPreview, setReglasPreview, cargando, handleCargarReglas,
-    datosPreview, setDatosPreview, datosCargando, handleCargarDatos,
-  } = usePromocionesImport(onDatosActualizados)
 
   const empleadosIndexados = useMemo(
     () =>
@@ -124,29 +109,48 @@ export default function PromocionesContent({
       if (item.conCategoria) conCategoria.push(item.emp)
       else sinCategoria.push(item.emp)
     }
+    // Ordena dentro de cada grupo: los que no tienen categoría siguen en su propia tabla.
+    if (sort) {
+      const signo = sort.direction === "asc" ? 1 : -1
+      const comparar = (a: EmpleadoPromocion, b: EmpleadoPromocion) => {
+        const va = getPromotionSortValue(a, sort.columnId)
+        const vb = getPromotionSortValue(b, sort.columnId)
+        if (va === null || vb === null) return va === vb ? 0 : va === null ? 1 : -1
+        return (typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb), "es")) * signo
+      }
+      conCategoria.sort(comparar)
+      sinCategoria.sort(comparar)
+    }
     return [...conCategoria, ...sinCategoria]
-  }, [empleadosIndexados, busqueda, filters])
+  }, [empleadosIndexados, busqueda, filters, sort])
 
   // Buscar o filtrar regresa a la primera página.
   useAlCambiar(busqueda, () => setPagina(1))
   useAlCambiar(filters, () => setPagina(1))
+  useAlCambiar(sort, () => setPagina(1))
 
   const detalleEmpleado = useMemo(
     () => (detalleId ? empleados.find((emp) => emp.id === detalleId) ?? null : null),
     [empleados, detalleId],
   )
-  const detalleIndex = detalleId ? todosOrdenados.findIndex((emp) => emp.id === detalleId) : -1
-  const detalleNavigation = useMemo(() => (
-    detalleIndex >= 0 && todosOrdenados.length > 1
-      ? {
-          index: detalleIndex + 1,
-          total: todosOrdenados.length,
-          onPrevious: () => { if (detalleIndex > 0) setDetalleId(todosOrdenados[detalleIndex - 1].id) },
-          onNext: () => { if (detalleIndex < todosOrdenados.length - 1) setDetalleId(todosOrdenados[detalleIndex + 1].id) },
-        }
-      : undefined
-  ), [detalleIndex, todosOrdenados])
   const closeDetalle = useCallback(() => setDetalleId(null), [])
+
+  // Si no aprueba, el intento se guarda y no hay cambio de puesto. Si aprueba no se guarda el
+  // examen: promover reinicia los datos de examen para el nuevo puesto.
+  async function registrarPromocion(emp: EmpleadoPromocion, { fechaInicio, examen }: RegistrarPromocionInput) {
+    const regla = emp.regla
+    if (!regla?.promocionA) return false
+    if (examen && regla.minCalificacionExamen != null && (examen.calExamen ?? 0) < regla.minCalificacionExamen) {
+      if (!emp.numero) throw new Error("El empleado no tiene N.N asignado")
+      await guardarExamen(emp.numero, examen)
+      notify.warning(PROMOTION_DIALOG_COPY.failedExam)
+      return true
+    }
+    await promoverEmpleado(emp.id, emp.numero, regla.promocionA, { fechaInicio })
+    return true
+  }
+  // Con la ficha junto a la tabla solo quedan Empleado y Estado: lo demás está en la ficha.
+  const conFicha = useMediaQuery(SIDE_PANEL_QUERY) && detalleEmpleado !== null
   const { paginadosConCategoria, paginadosSinCategoria } = useMemo(() => {
     const slice = todosOrdenados.slice((pagina - 1) * PAGE_SIZE, pagina * PAGE_SIZE)
     const con: EmpleadoPromocion[] = []
@@ -161,36 +165,12 @@ export default function PromocionesContent({
   const tablas = usePromotionTables({
     conCategoria: paginadosConCategoria,
     sinCategoria: paginadosSinCategoria,
-    handlers: { onVerDetalle: (emp) => setDetalleId(emp.id), onPromover: setEmpleadoPromover, onCapturarExamen: setEmpleadoExamen },
+    handlers: { onVerDetalle: (emp) => setDetalleId(emp.id) },
   })
 
   return (
     <>
     <div className="space-y-4">
-
-      {/* Hidden file inputs */}
-      <input ref={fileInputRef} type="file" accept=".json,application/json" className="hidden" onChange={handleFileChange} />
-      <input ref={datosFileInputRef} type="file" accept=".json,application/json" className="hidden" onChange={handleDatosFileChange} />
-
-      {/* Import previews */}
-      {reglasPreview && (
-        <PromReglasPreview
-          reglasPreview={reglasPreview}
-          cargando={cargando}
-          isReadOnly={isReadOnly}
-          onClose={() => setReglasPreview(null)}
-          onConfirmar={handleCargarReglas}
-        />
-      )}
-      {datosPreview && (
-        <PromDatosPreview
-          datosPreview={datosPreview}
-          datosCargando={datosCargando}
-          isReadOnly={isReadOnly}
-          onClose={() => setDatosPreview(null)}
-          onConfirmar={handleCargarDatos}
-        />
-      )}
 
       {/* La búsqueda va en el header (lupa). Barra: estado a la izquierda; descargar, reglas y
           página a la derecha. Reglas muestra su texto desde 36rem de ancho; el reporte está en las acciones rápidas. */}
@@ -222,7 +202,9 @@ export default function PromocionesContent({
       </div>
       </div>
 
-      {/* Contenido principal */}
+      {/* Contenido principal; la ficha abierta va a la derecha de la tabla, dentro de la página. */}
+      <div className="flex items-start">
+      <div className="min-w-0 flex-1">
       {loading ? (
         <PromotionTableSkeleton table={tablas.con} rows={PAGE_SIZE} />
       ) : empleados.length === 0 ? (
@@ -232,52 +214,18 @@ export default function PromocionesContent({
       ) : todosOrdenados.length === 0 ? (
         <EmptyState>Sin resultados para los filtros aplicados</EmptyState>
       ) : (
-        <PromotionTable tables={tablas}
+        <PromotionTable tables={tablas} onRowClick={(emp) => setDetalleId(emp.id)} selectedRowId={detalleId} conFicha={conFicha}
+          sort={sort} onSortChange={setSort}
           pagination={{ page: pagina, pageSize: PAGE_SIZE, total: todosOrdenados.length, onPageChange: setPagina, label: "Paginación de empleados" }} />
       )}
-
-
-
-      {/* Dialogs */}
-
-      {detalleEmpleado && (
-        <PromDetalleModal
-          empleado={detalleEmpleado}
-          navigation={detalleNavigation}
-          onClose={closeDetalle}
-        />
-      )}
-
-      {empleadoPromover && (
-        <PromPromoverDialog
-          empleado={empleadoPromover}
-          open={!!empleadoPromover}
-          isReadOnly={isReadOnly}
-          onClose={() => setEmpleadoPromover(null)}
-          onConfirmarPromocion={async (datos) => {
-            if (!empleadoPromover.regla?.promocionA) return
-            await promoverEmpleado(
-              empleadoPromover.id,
-              empleadoPromover.numero,
-              empleadoPromover.regla.promocionA,
-              datos,
-            )
-          }}
-        />
-      )}
-
-      {empleadoExamen && (
-        <PromExamDialog
-          empleado={empleadoExamen}
-          open={!!empleadoExamen}
-          isReadOnly={isReadOnly}
-          onClose={() => setEmpleadoExamen(null)}
-          onGuardar={async datos => {
-            if (!empleadoExamen.numero) throw new Error("El empleado no tiene N.N asignado")
-            await guardarExamen(empleadoExamen.numero, datos)
-          }}
-        />
-      )}
+      </div>
+      <PromFicha empleado={detalleEmpleado} open={detalleEmpleado !== null} isReadOnly={isReadOnly} onClose={closeDetalle}
+        onRegistrar={registrarPromocion}
+        onGuardarExamen={async (emp, datos) => {
+          if (!emp.numero) throw new Error("El empleado no tiene N.N asignado")
+          await guardarExamen(emp.numero, datos)
+        }} />
+      </div>
     </div>
     </>
   )

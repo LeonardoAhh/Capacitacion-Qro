@@ -34,7 +34,6 @@ export default function PromocionesClient() {
     <PromocionesContent
       empleados={empleados}
       loading={loading && empleados.length === 0}
-      onDatosActualizados={recargar}
       promoverEmpleado={promoverEmpleado}
       guardarExamen={guardarExamen}
     />

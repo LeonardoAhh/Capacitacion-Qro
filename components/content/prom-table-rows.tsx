@@ -10,22 +10,20 @@ import {
   useDataTableVisibility,
   type DataTableColumnDef,
   type DataTablePagination,
+  type DataTableSort,
   type DataTableInstance,
 } from "@/components/ui/data-table"
 import { EmployeeCell } from "@/components/ui/employee-cell"
 import type { EmpleadoPromocion } from "@/lib/promociones/types"
 import { getCriterionTone, getUnavailableCategoryLabel, PROMOTION_TABLE_COPY as COPY } from "@/lib/promociones/table-config"
-import { formatMeses, ultimaEvaluacion } from "@/lib/promociones/utils"
+import { calcularDesbloqueoExamen, formatMeses, ultimaEvaluacion } from "@/lib/promociones/utils"
 import { getPromotionRowView } from "@/lib/promociones/table-view"
 import { AptitudBadge } from "./prom-shared"
-import { PromAccionesMenu } from "./prom-acciones-menu"
 
 const NUMBER = "text-right text-body-sm"
 
 interface Handlers {
   onVerDetalle: (emp: EmpleadoPromocion) => void
-  onPromover: (emp: EmpleadoPromocion) => void
-  onCapturarExamen: (emp: EmpleadoPromocion) => void
 }
 
 type Tabla = DataTableInstance<EmpleadoPromocion>
@@ -42,6 +40,12 @@ function SinDato() {
   return <span className="text-muted-foreground"><span aria-hidden="true">{COPY.unavailableValue}</span><span className="sr-only">{COPY.notApplicable}</span></span>
 }
 
+function Estado({ emp, conCategoria }: { emp: EmpleadoPromocion; conCategoria: boolean }) {
+  return conCategoria
+    ? <AptitudBadge status={getPromotionRowView(emp).aptitud} hasta={calcularDesbloqueoExamen(emp)} />
+    : <Badge variant="outline" size="sm" className="text-muted-foreground">{getUnavailableCategoryLabel(emp.puesto)}</Badge>
+}
+
 /**
  * Columnas de Categorías. Las dos tablas (con y sin categoría para promover) comparten ids, anchos
  * y la elección del menú Columnas; solo cambia lo que muestra cada celda.
@@ -55,40 +59,54 @@ function columnas(conCategoria: boolean, handlers: Handlers): DataTableColumnDef
       id: "empleado",
       header: COPY.employee,
       enableHiding: false,
-      meta: { minWidth: 16 },
+      meta: { minWidth: 16, sortable: true },
       cell: ({ row, table }) => {
         const emp = row.original
         const visible = (id: string) => table.getColumn(id)?.getIsVisible() ?? false
         const detalle = conCategoria ? view(emp) : null
         return <>
-          {/* En celular, debajo del nombre: puesto y departamento, si la persona no los ocultó. */}
-          <EmployeeCell numero={emp.numero ?? null} nombre={emp.nombre} hidden={[
-            ...(visible("puesto") ? [{ text: emp.puesto, from: "md" as const }] : []),
-            ...(visible("departamento") ? [{ text: emp.departamento, from: "md" as const }] : []),
-          ]} />
-          {detalle && <span className="block truncate text-body-sm text-muted-foreground md:hidden">
-            {COPY.courses} <Criterio value={`${detalle.porcentajeCompletado}%`} cumple={detalle.cumpleCursos} /> · {COPY.performance}{" "}
-            {detalle.evaluacion ? <Criterio value={detalle.evaluacion.calificacion} cumple={detalle.cumpleEvaluacion} /> : COPY.noEvaluation}
-          </span>}
+          {/* Debajo del nombre, mientras su columna no cabe: puesto, departamento y sección, si la persona no los ocultó. */}
+          {/* Botón para abrir la ficha con teclado; con mouse basta el clic en la fila. */}
+          <button type="button" onClick={() => handlers.onVerDetalle(emp)} className="block w-full rounded-md text-left">
+            <EmployeeCell numero={emp.numero ?? null} nombre={emp.nombre} hidden={[
+              ...(visible("puesto") ? [{ text: emp.puesto, from: "@5xl" as const }] : []),
+              ...(visible("departamento") ? [{ text: emp.departamento, from: "@6xl" as const }] : []),
+              ...(visible("seccion") ? [{ text: emp.area, from: "@[82rem]" as const }] : []),
+            ]} />
+          </button>
+          {/* En celular la fila es una sola columna: el estado y los criterios bajan aquí y se acomodan en vez de cortarse. */}
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden">
+            <Estado emp={emp} conCategoria={conCategoria} />
+            {detalle && <span className="text-body-sm text-muted-foreground">
+              {COPY.courses} <Criterio value={`${detalle.porcentajeCompletado}%`} cumple={detalle.cumpleCursos} /> · {COPY.performance}{" "}
+              {detalle.evaluacion ? <Criterio value={detalle.evaluacion.calificacion} cumple={detalle.cumpleEvaluacion} /> : COPY.noEvaluation}
+            </span>}
+          </div>
         </>
       },
     }),
     column.display({
       id: "puesto",
       header: COPY.position,
-      meta: { label: COPY.position, width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
+      meta: { label: COPY.position, sortable: true, desde: "@5xl", width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
       cell: ({ row }) => nombrePropio(row.original.puesto) || "-",
     }),
     column.display({
       id: "departamento",
       header: COPY.department,
-      meta: { label: COPY.department, width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
+      meta: { label: COPY.department, sortable: true, desde: "@6xl", width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
       cell: ({ row }) => nombrePropio(row.original.departamento) || "-",
+    }),
+    column.display({
+      id: "seccion",
+      header: COPY.section,
+      meta: { label: COPY.section, sortable: true, desde: "@[82rem]", width: 11, cellClassName: "truncate text-body-sm text-muted-foreground" },
+      cell: ({ row }) => nombrePropio(row.original.area) || "-",
     }),
     column.display({
       id: "temporalidad",
       header: COPY.tenure,
-      meta: { label: COPY.tenure, width: 8, cellClassName: "text-body-sm" },
+      meta: { label: COPY.tenure, sortable: true, desde: "@4xl", width: 8, cellClassName: "text-body-sm" },
       cell: ({ row }) => {
         if (!conCategoria) return <SinDato />
         const detalle = view(row.original)
@@ -98,7 +116,7 @@ function columnas(conCategoria: boolean, handlers: Handlers): DataTableColumnDef
     column.display({
       id: "cursos",
       header: COPY.courses,
-      meta: { label: COPY.courses, width: 5, headClassName: "text-right", cellClassName: NUMBER },
+      meta: { label: COPY.courses, sortable: true, width: 5, headClassName: "text-right", cellClassName: NUMBER },
       cell: ({ row }) => {
         if (!conCategoria) return <SinDato />
         const detalle = view(row.original)
@@ -108,7 +126,7 @@ function columnas(conCategoria: boolean, handlers: Handlers): DataTableColumnDef
     column.display({
       id: "desempeno",
       header: COPY.performance,
-      meta: { label: COPY.performance, width: 6, headClassName: "text-right", cellClassName: NUMBER },
+      meta: { label: COPY.performance, sortable: true, width: 6, headClassName: "text-right", cellClassName: NUMBER },
       cell: ({ row }) => {
         if (!conCategoria) {
           const evaluacion = ultimaEvaluacion(row.original.evaluaciones)
@@ -123,7 +141,7 @@ function columnas(conCategoria: boolean, handlers: Handlers): DataTableColumnDef
     column.display({
       id: "examen",
       header: COPY.exam,
-      meta: { label: COPY.exam, width: 5, headClassName: "text-right", cellClassName: NUMBER },
+      meta: { label: COPY.exam, sortable: true, width: 5, headClassName: "text-right", cellClassName: NUMBER },
       cell: ({ row }) => {
         const emp = row.original
         if (!conCategoria) return <SinDato />
@@ -135,23 +153,8 @@ function columnas(conCategoria: boolean, handlers: Handlers): DataTableColumnDef
     column.display({
       id: "estado",
       header: COPY.status,
-      meta: { label: COPY.status, width: 9, mobile: true },
-      cell: ({ row }) => conCategoria
-        ? <AptitudBadge status={view(row.original).aptitud} />
-        : <Badge variant="outline" size="sm" className="text-muted-foreground">{getUnavailableCategoryLabel(row.original.puesto)}</Badge>,
-    }),
-    column.display({
-      id: "acciones",
-      header: () => <span className="sr-only">{COPY.actions}</span>,
-      enableHiding: false,
-      // Sin padding vertical: el botón de 44px no debe hacer la fila más alta que el nombre.
-      meta: { width: 3.5, headClassName: "px-1", cellClassName: "px-1 py-0 text-center" },
-      cell: ({ row }) => {
-        const emp = row.original
-        return conCategoria
-          ? <PromAccionesMenu empleado={emp} onVerDetalle={() => handlers.onVerDetalle(emp)} onPromover={() => handlers.onPromover(emp)} onCapturarExamen={() => handlers.onCapturarExamen(emp)} />
-          : <PromAccionesMenu empleado={emp} onVerDetalle={() => handlers.onVerDetalle(emp)} />
-      },
+      meta: { label: COPY.status, sortable: true, width: 9 },
+      cell: ({ row }) => <Estado emp={row.original} conCategoria={conCategoria} />,
     }),
   ]
 }
@@ -180,15 +183,27 @@ export function PromotionTableSkeleton({ table, rows }: { table: Tabla; rows: nu
  * Seguimiento de promociones: quienes no tienen categoría para promover van en una segunda
  * tabla con su propio rótulo.
  */
-export function PromotionTable({ tables, pagination }: { tables: { con: Tabla; sin: Tabla }; pagination?: DataTablePagination }) {
+/** Con la ficha lateral abierta solo se ven Empleado y Estado. */
+const COLUMNAS_CON_FICHA = ["empleado", "estado"] as const
+
+export function PromotionTable({ tables, pagination, onRowClick, selectedRowId, conFicha, sort, onSortChange }: {
+  tables: { con: Tabla; sin: Tabla }
+  pagination?: DataTablePagination
+  onRowClick: (emp: EmpleadoPromocion) => void
+  selectedRowId: string | null
+  conFicha: boolean
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
+}) {
+  const fila = { onRowClick, selectedRowId, soloColumnas: conFicha ? COLUMNAS_CON_FICHA : undefined, sort, onSortChange }
   const hayCon = tables.con.getRowModel().rows.length > 0
   const haySin = tables.sin.getRowModel().rows.length > 0
   // La página abarca las dos tablas: su pie va en la última que se ve.
   return <div className="space-y-4">
-    {hayCon && <DataTable table={tables.con} caption={COPY.accessibleName} pagination={haySin ? undefined : pagination} />}
+    {hayCon && <DataTable table={tables.con} caption={COPY.accessibleName} pagination={haySin ? undefined : pagination} {...fila} />}
     {haySin && <section aria-label={COPY.unavailableGroup} className="space-y-2">
       <p className="text-eyebrow uppercase text-muted-foreground">{COPY.unavailableGroup}</p>
-      <DataTable table={tables.sin} caption={COPY.unavailableGroup} pagination={pagination} />
+      <DataTable table={tables.sin} caption={COPY.unavailableGroup} pagination={pagination} {...fila} />
     </section>}
   </div>
 }

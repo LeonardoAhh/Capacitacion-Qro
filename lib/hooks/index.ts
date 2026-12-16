@@ -31,7 +31,6 @@ export type {
 export { useIncidencias, INCIDENCIA_CATEGORIES, formatMes } from './useIncidencias'
 export type { IncidenciaRecord, IncidenciaCategory } from './useIncidencias'
 export { usePromociones } from './usePromociones'
-export { usePromocionesImport } from './usePromocionesImport'
 export { useCumplimientoDesempeno } from './useCumplimientoDesempeno'
 export type {
   EstatusEntrega,
@@ -45,8 +44,6 @@ export type {
   ReglaPromocion,
   EvaluacionDesempeño,
   EmpleadoPromocion,
-  ReglaPromocionJSON,
-  DatosPromocionJSON,
 } from '@/lib/promociones/types'
 
 export { useCumpleanos } from './useCumpleanos'

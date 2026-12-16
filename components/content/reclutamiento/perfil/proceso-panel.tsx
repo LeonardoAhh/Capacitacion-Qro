@@ -1,19 +1,16 @@
 "use client"
 
 import { useState } from "react"
-import { BadgeAlert, BadgeCheck, Clock3, Send } from "lucide-react"
+import { BadgeCheck, Clock3, Send } from "lucide-react"
 import { FichaLateral } from "@/components/content/ficha-lateral"
 import { Alert, AlertDescription, AlertTitle, InlineError } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Cajetin } from "@/components/ui/cajetin"
 import { ChoiceToggle, type ChoiceOption } from "@/components/ui/choice-toggle"
 import { Field } from "@/components/ui/field"
-import { RECORD_FIELDS_INLINE, RecordField } from "@/components/ui/record-field"
 import { ModalBody, ModalFooter } from "@/components/ui/responsive-shell"
 import { Textarea } from "@/components/ui/textarea"
-import { formatFechaTabla } from "@/lib/fechas"
+import { formatFechaCorta } from "@/lib/fechas"
 import {
-  ETIQUETA_BLOQUE,
   INFO_NIVEL,
   metaParaEtapa,
   permisoDeProceso,
@@ -57,7 +54,9 @@ export function ProcesoPanel({
   const [mostrado, setMostrado] = useState(proceso)
   if (proceso && proceso !== mostrado) setMostrado(proceso)
 
-  const claveReset = open && proceso ? `${proceso.id}:${evaluacion?.nivel ?? ""}:${evaluacion?.comentario ?? ""}:${evaluacion?.solicitud_revision ? "1" : "0"}:${evaluacion?.solicitud_nota ?? ""}` : null
+  const claveReset = open && proceso
+    ? `${proceso.id}:${evaluacion?.nivel ?? ""}:${evaluacion?.comentario ?? ""}:${evaluacion?.solicitud_revision ? "1" : "0"}:${evaluacion?.solicitud_nota ?? ""}`
+    : null
   const [claveAnterior, setClaveAnterior] = useState<string | null>(null)
   const [nivelSeleccionado, setNivelSeleccionado] = useState<OpcionNivel>("ninguno")
   const [comentario, setComentario] = useState("")
@@ -83,6 +82,12 @@ export function ProcesoPanel({
   const nivelVista = esCoordinador ? (nivelSeleccionado === "ninguno" ? null : nivelSeleccionado) : nivelActual
   const permiso = permisoDeProceso(p, nivelVista)
   const solicitudActiva = Boolean(evaluacion?.solicitud_revision)
+
+  const lineaMeta = [
+    `Meta ${metaActual} (${p.meta_30}/${p.meta_60}/${p.meta_90})`,
+    evaluacion?.evaluado_en ? `Validado ${formatFechaCorta(evaluacion.evaluado_en.slice(0, 10))}` : null,
+    p.requiere_autorizacion_siempre ? "Siempre con autorización" : null,
+  ].filter(Boolean).join(" · ")
 
   async function manejarGuardarEvaluacion() {
     if (!p) return
@@ -115,113 +120,74 @@ export function ProcesoPanel({
   return (
     <FichaLateral open={open} titulo={p.nombre} onClose={onClose}>
       <ModalBody className="space-y-4">
-        <Cajetin>
-          <RecordField label="Bloque">{ETIQUETA_BLOQUE[p.bloque]}</RecordField>
-          <RecordField label="Meta actual">{`${metaActual} · ${INFO_NIVEL[metaActual].nombre}`}</RecordField>
-          <RecordField label="Nivel actual">
-            {nivelActual ? `${nivelActual} · ${INFO_NIVEL[nivelActual].nombre}` : "Sin evaluar"}
-          </RecordField>
-          <RecordField label="Permiso">
-            <Badge variant={permiso.variant} size="sm">{permiso.etiqueta}</Badge>
-          </RecordField>
-        </Cajetin>
-
-        {p.descripcion && (
-          <p className="text-body-md text-muted-foreground">{p.descripcion}</p>
-        )}
-
-        <dl className={RECORD_FIELDS_INLINE}>
-          <RecordField inline label="Metas 30 / 60 / 90">
-            {`D30: ${p.meta_30} · D60: ${p.meta_60} · D90: ${p.meta_90}`}
-          </RecordField>
-          {p.requiere_autorizacion_siempre && (
-            <RecordField inline label="Candado">
-              <span className="text-warning-deep">Siempre requiere visto bueno del Coordinador</span>
-            </RecordField>
+        <div className="space-y-2">
+          {p.descripcion && (
+            <p className="text-body-md text-muted-foreground">{p.descripcion}</p>
           )}
-          {evaluacion?.evaluado_en && (
-            <RecordField inline label="Última validación">
-              {formatFechaTabla(evaluacion.evaluado_en.slice(0, 10))}
-            </RecordField>
-          )}
-        </dl>
+          <p className="text-body-sm text-muted-foreground">{lineaMeta}</p>
+        </div>
 
         {solicitudActiva && (
           <Alert variant="warning" role="status">
             <Clock3 className="size-4" aria-hidden="true" />
-            <AlertTitle>Revisión solicitada por el analista</AlertTitle>
-            <AlertDescription className="space-y-1 text-body-sm text-muted-foreground">
-              {evaluacion?.solicitud_en && (
-                <p>Enviada el {formatFechaTabla(evaluacion.solicitud_en.slice(0, 10))}.</p>
-              )}
-              {evaluacion?.solicitud_nota ? (
-                <p className="text-foreground">{evaluacion.solicitud_nota}</p>
-              ) : (
-                <p>El analista indicó que está listo para validar el siguiente nivel.</p>
-              )}
+            <AlertTitle>Revisión solicitada</AlertTitle>
+            <AlertDescription className="text-body-sm text-muted-foreground">
+              {evaluacion?.solicitud_nota || "El analista solicitó validar el siguiente nivel."}
             </AlertDescription>
           </Alert>
         )}
 
         {esCoordinador ? (
           <div className="space-y-4 border-t pt-4">
-            <ChoiceToggle
-              id={`iluo-nivel-${p.id}`}
-              label="Nivel ILUO asignado"
-              value={nivelSeleccionado}
-              options={OPCIONES_NIVEL}
-              onChange={setNivelSeleccionado}
-              className="grid-cols-3 sm:grid-cols-5"
-            />
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-label-sm text-foreground">Nivel ILUO</span>
+                <Badge variant={permiso.variant} size="sm">{permiso.etiqueta}</Badge>
+              </div>
+              <ChoiceToggle
+                id={`iluo-nivel-${p.id}`}
+                label="Nivel ILUO"
+                hideLabel
+                value={nivelSeleccionado}
+                options={OPCIONES_NIVEL}
+                onChange={setNivelSeleccionado}
+                className="grid-cols-3 sm:grid-cols-5"
+              />
+            </div>
 
-            <p className="text-body-sm text-muted-foreground">
-              {nivelSeleccionado === "ninguno"
-                ? "Aún no evaluado. El proceso aparecerá como pendiente de iniciar."
-                : `${nivelSeleccionado} (${INFO_NIVEL[nivelSeleccionado].nombre}): ${INFO_NIVEL[nivelSeleccionado].resumen}`}
-            </p>
-
-            <Field
-              label="Observaciones o evidencia de pase"
-              hint="Ejemplo: publicó 3 vacantes sin correcciones o entregó expedientes en corte Martes/Jueves."
-            >
+            <Field label="Observaciones">
               <Textarea
                 rows={3}
                 value={comentario}
                 onChange={e => setComentario(e.target.value)}
-                placeholder="Notas para el analista o evidencia verificada"
+                placeholder="Evidencia o notas de validación"
               />
             </Field>
           </div>
         ) : (
           <div className="space-y-4 border-t pt-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-body-md text-foreground">
+                {nivelActual ? `${nivelActual} · ${INFO_NIVEL[nivelActual].nombre}` : "Sin evaluar"}
+              </span>
+              <Badge variant={permiso.variant} size="sm">{permiso.etiqueta}</Badge>
+            </div>
+
             {evaluacion?.comentario && (
-              <div className="space-y-1">
-                <p className="text-label-sm text-foreground">Observaciones del Coordinador</p>
-                <p className="text-body-md text-muted-foreground">{evaluacion.comentario}</p>
-              </div>
+              <p className="text-body-md text-muted-foreground">{evaluacion.comentario}</p>
             )}
 
             {puedeSolicitar && (
-              <Field
-                label={solicitudActiva ? "Nota enviada con tu solicitud" : "Evidencia para solicitar revisión"}
-                hint="Opcional. Resume brevemente qué ya realizaste para subir de nivel."
-              >
+              <Field label={solicitudActiva ? "Nota de tu solicitud" : "Evidencia para revisión"}>
                 <Textarea
                   rows={3}
                   value={notaSolicitud}
                   onChange={e => setNotaSolicitud(e.target.value)}
-                  placeholder="Ejemplo: ya apliqué pruebas Matemáticas y Machover a 4 candidatos operativos"
+                  placeholder="Opcional: qué ya completaste para subir de nivel"
                 />
               </Field>
             )}
           </div>
-        )}
-
-        {p.requiere_autorizacion_siempre && (
-          <p className="flex items-start gap-1.5 text-body-sm text-warning-deep">
-            <BadgeAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-            <span>Este proceso tiene candado permanente: siempre requiere validación del Coordinador.</span>
-          </p>
         )}
 
         <InlineError>{error}</InlineError>
@@ -230,7 +196,7 @@ export function ProcesoPanel({
       {esCoordinador ? (
         <ModalFooter
           onCancel={onClose}
-          confirmLabel={solicitudActiva ? "Validar y guardar" : "Guardar evaluación"}
+          confirmLabel={solicitudActiva ? "Validar y guardar" : "Guardar"}
           confirmIcon={<BadgeCheck aria-hidden="true" />}
           onConfirm={() => void manejarGuardarEvaluacion()}
           saving={guardando}

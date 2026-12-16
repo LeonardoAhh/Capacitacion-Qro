@@ -62,8 +62,21 @@ export function calcularAptitud(empleado: EmpleadoPromocion): AptitudStatus {
     : true
 
   if (cumpleTemporalidad && cumpleCursos && cumpleEvaluacion && cumpleExamen) return "apto"
-  if (cumpleTemporalidad && cumpleCursos && cumpleEvaluacion && !cumpleExamen) return "pendiente_examen"
+  if (cumpleTemporalidad && cumpleCursos && cumpleEvaluacion && !cumpleExamen) {
+    // Ya se le generó un examen en /examenes después de la última captura: solo falta la calificación.
+    const generado = empleado.fechaExamenGenerado
+    const pendienteCalificar = !!generado && generado > fechaIngresoPuesto
+      && (!isExamenValido || generado > (empleado.fechaExamenGuardada ?? ""))
+    return pendienteCalificar ? "examen_aplicado" : "pendiente_examen"
+  }
   return "no_apto"
+}
+
+/** Se puede registrar la promoción cuando solo falta (o ya está) el examen y hay puesto destino. */
+export function puedeRegistrarPromocion(empleado: EmpleadoPromocion): boolean {
+  const aptitud = calcularAptitud(empleado)
+  return !!empleado.regla?.promocionA
+    && (aptitud === "apto" || aptitud === "pendiente_examen" || aptitud === "examen_aplicado")
 }
 
 export function calcularDesbloqueoExamen(empleado: EmpleadoPromocion): Date | null {

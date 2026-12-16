@@ -1,6 +1,6 @@
 // ─── Tipos del dominio de promociones ──────────────────────────────────────
 
-export type AptitudStatus = "apto" | "no_apto" | "pendiente" | "en_revision" | "pendiente_examen" | "bloqueado_examen"
+export type AptitudStatus = "apto" | "no_apto" | "pendiente" | "en_revision" | "pendiente_examen" | "examen_aplicado" | "bloqueado_examen"
 export interface CursoRequerido {
   nombre: string
   completado: boolean
@@ -35,6 +35,8 @@ export interface EmpleadoPromocion {
   turno?: string
   fechaIngresoPuesto: string
   fechaExamenGuardada?: string
+  /** Último examen generado en /examenes (yyyy-mm-dd); la calificación se captura aparte. */
+  fechaExamenGenerado?: string
   calificacionExamen?: number
   intentosExamen?: number
   cursosRequeridos: CursoRequerido[]
@@ -53,22 +55,7 @@ export interface ConfirmarPromocionInput {
   fechaInicio: string
 }
 
-// ─── Interfaces JSON de importación ────────────────────────────────────────
-
-export interface ReglaPromocionJSON {
-  "Puesto Actual": string
-  "Promoción a": string
-  "Temporalidad (meses)": string
-  "Calificación Examen Teorico": string
-  "Cumplimiento Cursos Asigandos": string
-  "Calificación Evaluación Desempeño": string
-}
-
-export interface DatosPromocionJSON {
-  "N.N": string
-  "Fecha Inicio Puesto": string
-  "Desempeño Actual (%)": string
-  "Periodo de Evaluación": string
-  "Última Calificación Examen (%)": string
-  "Intentos de Examen": string
+/** Registro final: el examen va solo si el puesto lo pide. */
+export interface RegistrarPromocionInput extends ConfirmarPromocionInput {
+  examen?: ExamenPromocionInput
 }

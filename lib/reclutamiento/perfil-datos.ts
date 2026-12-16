@@ -179,16 +179,6 @@ export async function responderPreguntaIluo(datos: {
   return Boolean(data)
 }
 
-export async function limpiarRespuestasIluo(userId: string, preguntaIds: string[]): Promise<void> {
-  if (preguntaIds.length === 0) return
-  const { error } = await supabase
-    .from("iluo_respuestas")
-    .delete()
-    .eq("user_id", userId)
-    .in("pregunta_id", preguntaIds)
-  if (error) throw new Error(describeSupabaseError(error, "No se pudieron reiniciar las respuestas"))
-}
-
 export async function guardarCorteIluo(datos: {
   user_id: string
   etapa: EtapaCorte

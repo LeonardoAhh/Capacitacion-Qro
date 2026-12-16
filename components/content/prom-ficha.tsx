@@ -3,6 +3,9 @@
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState } from "react"
 import {
+  ArrowUpRight,
+  Trash2,
+  ClipboardPenLine,
   BookOpen,
   ChartNoAxesColumnIncreasing,
   Circle,
@@ -13,13 +16,21 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { AutoHeight } from "@/components/ui/auto-height"
 import { Badge } from "@/components/ui/badge"
-import { FloatingDetailPanel, type FloatingDetailNavigation } from "@/components/ui/floating-detail-panel"
+import { Cajetin } from "@/components/ui/cajetin"
+import { RecordField } from "@/components/ui/record-field"
+import { ModalBody, ModalFooter } from "@/components/ui/responsive-shell"
+import { FichaLateral } from "@/components/content/ficha-lateral"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { formatPromotionDate } from "@/lib/promociones/dialog-config"
+import { EXAM_DIALOG_COPY, formatPromotionDate, PROMOTION_DIALOG_COPY } from "@/lib/promociones/dialog-config"
 import { getPromotionRowView } from "@/lib/promociones/table-view"
-import type { EmpleadoPromocion } from "@/lib/promociones/types"
-import { calcularDesbloqueoExamen, formatMeses } from "@/lib/promociones/utils"
-import { CriterioRow } from "./prom-shared"
+import type { EmpleadoPromocion, ExamenPromocionInput, RegistrarPromocionInput } from "@/lib/promociones/types"
+import { notify } from "@/lib/notify"
+import { describeSupabaseError } from "@/lib/supabase/errors"
+import { PromRegistrar } from "./prom-registrar"
+import { PromCapturarExamen } from "./prom-capturar-examen"
+import { getUnavailableCategoryLabel } from "@/lib/promociones/table-config"
+import { calcularAptitud, calcularDesbloqueoExamen, formatMeses, isHabilitado, puedeRegistrarPromocion } from "@/lib/promociones/utils"
+import { AptitudBadge, CriterioRow } from "./prom-shared"
 import { Pista } from "@/components/ui/tooltip"
 
 type DetalleSection = "criterios" | "evaluaciones" | "cursos"
@@ -164,30 +175,99 @@ function CursosSection({ empleado }: { empleado: EmpleadoPromocion }) {
 }
 
 /**
- * Detalle de promoción de un empleado en modal lg con pestañas de línea inferior
- * (Criterios, Evaluaciones y Cursos faltantes) y alto animado vía AutoHeight.
+ * Ficha de promoción junto a la tabla (FichaLateral, como Candidatos): resumen en cajetín, pestañas
+ * de Criterios, Evaluaciones y Cursos faltantes, y abajo la acción que sigue. Otra fila la cambia
+ * sin cerrarla.
  */
-export function PromDetalleModal({ empleado, navigation, onClose }: {
-  empleado: EmpleadoPromocion
-  navigation?: FloatingDetailNavigation
+type Vista = "ficha" | "registrar" | "examen" | "borrarExamen"
+
+export function PromFicha({ empleado, open, isReadOnly, onClose, onRegistrar, onGuardarExamen }: {
+  empleado: EmpleadoPromocion | null
+  open: boolean
+  isReadOnly: boolean
   onClose: () => void
+  /** Devuelve true si se guardó. */
+  onRegistrar: (empleado: EmpleadoPromocion, datos: RegistrarPromocionInput) => Promise<boolean>
+  onGuardarExamen: (empleado: EmpleadoPromocion, datos: ExamenPromocionInput) => Promise<void>
 }) {
+  // Mientras la ficha se cierra sigue mostrando al último empleado.
+  const [mostrado, setMostrado] = useState(empleado)
+  if (empleado && empleado !== mostrado) setMostrado(empleado)
   const [section, setSection] = useState<DetalleSection>("criterios")
-  const cursosFaltantes = empleado.cursosRequeridos.filter(curso => !curso.completado).length
-  const heading = empleado.numero ? `Empleado ${empleado.numero}` : nombrePropio(empleado.nombre)
+  const [vista, setVista] = useState<Vista>("ficha")
+  const [borrando, setBorrando] = useState(false)
+  // Cada empleado que se abre parte de su ficha, no de la vista de registro del anterior.
+  const actual = open ? empleado?.id ?? null : null
+  const [abiertoPara, setAbiertoPara] = useState<string | null>(null)
+  if (actual !== abiertoPara) {
+    setAbiertoPara(actual)
+    setVista("ficha")
+  }
+  const e = mostrado
+  if (!e) return <FichaLateral open={false} titulo="Ficha de promoción" onClose={onClose}>{null}</FichaLateral>
+
+  const conCategoria = isHabilitado(e.puesto) || e.regla != null
+  const registrar = conCategoria && puedeRegistrarPromocion(e)
+  const cursosFaltantes = e.cursosRequeridos.filter(curso => !curso.completado).length
+
+  const alResumen = () => setVista("ficha")
+  if (vista === "registrar") {
+    return (
+      <FichaLateral open={open} titulo={PROMOTION_DIALOG_COPY.title} onClose={onClose}>
+        <PromRegistrar empleado={e} isReadOnly={isReadOnly} onAtras={alResumen}
+          onRegistrar={datos => onRegistrar(e, datos)} />
+      </FichaLateral>
+    )
+  }
+  if (vista === "examen") {
+    return (
+      <FichaLateral open={open} titulo={EXAM_DIALOG_COPY.title} onClose={onClose}>
+        <PromCapturarExamen empleado={e} isReadOnly={isReadOnly} onAtras={alResumen}
+          onBorrar={() => setVista("borrarExamen")} onGuardar={datos => onGuardarExamen(e, datos)} />
+      </FichaLateral>
+    )
+  }
+  if (vista === "borrarExamen") {
+    return (
+      <FichaLateral open={open} titulo="¿Eliminar examen?" onClose={onClose}>
+        <ModalBody>
+          <p className="text-body-md text-muted-foreground">
+            Se eliminará la calificación de examen {e.numero ? `del empleado ${e.numero}` : `de ${nombrePropio(e.nombre)}`}. No se puede deshacer.
+          </p>
+        </ModalBody>
+        <ModalFooter onCancel={() => setVista("examen")} cancelLabel="Atrás" confirmLabel="Eliminar" confirmVariant="destructive"
+          saving={borrando} confirmIcon={<Trash2 aria-hidden="true" />}
+          onConfirm={async () => {
+            setBorrando(true)
+            try {
+              await onGuardarExamen(e, { fechaExamen: "", calExamen: null, intentosPrevios: e.intentosExamen, nuevoIntento: false })
+              alResumen()
+            } catch (cause: unknown) {
+              notify.error(describeSupabaseError(cause, EXAM_DIALOG_COPY.deleteError))
+            } finally {
+              setBorrando(false)
+            }
+          }} />
+      </FichaLateral>
+    )
+  }
 
   return (
-    <FloatingDetailPanel
-      title={`Detalle de promoción: ${nombrePropio(empleado.nombre)}`}
-      description="Criterios de promoción, evaluaciones de desempeño y cursos pendientes del empleado."
-      size="md"
-      navigation={navigation ? { ...navigation, showCount: false } : undefined}
-      onClose={onClose}
-      header={<h2 className="truncate text-heading-md text-foreground">{heading}</h2>}
-    >
-      <div className="px-(--card-padding) pb-(--card-padding)">
+    <FichaLateral open={open} titulo={nombrePropio(e.nombre)} onClose={onClose}>
+      <ModalBody className="space-y-4">
+        <Cajetin>
+          <RecordField label="Estado">
+            {conCategoria
+              ? <AptitudBadge status={calcularAptitud(e)} hasta={calcularDesbloqueoExamen(e)} />
+              : <Badge variant="outline" size="sm" className="text-muted-foreground">{getUnavailableCategoryLabel(e.puesto)}</Badge>}
+          </RecordField>
+          <RecordField label="Puesto">{nombrePropio(e.puesto) || null}</RecordField>
+          <RecordField label="Promoción a">{e.regla?.promocionA ? nombrePropio(e.regla.promocionA) : null}</RecordField>
+          <RecordField label="Sección">{e.area ? nombrePropio(e.area) : null}</RecordField>
+        </Cajetin>
+
         <Tabs value={section} onValueChange={value => setSection(value as DetalleSection)}>
-          <TabsList aria-label="Apartados del detalle de promoción">
+          <TabsList aria-label="Apartados de la ficha de promoción">
             <TabsTrigger value="criterios">
               <ListChecks aria-hidden="true" />
               Criterios
@@ -195,34 +275,31 @@ export function PromDetalleModal({ empleado, navigation, onClose }: {
             <TabsTrigger value="evaluaciones">
               <ChartNoAxesColumnIncreasing aria-hidden="true" />
               Evaluaciones
-              {empleado.evaluaciones.length > 0 && (
-                <span className="text-muted-foreground">· {empleado.evaluaciones.length}</span>
-              )}
+              {e.evaluaciones.length > 0 && <span className="text-muted-foreground">· {e.evaluaciones.length}</span>}
             </TabsTrigger>
             <TabsTrigger value="cursos">
               <BookOpen aria-hidden="true" />
               Cursos
-              {cursosFaltantes > 0 && (
-                <span className="text-muted-foreground">· {cursosFaltantes}</span>
-              )}
+              {cursosFaltantes > 0 && <span className="text-muted-foreground">· {cursosFaltantes}</span>}
             </TabsTrigger>
           </TabsList>
 
           <div className="mt-4">
             <AutoHeight>
-              <TabsContent value="criterios" className="mt-0">
-                <CriteriosSection empleado={empleado} />
-              </TabsContent>
-              <TabsContent value="evaluaciones" className="mt-0">
-                <EvaluacionesSection empleado={empleado} />
-              </TabsContent>
-              <TabsContent value="cursos" className="mt-0">
-                <CursosSection empleado={empleado} />
-              </TabsContent>
+              <TabsContent value="criterios" className="mt-0"><CriteriosSection empleado={e} /></TabsContent>
+              <TabsContent value="evaluaciones" className="mt-0"><EvaluacionesSection empleado={e} /></TabsContent>
+              <TabsContent value="cursos" className="mt-0"><CursosSection empleado={e} /></TabsContent>
             </AutoHeight>
           </div>
         </Tabs>
-      </div>
-    </FloatingDetailPanel>
+      </ModalBody>
+      {conCategoria && (
+        <ModalFooter
+          onConfirm={() => setVista(registrar ? "registrar" : "examen")}
+          confirmLabel={registrar ? "Registrar promoción" : "Capturar examen"}
+          confirmIcon={registrar ? <ArrowUpRight aria-hidden="true" /> : <ClipboardPenLine aria-hidden="true" />}
+        />
+      )}
+    </FichaLateral>
   )
 }

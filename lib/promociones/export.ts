@@ -1,14 +1,9 @@
 import { addReportFooter } from "@/lib/pdf-footer"
 import { PRINT_FONT_FAMILY, registerPrintFont } from "@/lib/print-font"
 import type { EmpleadoPromocion, AptitudStatus } from "./types"
-import {
-    calcularAptitud,
-    isHabilitado,
-    mesesEnPuesto,
-    formatMeses,
-    porcentajeCursos,
-    ultimaEvaluacion,
-} from "./utils"
+import { APTITUD_LABEL, getUnavailableCategoryLabel } from "./table-config"
+import { calcularDesbloqueoExamen, formatMeses, isHabilitado } from "./utils"
+import { getPromotionRowView } from "./table-view"
 
 // ─── Paleta de marca ────────────────────────────────────────────────────────
 // Derivada de --primary del tema (hsl 221 62% 55% ≈ azul corporativo).
@@ -47,15 +42,6 @@ const HEX = {
     border: "FFE2E8F0",
 }
 
-const STATUS_LABEL: Record<AptitudStatus, string> = {
-    apto: "Apto",
-    no_apto: "No Apto",
-    pendiente: "Espera",
-    pendiente_examen: "Examen",
-    en_revision: "Revisión",
-    bloqueado_examen: "Penalizado",
-}
-
 export interface ExportMeta {
     filtros?: {
         busqueda?: string
@@ -69,6 +55,7 @@ interface Row {
     puesto: string
     promocionA: string
     departamento: string
+    seccion: string
     temporalidad: string
     cumpleTemp: boolean
     cursos: string
@@ -77,22 +64,20 @@ interface Row {
     cumpleEval: boolean
     examen: string
     cumpleExamen: boolean
-    estado: AptitudStatus
+    /** null: sin categoría para promover (Categoría A o sin categoría), como en la tabla. */
+    estado: AptitudStatus | null
+    estadoTexto: string
 }
 
+/** Mismos criterios que la tabla de Categorías (getPromotionRowView): solo se marca en rojo lo que no cumple. */
 function buildRows(empleados: EmpleadoPromocion[]): Row[] {
     return empleados.map((e) => {
-        const meses = mesesEnPuesto(e.fechaIngresoPuesto)
-        const pct = porcentajeCursos(e.cursosRequeridos)
-        const done = e.cursosRequeridos.filter((c) => c.completado).length
+        const conCategoria = isHabilitado(e.puesto) || e.regla != null
+        const v = getPromotionRowView(e)
+        const regla = conCategoria ? v.regla : undefined
         const total = e.cursosRequeridos.length
-        const evalAct = ultimaEvaluacion(e.evaluaciones)
-        const regla = e.regla
-
-        const minTemp = regla?.minTemporalidadMeses ?? 0
-        const minCursos = regla?.minPorcentajeCursos ?? 0
-        const minEval = regla?.minCalificacionEvaluacion ?? 0
-        const minExamen = regla?.minCalificacionExamen
+        const estado = conCategoria ? v.aptitud : null
+        const hasta = estado === "bloqueado_examen" ? calcularDesbloqueoExamen(e) : null
 
         return {
             numero: e.numero ?? "—",
@@ -100,45 +85,59 @@ function buildRows(empleados: EmpleadoPromocion[]): Row[] {
             puesto: e.puesto,
             promocionA: regla?.promocionA ?? "—",
             departamento: e.departamento || "—",
-            temporalidad: `${formatMeses(meses)} (mín ${formatMeses(minTemp)})`,
-            cumpleTemp: meses >= minTemp,
-            cursos: total > 0 ? `${pct}% (${done}/${total}) · mín ${minCursos}%` : `— · mín ${minCursos}%`,
-            cumpleCursos: pct >= minCursos,
-            evaluacion: evalAct ? `${evalAct.calificacion} · mín ${minEval}` : `— · mín ${minEval}`,
-            cumpleEval: !!evalAct && evalAct.calificacion >= minEval,
-            examen:
-                minExamen != null
-                    ? `${e.calificacionExamen ?? "—"} · mín ${minExamen}`
-                    : "N/A",
-            cumpleExamen:
-                minExamen == null
-                    ? true
-                    : e.calificacionExamen != null && e.calificacionExamen >= minExamen,
-            estado: calcularAptitud(e),
+            seccion: e.area || "—",
+            temporalidad: regla ? `${formatMeses(v.meses)} (mín ${formatMeses(regla.minTemporalidadMeses)})` : "—",
+            cumpleTemp: v.cumpleTemporalidad !== false,
+            cursos: regla
+                ? `${total > 0 ? `${v.porcentajeCompletado}% (${v.cursosCompletados}/${total})` : "—"} · mín ${regla.minPorcentajeCursos}%`
+                : "—",
+            cumpleCursos: v.cumpleCursos !== false,
+            evaluacion: regla ? `${v.evaluacion?.calificacion ?? "—"} · mín ${regla.minCalificacionEvaluacion}` : "—",
+            // Sin evaluación no cumple, igual que en la tabla.
+            cumpleEval: !regla || v.cumpleEvaluacion === true,
+            examen: regla?.minCalificacionExamen != null
+                ? `${e.calificacionExamen ?? "—"} · mín ${regla.minCalificacionExamen}`
+                : regla ? "No aplica" : "—",
+            cumpleExamen: v.cumpleExamen !== false,
+            estado,
+            estadoTexto: estado
+                ? hasta ? `${APTITUD_LABEL[estado]} hasta ${hasta.toLocaleDateString("es-MX", { day: "2-digit", month: "short" })}` : APTITUD_LABEL[estado]
+                : getUnavailableCategoryLabel(e.puesto),
         }
     })
 }
 
-function computeKpis(empleados: EmpleadoPromocion[]) {
-    const habilitados = empleados.filter((e) => isHabilitado(e.puesto))
-    let aptos = 0,
-        noAptos = 0,
-        pendientes = 0,
-        revision = 0
-    for (const emp of habilitados) {
-        const st = calcularAptitud(emp)
-        if (st === "apto") aptos++
-        else if (st === "no_apto") noAptos++
-        else if (st === "pendiente" || st === "pendiente_examen") pendientes++
-        else revision++
+function computeKpis(rows: Row[]) {
+    const cuenta = (...estados: AptitudStatus[]) => rows.filter((r) => r.estado && estados.includes(r.estado)).length
+    return {
+        listos: cuenta("apto"),
+        faltaExamen: cuenta("pendiente_examen", "examen_aplicado"),
+        faltaEvaluacion: cuenta("pendiente"),
+        noCumple: cuenta("no_apto"),
+        penalizados: cuenta("bloqueado_examen"),
+        conCategoria: rows.filter((r) => r.estado !== null).length,
     }
-    return { aptos, noAptos, pendientes, revision, habilitados: habilitados.length, total: empleados.length }
 }
 
-function statusRGB(s: AptitudStatus): [number, number, number] {
+/** Tarjetas de totales: mismos estados que la tabla. */
+function kpiCards(k: ReturnType<typeof computeKpis>) {
+    return [
+        { label: APTITUD_LABEL.apto, value: k.listos, tone: "ok" },
+        { label: "Falta examen o calificación", value: k.faltaExamen, tone: "warn" },
+        { label: APTITUD_LABEL.pendiente, value: k.faltaEvaluacion, tone: "neutral" },
+        { label: APTITUD_LABEL.no_apto, value: k.noCumple, tone: "bad" },
+        { label: APTITUD_LABEL.bloqueado_examen, value: k.penalizados, tone: "bad" },
+    ] as const
+}
+
+const HEADERS = ["#", "Empleado", "Puesto actual", "Promoción a", "Departamento", "Sección", "Temporalidad", "Cursos", "Evaluación", "Examen", "Estado"]
+const TITULO = "Reporte de Categorías"
+const archivo = (ext: string) => `Reporte_Categorias_${new Date().toISOString().slice(0, 10)}.${ext}`
+
+function statusRGB(s: AptitudStatus | null): [number, number, number] {
     if (s === "apto") return BRAND.ok
-    if (s === "no_apto") return BRAND.bad
-    if (s === "pendiente" || s === "pendiente_examen") return BRAND.warn
+    if (s === "no_apto" || s === "bloqueado_examen") return BRAND.bad
+    if (s === "pendiente_examen" || s === "examen_aplicado") return BRAND.warn
     if (s === "en_revision") return BRAND.info
     return BRAND.neutral
 }
@@ -155,7 +154,7 @@ function filtrosTexto(meta?: ExportMeta): string {
     const f = meta?.filtros
     if (!f) return "Todos los registros"
     const partes: string[] = []
-    if (f.estado && f.estado !== "todos") partes.push(`Estado: ${STATUS_LABEL[f.estado as AptitudStatus] ?? f.estado}`)
+    if (f.estado && f.estado !== "todos") partes.push(`Estado: ${APTITUD_LABEL[f.estado as AptitudStatus] ?? f.estado}`)
     if (f.busqueda) partes.push(`Búsqueda: "${f.busqueda}"`)
     return partes.length ? partes.join("  ·  ") : "Todos los registros"
 }
@@ -169,7 +168,7 @@ export async function exportPromocionesPDF(empleados: EmpleadoPromocion[], meta?
         import("jspdf-autotable"),
     ])
     const rows = buildRows(empleados)
-    const kpis = computeKpis(empleados)
+    const kpis = computeKpis(rows)
     const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" })
     await registerPrintFont(doc)
     const pageW = doc.internal.pageSize.getWidth()
@@ -183,7 +182,7 @@ export async function exportPromocionesPDF(empleados: EmpleadoPromocion[], meta?
     doc.setTextColor(255, 255, 255)
     doc.setFont(PRINT_FONT_FAMILY, "bold")
     doc.setFontSize(17)
-    doc.text("Reporte de Promociones", 14, 13)
+    doc.text(TITULO, 14, 13)
     doc.setFont(PRINT_FONT_FAMILY, "normal")
     doc.setFontSize(9.5)
     doc.setTextColor(210, 222, 245)
@@ -192,7 +191,7 @@ export async function exportPromocionesPDF(empleados: EmpleadoPromocion[], meta?
     doc.setFontSize(9)
     doc.setTextColor(225, 232, 245)
     doc.text(`Generado: ${fechaLarga()}`, pageW - 14, 13, { align: "right" })
-    doc.text(`Registros: ${rows.length}`, pageW - 14, 20, { align: "right" })
+    doc.text(`Registros: ${rows.length} · Con categoría: ${kpis.conCategoria}`, pageW - 14, 20, { align: "right" })
 
     // ── Línea de filtros ──────────────────────────────────────────────────────
     doc.setTextColor(...BRAND.sub)
@@ -200,13 +199,7 @@ export async function exportPromocionesPDF(empleados: EmpleadoPromocion[], meta?
     doc.text(`Filtros: ${filtrosTexto(meta)}`, 14, 34)
 
     // ── Tarjetas KPI ──────────────────────────────────────────────────────────
-    const cards: Array<{ label: string; value: number; color: [number, number, number] }> = [
-        { label: "Aptos", value: kpis.aptos, color: BRAND.ok },
-        { label: "No Aptos", value: kpis.noAptos, color: BRAND.bad },
-        { label: "Pendientes", value: kpis.pendientes, color: BRAND.warn },
-        { label: "En Revisión", value: kpis.revision, color: BRAND.neutral },
-        { label: "Habilitados", value: kpis.habilitados, color: BRAND.accent },
-    ]
+    const cards = kpiCards(kpis).map((c) => ({ ...c, color: BRAND[c.tone] }))
     const cardY = 38
     const cardH = 16
     const gap = 4
@@ -231,18 +224,19 @@ export async function exportPromocionesPDF(empleados: EmpleadoPromocion[], meta?
     // ── Tabla ────────────────────────────────────────────────────────────────
     autoTable(doc, {
         startY: cardY + cardH + 6,
-        head: [["#", "Empleado", "Puesto actual", "Promoción a", "Departamento", "Temporalidad", "Cursos", "Evaluación", "Examen", "Estado"]],
+        head: [HEADERS],
         body: rows.map((r) => [
             r.numero,
             r.nombre,
             r.puesto,
             r.promocionA,
             r.departamento,
+            r.seccion,
             r.temporalidad,
             r.cursos,
             r.evaluacion,
             r.examen,
-            STATUS_LABEL[r.estado],
+            r.estadoTexto,
         ]),
         theme: "grid",
         headStyles: {
@@ -266,26 +260,27 @@ export async function exportPromocionesPDF(empleados: EmpleadoPromocion[], meta?
         alternateRowStyles: { fillColor: BRAND.zebra },
         margin: { left: 14, right: 14 },
         columnStyles: {
-            0: { cellWidth: 12, halign: "center" },
-            1: { cellWidth: 40, fontStyle: "bold" },
-            2: { cellWidth: 32 },
-            3: { cellWidth: 30 },
-            4: { cellWidth: 28 },
-            5: { cellWidth: 30 },
-            6: { cellWidth: 31 },
-            7: { cellWidth: 23, halign: "center" },
-            8: { cellWidth: 20, halign: "center" },
-            9: { cellWidth: 21, halign: "center", fontStyle: "bold" },
+            0: { cellWidth: 10, halign: "center" },
+            1: { cellWidth: 36, fontStyle: "bold" },
+            2: { cellWidth: 28 },
+            3: { cellWidth: 28 },
+            4: { cellWidth: 22 },
+            5: { cellWidth: 22 },
+            6: { cellWidth: 27 },
+            7: { cellWidth: 28 },
+            8: { cellWidth: 17, halign: "center" },
+            9: { cellWidth: 16, halign: "center" },
+            10: { cellWidth: 25, halign: "center", fontStyle: "bold" },
         },
         didParseCell: (data) => {
             if (data.section !== "body") return
             const r = rows[data.row.index]
             const col = data.column.index
-            if (col === 5 && !r.cumpleTemp) data.cell.styles.textColor = BRAND.bad
-            if (col === 6 && !r.cumpleCursos) data.cell.styles.textColor = BRAND.bad
-            if (col === 7 && !r.cumpleEval) data.cell.styles.textColor = BRAND.bad
-            if (col === 8 && !r.cumpleExamen) data.cell.styles.textColor = BRAND.bad
-            if (col === 9) {
+            if (col === 6 && !r.cumpleTemp) data.cell.styles.textColor = BRAND.bad
+            if (col === 7 && !r.cumpleCursos) data.cell.styles.textColor = BRAND.bad
+            if (col === 8 && !r.cumpleEval) data.cell.styles.textColor = BRAND.bad
+            if (col === 9 && !r.cumpleExamen) data.cell.styles.textColor = BRAND.bad
+            if (col === 10) {
                 const rgb = statusRGB(r.estado)
                 data.cell.styles.textColor = rgb
             }
@@ -299,7 +294,7 @@ export async function exportPromocionesPDF(empleados: EmpleadoPromocion[], meta?
     })
 
     addReportFooter(doc)
-    doc.save(`Reporte_Promociones_${new Date().toISOString().slice(0, 10)}.pdf`)
+    doc.save(archivo("pdf"))
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -311,23 +306,23 @@ export async function exportPromocionesExcel(empleados: EmpleadoPromocion[], met
     const { saveAs } = await import("file-saver")
 
     const rows = buildRows(empleados)
-    const kpis = computeKpis(empleados)
+    const kpis = computeKpis(rows)
 
     const wb = new ExcelJS.Workbook()
     wb.creator = "Viñoplastic · Planta Querétaro"
     wb.created = new Date()
-    const ws = wb.addWorksheet("Promociones", {
+    const ws = wb.addWorksheet("Categorías", {
         views: [{ state: "frozen", ySplit: 8 }],
         pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
     })
 
-    const COLS = 10
-    const lastCol = String.fromCharCode(64 + COLS) // "J"
+    const COLS = HEADERS.length
+    const lastCol = String.fromCharCode(64 + COLS) // "K"
 
     // ── Título ────────────────────────────────────────────────────────────────
     ws.mergeCells(`A1:${lastCol}1`)
     const t = ws.getCell("A1")
-    t.value = "Reporte de Promociones"
+    t.value = TITULO
     t.font = { name: "Calibri", size: 18, bold: true, color: { argb: HEX.headerText } }
     t.alignment = { vertical: "middle", horizontal: "left", indent: 1 }
     t.fill = { type: "pattern", pattern: "solid", fgColor: { argb: HEX.deep } }
@@ -335,7 +330,7 @@ export async function exportPromocionesExcel(empleados: EmpleadoPromocion[], met
 
     ws.mergeCells(`A2:${lastCol}2`)
     const s = ws.getCell("A2")
-    s.value = `Viñoplastic · Planta Querétaro    —    Generado: ${fechaLarga()}    —    Registros: ${rows.length}`
+    s.value = `Viñoplastic · Planta Querétaro    —    Generado: ${fechaLarga()}    —    Registros: ${rows.length} · Con categoría: ${kpis.conCategoria}`
     s.font = { name: "Calibri", size: 10, color: { argb: "FFD2DEF5" } }
     s.alignment = { vertical: "middle", horizontal: "left", indent: 1 }
     s.fill = { type: "pattern", pattern: "solid", fgColor: { argb: HEX.accent } }
@@ -348,13 +343,7 @@ export async function exportPromocionesExcel(empleados: EmpleadoPromocion[], met
     f.alignment = { vertical: "middle", horizontal: "left", indent: 1 }
 
     // ── KPIs (fila 5) ───────────────────────────────────────────────────────────
-    const kpiDefs: Array<[string, number, string, string]> = [
-        ["Aptos", kpis.aptos, HEX.okFill, HEX.okText],
-        ["No Aptos", kpis.noAptos, HEX.badFill, HEX.badText],
-        ["Pendientes", kpis.pendientes, HEX.warnFill, HEX.warnText],
-        ["En Revisión", kpis.revision, HEX.neutralFill, HEX.neutralText],
-        ["Habilitados", kpis.habilitados, "FFEAF1FB", HEX.accent],
-    ]
+    const kpiDefs: Array<[string, number, string, string]> = kpiCards(kpis).map((c) => [c.label, c.value, HEX[`${c.tone}Fill`], HEX[`${c.tone}Text`]])
     // Cada KPI ocupa 2 columnas (label+valor), distribuidos en A5:J6
     kpiDefs.forEach((k, i) => {
         const c1 = String.fromCharCode(65 + i * 2)
@@ -376,9 +365,8 @@ export async function exportPromocionesExcel(empleados: EmpleadoPromocion[], met
     ws.getRow(6).height = 14
 
     // ── Encabezado de tabla (fila 8) ──────────────────────────────────────────
-    const headers = ["#", "Empleado", "Puesto actual", "Promoción a", "Departamento", "Temporalidad", "Cursos", "Evaluación", "Examen", "Estado"]
     const headerRow = ws.getRow(8)
-    headers.forEach((h, i) => {
+    HEADERS.forEach((h, i) => {
         const cell = headerRow.getCell(i + 1)
         cell.value = h
         cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: HEX.headerText } }
@@ -402,11 +390,12 @@ export async function exportPromocionesExcel(empleados: EmpleadoPromocion[], met
             r.puesto,
             r.promocionA,
             r.departamento,
+            r.seccion,
             r.temporalidad,
             r.cursos,
             r.evaluacion,
             r.examen,
-            STATUS_LABEL[r.estado],
+            r.estadoTexto,
         ]
         values.forEach((v, c) => {
             const cell = row.getCell(c + 1)
@@ -414,8 +403,8 @@ export async function exportPromocionesExcel(empleados: EmpleadoPromocion[], met
             cell.font = { name: "Calibri", size: 10, color: { argb: HEX.title } }
             cell.alignment = {
                 vertical: "middle",
-                horizontal: c === 0 || c >= 7 ? "center" : "left",
-                indent: c === 0 || c >= 7 ? 0 : 1,
+                horizontal: c === 0 || c >= 8 ? "center" : "left",
+                indent: c === 0 || c >= 8 ? 0 : 1,
                 wrapText: c === 1 || c === 2,
             }
             cell.border = border
@@ -427,29 +416,30 @@ export async function exportPromocionesExcel(empleados: EmpleadoPromocion[], met
         const flag = (col: number, ok: boolean) => {
             if (!ok) row.getCell(col).font = { name: "Calibri", size: 10, bold: true, color: { argb: HEX.badText } }
         }
-        flag(6, r.cumpleTemp)
-        flag(7, r.cumpleCursos)
-        flag(8, r.cumpleEval)
-        flag(9, r.cumpleExamen)
+        flag(7, r.cumpleTemp)
+        flag(8, r.cumpleCursos)
+        flag(9, r.cumpleEval)
+        flag(10, r.cumpleExamen)
 
         // Estado con relleno y texto de color (badge)
-        const estadoCell = row.getCell(10)
+        const estadoCell = row.getCell(11)
         const map: Record<AptitudStatus, [string, string]> = {
             apto: [HEX.okFill, HEX.okText],
             no_apto: [HEX.badFill, HEX.badText],
             pendiente: [HEX.neutralFill, HEX.neutralText],
             pendiente_examen: [HEX.warnFill, HEX.warnText],
+            examen_aplicado: [HEX.warnFill, HEX.warnText],
             en_revision: [HEX.infoFill, HEX.infoText],
             bloqueado_examen: [HEX.badFill, HEX.badText],
         }
-        const [fill, text] = map[r.estado]
+        const [fill, text] = r.estado ? map[r.estado] : [HEX.neutralFill, HEX.neutralText]
         estadoCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fill } }
         estadoCell.font = { name: "Calibri", size: 10, bold: true, color: { argb: text } }
         row.height = 18
     })
 
     // ── Anchos + autofiltro ───────────────────────────────────────────────────
-    const widths = [6, 30, 26, 22, 24, 26, 24, 16, 14, 14]
+    const widths = [6, 30, 26, 22, 20, 20, 26, 24, 16, 14, 22]
     widths.forEach((w, i) => {
         ws.getColumn(i + 1).width = w
     })
@@ -458,6 +448,6 @@ export async function exportPromocionesExcel(empleados: EmpleadoPromocion[], met
     const buffer = await wb.xlsx.writeBuffer()
     saveAs(
         new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
-        `Reporte_Promociones_${new Date().toISOString().slice(0, 10)}.xlsx`,
+        archivo("xlsx"),
     )
 }

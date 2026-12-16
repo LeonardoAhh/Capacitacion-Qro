@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 export default function PromocionesPage() {
   return (
     <Dashboard
+      fullWidth
       content={<PromocionesClient />}
     />
   )

@@ -4,21 +4,26 @@ import { BadgeCheck, BadgeAlert } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import type { BadgeProps } from "@/components/ui/badge"
 import type { AptitudStatus } from "@/lib/promociones/types"
+import { APTITUD_LABEL } from "@/lib/promociones/table-config"
 import { PROMOTION_ICON } from "@/lib/promociones/icon-styles"
 
-const aptitudCfg: Record<AptitudStatus, { label: string; variant: NonNullable<BadgeProps["variant"]> }> = {
-  apto: { label: "Apto", variant: "success" },
-  no_apto: { label: "No Apto", variant: "destructive" },
-  pendiente: { label: "Espera", variant: "secondary" },
-  pendiente_examen: { label: "Examen", variant: "warning" },
-  en_revision: { label: "Revisión", variant: "info" },
-  bloqueado_examen: { label: "Penalizado", variant: "destructive" },
+const aptitudVariant: Record<AptitudStatus, NonNullable<BadgeProps["variant"]>> = {
+  apto: "success",
+  no_apto: "destructive",
+  pendiente: "secondary",
+  pendiente_examen: "warning",
+  examen_aplicado: "warning",
+  en_revision: "info",
+  bloqueado_examen: "destructive",
 }
 
-export function AptitudBadge({ status }: { status: AptitudStatus }) {
-  const cfg = aptitudCfg[status]
+/** `hasta`: fecha en que puede volver a presentar, solo para Penalizado. */
+export function AptitudBadge({ status, hasta }: { status: AptitudStatus; hasta?: Date | null }) {
+  const label = status === "bloqueado_examen" && hasta
+    ? `${APTITUD_LABEL.bloqueado_examen} hasta ${hasta.toLocaleDateString("es-MX", { day: "2-digit", month: "short" })}`
+    : APTITUD_LABEL[status]
   return (
-    <Badge variant={cfg.variant} size="sm">{cfg.label}</Badge>
+    <Badge variant={aptitudVariant[status]} size="sm">{label}</Badge>
   )
 }
 

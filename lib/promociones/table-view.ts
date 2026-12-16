@@ -1,10 +1,30 @@
 import type { EmpleadoPromocion } from "./types"
+import { APTITUD_LABEL } from "./table-config"
 import {
   calcularAptitud,
   mesesEnPuesto,
   porcentajeCursos,
   ultimaEvaluacion,
 } from "./utils"
+
+/** Valor con el que ordena cada columna de Categorías; null va al final. */
+export function getPromotionSortValue(empleado: EmpleadoPromocion, columnId: string): string | number | null {
+  switch (columnId) {
+    case "empleado": return empleado.nombre.toLowerCase()
+    case "puesto": return empleado.puesto.toLowerCase() || null
+    case "departamento": return empleado.departamento.toLowerCase() || null
+    case "seccion": return empleado.area?.toLowerCase() || null
+    case "temporalidad": return mesesEnPuesto(empleado.fechaIngresoPuesto)
+    case "cursos": return porcentajeCursos(empleado.cursosRequeridos)
+    case "desempeno": return ultimaEvaluacion(empleado.evaluaciones)?.calificacion ?? null
+    case "examen": return empleado.calificacionExamen ?? null
+    // En el orden de los estados: primero quien está listo para promover.
+    case "estado": return ESTADOS_ORDEN.indexOf(calcularAptitud(empleado))
+    default: return null
+  }
+}
+
+const ESTADOS_ORDEN = Object.keys(APTITUD_LABEL)
 
 export function getPromotionRowView(empleado: EmpleadoPromocion) {
   const regla = empleado.regla

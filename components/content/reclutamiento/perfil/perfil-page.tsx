@@ -14,15 +14,13 @@ import { Button } from "@/components/ui/button"
 import { Card, CardHeader } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ErrorState } from "@/components/ui/error-state"
-import { Progress } from "@/components/ui/progress"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { SectionTitle } from "@/components/ui/section-title"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SkeletonList } from "@/components/ui/skeleton"
-import { SummaryStrip, type SummaryItem } from "@/components/ui/summary-strip"
 import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Pista } from "@/components/ui/tooltip"
-import { formatFechaCorta } from "@/lib/fechas"
 import { useRole, useUser } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
@@ -55,7 +53,6 @@ import {
   guardarPreguntaIluo,
   guardarProcesoIluo,
   guardarPruebaIluo,
-  limpiarRespuestasIluo,
   responderPreguntaIluo,
   solicitarRevisionIluo,
   type DatosLineaRoja,
@@ -215,19 +212,6 @@ export function PerfilPage() {
     }
   }
 
-  async function manejarReiniciarExamen(preguntaIds: string[]) {
-    if (!userIdActivo) return
-    try {
-      await limpiarRespuestasIluo(userIdActivo, preguntaIds)
-      notify.success("Respuestas reiniciadas")
-      await cargar()
-    } catch (err) {
-      notify.error("No se pudieron reiniciar las respuestas", {
-        description: err instanceof Error ? err.message : undefined,
-      })
-    }
-  }
-
   async function manejarGuardarCorte(corte: {
     etapa: EtapaCorte
     completado: boolean
@@ -323,33 +307,6 @@ export function PerfilPage() {
     )
   }
 
-  const summaryItems: SummaryItem[] = [
-    {
-      label: "En meta de etapa",
-      value: resumen.cumplidos,
-      detail: `${resumen.porcentaje}% de ${resumen.total} procesos`,
-      tone: resumen.porcentaje >= 80 ? "text-success" : undefined,
-    },
-    {
-      label: "Sin autorización",
-      value: resumen.sinAutorizacion,
-      detail: "Nivel U u O (autónomo)",
-      tone: resumen.sinAutorizacion > 0 ? "text-success" : undefined,
-    },
-    {
-      label: "Con autorización",
-      value: resumen.conAutorizacion,
-      detail: `Nivel L · ${resumen.enInduccionOSinEvaluar} en inducción`,
-      tone: resumen.conAutorizacion > 0 ? "text-warning-deep" : undefined,
-    },
-    {
-      label: "Por revisar",
-      value: resumen.solicitudesPendientes,
-      detail: resumen.solicitudesPendientes > 0 ? "Solicitudes del analista" : "Sin solicitudes abiertas",
-      tone: resumen.solicitudesPendientes > 0 ? "text-primary-text" : undefined,
-    },
-  ]
-
   const procesosFiltrados = procesosAplicables.filter(proceso => {
     const ev = evaluacionesMap.get(proceso.id)
     if (filtroMatriz === "solicitudes") return Boolean(ev?.solicitud_revision)
@@ -375,7 +332,6 @@ export function PerfilPage() {
   const contenidoPrincipal = (
     <div className="space-y-4">
       {apartadoActivo !== "catalogo" && usuarioActivo && (
-        <>
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
               {esCoordinador ? (
@@ -387,11 +343,10 @@ export function PerfilPage() {
                     {datos.usuarios.map(u => {
                       const sol = datos.evaluaciones.filter(ev => ev.user_id === u.user_id && ev.solicitud_revision).length
                       const nombre = nombrePropio(nombreUsuarioPerfil(u))
-                      const num = u.numero_empleado ? ` · #${u.numero_empleado}` : ""
                       const sufijoSol = sol > 0 ? ` (${sol})` : ""
                       return (
                         <SelectItem key={u.user_id} value={u.user_id}>
-                          {`${nombre}${num}${sufijoSol}`}
+                          {`${nombre}${sufijoSol}`}
                         </SelectItem>
                       )
                     })}
@@ -403,54 +358,32 @@ export function PerfilPage() {
                 </h2>
               )}
 
-              <p className="text-body-sm text-muted-foreground">
-                {[
-                  usuarioActivo.numero_empleado,
-                  usuarioActivo.puesto ? nombrePropio(usuarioActivo.puesto) : "Sin puesto en Plantilla",
-                ].filter(Boolean).join(" · ")}
-              </p>
+              {usuarioActivo.puesto && (
+                <p className="text-body-sm text-muted-foreground">
+                  {nombrePropio(usuarioActivo.puesto)}
+                </p>
+              )}
             </div>
 
             <Badge variant={resumen.etapa === "consolidado" ? "success" : "info"} size="sm" className="self-start sm:self-auto">
               {etiquetaEtapaActual(resumen.etapa, resumen.dias)}
             </Badge>
           </div>
-
-          <SummaryStrip
-            items={summaryItems}
-            header={
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm">
-                  <span className="text-muted-foreground">
-                    {usuarioActivo.fecha_ingreso
-                      ? `Ingreso en Plantilla: ${formatFechaCorta(usuarioActivo.fecha_ingreso)} · Meta del periodo actual`
-                      : usuarioActivo.numero_empleado
-                        ? "El empleado vinculado no tiene fecha de ingreso capturada en Plantilla"
-                        : "Vincula el número de empleado de esta cuenta en Ajustes para cargar su puesto y fecha de ingreso"}
-                  </span>
-                  <span className="font-medium text-foreground">{resumen.porcentaje}%</span>
-                </div>
-                <Progress value={resumen.porcentaje} aria-label={`Avance de etapa: ${resumen.porcentaje}%`} />
-              </div>
-            }
-          />
-        </>
       )}
 
       {apartadoActivo === "matriz" && (
         <div className="space-y-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <Select value={filtroMatriz} onValueChange={v => setFiltroMatriz(v as FiltroMatriz)}>
-              <SelectTrigger aria-label="Filtrar procesos" size="sm" className="w-full sm:w-60">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="todos">Todos los procesos ({procesosAplicables.length})</SelectItem>
-                <SelectItem value="solicitudes">Con solicitud de revisión ({resumen.solicitudesPendientes})</SelectItem>
-                <SelectItem value="pendientes">Pendientes de meta ({resumen.total - resumen.cumplidos})</SelectItem>
-                <SelectItem value="autonomos">Sin autorización ({resumen.sinAutorizacion})</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-full overflow-x-auto">
+              <Tabs value={filtroMatriz} onValueChange={v => setFiltroMatriz(v as FiltroMatriz)}>
+                <TabsList>
+                  <TabsTrigger value="todos">{`Todos (${procesosAplicables.length})`}</TabsTrigger>
+                  <TabsTrigger value="pendientes">{`Pendientes (${resumen.total - resumen.cumplidos})`}</TabsTrigger>
+                  <TabsTrigger value="autonomos">{`Sin autorización (${resumen.sinAutorizacion})`}</TabsTrigger>
+                  <TabsTrigger value="solicitudes">{`Solicitudes (${resumen.solicitudesPendientes})`}</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
 
             <p className="text-body-sm text-muted-foreground">
               {esCoordinador
@@ -574,7 +507,6 @@ export function PerfilPage() {
           puedeResponder={puedeResponderExamen}
           mostrarClave={esCoordinador && !esSuPropioPerfil}
           onResponder={manejarResponderPregunta}
-          onReiniciar={manejarReiniciarExamen}
         />
       )}
 

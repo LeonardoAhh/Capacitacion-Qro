@@ -1,12 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowRight, BadgeAlert, BadgeCheck, RotateCcw } from "lucide-react"
+import { ArrowRight, BadgeAlert, BadgeCheck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { CompactPager } from "@/components/ui/compact-pager"
-import { confirm } from "@/components/ui/confirm-dialog"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Progress } from "@/components/ui/progress"
 import { SectionTitle } from "@/components/ui/section-title"
@@ -34,7 +33,6 @@ export function EvaluacionVista({
   puedeResponder,
   mostrarClave,
   onResponder,
-  onReiniciar,
 }: {
   preguntas: readonly IluoPregunta[]
   respuestas: ReadonlyMap<string, IluoRespuesta>
@@ -42,13 +40,11 @@ export function EvaluacionVista({
   puedeResponder: boolean
   mostrarClave: boolean
   onResponder: (preguntaId: string, opcion: number) => Promise<void>
-  onReiniciar: (preguntaIds: string[]) => Promise<void>
 }) {
   const [filtro, setFiltro] = useState<FiltroEtapa>("todas")
   const [indice, setIndice] = useState(0)
   const [verResumen, setVerResumen] = useState(false)
   const [enviandoId, setEnviandoId] = useState<string | null>(null)
-  const [reiniciando, setReiniciando] = useState(false)
 
   const activas = preguntas.filter(q => q.activo)
   const visibles = filtro === "todas"
@@ -80,26 +76,6 @@ export function EvaluacionVista({
     }
   }
 
-  async function pedirReinicio() {
-    const ids = visibles.filter(q => respuestas.has(q.id)).map(q => q.id)
-    if (ids.length === 0) return
-    const ok = await confirm({
-      title: "¿Reiniciar respuestas?",
-      description: `Se borrarán ${ids.length} ${ids.length === 1 ? "respuesta registrada" : "respuestas registradas"} de esta vista para volver a presentar las preguntas. No se puede deshacer.`,
-      confirmLabel: "Reiniciar",
-      tone: "destructive",
-    })
-    if (!ok) return
-    setReiniciando(true)
-    try {
-      await onReiniciar(ids)
-      setIndice(0)
-      setVerResumen(false)
-    } finally {
-      setReiniciando(false)
-    }
-  }
-
   function abrirPregunta(nuevoIndice: number) {
     setIndice(nuevoIndice)
     setVerResumen(false)
@@ -123,34 +99,17 @@ export function EvaluacionVista({
           </TabsList>
         </Tabs>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {resumen.respondidas > 0 && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="flex-1 sm:flex-none"
-              onClick={() => setVerResumen(v => !v)}
-            >
-              {verResumen ? "Volver a preguntas" : `Ver resumen (${resumen.porcentaje}%)`}
-            </Button>
-          )}
-
-          {esCoordinador && resumen.respondidas > 0 && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              destructive
-              loading={reiniciando}
-              className="flex-1 sm:flex-none"
-              onClick={() => void pedirReinicio()}
-            >
-              <RotateCcw aria-hidden="true" />
-              Reiniciar
-            </Button>
-          )}
-        </div>
+        {resumen.respondidas > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="w-full sm:w-auto"
+            onClick={() => setVerResumen(v => !v)}
+          >
+            {verResumen ? "Volver a preguntas" : "Ver resumen"}
+          </Button>
+        )}
       </div>
 
       {visibles.length === 0 ? (
@@ -220,7 +179,7 @@ export function EvaluacionVista({
           <CardHeader divided className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-body-sm text-muted-foreground">
-                {`Pregunta ${indiceSeguro + 1} de ${visibles.length} · ${ETIQUETA_ETAPA[actual.etapa]} · ${ETIQUETA_BLOQUE[actual.bloque]}`}
+                {`${ETIQUETA_ETAPA[actual.etapa]} · ${ETIQUETA_BLOQUE[actual.bloque]}`}
               </p>
               {respActual ? (
                 <Badge variant={respActual.es_correcta ? "success" : "destructive"} size="sm">

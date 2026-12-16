@@ -107,6 +107,7 @@ async function fetchPromocionesDataset(): Promise<EmpleadoPromocion[]> {
     posCourses,
     empCourses,
     evalsDesempeno,
+    examenesGenerados,
   ] = await Promise.all([
     fetchAllRows<{
       id: string
@@ -173,6 +174,13 @@ async function fetchPromocionesDataset(): Promise<EmpleadoPromocion[]> {
       supabase
         .from("evaluaciones_desempeno")
         .select("numero_empleado, periodo, calificacion_final, created_at", withCount ? { count: "exact" } : undefined)
+        .order("id")
+        .range(from, to)
+    ),
+    fetchAllRows<{ empleado_id: string; created_at: string }>((from, to, withCount) =>
+      supabase
+        .from("historial_examenes")
+        .select("empleado_id, created_at", withCount ? { count: "exact" } : undefined)
         .order("id")
         .range(from, to)
     ),
@@ -273,7 +281,14 @@ async function fetchPromocionesDataset(): Promise<EmpleadoPromocion[]> {
     })
   }
 
-  const todayIso = new Date().toISOString().split("T")[0]
+  // Fecha local del último examen generado por empleado.
+  const examenGeneradoMap = new Map<string, string>()
+  for (const ex of examenesGenerados) {
+    const d = new Date(ex.created_at)
+    const fecha = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+    const previa = examenGeneradoMap.get(ex.empleado_id)
+    if (!previa || fecha > previa) examenGeneradoMap.set(ex.empleado_id, fecha)
+  }
 
   return employeesData.map((emp) => {
     const datos = emp.numero ? datosMap.get(String(emp.numero)) : undefined
@@ -297,14 +312,6 @@ async function fetchPromocionesDataset(): Promise<EmpleadoPromocion[]> {
 
     const evaluaciones = emp.numero ? [...(evalsMap.get(String(emp.numero)) ?? [])] : []
 
-    if (datos && datos.desempeño_actual != null) {
-      evaluaciones.push({
-        fecha: datos.updated_at ? String(datos.updated_at).split("T")[0] : todayIso,
-        calificacion: Number(datos.desempeño_actual),
-        periodo: datos.periodo_evaluacion ? String(datos.periodo_evaluacion) : undefined,
-      })
-    }
-
     return {
       id:               emp.id,
       numero:           emp.numero ?? undefined,
@@ -315,6 +322,7 @@ async function fetchPromocionesDataset(): Promise<EmpleadoPromocion[]> {
       turno:            emp.turno ?? undefined,
       fechaIngresoPuesto: String(datos?.fecha_inicio_puesto ?? emp.fecha_ingreso ?? ""),
       fechaExamenGuardada: datos?.fecha_examen ? String(datos.fecha_examen) : undefined,
+      fechaExamenGenerado: examenGeneradoMap.get(emp.id),
       calificacionExamen: datos?.ultima_calificacion_examen != null
         ? Number(datos.ultima_calificacion_examen)
         : undefined,
