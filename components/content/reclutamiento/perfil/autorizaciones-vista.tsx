@@ -6,144 +6,21 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/empty-state"
 import { SectionTitle } from "@/components/ui/section-title"
 import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import {
-  ETIQUETA_BLOQUE,
-  permisoDeProceso,
-  type IluoEvaluacion,
-  type IluoLineaRoja,
-  type IluoProceso,
-  type IluoPrueba,
-  type IluoReglaOperativa,
-} from "@/lib/reclutamiento/perfil"
+import type { IluoLineaRoja, IluoPrueba } from "@/lib/reclutamiento/perfil"
 
+/** Lo que siempre pide autorización (líneas rojas) y qué pruebas aplica cada perfil. */
 export function AutorizacionesVista({
-  procesos,
-  evaluaciones,
   lineasRojas,
   pruebas,
-  reglasOperativas,
-  onAbrirProceso,
 }: {
-  procesos: readonly IluoProceso[]
-  evaluaciones: ReadonlyMap<string, IluoEvaluacion>
   lineasRojas: readonly IluoLineaRoja[]
   pruebas: readonly IluoPrueba[]
-  reglasOperativas: readonly IluoReglaOperativa[]
-  onAbrirProceso: (proceso: IluoProceso) => void
 }) {
-  const sinAutorizacion: Array<{ proceso: IluoProceso; nivel: "U" | "O" }> = []
-  const conAutorizacion: Array<{ proceso: IluoProceso; etiqueta: string }> = []
-  const enInduccion: Array<{ proceso: IluoProceso; etiqueta: string }> = []
-
-  for (const proceso of procesos) {
-    const nivel = evaluaciones.get(proceso.id)?.nivel ?? null
-    const permiso = permisoDeProceso(proceso, nivel)
-    if (permiso.tipo === "sin_autorizacion" || permiso.tipo === "entrena") {
-      sinAutorizacion.push({ proceso, nivel: nivel === "O" ? "O" : "U" })
-    } else if (permiso.tipo === "con_autorizacion") {
-      conAutorizacion.push({ proceso, etiqueta: permiso.etiqueta })
-    } else {
-      enInduccion.push({ proceso, etiqueta: permiso.etiqueta })
-    }
-  }
-
   const reglasActivas = lineasRojas.filter(r => r.activo)
   const pruebasActivas = pruebas.filter(p => p.activo)
-  const ritmoActivo = reglasOperativas.filter(r => r.activo)
-  const hayPendientes = conAutorizacion.length + enInduccion.length > 0
 
   return (
-    <div className="@container space-y-4">
-      <div className={hayPendientes ? "grid gap-4 @6xl:grid-cols-2" : "grid gap-4"}>
-        <Card className="overflow-hidden">
-          <CardHeader divided>
-            <SectionTitle as="h3" count={sinAutorizacion.length}>
-              Puedes ejecutar sin autorización
-            </SectionTitle>
-            <p className="text-body-sm text-muted-foreground">
-              Procesos en nivel U u O validados para operar de principio a fin respetando tiempos compromiso y líneas rojas.
-            </p>
-          </CardHeader>
-          <CardContent className="p-0">
-            {sinAutorizacion.length === 0 ? (
-              <EmptyState
-                size="sm"
-                className="rounded-none border-0"
-                title="Aún sin procesos en autonomía"
-                description="Conforme el Coordinador valide nivel U u O en la matriz ILUO, aparecerán listados aquí."
-              />
-            ) : (
-              <ul className="divide-y">
-                {sinAutorizacion.map(({ proceso, nivel }) => (
-                  <li key={proceso.id}>
-                    <button
-                      type="button"
-                      onClick={() => onAbrirProceso(proceso)}
-                      className="flex min-h-11 w-full items-center justify-between gap-3 px-(--card-padding) py-2.5 text-left transition-colors duration-(--motion-fast-duration) hover:bg-row-hover"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-body-md text-foreground">{proceso.nombre}</span>
-                        <span className="block text-body-sm text-muted-foreground">{ETIQUETA_BLOQUE[proceso.bloque]}</span>
-                      </span>
-                      <Badge variant={nivel === "O" ? "info" : "success"} size="sm">
-                        {nivel === "O" ? "O · Entrena" : "U · Autónomo"}
-                      </Badge>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-
-        {hayPendientes && (
-          <Card className="overflow-hidden">
-            <CardHeader divided>
-              <SectionTitle as="h3" count={conAutorizacion.length + enInduccion.length}>
-                Requieren visto bueno o supervisión
-              </SectionTitle>
-              <p className="text-body-sm text-muted-foreground">
-                En nivel L ejecutas con revisión previa del Coordinador; en nivel I o sin evaluar solo observas y practicas.
-              </p>
-            </CardHeader>
-            <CardContent className="p-0">
-              <ul className="divide-y">
-                {conAutorizacion.map(({ proceso, etiqueta }) => (
-                  <li key={proceso.id}>
-                    <button
-                      type="button"
-                      onClick={() => onAbrirProceso(proceso)}
-                      className="flex min-h-11 w-full items-center justify-between gap-3 px-(--card-padding) py-2.5 text-left transition-colors duration-(--motion-fast-duration) hover:bg-row-hover"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-body-md text-foreground">{proceso.nombre}</span>
-                        <span className="block text-body-sm text-muted-foreground">{ETIQUETA_BLOQUE[proceso.bloque]}</span>
-                      </span>
-                      <Badge variant="warning" size="sm">{etiqueta}</Badge>
-                    </button>
-                  </li>
-                ))}
-                {enInduccion.map(({ proceso, etiqueta }) => (
-                  <li key={proceso.id}>
-                    <button
-                      type="button"
-                      onClick={() => onAbrirProceso(proceso)}
-                      className="flex min-h-11 w-full items-center justify-between gap-3 px-(--card-padding) py-2.5 text-left transition-colors duration-(--motion-fast-duration) hover:bg-row-hover"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-body-md text-foreground">{proceso.nombre}</span>
-                        <span className="block text-body-sm text-muted-foreground">{ETIQUETA_BLOQUE[proceso.bloque]}</span>
-                      </span>
-                      <Badge variant="outline" size="sm">{etiqueta}</Badge>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-
+    <div className="space-y-4">
       <Card className="overflow-hidden">
         <CardHeader divided>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -182,23 +59,12 @@ export function AutorizacionesVista({
 
       <Card className="overflow-hidden">
         <CardHeader divided>
-          <SectionTitle as="h3">Guía operativa y batería psicométrica</SectionTitle>
+          <SectionTitle as="h3">Batería psicométrica</SectionTitle>
           <p className="text-body-sm text-muted-foreground">
             Operativos solo presentan Matemáticas y Machover; administrativos, técnicos, jefes y gerencias presentan la batería completa.
           </p>
         </CardHeader>
         <CardContent className="space-y-4 pt-(--card-padding)">
-          {ritmoActivo.length > 0 && (
-            <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {ritmoActivo.map(dato => (
-                <div key={dato.id} className="rounded-md border px-3 py-2.5">
-                  <dt className="text-eyebrow uppercase text-muted-foreground">{dato.titulo}</dt>
-                  <dd className="mt-0.5 text-label-sm text-foreground">{dato.valor}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-
           <div className="overflow-hidden rounded-md border">
             <Table>
               <TableHeader>

@@ -217,7 +217,8 @@ export function etapaActualDe(fechaIngreso: string | null, hoy: string = hoyISO(
 
 export function etiquetaEtapaActual(etapa: EtapaActual, dias: number | null): string {
   if (dias === null) return "Sin fecha de ingreso"
-  if (etapa === "consolidado") return `Consolidado (${dias} días)`
+  // Pasados los 90 días el conteo ya no dice nada.
+  if (etapa === "consolidado") return "Consolidado"
   return `${ETIQUETA_ETAPA[etapa]} (día ${dias})`
 }
 

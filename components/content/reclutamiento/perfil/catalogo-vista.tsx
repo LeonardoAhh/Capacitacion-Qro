@@ -371,9 +371,8 @@ export function CatalogoVista({
 
             <Card className="overflow-hidden">
               <CardHeader divided>
-                <SectionTitle as="h3" count={procesosOrdenados.length}>Catálogo editable de procesos</SectionTitle>
                 <p className="text-body-sm text-muted-foreground">
-                  Los cambios se aplican de inmediato a todos los analistas sin desplegar código.
+                  Los cambios aplican de inmediato a todos los analistas.
                 </p>
               </CardHeader>
               <Table>
@@ -382,24 +381,24 @@ export function CatalogoVista({
                     <TableHead>Proceso</TableHead>
                     <TableHead className="hidden w-32 md:table-cell">Alcance</TableHead>
                     <TableHead className="hidden w-32 sm:table-cell">Metas 30/60/90</TableHead>
-                    <TableHead className="hidden w-24 md:table-cell">Estado</TableHead>
                     <TableHead className="w-24 text-right">Acciones</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {procesosOrdenados.length === 0 ? (
-                    <TableEmptyRow colSpan={5}>Sin procesos registrados. Usa Agregar proceso para crear el primero.</TableEmptyRow>
+                    <TableEmptyRow colSpan={4}>Sin procesos registrados. Usa Agregar proceso para crear el primero.</TableEmptyRow>
                   ) : (
                     procesosOrdenados.map(item => (
                       <TableRow key={item.id}>
                         <TableCell>
-                          <span className="block font-medium text-foreground">{item.nombre}</span>
+                          {/* Estado solo cuando está inactivo: activo es lo normal. */}
+                          <span className="block font-medium text-foreground">{item.nombre}{!item.activo && <Badge variant="outline" size="sm" className="ml-2 align-middle">Inactivo</Badge>}</span>
                           <span className="block text-body-sm text-muted-foreground">
                             {ETIQUETA_BLOQUE[item.bloque]}
                             {item.requiere_autorizacion_siempre ? " · Siempre con autorización" : ""}
                           </span>
                           <span className="mt-1 block text-body-sm text-muted-foreground sm:hidden">
-                            {`${ETIQUETA_ALCANCE[item.alcance]} · Metas ${item.meta_30}/${item.meta_60}/${item.meta_90}${item.activo ? "" : " · Inactivo"}`}
+                            {`${ETIQUETA_ALCANCE[item.alcance]} · Metas ${item.meta_30}/${item.meta_60}/${item.meta_90}`}
                           </span>
                         </TableCell>
                         <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
@@ -407,11 +406,6 @@ export function CatalogoVista({
                         </TableCell>
                         <TableCell className="hidden whitespace-nowrap font-medium text-foreground sm:table-cell">
                           {`${item.meta_30} / ${item.meta_60} / ${item.meta_90}`}
-                        </TableCell>
-                        <TableCell className="hidden whitespace-nowrap md:table-cell">
-                          <Badge variant={item.activo ? "success" : "outline"} size="sm">
-                            {item.activo ? "Activo" : "Inactivo"}
-                          </Badge>
                         </TableCell>
                         <TableCell className="py-0 text-right">
                           <div className="inline-flex items-center justify-end gap-1">
@@ -468,18 +462,17 @@ export function CatalogoVista({
                   <TableRow>
                     <TableHead>Pregunta</TableHead>
                     <TableHead className="hidden w-28 sm:table-cell">Etapa</TableHead>
-                    <TableHead className="hidden w-24 md:table-cell">Estado</TableHead>
                     <TableHead className="w-24 text-right">Acciones</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {preguntas.length === 0 ? (
-                    <TableEmptyRow colSpan={4}>Sin preguntas registradas. Usa Agregar pregunta para crear la primera.</TableEmptyRow>
+                    <TableEmptyRow colSpan={3}>Sin preguntas registradas. Usa Agregar pregunta para crear la primera.</TableEmptyRow>
                   ) : (
                     preguntas.map(item => (
                       <TableRow key={item.id}>
                         <TableCell>
-                          <span className="block font-medium text-foreground">{item.pregunta}</span>
+                          <span className="block font-medium text-foreground">{item.pregunta}{!item.activo && <Badge variant="outline" size="sm" className="ml-2 align-middle">Inactiva</Badge>}</span>
                           <span className="block text-body-sm text-muted-foreground">
                             {ETIQUETA_BLOQUE[item.bloque]}
                             <span className="sm:hidden">{` · ${ETIQUETA_ETAPA[item.etapa]}`}</span>
@@ -487,11 +480,6 @@ export function CatalogoVista({
                         </TableCell>
                         <TableCell className="hidden whitespace-nowrap text-muted-foreground sm:table-cell">
                           {`${item.etapa} días`}
-                        </TableCell>
-                        <TableCell className="hidden whitespace-nowrap md:table-cell">
-                          <Badge variant={item.activo ? "success" : "outline"} size="sm">
-                            {item.activo ? "Activa" : "Inactiva"}
-                          </Badge>
                         </TableCell>
                         <TableCell className="py-0 text-right">
                           <div className="inline-flex items-center justify-end gap-1">
@@ -547,24 +535,18 @@ export function CatalogoVista({
                 <TableHeader>
                   <TableRow>
                     <TableHead>Regla</TableHead>
-                    <TableHead className="hidden w-28 sm:table-cell">Estado</TableHead>
                     <TableHead className="w-24 text-right">Acciones</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {lineasRojas.length === 0 ? (
-                    <TableEmptyRow colSpan={3}>Sin líneas rojas. Usa Agregar línea roja para registrar la primera.</TableEmptyRow>
+                    <TableEmptyRow colSpan={2}>Sin líneas rojas. Usa Agregar línea roja para registrar la primera.</TableEmptyRow>
                   ) : (
                     lineasRojas.map(regla => (
                       <TableRow key={regla.id}>
                         <TableCell>
-                          <span className="block font-medium text-foreground">{regla.titulo}</span>
+                          <span className="block font-medium text-foreground">{regla.titulo}{!regla.activo && <Badge variant="outline" size="sm" className="ml-2 align-middle">Inactiva</Badge>}</span>
                           <span className="block text-body-sm text-muted-foreground">{regla.detalle}</span>
-                        </TableCell>
-                        <TableCell className="hidden whitespace-nowrap sm:table-cell">
-                          <Badge variant={regla.activo ? "destructive" : "outline"} size="sm">
-                            {regla.activo ? "Activa" : "Inactiva"}
-                          </Badge>
                         </TableCell>
                         <TableCell className="py-0 text-right">
                           <div className="inline-flex items-center justify-end gap-1">

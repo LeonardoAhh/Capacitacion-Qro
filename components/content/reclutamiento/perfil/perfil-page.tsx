@@ -27,7 +27,6 @@ import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 import {
   BLOQUES_ORDEN,
   ETIQUETA_BLOQUE,
-  INFO_NIVEL,
   calcularResumenPerfil,
   cumpleMeta,
   etiquetaEtapaActual,
@@ -390,8 +389,8 @@ export function PerfilPage() {
 
             <p className="text-body-sm text-muted-foreground">
               {esCoordinador
-                ? "Toca un proceso para calificar nivel I, L, U u O."
-                : "Toca un proceso para ver detalle o solicitar revisión."}
+                ? "Abre un proceso para ver su detalle y calificar su nivel."
+                : "Abre un proceso para ver su detalle o solicitar revisión."}
             </p>
           </div>
 
@@ -422,19 +421,24 @@ export function PerfilPage() {
                       <TableRow>
                         <TableHead>Proceso</TableHead>
                         <TableHead className="hidden w-20 sm:table-cell">Meta</TableHead>
-                        <TableHead className="hidden w-24 sm:table-cell">Nivel</TableHead>
-                        <TableHead className="w-36 sm:w-44">Permiso</TableHead>
+                        <TableHead className="hidden w-52 sm:table-cell">Nivel y permiso</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {items.length === 0 ? (
-                        <TableEmptyRow colSpan={4}>Sin procesos en este bloque.</TableEmptyRow>
+                        <TableEmptyRow colSpan={3}>Sin procesos en este bloque.</TableEmptyRow>
                       ) : (
                         items.map(proceso => {
                           const ev = evaluacionesMap.get(proceso.id) ?? null
                           const nivel = ev?.nivel ?? null
                           const meta = metaParaEtapa(proceso, resumen.etapa)
                           const permiso = permisoDeProceso(proceso, nivel)
+                          // El permiso sale del nivel: van juntos en una sola etiqueta.
+                          const nivelYPermiso = (
+                            <Badge variant={permiso.variant} size="sm">
+                              {nivel ? `${nivel} · ${permiso.etiqueta}` : permiso.etiqueta}
+                            </Badge>
+                          )
                           const abierto = procesoAbiertoId === proceso.id
                           return (
                             <TableRow
@@ -449,13 +453,10 @@ export function PerfilPage() {
                                     <Badge variant="warning" size="sm" icon={Clock3}>Revisión</Badge>
                                   )}
                                 </div>
-                                {proceso.descripcion && (
-                                  <span className="mt-0.5 block line-clamp-1 text-body-sm text-muted-foreground">
-                                    {proceso.descripcion}
-                                  </span>
-                                )}
-                                <span className="mt-1 block text-body-sm text-muted-foreground sm:hidden">
-                                  {`Meta ${meta} · Nivel: ${nivel ?? "Sin evaluar"}`}
+                                {/* En celular, meta y nivel bajo el nombre: el nombre conserva todo el ancho. */}
+                                <span className="mt-1 flex flex-wrap items-center gap-2 text-body-sm text-muted-foreground sm:hidden">
+                                  {`Meta ${meta}`}
+                                  {nivelYPermiso}
                                 </span>
                               </TableCell>
                               <TableCell className="hidden whitespace-nowrap sm:table-cell">
@@ -463,20 +464,7 @@ export function PerfilPage() {
                                   <span className="inline-block font-medium text-muted-foreground">{meta}</span>
                                 </Pista>
                               </TableCell>
-                              <TableCell className="hidden whitespace-nowrap sm:table-cell">
-                                {nivel ? (
-                                  <Badge variant={INFO_NIVEL[nivel].badgeVariant} size="sm">
-                                    {nivel}
-                                  </Badge>
-                                ) : (
-                                  <span className="text-body-sm text-muted-foreground">Sin evaluar</span>
-                                )}
-                              </TableCell>
-                              <TableCell className="whitespace-nowrap">
-                                <Badge variant={permiso.variant} size="sm">
-                                  {permiso.etiqueta}
-                                </Badge>
-                              </TableCell>
+                              <TableCell className="hidden whitespace-nowrap sm:table-cell">{nivelYPermiso}</TableCell>
                             </TableRow>
                           )
                         })
@@ -514,14 +502,7 @@ export function PerfilPage() {
       )}
 
       {apartadoActivo === "autorizaciones" && (
-        <AutorizacionesVista
-          procesos={procesosAplicables}
-          evaluaciones={evaluacionesMap}
-          lineasRojas={datos.lineasRojas}
-          pruebas={datos.pruebas}
-          reglasOperativas={datos.reglasOperativas}
-          onAbrirProceso={p => setProcesoAbiertoId(p.id)}
-        />
+        <AutorizacionesVista lineasRojas={datos.lineasRojas} pruebas={datos.pruebas} />
       )}
 
       {apartadoActivo === "catalogo" && esCoordinador && (

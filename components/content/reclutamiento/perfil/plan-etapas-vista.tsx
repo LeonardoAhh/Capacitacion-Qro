@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { BadgeCheck, Clock3, SquarePen } from "lucide-react"
+import { BadgeCheck, ChevronDown, Clock3, SquarePen } from "lucide-react"
 import { InlineError } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -62,6 +62,7 @@ export function PlanEtapasVista({
   const [acuerdos, setAcuerdos] = useState("")
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [verEnMeta, setVerEnMeta] = useState(false)
 
   const avance = calcularAvanceEtapa(procesos, evaluaciones, etapa)
   const corte = cortes.get(etapa) ?? null
@@ -93,13 +94,47 @@ export function PlanEtapasVista({
     }
   }
 
-  // Pendientes primero para que tanto analista como coordinador vean rápido qué falta por cerrar en la etapa.
-  const ordenados = [...procesos].sort((a, b) => {
-    const aCumple = cumpleMeta(evaluaciones.get(a.id)?.nivel, metaParaEtapa(a, etapa))
-    const bCumple = cumpleMeta(evaluaciones.get(b.id)?.nivel, metaParaEtapa(b, etapa))
-    if (aCumple !== bCumple) return aCumple ? 1 : -1
-    return a.orden - b.orden || a.nombre.localeCompare(b.nombre, "es")
-  })
+  // Lo que falta por cerrar va a la vista; lo que ya está en meta queda junto en una fila que se abre.
+  const ordenados = [...procesos].sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, "es"))
+  const enMeta = (proceso: IluoProceso) => cumpleMeta(evaluaciones.get(proceso.id)?.nivel, metaParaEtapa(proceso, etapa))
+  const pendientes = ordenados.filter(proceso => !enMeta(proceso))
+  const logrados = ordenados.filter(enMeta)
+
+  const fila = (proceso: IluoProceso) => {
+    const ev = evaluaciones.get(proceso.id) ?? null
+    const nivel = ev?.nivel ?? null
+    const meta = metaParaEtapa(proceso, etapa)
+    const logrado = cumpleMeta(nivel, meta)
+    return (
+      <TableRow key={proceso.id} onClick={() => onAbrirProceso(proceso)} className="cursor-pointer">
+        <TableCell>
+          <span className="block font-medium text-foreground">{proceso.nombre}</span>
+          <span className="block text-body-sm text-muted-foreground">
+            {ETIQUETA_BLOQUE[proceso.bloque]}
+            {ev?.solicitud_revision ? " · Revisión solicitada" : ""}
+          </span>
+          <span className="mt-1 block text-body-sm text-muted-foreground sm:hidden">
+            {`Meta ${meta} · Actual: ${nivel ?? "Sin evaluar"}`}
+          </span>
+        </TableCell>
+        <TableCell className="hidden whitespace-nowrap font-medium text-foreground sm:table-cell">{meta}</TableCell>
+        <TableCell className="hidden whitespace-nowrap sm:table-cell">
+          {nivel ? (
+            <Badge variant={INFO_NIVEL[nivel].badgeVariant} size="sm">{nivel}</Badge>
+          ) : (
+            <span className="text-body-sm text-muted-foreground">Sin evaluar</span>
+          )}
+        </TableCell>
+        <TableCell className="whitespace-nowrap">
+          {logrado ? (
+            <Badge variant="success" size="sm" icon={BadgeCheck}>En meta</Badge>
+          ) : (
+            <Badge variant="warning" size="sm" icon={Clock3}>Pendiente</Badge>
+          )}
+        </TableCell>
+      </TableRow>
+    )
+  }
 
   return (
     <div className="space-y-4">
@@ -167,18 +202,20 @@ export function PlanEtapasVista({
 
       <Card className="overflow-hidden">
         <CardHeader divided>
-          <SectionTitle as="h3" count={procesos.length}>
-            Metas esperadas en {ETIQUETA_ETAPA[etapa]}
+          <SectionTitle as="h3" count={pendientes.length}>
+            Pendientes en {ETIQUETA_ETAPA[etapa]}
           </SectionTitle>
           <p className="text-body-sm text-muted-foreground">
-            Haz clic en cualquier fila para ver detalle, {esCoordinador ? "actualizar su nivel ILUO" : "solicitar revisión al Coordinador"}.
+            {esCoordinador
+              ? "Abre un proceso para ver su detalle y calificar su nivel."
+              : "Abre un proceso para ver su detalle o solicitar revisión."}
           </p>
         </CardHeader>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Proceso</TableHead>
-              <TableHead className="hidden w-32 sm:table-cell">Meta</TableHead>
+              <TableHead className="hidden w-20 sm:table-cell">Meta</TableHead>
               <TableHead className="hidden w-28 sm:table-cell">Actual</TableHead>
               <TableHead className="w-28 sm:w-36">Estado</TableHead>
             </TableRow>
@@ -187,48 +224,24 @@ export function PlanEtapasVista({
             {ordenados.length === 0 ? (
               <TableEmptyRow colSpan={4}>Sin procesos activos. Agrega procesos desde el apartado Catálogo.</TableEmptyRow>
             ) : (
-              ordenados.map(proceso => {
-                const ev = evaluaciones.get(proceso.id) ?? null
-                const nivel = ev?.nivel ?? null
-                const meta = metaParaEtapa(proceso, etapa)
-                const logrado = cumpleMeta(nivel, meta)
-                return (
-                  <TableRow
-                    key={proceso.id}
-                    onClick={() => onAbrirProceso(proceso)}
-                    className="cursor-pointer"
-                  >
-                    <TableCell>
-                      <span className="block font-medium text-foreground">{proceso.nombre}</span>
-                      <span className="block text-body-sm text-muted-foreground">
-                        {ETIQUETA_BLOQUE[proceso.bloque]}
-                        {ev?.solicitud_revision ? " · Revisión solicitada" : ""}
-                      </span>
-                      <span className="mt-1 block text-body-sm text-muted-foreground sm:hidden">
-                        {`Meta ${meta} · Actual: ${nivel ?? "Sin evaluar"}`}
-                      </span>
-                    </TableCell>
-                    <TableCell className="hidden whitespace-nowrap sm:table-cell">
-                      <span className="font-medium text-foreground">{meta}</span>
-                      <span className="ml-1.5 text-body-sm text-muted-foreground">{INFO_NIVEL[meta].nombre}</span>
-                    </TableCell>
-                    <TableCell className="hidden whitespace-nowrap sm:table-cell">
-                      {nivel ? (
-                        <Badge variant={INFO_NIVEL[nivel].badgeVariant} size="sm">{nivel}</Badge>
-                      ) : (
-                        <span className="text-body-sm text-muted-foreground">Sin evaluar</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {logrado ? (
-                        <Badge variant="success" size="sm" icon={BadgeCheck}>En meta</Badge>
-                      ) : (
-                        <Badge variant="warning" size="sm" icon={Clock3}>Pendiente</Badge>
-                      )}
+              <>
+                {pendientes.length === 0 && (
+                  <TableEmptyRow colSpan={4}>Todos los procesos están en meta en esta etapa.</TableEmptyRow>
+                )}
+                {pendientes.map(fila)}
+                {logrados.length > 0 && (
+                  <TableRow>
+                    <TableCell colSpan={4} className="p-0">
+                      <button type="button" aria-expanded={verEnMeta} onClick={() => setVerEnMeta(!verEnMeta)}
+                        className="flex min-h-11 w-full items-center gap-2 px-(--card-padding) text-left text-label-sm text-muted-foreground transition-colors duration-(--motion-fast-duration) hover:bg-row-hover hover:text-foreground">
+                        <ChevronDown aria-hidden="true" className={verEnMeta ? "size-4 rotate-180 transition-transform" : "size-4 transition-transform"} />
+                        {verEnMeta ? "Ocultar" : "Ver"} {logrados.length === 1 ? "1 proceso en meta" : `${logrados.length} procesos en meta`}
+                      </button>
                     </TableCell>
                   </TableRow>
-                )
-              })
+                )}
+                {verEnMeta && logrados.map(fila)}
+              </>
             )}
           </TableBody>
         </Table>
