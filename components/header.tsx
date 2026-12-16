@@ -14,7 +14,7 @@ import { KanbanAvisos } from "@/components/kanban-avisos"
 import { SidebarToggleIcon } from "@/components/ui/sidebar-toggle-icon"
 import { Kbd, useTeclaMod } from "@/components/ui/kbd"
 import type { TrailLevel } from "@/components/ui/header-trail"
-import { IconoRana } from "@/components/asistente/icono-rana"
+import { RanaHeader } from "@/components/asistente/rana-header"
 import { ASISTENTE_PANEL_ID } from "@/components/asistente/asistente-ventana"
 import { alternarPanel, usePanelAbierto } from "@/lib/panel-derecho"
 
@@ -211,7 +211,7 @@ export default function Header({
                 // Abierto se ve seleccionado (.ui-seleccion), no como el hover.
                 className={cn("shrink-0", asistenteAbierto ? "ui-seleccion text-primary-text hover:text-primary-text" : "text-muted-foreground")}
               >
-                <IconoRana />
+                <RanaHeader activa={asistenteAbierto} />
                 <span>Pregúntale</span>
               </Button>
             </TooltipTrigger>
