@@ -1115,9 +1115,48 @@ li a:focus-visible {
     animation: pop-out var(--motion-fast-duration) var(--motion-ease-out) forwards;
 }
 
+/* Globo "¿ILUO?" junto a la rana del header en Perfil (components/content/reclutamiento/perfil/iluo-rana.tsx):
+   asoma de la rana al entrar, y su aviso crece desde ella con el resorte en vez del acercamiento corto de .ui-pop. */
+.globo-iluo {
+    position: relative;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-control);
+    background: hsl(var(--card));
+    padding: 0.0625rem 0.5rem;
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
+    font-weight: 500;
+    color: hsl(var(--foreground));
+    transform-origin: left center;
+    animation: globo-asoma 480ms var(--motion-ease-spring) 500ms both;
+}
+
+/* Pico del globo hacia la rana. */
+.globo-iluo::before {
+    content: "";
+    position: absolute;
+    left: -0.3125rem;
+    top: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-bottom: 1px solid hsl(var(--border));
+    border-left: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.ui-pop.globo-desde-rana[data-state="open"] {
+    animation: globo-asoma 360ms var(--motion-ease-spring);
+}
+
+@keyframes globo-asoma {
+    from { opacity: 0; transform: scale(0.4); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .ui-scrim,
     .ui-pop,
+    .globo-iluo,
     [role="dialog"][data-dialog-placement="center"],
     [role="alertdialog"] {
         animation: none !important;

@@ -39,6 +39,11 @@ export function useLugarPanel(): HTMLElement | null {
   return useSyncExternalStore(suscribir, () => lugares[lugares.length - 1] ?? null, () => null)
 }
 
+/** true si hay algún panel abierto (la barra lateral se oculta mientras tanto). */
+export function useHayPanelAbierto(): boolean {
+  return useSyncExternalStore(suscribir, () => abierto !== null, () => false)
+}
+
 /** true si el panel con esa clave es el abierto. */
 export function usePanelAbierto(clave: string): boolean {
   return useSyncExternalStore(suscribir, () => abierto === clave, () => false)
