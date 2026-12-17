@@ -5,6 +5,7 @@ import { describeSupabaseError } from '@/lib/supabase/errors'
 import { estadoVentanaEvaluacion, type HitoNuevoIngreso } from '@/lib/desempeno/hitos-nuevo-ingreso'
 import { numeroEmpleadoEnUso } from '@/lib/validations/numero-empleado-en-uso'
 import type { TransporteEmpleado } from '@/lib/hooks/useCapacitacion'
+import { zonaLocker } from '@/lib/lockers-zonas'
 import { asignarLocker, saveEmployeeUniformSizes, type EmployeeGender } from '@/components/content/ehs-lockers/lockers-data'
 
 /** Tallas de uniforme capturadas en el alta (paso 4). */
@@ -253,8 +254,9 @@ export function useNuevoIngreso() {
           .catch(err => notify.warning('Las tallas no se guardaron', { description: err instanceof Error ? err.message : 'Captúralas en Lockers y Uniformes.' }))
       }
       // El locker tampoco deshace el alta: si falla, se asigna en Lockers y Uniformes.
-      if (empleadoId && tallas?.locker) {
-        await asignarLocker(empleadoId, tallas.locker)
+      const zona = zonaLocker(data.departamento, tallas?.genero)
+      if (empleadoId && tallas?.locker && zona) {
+        await asignarLocker(empleadoId, tallas.locker, zona)
           .catch(err => notify.warning('El locker no se asignó', { description: err instanceof Error ? err.message : 'Asígnalo en Lockers y Uniformes.' }))
       }
       window.dispatchEvent(new Event(EMPLEADO_CREADO_EVENT))

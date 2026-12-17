@@ -23,6 +23,7 @@ import { OPCIONES_IMPRESION_INICIALES, RESPUESTAS_FORMATO, textoFormato, type Op
 import { EmployeeEditFields, employeeToForm, faltaEnPaso, PASOS_EMPLEADO, type EditEmployeeForm, type PasoEmpleado } from "./employee-edit-fields"
 import { asignarLocker, saveEmployeeUniformSizes } from "./ehs-lockers/lockers-data"
 import { LockerCombobox, useLockersDisponibles } from "./ehs-lockers/locker-combobox"
+import { usaLocker, zonaLocker, type ZonaLocker } from "@/lib/lockers-zonas"
 import { supabase } from "@/lib/supabase/client"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
@@ -81,11 +82,13 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
     saveEmployeeUniformSizes(employeeId, value.talla_playera || null, value.talla_calzado || null, value.genero || null)
       .then(() => true)
       .catch(err => { notify.error(err instanceof Error ? err.message : "No se pudieron guardar las tallas"); return false }))
-  // Locker: se asigna al elegirlo (suelta el que tenía); si falla, vuelve al anterior.
+  // Locker: se asigna al elegirlo (suelta el que tenía); si falla, vuelve al anterior. Solo los de su
+  // zona (departamento y corte de playera); los departamentos sin lockers no ven el campo.
   const [locker, setLocker] = useState<string | null>(null)
-  const lockers = useLockersDisponibles(open && canEdit, form?.departamento || null)
-  const autosaveLocker = useAutosave<{ employeeId: string; numero: string; anterior: string | null }>(({ employeeId, numero, anterior }) =>
-    asignarLocker(employeeId, numero)
+  const zona = zonaLocker(form?.departamento, form?.genero)
+  const lockers = useLockersDisponibles(open && canEdit, zona)
+  const autosaveLocker = useAutosave<{ employeeId: string; numero: string; zona: ZonaLocker; anterior: string | null }>(({ employeeId, numero, zona: destino, anterior }) =>
+    asignarLocker(employeeId, numero, destino)
       .then(() => { lockers.actualizar(numero, anterior); return true })
       .catch(err => { setLocker(anterior); notify.error(err instanceof Error ? err.message : "No se pudo asignar el locker"); return false }))
   const autosaveSeguimiento = useAutosave<{ ingreso: NuevoIngreso; value: SeguimientoValue }>(
@@ -313,17 +316,17 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
             {PASOS_EMPLEADO.map(p => (
               <TabsContent key={p.paso} value={String(p.paso)} className="mt-0">
                 <EmployeeEditFields form={form} onChange={change} paso={p.paso}
-                  lockerField={
-                    <Field label="Locker" id="ficha-empleado-locker">
-                      <LockerCombobox id="ficha-empleado-locker" value={locker} disponibles={lockers.disponibles} error={lockers.error}
+                  lockerField={usaLocker(form.departamento) && (
+                    <Field label="Locker" id="ficha-empleado-locker" hint={zona ? `Zona ${zona}` : "Elige el corte de playera para ver los lockers de su zona."}>
+                      <LockerCombobox id="ficha-empleado-locker" value={locker} disabled={!zona} disponibles={lockers.disponibles} error={lockers.error}
                         onSelect={numero => {
-                          if (numero === locker) return
-                          autosaveLocker.schedule({ employeeId: employee.id, numero, anterior: locker })
+                          if (numero === locker || !zona) return
+                          autosaveLocker.schedule({ employeeId: employee.id, numero, zona, anterior: locker })
                           setLocker(numero)
                           void autosaveLocker.flush()
                         }} />
                     </Field>
-                  } />
+                  )} />
               </TabsContent>
             ))}
           </Tabs>

@@ -1,7 +1,8 @@
 import { supabase } from "@/lib/supabase/client"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
 import { describeSupabaseError } from "@/lib/supabase/errors"
-import { clavePuesto, normalizeDepartamento } from "@/lib/catalogos/organizacion"
+import { clavePuesto } from "@/lib/catalogos/organizacion"
+import { motivoSinZona, zonaLocker, type ZonaLocker } from "@/lib/lockers-zonas"
 import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
 
 export interface LockerEmployee {
@@ -17,13 +18,13 @@ export interface LockerEmployee {
 export interface LockerRow {
   id: string
   numero: string
-  /** Cada departamento numera sus lockers; null = registrado antes de separarlos, falta asignarle uno. */
-  departamento: string | null
+  /** Cada zona numera sus lockers; null = registrado antes de separarlos, falta asignarle una. */
+  zona: ZonaLocker | null
   employee_id: string | null
   updated_at: string
 }
 
-const LOCKER_COLUMNS = "id, numero, departamento, employee_id, updated_at"
+const LOCKER_COLUMNS = "id, numero, zona, employee_id, updated_at"
 
 export type UniformGender = "Hombre" | "Mujer" | "Unisex"
 export type EmployeeGender = "Hombre" | "Mujer"
@@ -320,44 +321,51 @@ export async function loadLockersWorkspaceData(): Promise<LockersWorkspaceData> 
   return { employees, lockers, sizes, stock, deliveries, departmentRules }
 }
 
-/** Locker de un departamento con ese número (cada departamento numera los suyos). */
-type LockerDeDepartamento = { id: string; departamento: string | null; employee_id: string | null }
+/** Locker de una zona con ese número (cada zona numera los suyos). */
+type LockerDeZona = { id: string; employee_id: string | null }
 
-const mismoDepartamento = (a: string | null | undefined, b: string | null | undefined) =>
-  normalizeDepartamento(a) === normalizeDepartamento(b)
-
-/** El locker con ese número en el departamento (con o sin acentos), o undefined si no existe. */
-async function lockerEnDepartamento(departamento: string | null, numero: string): Promise<LockerDeDepartamento | undefined> {
-  const { data, error } = await supabase.from("lockers").select("id, departamento, employee_id").eq("numero", numero)
+/** El locker con ese número en la zona, o undefined si no existe. */
+async function lockerEnZona(zona: ZonaLocker | null, numero: string): Promise<LockerDeZona | undefined> {
+  const query = supabase.from("lockers").select("id, employee_id").eq("numero", numero)
+  const { data, error } = await (zona ? query.eq("zona", zona) : query.is("zona", null)).maybeSingle()
   if (error) throw new Error(describeSupabaseError(error, "No se pudo verificar el locker."))
-  return (data as LockerDeDepartamento[]).find(l => mismoDepartamento(l.departamento, departamento))
+  return data ?? undefined
 }
 
-async function departamentoDeEmpleado(employeeId: string): Promise<string | null> {
-  const { data, error } = await supabase.from("employees").select("departamento").eq("id", employeeId).maybeSingle()
-  if (error) throw new Error(describeSupabaseError(error, "No se pudo leer el departamento del empleado."))
-  return data?.departamento ?? null
+/** Zona del empleado según su departamento y corte de playera; error si no le toca locker. */
+async function zonaDeEmpleado(employeeId: string): Promise<ZonaLocker> {
+  const [{ data: empleado, error }, { data: tallas, error: tallasErr }] = await Promise.all([
+    supabase.from("employees").select("departamento").eq("id", employeeId).maybeSingle(),
+    supabase.from("employee_uniform_sizes").select("genero").eq("employee_id", employeeId).maybeSingle(),
+  ])
+  if (error || tallasErr) throw new Error(describeSupabaseError(error ?? tallasErr, "No se pudo leer la zona del empleado."))
+  const zona = zonaLocker(empleado?.departamento, tallas?.genero)
+  if (!zona) throw new Error(motivoSinZona(empleado?.departamento, tallas?.genero) ?? "No se pudo saber su zona de lockers.")
+  return zona
 }
 
-/** Lockers libres del departamento, en orden numérico: los que se le pueden dar a alguien de ahí. */
-export async function lockersDisponibles(departamento: string | null): Promise<string[]> {
-  const libres = await fetchAllRows<{ numero: string; departamento: string | null }>((from, to) =>
-    supabase.from("lockers").select("numero, departamento").is("employee_id", null).range(from, to))
-  return libres.filter(l => mismoDepartamento(l.departamento, departamento)).map(l => l.numero).sort(compareNumericText)
+/** Lockers libres de la zona, en orden numérico: los que se le pueden dar a alguien de ahí. */
+export async function lockersDisponibles(zona: ZonaLocker): Promise<string[]> {
+  const libres = await fetchAllRows<{ numero: string }>((from, to) =>
+    supabase.from("lockers").select("numero").eq("zona", zona).is("employee_id", null).range(from, to))
+  return libres.map(l => l.numero).sort(compareNumericText)
 }
 
-/** Quién ocupa el locker del departamento (número y nombre en Plantilla), o null si está libre o no existe. */
-export async function ocupanteDeLocker(departamento: string | null, numero: string): Promise<{ numero: string | null; nombre: string } | null> {
-  const locker = await lockerEnDepartamento(departamento, numero)
+/** Quién ocupa el locker de la zona (número y nombre en Plantilla), o null si está libre o no existe. */
+export async function ocupanteDeLocker(zona: ZonaLocker, numero: string): Promise<{ numero: string | null; nombre: string } | null> {
+  const locker = await lockerEnZona(zona, numero)
   if (!locker?.employee_id) return null
   const { data: empleado, error: empleadoErr } = await supabase.from("employees").select("numero, nombre").eq("id", locker.employee_id).maybeSingle()
   if (empleadoErr) throw new Error(describeSupabaseError(empleadoErr, "No se pudo verificar el locker."))
   return empleado ?? { numero: null, nombre: "otro empleado" }
 }
 
-/** Alta y ficha del empleado: le asigna el locker de su departamento (y suelta el que tenía) sin tocar sus tallas, porque Analista solo tiene acceso a lockers. */
-export async function asignarLocker(employeeId: string, numero: string): Promise<void> {
-  await ocuparLocker(employeeId, numero, await currentUserId(), new Date().toISOString())
+/**
+ * Alta y ficha del empleado: le asigna el locker de su zona (y suelta el que tenía) sin tocar sus
+ * tallas. La zona la da quien llama, desde el formulario: en el alta el corte aún no está guardado.
+ */
+export async function asignarLocker(employeeId: string, numero: string, zona: ZonaLocker): Promise<void> {
+  await ocuparLocker(employeeId, numero, zona, await currentUserId(), new Date().toISOString())
 }
 
 export async function assignEmployeeLocker(
@@ -367,9 +375,10 @@ export async function assignEmployeeLocker(
   const checked = validateLockerNumber(rawLocker)
   if (checked.error) throw new Error(checked.error)
   const { value: numero, noAplica } = checked
+  const zona = numero ? await zonaDeEmpleado(employeeId) : null
   const userId = await currentUserId()
   const now = new Date().toISOString()
-  await ocuparLocker(employeeId, numero, userId, now)
+  await ocuparLocker(employeeId, numero, zona, userId, now)
 
   const { error: flagErr } = await supabase
     .from("employee_uniform_sizes")
@@ -383,14 +392,13 @@ export async function assignEmployeeLocker(
 }
 
 /**
- * Ocupa el locker con ese número del departamento del empleado (con null solo libera el que tenía).
- * Si el número no está registrado en su departamento, lo registra ahí. Toca solo la tabla lockers.
+ * Ocupa el locker con ese número de la zona (con numero null solo libera el que tenía). Si el número
+ * no está registrado en la zona, lo registra ahí. Toca solo la tabla lockers.
  */
-async function ocuparLocker(employeeId: string, numero: string | null, userId: string | null, now: string): Promise<void> {
-  const departamento = numero ? await departamentoDeEmpleado(employeeId) : null
-  const destino = numero ? await lockerEnDepartamento(departamento, numero) : undefined
+async function ocuparLocker(employeeId: string, numero: string | null, zona: ZonaLocker | null, userId: string | null, now: string): Promise<void> {
+  const destino = numero ? await lockerEnZona(zona, numero) : undefined
   // Quién lo ocupa se ve en la tabla; el aviso solo cabe en una línea.
-  if (destino?.employee_id && destino.employee_id !== employeeId) throw new Error(`El locker ${numero} ya está ocupado`)
+  if (destino?.employee_id && destino.employee_id !== employeeId) throw new Error(`El locker ${numero} de ${zona} ya está ocupado`)
 
   // Libera el locker anterior del empleado (si tenía otro distinto) para respetar UNIQUE(employee_id).
   const releaseQuery = supabase
@@ -407,47 +415,45 @@ async function ocuparLocker(employeeId: string, numero: string | null, userId: s
   if (!numero) return
   const { error } = destino
     ? await supabase.from("lockers").update({ employee_id: employeeId, updated_at: now, updated_by: userId }).eq("id", destino.id)
-    : await supabase.from("lockers").insert({ numero, departamento, employee_id: employeeId, updated_at: now, updated_by: userId })
+    : await supabase.from("lockers").insert({ numero, zona, employee_id: employeeId, updated_at: now, updated_by: userId })
   if (error) {
-    if (error.code === "23505") throw new Error(`El locker ${numero} ya está ocupado`)
+    if (error.code === "23505") throw new Error(`El locker ${numero} de ${zona} ya está ocupado`)
     throw new Error(describeSupabaseError(error, "No se pudo asignar el locker."))
   }
 }
 
-/** Registra un locker libre en el departamento; el mismo número puede existir en otro departamento. */
-export async function addAvailableLocker(rawLocker: string, departamento: string): Promise<LockerRow> {
+/** Registra un locker libre en la zona; el mismo número puede existir en otra zona. */
+export async function addAvailableLocker(rawLocker: string, zona: ZonaLocker): Promise<LockerRow> {
   const checked = validateLockerNumber(rawLocker)
   if (checked.error) throw new Error(checked.error)
   if (!checked.value || checked.noAplica) throw new Error(`Usa un locker del ${LOCKER_MIN} al ${LOCKER_MAX}`)
   const numero = checked.value
-  if (await lockerEnDepartamento(departamento, numero)) throw new Error(`El locker ${numero} ya existe en ${departamento}.`)
 
   const userId = await currentUserId()
   const now = new Date().toISOString()
   const { data, error } = await supabase
     .from("lockers")
-    .insert({ numero, departamento, employee_id: null, updated_at: now, updated_by: userId })
+    .insert({ numero, zona, employee_id: null, updated_at: now, updated_by: userId })
     .select(LOCKER_COLUMNS)
     .single()
 
   if (error) {
-    if (error.code === "23505") throw new Error(`El locker ${numero} ya existe en ${departamento}.`)
+    if (error.code === "23505") throw new Error(`El locker ${numero} ya existe en ${zona}.`)
     throw new Error(describeSupabaseError(error, "No se pudo registrar el locker."))
   }
   return data as LockerRow
 }
 
-/** Pone departamento a un locker libre que no tenía (los registrados antes de separar por departamento). */
-export async function setLockerDepartment(locker: LockerRow, departamento: string): Promise<void> {
-  if (await lockerEnDepartamento(departamento, locker.numero)) throw new Error(`El locker ${locker.numero} ya existe en ${departamento}.`)
+/** Pone zona a un locker libre que no tenía (los registrados antes de separar por zona). */
+export async function setLockerZone(locker: LockerRow, zona: ZonaLocker): Promise<void> {
   const { error } = await supabase
     .from("lockers")
-    .update({ departamento, updated_at: new Date().toISOString(), updated_by: await currentUserId() })
+    .update({ zona, updated_at: new Date().toISOString(), updated_by: await currentUserId() })
     .eq("id", locker.id)
     .is("employee_id", null)
   if (error) {
-    if (error.code === "23505") throw new Error(`El locker ${locker.numero} ya existe en ${departamento}.`)
-    throw new Error(describeSupabaseError(error, "No se pudo cambiar el departamento del locker."))
+    if (error.code === "23505") throw new Error(`El locker ${locker.numero} ya existe en ${zona}.`)
+    throw new Error(describeSupabaseError(error, "No se pudo cambiar la zona del locker."))
   }
 }
 
