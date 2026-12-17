@@ -169,8 +169,8 @@
 }
 
 .observaciones {
-    height: 40mm;
-    margin-top: 10mm;
+    height: 26mm;
+    margin-top: 8mm;
     padding: 1.5mm;
     border: 0.5pt solid #000;
     text-align: center;
@@ -179,7 +179,7 @@
 .firmas {
     display: flex;
     justify-content: space-around;
-    margin-top: 28mm;
+    margin-top: 20mm;
     text-align: center;
 }
 
