@@ -4,6 +4,7 @@ import { canAccessRoute, ROLE_POLICIES, type AppRole } from "@/lib/constants/rol
 import { SAFETY_LOCKERS_PATH } from "@/lib/workspace-paths"
 import { computeUniformEntitlement, MOTIVO_LABELS, SHIRT_QUOTA, SHOE_QUOTA } from "@/components/content/ehs-lockers/uniform-entitlement"
 import type { UniformDeliveryRow } from "@/components/content/ehs-lockers/lockers-data"
+import { normalizeDepartamento } from "@/lib/catalogos/organizacion"
 import { agregarAccion, fechaHoyIso, leerTodas, normalizar, type ToolContext, type ToolDefinition } from "./base"
 
 /**
@@ -19,7 +20,10 @@ const EJEMPLOS = 10
 const INVENTARIOS: Record<string, string> = { ingreso: "Nuevo ingreso", renovacion: "Aniversario", venta_desgaste: "Ventas / Desgaste" }
 
 interface Empleado { id: string; numero: string | null; nombre: string; departamento: string | null; puesto: string | null; fecha_ingreso: string | null }
-interface Locker { numero: string; employee_id: string | null }
+/** Cada departamento numera sus lockers: el mismo número puede estar en Producción y en Calidad. */
+interface Locker { numero: string; departamento: string | null; employee_id: string | null }
+const mismoDepartamento = (a: string | null | undefined, b: string | null | undefined) => normalizeDepartamento(a) === normalizeDepartamento(b)
+const conDepartamento = (l: Locker) => `${l.numero} (${l.departamento ?? "Sin departamento"})`
 interface Tallas { employee_id: string; talla_playera: string | null; talla_calzado: string | null; genero: string | null; locker_no_aplica: boolean; ultima_entrega: string | null }
 interface Stock { inventario: string; articulo: string; tipo: string; color: string; genero: string; talla: string; cantidad: number; minimo: number }
 
@@ -49,7 +53,7 @@ const consultarLockers: ToolDefinition = {
   declaration: {
     name: "consultar_lockers",
     description:
-      "Lockers del personal (Lockers y Uniformes): qué locker tiene una persona, quién tiene un número de locker, cuántos hay asignados y libres, cuáles están libres y quién no tiene locker. Úsala cuando pregunten por lockers, casilleros o a quién asignar uno.",
+      "Lockers del personal (Lockers y Uniformes), numerados por departamento (el mismo número puede estar en varios): qué locker tiene una persona, quién tiene un número de locker en cada departamento, cuántos hay asignados y libres, cuáles están libres y quién no tiene locker. Úsala cuando pregunten por lockers, casilleros o a quién asignar uno.",
     parameters: {
       type: "OBJECT",
       properties: {
@@ -61,7 +65,7 @@ const consultarLockers: ToolDefinition = {
   execute: async (args, ctx) => {
     const [empleados, lockers, tallas] = await Promise.all([
       leerEmpleados(ctx),
-      leerTodas<Locker>(ctx.supabase, "lockers", "numero, employee_id"),
+      leerTodas<Locker>(ctx.supabase, "lockers", "numero, departamento, employee_id"),
       leerTodas<Tallas>(ctx.supabase, "employee_uniform_sizes", "employee_id, talla_playera, talla_calzado, genero, locker_no_aplica, ultima_entrega"),
     ])
     agregarAccion(ctx, "Abrir Lockers y Uniformes", SAFETY_LOCKERS_PATH)
@@ -69,7 +73,9 @@ const consultarLockers: ToolDefinition = {
     const porId = new Map(empleados.map(e => [e.id, e]))
     const lockerDe = new Map(lockers.filter(l => l.employee_id).map(l => [l.employee_id!, l.numero]))
     const noAplica = new Set(tallas.filter(t => t.locker_no_aplica).map(t => t.employee_id))
-    const libres = lockers.filter(l => !l.employee_id).map(l => l.numero).sort((a, b) => Number(a) - Number(b))
+    const libres = lockers.filter(l => !l.employee_id)
+      .sort((a, b) => (a.departamento ?? "").localeCompare(b.departamento ?? "", "es") || Number(a.numero) - Number(b.numero))
+      .map(conDepartamento)
     const sinLocker = empleados.filter(e => !lockerDe.has(e.id) && !noAplica.has(e.id))
 
     const resumen = {
@@ -85,12 +91,14 @@ const consultarLockers: ToolDefinition = {
     const consulta = texto(args.consulta)
     if (!consulta) return resumen
 
-    // "locker 45" o un número que existe como locker y no como empleado: quién lo tiene.
+    // "locker 45" o un número que existe como locker y no como empleado: quién lo tiene en cada departamento.
     const numeroLocker = consulta.match(/locker\D*(\d+)/i)?.[1] ?? (/^\d{1,3}$/.test(consulta) ? consulta : null)
-    const locker = numeroLocker ? lockers.find(l => Number(l.numero) === Number(numeroLocker)) : undefined
-    if (locker && (/locker/i.test(consulta) || !empleados.some(e => e.numero === consulta))) {
-      const dueno = locker.employee_id ? porId.get(locker.employee_id) : undefined
-      return { ...resumen, locker: { numero: locker.numero, estado: dueno ? "asignado" : "libre", asignado_a: dueno ? `${persona(dueno)} · ${dueno.departamento ?? ""}` : null } }
+    const conNumero = numeroLocker ? lockers.filter(l => Number(l.numero) === Number(numeroLocker)) : []
+    if (conNumero.length && (/locker/i.test(consulta) || !empleados.some(e => e.numero === consulta))) {
+      return { ...resumen, lockers: conNumero.map(locker => {
+        const dueno = locker.employee_id ? porId.get(locker.employee_id) : undefined
+        return { numero: locker.numero, departamento: locker.departamento ?? "Sin departamento", estado: dueno ? "asignado" : "libre", asignado_a: dueno ? persona(dueno) : null }
+      }) }
     }
 
     const encontrados = buscarEmpleados(empleados, consulta)
@@ -205,7 +213,7 @@ const proponerLocker: ToolDefinition = {
   declaration: {
     name: "proponer_locker",
     description:
-      "Propone asignar un locker a un empleado. NO lo asigna: muestra una tarjeta y el usuario pulsa Confirmar. Si no dicen qué locker, toma el libre de número más bajo. Si la persona ya tenía otro, al confirmar se libera. Úsala cuando pidan \"asígnale un locker a…\" o \"dale el locker 45 a…\".",
+      "Propone asignar un locker a un empleado. NO lo asigna: muestra una tarjeta y el usuario pulsa Confirmar. Cada departamento numera sus lockers y solo se le da uno de su departamento. Si no dicen qué locker, toma el libre de número más bajo de su departamento. Si la persona ya tenía otro, al confirmar se libera. Úsala cuando pidan \"asígnale un locker a…\" o \"dale el locker 45 a…\".",
     parameters: {
       type: "OBJECT",
       properties: {
@@ -221,7 +229,7 @@ const proponerLocker: ToolDefinition = {
     if (!consulta) return { error: "Falta el empleado." }
     const [empleados, lockers] = await Promise.all([
       leerEmpleados(ctx),
-      leerTodas<Locker>(ctx.supabase, "lockers", "numero, employee_id"),
+      leerTodas<Locker>(ctx.supabase, "lockers", "numero, departamento, employee_id"),
     ])
     const encontrados = buscarEmpleados(empleados, consulta)
     if (!encontrados.length) return { error: `No encontré a "${consulta}" en Plantilla.` }
@@ -234,14 +242,15 @@ const proponerLocker: ToolDefinition = {
       const n = Number(numero)
       if (!Number.isInteger(n) || n < 1 || n > 999) return { error: "El locker debe ser un número del 1 al 999." }
       numero = String(n)
-      const ocupado = lockers.find(l => Number(l.numero) === n && l.employee_id && l.employee_id !== empleado.id)
+      // Solo cuenta el de su departamento: el mismo número en otro departamento es otro locker.
+      const ocupado = lockers.find(l => Number(l.numero) === n && mismoDepartamento(l.departamento, empleado.departamento) && l.employee_id && l.employee_id !== empleado.id)
       if (ocupado) {
         const dueno = empleados.find(e => e.id === ocupado.employee_id)
         return { error: `El locker ${numero} ya está ocupado${dueno ? ` por ${persona(dueno)}` : ""}.` }
       }
     } else {
-      const libre = lockers.filter(l => !l.employee_id).map(l => l.numero).sort((a, b) => Number(a) - Number(b))[0]
-      if (!libre) return { error: "No hay lockers libres registrados; pide al usuario un número." }
+      const libre = lockers.filter(l => !l.employee_id && mismoDepartamento(l.departamento, empleado.departamento)).map(l => l.numero).sort((a, b) => Number(a) - Number(b))[0]
+      if (!libre) return { error: `${empleado.departamento ?? "Su departamento"} no tiene lockers libres registrados; pide al usuario un número.` }
       numero = libre
     }
     if (anterior && Number(anterior) === Number(numero)) return { aviso: `${persona(empleado)} ya tiene el locker ${anterior}.` }

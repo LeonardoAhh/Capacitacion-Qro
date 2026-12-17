@@ -42,8 +42,9 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
   // Locker que se le entrega (RG-REC-039): obligatorio, de los disponibles en Lockers y Uniformes.
   const [locker, setLocker] = useState("")
   const [lockerOcupado, setLockerOcupado] = useState(false)
-  const lockers = useLockersDisponibles(open)
   const [form, setForm] = useState<EditEmployeeForm>(() => emptyEmployeeForm(hoyISO()))
+  // Solo los de su departamento (paso 2): al cambiarlo, la lista se vuelve a leer y el elegido se borra.
+  const lockers = useLockersDisponibles(open, form.departamento || null)
   const [paso, setPaso] = useState<PasoEmpleado>(1)
   // 1: avanza (entra desde la derecha); -1: regresa.
   const [direccion, setDireccion] = useState(1)
@@ -80,6 +81,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
   }
 
   const cambiar = (siguiente: EditEmployeeForm) => {
+    if (siguiente.departamento !== form.departamento) setLocker("")
     setForm(siguiente)
     setError(null)
   }
@@ -129,7 +131,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
     // Se revisa otra vez al guardar: otra persona pudo asignarlo mientras se capturaba.
     setChecking(true)
     try {
-      const ocupante = await ocupanteDeLocker(locker)
+      const ocupante = await ocupanteDeLocker(form.departamento || null, locker)
       if (ocupante && ocupante.numero !== numero.trim()) {
         setLockerOcupado(true)
         lockers.actualizar(locker)

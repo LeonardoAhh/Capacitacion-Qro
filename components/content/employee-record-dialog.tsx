@@ -83,7 +83,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
       .catch(err => { notify.error(err instanceof Error ? err.message : "No se pudieron guardar las tallas"); return false }))
   // Locker: se asigna al elegirlo (suelta el que tenía); si falla, vuelve al anterior.
   const [locker, setLocker] = useState<string | null>(null)
-  const lockers = useLockersDisponibles(open && canEdit)
+  const lockers = useLockersDisponibles(open && canEdit, form?.departamento || null)
   const autosaveLocker = useAutosave<{ employeeId: string; numero: string; anterior: string | null }>(({ employeeId, numero, anterior }) =>
     asignarLocker(employeeId, numero)
       .then(() => { lockers.actualizar(numero, anterior); return true })

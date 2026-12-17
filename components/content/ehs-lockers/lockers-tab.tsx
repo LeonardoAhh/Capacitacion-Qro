@@ -28,6 +28,7 @@ import { Input } from "@/components/ui/input"
 import { RemovedCard } from "@/components/ui/removed-item"
 import { SectionNavFiltros } from "@/components/ui/section-nav-layout"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { cn } from "@/lib/utils"
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { TablePagination } from "@/components/ui/table-pagination"
@@ -43,6 +44,8 @@ import {
   assignEmployeeLocker,
   compareNumericText,
   deleteAvailableLocker,
+  normalizeDepartmentKey,
+  setLockerDepartment,
   deliverUniformItem,
   formatVariantLabel,
   poolForMotivo,
@@ -756,6 +759,8 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
   const [availablePage, setAvailablePage] = useState(1)
   const [personalCardRef, personalRows] = useFilasQueCaben(PAGE_SIZE)
   const [newLockerNum, setNewLockerNum] = useState("")
+  // Departamento del locker que se agrega: cada departamento numera los suyos.
+  const [newLockerDept, setNewLockerDept] = useState("")
   const [addingLocker, setAddingLocker] = useState(false)
   const [busyLocker, setBusyLocker] = useState<string | null>(null)
   const [removedLockers, setRemovedLockers] = useState<ReadonlySet<string>>(() => new Set())
@@ -795,18 +800,25 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
     return map
   }, [deliveries])
 
+  // Por departamento y número; los que aún no tienen departamento van primero para asignárselo.
   const availableLockers = useMemo(
-    () => lockers.filter(l => !l.employee_id).sort((a, b) => compareNumericText(a.numero, b.numero)),
+    () => lockers.filter(l => !l.employee_id).sort((a, b) =>
+      (a.departamento ?? "").localeCompare(b.departamento ?? "", "es") || compareNumericText(a.numero, b.numero)),
     [lockers],
   )
 
-  const employeesWithoutLocker = useMemo(
-    () =>
-      employees
-        .filter(e => !lockerByEmployee.has(e.id) && !sizeByEmployee.get(e.id)?.locker_no_aplica)
-        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
-    [employees, lockerByEmployee, sizeByEmployee],
-  )
+  // Sin locker, agrupados por departamento: a cada locker solo se le ofrece gente de su departamento.
+  const employeesWithoutLockerByDept = useMemo(() => {
+    const map = new Map<string, LockerEmployee[]>()
+    employees
+      .filter(e => !lockerByEmployee.has(e.id) && !sizeByEmployee.get(e.id)?.locker_no_aplica)
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))
+      .forEach(e => {
+        const key = normalizeDepartmentKey(e.departamento)
+        map.set(key, [...(map.get(key) ?? []), e])
+      })
+    return map
+  }, [employees, lockerByEmployee, sizeByEmployee])
 
   const departments = useMemo(() => {
     const set = new Set<string>()
@@ -815,6 +827,12 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b, "es"))
   }, [employees])
+
+  // Departamentos reales de Plantilla, para registrar lockers o asignárselos a los que no tienen.
+  const lockerDepartments = useMemo(
+    () => [...new Set(employees.map(e => e.departamento?.trim()).filter((d): d is string => Boolean(d)))].sort((a, b) => a.localeCompare(b, "es")),
+    [employees],
+  )
 
   const filterFields = useMemo<FilterFieldDef[]>(
     () => [
@@ -912,7 +930,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
   const filteredAvailableLockers = useMemo(() => {
     const query = search.trim().toLowerCase()
     if (!query) return availableLockers
-    return availableLockers.filter(l => l.numero.toLowerCase().includes(query))
+    return availableLockers.filter(l => `${l.numero} ${l.departamento ?? ""}`.toLowerCase().includes(query))
   }, [availableLockers, search])
 
   const availableTotalPages = Math.max(1, Math.ceil(filteredAvailableLockers.length / AVAILABLE_PAGE_SIZE))
@@ -972,13 +990,13 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
   }
 
   const handleAddLocker = async () => {
-    if (!newLockerNum.trim()) return
+    if (!newLockerNum.trim() || !newLockerDept) return
     setAddingLocker(true)
     try {
-      const created = await addAvailableLocker(newLockerNum)
+      const created = await addAvailableLocker(newLockerNum, newLockerDept)
       setNewLockerNum("")
       await onRefresh()
-      notify.success(`Locker ${created.numero} registrado como disponible.`)
+      notify.success(`Locker ${created.numero} de ${nombrePropio(newLockerDept)} registrado como disponible.`)
     } catch (err) {
       notify.error(err instanceof Error ? err.message : "No se pudo registrar el locker.")
     } finally {
@@ -986,12 +1004,12 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
     }
   }
 
-  const handleAssignFromAvailable = async (lockerNumero: string, employeeId: string) => {
-    setBusyLocker(lockerNumero)
+  const handleAssignFromAvailable = async (locker: LockerRow, employeeId: string) => {
+    setBusyLocker(locker.id)
     try {
-      await assignEmployeeLocker(employeeId, lockerNumero)
+      await assignEmployeeLocker(employeeId, locker.numero)
       await onRefresh()
-      notify.success(`Locker ${lockerNumero} asignado.`)
+      notify.success(`Locker ${locker.numero} asignado.`)
     } catch (err) {
       notify.error(err instanceof Error ? err.message : "No se pudo asignar el locker.")
     } finally {
@@ -999,11 +1017,23 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
     }
   }
 
-  const handleDeleteLocker = async (numero: string) => {
-    setBusyLocker(numero)
+  const handleSetLockerDept = async (locker: LockerRow, departamento: string) => {
+    setBusyLocker(locker.id)
     try {
-      await deleteAvailableLocker(numero)
-      setRemovedLockers(prev => new Set(prev).add(numero))
+      await setLockerDepartment(locker, departamento)
+      await onRefresh()
+    } catch (err) {
+      notify.error(err instanceof Error ? err.message : "No se pudo cambiar el departamento del locker.")
+    } finally {
+      setBusyLocker(null)
+    }
+  }
+
+  const handleDeleteLocker = async (id: string) => {
+    setBusyLocker(id)
+    try {
+      await deleteAvailableLocker(id)
+      setRemovedLockers(prev => new Set(prev).add(id))
     } catch (err) {
       notify.error(err instanceof Error ? err.message : "No se pudo eliminar el locker.")
     } finally {
@@ -1011,11 +1041,11 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
     }
   }
 
-  const finishRemoveLocker = async (numero: string) => {
+  const finishRemoveLocker = async (id: string) => {
     await onRefresh()
     setRemovedLockers(prev => {
       const next = new Set(prev)
-      next.delete(numero)
+      next.delete(id)
       return next
     })
   }
@@ -1065,6 +1095,14 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
               }}
               className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto"
             >
+              <Select value={newLockerDept} onValueChange={setNewLockerDept} disabled={addingLocker}>
+                <SelectTrigger size="sm" aria-label="Departamento del locker" className="min-w-0 flex-1 sm:w-48 sm:flex-none">
+                  <SelectValue placeholder="Departamento" />
+                </SelectTrigger>
+                <SelectContent className="max-h-60">
+                  {lockerDepartments.map(d => <SelectItem key={d} value={d}>{nombrePropio(d)}</SelectItem>)}
+                </SelectContent>
+              </Select>
               <Input
                 value={newLockerNum}
                 onChange={e => setNewLockerNum(e.target.value)}
@@ -1073,7 +1111,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                 disabled={addingLocker}
                 className="min-w-0 flex-1 sm:w-36 sm:flex-none"
               />
-              <Button type="submit" size="sm" loading={addingLocker} disabled={!newLockerNum.trim()}>
+              <Button type="submit" size="sm" loading={addingLocker} disabled={!newLockerNum.trim() || !newLockerDept}>
                 <Plus aria-hidden="true" />
                 Agregar
               </Button>
@@ -1198,8 +1236,9 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                 <caption className="sr-only">Distribución de lockers y tallas por departamento</caption>
                 <TableHeader>
                   <TableRow>
+                    {/* Empleado y Puesto sin ancho fijo: se reparten lo que dejan las columnas de captura. */}
                     <TableHead scope="col">Empleado</TableHead>
-                    <TableHead scope="col" className="hidden w-52 lg:table-cell">Puesto</TableHead>
+                    <TableHead scope="col" className="hidden lg:table-cell">Puesto</TableHead>
                     <TableHead scope="col" className="hidden w-28 px-2 xl:table-cell">Ingreso</TableHead>
                     <TableHead scope="col" className="w-28 px-2">Locker</TableHead>
                     <TableHead scope="col" className="w-24 px-2">Corte</TableHead>
@@ -1326,18 +1365,23 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
               {/* Mosaico: cada locker es una tarjeta con su número, eliminar y a quién asignarlo; caben 3 a 5 por fila. */}
               <ul aria-label="Lockers disponibles" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3 p-(--card-padding)">
                 {paginatedAvailableLockers.map(locker => {
-                  if (removedLockers.has(locker.numero)) {
+                  if (removedLockers.has(locker.id)) {
                     return (
-                      <li key={locker.numero}>
-                        <RemovedCard label={`Locker ${locker.numero} eliminado`} onDone={() => finishRemoveLocker(locker.numero)} />
+                      <li key={locker.id}>
+                        <RemovedCard label={`Locker ${locker.numero} eliminado`} onDone={() => finishRemoveLocker(locker.id)} />
                       </li>
                     )
                   }
-                  const isBusy = busyLocker === locker.numero
+                  const isBusy = busyLocker === locker.id
+                  const candidatos = employeesWithoutLockerByDept.get(normalizeDepartmentKey(locker.departamento)) ?? []
+                  const departamento = locker.departamento ? nombrePropio(locker.departamento) : "Sin departamento"
                   return (
-                    <li key={locker.numero} className="grid gap-2 rounded-xl border p-3">
+                    <li key={locker.id} className="grid gap-2 rounded-xl border p-3">
                       <div className="flex min-h-(--control-height-sm) items-center justify-between gap-2">
-                        <span className="text-label-sm text-foreground">Locker {locker.numero}</span>
+                        <div className="min-w-0">
+                          <p className="text-label-sm text-foreground">Locker {locker.numero}</p>
+                          <p className={cn("truncate text-body-sm", locker.departamento ? "text-muted-foreground" : "text-destructive")}>{departamento}</p>
+                        </div>
                         {canEdit && (
                           <Pista texto="Eliminar locker del catálogo">
                             <Button destructive
@@ -1345,8 +1389,8 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                               variant="ghost"
                               size="icon-sm"
                               disabled={isBusy}
-                              aria-label={`Eliminar locker ${locker.numero}`}
-                              onClick={() => handleDeleteLocker(locker.numero)}
+                              aria-label={`Eliminar locker ${locker.numero} de ${departamento}`}
+                              onClick={() => handleDeleteLocker(locker.id)}
                               className="relative"
                             >
                               <Trash2 className="size-4" aria-hidden="true" />
@@ -1354,27 +1398,34 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                           </Pista>
                         )}
                       </div>
-                      {canEdit && (
+                      {/* Sin departamento (registrado antes de separarlos): primero se le asigna uno; luego, a quién. */}
+                      {canEdit && !locker.departamento && (
+                        <Select disabled={isBusy} onValueChange={dept => handleSetLockerDept(locker, dept)}>
+                          <SelectTrigger size="sm" loading={isBusy} aria-label={`Departamento del locker ${locker.numero}`} className="w-full">
+                            <SelectValue placeholder="Asignar departamento…" />
+                          </SelectTrigger>
+                          <SelectContent className="max-h-60">
+                            {lockerDepartments.map(d => <SelectItem key={d} value={d}>{nombrePropio(d)}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      )}
+                      {canEdit && locker.departamento && (
                         <Select
-                          disabled={isBusy || employeesWithoutLocker.length === 0}
-                          onValueChange={empId => handleAssignFromAvailable(locker.numero, empId)}
+                          disabled={isBusy || candidatos.length === 0}
+                          onValueChange={empId => handleAssignFromAvailable(locker, empId)}
                         >
                           <SelectTrigger
                             size="sm"
                             loading={isBusy}
-                            aria-label={`Asignar locker ${locker.numero}`}
+                            aria-label={`Asignar locker ${locker.numero} de ${departamento}`}
                             className="w-full"
                           >
                             <SelectValue
-                              placeholder={
-                                employeesWithoutLocker.length === 0
-                                  ? "Todos los empleados tienen locker"
-                                  : "Asignar a empleado…"
-                              }
+                              placeholder={candidatos.length === 0 ? "Todos en su departamento tienen locker" : "Asignar a empleado…"}
                             />
                           </SelectTrigger>
                           <SelectContent>
-                            {employeesWithoutLocker.map(emp => (
+                            {candidatos.map(emp => (
                               <SelectItem key={emp.id} value={emp.id}>
                                 {emp.numero ? `${emp.numero} • ` : ""}{nombrePropio(emp.nombre)}
                               </SelectItem>
