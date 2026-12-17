@@ -273,7 +273,7 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
       await mover(id, estado)
       if (!tarjeta || tarjeta.estado === estado) return
       // La base de datos crea el siguiente recordatorio; aparece solo en "Por hacer".
-      if (estado === "concluido" && tarjeta.repeticion !== "ninguna") notify.success("Se programó el siguiente recordatorio")
+      if (estado === "concluido" && tarjeta.repeticion !== "ninguna") notify.success("Recordatorio programado")
       if (estado === "en_progreso") avisarLimite(tarjeta.responsable_id, tarjeta.id)
     } catch (cause) {
       notify.error(mensaje(cause, "No se pudo mover la tarjeta"))
@@ -289,7 +289,7 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
       return false
     }
     if (tarjeta.estado !== "concluido" && datos.estado === "concluido" && datos.repeticion !== "ninguna") {
-      notify.success("Se programó el siguiente recordatorio")
+      notify.success("Recordatorio programado")
     }
     if (datos.estado === "en_progreso" && (tarjeta.estado !== "en_progreso" || tarjeta.responsable_id !== datos.responsable_id)) {
       avisarLimite(datos.responsable_id, tarjeta.id)

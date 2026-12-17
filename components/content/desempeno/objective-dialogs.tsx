@@ -281,7 +281,7 @@ export function PrepareYearDialog({
     if (!destinoValido || mismosAnios || saving) return
     if (origenNum === null) {
       onPrepared(destinoNum)
-      notify.success(`Año ${destinoNum} listo para capturar`)
+      notify.success(`Año ${destinoNum} listo`, { description: "Ya puedes capturar objetivos" })
       onClose()
       return
     }

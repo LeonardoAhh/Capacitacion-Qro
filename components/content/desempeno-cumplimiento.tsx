@@ -22,7 +22,7 @@ import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useProfile, useRole, useUser } from "@/lib/hooks"
 import { estaFirmada, guardarFirmas, useFirmasDe, type FirmasPorRol } from "@/lib/desempeno/firmas"
-import { notify } from "@/lib/notify"
+import { notify, notifyError } from "@/lib/notify"
 import { FirmarDialog } from "@/components/content/desempeno/firmar-dialog"
 import { useCumplimientoDesempeno, type EmpleadoCumplimiento } from "@/lib/hooks/useCumplimientoDesempeno"
 import { TURNOS, type PeriodoModo } from "@/lib/catalogo"
@@ -386,7 +386,7 @@ export default function DesempenoCumplimientoContent() {
             try {
               await guardarFirmas(firmarRh.evaluacionId!, nuevas)
             } catch (cause) {
-              notify.error(cause instanceof Error ? cause.message : "No se pudo guardar la firma")
+              notifyError("No se pudo guardar la firma", cause)
               return false
             }
             recargarFirmas()

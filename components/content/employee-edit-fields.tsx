@@ -46,7 +46,9 @@ export interface EditEmployeeForm {
   /** Tallas de uniforme (Lockers y Uniformes, employee_uniform_sizes): opcionales. */
   talla_playera: string
   talla_calzado: string
-  /** Corte de la playera polo; vacío = sin capturar. */
+  /** Corte de la playera polo (employee_uniform_sizes.genero); vacío = sin capturar. Solo para el uniforme. */
+  corte: "" | EmployeeGender
+  /** Género del empleado (Plantilla); decide su zona de lockers en Producción y Mantenimiento. */
   genero: "" | EmployeeGender
 }
 
@@ -76,7 +78,8 @@ export function employeeToForm(employee: Employee, catalogo: CatalogoOrganizacio
     // Las tallas viven en otra tabla: la ficha las carga aparte (employee-record-dialog).
     talla_playera: "",
     talla_calzado: "",
-    genero: "",
+    corte: "",
+    genero: employee.genero ?? "",
   }
 }
 
@@ -104,6 +107,7 @@ export function emptyEmployeeForm(fechaIngreso: string): EditEmployeeForm {
     clave_horario: "",
     talla_playera: "",
     talla_calzado: "",
+    corte: "",
     genero: "",
   }
 }
@@ -124,7 +128,7 @@ export function faltaEnPaso(form: EditEmployeeForm, paso: PasoEmpleado): string 
   if (paso === 4) return validateShirtSize(form.talla_playera).error ?? validateShoeSize(form.talla_calzado).error ?? null
   const faltan: [string, string][] = paso === 1
     ? [[form.nombre.trim(), "el nombre"], [form.fecha_ingreso.trim(), "la fecha de ingreso"],
-      [form.fecha_nacimiento.trim(), "la fecha de nacimiento"], [form.email.trim(), "el correo"]]
+      [form.fecha_nacimiento.trim(), "la fecha de nacimiento"], [form.genero, "el género"], [form.email.trim(), "el correo"]]
     : paso === 2
       ? [[form.departamento, "el departamento"], [form.area, "el área"], [form.puesto, "el puesto"], [form.turno, "el turno"]]
       : [[form.ruta, "la ruta (o No usa transporte)"],
@@ -190,7 +194,7 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, lockerFi
             onChange={event => set({ talla_calzado: event.target.value })} />
         </Field>
         <Field label="Corte de playera" id={`${fieldId}-corte`}>
-          <Select value={form.genero} onValueChange={genero => set({ genero: genero as EmployeeGender })}>
+          <Select value={form.corte} onValueChange={corte => set({ corte: corte as EmployeeGender })}>
             <SelectTrigger id={`${fieldId}-corte`}><SelectValue placeholder="Selecciona" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Hombre">Hombre</SelectItem>
@@ -212,13 +216,22 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, lockerFi
   if (paso === 1) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* Nombre y fecha de ingreso arriba; nacimiento y correo debajo. En el alta, el número va antes, a lo ancho. */}
+        {/* Nombre y fecha de ingreso arriba; nacimiento y género, y el correo debajo. En el alta, el número va antes, a lo ancho. */}
         {numberField && <div className="min-w-0 sm:col-span-2 sm:max-w-[calc(50%-0.5rem)]">{numberField}</div>}
         <Field label="Nombre completo" required>
           <PersonNameInput id={`${fieldId}-nombre`} value={form.nombre} onValueChange={nombre => set({ nombre })} required />
         </Field>
         {fecha}
         {nacimiento}
+        <Field label="Género" id={`${fieldId}-genero`} required={required}>
+          <Select value={form.genero} onValueChange={genero => set({ genero: genero as EmployeeGender })}>
+            <SelectTrigger id={`${fieldId}-genero`}><SelectValue placeholder="Selecciona" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Hombre">Hombre</SelectItem>
+              <SelectItem value="Mujer">Mujer</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
         {correo}
       </div>
     )

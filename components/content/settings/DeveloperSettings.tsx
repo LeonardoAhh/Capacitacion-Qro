@@ -54,7 +54,7 @@ export function DeveloperSettings({ onNavigate }: { onNavigate?: () => void }) {
             : "Mantenimiento activado",
       )
     } else {
-      notify.error("No se pudo cambiar el estado de acceso")
+      notify.error("No se pudo cambiar el acceso")
     }
   }
 

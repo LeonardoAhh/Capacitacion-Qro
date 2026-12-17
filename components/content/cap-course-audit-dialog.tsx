@@ -50,7 +50,7 @@ export function CapCourseAuditDialog({ open, onOpenChange, courses, employees, e
 
     try {
       await descargarExcelAuditoria(auditData, selectedCourseName)
-      notify.success(`Auditoría descargada (${auditData.length.toLocaleString("es-MX")} registros)`)
+      notify.success("Auditoría descargada", { description: `${auditData.length.toLocaleString("es-MX")} registros` })
       onOpenChange(false)
     } catch (e) {
       console.error("Error al exportar auditoría:", e)

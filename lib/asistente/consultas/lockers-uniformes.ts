@@ -19,7 +19,7 @@ const EJEMPLOS = 10
 // Mismas etiquetas que STOCK_POOL_LABELS (lockers-data.ts usa el cliente del navegador y no se importa aquí).
 const INVENTARIOS: Record<string, string> = { ingreso: "Nuevo ingreso", renovacion: "Aniversario", venta_desgaste: "Ventas / Desgaste" }
 
-interface Empleado { id: string; numero: string | null; nombre: string; departamento: string | null; puesto: string | null; fecha_ingreso: string | null }
+interface Empleado { id: string; numero: string | null; nombre: string; departamento: string | null; genero: string | null; puesto: string | null; fecha_ingreso: string | null }
 /** Cada zona (lib/lockers-zonas.ts) numera sus lockers: el mismo número puede estar en Calidad y en Almacén. */
 interface Locker { numero: string; zona: string | null; employee_id: string | null }
 const conZona = (l: Locker) => `${l.numero} (${l.zona ?? "Sin zona"})`
@@ -41,7 +41,7 @@ function buscarEmpleados(empleados: Empleado[], consulta: string): Empleado[] {
 }
 
 const leerEmpleados = (ctx: ToolContext) =>
-  leerTodas<Empleado>(ctx.supabase, "employees", "id, numero, nombre, departamento, puesto, fecha_ingreso")
+  leerTodas<Empleado>(ctx.supabase, "employees", "id, numero, nombre, departamento, genero, puesto, fecha_ingreso")
 
 /** Hoy a medianoche local de la planta (el servidor corre en UTC). */
 function hoyLocal(): Date {
@@ -213,7 +213,7 @@ const proponerLocker: ToolDefinition = {
   declaration: {
     name: "proponer_locker",
     description:
-      "Propone asignar un locker a un empleado. NO lo asigna: muestra una tarjeta y el usuario pulsa Confirmar. Cada zona numera sus lockers y solo se le da uno de su zona (Producción y Mantenimiento: Hombres o Mujeres según su corte de playera; Calidad, Almacén y Taller de moldes; los demás departamentos no usan locker). Si no dicen qué locker, toma el libre de número más bajo de su zona. Si la persona ya tenía otro, al confirmar se libera. Úsala cuando pidan \"asígnale un locker a…\" o \"dale el locker 45 a…\".",
+      "Propone asignar un locker a un empleado. NO lo asigna: muestra una tarjeta y el usuario pulsa Confirmar. Cada zona numera sus lockers y solo se le da uno de su zona (Producción y Mantenimiento: Hombres o Mujeres según su género en Plantilla; Calidad, Almacén y Taller de moldes; los demás departamentos no usan locker). Si no dicen qué locker, toma el libre de número más bajo de su zona. Si la persona ya tenía otro, al confirmar se libera. Úsala cuando pidan \"asígnale un locker a…\" o \"dale el locker 45 a…\".",
     parameters: {
       type: "OBJECT",
       properties: {
@@ -227,19 +227,17 @@ const proponerLocker: ToolDefinition = {
   execute: async (args, ctx) => {
     const consulta = texto(args.empleado)
     if (!consulta) return { error: "Falta el empleado." }
-    const [empleados, lockers, tallas] = await Promise.all([
+    const [empleados, lockers] = await Promise.all([
       leerEmpleados(ctx),
       leerTodas<Locker>(ctx.supabase, "lockers", "numero, zona, employee_id"),
-      leerTodas<Pick<Tallas, "employee_id" | "genero">>(ctx.supabase, "employee_uniform_sizes", "employee_id, genero"),
     ])
     const encontrados = buscarEmpleados(empleados, consulta)
     if (!encontrados.length) return { error: `No encontré a "${consulta}" en Plantilla.` }
     if (encontrados.length > 1) return { error: "Hay varias personas con ese nombre; pide al usuario que elija.", opciones: encontrados.map(persona) }
     const empleado = encontrados[0]
     const anterior = lockers.find(l => l.employee_id === empleado.id)?.numero ?? null
-    const genero = tallas.find(t => t.employee_id === empleado.id)?.genero
-    const zona = zonaLocker(empleado.departamento, genero)
-    if (!zona) return { error: `${persona(empleado)}: ${motivoSinZona(empleado.departamento, genero)}.` }
+    const zona = zonaLocker(empleado.departamento, empleado.genero)
+    if (!zona) return { error: `${persona(empleado)}: ${motivoSinZona(empleado.departamento, empleado.genero)}.` }
 
     let numero = texto(args.locker).replace(/\D/g, "")
     if (numero) {

@@ -4,7 +4,7 @@ import { notify } from '@/lib/notify'
 import { describeSupabaseError } from '@/lib/supabase/errors'
 import { estadoVentanaEvaluacion, type HitoNuevoIngreso } from '@/lib/desempeno/hitos-nuevo-ingreso'
 import { numeroEmpleadoEnUso } from '@/lib/validations/numero-empleado-en-uso'
-import type { TransporteEmpleado } from '@/lib/hooks/useCapacitacion'
+import type { DatosSoloPlantilla } from '@/lib/hooks/useCapacitacion'
 import { zonaLocker } from '@/lib/lockers-zonas'
 import { asignarLocker, saveEmployeeUniformSizes, type EmployeeGender } from '@/components/content/ehs-lockers/lockers-data'
 
@@ -212,8 +212,8 @@ export function useNuevoIngreso() {
    */
   const createRecord = async (
     data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>,
-    /** Solo existe en Plantilla (el seguimiento no la guarda). */
-    transporte: TransporteEmpleado = {},
+    /** Solo existe en Plantilla (el seguimiento no los guarda): género y transporte. */
+    transporte: DatosSoloPlantilla = {},
     /** Tallas de uniforme y locker (Lockers y Uniformes), opcionales. */
     tallas?: TallasEmpleado,
   ): Promise<{ success: boolean; error?: string }> => {
@@ -254,7 +254,7 @@ export function useNuevoIngreso() {
           .catch(err => notify.warning('Las tallas no se guardaron', { description: err instanceof Error ? err.message : 'Captúralas en Lockers y Uniformes.' }))
       }
       // El locker tampoco deshace el alta: si falla, se asigna en Lockers y Uniformes.
-      const zona = zonaLocker(data.departamento, tallas?.genero)
+      const zona = zonaLocker(data.departamento, transporte.genero)
       if (empleadoId && tallas?.locker && zona) {
         await asignarLocker(empleadoId, tallas.locker, zona)
           .catch(err => notify.warning('El locker no se asignó', { description: err instanceof Error ? err.message : 'Asígnalo en Lockers y Uniformes.' }))

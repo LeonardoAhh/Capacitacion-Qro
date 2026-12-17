@@ -17,15 +17,15 @@ import { LockerCombobox, useLockersDisponibles } from "@/components/content/ehs-
 import { motivoSinZona, usaLocker, zonaLocker } from "@/lib/lockers-zonas"
 import type { TallasEmpleado } from "@/lib/hooks/useNuevoIngreso"
 import { EmployeeEditFields, emptyEmployeeForm, faltaEnPaso, PASOS_EMPLEADO, transporteDe, type EditEmployeeForm, type PasoEmpleado } from "./employee-edit-fields"
-import type { TransporteEmpleado } from "@/lib/hooks/useCapacitacion"
+import type { DatosSoloPlantilla } from "@/lib/hooks/useCapacitacion"
 
 export interface CreateEmployeeDialogProps {
   open: boolean
   saving: boolean
   onClose: () => void
   /** Guarda en Plantilla y crea su seguimiento de ingreso; `true` si se registró. */
-  /** `transporte` solo va a Plantilla (el seguimiento de ingreso no lo guarda). */
-  onCreate: (data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>, transporte: TransporteEmpleado, tallas: TallasEmpleado) => Promise<boolean>
+  /** `transporte` (género y ruta) solo va a Plantilla (el seguimiento de ingreso no lo guarda). */
+  onCreate: (data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>, transporte: DatosSoloPlantilla, tallas: TallasEmpleado) => Promise<boolean>
   /** En la ficha junto a la tabla de Plantilla (FichaLateral) en lugar del modal. */
   enFicha?: boolean
 }
@@ -44,7 +44,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
   const [locker, setLocker] = useState("")
   const [lockerOcupado, setLockerOcupado] = useState(false)
   const [form, setForm] = useState<EditEmployeeForm>(() => emptyEmployeeForm(hoyISO()))
-  // Solo los de su zona (departamento del paso 2 y corte de playera): al cambiarla, la lista se vuelve a leer y el elegido se borra.
+  // Solo los de su zona (género del paso 1 y departamento del paso 2): al cambiarla, la lista se vuelve a leer y el elegido se borra.
   const conLocker = usaLocker(form.departamento)
   const zona = zonaLocker(form.departamento, form.genero)
   const lockers = useLockersDisponibles(open, zona)
@@ -172,7 +172,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
       email: form.email.trim() || null,
       reclutador_id: form.reclutador_id || null,
       cumple_enviado_year: null,
-    }, transporteDe(form), { talla_playera: form.talla_playera, talla_calzado: form.talla_calzado, genero: form.genero || null, locker: conLocker ? locker : null })
+    }, { ...transporteDe(form), genero: form.genero || null }, { talla_playera: form.talla_playera, talla_calzado: form.talla_calzado, genero: form.corte || null, locker: conLocker ? locker : null })
     if (!registrado) return
     setRegistrados(total => total + 1)
     setNumero("")
@@ -211,7 +211,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
                 </Field>
               }
               lockerField={conLocker && (
-                <Field label="Locker" id="nuevo-empleado-locker" required hint={zona ? `Zona ${zona}` : "Elige el corte de playera para ver los lockers de su zona."}>
+                <Field label="Locker" id="nuevo-empleado-locker" required hint={zona ? `Zona ${zona}` : "Elige su género en Datos personales para ver los lockers de su zona."}>
                   <LockerCombobox id="nuevo-empleado-locker" modal={!enFicha} value={locker || null} disabled={!zona}
                     disponibles={lockers.disponibles} error={lockers.error} invalid={lockerOcupado}
                     onSelect={elegido => { setLocker(elegido); setLockerOcupado(false); setError(null) }} />

@@ -264,7 +264,7 @@ export default function CumpleanosContent() {
     try {
       const result = await sendRecords([entry], true)
       if (result.exitosos === 1) {
-        notify.success(`Felicitación enviada a ${nombrePropio(entry.nombre).split(" ")[0]}`)
+        notify.success("Felicitación enviada", { description: nombrePropio(entry.nombre) })
         setSelectedIds((current) => {
           const next = new Set(current)
           next.delete(key)

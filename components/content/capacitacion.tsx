@@ -8,7 +8,7 @@ import { useCapacitacion, useNuevoIngreso, useRole } from "@/lib/hooks"
 import { EMPLEADO_CREADO_EVENT } from "@/lib/hooks/useNuevoIngreso"
 import { PUESTO_CURSOS_EVENT } from "@/lib/hooks/useCapacitacion"
 import type { Department, Position, Course, PositionCourse, Employee, EmployeeCourse, NuevoIngreso } from "@/lib/hooks"
-import type { BajaEmpleado, TransporteEmpleado } from "@/lib/hooks/useCapacitacion"
+import type { BajaEmpleado, DatosSoloPlantilla } from "@/lib/hooks/useCapacitacion"
 import { notify } from "@/lib/notify"
 import { supabase } from "@/lib/supabase/client"
 import { fetchAllRows } from "@/lib/supabase/fetchAll"
@@ -437,6 +437,7 @@ export default function CapacitacionContent() {
       fecha_ingreso: form.fecha_ingreso || null, jefe_directo: form.jefe_directo || null,
       fecha_nacimiento: form.fecha_nacimiento || null, email: form.email.trim() || null,
       reclutador_id: form.reclutador_id || null,
+      genero: form.genero || null,
       ...transporteDe(form),
     }
     const result = await updateEmployee(emp.id, changes)
@@ -474,7 +475,7 @@ export default function CapacitacionContent() {
   }, [updateRecord])
 
   /** Alta única: Plantilla y seguimiento de ingreso (lib/hooks/useNuevoIngreso). */
-  const handleCreateIngreso = useCallback(async (data: Omit<NuevoIngreso, "id" | "created_at" | "updated_at">, transporte: TransporteEmpleado, tallas: TallasEmpleado) => {
+  const handleCreateIngreso = useCallback(async (data: Omit<NuevoIngreso, "id" | "created_at" | "updated_at">, transporte: DatosSoloPlantilla, tallas: TallasEmpleado) => {
     return (await createRecord(data, transporte, tallas)).success
   }, [createRecord])
 

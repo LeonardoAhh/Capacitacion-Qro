@@ -133,7 +133,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
         return
       }
       if (!isFindingDateValid(dateIso)) {
-        notify.error("La fecha no puede ser posterior a hoy", { description: "Es el día en que se detectó" })
+        notify.error("Fecha posterior a hoy", { description: "Es el día en que se detectó" })
         return
       }
       goTo(3)
@@ -153,7 +153,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
       return
     }
     if (!isFindingDateValid(dateIso)) {
-      notify.error("La fecha no puede ser posterior a hoy", { description: "Es el día en que se detectó" })
+      notify.error("Fecha posterior a hoy", { description: "Es el día en que se detectó" })
       return
     }
     if (!deadline) {

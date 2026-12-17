@@ -13,7 +13,7 @@ import { PendingSummary } from "./desempeno/pending-summary";
 import { ExistingEvaluationNotice } from "./desempeno/existing-evaluation-notice";
 import { Suspense, useEffect, useState } from "react";
 import { ClipboardClock, X } from "lucide-react";
-import { notify } from "@/lib/notify";
+import { notify, notifyError } from "@/lib/notify";
 import { nombrePropio } from "@/lib/texto/nombre-propio";
 import { UMBRAL_CALIFICACION_APROBATORIA } from "@/lib/types/desempeno";
 import DesempenoPrint from "./desempeno-print";
@@ -119,7 +119,7 @@ function DesempenoSearchContent() {
       recargarFirmas();
       notify.success("Firmas quitadas");
     } catch (cause) {
-      notify.error(cause instanceof Error ? cause.message : "No se pudieron quitar las firmas");
+      notifyError("No se pudieron quitar las firmas", cause);
     }
   };
   // Evaluador: su fila de pendientes al inicio y la siguiente persona al terminar.
@@ -240,7 +240,7 @@ function DesempenoSearchContent() {
           notify.success("Evaluación firmada");
           return true;
         } catch (cause) {
-          notify.error(cause instanceof Error ? cause.message : "No se pudieron guardar las firmas");
+          notifyError("No se pudieron guardar las firmas", cause);
           return false;
         }
       }} />}

@@ -17,7 +17,7 @@ import { SaveStatus } from "@/components/ui/save-status"
 import { formatDate, type Employee, type NuevoIngreso } from "@/lib/hooks"
 import { combineAutosaveStatus, useAutosave } from "@/lib/hooks/useAutosave"
 import { buildRecontratacionData } from "@/lib/hooks/useRecontratacion"
-import { notify } from "@/lib/notify"
+import { notify, notifyError } from "@/lib/notify"
 import { imagenesListas } from "@/lib/imagenes-listas"
 import { OPCIONES_IMPRESION_INICIALES, RESPUESTAS_FORMATO, textoFormato, type OpcionesImpresion } from "@/lib/recontratacion-impresion"
 import { EmployeeEditFields, employeeToForm, faltaEnPaso, PASOS_EMPLEADO, type EditEmployeeForm, type PasoEmpleado } from "./employee-edit-fields"
@@ -79,18 +79,18 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
   )
   // Las tallas viven en employee_uniform_sizes (Lockers): se guardan aparte del empleado.
   const autosaveTallas = useAutosave<{ employeeId: string; form: EditEmployeeForm }>(({ employeeId, form: value }) =>
-    saveEmployeeUniformSizes(employeeId, value.talla_playera || null, value.talla_calzado || null, value.genero || null)
+    saveEmployeeUniformSizes(employeeId, value.talla_playera || null, value.talla_calzado || null, value.corte || null)
       .then(() => true)
-      .catch(err => { notify.error(err instanceof Error ? err.message : "No se pudieron guardar las tallas"); return false }))
+      .catch(err => { notifyError("No se pudieron guardar las tallas", err); return false }))
   // Locker: se asigna al elegirlo (suelta el que tenía); si falla, vuelve al anterior. Solo los de su
-  // zona (departamento y corte de playera); los departamentos sin lockers no ven el campo.
+  // zona (departamento y género); los departamentos sin lockers no ven el campo.
   const [locker, setLocker] = useState<string | null>(null)
   const zona = zonaLocker(form?.departamento, form?.genero)
   const lockers = useLockersDisponibles(open && canEdit, zona)
   const autosaveLocker = useAutosave<{ employeeId: string; numero: string; zona: ZonaLocker; anterior: string | null }>(({ employeeId, numero, zona: destino, anterior }) =>
     asignarLocker(employeeId, numero, destino)
       .then(() => { lockers.actualizar(numero, anterior); return true })
-      .catch(err => { setLocker(anterior); notify.error(err instanceof Error ? err.message : "No se pudo asignar el locker"); return false }))
+      .catch(err => { setLocker(anterior); notifyError("No se pudo asignar el locker", err); return false }))
   const autosaveSeguimiento = useAutosave<{ ingreso: NuevoIngreso; value: SeguimientoValue }>(
     ({ ingreso: target, value }) => onSaveSeguimiento(target, value),
   )
@@ -124,7 +124,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
     void Promise.resolve(supabase.from("employee_uniform_sizes").select("talla_playera, talla_calzado, genero").eq("employee_id", openedFor).maybeSingle())
       .then(({ data }) => {
         if (!vigente || !data) return
-        setForm(actual => actual && { ...actual, talla_playera: data.talla_playera ?? "", talla_calzado: data.talla_calzado ?? "", genero: data.genero ?? "" })
+        setForm(actual => actual && { ...actual, talla_playera: data.talla_playera ?? "", talla_calzado: data.talla_calzado ?? "", corte: data.genero ?? "" })
       })
     void Promise.resolve(supabase.from("lockers").select("numero").eq("employee_id", openedFor).maybeSingle())
       .then(({ data }) => { if (vigente) setLocker(data?.numero ?? null) })
@@ -154,7 +154,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
   if (!employee) return null
 
   const change = (next: EditEmployeeForm) => {
-    const tallasCambiaron = !form || next.talla_playera !== form.talla_playera || next.talla_calzado !== form.talla_calzado || next.genero !== form.genero
+    const tallasCambiaron = !form || next.talla_playera !== form.talla_playera || next.talla_calzado !== form.talla_calzado || next.corte !== form.corte
     setForm(next)
     if (tallasCambiaron && employee) {
       // Solo se guardan tallas válidas; el aviso del paso dice qué corregir.
@@ -317,7 +317,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
               <TabsContent key={p.paso} value={String(p.paso)} className="mt-0">
                 <EmployeeEditFields form={form} onChange={change} paso={p.paso}
                   lockerField={usaLocker(form.departamento) && (
-                    <Field label="Locker" id="ficha-empleado-locker" hint={zona ? `Zona ${zona}` : "Elige el corte de playera para ver los lockers de su zona."}>
+                    <Field label="Locker" id="ficha-empleado-locker" hint={zona ? `Zona ${zona}` : "Elige su género en Datos personales para ver los lockers de su zona."}>
                       <LockerCombobox id="ficha-empleado-locker" value={locker} disabled={!zona} disponibles={lockers.disponibles} error={lockers.error}
                         onSelect={numero => {
                           if (numero === locker || !zona) return

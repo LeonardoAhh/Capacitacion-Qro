@@ -79,7 +79,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
   // Con push activo el sistema ya muestra la notificación; el toast sería un duplicado.
   const { avisos, porVencer, loading: kanbanLoading, error: kanbanError, recargar, marcarLeidos } =
     useKanbanAvisos(user?.id ?? null, kanbanActivo,
-      aviso => { if (push.state !== "active") notify.info(`${textoAviso(aviso)}: «${aviso.titulo}»`) })
+      aviso => { if (push.state !== "active") notify.info(textoAviso(aviso), { description: aviso.titulo }) })
   const { loading: evalLoading, error: evalError, totalVencidas, totalProximas, cargar: recargarEvaluaciones } =
     usePendingEvals(undefined, evaluacionesActivas, { silent: true })
 

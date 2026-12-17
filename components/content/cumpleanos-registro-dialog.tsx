@@ -98,7 +98,7 @@ export function CumpleanosRegistroDialog({
       }
       const result = payload.resultados?.[0] as { nombre: string; ok: boolean; error?: string } | undefined
       if (!result?.ok) throw new Error(result?.error ?? "No se pudo guardar")
-      notify.success(`Cumpleaños de ${nombrePropio(result.nombre).split(" ")[0]} guardado`)
+      notify.success("Cumpleaños guardado", { description: nombrePropio(result.nombre) })
       onSaved()
       resetFields()
       window.requestAnimationFrame(() => numeroRef.current?.focus())

@@ -38,7 +38,7 @@ import { Pista } from "@/components/ui/tooltip"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
-import { notify } from "@/lib/notify"
+import { notify, notifyError } from "@/lib/notify"
 import {
   cancelUniformDelivery,
   compareNumericText,
@@ -147,7 +147,7 @@ function useRenglonStock({ row, onUpdate }: Pick<StockInlineRowProps, "row" | "o
     } catch (err) {
       setQtyDraft(String(row.cantidad))
       setMinDraft(String(row.minimo))
-      notify.error(err instanceof Error ? err.message : "No se pudo actualizar el stock.")
+      notifyError("No se pudo actualizar el stock", err)
     } finally {
       setSaving(false)
     }
@@ -445,7 +445,7 @@ function LastDeliveryDateInput({
       setDraft(nextDisplay)
     } catch (err) {
       setDraft(persisted)
-      notify.error(err instanceof Error ? err.message : "No se pudo guardar la fecha.")
+      notifyError("No se pudo guardar la fecha", err)
     } finally {
       setSaving(false)
     }
@@ -879,7 +879,7 @@ export function UniformStockTab({
       )
       setPendingDelivery(null)
     } catch (err) {
-      notify.error(err instanceof Error ? err.message : "No se pudo registrar la entrega.")
+      notifyError("No se pudo registrar la entrega", err)
     } finally {
       setDelivering(false)
     }
@@ -901,7 +901,7 @@ export function UniformStockTab({
       if (viewingGroup?.key === group.key) setViewingGroup(null)
       setRemovedDeliveryKeys(prev => new Set(prev).add(group.key))
     } catch (err) {
-      notify.error(err instanceof Error ? err.message : "No se pudo anular la entrega.")
+      notifyError("No se pudo anular la entrega", err)
     } finally {
       setCancelingKey(null)
     }
@@ -956,7 +956,7 @@ export function UniformStockTab({
       await onRefresh()
       notify.success("Registro agregado al stock.")
     } catch (err) {
-      notify.error(err instanceof Error ? err.message : "No se pudo agregar al stock.")
+      notifyError("No se pudo agregar al stock", err)
     } finally {
       setAdding(false)
     }
@@ -980,7 +980,7 @@ export function UniformStockTab({
       await deleteUniformStockItem(id)
       setRemovedStockIds(prev => new Set(prev).add(id))
     } catch (err) {
-      notify.error(err instanceof Error ? err.message : "No se pudo eliminar el registro.")
+      notifyError("No se pudo eliminar el registro", err)
     }
   }
 

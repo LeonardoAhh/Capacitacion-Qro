@@ -10,7 +10,7 @@ import { BlobImage } from "@/components/ui/blob-image"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useRole } from "@/lib/hooks/useRole"
-import { notify } from "@/lib/notify"
+import { notify, notifyError } from "@/lib/notify"
 import type { Captura } from "@/lib/recorrido/capturas"
 import { cn } from "@/lib/utils"
 import { AreaFilter, useAreaRecorrido } from "./area-filter"
@@ -86,7 +86,7 @@ export function WalkCapture() {
       await agregar(foto, area, { yaComprimida })
       setAviso(`Foto guardada en ${area} a las ${horaDeCaptura(new Date().toISOString())}`)
     } catch (cause) {
-      notify.error(cause instanceof Error ? cause.message : "No se pudo guardar la foto.")
+      notifyError("No se pudo guardar la foto", cause)
     }
   }
 
@@ -113,7 +113,7 @@ export function WalkCapture() {
         const texto = archivos.length === 1 ? "1 foto agregada" : `${archivos.length} fotos agregadas`
         setAviso(`${texto} en ${area}`)
       })
-      .catch(cause => notify.error(cause instanceof Error ? cause.message : "No se pudieron guardar las fotos."))
+      .catch(cause => notifyError("No se pudieron guardar las fotos", cause))
   }
 
   const confirmarBorrado = async () => {
@@ -129,7 +129,7 @@ export function WalkCapture() {
       await borrar(abierta.id)
       setAbiertaId(null)
     } catch (cause) {
-      notify.error(cause instanceof Error ? cause.message : "No se pudo borrar la foto.")
+      notifyError("No se pudo borrar la foto", cause)
     }
   }
 
@@ -315,7 +315,7 @@ export function WalkCapture() {
           onShot={guardarDesdeVisor}
           onNote={(id, nota) => {
             cambiarNota(id, nota).catch(cause =>
-              notify.error(cause instanceof Error ? cause.message : "No se pudo guardar la nota."))
+              notifyError("No se pudo guardar la nota", cause))
           }}
           onClose={cerrarCamara}
           onFallback={usarCamaraNativa}
@@ -331,11 +331,11 @@ export function WalkCapture() {
           onDelete={() => void confirmarBorrado()}
           onAreaChange={valor => {
             cambiarArea(abierta.id, valor).catch(cause =>
-              notify.error(cause instanceof Error ? cause.message : "No se pudo cambiar el área."))
+              notifyError("No se pudo cambiar el área", cause))
           }}
           onNoteChange={valor => {
             cambiarNota(abierta.id, valor).catch(cause =>
-              notify.error(cause instanceof Error ? cause.message : "No se pudo guardar la nota."))
+              notifyError("No se pudo guardar la nota", cause))
           }}
         />
       )}

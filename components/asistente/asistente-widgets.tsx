@@ -6,7 +6,7 @@ import { Spinner } from "@/components/ui/spinner"
 import type { AsistenteExportacion, AsistenteGrafica, WidgetsAsistente } from "@/lib/asistente/conocimiento"
 import { descargarExportacionAsistente } from "@/lib/asistente/exportar-cliente"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import { notify } from "@/lib/notify"
+import { notifyError } from "@/lib/notify"
 
 const CHART_COLORS = [
   "var(--chart-1)",
@@ -95,8 +95,8 @@ function BotonExportar({ spec }: { spec: AsistenteExportacion }) {
       window.setTimeout(() => setEstado("idle"), 2500)
     } catch (causa) {
       setEstado("error")
-      // El motivo en palabras (p. ej. "Ese curso no tiene registros ese día").
-      notify.error(causa instanceof Error && causa.message ? causa.message : "No se pudo preparar la descarga.")
+      // El motivo en palabras va en la descripción para no truncar el título del toast.
+      notifyError("No se pudo preparar la descarga", causa)
       window.setTimeout(() => setEstado("idle"), 3000)
     }
   }

@@ -164,6 +164,9 @@ export interface BajaEmpleado {
   motivoId: string
 }
 
+/** Datos que solo guarda Plantilla (el seguimiento de ingreso no los tiene): género y transporte. */
+export type DatosSoloPlantilla = TransporteEmpleado & { genero?: "Hombre" | "Mujer" | null }
+
 /** Ruta del empleado; se captura en Plantilla y la usa Reclutamiento › Rutas. */
 export interface TransporteEmpleado {
   ruta?: string | null
@@ -185,6 +188,8 @@ export interface Employee {
   evaluacion_desempeno: string | null
   fecha_nacimiento?: string | null
   email?: string | null
+  /** Hombre / Mujer: decide su zona de lockers en Producción y Mantenimiento (lib/lockers-zonas.ts). */
+  genero?: "Hombre" | "Mujer" | null
   /** Quién lo reclutó (catálogo reclutadores). */
   reclutador_id?: string | null
   /** Transporte (Reclutamiento › Rutas): "N/A" = no usa transporte. */
@@ -907,6 +912,7 @@ export function useCapacitacion() {
       fecha_nacimiento?: string | null
       email?: string | null
       reclutador_id?: string | null
+      genero?: "Hombre" | "Mujer" | null
     } & TransporteEmpleado
   ): Promise<{ success: boolean; error?: string; aviso?: string }> => {
     try {

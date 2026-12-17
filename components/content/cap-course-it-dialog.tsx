@@ -110,7 +110,7 @@ export function CapCourseItDialog({ open, onOpenChange, courses, employees, empC
     try {
       guardarCodigoCurso(selectedCourse.id, trimmedCode)
       await descargarExcelIt(exportRows, trimmedCode, selectedCourse.name)
-      notify.success(`Excel descargado (${exportRows.length.toLocaleString("es-MX")} registros)`)
+      notify.success("Excel descargado", { description: `${exportRows.length.toLocaleString("es-MX")} registros` })
       onOpenChange(false)
     } catch (caught) {
       console.error("Error al exportar formato IT:", caught)

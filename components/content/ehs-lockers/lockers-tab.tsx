@@ -38,7 +38,7 @@ import { Pista } from "@/components/ui/tooltip"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { LG_QUERY, useMediaQuery, XL_QUERY } from "@/lib/hooks/useMediaQuery"
 import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
-import { notify } from "@/lib/notify"
+import { notify, notifyError } from "@/lib/notify"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import {
   addAvailableLocker,
@@ -187,7 +187,7 @@ function useFilaEmpleado({
       setLockerDraft(cleanNext)
     } catch (err) {
       setLockerDraft(persistedLocker)
-      notify.error(err instanceof Error ? err.message : "No se pudo guardar el locker.")
+      notifyError("No se pudo guardar el locker", err)
     } finally {
       setSavingField(null)
     }
@@ -221,7 +221,7 @@ function useFilaEmpleado({
     } catch (err) {
       setPlayeraDraft(tallaPlayera)
       setCalzadoDraft(tallaCalzado)
-      notify.error(err instanceof Error ? err.message : "No se pudieron guardar las tallas.")
+      notifyError("No se pudieron guardar las tallas", err)
     } finally {
       setSavingField(null)
     }
@@ -232,7 +232,7 @@ function useFilaEmpleado({
     try {
       await onSaveGender(employee.id, next)
     } catch (err) {
-      notify.error(err instanceof Error ? err.message : "No se pudo guardar el corte.")
+      notifyError("No se pudo guardar el corte", err)
     } finally {
       setSavingField(null)
     }
@@ -807,14 +807,14 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
     [lockers],
   )
 
-  // Sin locker, por zona (departamento y corte de playera): a cada locker solo se le ofrece gente de su zona.
+  // Sin locker, por zona (departamento y género): a cada locker solo se le ofrece gente de su zona.
   const employeesWithoutLockerByZone = useMemo(() => {
     const map = new Map<ZonaLocker, LockerEmployee[]>()
     employees
       .filter(e => !lockerByEmployee.has(e.id) && !sizeByEmployee.get(e.id)?.locker_no_aplica)
       .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))
       .forEach(e => {
-        const zona = zonaLocker(e.departamento, sizeByEmployee.get(e.id)?.genero)
+        const zona = zonaLocker(e.departamento, e.genero)
         if (zona) map.set(zona, [...(map.get(zona) ?? []), e])
       })
     return map
@@ -977,7 +977,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
       )
       setPendingDelivery(null)
     } catch (err) {
-      notify.error(err instanceof Error ? err.message : "No se pudo registrar la entrega.")
+      notifyError("No se pudo registrar la entrega", err)
     } finally {
       setDelivering(false)
     }
@@ -990,9 +990,9 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
       const created = await addAvailableLocker(newLockerNum, newLockerZone)
       setNewLockerNum("")
       await onRefresh()
-      notify.success(`Locker ${created.numero} de ${newLockerZone} registrado como disponible.`)
+      notify.success(`Locker ${created.numero} disponible`, { description: newLockerZone })
     } catch (err) {
-      notify.error(err instanceof Error ? err.message : "No se pudo registrar el locker.")
+      notifyError("No se pudo registrar el locker", err)
     } finally {
       setAddingLocker(false)
     }
@@ -1003,9 +1003,9 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
     try {
       await assignEmployeeLocker(employeeId, locker.numero)
       await onRefresh()
-      notify.success(`Locker ${locker.numero} asignado.`)
+      notify.success(`Locker ${locker.numero} asignado`)
     } catch (err) {
-      notify.error(err instanceof Error ? err.message : "No se pudo asignar el locker.")
+      notifyError("No se pudo asignar el locker", err)
     } finally {
       setBusyLocker(null)
     }
@@ -1017,7 +1017,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
       await setLockerZone(locker, zona)
       await onRefresh()
     } catch (err) {
-      notify.error(err instanceof Error ? err.message : "No se pudo cambiar la zona del locker.")
+      notifyError("No se pudo cambiar la zona", err)
     } finally {
       setBusyLocker(null)
     }
@@ -1029,7 +1029,7 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
       await deleteAvailableLocker(id)
       setRemovedLockers(prev => new Set(prev).add(id))
     } catch (err) {
-      notify.error(err instanceof Error ? err.message : "No se pudo eliminar el locker.")
+      notifyError("No se pudo eliminar el locker", err)
     } finally {
       setBusyLocker(null)
     }

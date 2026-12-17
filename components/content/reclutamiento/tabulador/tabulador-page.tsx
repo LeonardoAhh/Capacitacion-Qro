@@ -78,7 +78,7 @@ export function TabuladorPage() {
     const fallo = await copiarTabulador(puestos, anio)
     setCopiando(false)
     if (fallo) { notify.error(fallo); return }
-    notify.success(`Tabulador ${anio + 1} listo para actualizar`)
+    notify.success(`Tabulador ${anio + 1} listo`)
     await cargar()
     setAnioElegido(anio + 1)
   }

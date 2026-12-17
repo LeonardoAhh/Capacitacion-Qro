@@ -55,4 +55,10 @@ export const notify = {
   confirm: (options: ConfirmOptions) => confirmDialog(options),
 } as const
 
+export function notifyError(title: string, err: unknown, opts?: NotifyOptions) {
+  const detail = err instanceof Error ? err.message.trim() : typeof err === "string" ? err.trim() : ""
+  const description = opts?.description ?? (detail && detail !== title ? detail : undefined)
+  return emit("error", title, { ...opts, description })
+}
+
 export type { NotifyOptions, ConfirmOptions }

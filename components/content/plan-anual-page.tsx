@@ -169,7 +169,7 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
     }
     setSelectedMonth(month)
     setStartOpen(false)
-    notify.success(`${MESES[month - 1]} listo para capturar cursos`)
+    notify.success(`${MESES[month - 1]} listo`, { description: "Ya puedes capturar cursos" })
   }
 
   async function handleAdd(data: DatosCurso) {
@@ -185,7 +185,7 @@ export default function PlanAnualPage({ initialYear, initialMonth }: {
   /** Autoguardado desde la ficha: sin aviso de éxito (el estado se ve en el encabezado). */
   async function saveFromFicha(course: CursoPlan, data: DatosCurso) {
     if (courses.some(item => item.mes === course.mes && item.course_id === data.course_id && item.id !== course.id)) {
-      notify.error(`Ese curso ya está en ${MESES[course.mes - 1]}.`)
+      notify.error("Curso duplicado", { description: `Ya está en ${MESES[course.mes - 1]}` })
       return false
     }
     try {
