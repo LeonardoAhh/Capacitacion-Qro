@@ -1,3 +1,4 @@
+import type { Ref } from "react"
 import { formatFechaCorta } from "@/lib/fechas"
 import { FORMATOS_INGRESO, fechaLarga, type EmpleadoIngreso } from "@/lib/reclutamiento/ingresos"
 import { cn } from "@/lib/utils"
@@ -125,7 +126,9 @@ function Lockers({ empleados }: { empleados: EmpleadoIngreso[] }) {
 }
 
 /** El formato elegido, oculto en pantalla; es lo único que sale al imprimir (.print-area). */
-export function FormatosIngresoPrint({ formato, empleados, semana, hoy }: {
+export function FormatosIngresoPrint({ ref, formato, empleados, semana, hoy }: {
+  /** Para esperar el logo antes de imprimir. */
+  ref?: Ref<HTMLDivElement>
   formato: FormatoIngreso
   empleados: EmpleadoIngreso[]
   /** Etiqueta de la semana para la constancia de contratos. */
@@ -133,7 +136,7 @@ export function FormatosIngresoPrint({ formato, empleados, semana, hoy }: {
   hoy: string
 }) {
   return (
-    <div className={cn("print-area hidden print:block", styles.root)} aria-hidden="true">
+    <div ref={ref} className={cn("print-area hidden print:block", styles.root)} aria-hidden="true">
       <style>{"@media print { @page { size: letter portrait; margin: 0; } }"}</style>
       {formato === "credencial" ? <Credencial empleados={empleados} hoy={hoy} />
         : formato === "lockers" ? <Lockers empleados={empleados} />

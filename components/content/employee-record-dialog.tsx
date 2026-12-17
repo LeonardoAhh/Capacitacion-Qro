@@ -18,6 +18,7 @@ import { formatDate, type Employee, type NuevoIngreso } from "@/lib/hooks"
 import { combineAutosaveStatus, useAutosave } from "@/lib/hooks/useAutosave"
 import { buildRecontratacionData } from "@/lib/hooks/useRecontratacion"
 import { notify } from "@/lib/notify"
+import { imagenesListas } from "@/lib/imagenes-listas"
 import { OPCIONES_IMPRESION_INICIALES, RESPUESTAS_FORMATO, textoFormato, type OpcionesImpresion } from "@/lib/recontratacion-impresion"
 import { EmployeeEditFields, employeeToForm, faltaEnPaso, PASOS_EMPLEADO, type EditEmployeeForm, type PasoEmpleado } from "./employee-edit-fields"
 import { asignarLocker, saveEmployeeUniformSizes } from "./ehs-lockers/lockers-data"
@@ -35,11 +36,6 @@ import RecontratacionPrint, { type RecontratacionPrintData } from "./recontratac
 
 const seguimientoDe = (ingreso: NuevoIngreso | null | undefined): SeguimientoValue | null =>
   ingreso ? { tipo_contrato: ingreso.tipo_contrato, rg_rec_048: ingreso.rg_rec_048 } : null
-
-/** Espera a que carguen las imágenes del formato (logo) para no imprimir la hoja sin ellas. */
-async function imagenesListas(root: HTMLElement) {
-  await Promise.all([...root.querySelectorAll("img")].map(img => img.complete ? null : img.decode().catch(() => null)))
-}
 
 /**
  * Ficha del empleado (RecordDialog en FichaLateral): ver, editar, seguimiento, imprimir formato y

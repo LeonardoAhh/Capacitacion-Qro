@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -18,6 +18,7 @@ import { cargarIngresos } from "@/lib/reclutamiento/rutas-datos"
 import type { CatalogoRutas } from "@/lib/reclutamiento/rutas"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { notify } from "@/lib/notify"
+import { imagenesListas } from "@/lib/imagenes-listas"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { FormatosIngresoPrint, type FormatoIngreso } from "./formatos-ingreso-print"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
@@ -42,6 +43,7 @@ export function IngresosSemana({ catalogo }: { catalogo: CatalogoRutas }) {
   const [error, setError] = useState<string | null>(null)
   const [excluidos, setExcluidos] = useState<ReadonlySet<string>>(new Set())
   const [imprimiendo, setImprimiendo] = useState<FormatoIngreso | null>(null)
+  const hojaRef = useRef<HTMLDivElement>(null)
 
   const cargar = useCallback(async () => {
     try {
@@ -55,14 +57,18 @@ export function IngresosSemana({ catalogo }: { catalogo: CatalogoRutas }) {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- cargar solo cambia el estado después de un await; el análisis no lo distingue.
   useEffect(() => { void cargar() }, [cargar])
 
-  // El formato se dibuja oculto, se imprime y se quita al cerrar el diálogo de impresión.
+  // El formato se dibuja oculto, se imprime cuando carga el logo y se quita al cerrar el diálogo de impresión.
   useEffect(() => {
-    if (!imprimiendo) return
+    if (!imprimiendo || !hojaRef.current) return
+    let activo = true
     const terminar = () => setImprimiendo(null)
-    window.addEventListener("afterprint", terminar, { once: true })
-    const cuadro = requestAnimationFrame(() => window.print())
+    void imagenesListas(hojaRef.current).then(() => {
+      if (!activo) return
+      window.addEventListener("afterprint", terminar, { once: true })
+      window.print()
+    })
     return () => {
-      cancelAnimationFrame(cuadro)
+      activo = false
       window.removeEventListener("afterprint", terminar)
     }
   }, [imprimiendo])
@@ -157,6 +163,6 @@ export function IngresosSemana({ catalogo }: { catalogo: CatalogoRutas }) {
       </Card>
     )}
 
-    {imprimiendo && <FormatosIngresoPrint formato={imprimiendo} empleados={elegidos} semana={etiquetaSemana(lunes)} hoy={hoy} />}
+    {imprimiendo && <FormatosIngresoPrint ref={hojaRef} formato={imprimiendo} empleados={elegidos} semana={etiquetaSemana(lunes)} hoy={hoy} />}
   </>
 }
