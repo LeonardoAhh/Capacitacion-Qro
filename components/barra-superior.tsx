@@ -93,7 +93,7 @@ function MenuCuenta() {
           </DropdownMenuItem>
         )}
         {/* Los mismos íconos que la barra lateral (Perfil, Ajustes, Novedades, Cerrar sesión). */}
-        <DropdownMenuItem conIcono onSelect={abrirAjustes}><Settings aria-hidden="true" />Ajustes</DropdownMenuItem>
+        <DropdownMenuItem conIcono onSelect={() => abrirAjustes()}><Settings aria-hidden="true" />Ajustes</DropdownMenuItem>
         <DropdownMenuItem conIcono onSelect={abrirChangelog}>
           <Megaphone aria-hidden="true" />Novedades
           {nuevo && <span className="sr-only">, hay una sin leer</span>}

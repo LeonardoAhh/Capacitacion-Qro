@@ -20,6 +20,7 @@ import {
   type AccentTone,
   type ContrastMode,
   type DarkPreset,
+  type FontFamily,
   type FontSize,
   type LightPreset,
   type ThemeMode,
@@ -150,8 +151,8 @@ export function FontFamilySelect({
   className = CONTROL,
 }: {
   id: string
-  value: string
-  onChange: (value: "sofia" | "bricolage" | "system") => void
+  value: FontFamily
+  onChange: (value: FontFamily) => void
   className?: string
 }) {
   return (
