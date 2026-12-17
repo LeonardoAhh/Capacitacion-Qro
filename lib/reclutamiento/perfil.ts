@@ -215,13 +215,6 @@ export function etapaActualDe(fechaIngreso: string | null, hoy: string = hoyISO(
   return "consolidado"
 }
 
-export function etiquetaEtapaActual(etapa: EtapaActual, dias: number | null): string {
-  if (dias === null) return "Sin fecha de ingreso"
-  // Pasados los 90 días el conteo ya no dice nada.
-  if (etapa === "consolidado") return "Consolidado"
-  return `${ETIQUETA_ETAPA[etapa]} (día ${dias})`
-}
-
 // En consolidado se toma meta_90 como estándar operativo vigente.
 export function metaParaEtapa(proceso: IluoProceso, etapa: EtapaActual): NivelIluo {
   if (etapa === 30) return proceso.meta_30
@@ -267,7 +260,6 @@ export interface ResumenPerfil {
   enInduccionOSinEvaluar: number
   solicitudesPendientes: number
   etapa: EtapaActual
-  dias: number | null
 }
 
 export function calcularResumenPerfil(
@@ -277,7 +269,6 @@ export function calcularResumenPerfil(
   hoy: string = hoyISO(),
 ): ResumenPerfil {
   const etapa = etapaActualDe(fechaIngreso, hoy)
-  const dias = diasDesdeIngreso(fechaIngreso, hoy)
   const total = procesos.length
   let cumplidos = 0
   let sinAutorizacion = 0
@@ -307,7 +298,6 @@ export function calcularResumenPerfil(
     enInduccionOSinEvaluar,
     solicitudesPendientes,
     etapa,
-    dias,
   }
 }
 

@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 }
 
 export default function DncPage() {
-  return <Dashboard fullWidth content={<DncContent />} />
+  return <Dashboard content={<DncContent />} />
 }

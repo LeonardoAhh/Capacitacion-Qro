@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/ui/empty-state"
 import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useCallback, useMemo } from "react"
-import { Building2, BadgeAlert, Pencil, Plus, Trash2 } from "lucide-react"
+import { Briefcase, Building2, BadgeAlert, Pencil, Plus, Trash2 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -20,8 +20,8 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { RemovedTableRow } from "@/components/ui/removed-item"
 import { useRole } from "@/lib/hooks"
-import { PreguntaExamenDialog } from "@/components/content/pregunta-examen-dialog"
-import type { PreguntaExamen, PreguntaInsert } from "@/lib/hooks/useExamenes"
+import { PreguntaExamenFicha } from "@/components/content/pregunta-examen-ficha"
+import { usePuestosExamen, type PreguntaExamen, type PreguntaInsert, type PuestoExamen } from "@/lib/hooks/useExamenes"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
 import { notify } from "@/lib/notify"
 import { describeSupabaseError } from "@/lib/supabase/errors"
@@ -29,7 +29,7 @@ import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 
 const FILTER_ALL = "all"
 
-function examenFilterFields(departamentos: string[]): FilterFieldDef[] {
+function examenFilterFields(departamentos: string[], puestos: readonly PuestoExamen[]): FilterFieldDef[] {
   return [
     {
       id: "departamento",
@@ -37,6 +37,14 @@ function examenFilterFields(departamentos: string[]): FilterFieldDef[] {
       icon: <Building2 aria-hidden="true" />,
       operators: SINGLE_FILTER_OPERATORS,
       options: departamentos.map((d) => ({ value: d, label: nombrePropio(d) })),
+    },
+    {
+      id: "puesto",
+      label: "Puesto",
+      icon: <Briefcase aria-hidden="true" />,
+      operators: SINGLE_FILTER_OPERATORS,
+      // El mismo nombre de puesto puede estar en varios departamentos: se distingue con el suyo.
+      options: puestos.map((p) => ({ value: p.id, label: `${nombrePropio(p.nombre)} · ${nombrePropio(p.departamento)}` })),
     },
   ]
 }
@@ -57,8 +65,8 @@ interface ExamenesContentProps {
   onQuitar: (id: string) => void
 }
 
-/** Pregunta en edición: `id` null crea una nueva. */
-type Editor = { id: string | null; initial: PreguntaInsert | null }
+/** Pregunta en la ficha: `id` null crea una nueva; `n` reinicia la ficha en cada apertura. */
+type Editor = { id: string | null; initial: PreguntaInsert | null; n: number }
 
 export default function ExamenesContent({
   preguntas, loading, error, totalBanco = null, onBuscar, onCrear, onActualizar, onEliminar, onQuitar,
@@ -66,10 +74,15 @@ export default function ExamenesContent({
   const { isReadOnly } = useRole()
   const { catalogo } = useCatalogoOrganizacional()
   const departamentos = useMemo(() => Object.keys(catalogo.jerarquia), [catalogo])
-  const filterFields = useMemo(() => examenFilterFields(departamentos), [departamentos])
+  const puestos = usePuestosExamen()
+  const nombrePuesto = useMemo(() => new Map(puestos.map(p => [p.id, p.nombre])), [puestos])
+  const filterFields = useMemo(() => examenFilterFields(departamentos, puestos), [departamentos, puestos])
   const [searchTerm, setSearchTerm] = useState("")
   const [departamento, setDepartamento] = useState(FILTER_ALL)
+  // La ficha conserva la última pregunta mientras se cierra (animación); `abierta` dice si se ve.
   const [editor, setEditor] = useState<Editor | null>(null)
+  const [abierta, setAbierta] = useState(false)
+  const [puesto, setPuesto] = useState<string | null>(null)
   // Pregunta recién borrada: su fila muestra el aviso y cae antes de salir de la lista.
   const [removingId, setRemovingId] = useState<string | null>(null)
   const [page, setPage] = useState(1)
@@ -78,9 +91,11 @@ export default function ExamenesContent({
   const depFiltro = departamento === FILTER_ALL ? undefined : departamento
   const consultando = searchTerm.trim() !== "" || depFiltro !== undefined
   const [tablaRef, pageSize] = useFilasQueCaben(PAGE_SIZE)
-  const totalPages = Math.max(1, Math.ceil(preguntas.length / pageSize))
+  // El puesto filtra lo ya consultado: las preguntas ligadas a ese puesto.
+  const visibles = puesto ? preguntas.filter(p => p.puestos.includes(puesto)) : preguntas
+  const totalPages = Math.max(1, Math.ceil(visibles.length / pageSize))
   const currentPage = Math.min(page, totalPages)
-  const paginadas = preguntas.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  const paginadas = visibles.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
   const consultar = useCallback((term: string, dep: string | undefined) => {
     setPage(1)
@@ -92,39 +107,24 @@ export default function ExamenesContent({
     consultar(searchTerm, value === FILTER_ALL ? undefined : value)
   }
 
-  const openEdit = (p: PreguntaExamen) => {
+  const abrir = (id: string | null, initial: PreguntaInsert | null) => {
+    setEditor(actual => ({ id, initial, n: (actual?.n ?? 0) + 1 }))
+    setAbierta(true)
+  }
+
+  const openEdit = ({ id, created_at: _creada, ...p }: PreguntaExamen) => {
     // Normalizar departamento a mayúsculas para que coincida con el catálogo
     const depUpper = p.departamento.toUpperCase()
-    setEditor({
-      id: p.id,
-      initial: {
-        departamento: departamentos.find(d => d === depUpper) ?? p.departamento,
-        pregunta: p.pregunta,
-        opcion_a: p.opcion_a,
-        opcion_b: p.opcion_b,
-        opcion_c: p.opcion_c,
-        respuesta_correcta: p.respuesta_correcta,
-      },
-    })
+    abrir(id, { ...p, departamento: departamentos.find(d => d === depUpper) ?? p.departamento })
   }
 
+  // Crear y editar se guardan al final del asistente; la ficha se cierra al guardar.
   const handleSave = async (form: PreguntaInsert) => {
     if (!editor) return
-    await onCrear(form)
-    setEditor(null)
+    if (editor.id) await onActualizar(editor.id, form)
+    else await onCrear(form)
+    setAbierta(false)
     if (consultando) onBuscar(searchTerm, depFiltro)
-  }
-
-  // Ficha de la pregunta: cada cambio se guarda solo, sin cerrar ni avisar.
-  const handleAutosave = async (form: PreguntaInsert) => {
-    if (!editor?.id) return false
-    try {
-      await onActualizar(editor.id, form)
-      if (consultando) onBuscar(searchTerm, depFiltro)
-      return true
-    } catch {
-      return false
-    }
   }
 
   const handleDelete = async (id: string) => {
@@ -144,10 +144,10 @@ export default function ExamenesContent({
     }
   }
 
-  const deptFilters = useMemo<Filter[]>(
-    () => (departamento !== FILTER_ALL ? [{ id: "dept", field: "departamento", operator: "is", values: [departamento] }] : []),
-    [departamento],
-  )
+  const filtros = useMemo<Filter[]>(() => [
+    ...(departamento !== FILTER_ALL ? [{ id: "dept", field: "departamento", operator: "is", values: [departamento] }] : []),
+    ...(puesto ? [{ id: "puesto", field: "puesto", operator: "is", values: [puesto] }] : []),
+  ], [departamento, puesto])
 
   return (
     <div className="space-y-4">
@@ -164,12 +164,17 @@ export default function ExamenesContent({
         <div className="mr-auto">
           <FilterBar
             fields={filterFields}
-            value={deptFilters}
-            onChange={(next) => changeDepartamento(next[0]?.values[0] ?? FILTER_ALL)}
+            value={filtros}
+            onChange={(next) => {
+              const dep = next.find(f => f.field === "departamento")?.values[0] ?? FILTER_ALL
+              setPuesto(next.find(f => f.field === "puesto")?.values[0] ?? null)
+              setPage(1)
+              if (dep !== departamento) changeDepartamento(dep)
+            }}
             aria-label="Filtros de preguntas"
           />
         </div>
-        <Button size="sm" onClick={() => setEditor({ id: null, initial: null })} disabled={isReadOnly} aria-label="Nueva pregunta">
+        <Button size="sm" onClick={() => abrir(null, null)} disabled={isReadOnly} aria-label="Nueva pregunta">
           <Plus aria-hidden="true" />
           <span className="hidden @3xl:inline">Nueva pregunta</span>
         </Button>
@@ -179,6 +184,9 @@ export default function ExamenesContent({
         <Alert variant="destructive"><BadgeAlert aria-hidden="true" className="size-4" /><AlertDescription>{error}</AlertDescription></Alert>
       )}
 
+      {/* La ficha va a la derecha de la tabla y empieza a su altura. */}
+      <div className="flex min-w-0 items-start">
+      <div className="min-w-0 flex-1">
       {!consultando ? (
         <EmptyState>
           {totalBanco === null
@@ -191,7 +199,7 @@ export default function ExamenesContent({
         <div className="space-y-2" role="status" aria-label="Cargando preguntas">
           {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-(--control-height) w-full" />)}
         </div>
-      ) : preguntas.length === 0 ? (
+      ) : visibles.length === 0 ? (
         <EmptyState>
           No se encontraron preguntas.
         </EmptyState>
@@ -203,13 +211,14 @@ export default function ExamenesContent({
               <TableRow>
                 <TableHead scope="col">Pregunta</TableHead>
                 <TableHead scope="col" className="hidden w-44 md:table-cell">Departamento</TableHead>
+                <TableHead scope="col" className="hidden w-44 lg:table-cell">Puesto</TableHead>
                 <TableHead scope="col" className="w-28 text-center">Respuesta</TableHead>
                 <TableHead className="w-24 px-1"><span className="sr-only">Acciones</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {paginadas.map(p => p.id === removingId ? (
-                <RemovedTableRow key={p.id} colSpan={4} label="Pregunta eliminada"
+                <RemovedTableRow key={p.id} colSpan={5} label="Pregunta eliminada"
                   onDone={() => { onQuitar(p.id); setRemovingId(current => current === p.id ? null : current) }} />
               ) : (
                 <TableRow key={p.id}>
@@ -218,7 +227,13 @@ export default function ExamenesContent({
                     <span className="block truncate text-body-sm text-muted-foreground md:hidden">{nombrePropio(p.departamento)}</span>
                   </TableCell>
                   <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{nombrePropio(p.departamento)}</TableCell>
-                  <TableCell className="text-center text-label-sm text-foreground">{RESPUESTA_LABELS[p.respuesta_correcta]}</TableCell>
+                  <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell"
+                    title={p.puestos.length > 1 ? p.puestos.map(id => nombrePropio(nombrePuesto.get(id) ?? "")).join(", ") : undefined}>
+                    {p.puestos.length === 0 ? "Todos" : p.puestos.length === 1 ? nombrePropio(nombrePuesto.get(p.puestos[0]) ?? "") : `${p.puestos.length} puestos`}
+                  </TableCell>
+                  <TableCell className={p.tipo === "abierta" ? "text-center text-body-sm text-muted-foreground" : "text-center text-label-sm text-foreground"}>
+                    {p.tipo === "abierta" ? "Abierta" : p.respuesta_correcta ? RESPUESTA_LABELS[p.respuesta_correcta] : "-"}
+                  </TableCell>
                   <TableCell className="px-1 py-0">
                     <div className="flex justify-end">
                       <Button variant="ghost" size="icon" onClick={() => openEdit(p)} disabled={isReadOnly} aria-label="Editar pregunta">
@@ -233,14 +248,15 @@ export default function ExamenesContent({
               ))}
             </TableBody>
           </Table>
-          <TablePagination page={currentPage} pageSize={pageSize} total={preguntas.length} onPageChange={setPage} label="Paginación de preguntas" />
+          <TablePagination page={currentPage} pageSize={pageSize} total={visibles.length} onPageChange={setPage} label="Paginación de preguntas" />
         </Card>
       )}
-
+      </div>
       {editor && (
-        <PreguntaExamenDialog initial={editor.initial} departamentos={departamentos} readOnly={isReadOnly}
-          onClose={() => setEditor(null)} onSave={handleSave} onAutosave={handleAutosave} />
+        <PreguntaExamenFicha key={editor.n} open={abierta} initial={editor.initial} departamentos={departamentos} puestos={puestos}
+          readOnly={isReadOnly} onClose={() => setAbierta(false)} onSave={handleSave} />
       )}
+      </div>
 
     </div>
   )

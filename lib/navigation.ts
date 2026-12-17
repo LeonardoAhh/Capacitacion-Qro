@@ -24,7 +24,6 @@ import {
   ClipboardPenLine,
   FileClock,
   FileSearch,
-  FileSpreadsheet,
   FileText,
   NotebookText,
   HeartPulse,
@@ -55,12 +54,13 @@ export interface NavSection {
   collapsible?: boolean
 }
 
-export type WorkspaceId = "training" | "safety" | "recruitment"
+export type WorkspaceId = "training" | "safety" | "recruitment" | "lab"
 
 export const WORKSPACE_OPTIONS: ReadonlyArray<{ id: WorkspaceId; label: string }> = [
   { id: "training", label: "Capacitación" },
   { id: "safety", label: "Seguridad e Higiene" },
   { id: "recruitment", label: "Reclutamiento" },
+  { id: "lab", label: "Laboratorio" },
 ]
 
 export const WORKSPACE_STORAGE_KEY = "workspace-active"
@@ -127,7 +127,6 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Formato TE", href: FORMATO_TE_PATH, icon: FileClock },
       { label: "Formatos", href: "/formatos", icon: Printer },
-      { label: "SIRCE", href: "/sirce", icon: FileSpreadsheet },
     ],
   },
 ]
@@ -163,10 +162,15 @@ export const RECRUITMENT_NAV_SECTIONS: NavSection[] = [
   },
 ]
 
+// Laboratorio prueba la barra superior con el menú real de Capacitación (mismas rutas y permisos).
+// Su página propia (/laboratorio) se abre al cambiar de espacio; no va en el menú.
+export const LAB_NAV_SECTIONS: NavSection[] = NAV_SECTIONS
+
 const WORKSPACE_NAV: Record<WorkspaceId, NavSection[]> = {
   training: NAV_SECTIONS,
   safety: SAFETY_NAV_SECTIONS,
   recruitment: RECRUITMENT_NAV_SECTIONS,
+  lab: LAB_NAV_SECTIONS,
 }
 
 export function getWorkspaceNavSections(workspace: WorkspaceId): NavSection[] {
@@ -201,7 +205,6 @@ const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   "/promociones/reglas": "Reglas de promoción",
   "/asignaciones": "Asignaciones de evaluación",
   "/catalogos": "Catálogos de la organización",
-  "/sirce": "SIRCE",
   "/perfil-puesto": "Perfil de Puesto",
   "/desempeno": "Evaluación de Desempeño",
   "/cumplimiento": "Cumplimiento de Evaluaciones",

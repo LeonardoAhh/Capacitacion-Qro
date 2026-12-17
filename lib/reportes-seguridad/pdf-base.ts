@@ -1,5 +1,5 @@
 /**
- * Base de los reportes semanales de Seguridad e Higiene (PDF, tamaño carta).
+ * Base de los reportes de Seguridad e Higiene por semana o por mes (PDF, tamaño carta).
  *
  * Estilo de documento impreso, no de pantalla: tinta sobre blanco, líneas finas y
  * jerarquía tipográfica con Inter (la fuente de impresión del sistema, lib/print-font).
@@ -10,7 +10,7 @@ import type jsPDF from "jspdf"
 import type autoTableType from "jspdf-autotable"
 import type { RowInput } from "jspdf-autotable"
 import { COMPANY_NAME } from "@/lib/constants/company"
-import { deISO, sumarDias } from "@/lib/fechas"
+import { deISO, semanaIso, sumarDias, sumarMeses } from "@/lib/fechas"
 import { PRINT_FONT_FAMILY, registerPrintFont } from "@/lib/print-font"
 
 export const PAGE = { width: 215.9, height: 279.4, margin: 16 } as const
@@ -37,11 +37,53 @@ const DIA_MES = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long"
 export const fechaLarga = (iso: string) => FECHA_LARGA.format(deISO(iso))
 
 /** "23 al 29 de noviembre de 2026" (o con ambos meses si la semana los cruza). */
-export function rangoSemana(lunes: string): string {
+function rangoSemana(lunes: string): string {
   const domingo = sumarDias(lunes, 6)
   const mismoMes = lunes.slice(0, 7) === domingo.slice(0, 7)
   const inicio = mismoMes ? String(deISO(lunes).getDate()) : DIA_MES.format(deISO(lunes))
   return `${inicio} al ${fechaLarga(domingo)}`
+}
+
+// ── Periodo ─────────────────────────────────────────────────────────────────
+
+/** Periodo del reporte: una semana (lunes a domingo, `inicio` es el lunes) o un mes (`inicio` es el día 1). */
+export interface PeriodoReporte {
+  tipo: "semana" | "mes"
+  inicio: string
+}
+
+const MES_ANIO = new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric", timeZone: "UTC" })
+
+/** "Noviembre de 2026". */
+export function nombreMes(inicio: string): string {
+  const texto = MES_ANIO.format(new Date(`${inicio}T00:00:00Z`))
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+/** Último día del periodo (domingo de la semana o fin de mes). */
+export function finPeriodo({ tipo, inicio }: PeriodoReporte): string {
+  return tipo === "semana" ? sumarDias(inicio, 6) : sumarDias(sumarMeses(inicio, 1), -1)
+}
+
+/** Palabras del periodo para títulos, avisos y nombres de archivo. */
+export function textosPeriodo(periodo: PeriodoReporte) {
+  if (periodo.tipo === "mes") {
+    return {
+      adjetivo: "mensual",
+      este: "este mes",
+      encabezado: nombreMes(periodo.inicio),
+      corto: nombreMes(periodo.inicio).replace(" de ", " "),
+      archivo: `mes-${periodo.inicio.slice(0, 7)}`,
+    }
+  }
+  const { semana, anio } = semanaIso(periodo.inicio)
+  return {
+    adjetivo: "semanal",
+    este: "esta semana",
+    encabezado: `Semana ${semana} · ${rangoSemana(periodo.inicio)}`,
+    corto: `S${semana} ${anio}`,
+    archivo: `semana-${semana}-${anio}`,
+  }
 }
 
 // ── Imágenes ────────────────────────────────────────────────────────────────
@@ -154,7 +196,7 @@ export interface ReportePdf {
   autoTable: typeof autoTableType
   /** Posición vertical actual (mm). */
   y: number
-  /** Dibuja el encabezado (logo, módulo y semana) en la página actual. */
+  /** Dibuja el encabezado (logo, módulo y periodo) en la página actual. */
   encabezado: () => void
   /** Pone el pie con número de página en todas las hojas y devuelve el documento. */
   finalizar: () => jsPDF
@@ -163,9 +205,7 @@ export interface ReportePdf {
 interface Encabezado {
   /** Nombre corto del módulo para el encabezado y el pie (p. ej. "Safe Walk"). */
   modulo: string
-  semana: number
-  anio: number
-  lunes: string
+  periodo: PeriodoReporte
 }
 
 /** Crea el documento carta con la fuente de impresión y el encabezado en cada página nueva. */
@@ -175,8 +215,9 @@ export async function crearReporte(encabezado: Encabezado): Promise<ReportePdf> 
     import("jspdf-autotable"),
   ])
   const doc = new JsPDF({ unit: "mm", format: "letter" })
+  const periodo = textosPeriodo(encabezado.periodo)
   // Título del archivo: lo muestran el visor del navegador y los lectores de PDF en lugar del identificador interno.
-  doc.setProperties({ title: `${encabezado.modulo} · S${encabezado.semana} ${encabezado.anio}`, author: COMPANY_NAME, creator: COMPANY_NAME })
+  doc.setProperties({ title: `${encabezado.modulo} · ${periodo.corto}`, author: COMPANY_NAME, creator: COMPANY_NAME })
   doc.viewerPreferences({ DisplayDocTitle: true })
   const [logo] = await Promise.all([logoRecortado(), registerPrintFont(doc)])
   const dibujarEncabezado = () => {
@@ -187,7 +228,7 @@ export async function crearReporte(encabezado: Encabezado): Promise<ReportePdf> 
     doc.setFont(PRINT_FONT_FAMILY, "bold").setFontSize(9).setTextColor(COLOR.ink)
     doc.text(encabezado.modulo, PAGE.width - PAGE.margin, 13.5, { align: "right" })
     doc.setFont(PRINT_FONT_FAMILY, "normal").setFontSize(8).setTextColor(COLOR.muted)
-    doc.text(`Semana ${encabezado.semana} · ${rangoSemana(encabezado.lunes)}`, PAGE.width - PAGE.margin, 18, { align: "right" })
+    doc.text(periodo.encabezado, PAGE.width - PAGE.margin, 18, { align: "right" })
     doc.setDrawColor(COLOR.rule).setLineWidth(0.2)
     doc.line(PAGE.margin, 22.5, PAGE.width - PAGE.margin, 22.5)
   }
@@ -200,7 +241,7 @@ export async function crearReporte(encabezado: Encabezado): Promise<ReportePdf> 
       doc.setDrawColor(COLOR.rule).setLineWidth(0.2)
       doc.line(PAGE.margin, PAGE.height - 13, PAGE.width - PAGE.margin, PAGE.height - 13)
       doc.setFont(PRINT_FONT_FAMILY, "normal").setFontSize(7.5).setTextColor(COLOR.muted)
-      doc.text(`${COMPANY_NAME} · ${encabezado.modulo} · S${encabezado.semana} ${encabezado.anio}`, PAGE.margin, PAGE.height - 9)
+      doc.text(`${COMPANY_NAME} · ${encabezado.modulo} · ${periodo.corto}`, PAGE.margin, PAGE.height - 9)
       doc.text(`Página ${pagina} de ${total}`, PAGE.width - PAGE.margin, PAGE.height - 9, { align: "right" })
     }
     return doc

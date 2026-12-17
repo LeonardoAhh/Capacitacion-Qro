@@ -69,12 +69,14 @@ export function QuickActions({ workspace }: { workspace: WorkspaceId }) {
   const cerrarDialogo = useCallback(() => setDialogo(null), [])
   const desktop = useMediaQuery(DESKTOP_QUERY)
 
-  const nuevoEmpleado = workspace === "training" && canEdit
-  const incidencias = workspace === "training" && canCapturePlantilla
-  const asignarCursos = workspace === "training" && canEdit
+  // Laboratorio usa el menú de Capacitación, así que también sus acciones.
+  const capacitacion = workspace === "training" || workspace === "lab"
+  const nuevoEmpleado = capacitacion && canEdit
+  const incidencias = capacitacion && canCapturePlantilla
+  const asignarCursos = capacitacion && canEdit
   // Los mismos que ven Cursos en Plantilla (el auxiliar solo ve empleados).
-  const reportes = workspace === "training" && !employeesOnly
-  const reporteCategorias = workspace === "training" && canAccess("/promociones")
+  const reportes = capacitacion && !employeesOnly
+  const reporteCategorias = capacitacion && canAccess("/promociones")
   const hayAcciones = nuevoEmpleado || incidencias || asignarCursos || reportes || reporteCategorias
 
   // Atajo N: abre el menú si no se está escribiendo ni hay un modal abierto.

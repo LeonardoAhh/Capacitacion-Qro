@@ -1,10 +1,8 @@
 "use client"
 
-import { useContext, useState } from "react"
-import { createPortal } from "react-dom"
+import { useState } from "react"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
 import { Button } from "@/components/ui/button"
-import { HeaderSearchSlot } from "@/components/ui/header-search"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { INFO_NIVEL, NIVELES_ILUO } from "@/lib/reclutamiento/perfil"
 import { cn } from "@/lib/utils"
@@ -18,20 +16,18 @@ const RESUMEN = {
 } as const
 
 /**
- * Rana del header en Perfil (Reclutamiento): con su globo "¿ILUO?" abre un aviso que sale de ella
- * y explica la matriz. Usa el lugar del header de la búsqueda de la página.
+ * Rana de Perfil (Reclutamiento), junto al nombre de la persona: con su globo "¿ILUO?" abre un aviso
+ * que sale de ella y explica la matriz.
  */
-export function IluoRana() {
-  const slot = useContext(HeaderSearchSlot)
+export function IluoRana({ className }: { className?: string }) {
   const [open, setOpen] = useState(false)
-  if (!slot) return null
 
-  return createPortal(
+  return (
     <Popover open={open} onOpenChange={setOpen}>
       {/* Abierto se ve seleccionado, igual que Pregúntale con el asistente. */}
       <PopoverTrigger asChild>
         <Button type="button" variant="ghost" size="sm" aria-label="¿Qué es ILUO?"
-          className={cn("shrink-0 gap-2 px-1.5", open && "ui-seleccion")}>
+          className={cn("shrink-0 gap-2 px-1.5", open && "ui-seleccion", className)}>
           <FrogMascotLazy state={open ? "done" : "idle"} tamano="chica" showTag={false} followPointer />
           <span aria-hidden="true" className="globo-iluo">¿ILUO?</span>
         </Button>
@@ -57,7 +53,6 @@ export function IluoRana() {
           <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>Entendido</Button>
         </div>
       </PopoverContent>
-    </Popover>,
-    slot,
+    </Popover>
   )
 }

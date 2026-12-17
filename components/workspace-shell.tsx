@@ -6,9 +6,11 @@ import Sidebar, { useSidebar } from "@/components/sidebar"
 import { InstallPrompt } from "@/components/install-prompt"
 import { Changelog } from "@/components/changelog"
 import { SettingsDialog } from "@/components/content/settings/settings-dialog"
+import { AccountSetupDialog } from "@/components/account-setup-dialog"
 import { useMarcarPaginaLista } from "@/lib/asistente/disponible"
 import { registrarLugarPanel } from "@/lib/panel-derecho"
-import Header, { type HeaderCrumb } from "@/components/header"
+import Header, { RutaPagina, type HeaderCrumb } from "@/components/header"
+import { BarraSuperior } from "@/components/barra-superior"
 import { useRole, useUser } from "@/lib/hooks"
 import { homeFor } from "@/lib/constants/roles"
 import { WorkspaceContainer } from "@/components/ui/workspace-container"
@@ -16,7 +18,8 @@ import { Nieve } from "@/components/navidad"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { AppTransition } from "@/components/app-transition"
 import { useActiveWorkspace } from "@/lib/hooks/useActiveWorkspace"
-import { LOGIN_PATH, MAIN_CONTENT_ID, type WorkspaceId } from "@/lib/navigation"
+import { useBarraSuperior } from "@/lib/hooks/useBarraSuperior"
+import { getRouteLabel, LOGIN_PATH, MAIN_CONTENT_ID, type WorkspaceId } from "@/lib/navigation"
 import { useSignOut } from "@/components/signout-overlay"
 import { HeaderSearchSlot } from "@/components/ui/header-search"
 import { HeaderTrailContext, type HeaderTrailSetter, type TrailLevel } from "@/components/ui/header-trail"
@@ -30,14 +33,13 @@ export interface ConfigPagina {
   headerTitle?: string
   /** Niveles anteriores de la ruta del header (p. ej. Plantilla › Puestos). */
   headerParents?: readonly HeaderCrumb[]
-  fullWidth: boolean
   /** Desde lg, el contenido ocupa exactamente el alto del panel (vistas de una sola pantalla, p. ej. calendarios). */
   fillHeight: boolean
 }
 
-const SIN_CONFIG: ConfigPagina = { fullWidth: false, fillHeight: false }
+const SIN_CONFIG: ConfigPagina = { fillHeight: false }
 
-/** Para que <Dashboard> de cada página configure el marco (título, ruta del header, ancho y alto). */
+/** Para que <Dashboard> de cada página configure el marco (título, ruta del header y alto). */
 export const ConfigPaginaContext = createContext<((config: ConfigPagina) => void) | null>(null)
 
 /**
@@ -51,7 +53,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const configurar = useCallback((siguiente: ConfigPagina) => {
     setConfig(actual => JSON.stringify(actual) === JSON.stringify(siguiente) ? actual : siguiente)
   }, [])
-  const { headerTitle, headerParents, fullWidth, fillHeight } = config
+  const { headerTitle, headerParents, fillHeight } = config
   const pathname = usePathname()
   const router = useRouter()
   // En escritorio el scroll ocurre en <main>; en móvil, en la ventana (las líneas lo siguen por defecto).
@@ -74,6 +76,14 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const { user, loading: userLoading } = useUser()
   const { signingOut } = useSignOut()
   const { role, workspaces, canAccess, isEvaluador, loading: roleLoading } = useRole()
+  const [storedWorkspace, setWorkspace] = useActiveWorkspace()
+  // Un espacio guardado que el rol ya no tiene cae en su primero permitido (o Capacitación si no elige espacio).
+  const workspace = storedWorkspace && !workspaces.includes(storedWorkspace)
+    ? workspaces[0] ?? "training"
+    : storedWorkspace
+  // Prueba de Desarrollador: barra superior en escritorio en lugar de barra lateral y header, en todos sus espacios.
+  const barraSuperior = useBarraSuperior()
+  const esSubpagina = Boolean(headerParents?.length) || trailOrdenado.some(nivel => nivel.volver)
   const {
     showMobileSidebar,
     setShowMobileSidebar,
@@ -81,12 +91,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     isSidebarCollapsed,
     toggleSidebar,
     isSidebarReady,
-  } = useSidebar({ allowToggle: !isEvaluador })
-  const [storedWorkspace, setWorkspace] = useActiveWorkspace()
-  // Un espacio guardado que el rol ya no tiene cae en su primero permitido (o Capacitación si no elige espacio).
-  const workspace = storedWorkspace && !workspaces.includes(storedWorkspace)
-    ? workspaces[0] ?? "training"
-    : storedWorkspace
+  } = useSidebar({ allowToggle: !isEvaluador && !barraSuperior, forzarOculta: barraSuperior })
   const allowed = canAccess(pathname ?? "")
 
   const handleWorkspaceChange = async (nextWorkspace: WorkspaceId) => {
@@ -150,6 +155,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       <InstallPrompt waitForChangelog />
       <Changelog />
       <SettingsDialog />
+      <AccountSetupDialog />
 
       <div className="workspace-panel">
         <Sidebar
@@ -165,7 +171,17 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
         />
 
         <div className="workspace-frame ui-bandeja">
+          {barraSuperior && (
+            <BarraSuperior
+              workspace={workspace}
+              onWorkspaceChange={handleWorkspaceChange}
+              searchSlotRef={desktop ? setSearchSlot : undefined}
+              quickActions={<QuickActions workspace={workspace} />}
+            />
+          )}
           <Header
+            className={barraSuperior ? "md:hidden" : undefined}
+            sinAvisos={barraSuperior}
             title={headerTitle}
             parents={headerParents}
             trail={trailOrdenado}
@@ -174,9 +190,9 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
             sidebarCollapsed={isSidebarCollapsed}
             onToggleSidebar={toggleSidebar}
             mobileOnly={isEvaluador}
-            searchSlotRef={setSearchSlot}
-            quickActions={<QuickActions workspace={workspace} />}
-            fullWidth={fullWidth}
+            searchSlotRef={barraSuperior && desktop ? undefined : setSearchSlot}
+            // Acciones es solo de escritorio: con barra superior las pone ella (una sola, para que N abra un menú).
+            quickActions={barraSuperior ? undefined : <QuickActions workspace={workspace} />}
           />
           <div className="workspace-stage relative isolate">
             {/* Detrás de todo lo de main: en móvil fija a la pantalla, que es la que hace scroll. */}
@@ -189,12 +205,17 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
             >
               {/* Un solo margen inferior: el del contenido, o el área segura del teléfono si es mayor. */}
               <WorkspaceContainer
-                fullWidth={fullWidth}
+                fullWidth
                 className={cn(
                   "pt-(--workspace-content-padding-y) pb-[max(var(--workspace-content-padding-y),env(safe-area-inset-bottom,0px))]",
                   fillHeight && "lg:flex lg:h-full lg:flex-col",
                 )}
               >
+                {/* Con barra superior, la ruta solo se ve en subpáginas (hay un nivel al cual volver); en las demás el h1
+                    queda para el lector de pantalla. En celular, ambas cosas las pone el header. */}
+                {barraSuperior && (esSubpagina
+                  ? <RutaPagina title={headerTitle} parents={headerParents} trail={trailOrdenado} className="mb-(--workspace-content-padding-y) hidden md:flex" />
+                  : <h1 className="sr-only hidden md:block">{headerTitle ?? getRouteLabel(pathname)}</h1>)}
                 <ConfigPaginaContext.Provider value={configurar}>
                   <HeaderTrailContext.Provider value={setTrailLevel}>
                     <HeaderSearchSlot.Provider value={searchSlot}>{children}</HeaderSearchSlot.Provider>

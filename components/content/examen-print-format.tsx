@@ -107,7 +107,12 @@ const ExamenPrintFormat = forwardRef<HTMLDivElement, ExamenPrintFormatProps>(
                 <span className="mr-1">{i + 1}.</span>
                 {p.pregunta}
               </p>
-              {(["a", "b", "c"] as const).map((op) => (
+              {/* Abierta: renglones para escribir (la respuesta esperada solo va en la hoja de respuestas). */}
+              {p.tipo === "abierta" ? (
+                <div className="ml-3 mt-1 space-y-[14px]" aria-hidden="true">
+                  {Array.from({ length: 4 }, (_, renglon) => <div key={renglon} className="h-[14px] border-b border-black" />)}
+                </div>
+              ) : (["a", "b", "c"] as const).map((op) => (
                 <div key={op} className="flex items-start gap-1 ml-3">
                   <span className="inline-flex items-center justify-center w-4 h-4 border border-black rounded-md shrink-0 mt-[1px] text-[11px] font-bold leading-none">
                     {OPCION_LABEL[op]}

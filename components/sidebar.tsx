@@ -98,7 +98,11 @@ function freezeMainDuringToggle(opening: boolean) {
   anterior?.()
 }
 
-export function useSidebar({ allowToggle = true }: { allowToggle?: boolean } = {}): SidebarApi & {
+export function useSidebar({ allowToggle = true, forzarOculta = false }: {
+  allowToggle?: boolean
+  /** Oculta la barra de escritorio sin tocar la preferencia guardada (espacio con barra superior). */
+  forzarOculta?: boolean
+} = {}): SidebarApi & {
   setShowMobileSidebar: (v: boolean) => void
 } {
   const [showMobileSidebar, setShowMobileSidebar] = useState(false)
@@ -120,7 +124,7 @@ export function useSidebar({ allowToggle = true }: { allowToggle?: boolean } = {
   const hayLateral = hayFicha || hayPanel
   const [abiertaConFicha, setAbiertaConFicha] = useState(false)
   useAlCambiar(hayLateral, abierta => { if (!abierta) setAbiertaConFicha(false) })
-  const isSidebarCollapsed = preferida || (hayLateral && !abiertaConFicha)
+  const isSidebarCollapsed = forzarOculta || preferida || (hayLateral && !abiertaConFicha)
   const preferenceLoaded = guardada !== null
 
   const openMobileSidebar = useCallback(() => setShowMobileSidebar(true), [])
@@ -321,6 +325,27 @@ function PerfilRow({ pathname, onNavigate }: { pathname: string; onNavigate?: ()
   )
 }
 
+/**
+ * Quién ve "Perfil" (onboarding ILUO 30-60-90 de Reclutamiento): quien puede abrir la ruta y, salvo
+ * Desarrollador, tiene acceso registrado. Lo usan la barra lateral y el menú Cuenta de la barra superior.
+ */
+export function useMostrarPerfil() {
+  const { user } = useUser()
+  const { role, canAccess } = useRole()
+  const puedeVerRutaPerfil = canAccess(RECRUITMENT_PROFILE_PATH)
+  const [accesoPerfil, setAccesoPerfil] = useState<{ userId: string; tiene: boolean } | null>(null)
+
+  useEffect(() => {
+    if (!puedeVerRutaPerfil || role === "dev" || !user?.id) return
+    let activo = true
+    const uid = user.id
+    void consultarAccesoPerfil(uid).then(tiene => { if (activo) setAccesoPerfil({ userId: uid, tiene }) })
+    return () => { activo = false }
+  }, [puedeVerRutaPerfil, role, user?.id])
+
+  return puedeVerRutaPerfil && (role === "dev" || Boolean(accesoPerfil && accesoPerfil.userId === user?.id && accesoPerfil.tiene))
+}
+
 /** Todo lo que va bajo la marca, igual en el menú de celular y en la barra de escritorio. */
 function SidebarCuerpo({
   pathname,
@@ -384,25 +409,13 @@ export default function Sidebar({
   showNovedades = true,
 }: SidebarProps) {
   const pathname = usePathname()
-  const { user } = useUser()
-  const { isEvaluador, role, canAccess } = useRole()
+  const { isEvaluador, role } = useRole()
   const { signingOut, logout } = useLogout()
   // Una sola lectura para la barra de escritorio y el menú de celular.
   const conteos = useConteosBarra(workspace, role === "dev", pathname ?? "")
   const settingsActive = useAjustesAbierto()
   const closeMobile = useCallback(() => setShowMobileSidebar(false), [setShowMobileSidebar])
-  const puedeVerRutaPerfil = canAccess(RECRUITMENT_PROFILE_PATH)
-  const [accesoPerfil, setAccesoPerfil] = useState<{ userId: string; tiene: boolean } | null>(null)
-
-  useEffect(() => {
-    if (!puedeVerRutaPerfil || role === "dev" || !user?.id) return
-    let activo = true
-    const uid = user.id
-    void consultarAccesoPerfil(uid).then(tiene => { if (activo) setAccesoPerfil({ userId: uid, tiene }) })
-    return () => { activo = false }
-  }, [puedeVerRutaPerfil, role, user?.id])
-
-  const showPerfil = puedeVerRutaPerfil && (role === "dev" || Boolean(accesoPerfil && accesoPerfil.userId === user?.id && accesoPerfil.tiene))
+  const showPerfil = useMostrarPerfil()
   // Lo que comparten el menú de celular y la barra de escritorio.
   const cuerpo = { pathname: pathname ?? "", workspace, conteos, showPerfil, showNovedades, isEvaluador, showStatus, settingsActive, signingOut }
 

@@ -43,13 +43,14 @@ export interface ToastPlacement {
 interface ToastCardProps {
   toast: ToastData
   effect: ToastEffect
+  anchor: "top" | "bottom"
   placement: ToastPlacement
   paused: boolean
   reducedMotion: boolean
   onHeight: (id: ToastId, height: number) => void
 }
 
-export function ToastCard({ toast, effect, placement, paused, reducedMotion, onHeight }: ToastCardProps) {
+export function ToastCard({ toast, effect, anchor, placement, paused, reducedMotion, onHeight }: ToastCardProps) {
   const toneClass = NOTICE_TONE_CLASS[TONE[toast.kind]]
   const materialize = effect === "materialize" && !reducedMotion
   const [mounted, setMounted] = useState(false)
@@ -174,7 +175,9 @@ export function ToastCard({ toast, effect, placement, paused, reducedMotion, onH
     height: placement.height,
     // Al deslizarlo se va apagando, para que se lea que soltarlo lo descarta.
     opacity: visible ? Math.max(0.3, 1 - Math.abs(arrastre.x) / (DESCARTE_PX * 3)) : 0,
-    transform: materialize || mounted ? `translate(${arrastre.x}px, ${placement.y}px) scale(${placement.scale})` : "translateY(-50%) scale(0.96)",
+    transform: materialize || mounted
+      ? `translate(${arrastre.x}px, ${placement.y}px) scale(${placement.scale})`
+      : `translateY(${anchor === "bottom" ? "50%" : "-50%"}) scale(0.96)`,
     transition: reducedMotion ? "none" : undefined,
   }
 
@@ -193,10 +196,10 @@ export function ToastCard({ toast, effect, placement, paused, reducedMotion, onH
         "group pointer-events-auto absolute inset-x-0 top-0 box-content origin-bottom overflow-hidden rounded-(--notice-radius) border bg-card text-card-foreground shadow-(--floating-shadow)",
         // Movimiento en .toast-card (globals.css): resorte espacial; touch-pan-y deja el gesto lateral al toast.
         "toast-card touch-pan-y",
-        // Al ancho de su texto hasta --notice-width; en celular, a lo ancho para no apretar el texto.
-        "sm:mx-auto sm:w-max sm:max-w-(--notice-width)",
-        // Puente entre toasts separados: el puntero no sale de la pila al pasar de uno a otro.
-        "after:absolute after:inset-x-0 after:top-full after:h-2",
+        // En celular a lo ancho bajo el header; en escritorio anclado abajo a la derecha dentro de la bandeja.
+        "sm:mx-auto sm:w-max sm:max-w-(--notice-width) md:inset-x-auto md:top-auto md:right-0 md:bottom-0 md:mx-0 md:origin-top",
+        // Puente entre toasts separados: hacia abajo en móvil y hacia arriba en escritorio.
+        "after:absolute after:inset-x-0 after:top-full after:h-2 md:after:top-auto md:after:bottom-full",
         !visible && "pointer-events-none",
       )}
     >

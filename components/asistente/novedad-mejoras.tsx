@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { BadgeCheck, Bell, CalendarDays, Eye, Fingerprint, Flag, Gauge, Plus, SquareKanban } from "lucide-react"
-import { BrandLogo } from "@/components/brand-splash"
+import { BrandLogo } from "@/components/brand-logo"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"

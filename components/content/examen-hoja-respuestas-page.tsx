@@ -83,13 +83,24 @@ function HojaSkeleton() {
   )
 }
 
-/** Una pregunta con sus tres opciones; la correcta se marca en verde con ✓. */
+/**
+ * Una pregunta con sus tres opciones (la correcta en verde con ✓) o, si es abierta, la respuesta
+ * esperada como guía para calificar. Exámenes guardados antes de las abiertas no traen `tipo`.
+ */
 function Pregunta({ pregunta, numero }: { pregunta: PreguntaExamen; numero: number }) {
   return (
     <Card asChild className="grid gap-3 p-(--card-padding)"><li>
       <p className="text-label-sm text-foreground">
         <span className="mr-1.5 text-muted-foreground">{numero}.</span>{pregunta.pregunta}
       </p>
+      {pregunta.tipo === "abierta" ? (
+        <div className="grid gap-1 rounded-md border border-success px-3 py-2">
+          <span className="flex items-center gap-1 text-body-sm font-medium text-success">
+            <Check className="size-4" aria-hidden="true" />Respuesta esperada
+          </span>
+          <p className="whitespace-pre-line text-body-md text-foreground">{pregunta.respuesta_esperada}</p>
+        </div>
+      ) : (
       <ul className="grid gap-2" aria-label={`Opciones de la pregunta ${numero}`}>
         {OPCIONES.map(opcion => {
           const correcta = pregunta.respuesta_correcta === opcion
@@ -110,6 +121,7 @@ function Pregunta({ pregunta, numero }: { pregunta: PreguntaExamen; numero: numb
           )
         })}
       </ul>
+      )}
     </li></Card>
   )
 }

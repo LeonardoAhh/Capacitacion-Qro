@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect } from "react"
 import { supabase } from "@/lib/supabase/client"
 import { notify } from "@/lib/notify"
-import type { PreguntaExamen } from "./useExamenes"
+import { aPregunta, PREGUNTA_SELECT, type PreguntaExamen } from "./useExamenes"
 import { invalidarHistorialExamenesCache } from "./useHistorialExamenes"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
@@ -162,13 +162,21 @@ export function useGeneradorExamen() {
         const numPreguntas = regla?.num_preguntas ?? 20
 
         const depOriginal = (empleado.departamento ?? "").trim()
-        const { data, error: err } = await supabase
-          .from("preguntas_examen")
-          .select("*")
-          .ilike("departamento", `%${depOriginal}%`)
+        const puestoEmpleado = (empleado.puesto ?? "").trim()
+        const [{ data, error: err }, { data: puestos, error: errPuestos }] = await Promise.all([
+          supabase.from("preguntas_examen").select(PREGUNTA_SELECT).ilike("departamento", `%${depOriginal}%`),
+          // El empleado guarda su puesto como texto: se liga a positions por nombre, como en Plantilla.
+          puestoEmpleado
+            ? supabase.from("positions").select("id").ilike("name", puestoEmpleado)
+            : Promise.resolve({ data: [] as { id: string }[], error: null }),
+        ])
         if (err) throw err
+        if (errPuestos) throw errPuestos
+        const idsPuesto = new Set((puestos ?? []).map(p => p.id))
 
-        const todas = data ?? []
+        // Generales del departamento y las ligadas al puesto del empleado; las de otros puestos no.
+        const todas = ((data ?? []) as Parameters<typeof aPregunta>[0][]).map(aPregunta)
+          .filter(p => p.puestos.length === 0 || p.puestos.some(id => idsPuesto.has(id)))
         if (todas.length === 0) {
           setError(`No hay preguntas cargadas para el departamento ${empleado.departamento ?? "desconocido"}.`)
           notify.warning("Departamento sin preguntas", { description: empleado.departamento ?? undefined })
@@ -179,7 +187,10 @@ export function useGeneradorExamen() {
         const unicas = Array.from(
           new Map(todas.map((p) => [p.pregunta.trim().toLowerCase(), p])).values()
         )
-        const seleccionadas = shuffle(unicas).slice(0, numPreguntas)
+        // Primero las del puesto (las más pertinentes) y se completa con las generales.
+        const delPuesto = unicas.filter(p => p.puestos.length > 0)
+        const generales = unicas.filter(p => p.puestos.length === 0)
+        const seleccionadas = [...shuffle(delPuesto), ...shuffle(generales)].slice(0, numPreguntas)
         const { actual, destino } = TRANSICION_CAT[transicionKey]
 
         // Guardar el examen en la base de datos

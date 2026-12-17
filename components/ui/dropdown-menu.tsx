@@ -88,15 +88,21 @@ const DropdownMenuItem = React.forwardRef<
     inset?: boolean
     /** Acción destructiva (Eliminar, Borrar): texto rojo; el hover es el gris de siempre, sin tinte. */
     destructive?: boolean
+    /**
+     * Opción con ícono inicial (16px, gris) antes del texto, como las filas de la barra lateral
+     * (p. ej. el menú Cuenta). Sin esto, el primer ícono se oculta: las acciones van sin ícono.
+     */
+    conIcono?: boolean
   }
->(({ className, inset, destructive, ...props }, ref) => (
+>(({ className, inset, destructive, conIcono = false, ...props }, ref) => (
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
       ITEM_BASE,
       "font-medium text-foreground",
-      // Las acciones del popover se presentan limpias sin ícono inicial; preserva indicadores a la derecha.
-      "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&>svg:first-child]:hidden",
+      // Las acciones del popover se presentan limpias sin ícono inicial (salvo `conIcono`); preserva indicadores a la derecha.
+      "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+      conIcono ? "[&>svg:first-child]:text-muted-foreground" : "[&>svg:first-child]:hidden",
       inset && "pl-7",
       destructive && "text-destructive focus:text-destructive",
       className,

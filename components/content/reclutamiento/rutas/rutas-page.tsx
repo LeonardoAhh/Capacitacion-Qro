@@ -25,7 +25,7 @@ import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 
 /**
- * Rutas de transporte: cada ruta con su ocupación por turno, empleados por día e itinerario, y el
+ * Rutas de transporte: cada ruta con su ocupación (por turno y por día) e itinerario, y el
  * apartado de ingresos de la semana (formatos impresos y su ruta). La búsqueda encuentra a un
  * empleado en cualquier ruta. La ruta de cada empleado se captura en su ficha de Plantilla.
  */
@@ -36,7 +36,9 @@ export function RutasPage() {
   const [dia, setDia] = useRecordado<number | null>("rutas.dia", null)
   // Por ruta, el último día abierto: su fila queda marcada al volver.
   const [ultimoDia, setUltimoDia] = useRecordado<Record<string, number>>("rutas.ultimoDia", {})
-  const [vista, setVista] = useRecordado<VistaRuta>("rutas.vista", "ocupacion")
+  const [vistaGuardada, setVista] = useRecordado<VistaRuta>("rutas.vista", "ocupacion")
+  // Una vista guardada que ya no existe ("dias", hoy dentro de Ocupación) cae en Ocupación.
+  const vista = VISTAS_RUTA.some(v => v.id === vistaGuardada) ? vistaGuardada : "ocupacion"
   const [busqueda, setBusqueda] = useRecordado("rutas.busqueda", "")
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
 

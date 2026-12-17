@@ -1,37 +1,36 @@
 /**
- * Reporte semanal de Occupational Health: cifras de la semana y el detalle de cada accidente
+ * Reporte de Occupational Health por semana o por mes: cifras del periodo y el detalle de cada accidente
  * (persona, atención, incapacidad y seguimiento). Va aparte del de Safe Walk.
  */
 import type jsPDF from "jspdf"
-import { hoyISO, isoATexto, semanaIso, sumarDias } from "@/lib/fechas"
+import { hoyISO, isoATexto } from "@/lib/fechas"
 import { ATENCIONES, racha, SEGUIMIENTO, SEVERIDADES, type Accidente } from "@/lib/salud-ocupacional"
-import { cifras, crearReporte, encabezadoRegistro, fechaLarga, parrafo, seccion, separador, titulo } from "./pdf-base"
+import { cifras, crearReporte, encabezadoRegistro, fechaLarga, finPeriodo, parrafo, seccion, separador, textosPeriodo, titulo, type PeriodoReporte } from "./pdf-base"
 
 /** En español: el reporte lo leen dirección, gerencia y jefaturas (Occupational Health en el sistema). */
 export const ACCIDENTES_MODULO = "Salud ocupacional"
 
-export function nombreArchivoAccidentes(lunes: string) {
-  const { semana, anio } = semanaIso(lunes)
-  return `salud-ocupacional-semana-${semana}-${anio}.pdf`
+export function nombreArchivoAccidentes(periodo: PeriodoReporte) {
+  return `salud-ocupacional-${textosPeriodo(periodo).archivo}.pdf`
 }
 
 const siNo = (valor: boolean | null) => valor === null ? "—" : valor ? "Sí" : "No"
 const dias = (valor: number) => `${valor} ${valor === 1 ? "día" : "días"}`
 
 /**
- * @param todos Historial completo: los días sin accidentes se cuentan hasta el cierre de la semana.
+ * @param todos Historial completo: los días sin accidentes se cuentan hasta el cierre del periodo.
  */
-export async function crearReporteAccidentes(todos: Accidente[], lunes: string): Promise<jsPDF> {
-  const { semana, anio } = semanaIso(lunes)
-  const domingo = sumarDias(lunes, 6)
+export async function crearReporteAccidentes(todos: Accidente[], periodo: PeriodoReporte): Promise<jsPDF> {
+  const textos = textosPeriodo(periodo)
+  const fin = finPeriodo(periodo)
   const hoy = hoyISO()
-  const corte = domingo < hoy ? domingo : hoy
-  const lista = todos.filter(accidente => accidente.fecha >= lunes && accidente.fecha <= domingo)
+  const corte = fin < hoy ? fin : hoy
+  const lista = todos.filter(accidente => accidente.fecha >= periodo.inicio && accidente.fecha <= fin)
     .sort((a, b) => a.fecha.localeCompare(b.fecha))
-  const reporte = await crearReporte({ modulo: ACCIDENTES_MODULO, semana, anio, lunes })
+  const reporte = await crearReporte({ modulo: ACCIDENTES_MODULO, periodo })
 
-  // La semana va en el encabezado de cada página; aquí solo cuándo se generó.
-  titulo(reporte, "Reporte semanal de salud ocupacional", [`Generado el ${fechaLarga(hoy)}`])
+  // El periodo va en el encabezado de cada página; aquí solo cuándo se generó.
+  titulo(reporte, `Reporte ${textos.adjetivo} de salud ocupacional`, [`Generado el ${fechaLarga(hoy)}`])
 
   const conIncapacidad = lista.filter(accidente => accidente.incapacidad)
   cifras(reporte, [
@@ -43,7 +42,7 @@ export async function crearReporteAccidentes(todos: Accidente[], lunes: string):
   ])
 
   if (lista.length === 0) {
-    parrafo(reporte, "No se registraron accidentes esta semana.", { color: "muted" })
+    parrafo(reporte, `No se registraron accidentes ${textos.este}.`, { color: "muted" })
     return reporte.finalizar()
   }
 

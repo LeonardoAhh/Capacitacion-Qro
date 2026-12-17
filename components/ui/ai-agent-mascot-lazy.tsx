@@ -9,7 +9,7 @@ import type { FrogMascotProps } from "./ai-agent-mascot"
  * Únicos tamaños de la rana (px): chica en el encabezado del chat, mediana en la rana flotante y
  * la pantalla inicial, grande en presentaciones (Novedades). No se usan otras medidas.
  */
-export const TAMANO_RANA = { chica: 28, mediana: 64, grande: 112 } as const
+export const TAMANO_RANA = { mini: 24, chica: 28, mediana: 64, grande: 112 } as const
 export type TamanoRana = keyof typeof TAMANO_RANA
 
 const FrogMascotDynamic = dynamic(() => import("./ai-agent-mascot"), {

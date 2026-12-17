@@ -27,7 +27,7 @@ export function SettingsRow({ label, description, htmlFor, children }: {
           : <p className="text-label-sm text-foreground">{label}</p>}
         {description && <p className="text-body-sm text-muted-foreground">{description}</p>}
       </div>
-      <div className="flex shrink-0 items-center sm:justify-end">{children}</div>
+      <div className="flex min-w-0 flex-wrap items-center sm:justify-end">{children}</div>
     </div>
   )
 }

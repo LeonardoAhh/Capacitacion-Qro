@@ -15,13 +15,12 @@ import { cn } from "@/lib/utils"
 /** Vistas de una ruta; las pestañas viven en la barra de RutasPage. */
 export const VISTAS_RUTA = [
   { id: "ocupacion", label: "Ocupación" },
-  { id: "dias", label: "Por día" },
   { id: "itinerario", label: "Itinerario" },
 ] as const
 
 /**
- * Ocupación por turno, empleados por día e itinerario de una ruta: una pestaña cada uno, cada
- * pestaña una sola Card sin encabezado (el título lo da la pestaña), como el resto de las tablas.
+ * Ocupación de una ruta (por turno y por día, en dos columnas desde xl) e itinerario: cada tabla una
+ * Card sin encabezado (el título lo dan la pestaña y sus columnas), como el resto de las tablas.
  */
 export function RutaDetalle({ ruta, empleados, catalogo, ultimoDia, onAbrirDia }: {
   ruta: Ruta
@@ -37,7 +36,7 @@ export function RutaDetalle({ ruta, empleados, catalogo, ultimoDia, onAbrirDia }
 
   return (
     <>
-      <TabsContent value="ocupacion" className="mt-0">
+      <TabsContent value="ocupacion" className="mt-0 grid items-start gap-4 xl:grid-cols-2">
       {turnos.length === 0 ? <EmptyState ilustracion="camion">Nadie tiene asignada esta ruta.</EmptyState> : (
         <Card className="min-w-0 overflow-hidden">
           <Table>
@@ -55,9 +54,7 @@ export function RutaDetalle({ ruta, empleados, catalogo, ultimoDia, onAbrirDia }
           </Table>
         </Card>
       )}
-      </TabsContent>
 
-      <TabsContent value="dias" className="mt-0">
       <Card className="min-w-0 overflow-hidden">
         <Table>
           <caption className="sr-only">Empleados de {ruta.nombre} por día, según los días que trabaja cada turno; elige un día para ver la lista</caption>

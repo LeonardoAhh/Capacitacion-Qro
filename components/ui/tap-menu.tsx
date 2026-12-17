@@ -19,7 +19,15 @@ import { KICKER } from "@/components/ui/section-title"
  * Para listas largas, casillas o submenús usa DropdownMenu.
  */
 
-interface Hueco { x: number; y: number; rx: number; ry: number }
+/** Rectángulo del botón con su radio, en px de la ventana (vw × vh). */
+interface Hueco { x: number; y: number; w: number; h: number; r: number; vw: number; vh: number }
+
+/** Máscara SVG: toda la ventana opaca menos un rectángulo redondeado (evenodd), justo sobre el botón. */
+function mascaraHueco({ x, y, w, h, r, vw, vh }: Hueco) {
+  const recorte = `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${vw}" height="${vh}"><path fill-rule="evenodd" d="M0 0H${vw}V${vh}H0Z${recorte}"/></svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
 
 /** Lo que dura la salida de las filas y del fondo (globals.css). */
 const SALIDA_MS = 150
@@ -81,7 +89,7 @@ const TapMenuTrigger = React.forwardRef<HTMLButtonElement, React.ComponentPropsW
 )
 TapMenuTrigger.displayName = "TapMenu.Trigger"
 
-/** Desenfoque de la pantalla con un hueco elíptico sobre el botón, medido al abrir. */
+/** Desenfoque de la pantalla con un hueco del tamaño y radio del botón, medido al abrir. */
 function TapMenuBackdrop() {
   const { open, triggerRef } = useTapMenu()
   const [hueco, setHueco] = React.useState<Hueco | null>(null)
@@ -89,18 +97,19 @@ function TapMenuBackdrop() {
   React.useLayoutEffect(() => {
     if (!open) return
     const medir = () => {
-      const rect = triggerRef.current?.getBoundingClientRect()
-      // Elipse que pasa por las esquinas del botón (semiejes × √2), así cubre también al botón con texto.
-      if (rect) setHueco({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, rx: rect.width * Math.SQRT1_2 + 2, ry: rect.height * Math.SQRT1_2 + 2 })
+      const boton = triggerRef.current
+      if (!boton) return
+      const rect = boton.getBoundingClientRect()
+      // El mismo radio que el botón (rounded-md): el hueco recorta el botón exacto, sin óvalo.
+      const r = parseFloat(getComputedStyle(boton).borderTopLeftRadius) || 0
+      setHueco({ x: rect.left, y: rect.top, w: rect.width, h: rect.height, r, vw: window.innerWidth, vh: window.innerHeight })
     }
     medir()
     window.addEventListener("resize", medir)
     return () => window.removeEventListener("resize", medir)
   }, [open, triggerRef])
 
-  const mascara = hueco
-    ? `radial-gradient(${hueco.rx}px ${hueco.ry}px at ${hueco.x}px ${hueco.y}px, transparent 98%, black 100%)`
-    : undefined
+  const mascara = hueco ? mascaraHueco(hueco) : undefined
 
   return (
     <div

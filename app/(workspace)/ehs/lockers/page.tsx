@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function SafetyLockersPage() {
-  return <Dashboard fullWidth content={<LockersUniformesPage />} />
+  return <Dashboard content={<LockersUniformesPage />} />
 }

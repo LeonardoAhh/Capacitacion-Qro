@@ -120,9 +120,12 @@ export function TabuladorPage() {
       ) : grupos.length === 0 ? (
         <EmptyState ilustracion={busqueda.trim() ? undefined : "carpeta"}>{busqueda.trim() ? "Ningún puesto coincide con la búsqueda." : `Aún no hay puestos en el tabulador ${anio}.`}</EmptyState>
       ) : (
-        <div className="space-y-6 dense:space-y-4">
+        // Mosaico de áreas: 1 columna, 2 desde xl y 3 desde 2xl, que se llenan de arriba abajo (CSS columns)
+        // para no dejar huecos junto a un área larga. El espacio vertical va en cada área (mb), porque en
+        // columnas un margen superior desalinearía la primera de cada columna.
+        <div className="gap-4 xl:columns-2 2xl:columns-3">
           {grupos.map(([area, lista], indice) => (
-            <section key={area} aria-labelledby={`tabulador-area-${indice}`} className="space-y-2">
+            <section key={area} aria-labelledby={`tabulador-area-${indice}`} className="mb-6 break-inside-avoid space-y-2 dense:mb-4">
               <SectionTitle id={`tabulador-area-${indice}`} count={lista.length}>
                 {nombrePropio(area)}
               </SectionTitle>
@@ -132,8 +135,8 @@ export function TabuladorPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead scope="col">Puesto</TableHead>
-                      <TableHead scope="col" className="w-32 text-right sm:w-40">Diario</TableHead>
-                      <TableHead scope="col" className="w-32 text-right sm:w-40">Mensual</TableHead>
+                      <TableHead scope="col" className="w-28 text-right">Diario</TableHead>
+                      <TableHead scope="col" className="w-28 text-right">Mensual</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>

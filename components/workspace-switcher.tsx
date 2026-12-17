@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ArrowRightLeft, GraduationCap, HardHat, UserSearch } from "lucide-react"
+import { ArrowRightLeft, ChevronsUpDown, FlaskConical, GraduationCap, HardHat, UserSearch } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +16,7 @@ import { WORKSPACE_OPTIONS, type WorkspaceId } from "@/lib/navigation"
 import { useRole } from "@/lib/hooks/useRole"
 import { ROLE_POLICIES } from "@/lib/constants/roles"
 
-const WORKSPACE_ICON = { training: GraduationCap, safety: HardHat, recruitment: UserSearch } satisfies Record<WorkspaceId, unknown>
+const WORKSPACE_ICON = { training: GraduationCap, safety: HardHat, recruitment: UserSearch, lab: FlaskConical } satisfies Record<WorkspaceId, unknown>
 
 function workspaceLabel(workspace: WorkspaceId) {
   if (workspace === "training") return APP_NAME
@@ -29,6 +29,8 @@ interface WorkspaceBrandProps {
   onWorkspaceChange?: (workspace: WorkspaceId) => void
   /** Tras cambiar de espacio (p. ej. cerrar el drawer móvil). */
   onChanged?: () => void
+  /** Barra superior: tecla levantada con el nombre y chevron arriba/abajo, sin logo ni rol. */
+  compacta?: boolean
 }
 
 /**
@@ -36,7 +38,7 @@ interface WorkspaceBrandProps {
  * (el evaluador ve empresa y app).
  * Si el rol tiene más de un espacio, abre el selector debajo.
  */
-export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, onChanged }: WorkspaceBrandProps) {
+export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, onChanged, compacta = false }: WorkspaceBrandProps) {
   const { workspaces, isEvaluador, role, loading } = useRole()
   const title = isEvaluador ? "ViñoPlastic" : workspaceLabel(workspace)
   // Mientras carga, el rol es el de respaldo: no se muestra para no enseñar uno equivocado.
@@ -80,12 +82,13 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
 
   useEffect(() => () => clearHoverTimers(), [])
 
+  const SwitchIcon = compacta ? ChevronsUpDown : ArrowRightLeft
   const identity = (
     <>
-      <AppMark className="size-6 shrink-0" />
+      {!compacta && <AppMark className="size-6 shrink-0" />}
       <span className="flex min-w-0 flex-1 flex-col text-left">
-        <span className="truncate text-label-sm text-foreground">{title}</span>
-        {subtitle && <span className="truncate text-body-sm text-muted-foreground">{subtitle}</span>}
+        <span className={cn("truncate", !compacta && "text-label-sm text-foreground")}>{title}</span>
+        {subtitle && !compacta && <span className="truncate text-body-sm text-muted-foreground">{subtitle}</span>}
       </span>
     </>
   )
@@ -127,14 +130,16 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
               openedByHoverRef.current = false
             }
           }}
-          className={cn(
+          // Compacta: la misma tecla levantada (.ui-seleccion) y medida (Button sm) que la sección activa de la barra.
+          className={compacta ? "group ui-seleccion flex h-(--control-height-sm) min-w-0 items-center gap-2 rounded-md px-3 text-body-md font-medium text-primary-text focus-inset" : cn(
             "group flex min-h-(--control-height-sm) min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1 text-left transition-colors duration-(--motion-fast-duration) hover:bg-row-hover data-[state=open]:bg-row-hover focus-inset",
             mobile && "mr-11",
           )}
         >
           {identity}
-          <ArrowRightLeft
-            className="size-4 shrink-0 text-muted-foreground transition-colors duration-(--motion-fast-duration) group-hover:text-foreground group-data-[state=open]:text-foreground"
+          <SwitchIcon
+            // Compacta: el chevron toma el color de la tecla, como el de "Desempeño".
+            className={cn("size-4 shrink-0", !compacta && "text-muted-foreground transition-colors duration-(--motion-fast-duration) group-hover:text-foreground group-data-[state=open]:text-foreground")}
             aria-hidden="true"
           />
         </button>

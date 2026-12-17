@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import Dashboard from "@/components/Dashboard"
-import { IluoRana } from "@/components/content/reclutamiento/perfil/iluo-rana"
 import { PerfilPage } from "@/components/content/reclutamiento/perfil/perfil-page"
 
 export const metadata: Metadata = {
@@ -9,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <Dashboard fullWidth content={<><IluoRana /><PerfilPage /></>} />
+  return <Dashboard content={<PerfilPage />} />
 }

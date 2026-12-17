@@ -38,6 +38,9 @@ function writeHint(next: HintState) {
 /** Lugar del header donde cada página coloca su búsqueda (lo crea el Dashboard). */
 export const HeaderSearchSlot = createContext<HTMLElement | null>(null)
 
+/** Atributo del lugar de búsqueda: en escritorio muestra la lupa sola en vez del campo a la vista. */
+export const BUSQUEDA_COMPACTA_ATTR = "data-busqueda-compacta"
+
 /**
  * Búsqueda de la página en el header. En escritorio, un campo a la vista ("Buscar… Ctrl K") que se
  * vuelve el campo real (SearchInput, mismo ancho) al hacer clic o con Ctrl K; en celular, una lupa.
@@ -56,6 +59,8 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
   const teclaMod = useTeclaMod()
   // Solo en tablet y escritorio la barra se queda abierta en el header.
   const expanded = desktop && (open || value !== "")
+  // Barra superior: en escritorio la lupa sola, que abre el mismo campo en su lugar.
+  const compacta = slot?.hasAttribute(BUSQUEDA_COMPACTA_ATTR) ?? false
 
   // Aviso tras un momento en la página, mientras no se haya usado la lupa ni respondido "Entendido".
   useEffect(() => {
@@ -112,7 +117,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
         <Tooltip open={hover && !hint} onOpenChange={setHover}>
           <TooltipTrigger asChild>
             <PopoverAnchor asChild>
-              <Button ref={toggleRef} type="button" variant="ghost" size="icon" className="relative shrink-0"
+              <Button ref={toggleRef} type="button" variant="ghost" size={desktop ? "icon-sm" : "icon"} className="relative shrink-0"
                 aria-label={active ? `${label}. Filtrando por: ${value}` : label} aria-keyshortcuts="Control+K Meta+K" aria-expanded={open} onClick={openSearch}>
                 <Search aria-hidden="true" />
                 {active && <span aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-sm bg-primary ring-2 ring-card" />}
@@ -196,7 +201,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
             setOpen(false)
           }} />
       </div>
-    ) : campo,
+    ) : compacta ? toggle : campo,
     slot,
   )
 }

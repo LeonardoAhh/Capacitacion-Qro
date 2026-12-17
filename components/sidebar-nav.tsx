@@ -21,6 +21,38 @@ interface VisibleSection {
   items: NavLeaf[]
 }
 
+/**
+ * Rutas del espacio que el rol puede abrir: sueltas (en su orden) y grupos (alfabéticos), con la
+ * ruta y el grupo actuales. Lo usan la barra lateral y la barra superior.
+ */
+export function useNavVisible(workspace: WorkspaceId, pathname: string) {
+  const { role, canAccess } = useRole()
+  return useMemo(() => {
+    const sections: VisibleSection[] = getWorkspaceNavSections(workspace)
+      .map((section) => {
+        const items = section.items.filter(
+          (leaf) => canAccess(leaf.href) && (!leaf.onlyRoles || leaf.onlyRoles.includes(role)),
+        )
+        return {
+          label: section.label,
+          collapsible: section.collapsible === true,
+          // Dentro de un grupo, alfabético; las rutas sueltas conservan su orden.
+          items: section.collapsible
+            ? items.sort((a, b) => a.label.localeCompare(b.label, "es", { sensitivity: "base" }))
+            : items,
+        }
+      })
+      .filter((section) => section.items.length > 0)
+    const active = findActiveLeaf(sections.flatMap((section) => section.items), pathname)
+    return {
+      flat: sections.filter((section) => !section.collapsible).flatMap((section) => section.items),
+      groups: sections.filter((section) => section.collapsible),
+      activeHref: active?.href,
+      activeGroup: active && sections.find((section) => section.collapsible && section.items.includes(active))?.label,
+    }
+  }, [workspace, canAccess, role, pathname])
+}
+
 function NavLink({
   leaf,
   active,
@@ -110,32 +142,7 @@ export function SidebarNav({
   /** Pendientes por ruta (useConteosBarra, en Sidebar). */
   conteos: Record<string, ConteoBarra>
 }) {
-  const { role, canAccess } = useRole()
-
-  const { flat, groups, activeHref, activeGroup } = useMemo(() => {
-    const sections: VisibleSection[] = getWorkspaceNavSections(workspace)
-      .map((section) => {
-        const items = section.items.filter(
-          (leaf) => canAccess(leaf.href) && (!leaf.onlyRoles || leaf.onlyRoles.includes(role)),
-        )
-        return {
-          label: section.label,
-          collapsible: section.collapsible === true,
-          // Dentro de un grupo, alfabético; las rutas sueltas conservan su orden.
-          items: section.collapsible
-            ? items.sort((a, b) => a.label.localeCompare(b.label, "es", { sensitivity: "base" }))
-            : items,
-        }
-      })
-      .filter((section) => section.items.length > 0)
-    const active = findActiveLeaf(sections.flatMap((section) => section.items), pathname)
-    return {
-      flat: sections.filter((section) => !section.collapsible).flatMap((section) => section.items),
-      groups: sections.filter((section) => section.collapsible),
-      activeHref: active?.href,
-      activeGroup: active && sections.find((section) => section.collapsible && section.items.includes(active))?.label,
-    }
-  }, [workspace, canAccess, role, pathname])
+  const { flat, groups, activeHref, activeGroup } = useNavVisible(workspace, pathname)
 
   // Acordeón: un grupo abierto a la vez; el de la página actual se abre al llegar a ella.
   const [openGroup, setOpenGroup] = useOpenNavGroup(activeGroup)

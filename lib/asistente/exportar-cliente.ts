@@ -9,14 +9,16 @@ import { PRINT_FONT_FAMILY, registerPrintFont } from "@/lib/print-font"
 async function descargarReporteOficial(spec: AsistenteExportacion): Promise<void> {
   const lunes = String(spec.params.lunes ?? "")
   if (!/^\d{4}-\d{2}-\d{2}$/.test(lunes)) throw new Error("No se reconoció la semana")
+  // El asistente descarga por semana; la página también ofrece por mes.
+  const periodo = { tipo: "semana", inicio: lunes } as const
 
   if (spec.report === "accidentes_oficial") {
     const [{ cargarAccidentes }, { crearReporteAccidentes, nombreArchivoAccidentes }] = await Promise.all([
       import("@/lib/salud-ocupacional"),
       import("@/lib/reportes-seguridad/accidentes-pdf"),
     ])
-    const doc = await crearReporteAccidentes(await cargarAccidentes(), lunes)
-    doc.save(nombreArchivoAccidentes(lunes))
+    const doc = await crearReporteAccidentes(await cargarAccidentes(), periodo)
+    doc.save(nombreArchivoAccidentes(periodo))
     return
   }
 
@@ -31,8 +33,8 @@ async function descargarReporteOficial(spec: AsistenteExportacion): Promise<void
   const filtrados = filtro === "todos"
     ? hallazgos
     : hallazgos.filter(hallazgo => filtro === "vencidos" ? isFindingOverdue(hallazgo) : hallazgo.status === filtro)
-  const doc = await crearReporteSafeWalk(filtrados, lunes)
-  doc.save(nombreArchivoSafeWalk(lunes))
+  const doc = await crearReporteSafeWalk(filtrados, periodo)
+  doc.save(nombreArchivoSafeWalk(periodo))
 }
 
 /**

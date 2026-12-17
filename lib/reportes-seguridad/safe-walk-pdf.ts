@@ -1,28 +1,27 @@
 /**
- * Reporte semanal de Safe Walk para dirección, gerencia y jefaturas: cifras de la semana,
+ * Reporte de Safe Walk por semana o por mes para dirección, gerencia y jefaturas: cifras del periodo,
  * hallazgos por departamento y el detalle de cada hallazgo con sus fotos y su cierre.
  */
 import type jsPDF from "jspdf"
 import type { FindingPreview } from "@/components/content/safety-home/finding-constraints"
 import { FINDING_DEADLINES, findingDueDate, isFindingOverdue } from "@/components/content/safety-home/finding-constraints"
 import { isPdfPath } from "@/components/content/safety-home/finding-file-types"
-import { hoyISO, isoATexto, semanaIso } from "@/lib/fechas"
+import { hoyISO, isoATexto } from "@/lib/fechas"
 import {
   altoRegistroCompacto, cederTurno, crearReporte, encabezadoCompacto, etiqueta, fechaLarga, fotos, parrafo, precargarFotos,
-  PROPORCION_FOTO_PDF, seccion, separador, subseccion, tabla, titulo,
+  PROPORCION_FOTO_PDF, seccion, separador, subseccion, tabla, textosPeriodo, titulo, type PeriodoReporte,
 } from "./pdf-base"
 
 /** En español: el reporte lo leen dirección, gerencia y jefaturas (Safe Walk en el sistema). */
 export const SAFE_WALK_MODULO = "Recorridos de seguridad"
 
-export function nombreArchivoSafeWalk(lunes: string) {
-  const { semana, anio } = semanaIso(lunes)
-  return `recorridos-de-seguridad-semana-${semana}-${anio}.pdf`
+export function nombreArchivoSafeWalk(periodo: PeriodoReporte) {
+  return `recorridos-de-seguridad-${textosPeriodo(periodo).archivo}.pdf`
 }
 
 const fechaOrdenable = (fecha: string) => fecha.split("/").reverse().join("")
 
-/** Hallazgos de la semana, del más antiguo al más reciente (como sucedieron). */
+/** Hallazgos del periodo, del más antiguo al más reciente (como sucedieron). */
 const ordenar = (hallazgos: FindingPreview[]) =>
   [...hallazgos].sort((a, b) => fechaOrdenable(a.date).localeCompare(fechaOrdenable(b.date)))
 
@@ -69,10 +68,10 @@ const fotosDeCierre = (hallazgo: FindingPreview) =>
 
 export async function crearReporteSafeWalk(
   hallazgos: FindingPreview[],
-  lunes: string,
+  periodo: PeriodoReporte,
   onAvance?: (avance: AvanceReporte) => void,
 ): Promise<jsPDF> {
-  const { semana, anio } = semanaIso(lunes)
+  const textos = textosPeriodo(periodo)
   const lista = ordenar(hallazgos)
   // Todas las fotos se descargan antes, varias a la vez, en lugar de una tanda por hallazgo.
   const precargadas = await precargarFotos(
@@ -80,17 +79,17 @@ export async function crearReporteSafeWalk(
     PROPORCION_FOTO_PDF,
     (hechas, total) => onAvance?.({ fase: "fotos", hechas, total }),
   )
-  const reporte = await crearReporte({ modulo: SAFE_WALK_MODULO, semana, anio, lunes })
+  const reporte = await crearReporte({ modulo: SAFE_WALK_MODULO, periodo })
 
-  // La semana va en el encabezado de cada página; aquí solo cuándo se generó.
-  titulo(reporte, "Reporte semanal de recorridos de seguridad", [`Generado el ${fechaLarga(hoyISO())}`])
+  // El periodo va en el encabezado de cada página; aquí solo cuándo se generó.
+  titulo(reporte, `Reporte ${textos.adjetivo} de recorridos de seguridad`, [`Generado el ${fechaLarga(hoyISO())}`])
 
   if (lista.length === 0) {
-    parrafo(reporte, "No se registraron hallazgos esta semana.", { color: "muted" })
+    parrafo(reporte, `No se registraron hallazgos ${textos.este}.`, { color: "muted" })
     return reporte.finalizar()
   }
 
-  // Resumen de la semana por departamento; un hallazgo compartido cuenta en cada uno de sus departamentos.
+  // Resumen del periodo por departamento; un hallazgo compartido cuenta en cada uno de sus departamentos.
   const departamentos = [...new Set(lista.flatMap(hallazgo => hallazgo.areas))].sort((a, b) => a.localeCompare(b, "es-MX"))
   seccion(reporte, "Por departamento")
   tabla(reporte,

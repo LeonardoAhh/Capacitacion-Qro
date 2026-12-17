@@ -18,6 +18,7 @@ import { NovedadMejoras } from "@/components/asistente/novedad-mejoras"
 import { NovedadFirma } from "@/components/asistente/novedad-firma"
 import { NovedadReclutamiento } from "@/components/asistente/novedad-reclutamiento"
 import { NovedadCierre } from "@/components/asistente/novedad-cierre"
+import { NovedadDiseno } from "@/components/asistente/novedad-diseno"
 import { NovedadAsistenteFunciones } from "@/components/asistente/novedad-asistente-funciones"
 import { abrirAsistente, abrirChangelog, CHANGELOG, cerrarChangelog, type Novedad, type SeccionNovedad } from "@/lib/changelog"
 import { useChangelog } from "@/lib/hooks/useChangelog"
@@ -59,9 +60,9 @@ const formatFecha = (fecha: string) =>
   new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     .format(new Date(`${fecha}T00:00:00Z`))
 
-/** Punto de "hay algo nuevo" sobre el ícono. */
-export function PuntoNuevo() {
-  return <span className="absolute -right-0.5 -top-0.5 size-2 rounded-sm bg-primary" aria-hidden="true" />
+/** Punto de "hay algo nuevo" sobre el ícono; con `className` se coloca en otro lugar (p. ej. al final de un renglón). */
+export function PuntoNuevo({ className }: { className?: string }) {
+  return <span className={cn("absolute -right-0.5 -top-0.5 size-2 rounded-sm bg-primary", className)} aria-hidden="true" />
 }
 
 /** Renglón "Novedades" de la barra lateral con globo flotante de la ranita cuando hay un aviso nuevo. */
@@ -209,6 +210,11 @@ export function Changelog() {
               <div className="min-h-0 flex-1 overflow-y-auto bg-card sm:h-84 sm:flex-none sm:overflow-visible">
                 {novedad.interactiva === "cierre" ? (
                   <NovedadCierre />
+                ) : novedad.interactiva === "diseno" ? (
+                  <NovedadDiseno onProbar={consulta => {
+                    cerrarChangelog()
+                    abrirAsistente(consulta)
+                  }} />
                 ) : novedad.interactiva === "firma" ? (
                   <NovedadFirma onProbar={consulta => {
                     cerrarChangelog()

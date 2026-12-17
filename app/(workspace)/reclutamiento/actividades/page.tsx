@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <Dashboard fullWidth content={<KanbanContent tablero="reclutamiento" />} />
+  return <Dashboard content={<KanbanContent tablero="reclutamiento" />} />
 }

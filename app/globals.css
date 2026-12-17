@@ -251,9 +251,10 @@
         /* Al presionar, el control se cierra a 4px: el cambio de forma de M3 Expressive. */
         --radius-control-pressed: 0.25rem;
         --radius-card: 0.75rem;
-        /* Bandeja de trabajo (header + main) y panel derecho: un paso más redonda que las Cards que contiene. */
-        --radius-stage: 0.875rem;
-        --radius-panel: 0.875rem;
+        /* Bandeja de trabajo (header + main), panel derecho y burbujas del asistente: el mismo radio que las
+           Cards y el login (12px), para que toda la app tenga una sola esquina. */
+        --radius-stage: var(--radius-card);
+        --radius-panel: var(--radius-card);
         --radius-avatar: 9999px;
         --radius: var(--radius-control);
         --hover-primary-opacity: 0.9;
@@ -727,11 +728,8 @@ body {
     );
 }
 
-/*
- * Header de la bandeja (M3, barra superior "al hacer scroll"): en reposo no tiene línea; aparece
- * en cuanto el contenido pasa por debajo y se va al volver arriba. En celular sigue el scroll del
- * documento; en escritorio, el de main (--scroll-main, abajo). Sin soporte, la línea queda fija.
- */
+/* Desvanecido inferior de main (abajo): avisa que hay más contenido. La línea inferior del header
+   siempre se ve (border-b en el componente): separa el header del contenido. */
 @property --desvanecido-inferior {
     syntax: "<length>";
     inherits: false;
@@ -743,18 +741,6 @@ body {
     to { --desvanecido-inferior: 0px; }
 }
 
-@keyframes linea-header {
-    to { border-bottom-color: hsl(var(--border)); }
-}
-
-@supports (animation-timeline: scroll()) {
-    .workspace-header {
-        border-bottom-color: transparent;
-        animation: linea-header linear both;
-        animation-timeline: scroll(root block);
-        animation-range: 0 1rem;
-    }
-}
 
 @media (min-width: 48rem) {
     html:has(.workspace-shell),
@@ -874,12 +860,8 @@ body {
         scrollbar-gutter: stable;
     }
 
-    /* El scroll de main lo leen el header (línea) y main (desvanecido); los dos están dentro de la bandeja. */
+    /* Main lee su propio scroll para el desvanecido inferior. */
     @supports (animation-timeline: scroll()) {
-        .workspace-frame {
-            timeline-scope: --scroll-main;
-        }
-
         .workspace-stage > .workspace-main {
             scroll-timeline: --scroll-main block;
             /* Desvanecido inferior: avisa que hay más contenido abajo y se quita al llegar al final.
@@ -888,10 +870,6 @@ body {
             animation: desvanecido-inferior linear both;
             animation-timeline: --scroll-main;
             animation-range: calc(100% - 2rem) 100%;
-        }
-
-        .workspace-frame > .workspace-header {
-            animation-timeline: --scroll-main;
         }
     }
 
@@ -2239,7 +2217,8 @@ td [data-slot="badge"]:not([data-solid]) {
 }
 
 /*
- * Bienvenida de marca (components/brand-splash.tsx): el logo se arma una vez por sesión antes del login.
+ * Logo de marca (components/brand-logo.tsx): se arma en la bienvenida (una vez por dispositivo antes
+ * del login) y en Novedades; en las pantallas de carga aparece ya armado (data-logo-quieto).
  * Tolva (V) con resorte, tornillo en cascada, cilindro que se dibuja, boquilla y texto que suben.
  * Termina en ~1.5s. Con movimiento reducido el logo aparece completo y quieto.
  */
@@ -2317,7 +2296,9 @@ td [data-slot="badge"]:not([data-solid]) {
     to { stroke-dashoffset: 0; }
 }
 
-.reduce-motion [class*="brand-splash-"] {
+/* Ya armado: con movimiento reducido y en las pantallas de carga (BrandLogo quieto). */
+.reduce-motion [class*="brand-splash-"],
+[data-logo-quieto] [class*="brand-splash-"] {
     animation: none;
     opacity: 1;
     transform: none;

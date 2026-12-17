@@ -117,7 +117,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
     rutas: ["/promociones", "/examenes"],
     claves: ["categorias", "promociones", "ascenso", "elegible", "reglas", "examenes", "banco", "preguntas", "generar", "transicion", "historial", "respuestas"],
     contenido: `- Categorías (/promociones): evalúa elegibilidad para cambio de categoría según antigüedad en puesto, porcentaje de cursos, evaluación de desempeño y examen teórico. Reglas editables en /promociones/reglas; reporte descargable en PDF o Excel.
-- Exámenes (/examenes): pestañas Banco (?tab=banco), Generar (?tab=generar), Historial con hoja de respuestas (?tab=historial) y Reglas por departamento y transición D->C, C->B y B->A (?tab=reglas) con autoguardado.`,
+- Exámenes (/examenes): pestañas Banco (?tab=banco; preguntas de opción múltiple o abiertas, generales del departamento o ligadas a puestos; el examen toma primero las del puesto del empleado), Generar (?tab=generar), Historial con hoja de respuestas (?tab=historial) y Reglas por departamento y transición D->C, C->B y B->A (?tab=reglas) con autoguardado.`,
   },
   {
     id: "dnc-plan",
@@ -153,7 +153,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
     claves: ["ehs", "seguridad", "safe", "walk", "hallazgos", "recorrido", "celular", "offline", "evidencia", "salud", "ocupacional", "accidentes", "reportes"],
     contenido: `- Safe Walk (/ehs): hallazgos con fotos, responsables, plazo (Corrección Inmediata, 1 semana, 15 días), filtro de semana/vencidos y "Crear".
 - Walk Capture (/recorrido): captura móvil sin conexión; en bandeja las fotos se convierten en "Crear hallazgo", "Cerrar hallazgo" o "Descartar".
-- Occupational Health (/salud-ocupacional): registro e indicadores de accidentes (datos clínicos confidenciales). Indicators (/ehs/indicadores) y Reports (/ehs/reportes) generan gráficas y PDF semanal.`,
+- Occupational Health (/salud-ocupacional): registro e indicadores de accidentes (datos clínicos confidenciales). Indicators (/ehs/indicadores) y Reports (/ehs/reportes) generan gráficas y PDF por semana o por mes (el asistente los descarga por semana).`,
   },
   {
     id: "acciones-atajos",
@@ -181,13 +181,6 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
 - Asignaciones (/asignaciones): define qué departamentos completos o personas sueltas ve cada cuenta de evaluador.`,
   },
   {
-    id: "sirce",
-    titulo: "Plantillas SIRCE (/sirce, próximamente)",
-    rutas: ["/sirce"],
-    claves: ["sirce", "stps", "dc-3", "curp", "carga", "masiva", "plantilla"],
-    contenido: `- SIRCE (Capacitación › Herramientas) todavía no funciona: es una vista previa. Armará la plantilla de carga masiva del portal SIRCE de la STPS con las capacitaciones registradas: se elegirá el periodo, avisará a quién le falta CURP o datos del curso y se descargará el archivo listo para subir. Hoy no se puede generar.`,
-  },
-  {
     id: "reclutamiento-candidatos",
     titulo: "Candidatos y vacantes (/reclutamiento/candidatos, /reclutamiento/vacantes)",
     rutas: ["/reclutamiento/candidatos", "/reclutamiento/vacantes"],
@@ -211,7 +204,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
     rutas: ["/reclutamiento/rutas"],
     claves: ["rutas", "ruta", "transporte", "camion", "parada", "itinerario", "ocupacion", "turno", "ingresos", "semana", "formatos"],
     contenido: `- Es el inicio de Reclutamiento. A la izquierda, "Ingresos de la semana" y cada ruta con cuántos empleados la usan; la búsqueda encuentra a un empleado y su ruta.
-- Cada ruta tiene Ocupación (por turno contra la capacidad), Por día (al abrir un día: camiones, turnos que viajan y empleados) e Itinerario (paradas y horarios).
+- Cada ruta tiene Ocupación (en dos columnas: por turno contra la capacidad, y por día; al abrir un día: camiones, turnos que viajan y empleados) e Itinerario (paradas y horarios).
 - Ingresos de la semana: quién entra, con turno, ruta y parada; imprime la responsiva de credencial y la entrega de contratos (las casillas dejan fuera a quien no se presentó). La ruta de cada empleado se guarda en su ficha de Plantilla.`,
   },
   {

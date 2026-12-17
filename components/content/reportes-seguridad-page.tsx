@@ -12,17 +12,18 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { PanelError } from "@/components/dashboard-panel"
 import { loadFindings } from "@/components/content/safety-home/findings-data"
 import { FINDING_STATUSES, isFindingOverdue, type FindingPreview, type FindingStatus } from "@/components/content/safety-home/finding-constraints"
-import { hoyISO, inicioSemana, semanaIso, sumarDias } from "@/lib/fechas"
+import { hoyISO, inicioMes, inicioSemana, semanaIso, sumarDias, sumarMeses } from "@/lib/fechas"
 import { crearReporteAccidentes, nombreArchivoAccidentes } from "@/lib/reportes-seguridad/accidentes-pdf"
-import { cederTurno } from "@/lib/reportes-seguridad/pdf-base"
+import { cederTurno, finPeriodo, nombreMes, type PeriodoReporte } from "@/lib/reportes-seguridad/pdf-base"
 import { crearReporteSafeWalk, nombreArchivoSafeWalk, type AvanceReporte } from "@/lib/reportes-seguridad/safe-walk-pdf"
 import { cargarAccidentes, type Accidente } from "@/lib/salud-ocupacional"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 
 type Reporte = "safe-walk" | "accidentes"
+type TipoPeriodo = PeriodoReporte["tipo"]
 type TipoReporteSafeWalk = "todos" | "vencidos" | FindingStatus
 
-/** Etapa visible mientras se genera: una semana con muchas fotos tarda, y así se ve que avanza. */
+/** Etapa visible mientras se genera: un periodo con muchas fotos tarda, y así se ve que avanza. */
 type Etapa = { fase: "buscando" } | AvanceReporte | { fase: "vista" }
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
@@ -38,7 +39,22 @@ const FILTRO_TIPO_REPORTE: FilterFieldDef = {
   options: TIPOS_REPORTE_SAFE_WALK,
 }
 
+const FILTRO_PERIODO: FilterFieldDef = {
+  id: "periodo",
+  label: "Periodo",
+  operators: [],
+  options: [{ value: "semana", label: "Semana" }, { value: "mes", label: "Mes" }],
+}
+
 const SEMANAS_DISPONIBLES = 52
+const MESES_DISPONIBLES = 24
+
+function construirOpcionesMes(mesActual: string): { value: string; label: string }[] {
+  return Array.from({ length: MESES_DISPONIBLES }, (_, index) => {
+    const iso = sumarMeses(mesActual, -index)
+    return { value: iso, label: index === 0 ? `${nombreMes(iso)} · Actual` : nombreMes(iso) }
+  })
+}
 
 function construirOpcionesSemana(lunesActual: string): { value: string; label: string }[] {
   return Array.from({ length: SEMANAS_DISPONIBLES }, (_, index) => {
@@ -52,9 +68,9 @@ function construirOpcionesSemana(lunesActual: string): { value: string; label: s
 }
 
 /** Texto, detalle y porcentaje de cada etapa (las fotos son lo más lento: llevan la mayor parte). */
-function describirEtapa(etapa: Etapa): { texto: string; detalle?: string; avance: number } {
+function describirEtapa(etapa: Etapa, tipo: TipoPeriodo): { texto: string; detalle?: string; avance: number } {
   switch (etapa.fase) {
-    case "buscando": return { texto: "Buscando hallazgos de la semana…", avance: 5 }
+    case "buscando": return { texto: `Buscando hallazgos ${tipo === "mes" ? "del mes" : "de la semana"}…`, avance: 5 }
     case "fotos": return {
       texto: "Descargando fotos",
       detalle: etapa.total ? `${etapa.hechas} de ${etapa.total}` : undefined,
@@ -76,13 +92,19 @@ const REPORTES: readonly SectionNavItem<Reporte>[] = [
 ]
 
 /**
- * Reportes semanales en PDF (carta) para dirección, gerencia y jefaturas. La vista previa es
- * el mismo PDF que se descarga, generado en el navegador para la semana elegida.
+ * Reportes en PDF (carta) por semana o por mes para dirección, gerencia y jefaturas. La vista
+ * previa es el mismo PDF que se descarga, generado en el navegador para el periodo elegido.
  */
 export function ReportesSeguridadPage() {
   const [reporte, setReporte] = useState<Reporte>("safe-walk")
   const [actual] = useState(() => inicioSemana(hoyISO()))
+  const [mesActual] = useState(() => inicioMes(hoyISO()))
+  const [tipoPeriodo, setTipoPeriodo] = useState<TipoPeriodo>("semana")
   const [lunes, setLunes] = useState(actual)
+  const [mes, setMes] = useState(mesActual)
+  const inicio = tipoPeriodo === "semana" ? lunes : mes
+  const periodo = useMemo<PeriodoReporte>(() => ({ tipo: tipoPeriodo, inicio }), [tipoPeriodo, inicio])
+  const clavePeriodo = `${tipoPeriodo}|${inicio}`
   const [tipoReporte, setTipoReporte] = useState<TipoReporteSafeWalk>("todos")
   const [vistaPrevia, setVistaPrevia] = useState<string | null>(null)
   const [generando, setGenerando] = useState(true)
@@ -90,33 +112,33 @@ export function ReportesSeguridadPage() {
   const [etapa, setEtapa] = useState<Etapa>({ fase: "buscando" })
   const docRef = useRef<jsPDF | null>(null)
   const accidentesRef = useRef<Accidente[] | null>(null)
-  const hallazgosPorSemanaRef = useRef<Map<string, FindingPreview[]>>(new Map())
+  const hallazgosPorPeriodoRef = useRef<Map<string, FindingPreview[]>>(new Map())
   const solicitudRef = useRef(0)
 
   // Solo cambia el estado después del primer await; `generar` marca antes la carga.
   const leer = useCallback(async () => {
     const solicitud = ++solicitudRef.current
-    // Solo la generación vigente mueve el avance (cambiar de semana deja atrás la anterior).
+    // Solo la generación vigente mueve el avance (cambiar de periodo deja atrás la anterior).
     const avanzar = (siguiente: Etapa) => { if (solicitud === solicitudRef.current) setEtapa(siguiente) }
     try {
       let doc: jsPDF
       if (reporte === "safe-walk") {
-        let hallazgos = hallazgosPorSemanaRef.current.get(lunes)
+        let hallazgos = hallazgosPorPeriodoRef.current.get(clavePeriodo)
         if (!hallazgos) {
-          hallazgos = await loadFindings({ desde: lunes, hasta: sumarDias(lunes, 6) })
-          hallazgosPorSemanaRef.current.set(lunes, hallazgos)
+          hallazgos = await loadFindings({ desde: periodo.inicio, hasta: finPeriodo(periodo) })
+          hallazgosPorPeriodoRef.current.set(clavePeriodo, hallazgos)
         }
         const filtrados = tipoReporte === "todos"
           ? hallazgos
           : hallazgos.filter((hallazgo) => tipoReporte === "vencidos"
             ? isFindingOverdue(hallazgo)
             : hallazgo.status === tipoReporte)
-        doc = await crearReporteSafeWalk(filtrados, lunes, avanzar)
+        doc = await crearReporteSafeWalk(filtrados, periodo, avanzar)
       } else {
-        // Los accidentes no traen fotos: se cargan una vez y cada semana se filtra en memoria.
+        // Los accidentes no traen fotos: se cargan una vez y cada periodo se filtra en memoria.
         accidentesRef.current ??= await cargarAccidentes()
         avanzar({ fase: "armando", hechas: 0, total: 0 })
-        doc = await crearReporteAccidentes(accidentesRef.current, lunes)
+        doc = await crearReporteAccidentes(accidentesRef.current, periodo)
       }
       if (solicitud !== solicitudRef.current) return
       // Convertir a PDF bloquea un momento: primero se pinta el aviso.
@@ -130,18 +152,18 @@ export function ReportesSeguridadPage() {
     } finally {
       if (solicitud === solicitudRef.current) setGenerando(false)
     }
-  }, [reporte, lunes, tipoReporte])
+  }, [reporte, periodo, clavePeriodo, tipoReporte])
 
   const generar = useCallback(() => {
-    hallazgosPorSemanaRef.current.delete(lunes)
+    hallazgosPorPeriodoRef.current.delete(clavePeriodo)
     setGenerando(true)
     setError(null)
     setEtapa({ fase: "buscando" })
     return leer()
-  }, [leer, lunes])
+  }, [leer, clavePeriodo])
 
-  // Al cambiar de reporte, semana o estado, se vuelve a mostrar la generación.
-  const clave = `${reporte}|${lunes}|${tipoReporte}`
+  // Al cambiar de reporte, periodo o estado, se vuelve a mostrar la generación.
+  const clave = `${reporte}|${clavePeriodo}|${tipoReporte}`
   const [generadoPara, setGeneradoPara] = useState(clave)
   if (generadoPara !== clave) {
     setGeneradoPara(clave)
@@ -154,7 +176,7 @@ export function ReportesSeguridadPage() {
   useEffect(() => () => { if (vistaPrevia) URL.revokeObjectURL(vistaPrevia) }, [vistaPrevia])
 
   const descargar = () => {
-    docRef.current?.save(reporte === "safe-walk" ? nombreArchivoSafeWalk(lunes) : nombreArchivoAccidentes(lunes))
+    docRef.current?.save(reporte === "safe-walk" ? nombreArchivoSafeWalk(periodo) : nombreArchivoAccidentes(periodo))
   }
 
   const filtroSemana: FilterFieldDef = useMemo(() => ({
@@ -165,22 +187,33 @@ export function ReportesSeguridadPage() {
     options: construirOpcionesSemana(actual),
   }), [actual])
 
+  const filtroMes: FilterFieldDef = useMemo(() => ({
+    id: "mes",
+    label: "Mes",
+    icon: <CalendarDays aria-hidden="true" />,
+    operators: [],
+    options: construirOpcionesMes(mesActual),
+  }), [mesActual])
+
+  // Periodo (semana o mes), la semana o el mes elegido y, en Safe Walk, el estado.
+  const filtroFecha = tipoPeriodo === "semana" ? filtroSemana : filtroMes
   const camposFiltro: FilterFieldDef[] = reporte === "safe-walk"
-    ? [filtroSemana, FILTRO_TIPO_REPORTE]
-    : [filtroSemana]
+    ? [FILTRO_PERIODO, filtroFecha, FILTRO_TIPO_REPORTE]
+    : [FILTRO_PERIODO, filtroFecha]
 
   const filtrosActivos: Filter[] = [
-    { id: "semana", field: "semana", operator: "is", values: [lunes], locked: true },
+    { id: "periodo", field: "periodo", operator: "is", values: [tipoPeriodo], locked: true },
+    { id: filtroFecha.id, field: filtroFecha.id, operator: "is", values: [inicio], locked: true },
     ...(reporte === "safe-walk"
       ? [{ id: "estado", field: "estado", operator: "is", values: [tipoReporte], locked: true } satisfies Filter]
       : []),
   ]
 
   return (
-    <SectionNavLayout label="Reportes semanales" items={REPORTES} value={reporte} onValueChange={setReporte} fill>
+    <SectionNavLayout label="Reportes" items={REPORTES} value={reporte} onValueChange={setReporte} fill>
       {/* Desde lg la vista previa toma el alto restante: el main no hace scroll. */}
       <div className="space-y-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
-        {/* Semana y tipo a la izquierda; descarga a la derecha. En móvil los controles se apilan. */}
+        {/* Periodo, fecha y estado a la izquierda; descarga a la derecha. En móvil los controles se apilan. */}
         <div className="flex flex-wrap items-center gap-2">
           {/* En celular, Filtros va en el renglón del select de reporte. */}
           <SectionNavFiltros>
@@ -189,8 +222,12 @@ export function ReportesSeguridadPage() {
               fields={camposFiltro}
               value={filtrosActivos}
               onChange={(filters) => {
+                const periodoElegido = filters.find((filter) => filter.field === "periodo")?.values[0]
+                if ((periodoElegido === "semana" || periodoElegido === "mes") && periodoElegido !== tipoPeriodo) setTipoPeriodo(periodoElegido)
                 const semanaElegida = filters.find((filter) => filter.field === "semana")?.values[0]
                 if (semanaElegida && semanaElegida !== lunes) setLunes(semanaElegida)
+                const mesElegido = filters.find((filter) => filter.field === "mes")?.values[0]
+                if (mesElegido && mesElegido !== mes) setMes(mesElegido)
                 const estadoElegido = filters.find((filter) => filter.field === "estado")?.values[0]
                 const option = TIPOS_REPORTE_SAFE_WALK.find((item) => item.value === estadoElegido)
                 if (option && option.value !== tipoReporte) setTipoReporte(option.value)
@@ -212,7 +249,7 @@ export function ReportesSeguridadPage() {
               <iframe key={vistaPrevia} src={vistaPrevia} title="Vista previa del reporte en PDF"
                 className="block h-[70dvh] w-full lg:h-full" />
             )}
-            {generando && <EstadoGeneracion etapa={etapa} />}
+            {generando && <EstadoGeneracion etapa={etapa} tipo={tipoPeriodo} />}
           </div>
         )}
       </div>
@@ -224,8 +261,8 @@ export function ReportesSeguridadPage() {
  * Mientras se genera: la silueta de la hoja y, encima, qué se está haciendo y cuánto falta.
  * El giro y la barra siguen moviéndose aunque el navegador trabaje, así no parece congelado.
  */
-function EstadoGeneracion({ etapa }: { etapa: Etapa }) {
-  const { texto, detalle, avance } = describirEtapa(etapa)
+function EstadoGeneracion({ etapa, tipo }: { etapa: Etapa; tipo: TipoPeriodo }) {
+  const { texto, detalle, avance } = describirEtapa(etapa, tipo)
   const muchasFotos = etapa.fase === "fotos" && etapa.total > 20
   return (
     <div className="absolute inset-0 grid grid-cols-[minmax(0,1fr)] place-items-center bg-muted p-(--card-padding)">
@@ -240,7 +277,7 @@ function EstadoGeneracion({ etapa }: { etapa: Etapa }) {
           </div>
         </div>
         <Progress value={avance} className="h-1" aria-label={detalle ? `${texto}: ${detalle}` : texto} />
-        {muchasFotos && <p className="text-body-sm text-muted-foreground">Esta semana tiene muchas fotos; puede tardar un poco.</p>}
+        {muchasFotos && <p className="text-body-sm text-muted-foreground">{tipo === "mes" ? "Este mes" : "Esta semana"} tiene muchas fotos; puede tardar un poco.</p>}
       </div>
     </div>
   )

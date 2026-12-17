@@ -30,7 +30,7 @@ const TEMAS: readonly Tema[] = [
   },
   {
     id: "capacitacion",
-    rutas: ["/inicio", "/cumplimiento", "/dnc", "/plan-anual", "/sirce"],
+    rutas: ["/inicio", "/cumplimiento", "/dnc", "/plan-anual"],
     claves: ["capacitacion", "curso", "cursos", "puesto", "puestos", "matriz", "aprobo", "aprobaron", "horas",
       "dnc", "necesidad", "plan", "anual", "programar", "grupo", "grupos", "impartir", "induccion", "eficacia", "reprobacion", "auditoria",
       "formato", "it", "categorias"],

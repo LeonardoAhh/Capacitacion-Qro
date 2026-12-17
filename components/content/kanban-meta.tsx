@@ -4,7 +4,7 @@ import { createContext, useContext } from "react"
 import {
   BellRing, BriefcaseBusiness, CalendarDays, CircleSlash, EllipsisVertical, Flag, ListChecks, ListTodo, Pencil,
 } from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { UserAvatar } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -77,14 +77,20 @@ export function KanbanFechas({ tarjeta }: { tarjeta: KanbanTarjeta }) {
 // Iniciales en tono fuerte: junto a las fotos, un círculo gris claro se perdía sobre la tarjeta.
 const AVATAR = "flex size-6 shrink-0 items-center justify-center rounded-full bg-muted-foreground text-eyebrow text-background"
 
-/** Foto de perfil o, sin foto, la inicial. El nombre completo queda en title y para lectores de pantalla. */
+/** Foto de perfil, Avvvatar o inicial. El nombre completo queda en tooltip y para lectores de pantalla. */
 export function KanbanAvatar({ miembro, rol = "Responsable", className }: { miembro: KanbanMiembro; rol?: string; className?: string }) {
   return (
-    <Pista texto={miembro.nombre}><Avatar className={cn("h-6 w-6", className)}>
-      {miembro.avatar_url && <AvatarImage src={miembro.avatar_url} alt="" className="object-cover" />}
-      <AvatarFallback aria-hidden="true" className={AVATAR}>{inicial(miembro.nombre)}</AvatarFallback>
-      <span className="sr-only">{rol}: {miembro.nombre}</span>
-    </Avatar></Pista>
+    <Pista texto={miembro.nombre}>
+      <span className={cn("inline-flex shrink-0 rounded-full", className)}>
+        <UserAvatar
+          src={miembro.avatar_url}
+          initials={inicial(miembro.nombre)}
+          size={24}
+          fallbackClassName={AVATAR}
+        />
+        <span className="sr-only">{rol}: {miembro.nombre}</span>
+      </span>
+    </Pista>
   )
 }
 

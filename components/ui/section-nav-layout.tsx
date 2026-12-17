@@ -6,6 +6,7 @@ import type { LucideIcon } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 import { useHeaderTrail } from "@/components/ui/header-trail"
+import { useBarraSuperior } from "@/lib/hooks/useBarraSuperior"
 
 /**
  * Fila de apartado; también la usan las pestañas verticales de Configuración, Novedades e Ideas.
@@ -52,6 +53,41 @@ function useActiveRow(list: HTMLUListElement | null, value: string) {
   }, [list, value])
 
   return box
+}
+
+/**
+ * Apartados en celular con la barra superior: las mismas filas de la lista lateral, en una fila que se
+ * desliza de lado (en vez del Select). La activa se centra al llegar y al cambiar.
+ */
+function SectionNavFila<T extends string>({ label, items, value, onValueChange }: {
+  label: string
+  items: readonly SectionNavItem<T>[]
+  value: T
+  onValueChange: (value: T) => void
+}) {
+  const navRef = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const activa = nav?.querySelector<HTMLElement>('[aria-current="true"]')
+    if (nav && activa) nav.scrollTo({ left: activa.offsetLeft - (nav.clientWidth - activa.offsetWidth) / 2 })
+  }, [value])
+
+  return (
+    // overflow-y-hidden: sin él, el scroll de lado también abre uno vertical.
+    <nav ref={navRef} aria-label={label} className="relative flex min-w-0 flex-1 gap-1 overflow-x-auto overflow-y-hidden">
+      {items.map(({ id, label: itemLabel, icon: Icon, count }) => {
+        const current = id === value
+        return (
+          <button key={id} type="button" aria-current={current || undefined} onClick={() => onValueChange(id)}
+            className={cn(SECTION_NAV_ITEM, "w-auto shrink-0 px-3", current ? SECTION_NAV_ACTIVE : SECTION_NAV_IDLE)}>
+            <Icon className={cn(SECTION_NAV_ICON, current && "text-primary-text")} aria-hidden="true" />
+            <span className="whitespace-nowrap">{itemLabel}</span>
+            {count ? <span className="shrink-0 text-body-sm text-muted-foreground">{count}</span> : null}
+          </button>
+        )
+      })}
+    </nav>
+  )
 }
 
 const SectionNavMobileSlotContext = createContext<HTMLDivElement | null>(null)
@@ -112,6 +148,8 @@ export function SectionNavLayout<T extends string>({
   const [list, setList] = useState<HTMLUListElement | null>(null)
   const [mobileSlot, setMobileSlot] = useState<HTMLDivElement | null>(null)
   const box = useActiveRow(list, value)
+  // Con la barra superior (prueba de Desarrollador), una fila deslizable en celular en vez del Select.
+  const filaMovil = useBarraSuperior()
 
   return (
     <SectionNavMobileSlotContext.Provider value={mobileSlot}>
@@ -119,6 +157,9 @@ export function SectionNavLayout<T extends string>({
         {showNav && (
           <aside className="min-w-0 lg:sticky lg:top-0">
             <div className="flex items-center gap-2 lg:hidden">
+              {filaMovil ? (
+                <SectionNavFila label={label} items={items} value={value} onValueChange={onValueChange} />
+              ) : (
               <Select
                 value={value}
                 onValueChange={(next) => {
@@ -137,6 +178,7 @@ export function SectionNavLayout<T extends string>({
                   ))}
                 </SelectContent>
               </Select>
+              )}
               <div ref={setMobileSlot} className="shrink-0 empty:hidden" />
             </div>
           <nav aria-label={label} className="hidden lg:block">

@@ -28,8 +28,8 @@ import { cn } from "@/lib/utils"
 import { SettingsGroup, SettingsRow } from "./SettingsPrimitives"
 import { Pista } from "@/components/ui/tooltip"
 
-const FONT_SIZES: Record<FontSize, string> = { small: "Pequeño", medium: "Normal", large: "Grande" }
-const CONTROL = "w-full sm:w-44"
+export const FONT_SIZE_LABELS: Record<FontSize, string> = { small: "Pequeño", medium: "Normal", large: "Grande" }
+const CONTROL = "w-full sm:w-52"
 
 const THEME_MODES: { value: ThemeMode; icon: typeof Monitor }[] = [
   { value: "system", icon: Monitor },
@@ -40,17 +40,17 @@ const THEME_MODES: { value: ThemeMode; icon: typeof Monitor }[] = [
 const CONTRAST_MODES: ContrastMode[] = ["default", "strong"]
 const ACCENT_ORDER: AccentTone[] = ["blue", "violet", "amber", "graphite", "navidad"]
 
-const LIGHT_PRESET_SWATCH: Record<LightPreset, string> = {
+export const LIGHT_PRESET_SWATCH: Record<LightPreset, string> = {
   graphite: "swatch-light-graphite",
   slate: "swatch-light-slate",
 }
 
-const DARK_PRESET_SWATCH: Record<DarkPreset, string> = {
+export const DARK_PRESET_SWATCH: Record<DarkPreset, string> = {
   graphite: "swatch-dark-graphite",
   obsidian: "swatch-dark-obsidian",
 }
 
-const LIGHT_ACCENT_SWATCH: Record<AccentTone, string> = {
+export const LIGHT_ACCENT_SWATCH: Record<AccentTone, string> = {
   blue: "swatch-accent-light-blue",
   violet: "swatch-accent-light-violet",
   amber: "swatch-accent-light-amber",
@@ -58,7 +58,7 @@ const LIGHT_ACCENT_SWATCH: Record<AccentTone, string> = {
   navidad: "swatch-accent-light-navidad",
 }
 
-const DARK_ACCENT_SWATCH: Record<AccentTone, string> = {
+export const DARK_ACCENT_SWATCH: Record<AccentTone, string> = {
   blue: "swatch-accent-dark-blue",
   violet: "swatch-accent-dark-violet",
   amber: "swatch-accent-dark-amber",
@@ -66,7 +66,42 @@ const DARK_ACCENT_SWATCH: Record<AccentTone, string> = {
   navidad: "swatch-accent-dark-navidad",
 }
 
-function AccentPicker({
+export function ThemeModeControl({
+  value,
+  onChange,
+}: {
+  value: ThemeMode
+  onChange: (mode: ThemeMode) => void
+}) {
+  return (
+    <div role="group" aria-label="Modo de tema" className="flex items-center gap-1.5">
+      {THEME_MODES.map(({ value: mode, icon: Icon }) => {
+        const selected = value === mode
+        return (
+          <Pista texto={THEME_MODE_LABELS[mode]} key={mode}>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-pressed={selected}
+              aria-label={THEME_MODE_LABELS[mode]}
+              onClick={() => onChange(mode)}
+              className={cn(
+                selected
+                  ? "border-primary text-primary-text hover:text-primary-text"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Icon aria-hidden="true" className="size-4" />
+            </Button>
+          </Pista>
+        )
+      })}
+    </div>
+  )
+}
+
+export function AccentPicker({
   label,
   value,
   swatches,
@@ -78,31 +113,135 @@ function AccentPicker({
   onChange: (tone: AccentTone) => void
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1.5">
+    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1.5 sm:justify-end">
       {ACCENT_ORDER.map(tone => {
         const selected = value === tone
         return (
-          <Pista texto={ACCENT_LABELS[tone]} key={tone}><Button
-           
+          <Button
+            key={tone}
             type="button"
             variant="outline"
             size="sm"
             aria-pressed={selected}
-            aria-label={ACCENT_LABELS[tone]}
             onClick={() => onChange(tone)}
             className={cn(
-              "relative touch-target w-(--control-height-sm) px-0",
-              selected && "border-primary bg-muted",
+              "gap-1.5 px-2.5",
+              selected
+                ? "border-primary text-primary-text hover:text-primary-text"
+                : "font-normal text-foreground",
             )}
           >
             <span
               aria-hidden="true"
-              className={cn("size-4 rounded-sm border border-border", swatches[tone])}
+              className={cn("size-3.5 shrink-0 rounded-sm border border-border", swatches[tone])}
             />
-          </Button></Pista>
+            <span>{ACCENT_LABELS[tone]}</span>
+          </Button>
         )
       })}
     </div>
+  )
+}
+
+export function FontFamilySelect({
+  id,
+  value,
+  onChange,
+  className = CONTROL,
+}: {
+  id: string
+  value: string
+  onChange: (value: "sofia" | "bricolage" | "system") => void
+  className?: string
+}) {
+  return (
+    <Select value={value} onValueChange={next => { if (isFontFamily(next)) onChange(next) }}>
+      <SelectTrigger id={id} className={className}><SelectValue /></SelectTrigger>
+      <SelectContent>
+        {Object.entries(FONT_FAMILY_LABELS).map(([key, label]) => (
+          <SelectItem key={key} value={key}>{label}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+export function FontSizeSelect({
+  id,
+  value,
+  onChange,
+  className = CONTROL,
+}: {
+  id: string
+  value: FontSize
+  onChange: (value: FontSize) => void
+  className?: string
+}) {
+  return (
+    <Select value={value} onValueChange={next => { if (next in FONT_SIZE_LABELS) onChange(next as FontSize) }}>
+      <SelectTrigger id={id} className={className}><SelectValue /></SelectTrigger>
+      <SelectContent>
+        {Object.entries(FONT_SIZE_LABELS).map(([key, label]) => (
+          <SelectItem key={key} value={key}>{label}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+export function LightPresetSelect({
+  id,
+  value,
+  onChange,
+  className = CONTROL,
+}: {
+  id: string
+  value: LightPreset
+  onChange: (value: LightPreset) => void
+  className?: string
+}) {
+  return (
+    <Select value={value} onValueChange={next => { if (isLightPreset(next)) onChange(next) }}>
+      <SelectTrigger id={id} className={className}><SelectValue /></SelectTrigger>
+      <SelectContent>
+        {(Object.entries(LIGHT_PRESET_LABELS) as [LightPreset, string][]).map(([key, label]) => (
+          <SelectItem key={key} value={key}>
+            <span className="flex items-center gap-2">
+              <span aria-hidden="true" className={cn("size-3.5 shrink-0 rounded-sm border border-input/60", LIGHT_PRESET_SWATCH[key])} />
+              <span>{label}</span>
+            </span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+export function DarkPresetSelect({
+  id,
+  value,
+  onChange,
+  className = CONTROL,
+}: {
+  id: string
+  value: DarkPreset
+  onChange: (value: DarkPreset) => void
+  className?: string
+}) {
+  return (
+    <Select value={value} onValueChange={next => { if (isDarkPreset(next)) onChange(next) }}>
+      <SelectTrigger id={id} className={className}><SelectValue /></SelectTrigger>
+      <SelectContent>
+        {(Object.entries(DARK_PRESET_LABELS) as [DarkPreset, string][]).map(([key, label]) => (
+          <SelectItem key={key} value={key}>
+            <span className="flex items-center gap-2">
+              <span aria-hidden="true" className={cn("size-3.5 shrink-0 rounded-sm border border-input/60", DARK_PRESET_SWATCH[key])} />
+              <span>{label}</span>
+            </span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }
 
@@ -133,30 +272,7 @@ export function AppearanceSettings() {
     <div className="space-y-8">
       <SettingsGroup title="General">
         <SettingsRow label="Tema">
-          <div role="group" aria-label="Modo de tema" className="flex items-center gap-1.5">
-            {THEME_MODES.map(({ value, icon: Icon }) => {
-              const selected = themeMode === value
-              return (
-                <Pista texto={THEME_MODE_LABELS[value]} key={value}><Button
-                 
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  aria-pressed={selected}
-                  aria-label={THEME_MODE_LABELS[value]}
-                  onClick={() => setThemeMode(value)}
-                  className={cn(
-                    "relative touch-target w-(--control-height-sm) px-0",
-                    selected
-                      ? "border-primary text-primary-text hover:text-primary-text"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  <Icon aria-hidden="true" className="size-4" />
-                </Button></Pista>
-              )
-            })}
-          </div>
+          <ThemeModeControl value={themeMode} onChange={setThemeMode} />
         </SettingsRow>
 
         <SettingsRow label="Contraste" description="Más legible con reflejo.">
@@ -172,7 +288,7 @@ export function AppearanceSettings() {
                   aria-pressed={selected}
                   onClick={() => { if (isContrastMode(mode)) setContrast(mode) }}
                   className={cn(
-                    "relative touch-target px-3",
+                    "px-3",
                     selected
                       ? "border-primary text-primary-text hover:text-primary-text"
                       : "font-normal text-foreground",
@@ -186,25 +302,11 @@ export function AppearanceSettings() {
         </SettingsRow>
 
         <SettingsRow label="Tipografía" description="Los impresos usan Inter." htmlFor="font-family">
-          <Select value={fontFamily} onValueChange={value => { if (isFontFamily(value)) setFontFamily(value) }}>
-            <SelectTrigger id="font-family" className={CONTROL}><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {Object.entries(FONT_FAMILY_LABELS).map(([value, label]) => (
-                <SelectItem key={value} value={value}>{label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <FontFamilySelect id="font-family" value={fontFamily} onChange={setFontFamily} />
         </SettingsRow>
 
         <SettingsRow label="Tamaño del texto" htmlFor="font-size">
-          <Select value={fontSize} onValueChange={value => { if (value in FONT_SIZES) setFontSize(value as FontSize) }}>
-            <SelectTrigger id="font-size" className={CONTROL}><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {Object.entries(FONT_SIZES).map(([value, label]) => (
-                <SelectItem key={value} value={value}>{label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <FontSizeSelect id="font-size" value={fontSize} onChange={setFontSize} />
         </SettingsRow>
 
 
@@ -215,19 +317,7 @@ export function AppearanceSettings() {
 
       <SettingsGroup title="Tema claro">
         <SettingsRow label="Paleta" htmlFor="light-preset">
-          <Select value={lightPreset} onValueChange={value => { if (isLightPreset(value)) setLightPreset(value) }}>
-            <SelectTrigger id="light-preset" className={CONTROL}><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {(Object.entries(LIGHT_PRESET_LABELS) as [LightPreset, string][]).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  <span className="flex items-center gap-2">
-                    <span aria-hidden="true" className={cn("size-3.5 shrink-0 rounded-sm border border-input/60", LIGHT_PRESET_SWATCH[value])} />
-                    <span>{label}</span>
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <LightPresetSelect id="light-preset" value={lightPreset} onChange={setLightPreset} />
         </SettingsRow>
         <SettingsRow label="Color de acento">
           <AccentPicker
@@ -241,19 +331,7 @@ export function AppearanceSettings() {
 
       <SettingsGroup title="Tema oscuro">
         <SettingsRow label="Paleta" htmlFor="dark-preset">
-          <Select value={darkPreset} onValueChange={value => { if (isDarkPreset(value)) setDarkPreset(value) }}>
-            <SelectTrigger id="dark-preset" className={CONTROL}><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {(Object.entries(DARK_PRESET_LABELS) as [DarkPreset, string][]).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  <span className="flex items-center gap-2">
-                    <span aria-hidden="true" className={cn("size-3.5 shrink-0 rounded-sm border border-input/60", DARK_PRESET_SWATCH[value])} />
-                    <span>{label}</span>
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <DarkPresetSelect id="dark-preset" value={darkPreset} onChange={setDarkPreset} />
         </SettingsRow>
         <SettingsRow label="Color de acento">
           <AccentPicker

@@ -10,6 +10,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { IluoRana } from "./iluo-rana"
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/empty-state"
@@ -29,7 +30,6 @@ import {
   ETIQUETA_BLOQUE,
   calcularResumenPerfil,
   cumpleMeta,
-  etiquetaEtapaActual,
   metaParaEtapa,
   nombreUsuarioPerfil,
   permisoDeProceso,
@@ -364,9 +364,7 @@ export function PerfilPage() {
               )}
             </div>
 
-            <Badge variant={resumen.etapa === "consolidado" ? "success" : "info"} size="sm" className="self-start sm:self-auto">
-              {etiquetaEtapaActual(resumen.etapa, resumen.dias)}
-            </Badge>
+            <IluoRana className="self-start sm:self-auto" />
           </div>
       )}
 

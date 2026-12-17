@@ -38,10 +38,24 @@ export interface Novedad {
   titulo: string
   cambios: { seccion: SeccionNovedad; texto: string }[]
   /** Presentación interactiva en lugar de la lista (los `cambios` quedan como texto de respaldo). */
-  interactiva?: "asistente" | "asistente-funciones" | "mejoras" | "firma" | "cierre" | "reclutamiento"
+  interactiva?: "asistente" | "asistente-funciones" | "mejoras" | "firma" | "cierre" | "reclutamiento" | "diseno"
 }
 
 export const CHANGELOG: readonly Novedad[] = [
+  {
+    id: "2026-12-17",
+    fecha: "2026-12-17",
+    titulo: "Un diseño para concentrarte",
+    interactiva: "diseno",
+    cambios: [
+      { seccion: "Diseño", texto: "El menú ahora está arriba, en una sola línea: ves el ícono de cada página y el nombre solo de donde estás." },
+      { seccion: "Diseño", texto: "Tu página usa todo el ancho de la pantalla; en monitores pequeños caben más columnas y renglones." },
+      { seccion: "Diseño", texto: "Perfil, Ajustes, Novedades y Cerrar sesión están en tu foto, arriba a la derecha." },
+      { seccion: "Búsqueda", texto: "La búsqueda es la lupa de arriba: tócala o presiona Ctrl K." },
+      { seccion: "Diseño", texto: "En el celular, los apartados de cada página son botones que deslizas de lado." },
+      { seccion: "General", texto: "Quitamos lo que no hacía falta, como la campana de avisos, para que te concentres en tu trabajo." },
+    ],
+  },
   {
     id: "2026-12-09",
     fecha: "2026-12-09",

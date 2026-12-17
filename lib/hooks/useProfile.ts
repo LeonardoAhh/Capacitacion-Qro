@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import { comprimirImagen } from '@/lib/imagen/comprimir'
 import { supabase } from '@/lib/supabase/client'
 import { notify } from '@/lib/notify'
 
@@ -8,6 +9,10 @@ export interface ThemePreferences {
   fontSize?: string
   density?: string
   reducedMotion?: boolean
+  /** El usuario completó la configuración inicial de cuenta. */
+  cuentaConfigurada?: boolean
+  /** El usuario ya realizó el cambio obligatorio de contraseña en la guía. */
+  contrasenaActualizada?: boolean
 }
 
 export interface UserProfile {
@@ -236,12 +241,22 @@ export function useProfile(userId?: string) {
     try {
       setEntry(userId, { error: null })
 
-      const fileExt = file.name.split('.').pop()
-      const fileName = `${userId}/avatar-${Date.now()}.${fileExt}`
+      let payload: Blob = file
+      let ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+      let contentType = file.type || 'image/jpeg'
+      try {
+        payload = await comprimirImagen(file, 512, 0.85)
+        ext = 'jpg'
+        contentType = 'image/jpeg'
+      } catch {
+        // Si el navegador no decodifica el formato, sube el archivo original validado.
+      }
+
+      const fileName = `${userId}/avatar-${Date.now()}.${ext}`
 
       const { error: uploadError } = await supabase.storage
         .from('avatars')
-        .upload(fileName, file, { cacheControl: '3600', upsert: false })
+        .upload(fileName, payload, { cacheControl: '31536000', contentType, upsert: false })
 
       if (uploadError) throw uploadError
 
@@ -249,7 +264,7 @@ export function useProfile(userId?: string) {
         .from('avatars')
         .getPublicUrl(fileName)
 
-      const result = await updateProfile({ avatar: publicUrl })
+      const result = await updateProfile({ avatar: publicUrl }, { silent: true })
 
       if (!result.success) {
         await supabase.storage.from('avatars').remove([fileName])
@@ -258,10 +273,9 @@ export function useProfile(userId?: string) {
 
       return { success: true, message: 'Avatar uploaded successfully' }
     } catch (err) {
-      const errorMessage = 'Failed to upload avatar'
+      const errorMessage = 'No se pudo subir la foto'
       setEntry(userId, { error: errorMessage })
       console.error('Error uploading avatar:', err instanceof Error ? err.message : JSON.stringify(err))
-      notify.error('No se pudo subir la foto')
       return { success: false, error: errorMessage }
     }
   }
@@ -270,15 +284,16 @@ export function useProfile(userId?: string) {
     if (!userId) return { success: false, error: 'No user ID available' }
 
     try {
+      const current = entries.get(userId)?.profile
+      const merged: ThemePreferences = { ...(current?.themePreferences ?? {}), ...prefs }
       const { error } = await supabase
         .from('profiles')
-        .update({ theme_preferences: prefs, updated_at: new Date().toISOString() })
+        .update({ theme_preferences: merged, updated_at: new Date().toISOString() })
         .eq('user_id', userId)
 
       if (error) throw error
 
-      const current = entries.get(userId)?.profile
-      if (current) setEntry(userId, { profile: { ...current, themePreferences: prefs } })
+      if (current) setEntry(userId, { profile: { ...current, themePreferences: merged } })
       return { success: true }
     } catch (err) {
       console.error('Error updating theme preferences:', err instanceof Error ? err.message : JSON.stringify(err))

@@ -16,17 +16,16 @@ interface DashboardProps {
   headerTitle?: string
   /** Niveles anteriores de la ruta del header (p. ej. Plantilla › Puestos). */
   headerParents?: readonly HeaderCrumb[]
-  fullWidth?: boolean
   /** Desde lg, el contenido ocupa exactamente el alto del panel (vistas de una sola pantalla, p. ej. calendarios). */
   fillHeight?: boolean
 }
 
 /**
  * Contenido de una página del espacio de trabajo. El marco (barra lateral, header y main) es
- * WorkspaceShell, en el layout de (workspace): aquí solo se le dice el título, la ruta, el ancho y el
+ * WorkspaceShell, en el layout de (workspace): aquí solo se le dice el título, la ruta y el
  * alto que pide esta página, antes de pintar.
  */
-export default function Dashboard({ content, headerTitle, headerParents, fullWidth = false, fillHeight = false }: DashboardProps) {
+export default function Dashboard({ content, headerTitle, headerParents, fillHeight = false }: DashboardProps) {
   const configurar = useContext(ConfigPaginaContext)
   if (!configurar) throw new Error("Dashboard va dentro del layout de (workspace)")
   const clave = JSON.stringify(headerParents ?? null)
@@ -41,8 +40,8 @@ export default function Dashboard({ content, headerTitle, headerParents, fullWid
   }, [])
 
   useLayoutEffect(() => {
-    configurar({ headerTitle, headerParents: clave === "null" ? undefined : JSON.parse(clave), fullWidth, fillHeight })
-  }, [configurar, headerTitle, clave, fullWidth, fillHeight])
+    configurar({ headerTitle, headerParents: clave === "null" ? undefined : JSON.parse(clave), fillHeight })
+  }, [configurar, headerTitle, clave, fillHeight])
 
   return (
     // Al cambiar de página, la anterior se desvanece rápido (pagina-sale, globals.css) mientras la

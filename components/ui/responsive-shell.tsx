@@ -181,21 +181,24 @@ export interface ResponsiveShellProps {
   placement?: "center" | "bottom"
   /** false: un clic fuera no cierra (avance que se perdería); Escape y la ✕ sí. */
   cerrarAlTocarFuera?: boolean
+  /** true: bloquea cierre por Escape o clic fuera hasta completar una acción obligatoria. */
+  bloqueado?: boolean
 }
 
 export function ResponsiveShell({
-  open, onClose, children, size, contentClassName, title, description, placement, cerrarAlTocarFuera = true,
+  open, onClose, children, size, contentClassName, title, description, placement, cerrarAlTocarFuera = true, bloqueado = false,
 }: ResponsiveShellProps) {
   const previousFocus = React.useRef<HTMLElement | null>(null)
   const titleRef = React.useRef<HTMLHeadingElement>(null)
 
   return (
-    <Dialog open={open} onOpenChange={nextOpen => { if (!nextOpen) onClose() }}>
+    <Dialog open={open} onOpenChange={nextOpen => { if (!nextOpen && !bloqueado) onClose() }}>
       <DialogContent
         raw
         size={size}
         placement={placement}
-        onPointerDownOutside={cerrarAlTocarFuera ? undefined : event => event.preventDefault()}
+        onPointerDownOutside={(!cerrarAlTocarFuera || bloqueado) ? event => event.preventDefault() : undefined}
+        onEscapeKeyDown={bloqueado ? event => event.preventDefault() : undefined}
         onOpenAutoFocus={event => {
           previousFocus.current = document.activeElement as HTMLElement | null
           event.preventDefault()
