@@ -706,8 +706,8 @@ export function SeriesLineChart<T>({
                             cx={pt.x}
                             cy={pt.y}
                             r={isActive ? 5.5 : isTip ? 4.5 : 3.5}
-                            fill={config.hollowDots && !isActive ? "hsl(var(--card))" : ptColor}
-                            stroke={isActive ? "hsl(var(--card))" : config.hollowDots ? ptColor : "none"}
+                            fill={config.hollowDots && !isActive ? "var(--card-surface)" : ptColor}
+                            stroke={isActive ? "var(--card-surface)" : config.hollowDots ? ptColor : "none"}
                             strokeWidth={isActive || config.hollowDots ? 2 : 0}
                           />
                           {label && (
@@ -757,7 +757,7 @@ export function SeriesLineChart<T>({
                           cy={pt.y}
                           r={5}
                           fill={ptColor}
-                          stroke="hsl(var(--card))"
+                          stroke="var(--card-surface)"
                           strokeWidth={2}
                         />
                       )

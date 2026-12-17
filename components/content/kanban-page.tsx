@@ -13,7 +13,6 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { KanbanCardDialog } from "@/components/content/kanban-card-dialog"
 import { KanbanColumn } from "@/components/content/kanban-column"
 import { KanbanColumnaMenu, KanbanColumnasMenu, useColumnasKanban } from "@/components/content/kanban-columnas"
-import { KanbanCardRecord } from "@/components/content/kanban-card-record"
 import { KanbanCardPanel } from "@/components/content/kanban-card-panel"
 import { KanbanList } from "@/components/content/kanban-list"
 import { KanbanAccionesProvider, KanbanAvatar, type KanbanAcciones } from "@/components/content/kanban-meta"
@@ -175,10 +174,8 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
   const vistas = tablero === "reclutamiento" ? VISTAS : VISTAS.filter(item => item.value !== "responsabilidades")
   const preferida = elegida ?? guardada ?? "tablero"
   const vista = vistas.some(item => item.value === preferida) ? preferida : "tablero"
-  // Alta de tarjeta; editar es la ficha (KanbanCardRecord).
+  // Alta de tarjeta en FichaLateral; se queda montada al cerrar para encogerse y cambia `vez` en cada apertura.
   const [dialog, setDialog] = useState<{ estado: KanbanEstado; base?: DatosTarjeta } | null>(null)
-  // Reclutamiento: la ficha de Nueva tarjeta se queda montada al cerrar para encogerse; cada apertura
-  // cambia `vez` (su key) y parte de cero.
   const [nueva, setNueva] = useState<{ datos: NonNullable<typeof dialog>; vez: number } | null>(null)
   if (dialog && dialog !== nueva?.datos) setNueva({ datos: dialog, vez: (nueva?.vez ?? 0) + 1 })
   const [nota, setNota] = useState<KanbanNotaConfig | null>(null)
@@ -319,8 +316,8 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
   }
 
   const acciones: KanbanAcciones = {
-    ver: tarjeta => setDetalleId(tarjeta.id),
-    // Reclutamiento no bloquea tarjetas: sin estas acciones sus tarjetas no llevan menú ⋮.
+    ver: tarjeta => { setDialog(null); setDetalleId(tarjeta.id) },
+    // Reclutamiento no bloquea tarjetas: sin estas acciones sus tarjetas no llevan menú ⋯.
     ...(tablero === "general" ? {
       bloquear: tarjeta => setNota({
         title: "Marcar bloqueada",
@@ -361,14 +358,14 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
             {vista === "tablero" && <KanbanColumnasMenu columnas={columnas} onMostrar={mostrarColumna} />}
             <Pista texto={"Nueva tarjeta"}><Button type="button" size="icon-sm"
               className="@3xl:w-auto @3xl:px-3" disabled={loading || Boolean(error)}
-              onClick={() => setDialog({ estado: "por_hacer" })}>
+              onClick={() => { setDetalleId(null); setDialog({ estado: "por_hacer" }) }}>
               <Plus aria-hidden="true" /><span className="sr-only @3xl:not-sr-only">Nueva tarjeta</span>
             </Button></Pista>
           </div>
         </div>
 
-        {/* En Reclutamiento la ficha va a la derecha del tablero (desde lg); el tablero mide su
-            propio ancho (@container) y baja de columnas al abrirla. */}
+        {/* La ficha (nueva tarjeta o detalle) va a la derecha del tablero desde lg; el tablero mide
+            su propio ancho (@container) y baja de columnas al abrirla. */}
         <div className="flex items-start">
         <div className="@container min-w-0 flex-1 space-y-4">
         {error ? (
@@ -413,28 +410,15 @@ export default function KanbanPage({ tablero = "general" }: { tablero?: KanbanTa
           </>
         )}
         </div>
-        {tablero === "reclutamiento" && nueva && (
+        {nueva && (
           <KanbanCardDialog key={nueva.vez} enFicha open={dialog !== null}
             estadoInicial={nueva.datos.estado} base={nueva.datos.base} miembros={miembros} tipos={tipos}
             onClose={() => setDialog(null)} onSave={handleSave} />
         )}
-        {tablero === "reclutamiento" && (
-          <KanbanCardPanel tarjeta={detalle} open={!dialog && detalle !== null} miembros={miembros} tipos={tipos}
-            onClose={() => setDetalleId(null)} onSave={saveFromFicha} onDelete={deleteFromFicha} />
-        )}
+        <KanbanCardPanel tarjeta={detalle} open={!dialog && detalle !== null} miembros={miembros} tipos={tipos}
+          onClose={() => setDetalleId(null)} onSave={saveFromFicha} onDelete={deleteFromFicha} />
         </div>
 
-        {dialog && tablero !== "reclutamiento" && (
-          <KanbanCardDialog key={`nueva-${dialog.estado}`}
-            estadoInicial={dialog.estado} base={dialog.base} miembros={miembros} tipos={tipos}
-            onClose={() => setDialog(null)} onSave={handleSave} />
-        )}
-        {!dialog && tablero !== "reclutamiento" && (
-          <KanbanCardRecord key={detalle?.id ?? "sin-ficha"} tarjeta={detalle} miembros={miembros} tipos={tipos}
-            onClose={() => setDetalleId(null)}
-            onSave={saveFromFicha}
-            onDelete={deleteFromFicha} />
-        )}
         {nota && <KanbanNotaDialog config={nota} onClose={() => setNota(null)} />}
       </div>
     </KanbanAccionesProvider>

@@ -1,21 +1,21 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Palette, SlidersHorizontal, UserRound, Users } from "lucide-react"
+import { Bot, Palette, SlidersHorizontal, UserRound, Users } from "lucide-react"
 import { ModalNavLayout } from "@/components/ui/modal-nav-layout"
 import { ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import type { SectionNavItem } from "@/components/ui/section-nav-layout"
-import { AJUSTES_PARAM, abrirAjustes, cerrarAjustes, useAjustesAbierto } from "@/lib/ajustes"
+import { AJUSTES_PARAM, abrirAjustes, cerrarAjustes, useAjustesAbierto, useAjustesSeccionSolicitada, type AjustesSeccion } from "@/lib/ajustes"
 import { useRole } from "@/lib/hooks/useRole"
 import { AppearanceSettings } from "./AppearanceSettings"
+import { AssistantSettings } from "./AssistantSettings"
 import { DeveloperSettings } from "./DeveloperSettings"
 import { ProfileSettings } from "./ProfileSettings"
 import { UsersSettings } from "./UsersSettings"
 
-type Seccion = "apariencia" | "avanzado" | "perfil" | "usuarios"
-
-const SECCIONES: readonly SectionNavItem<Seccion>[] = [
+const SECCIONES: readonly SectionNavItem<AjustesSeccion>[] = [
   { id: "apariencia", label: "Apariencia", icon: Palette },
+  { id: "asistente", label: "Asistente", icon: Bot },
   { id: "avanzado", label: "Avanzado", icon: SlidersHorizontal },
   { id: "perfil", label: "Perfil", icon: UserRound },
   { id: "usuarios", label: "Usuarios", icon: Users },
@@ -24,8 +24,16 @@ const SECCIONES: readonly SectionNavItem<Seccion>[] = [
 /** Ajustes en un modal con apartados a la izquierda; lo abre el botón Ajustes de la barra lateral. */
 export function SettingsDialog() {
   const abierto = useAjustesAbierto()
+  const seccionSolicitada = useAjustesSeccionSolicitada()
   const { role, isEvaluador } = useRole()
-  const [seccion, setSeccion] = useState<Seccion>("apariencia")
+  const [seccion, setSeccion] = useState<AjustesSeccion>("apariencia")
+  const [solicitadaPrev, setSolicitadaPrev] = useState<AjustesSeccion | null>(null)
+  if (seccionSolicitada && seccionSolicitada !== solicitadaPrev) {
+    setSolicitadaPrev(seccionSolicitada)
+    setSeccion(seccionSolicitada)
+  } else if (!seccionSolicitada && solicitadaPrev !== null) {
+    setSolicitadaPrev(null)
+  }
   const advanced = role === "dev"
 
   // Enlace viejo a /ajustes: llega con ?ajustes, abre el modal y limpia la dirección.
@@ -49,6 +57,7 @@ export function SettingsDialog() {
       <ModalNavLayout label="Apartados de ajustes" items={secciones} value={activa} onValueChange={setSeccion}>
         {/* Sin tope de ancho: el contenido usa la columna completa, con el relleno del modal a ambos lados. */}
         {activa === "apariencia" && <AppearanceSettings />}
+        {activa === "asistente" && <AssistantSettings />}
         {activa === "perfil" && <ProfileSettings />}
         {activa === "usuarios" && advanced && <UsersSettings />}
         {activa === "avanzado" && advanced && <DeveloperSettings onNavigate={cerrarAjustes} />}

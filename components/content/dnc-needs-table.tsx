@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { BadgeCheck, CircleDashed, BadgeAlert, EllipsisVertical, Pencil } from "lucide-react"
+import { BadgeCheck, CircleDashed, BadgeAlert, Ellipsis, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ModalBody, ModalFooter, ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -45,8 +45,8 @@ const TEXT_COLUMNS: { key: TextColumn; label: string; fullLabel: string; width: 
 ]
 
 // La primera columna y las acciones quedan fijas al desplazar horizontalmente (desde md).
-const PINNED_START = "bg-card md:sticky md:left-0 md:z-10"
-const PINNED_END = "bg-card md:sticky md:right-0 md:z-10 border-l"
+const PINNED_START = "bg-(--card-surface) md:sticky md:left-0 md:z-10"
+const PINNED_END = "bg-(--card-surface) md:sticky md:right-0 md:z-10 border-l"
 // Bordes por celda con border-separate: así las celdas fijas conservan sus líneas al desplazar.
 // Densidad compacta: body-sm en celdas y encabezados; en pantallas angostas conserva un ancho mínimo y desplaza.
 const TABLE_BASE = "w-full min-w-240 table-fixed border-separate border-spacing-0 [&_td]:border-b [&_th]:border-b [&_tr:last-child>td]:border-b-0 [&_td]:uppercase [&_td]:text-body-sm [&_td]:px-2.5 [&_td]:py-2 [&_td]:align-top [&_th]:h-auto [&_th]:text-body-sm [&_th]:font-medium [&_th]:px-2.5 [&_th]:py-2.5 [&_th]:align-bottom"
@@ -175,7 +175,7 @@ export function DncNeedsTable({ necesidades, puestos, departmentName, anio, canE
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button type="button" variant="ghost" size="icon" aria-label={`Acciones para ${necesidad.curso_nombre}`}>
-                        <EllipsisVertical aria-hidden="true" />
+                        <Ellipsis aria-hidden="true" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">

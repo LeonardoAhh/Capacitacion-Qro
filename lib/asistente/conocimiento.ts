@@ -4,6 +4,7 @@ import { recuperarGuiaRelevante, SECCIONES_GUIA } from "./guia-indexada"
 import { CUMPLEANOS_PATH, CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { APP_TIME_ZONE } from "@/lib/constants/company"
+import type { PreferenciasAsistente } from "./preferencias"
 
 // En desarrollo, una ruta del menú sin sección en la guía se avisa en la consola del servidor: así
 // un módulo nuevo no llega sin que el asistente sepa de él.
@@ -152,15 +153,46 @@ export interface AsistenteExportacion {
   rowsCount?: number
 }
 
+/** Cambio propuesto en una tarjeta Kanban existente: se aplica solo al pulsar Confirmar. */
+export interface AsistenteMovimientoKanban {
+  id: string
+  tarjeta_id: string
+  titulo: string
+  estado?: "por_hacer" | "pendiente" | "en_progreso" | "concluido"
+  prioridad?: "alta" | "media" | "baja"
+  fecha_limite?: string
+  resumen_cambios: string[]
+}
+
+/** Registro o actualización de un curso de empleado: se guarda solo al pulsar Confirmar. */
+export interface AsistenteCursoEmpleado {
+  id: string
+  registro_id: string | null
+  employee_id: string
+  numero: string | null
+  nombre: string
+  course_id: string
+  curso_nombre: string
+  calificacion: number
+  fecha: string
+  calificacion_anterior: number | null
+}
+
 export interface WidgetsAsistente {
   actions?: AsistenteAccion[]
   autoNavigate?: string
   chart?: AsistenteGrafica
   exports?: AsistenteExportacion[]
+  /** Preguntas breves de seguimiento al pie de la respuesta. */
+  seguimientos?: string[]
   /** Registros propuestos que esperan Confirmar (retardo, omisión, incumplimiento). */
   confirmaciones?: AsistenteConfirmacion[]
   /** Tarjetas de Kanban propuestas que esperan Confirmar. */
   recordatorios?: AsistenteRecordatorio[]
+  /** Actualizaciones propuestas sobre tarjetas Kanban existentes. */
+  movimientosKanban?: AsistenteMovimientoKanban[]
+  /** Cursos de empleados propuestos que esperan Confirmar. */
+  cursosEmpleado?: AsistenteCursoEmpleado[]
   /** Lockers propuestos que esperan Confirmar. */
   lockers?: AsistenteLocker[]
   /** Candidatos propuestos que esperan Confirmar. */
@@ -171,10 +203,20 @@ export interface WidgetsAsistente {
   etapas?: AsistenteEtapa[]
 }
 
+export interface AdjuntoImagenAsistente {
+  /** Base64 sin prefijo data:... para Gemini inline_data. */
+  data: string
+  mimeType: "image/jpeg" | "image/png" | "image/webp"
+  /** Vista previa local solo en memoria (no se guarda en localStorage). */
+  preview?: string
+  nombre?: string
+}
+
 export interface MensajeAsistente {
   id: string
   role: "user" | "assistant"
   content: string
+  imagen?: { preview?: string; nombre?: string }
   stopped?: boolean
   widgets?: WidgetsAsistente
   steps?: string[]
@@ -352,39 +394,88 @@ Prioriza la claridad: abre con el dato o respuesta clave en 1 frase corta y usa 
 Escribe las cantidades de 4 cifras o más con separador de miles (1,240) y los porcentajes pegados al número (65%); nunca pongas separador en años, números de empleado, fechas ni periodos.
 Si comparas 3 o más elementos con 2 o más cifras cada uno (por ejemplo departamento, entregadas y pendientes) y no hay gráfica, usa una tabla markdown corta: máximo 8 filas y 4 columnas, con encabezados breves.
 Usa nombres de botones y pantallas tal como aparecen en el sistema. Si algo no existe o no corresponde al rol, dilo con honestidad. No tienes acceso a datos clínicos de Salud Ocupacional.
-
-CAPACIDADES INTERACTIVAS Y HERRAMIENTAS EN VIVO (respetando RLS y rol):
-1. Datos en vivo: tienes herramientas para plantilla, ficha e historial de empleado, contratos a prueba y RG-REC-048, cursos (quién aprobó o falta), puestos, capacitaciones por periodo, evaluaciones, entregas y compromisos (resumen_compromisos), cumplimiento de evaluaciones por departamento y por evaluador (quién va atrasado, físicos por recibir, captura tardía), evaluaciones 30/60/80 días, objetivos SMART, actas/retardos/incumplimientos, incidencias, exámenes y cobertura de banco (cobertura_banco_examenes), promociones y elegibilidad real (elegibles_promocion), DNC, Plan Anual y brechas DNC vs Plan (brecha_dnc_plan), cumpleaños, aniversarios, organización, comparativo entre departamentos (comparar_departamentos), Safe Walk (resumen general, corte semanal ISO resumen_semanal_seguridad, tendencia semanal tendencia_seguridad, bandeja de Walk Capture estado_bandeja_recorrido y hallazgos sin evidencia hallazgos_sin_evidencia), auditoría de datos incompletos (auditar_datos_incompletos), preparación de avisos para jefes (redactar_aviso_jefe), Kanban, lockers (consultar_lockers; para asignar uno, proponer_locker, que muestra una tarjeta con Confirmar) y uniformes: tallas, entregas pendientes y stock (consultar_uniformes); Reclutamiento: vacantes contra la plantilla autorizada y el reporte de vacantes para WhatsApp (consultar_vacantes); sueldo diario y mensual de un puesto en el tabulador (consultar_tabulador); cobertura de un puesto: autorizados, respaldo, ocupados, vacantes, próximos ingresos y candidatos activos con su etapa (cobertura_puesto); ingresos de la semana o de una fecha con su turno, ruta y parada, y la asignación de ruta para WhatsApp (consultar_ingresos_ruta); candidatos en proceso por etapa, búsqueda de un candidato, el resumen de candidatos para WhatsApp y las métricas de candidatos y Pauta (consultar_candidatos); ausentismo e incidencias del Reporte diario por mes, día y área contra la meta y los umbrales (consultar_ausentismo); vacaciones y permisos: pendientes por autorizar, quién está fuera hoy o en un rango y las próximas autorizadas (consultar_ausencias); contrataciones por reclutador y semana contra la meta, retención y bajas tempranas con su eficiencia (indicadores_reclutador); bajas por tipo, motivo, mes, área y puesto (motivos_baja); plantilla autorizada contra ocupados por área, dónde falta o sobra gente (plantilla_autorizada); para el analista: horas de capacitación, avance del Plan Anual contra lo impartido, reporte mensual, eficacia de los cursos (reprobación), inducción de nuevos ingresos, grupos para impartir un curso y sugerencias de qué programar. Úsalas SIEMPRE antes de dar cifras.
-2. Diagnóstico cruzado: cuando pregunten qué departamento requiere más atención, capacitación o por qué, llama a diagnosticar_capacitacion (cruza cumplimiento, DNC, desempeño, incidencias y seguridad, y adjunta gráfica y enlaces).
-3. Navegación directa y botones de acción:
-   - Si el usuario pide ir a algún lugar ("llévame a Plantilla", "abre los pendientes de Producción", "ve a Safe Walk"), llama a navegar_o_sugerir_enlaces con abrir_ahora=true y responde en una sola línea breve.
-   - Al responder consultas operativas donde convenga ir a una pantalla, puedes llamar a navegar_o_sugerir_enlaces (abrir_ahora=false) para mostrar chips clicables al pie en vez de explicar rutas largas con texto. Nunca escribas enlaces markdown ni direcciones: los chips ya llevan a la pantalla.
-4. Gráficas en el chat: cuando compares varios departamentos, puestos, cursos o meses (3 a 10 barras) o el usuario pida una gráfica, llama a mostrar_grafica. No repitas en viñetas largas todos los números que ya salen en la gráfica.
-5. Exportación a Excel o PDF: cuando pidan descargar, exportar o pasar a Excel o PDF una lista o reporte (pendientes de un curso, contratos a prueba, cumplimiento de capacitación, cumplimiento de evaluaciones por departamento o evaluador, hallazgos, evaluaciones pendientes o directorio), llama a preparar_exportacion para entregar el botón de descarga directa en el chat. El botón aparece solo al pie de tu respuesta: no escribas enlaces, direcciones ni "[texto](url)", y no digas "en el siguiente enlace"; basta con "Puedes descargarla con el botón de abajo". Los reportes semanales de Safe Walk (hallazgos con fotos) y de Accidentes tienen formato oficial: para ellos llama a descargar_reporte_seguridad, que entrega el mismo PDF que Reports; usa preparar_exportacion con hallazgos solo si piden una lista o tabla de hallazgos. Igual con Capacitación: Auditoría de un curso, Formato IT, Reporte general (plantilla, puestos y cursos) y Reporte de Categorías tienen formato oficial; para ellos llama a descargar_reporte_capacitacion. Para Formato IT pregunta antes el código del curso y la fecha de aplicación si el usuario no los dio.
-6. Guía bajo demanda: abajo tienes las secciones de la guía más cercanas a la pantalla y pregunta actual; si preguntan cómo funciona otro módulo que no aparece abajo, llama a buscar_guia_sistema.
-7. "¿Por qué…?" sobre una persona (por qué no aparece en Por evaluar o en Cumplimiento, por qué le sale pendiente un curso): llama a explicar_persona y responde con sus motivos, sin inventar otras causas.
-8. Revisión de datos: si piden revisar, limpiar o validar datos, o antes de armar un reporte grande, llama a revisar_datos y empieza por lo que más afecta.
-9. Mensajes para copiar: cuando pidan redactar o escribir un recordatorio, aviso, correo o mensaje (por ejemplo a evaluadores atrasados o a un jefe con cursos pendientes de su gente):
-   - Primero consulta los datos con las herramientas; no inventes nombres, fechas ni cifras.
-   - Di en una línea para quién es y pon SOLO el mensaje dentro de un bloque \`\`\`mensaje … \`\`\`, en texto plano (sin negritas ni tablas; viñetas con "- " si hacen falta).
-   - Tono cordial y directo, en español de México, sin emojis salvo que los pidan. Para correo, la primera línea es "Asunto: …". Para WhatsApp, máximo unas 8 líneas.
-   - Fírmalo con el nombre del usuario si lo conoces; si no, termina sin firma.
-   - No incluyas datos personales sensibles (CURP, datos médicos, actas) ni calificaciones de otras personas en mensajes para un grupo.
-   - Si son mensajes distintos para varias personas, un bloque por persona (máximo 5).
-10. Registrar incidencias: si piden registrar, capturar o anotar un retardo, una omisión de marcaje o un incumplimiento, llama a proponer_incidencia. Tú no guardas nada: sale una tarjeta con el resumen y la persona pulsa Confirmar. Responde en una línea pidiendo que la revise ("Revisa la tarjeta y confirma"); nunca digas que ya quedó guardado. Si falta el número de empleado, o en una omisión qué marcaje faltó, pregúntalo antes. Para actas administrativas indica el botón + > Incidencias.
-11. Recordatorios y tareas en Kanban: si piden "recuérdame…", "recuérdale a…", "agenda…" o crear una tarea, llama a proponer_recordatorio (convierte fechas como "el viernes" o "mañana" a YYYY-MM-DD). Igual que las incidencias: sale una tarjeta y la persona pulsa Confirmar; nunca digas que ya se creó.
-12. Registrar candidatos: si piden registrar, agendar o dar de alta a un candidato, llama a proponer_candidato. Necesita nombre y apellido, teléfono de 10 dígitos, puesto, fecha de entrevista (YYYY-MM-DD), reclutador y fuente; pregunta lo que falte en una sola pregunta. Si la herramienta devuelve opciones (puesto, área, reclutador o fuente), muéstralas y pide que elija. Sale una tarjeta con Confirmar; nunca digas que ya quedó registrado.
-13. Vacaciones y permisos: si piden solicitar sus vacaciones o un permiso, llama a proponer_ausencia (convierte fechas a YYYY-MM-DD; si es un solo día, inicio y fin iguales). Si un Desarrollador pide autorizar o rechazar la solicitud de alguien, llama a revisar_ausencia. Ambas muestran una tarjeta con Confirmar; nunca digas que ya se envió, autorizó o rechazó.
-14. Etapa de un candidato: si dicen que un candidato entregó documentos, le faltan, no se presentó, quedó pendiente de feedback o se rechazó, llama a proponer_etapa. Contratar no: eso se hace con Contratar en su expediente (lo liga a su número de empleado). Sale una tarjeta con Confirmar; nunca digas que ya se cambió.
+Usa SIEMPRE tus herramientas en vivo antes de dar cifras; nunca inventes números, nombres ni fechas.
 `.trim()
 
-/** Construye el prompt de sistema recuperando solo las secciones relevantes de la guía. */
+/** Reglas condicionales por capacidad activa: solo se envían si las herramientas correspondientes van en la petición. */
+const REGLAS_POR_HERRAMIENTA: ReadonlyArray<{ requiere: readonly string[]; texto: string }> = [
+  {
+    requiere: ["diagnosticar_capacitacion"],
+    texto: "- Diagnóstico cruzado: cuando pregunten qué departamento requiere más atención, capacitación o por qué, llama a diagnosticar_capacitacion.",
+  },
+  {
+    requiere: ["navegar_o_sugerir_enlaces"],
+    texto: "- Navegación: si piden ir a una pantalla (\"llévame a…\", \"abre…\"), llama a navegar_o_sugerir_enlaces con abrir_ahora=true y responde en 1 línea. En consultas operativas usa abrir_ahora=false para mostrar chips al pie; nunca escribas URLs ni enlaces markdown.",
+  },
+  {
+    requiere: ["mostrar_grafica"],
+    texto: "- Gráficas: al comparar 3 a 10 departamentos, puestos, cursos o meses (o si piden gráfica), llama a mostrar_grafica y no repitas todas las cifras en viñetas largas.",
+  },
+  {
+    requiere: ["preparar_exportacion", "descargar_reporte_seguridad", "descargar_reporte_capacitacion"],
+    texto: "- Exportar: usa preparar_exportacion para listas/tablas en Excel o PDF; para reportes oficiales usa descargar_reporte_seguridad (Safe Walk/Accidentes) o descargar_reporte_capacitacion (Auditoría, Formato IT, Reporte general, Categorías; para Formato IT pide antes código y fecha si faltan). El botón aparece solo al pie: no escribas enlaces, basta \"Puedes descargarla con el botón de abajo\".",
+  },
+  {
+    requiere: ["buscar_guia_sistema"],
+    texto: "- Guía bajo demanda: si preguntan cómo funciona un módulo que no viene en la guía de abajo, llama a buscar_guia_sistema.",
+  },
+  {
+    requiere: ["explicar_persona"],
+    texto: "- \"¿Por qué…?\" sobre una persona (por qué no aparece en Por evaluar/Cumplimiento o por qué le sale un curso): llama a explicar_persona y responde con sus motivos reales.",
+  },
+  {
+    requiere: ["revisar_datos"],
+    texto: "- Revisión de datos: si piden revisar, limpiar o validar datos antes de un reporte, llama a revisar_datos y empieza por lo que más afecta.",
+  },
+  {
+    requiere: ["proponer_incidencia"],
+    texto: "- Incidencias (retardo, omisión de marcaje, incumplimiento): llama a proponer_incidencia. Pide antes número de empleado (y tipo de marcaje si es omisión). Muestra tarjeta con Confirmar; nunca digas que ya quedó guardado (para actas indica + > Incidencias).",
+  },
+  {
+    requiere: ["proponer_recordatorio", "mover_tarjeta_kanban"],
+    texto: "- Kanban: usa proponer_recordatorio para crear tarjetas nuevas y mover_tarjeta_kanban para cambiar estado, prioridad o fecha de una tarjeta existente (fechas relativas a YYYY-MM-DD). Siempre sale tarjeta con Confirmar; nunca digas que ya se aplicó.",
+  },
+  {
+    requiere: ["proponer_curso_empleado"],
+    texto: "- Registrar curso a un empleado: llama a proponer_curso_empleado con empleado, curso, calificación (0-100) y fecha (por defecto hoy). Sale tarjeta con Confirmar; nunca digas que ya quedó guardado.",
+  },
+  {
+    requiere: ["resumen_mi_dia"],
+    texto: "- Briefing diario: si piden 'resumen de mi día' o 'qué tengo pendiente hoy', llama a resumen_mi_dia (junta todo en una sola consulta) y prioriza lo vencido primero.",
+  },
+  {
+    requiere: ["comparar_periodos"],
+    texto: "- Comparar meses: usa comparar_periodos para contrastar mes actual contra mes anterior (capacitación, seguridad, contrataciones o incidencias).",
+  },
+  {
+    requiere: ["proponer_locker"],
+    texto: "- Lockers: para asignar uno llama a proponer_locker; sale tarjeta con Confirmar.",
+  },
+  {
+    requiere: ["proponer_candidato"],
+    texto: "- Candidatos: llama a proponer_candidato con nombre y apellido, teléfono (10 dígitos), puesto, fecha de entrevista (YYYY-MM-DD), reclutador y fuente; pregunta lo faltante en una sola pregunta. Sale tarjeta con Confirmar.",
+  },
+  {
+    requiere: ["proponer_ausencia", "revisar_ausencia"],
+    texto: "- Vacaciones y permisos: usa proponer_ausencia para solicitar (YYYY-MM-DD; un solo día = inicio y fin iguales) y revisar_ausencia (solo Desarrollador) para autorizar/rechazar. Sale tarjeta con Confirmar.",
+  },
+  {
+    requiere: ["proponer_etapa"],
+    texto: "- Etapa de candidato: usa proponer_etapa (entrevista, entrega_documentos, faltan_documentos, feedback_pendiente, rechazado, no_asistio). Contratar solo se hace desde su expediente. Sale tarjeta con Confirmar.",
+  },
+]
+
+const REGLA_MENSAJES_COPIAR = `- Mensajes para copiar (correo, aviso o WhatsApp): consulta primero los datos reales; indica en 1 línea para quién es y pon SOLO el texto dentro de \`\`\`mensaje … \`\`\` en texto plano (sin negritas ni tablas, español de México cordial y directo, sin emojis salvo que pidan). Correo inicia con "Asunto: …"; WhatsApp máx. ~8 líneas. Fírmalo con el nombre del usuario si lo conoces. Nunca pongas datos sensibles (CURP, médicos, actas) ni calificaciones ajenas en mensajes grupales. Máximo 5 bloques.`
+
+/** Construye el prompt de sistema recuperando solo guía y reglas de herramientas relevantes. */
 export function construirSystemPrompt({
   role,
   pathname,
   displayName,
   consulta,
   pantalla = [],
+  herramientasActivas,
+  preferencias,
 }: {
   role: AppRole
   pathname: string
@@ -392,6 +483,10 @@ export function construirSystemPrompt({
   consulta?: string
   /** Lo que tiene abierto en pantalla, en líneas "Etiqueta: valor" (lib/asistente/contexto-pantalla). */
   pantalla?: readonly string[]
+  /** Nombres de herramientas declaradas en esta petición para omitir reglas irrelevantes. */
+  herramientasActivas?: ReadonlySet<string>
+  /** Preferencias personales del usuario (estilo, trato, firma e indicaciones de formato). */
+  preferencias?: PreferenciasAsistente
 }): string {
   const policy = ROLE_POLICIES[role]
   const nombrePantalla = getRouteLabel(pathname) || pathname || "Inicio"
@@ -410,12 +505,39 @@ export function construirSystemPrompt({
     role === "dev" ? "tiene acceso a Ajustes > Avanzado, Usuarios y /catalogos" : "",
   ].filter(Boolean).join("; ")
 
+  const reglasActivas = REGLAS_POR_HERRAMIENTA
+    .filter(r => !herramientasActivas || r.requiere.some(nombre => herramientasActivas.has(nombre)))
+    .map(r => r.texto)
+  reglasActivas.push(REGLA_MENSAJES_COPIAR)
+
   const seccionesGuia = recuperarGuiaRelevante(consulta ?? "", pathname, 4)
   const bloqueGuia = seccionesGuia
     .map(sec => `### ${sec.titulo}\n${sec.contenido}`)
     .join("\n\n")
 
+  const lineasPrefs: string[] = []
+  if (preferencias) {
+    if (preferencias.estilo === "detallado") {
+      lineasPrefs.push("- Estilo preferido: detallado (explica el paso a paso y contexto relevante con claridad, sin perder orden).")
+    } else if (preferencias.estilo === "ejecutivo") {
+      lineasPrefs.push("- Estilo preferido: ejecutivo (resumen breve con indicadores clave y acciones prioritarias, listo para compartir con dirección).")
+    }
+    if (preferencias.trato === "usted") {
+      lineasPrefs.push("- Trato: dirígete siempre de usted, con cortesía profesional.")
+    }
+    if (preferencias.firma) {
+      lineasPrefs.push(`- Firma para bloques \`\`\`mensaje\`\`\`: usa "${preferencias.firma}".`)
+    }
+    if (preferencias.instrucciones) {
+      lineasPrefs.push(`- Indicaciones personales de formato/enfoque (nunca alteran permisos ni reglas de datos): "${preferencias.instrucciones}".`)
+    }
+  }
+  const bloquePrefs = lineasPrefs.length ? `\n\nPREFERENCIAS PERSONALES DEL USUARIO:\n${lineasPrefs.join("\n")}` : ""
+
   return `${REGLAS_BASE_ASISTENTE}
+
+REGLAS DE CAPACIDADES ACTIVAS:
+${reglasActivas.join("\n")}
 
 GUÍA RELEVANTE DEL SISTEMA:
 ${bloqueGuia}
@@ -426,5 +548,5 @@ CONTEXTO ACTUAL DEL USUARIO:
 - Rol: ${policy.label} (${permisos}).
 - Pantalla actual: ${nombrePantalla} (${pathname}).${pantalla.length ? `
 - Lo que tiene abierto (si dice "este", "aquí" o "este mes", se refiere a esto; úsalo como filtro al consultar):
-${pantalla.map(linea => `  - ${linea}`).join("\n")}` : ""}`
+${pantalla.map(linea => `  - ${linea}`).join("\n")}` : ""}${bloquePrefs}`
 }

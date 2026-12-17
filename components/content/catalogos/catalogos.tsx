@@ -2,7 +2,7 @@
 import { EmptyState } from "@/components/ui/empty-state"
 
 import { useCallback, useEffect, useState } from "react"
-import { Building2, ClipboardList, EllipsisVertical, Pencil, Scale, SlidersHorizontal, UserMinus, UserSearch, Users } from "lucide-react"
+import { Building2, ClipboardList, Ellipsis, Pencil, Scale, SlidersHorizontal, UserMinus, UserSearch, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -98,14 +98,14 @@ export default function Catalogos() {
   )
 }
 
-/** Menú ⋮ de una fila con Editar, como en Plantilla › Puestos. */
+/** Menú ⋯ de una fila con Editar, como en Plantilla › Puestos. */
 function MenuFila({ nombre, onEditar }: { nombre: string; onEditar: () => void }) {
   return (
     <TableCell className="px-1 py-0 text-center" onClick={event => event.stopPropagation()}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" aria-label={`Más opciones para ${nombre}`}>
-            <EllipsisVertical aria-hidden="true" />
+            <Ellipsis aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

@@ -135,7 +135,7 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
         <div className="shrink-0 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-2 pl-[max(0.75rem,env(safe-area-inset-left))]">
           {encabezado}
         </div>
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-(--radius-card) border-x border-t bg-card pb-[env(safe-area-inset-bottom)] [html[data-teclado]_&]:pb-0">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-xl border-x border-t bg-card pb-[env(safe-area-inset-bottom)] [html[data-teclado]_&]:pb-0">
           {children}
         </div>
       </motion.section>}

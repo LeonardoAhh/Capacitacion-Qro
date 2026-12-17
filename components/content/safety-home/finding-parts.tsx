@@ -6,7 +6,7 @@ import {
   BadgeAlert,
   BadgeCheck,
   Clock3,
-  EllipsisVertical,
+  Ellipsis,
   Hourglass,
   ImageOff,
   Paperclip,
@@ -131,7 +131,7 @@ interface FindingActionsMenuProps {
   className?: string
 }
 
-/** Menú ⋮ con Editar (la ficha, que también elimina), evidencia de cumplimiento y Cerrar/Reabrir; solo para quien gestiona Seguridad e Higiene. */
+/** Menú ⋯ con Editar (la ficha, que también elimina), evidencia de cumplimiento y Cerrar/Reabrir; solo para quien gestiona Seguridad e Higiene. */
 export function FindingActionsMenu({ finding, onView, onManageCompletion, onToggleClosed, className }: FindingActionsMenuProps) {
   const closed = finding.status === "Cerrado"
   const hasCompletion = finding.completionEvidencePaths.length > 0
@@ -139,7 +139,7 @@ export function FindingActionsMenu({ finding, onView, onManageCompletion, onTogg
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="ghost" size="icon" className={cn("shrink-0", className)} aria-label={`Acciones para ${finding.title}`}>
-          <EllipsisVertical aria-hidden="true" />
+          <Ellipsis aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

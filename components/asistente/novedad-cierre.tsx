@@ -146,7 +146,7 @@ export function NovedadCierre() {
                 }}
                 transition={{ duration: MOTION.layout, ease: MOTION.easeOut, delay: celebrate ? idx * 0.018 : 0 }}
                 className={cn(
-                  "h-2.5 flex-1 rounded-xs transition-colors duration-(--motion-fast-duration)",
+                  "h-2.5 flex-1 rounded-sm transition-colors duration-(--motion-fast-duration)",
                   active ? "bg-primary" : "bg-secondary",
                 )}
               />
@@ -184,7 +184,7 @@ export function NovedadCierre() {
                         ease: ["easeOut", "easeIn"],
                       }}
                       className={cn(
-                        "pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-2 -translate-x-1/2 -translate-y-1/2 rounded-xs",
+                        "pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-2 -translate-x-1/2 -translate-y-1/2 rounded-none",
                         p.color,
                       )}
                     />
@@ -206,8 +206,8 @@ export function NovedadCierre() {
         </div>
 
         {/* En celular el carril no cabe: barra delgada con el mismo avance */}
-        <div aria-hidden="true" className="h-1 basis-full overflow-hidden rounded-xs bg-secondary md:hidden">
-          <div className="h-full rounded-xs bg-primary" style={{ width: `${progress * 100}%` }} />
+        <div aria-hidden="true" className="h-1 basis-full overflow-hidden rounded-sm bg-secondary md:hidden">
+          <div className="h-full rounded-sm bg-primary" style={{ width: `${progress * 100}%` }} />
         </div>
       </div>
 
@@ -255,7 +255,7 @@ export function NovedadCierre() {
                         delay: delay(T.words + word.order * T.wordStep),
                         ease: MOTION.easeOut,
                       }}
-                      className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left rounded-xs bg-primary"
+                      className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left rounded-none bg-primary"
                     />
                   )}
                 </span>
@@ -283,7 +283,7 @@ export function NovedadCierre() {
             initial={reduced ? false : { scaleX: 0 }}
             animate={{ scaleX: finished ? 1 : 0 }}
             transition={{ duration: MOTION.layout, delay: delay(T.linea), ease: MOTION.easeOut }}
-            className="absolute inset-x-0 bottom-0 h-0.5 origin-left rounded-xs bg-primary"
+            className="absolute inset-x-0 bottom-0 h-0.5 origin-left rounded-none bg-primary"
           />
         </div>
       </div>

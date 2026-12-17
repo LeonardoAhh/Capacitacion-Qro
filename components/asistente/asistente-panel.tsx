@@ -7,7 +7,9 @@ import { useAppReducedMotion } from "@/components/app-transition"
 import { SIDE_PANEL_QUERY } from "@/components/ui/side-panel"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { ABRIR_ASISTENTE_EVENT } from "@/lib/changelog"
-import { saludoPersonalizado, sugerenciasParaRuta } from "@/lib/asistente/conocimiento"
+import { abrirAjustes } from "@/lib/ajustes"
+import { saludoPersonalizado, sugerenciasParaRuta, type AdjuntoImagenAsistente } from "@/lib/asistente/conocimiento"
+import { normalizarPreferenciasAsistente } from "@/lib/asistente/preferencias"
 import { usePaginaLista } from "@/lib/asistente/disponible"
 import { usePulsoAsistente } from "@/lib/asistente/use-pulso-asistente"
 import { useProfile, useRole, useUser } from "@/lib/hooks"
@@ -50,6 +52,7 @@ export function AsistentePanel() {
   // Lista de conversaciones en lugar del chat (dentro del mismo panel).
   const [verConversaciones, setVerConversaciones] = useState(false)
   const [input, setInput] = useState("")
+  const [imagen, setImagen] = useState<AdjuntoImagenAsistente | null>(null)
   const [pulsoTardo, setPulsoTardo] = useState(false)
 
   const navegarDesdeChat = useCallback((href: string) => {
@@ -68,6 +71,7 @@ export function AsistentePanel() {
   })
 
   const nombreUsuario = profile?.displayName || profile?.firstName || null
+  const favoritas = normalizarPreferenciasAsistente(profile?.themePreferences?.asistente).favoritas
   const hidden = HIDDEN_ROUTES.some(route => pathname === route || pathname.startsWith(`${route}/`))
   // El rol Evaluador no tiene asistente (el servidor también lo rechaza).
   const visible = !userLoading && !roleLoading && Boolean(user) && paginaLista && !hidden && !isEvaluador
@@ -110,10 +114,11 @@ export function AsistentePanel() {
 
   if (!visible) return null
 
-  const preguntar = (texto: string) => {
+  const preguntar = (texto: string, adjunto?: AdjuntoImagenAsistente | null) => {
     setVerConversaciones(false)
     setInput("")
-    enviar(texto)
+    setImagen(null)
+    enviar(texto, adjunto ?? undefined)
   }
 
   const tieneMensajes = messages.length > 0
@@ -139,6 +144,7 @@ export function AsistentePanel() {
           hayConversaciones={conversaciones.length > 0}
           viendoConversaciones={verConversaciones}
           onConversaciones={() => setVerConversaciones(actual => !actual)}
+          onPersonalizar={() => abrirAjustes("asistente")}
           onCerrar={cerrar}
         />
       }
@@ -146,7 +152,9 @@ export function AsistentePanel() {
         <AsistenteComposer
           value={input}
           onChange={setInput}
-          onSubmit={() => preguntar(input)}
+          imagen={imagen}
+          onImagenChange={setImagen}
+          onSubmit={() => preguntar(input, imagen)}
           onStop={detener}
           busy={busy}
           autoFocus={lateral}
@@ -172,7 +180,14 @@ export function AsistentePanel() {
         />
       ) : tieneMensajes ? (
         <AsistenteScrollArea ancla={ultimaPregunta} respondiendo={busy}>
-          <AsistenteMensajes messages={messages} streaming={busy} onNavigate={navegarDesdeChat} onRegenerar={regenerar} onEditar={editar} />
+          <AsistenteMensajes
+            messages={messages}
+            streaming={busy}
+            onNavigate={navegarDesdeChat}
+            onRegenerar={regenerar}
+            onEditar={editar}
+            onPreguntar={texto => preguntar(texto)}
+          />
         </AsistenteScrollArea>
       ) : (
         <AsistenteInicio
@@ -182,6 +197,7 @@ export function AsistentePanel() {
           // Sin pulso aún: cargando; si no llegó a tiempo, se omite la sección (lista vacía no: diría "todo al día").
           pendientes={pulso ? (pulso.pendientes ?? []) : null}
           ocultarPendientes={!pulso && pulsoTardo}
+          favoritas={favoritas}
           sugerencias={sugerenciasParaRuta(pathname)}
           busy={busy}
           onPreguntar={preguntar}

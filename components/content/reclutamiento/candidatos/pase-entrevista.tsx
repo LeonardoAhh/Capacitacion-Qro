@@ -72,5 +72,5 @@ export function PaseEntrevista({ pase, candidato, reclutador }: { pase: Pase; ca
   return pase.imagen
     // eslint-disable-next-line @next/next/no-img-element -- imagen generada en el navegador (URL de blob)
     ? <img src={pase.imagen.url} alt={`Pase de entrevista de ${candidato.nombre}`} className="mx-auto w-full max-w-md" />
-    : <Skeleton className="mx-auto aspect-[8/5] w-full max-w-md rounded-(--radius-card)" />
+    : <Skeleton className="mx-auto aspect-[8/5] w-full max-w-md rounded-xl" />
 }

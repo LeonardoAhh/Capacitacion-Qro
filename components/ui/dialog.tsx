@@ -132,7 +132,7 @@ const DialogFooter = ({
       detached
         ? "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
         : [
-            "mt-auto shrink-0 border-t bg-card px-(--card-padding) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:pb-3",
+            "mt-auto shrink-0 border-t bg-(--card-surface) px-(--card-padding) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:pb-3",
             "flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-end",
           ],
       className,

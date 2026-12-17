@@ -193,7 +193,7 @@ export function ToastCard({ toast, effect, anchor, placement, paused, reducedMot
       onPointerUp={soltarArrastre}
       onPointerCancel={soltarArrastre}
       className={cn(
-        "group pointer-events-auto absolute inset-x-0 top-0 box-content origin-bottom overflow-hidden rounded-(--notice-radius) border bg-card text-card-foreground shadow-(--floating-shadow)",
+        "group pointer-events-auto absolute inset-x-0 top-0 box-content origin-bottom overflow-hidden rounded-xl border bg-card text-card-foreground shadow-(--floating-shadow)",
         // Movimiento en .toast-card (globals.css): resorte espacial; touch-pan-y deja el gesto lateral al toast.
         "toast-card touch-pan-y",
         // En celular a lo ancho bajo el header; en escritorio anclado abajo a la derecha dentro de la bandeja.

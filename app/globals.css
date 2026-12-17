@@ -24,13 +24,15 @@
    Genera las utilidades text-<token>. Los nombres se registran en
    lib/theme/typography.ts para que cn() los reconozca como tamaños. */
 @theme {
-    /* rounded-xl sigue al radio de tarjeta (--radius-card): un solo lugar para cambiarlo. */
+    /* Escala de radios (5 pasos: none 0 · sm 4 · md 8 · xl 12 · full 9999), fuente única. */
+    --radius-sm: var(--radius-mark);
+    --radius-md: var(--radius-control);
     --radius-xl: var(--radius-card);
 
     /* Escala tipográfica (de mayor a menor), 5 tamaños y 3 pesos (400 texto, 500 etiquetas, 600 títulos):
        heading-xl 32 · heading-lg 24 · heading-md 20 · label-sm / body-md 15 · eyebrow / body-sm 13 (piso de
        13px). body-lg 16 existe solo para campos de formulario en celular: iOS hace zoom en campos de menos de 16px.
-       Tracking pensado para Sofia Sans: negativo leve solo en titulares; texto y etiquetas en 0.
+       Tracking pensado para IBM Plex Sans: negativo leve solo en titulares; texto y etiquetas en 0.
        heading-xl y heading-lg son fluidos (clamp): crecen suave del celular (≈25 / 20px) al escritorio
        (32 / 24px desde ~850px de ancho); su alto de línea va sin unidad para seguir al tamaño.
        El texto de cuerpo queda fijo para que tablas y formularios no cambien de densidad. */
@@ -126,16 +128,15 @@
         --dialog-max-height: 80dvh;
         --dialog-tall-max-height: 88dvh;
         --assistant-panel-width: 30rem;
-        /* Planta: header y main son una bandeja de trabajo apenas hundida, medio tono bajo el fondo de
-           la ventana: se separan sin cortar. Sale del fondo del tema para seguir a los presets de Apariencia. */
-        --workspace-tray: color-mix(in srgb, hsl(var(--background)) 97%, hsl(var(--foreground)));
-        --workspace-tray-shadow: inset 0 1px 2px hsl(var(--foreground) / 0.05);
+        /* Planta claro: la bandeja (header + main) toma el tono claro de --card; fuera del workspace, Card sigue en --card. */
+        --workspace-tray: hsl(var(--card));
+        --workspace-tray-shadow: 0 1px 2px hsl(var(--foreground) / 0.04);
+        --card-surface: hsl(var(--card));
+        --card-surface-shadow: var(--card-shadow);
         /* Separación compacta de la bandeja (header + main) con la ventana: 8px. */
         --workspace-stage-gap: 0.5rem;
         --notice-width: 24rem;
         --notice-edge: 1rem;
-        /* Mismo radio que las tarjetas. */
-        --notice-radius: var(--radius-card);
         /*
          * Densidad de controles y superficies. Las primitivas (Button, Input,
          * Select, Tabs, menús, Table, Card) leen estas medidas; en pantallas
@@ -250,20 +251,16 @@
         --info: 202.9 86.8% 29.6%;
         --info-foreground: 0 0% 98%;
 
-        /* Radios canónicos de design.md: escala compacta (4 · 8 · 12 · 14), sin pill. Cada nivel
-           es apenas más redondo que lo que contiene, para que las esquinas anidadas sigan concéntricas. */
+        /* Radios canónicos de design.md (5 pasos: none 0 · mark 4 · control 8 · card 12 · avatar 9999), sin pill. */
         /* Marcas de 16px o menos (rounded-sm), para que no se vuelvan círculos. */
         --radius-mark: 0.25rem;
         --radius-control: 0.5rem;
         /* Al presionar, el control se cierra a 4px: el cambio de forma de M3 Expressive. */
         --radius-control-pressed: 0.25rem;
         --radius-card: 0.75rem;
-        /* Bandeja de trabajo (header + main), panel derecho y burbujas del asistente: el mismo radio que las
-           Cards y el login (12px), para que toda la app tenga una sola esquina. */
+        /* Bandeja de trabajo (header + main) y panel derecho: mismo radio que las tarjetas (12px). */
         --radius-stage: var(--radius-card);
-        --radius-panel: var(--radius-card);
         --radius-avatar: 9999px;
-        --radius: var(--radius-control);
         --hover-primary-opacity: 0.9;
         --hover-secondary-opacity: 0.8;
 
@@ -325,9 +322,11 @@
 
         --brand-logo-navy: #a9c1ee;
 
-        /* En oscuro "hundido" se lee más oscuro: la bandeja baja hacia el negro. */
+        /* En oscuro "hundido" se lee más oscuro: la bandeja baja hacia el negro y las Card conservan --card. */
         --workspace-tray: color-mix(in srgb, hsl(var(--background)) 82%, black);
         --workspace-tray-shadow: inset 0 1px 2px hsl(0 0% 0% / 0.45);
+        --card-surface: hsl(var(--card));
+        --card-surface-shadow: var(--card-shadow);
 
         /* Planta de noche: grafito neutro (2% de saturación: más tinte se lee azul). */
         --background: 220 2% 7.6%;
@@ -415,11 +414,9 @@
     [data-workspace="safety"] { --workspace-tone: var(--workspace-safety); }
     [data-workspace="recruitment"] { --workspace-tone: var(--workspace-recruitment); }
 
-    /* Familias tipográficas opcionales (Ajustes › Apariencia). Sofia Sans es el valor base. */
-    /* Al 88% de ancho Bricolage Grotesque mide 2% menos que Sofia Sans: los textos ajustados a esta caben igual. */
-    :root[data-font="bricolage"] {
-        --font-ui: var(--font-bricolage), system-ui, sans-serif;
-        font-stretch: 88%;
+    /* Familias tipográficas opcionales (Ajustes › Apariencia). IBM Plex Sans es el valor base. */
+    :root[data-font="source"] {
+        --font-ui: var(--font-source-sans), system-ui, sans-serif;
     }
     :root[data-font="system"] {
         --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -637,7 +634,7 @@
     kbd,
     pre,
     samp {
-        font-family: var(--font-sans);
+        font-family: var(--font-ui, var(--font-sans));
     }
 
     html {
@@ -742,6 +739,16 @@ body {
     min-width: 0;
     flex: 1 1 0%;
     flex-direction: column;
+}
+
+.workspace-shell[data-layout="app"] .workspace-frame {
+    background-color: var(--workspace-tray);
+}
+
+/* En tema claro dentro del workspace, las Card pasan a --background planas sobre la bandeja blanca. */
+:root:not(.dark) .workspace-shell[data-layout="app"] {
+    --card-surface: hsl(var(--background));
+    --card-surface-shadow: none;
 }
 
 /* Contenedor de <main>: en móvil ocupa la página sobre --background; en escritorio vive dentro de .workspace-frame. */
@@ -1307,7 +1314,7 @@ input[type="color"]::-webkit-color-swatch {
  */
 .ui-seleccion {
     border: 1px solid hsl(var(--border));
-    background-color: hsl(var(--card));
+    background-color: var(--card-surface);
     box-shadow: var(--card-shadow), inset 0 -1px 0 hsl(var(--border)), 0 1px 2px hsl(var(--foreground) / 0.06);
 }
 
@@ -1496,7 +1503,8 @@ td [data-slot="badge"]:not([data-solid]) {
 
     .ui-floating-surface {
         border: 1px solid hsl(var(--border));
-        border-radius: var(--radius-control);
+        /* 12px = ítem de 8px + p-1 (4px): esquinas concéntricas en menús, popovers y toasts. */
+        border-radius: var(--radius-card);
         background: hsl(var(--card));
         color: hsl(var(--card-foreground));
         box-shadow: var(--floating-shadow);
@@ -2056,6 +2064,7 @@ td [data-slot="badge"]:not([data-solid]) {
         padding: 0 !important;
         border: none !important;
         border-radius: 0 !important;
+        background-image: none !important;
         box-shadow: none !important;
     }
 
@@ -2074,6 +2083,7 @@ td [data-slot="badge"]:not([data-solid]) {
         margin: 0 !important;
         border: none !important;
         border-radius: 0 !important;
+        background-image: none !important;
         box-shadow: none !important;
         background: white !important;
     }
@@ -2205,16 +2215,13 @@ td [data-slot="badge"]:not([data-solid]) {
 }
 
 /*
- * Logo de marca (components/brand-logo.tsx): se arma en la bienvenida (una vez por dispositivo antes
- * del login) y en Novedades; en las pantallas de carga aparece ya armado (data-logo-quieto).
+ * Logo de marca (components/brand-logo.tsx): se arma en /login (centro y luego cae a la izquierda)
+ * y en Novedades; en las pantallas de carga aparece ya armado (data-logo-quieto).
  * Tolva (V) con resorte, tornillo en cascada, cilindro que se dibuja, boquilla y texto que suben.
  * Termina en ~1.5s. Con movimiento reducido el logo aparece completo y quieto.
  */
-:root[data-brand-splash="visto"] .brand-splash {
-    display: none;
-}
 
-/* En la bienvenida el armado espera a que la página hidrate (brand-splash.tsx pone data-armando). */
+/* En /login el armado espera a que la página hidrate (login-shell.tsx pone data-armando). */
 .brand-splash:not([data-armando]) [class*="brand-splash-"] {
     animation-play-state: paused;
 }

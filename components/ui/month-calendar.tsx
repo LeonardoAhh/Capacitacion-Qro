@@ -151,7 +151,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
               return (
                 // La celda siempre es opaca: las líneas salen del fondo de la cuadrícula y un tinte
                 // translúcido en la celda las dejaría ver (el color se agrisaba). El tinte va en el botón.
-                <div key={date} role="gridcell" aria-selected={elegido} className="min-w-0 bg-card">
+                <div key={date} role="gridcell" aria-selected={elegido} className="min-w-0 bg-(--card-surface)">
                   <button type="button" data-date={date} tabIndex={date === enfocable ? 0 : -1}
                     onClick={() => { moverA(date); onActivate?.(date) }} onKeyDown={event => onKeyDown(event, date)}
                     aria-label={`${formatDiaCompleto(date)}${esHoy ? ", hoy" : ""}, ${delDia.length ? `${delDia.length} ${delDia.length === 1 ? countLabel[0] : countLabel[1]}` : `sin ${countLabel[1]}`}`}
@@ -193,7 +193,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, onActi
                               {event.icon ? (
                                 <event.icon className={cn("size-3.5 shrink-0", !hasDot && event.tone ? event.tone : "text-primary-text")} />
                               ) : hasDot ? (
-                                <span className={cn("size-2 shrink-0 rounded-xs", event.tone?.startsWith("text-") && "bg-current", event.tone)} />
+                                <span className={cn("size-2 shrink-0 rounded-sm", event.tone?.startsWith("text-") && "bg-current", event.tone)} />
                               ) : null}
                               <span className="truncate">{event.title}</span>
                             </span>

@@ -3,7 +3,7 @@ import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useMemo, useState } from "react"
-import { BadgeAlert, EllipsisVertical, PencilLine, Plus } from "lucide-react"
+import { BadgeAlert, Ellipsis, PencilLine, Plus } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -41,7 +41,7 @@ function ReglaMenu({ regla, disabled, onEdit }: AccionesProps) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="ghost" size="icon" disabled={disabled} aria-label={`Acciones para ${nombrePropio(regla.puesto)}`}>
-          <EllipsisVertical aria-hidden="true" />
+          <Ellipsis aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

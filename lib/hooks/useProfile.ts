@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import type { PreferenciasAsistente } from '@/lib/asistente/preferencias'
 import { comprimirImagen } from '@/lib/imagen/comprimir'
 import { supabase } from '@/lib/supabase/client'
 import { notify } from '@/lib/notify'
@@ -13,6 +14,8 @@ export interface ThemePreferences {
   cuentaConfigurada?: boolean
   /** El usuario ya realizó el cambio obligatorio de contraseña en la guía. */
   contrasenaActualizada?: boolean
+  /** Preferencias personales del asistente (Darío). */
+  asistente?: Partial<PreferenciasAsistente>
 }
 
 export interface UserProfile {

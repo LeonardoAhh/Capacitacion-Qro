@@ -839,7 +839,7 @@ export function AccountSetupDialog() {
                         ease: ["easeOut", "easeIn"],
                       }}
                       className={cn(
-                        "pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-2 -translate-x-1/2 -translate-y-1/2 rounded-xs",
+                        "pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-2 -translate-x-1/2 -translate-y-1/2 rounded-none",
                         particle.color,
                       )}
                     />

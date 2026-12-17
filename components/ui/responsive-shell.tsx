@@ -55,7 +55,7 @@ export function ModalBody({ className, bodyClassName, flush = false, children }:
 
 export function ModalHeader({ title, kicker, subtitle, step, aside, onClose }: ModalHeaderProps) {
   return (
-    <DialogHeader className="sticky top-0 z-10 mb-0 min-h-(--workspace-header-height) flex-row items-center justify-between gap-4 border-b bg-card px-(--card-padding) py-1 text-left">
+    <DialogHeader className="sticky top-0 z-10 mb-0 min-h-(--workspace-header-height) flex-row items-center justify-between gap-4 border-b bg-(--card-surface) px-(--card-padding) py-1 text-left">
       <div className="flex-1 min-w-0">
         {kicker && <p className="text-body-sm text-muted-foreground">{kicker}</p>}
         <h2 className="break-words text-heading-md text-foreground">{title}</h2>
@@ -134,7 +134,7 @@ export function ModalFooter({
   const confirmButtonVariant = confirmVariant === 'destructive' ? "destructive" : "default"
 
   return (
-    <DialogFooter detached className={cn("mt-auto shrink-0 items-stretch border-t bg-card px-(--card-padding) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:items-center sm:justify-between sm:gap-3 sm:pb-3", className)}>
+    <DialogFooter detached className={cn("mt-auto shrink-0 items-stretch border-t bg-(--card-surface) px-(--card-padding) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:items-center sm:justify-between sm:gap-3 sm:pb-3", className)}>
       <div className="sm:flex-1">
         {secondaryAction && (
           <AccionPie action={{ ...secondaryAction, variant: secondaryAction.variant ?? "secondary" }} disabled={saving} className="w-full sm:w-auto" />

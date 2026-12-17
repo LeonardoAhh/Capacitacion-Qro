@@ -64,7 +64,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeMode, setThemeModeState] = useState<ThemeMode>("system")
   const [systemPrefersDark, setSystemPrefersDark] = useState(false)
   const [contrast, setContrastState] = useState<ContrastMode>("default")
-  const [fontFamily, setFontFamilyState] = useState<FontFamily>("sofia")
+  const [fontFamily, setFontFamilyState] = useState<FontFamily>("plex")
   const [fontSize, setFontSizeState] = useState<FontSize>("medium")
   const [reducedMotion, setReducedMotionState] = useState(false)
   const [lightPreset, setLightPresetState] = useState<LightPreset>("graphite")
@@ -94,9 +94,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.style.removeProperty("--ring")
 
     const storedContrast = localStorage.getItem(THEME_STORAGE_KEYS.contrast)
-    // Quien eligió Manrope (ya no está) pasa a Bricolage Grotesque, la opción que la reemplaza.
+    // Quien eligió Bricolage/Manrope pasa a Source Sans 3; Sofia pasa a IBM Plex Sans (base).
     const fontFamilyGuardada = localStorage.getItem(THEME_STORAGE_KEYS.fontFamily)
-    const storedFontFamily = fontFamilyGuardada === "manrope" ? "bricolage" : fontFamilyGuardada
+    const storedFontFamily =
+      fontFamilyGuardada === "bricolage" || fontFamilyGuardada === "manrope"
+        ? "source"
+        : fontFamilyGuardada === "sofia"
+          ? "plex"
+          : fontFamilyGuardada
     const storedFontSize = localStorage.getItem(THEME_STORAGE_KEYS.fontSize)
     const storedReducedMotion = localStorage.getItem(THEME_STORAGE_KEYS.reducedMotion)
     const storedLightPreset = localStorage.getItem(THEME_STORAGE_KEYS.lightPreset)
@@ -155,7 +160,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!initialized) return
-    if (fontFamily === "sofia") {
+    if (fontFamily === "plex") {
       document.documentElement.removeAttribute("data-font")
     } else {
       document.documentElement.setAttribute("data-font", fontFamily)
@@ -218,7 +223,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const resetTheme = useCallback(() => {
     setThemeMode("system")
     setContrast("default")
-    setFontFamily("sofia")
+    setFontFamily("plex")
     setFontSize("medium")
     setReducedMotion(false)
     setLightPreset("graphite")

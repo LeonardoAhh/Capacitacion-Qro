@@ -116,19 +116,7 @@ const config: Config = {
           "12": "hsl(var(--chart-12) / <alpha-value>)",
         },
       },
-      borderRadius: {
-        // Marcas de 16px o menos (casillas, puntos de leyenda, barras de progreso).
-        sm: "var(--radius-mark)",
-        md: "var(--radius-control)",
-        lg: "var(--radius-panel)",
-        xl: "var(--radius-card)",
-        control: "var(--radius-control)",
-        "control-pressed": "var(--radius-control-pressed)",
-        card: "var(--radius-card)",
-        panel: "var(--radius-panel)",
-        avatar: "var(--radius-avatar)",
-        full: "var(--radius-avatar)",
-      },
+      // La escala de radios vive en app/globals.css (@theme): none, sm (4), md (8), xl (12), full.
       keyframes: {
         "accordion-down": {
           from: { height: "0" },

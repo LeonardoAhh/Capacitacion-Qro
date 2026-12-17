@@ -3,7 +3,7 @@ import { EmptyState } from "@/components/ui/empty-state"
 import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useMemo, type ReactNode } from "react"
-import { EllipsisVertical, Pencil, Plus } from "lucide-react"
+import { Ellipsis, Pencil, Plus } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -168,7 +168,7 @@ export function CapCoursesTab({
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon" aria-label={`Más opciones para ${nombrePropio(course.name)}`}>
-                                <EllipsisVertical aria-hidden="true" />
+                                <Ellipsis aria-hidden="true" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">

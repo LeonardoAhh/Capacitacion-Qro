@@ -60,7 +60,7 @@ export function KanbanColumn({ estado, label, tarjetas, miembros, onDropCard, fo
       )}
     >
       {/* Izquierda: título y conteo (se agrega con Nueva tarjeta de la barra). Derecha: páginas de la columna (solo si hay más de una) y el menú ⋯. */}
-      <header className="flex min-h-(--control-height) items-center gap-1 rounded-md border border-border bg-card pl-3 pr-1">
+      <header className="flex min-h-(--control-height) items-center gap-1 rounded-md border border-border bg-(--card-surface) pl-3 pr-1">
         <h2 id={titleId} className="text-label-sm text-foreground">{label}</h2>
         <span className="ml-1 text-body-sm text-muted-foreground">
           {tarjetas.length}<span className="sr-only"> {tarjetas.length === 1 ? "tarjeta" : "tarjetas"}</span>

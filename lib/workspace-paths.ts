@@ -35,8 +35,6 @@ export const RECRUITMENT_CANDIDATES_PATH = `${RECRUITMENT_HOME_PATH}/candidatos`
 export const RECRUITMENT_PROFILE_PATH = `${RECRUITMENT_HOME_PATH}/perfil`
 /** Vacantes contra la plantilla autorizada (Reclutamiento). */
 export const RECRUITMENT_VACANCIES_PATH = `${RECRUITMENT_HOME_PATH}/vacantes`
-/** Laboratorio: espacio para probar ideas con datos de ejemplo; solo Desarrollador (lib/constants/roles). */
-export const LAB_HOME_PATH = "/laboratorio"
 /** Capacitación: rutas del menú y de sus permisos (lib/constants/roles), en un solo lugar. */
 export const PLANTILLA_PATH = "/plantilla"
 export const PLAN_ANUAL_PATH = "/plan-anual"

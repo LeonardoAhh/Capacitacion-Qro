@@ -127,7 +127,7 @@ export function InstallPrompt({ waitForChangelog = true }: {
             <div
               role="status"
               aria-live="polite"
-              className="ui-floating-surface flex min-h-14 items-center gap-3 rounded-(--notice-radius) py-2 pl-3 pr-2"
+              className="ui-floating-surface flex min-h-14 items-center gap-3 py-2 pl-3 pr-2"
             >
               <NoticeIcon icon={Smartphone} />
               <div className="min-w-0 flex-1">

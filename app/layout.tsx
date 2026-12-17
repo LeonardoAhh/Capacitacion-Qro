@@ -1,7 +1,7 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
 import "@/app/globals.css"
-import fontSans, { fontBricolage } from "@/lib/fonts"
+import fontSans, { fontSourceSans } from "@/lib/fonts"
 import { ThemeProvider } from "@/components/theme-context"
 import { AppMotionConfig } from "@/components/app-transition"
 import { PWARegister } from "@/components/pwa-register"
@@ -21,7 +21,6 @@ import {
   buildThemeBootstrapScript,
   APP_THEME_COLORS,
 } from "@/lib/theme/constants"
-import { BRAND_SPLASH_BOOTSTRAP_SCRIPT } from "@/lib/login/brand-splash"
 
 export const viewport: Viewport = {
   themeColor: [
@@ -77,10 +76,9 @@ const THEME_BOOTSTRAP_SCRIPT = buildThemeBootstrapScript()
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // Las variables de las fuentes van en <html>: la opción de Ajustes (:root[data-font]) las usa ahí.
-    <html lang="es" suppressHydrationWarning className={`${fontSans.variable} ${fontBricolage.variable}`}>
+    <html lang="es" suppressHydrationWarning className={`${fontSans.variable} ${fontSourceSans.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
-        <script dangerouslySetInnerHTML={{ __html: BRAND_SPLASH_BOOTSTRAP_SCRIPT }} />
       </head>
       <body
         suppressHydrationWarning

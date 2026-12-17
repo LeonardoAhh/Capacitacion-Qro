@@ -1,13 +1,13 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { BadgeCheck, CalendarClock, CalendarOff, ClipboardPen, KeyRound, UserCog, UserPlus } from "lucide-react"
+import { BadgeCheck, CalendarClock, CalendarOff, ClipboardPen, GraduationCap, KeyRound, MoveRight, UserCog, UserPlus } from "lucide-react"
 import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { etiquetaPrioridad, normalizarTarjeta, validarTarjeta, type DatosTarjeta } from "@/lib/kanban"
 import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import type { AsistenteAusencia, AsistenteCandidato, AsistenteEtapa, AsistenteConfirmacion, AsistenteLocker, AsistenteRecordatorio } from "@/lib/asistente/conocimiento"
+import type { AsistenteAusencia, AsistenteCandidato, AsistenteCursoEmpleado, AsistenteEtapa, AsistenteConfirmacion, AsistenteLocker, AsistenteMovimientoKanban, AsistenteRecordatorio } from "@/lib/asistente/conocimiento"
 import { revisarAusencia, solicitarAusencia } from "@/lib/reclutamiento/ausencias-datos"
 import { cambiarEtapa, crearCandidato } from "@/lib/reclutamiento/candidatos-datos"
 import { formatoTelefono } from "@/lib/reclutamiento/candidatos"
@@ -63,7 +63,7 @@ function TarjetaConfirmacion({ icono: Icono, titulo, estado, error, guardadoLabe
 }) {
   const cerrada = estado === "guardado" || estado === "cancelado"
   return (
-    <section aria-label={titulo} className="mt-2 rounded-md border bg-card p-3">
+    <section aria-label={titulo} className="mt-2 rounded-md border bg-(--card-surface) p-3">
       <div className="flex items-start gap-2.5">
         <Icono className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="min-w-0 flex-1 space-y-1">
@@ -328,6 +328,80 @@ export function ConfirmacionEtapa({ propuesta }: { propuesta: AsistenteEtapa }) 
       <p className="text-body-sm text-foreground">
         <span className="text-muted-foreground">{propuesta.etapa_actual} → </span>
         <strong className="font-semibold">{propuesta.etapa_label}</strong>
+      </p>
+    </TarjetaConfirmacion>
+  )
+}
+
+export function ConfirmacionMovimientoKanban({ propuesta }: { propuesta: AsistenteMovimientoKanban }) {
+  const { estado, setEstado, error, setError, terminar } = useEstadoConfirmacion(propuesta.id)
+
+  const confirmar = async () => {
+    setEstado("guardando")
+    setError(null)
+    const patch: Record<string, unknown> = {}
+    if (propuesta.estado) patch.estado = propuesta.estado
+    if (propuesta.prioridad) patch.prioridad = propuesta.prioridad
+    if (propuesta.fecha_limite) patch.fecha_limite = propuesta.fecha_limite
+    const { error: dbError } = await supabase.from("kanban_tarjetas").update(patch).eq("id", propuesta.tarjeta_id)
+    if (dbError) {
+      setEstado("pendiente")
+      setError(describeSupabaseError(dbError, "No se pudo actualizar la tarjeta."))
+      return
+    }
+    terminar("guardado")
+    notify.success("Tarjeta actualizada", { description: propuesta.titulo })
+  }
+
+  return (
+    <TarjetaConfirmacion icono={MoveRight} titulo="Actualizar tarjeta Kanban" estado={estado} error={error} guardadoLabel="Actualizada"
+      onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
+      <p className="text-body-sm font-medium text-foreground">{propuesta.titulo}</p>
+      <ul className="space-y-0.5 text-body-sm text-muted-foreground">
+        {propuesta.resumen_cambios.map(linea => <li key={linea}>{linea}</li>)}
+      </ul>
+    </TarjetaConfirmacion>
+  )
+}
+
+export function ConfirmacionCursoEmpleado({ propuesta }: { propuesta: AsistenteCursoEmpleado }) {
+  const { estado, setEstado, error, setError, terminar } = useEstadoConfirmacion(propuesta.id)
+
+  const confirmar = async () => {
+    setEstado("guardando")
+    setError(null)
+    const { error: dbError } = propuesta.registro_id
+      ? await supabase
+          .from("employee_courses")
+          .update({ calificacion: propuesta.calificacion, fecha_aplicacion: propuesta.fecha })
+          .eq("id", propuesta.registro_id)
+      : await supabase.from("employee_courses").insert({
+          employee_id: propuesta.employee_id,
+          course_id: propuesta.course_id,
+          raw_course_name: propuesta.curso_nombre,
+          calificacion: propuesta.calificacion,
+          fecha_aplicacion: propuesta.fecha,
+        })
+    if (dbError) {
+      setEstado("pendiente")
+      setError(describeSupabaseError(dbError, "No se pudo registrar el curso."))
+      return
+    }
+    terminar("guardado")
+    notify.success("Curso registrado", { description: `${nombrePropio(propuesta.nombre)} · ${propuesta.curso_nombre}` })
+  }
+
+  return (
+    <TarjetaConfirmacion icono={GraduationCap} titulo={propuesta.registro_id ? "Actualizar curso" : "Registrar curso"} estado={estado} error={error} guardadoLabel="Guardado"
+      onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
+      <p className="text-body-sm text-foreground">
+        {nombrePropio(propuesta.nombre)}{propuesta.numero ? <span className="text-muted-foreground"> · #{propuesta.numero}</span> : null}
+      </p>
+      <p className="text-body-sm text-muted-foreground">{propuesta.curso_nombre} · {formatoFecha(propuesta.fecha)}</p>
+      <p className="text-body-sm text-foreground">
+        {propuesta.calificacion_anterior != null
+          ? <>Antes {propuesta.calificacion_anterior}; quedará en <strong className="font-semibold">{propuesta.calificacion}</strong>.</>
+          : <>Calificación: <strong className="font-semibold">{propuesta.calificacion}</strong></>}
       </p>
     </TarjetaConfirmacion>
   )

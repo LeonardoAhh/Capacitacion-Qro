@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowLeft, EllipsisVertical, Pencil, Plus } from "lucide-react"
+import { ArrowLeft, Ellipsis, Pencil, Plus } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -120,7 +120,7 @@ export function AccidentesDetalle({ titulo, accidentes, selectedId, canEdit, onB
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" aria-label={`Acciones del accidente de ${accidente.colaborador}`}>
-                              <EllipsisVertical aria-hidden="true" />
+                              <Ellipsis aria-hidden="true" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">

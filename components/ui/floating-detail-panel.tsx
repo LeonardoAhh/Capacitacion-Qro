@@ -68,7 +68,7 @@ export function FloatingDetailPanel({ title, description, onClose, navigation, s
     // Con encabezado, los botones van limpios sobre el panel (como RecordDialog); flotando sobre foto llevan recuadro hairline.
     <div className={cn(
       "z-10 flex shrink-0 items-center",
-      !header && "absolute right-3 top-3 rounded-(--radius-control) border border-border bg-card md:right-4 md:top-4",
+      !header && "absolute right-3 top-3 rounded-md border border-border bg-card md:right-4 md:top-4",
     )}>
       {hasNavigation && navigation && (
         <>

@@ -32,6 +32,7 @@ import { porTipo, useMotivosBaja } from "@/lib/reclutamiento/motivos-baja"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SIN_TRANSPORTE } from "@/lib/reclutamiento/rutas"
 import { useCatalogoOrganizacional } from "@/lib/hooks/useCatalogoOrganizacional"
+import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 import { SeguimientoIngresoFields, type SeguimientoValue } from "./plantilla/seguimiento-ingreso-fields"
 import RecontratacionPrint, { type RecontratacionPrintData } from "./recontratacion-print"
 
@@ -72,6 +73,11 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
   // Paso que se edita; se conserva al pasar con ‹ › a otro empleado (p. ej. asignar rutas en fila).
   const [paso, setPaso] = useState<PasoEmpleado>(1)
   useAlCambiar(open, abierto => { if (abierto) setPaso(1) })
+  useContextoAsistente("ficha-empleado", {
+    "Empleado abierto": open && employee ? `${employee.numero ? `#${employee.numero} ` : ""}${employee.nombre}` : null,
+    "Departamento del empleado": open && employee ? employee.departamento : null,
+    "Puesto del empleado": open && employee ? employee.puesto : null,
+  })
   const hojaRef = useRef<HTMLDivElement>(null)
 
   const autosave = useAutosave<{ employee: Employee; form: EditEmployeeForm }>(

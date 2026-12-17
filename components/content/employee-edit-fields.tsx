@@ -216,8 +216,8 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, lockerFi
   if (paso === 1) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* Nombre y fecha de ingreso arriba; nacimiento y género, y el correo debajo. En el alta, el número va antes, a lo ancho. */}
-        {numberField && <div className="min-w-0 sm:col-span-2 sm:max-w-[calc(50%-0.5rem)]">{numberField}</div>}
+        {/* En el alta van 2, 2, 2: número y nombre, fechas juntas, género y correo. En la ficha sin número. */}
+        {numberField}
         <Field label="Nombre completo" required>
           <PersonNameInput id={`${fieldId}-nombre`} value={form.nombre} onValueChange={nombre => set({ nombre })} required />
         </Field>

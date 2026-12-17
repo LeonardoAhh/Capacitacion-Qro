@@ -42,6 +42,7 @@ import { herramientasDelTema, HERRAMIENTAS_CON_TEMA } from "./temas-herramientas
 import { revisarDatos } from "./consultas/revisar-datos"
 import { herramientasLockersUniformes } from "./consultas/lockers-uniformes"
 import { herramientasReclutamiento } from "./consultas/reclutamiento"
+import { herramientasOperacionDiaria } from "./consultas/operacion-diaria"
 
 export type { GeminiFunctionDeclaration, GeminiSchemaProperty, ToolContext } from "./consultas/base"
 
@@ -3521,6 +3522,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
   ...herramientasAnalisisAvanzado,
   ...herramientasLockersUniformes,
   ...herramientasReclutamiento,
+  ...herramientasOperacionDiaria,
 ]
 
 const ACCIONES_AUTOMATICAS_POR_TOOL: Readonly<Record<string, { label: string; href: string }>> = {
@@ -3684,6 +3686,14 @@ export function etiquetaHerramienta(name: string, args: Record<string, unknown> 
       return args.formato === "pdf" ? "Preparando archivo PDF" : "Preparando archivo Excel"
     case "proponer_recordatorio":
       return "Preparando recordatorio para confirmar"
+    case "mover_tarjeta_kanban":
+      return "Buscando tarjeta en Kanban"
+    case "proponer_curso_empleado":
+      return "Preparando registro de curso"
+    case "resumen_mi_dia":
+      return "Preparando el resumen de tu día"
+    case "comparar_periodos":
+      return "Comparando los dos meses"
     case "proponer_incidencia":
       return "Preparando registro para confirmar"
     case "descargar_reporte_capacitacion":

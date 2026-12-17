@@ -17,8 +17,8 @@ interface Tema {
   herramientas: readonly string[]
 }
 
-/** Siempre disponibles: navegar, graficar, exportar, la guía y buscar a una persona. */
-const GENERALES = ["navegar_o_sugerir_enlaces", "mostrar_grafica", "preparar_exportacion", "buscar_guia_sistema", "buscar_empleado"]
+/** Siempre disponibles: navegar, graficar, exportar, la guía, buscar persona, briefing diario y comparativo mensual. */
+const GENERALES = ["navegar_o_sugerir_enlaces", "mostrar_grafica", "preparar_exportacion", "buscar_guia_sistema", "buscar_empleado", "resumen_mi_dia", "comparar_periodos"]
 
 const TEMAS: readonly Tema[] = [
   {
@@ -40,7 +40,7 @@ const TEMAS: readonly Tema[] = [
     herramientas: ["resumen_capacitacion", "consultar_curso", "consultar_puesto", "capacitaciones_periodo", "diagnosticar_capacitacion",
       "descargar_reporte_capacitacion", "horas_capacitacion", "avance_plan_anual", "reporte_mensual_capacitacion", "eficacia_cursos",
       "induccion_nuevos_ingresos", "armar_grupos_curso", "sugerir_programacion", "resumen_dnc_plan", "consultar_dnc",
-      "consultar_plan_anual", "brecha_dnc_plan", "comparar_departamentos", "redactar_aviso_jefe"],
+      "consultar_plan_anual", "brecha_dnc_plan", "comparar_departamentos", "redactar_aviso_jefe", "proponer_curso_empleado"],
   },
   {
     id: "desempeno",
@@ -68,7 +68,7 @@ const TEMAS: readonly Tema[] = [
     id: "kanban",
     rutas: ["/kanban", "/reclutamiento/actividades"],
     claves: ["kanban", "tarjeta", "tarjetas", "tarea", "tareas", "recordatorio", "recuerdame", "recuerdale", "agenda", "pendiente"],
-    herramientas: ["resumen_kanban", "consultar_kanban", "proponer_recordatorio"],
+    herramientas: ["resumen_kanban", "consultar_kanban", "proponer_recordatorio", "mover_tarjeta_kanban"],
   },
   {
     id: "reclutamiento",

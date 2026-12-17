@@ -1,6 +1,7 @@
 "use client"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 import { useState } from "react"
 import {
   ArrowUpRight,
@@ -204,6 +205,11 @@ export function PromFicha({ empleado, open, isReadOnly, onClose, onRegistrar, on
     setVista("ficha")
   }
   const e = mostrado
+  useContextoAsistente("ficha-promocion", {
+    "Empleado en promoción": open && empleado ? `${empleado.numero ? `#${empleado.numero} ` : ""}${nombrePropio(empleado.nombre)}` : null,
+    "Puesto actual": open && empleado ? empleado.puesto : null,
+    "Promoción a": open && empleado ? empleado.regla?.promocionA : null,
+  })
   if (!e) return <FichaLateral open={false} titulo="Ficha de promoción" onClose={onClose}>{null}</FichaLateral>
 
   const conCategoria = isHabilitado(e.puesto) || e.regla != null

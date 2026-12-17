@@ -60,7 +60,7 @@ export function OutageScreen({ preview = false }: { preview?: boolean }) {
           </p>
         </div>
 
-        <dl className="divide-y divide-[#e5e5e5] overflow-hidden rounded-lg border border-[#e5e5e5] bg-[#fafafa] text-[0.8125rem] leading-5 dark:divide-[#262626] dark:border-[#262626] dark:bg-[#111111]">
+        <dl className="divide-y divide-[#e5e5e5] overflow-hidden rounded-xl border border-[#e5e5e5] bg-[#fafafa] text-[0.8125rem] leading-5 dark:divide-[#262626] dark:border-[#262626] dark:bg-[#111111]">
           <div className="flex items-center justify-between gap-4 px-4 py-3">
             <dt className="text-[#525252] dark:text-[#a3a3a3]">Status</dt>
             <dd className="font-mono">503 Service Unavailable</dd>

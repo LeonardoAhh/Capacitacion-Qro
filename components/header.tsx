@@ -141,7 +141,11 @@ export function BotonAsistente({ soloIcono = false }: { soloIcono?: boolean }) {
           aria-expanded={asistenteAbierto}
           aria-keyshortcuts="Control+J Meta+J"
           // Abierto se ve seleccionado (.ui-seleccion), no como el hover.
-          className={cn("shrink-0", asistenteAbierto ? "ui-seleccion text-primary-text hover:text-primary-text" : "text-muted-foreground")}
+          className={cn(
+            "shrink-0",
+            soloIcono && "size-7",
+            asistenteAbierto ? "ui-seleccion text-primary-text hover:text-primary-text" : "text-muted-foreground",
+          )}
         >
           <RanaHeader activa={asistenteAbierto} mini={soloIcono} />
           <span className={soloIcono ? "sr-only" : undefined}>Pregúntale</span>

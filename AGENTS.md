@@ -9,10 +9,10 @@ ViñoPlastic es una aplicación web interna (workspace autenticado) construida s
 Workspace: panel con sidebar, header sticky, data grids, formularios y evaluaciones. Ofrece las paletas clara y oscura definidas abajo; conserva sus colores semánticos para acciones y estados.
 
 Material 3 Expressive, adaptado:
-- Forma: escala de radios más amplia (4 marcas · 8 controles · 12 tarjetas · 14 paneles); los controles cambian de forma al presionarse (8px → 4px). Nunca pill en botones, badges ni navegación.
+- Forma: escala de 5 radios (0 divisores · 4 marcas · 8 controles · 12 tarjetas/paneles/menús · full solo avatares/switch/radio); los controles cambian de forma al presionarse (8px → 4px). Nunca pill en botones, badges ni navegación.
 - Movimiento: resortes de M3 (espacial rápido 800/0.6, normal 380/0.8) en lib/motion.ts y --motion-ease-spring*.
 - Color: contenedor tonal (--primary-container) para el botón secondary. Lo seleccionado (ruta activa, espacio actual en su menú, apartado activo) usa la selección elevada (.ui-seleccion: relleno de tarjeta, hairline, sombra de tarjeta y canto inferior; texto en text-primary-text).
-- Tipografía y elevación: sin cambios (Sofia Sans, pesos 400/500/600, hairline + sombra floating).
+- Tipografía y elevación: IBM Plex Sans (base) y Source Sans 3 (alternativa), pesos 400/500/600, hairline + sombra floating.
 
 Override aplicado en ViñoPlastic: la aplicación tiene paletas de tema claro y oscuro. Paleta Planta (identidad de la marca): lienzo frío claro (#f6f8f9), tarjetas casi blancas (#fcfdfd), bordes con un toque azul (#d0dae2) y tinta grafito azulada en claro; grafito casi neutro en oscuro; nunca blanco ni negro puro. En claro nunca tintes cálidos: se leen amarillos; los grises (secondary, muted, input) llevan el mismo tono frío del lienzo, porque un gris neutro junto a él se lee amarillento. En oscuro los neutros quedan en 2% de saturación: más tinte se ve azul. El --primary es el navy de ViñoPlastic: #0b2c6b en claro y su versión clara #9db8f2 en oscuro; acciones y estados seleccionados usan ese token. El cian de la marca (--ring) es solo para foco y selección de texto.
 La preferencia de tema admite claro, oscuro y sistema. Sistema sigue la preferencia de color del dispositivo y se aplica antes de hidratar; si cambia mientras está seleccionado, la interfaz se actualiza sin reemplazar esa preferencia.
@@ -24,11 +24,11 @@ Next.js (App Router) + React + TypeScript
 
 Tailwind CSS con tokens mapeados en tailwind.config.ts / globals.css vía CSS variables
 
-Sofia Sans (SIL Open Font License) es la fuente base; Bricolage Grotesque (SIL OFL, al 88% de ancho para medir como Sofia Sans) es la alternativa de Ajustes › Apariencia y solo se descarga si se elige. Ambas se cargan con next/font/google en lib/fonts.ts, que las descarga al compilar y las sirve desde la app
+IBM Plex Sans (SIL Open Font License) es la fuente base; Source Sans 3 (SIL OFL) es la alternativa de Ajustes › Apariencia y solo se descarga si se elige. Ambas se cargan con next/font/google en lib/fonts.ts, que las descarga al compilar y las sirve desde la app
 
 Pesos en pantalla: texto normal 400, labels 500 y títulos 600 (énfasis dentro de texto: font-semibold; nunca font-bold). El 700 se carga solo para las negritas de los formatos impresos.
 
-Inter autohospedada (SIL Open Font License) se reserva para formatos imprimibles y PDF; la interfaz usa Sofia Sans (o Bricolage Grotesque si se elige).
+Inter autohospedada (SIL Open Font License) se reserva para formatos imprimibles y PDF; la interfaz usa IBM Plex Sans (o Source Sans 3 si se elige).
 
 Componentes UI tipo shadcn/ui permitidos, pero re-estilizados con los tokens de este archivo
 
@@ -123,16 +123,16 @@ body-lg	16px	400	24px	0	Solo campos de formulario en celular (iOS hace zoom bajo
 body-md	15px	400	22px	0	Body default, nav, tablas
 body-sm	13px	400	18px	0	Captions, metadata
 button-md	15px	500	22px	0	Botones de la app
-code	15px	400	22px	0	Código en Sofia Sans
+code	15px	400	22px	0	Código en IBM Plex Sans
 Reglas tipográficas no negociables:
 
-Headings en 600. Tracking negativo leve solo desde 24px (más negativo cuanto más grande); de 20px hacia abajo, 0. Usa solo los tokens de la escala: nada de text-xs/sm/base/lg/xl, text-[Npx] ni tamaños en línea, y nada por debajo de 13px. Body y labels van 1px arriba de 12/14/16: la escala se ajustó a una altura x pequeña y con Sofia Sans se conserva.
+Headings en 600. Tracking negativo leve solo desde 24px (más negativo cuanto más grande); de 20px hacia abajo, 0. Usa solo los tokens de la escala: nada de text-xs/sm/base/lg/xl, text-[Npx] ni tamaños en línea, y nada por debajo de 13px. Body y labels van 1px arriba de 12/14/16 y esa escala se conserva con IBM Plex Sans.
 
 Body siempre 400, sin tracking.
 
 No existe peso 300 ni 800/900, ni itálicas. No los uses.
 
-Sofia Sans es la familia tipográfica de la interfaz, incluido el código (Bricolage Grotesque como opción). Los formatos imprimibles y PDF usan Inter.
+IBM Plex Sans es la familia tipográfica de la interfaz, incluido el código (Source Sans 3 como opción). Los formatos imprimibles y PDF usan Inter.
 
 Valores fijos: nada escrito a mano si ya tiene fuente única.
 - Rutas: lib/workspace-paths.ts (*_PATH), lib/navigation.ts (HOME_PATH, ASSIGNMENTS_PATH…) y DESEMPENO.routes; nunca "/plantilla" suelto, también en permisos, menú y asistente.
@@ -157,16 +157,15 @@ Peso 500 solo en botones, títulos (SECTION_TITLE, título de fila) y la ruta ac
 
 Botones: solo padding horizontal, altura por line-height (nunca vertical padding).
 
-3.4 Radios (escala de forma de M3 Expressive, sin pill)
+3.4 Radios (escala de 5 pasos en @theme de globals.css, sin pill)
 Token	Valor	Clase	Uso
-none	0	rounded-none	Divisores
-mark	4px	rounded-sm	Marcas de 16px o menos: casillas, puntos de leyenda, barras de progreso
-control	8px	rounded-md	Botones, inputs, selects, filas de navegación, menús
+none	0	rounded-none	Divisores, subrayados de 2px, micro-celdas
+mark	4px	rounded-sm	Marcas de 16px o menos: casillas, puntos de leyenda, barras de progreso, Kbd
+control	8px	rounded-md	Botones, inputs, selects, badges, filas de navegación, ítems de menú, tooltips
 control-pressed	4px	(automático)	Control presionado: cambio de forma con el resorte rápido (ui-press-morph)
-card	12px	rounded-xl	Cards, popovers grandes, bloques de código
-panel / stage	12px (= card)	rounded-lg	Paneles grandes y la bandeja del workspace
+card	12px	rounded-xl	Cards, menús, popovers, toasts, modales, paneles y la bandeja del workspace
 full	9999px	rounded-full	Solo avatares circulares y controles circulares nativos (switch, radio)
-No uses full ni pill en botones, badges ni navegación. No inventes radios intermedios.
+No uses full ni pill en botones, badges ni navegación. No uses rounded-xs, rounded-lg, rounded sin sufijo ni rounded-(--radius-*).
 
 3.5 Elevación
 Nivel	Tratamiento	Uso
@@ -189,7 +188,7 @@ Movimiento del workspace (se apaga con "reducir movimiento"): extrusión, la fir
 
 Reglas de movimiento: duraciones y curvas solo de tokens (--motion-* en CSS; MOTION y SPRINGS de lib/motion.ts en framer-motion, sin alias ni literales como [0.22, 1, 0.36, 1]); transiciones con propiedades explícitas, nunca transition-all. "Reducir movimiento" (sistema o Apariencia) se resuelve en un solo lugar: la regla global de globals.css para CSS y AppMotionConfig (components/app-transition.tsx) para framer-motion; no agregues motion-reduce:transition-none ni motion-reduce:animate-none.
 
-Bienvenida de marca (components/brand-splash.tsx, estilos .brand-splash* en globals.css): lo primero que se ve antes del login en cualquier dispositivo. Capa fija sobre /login en z-(--z-transicion), con el mismo WorkspaceBackdrop y el logo de ViñoPlastic al centro. El logo se arma en ~1.5s (tolva con --motion-ease-spring, tornillo en cascada, cilindro que se dibuja, boquilla y texto con --motion-ease-out), se sostiene 500ms y se desvanece hacia el login. Una vez por dispositivo (localStorage, marcado al salir para que la recarga del service worker en la primera visita no la corte, + script previo a hidratar en app/layout.tsx); al cerrar sesión no se repite. Pantallas de carga completas solo hay dos más, ambas con AppTransition: la entrada (/auth/redirect, "Preparando tu espacio…", sin tiempo mínimo: navega en cuanto el rol y el acceso están listos) y "Cerrando sesión…". Cambiar de espacio no tiene capa: el marco se queda, la barra lateral funde sus rutas nuevas (SidebarNav con key del espacio y step-enter) y la página cambia con el fundido normal. Tocar o cualquier tecla la salta. Con movimiento reducido el logo aparece completo y quieto 900ms. Los colores del logo (--brand-logo-navy, --brand-logo-cyan, --brand-logo-red; en oscuro el navy pasa a #A9C1EE) solo viven en el logo, nunca en el chrome.
+Bienvenida en /login (components/login-shell.tsx, BrandLogo y estilos .brand-splash* en globals.css): una sola escena continua sobre WorkspaceBackdrop. El logo de ViñoPlastic se arma al centro en ~1.5s (tolva con --motion-ease-spring, tornillo en cascada, cilindro que se dibuja, boquilla y texto con --motion-ease-out), pausa 280ms y luego se desliza con el resorte espacial (SPRINGS.sheet, layout="position") hacia la columna izquierda en escritorio mientras entra la tarjeta de acceso a la derecha (en móvil aparece el botón Acceder debajo). Corre al abrir /login; tocar o cualquier tecla la adelanta al instante. Con movimiento reducido abre ya asentada con BrandLogo quieto. Pantallas de carga completas solo usan AppTransition (con BrandLogo quieto): "Cargando espacio de trabajo…", la entrada (/auth/redirect, "Preparando tu espacio…") y "Cerrando sesión…". Cambiar de espacio no tiene capa: el marco se queda, la barra lateral funde sus rutas nuevas (SidebarNav con key del espacio y step-enter) y la página cambia con el fundido normal. Los colores del logo (--brand-logo-navy, --brand-logo-cyan, --brand-logo-red; en oscuro el navy pasa a #A9C1EE) solo viven en el logo, nunca en el chrome.
 
 Fondo: superficie sólida neutra (`--background`) tanto en `WorkspaceBackdrop` (login, carga, selección, mantenimiento, errores, guía) como en `.workspace-stage` / `.workspace-main`. Sin cuadrícula de puntos, patrones ni fondos de color o animados.
 
@@ -237,7 +236,7 @@ Tabs unificados (components/ui/tabs.tsx)
 Un solo patron de tabs en todo el sistema: linea inferior --primary de 2px, texto label-sm e icono opcional size-4. No construyas barras segmentadas con fondo o borde para cambiar de vista; ChoiceToggle se reserva exclusivamente para opciones dentro de formularios.
 
 Popovers, tablas y paneles de detalle
-Superficies flotantes (Popover, Tooltip, menus, barras flotantes): ui-floating-surface (hairline + --floating-shadow + radius 6px), sideOffset={6}, overflow-hidden y transicion de 130ms. Todo popover custom con role="dialog" debe llevar data-side="bottom" o "top".
+Superficies flotantes (Popover, menús, toasts, barras flotantes): ui-floating-surface (hairline + --floating-shadow + radius 12px concéntrico con ítems de 8px + p-1; Tooltip usa rounded-md de 8px), sideOffset={6}, overflow-hidden y transicion de 130ms. Todo popover custom con role="dialog" debe llevar data-side="bottom" o "top".
 Tablas (components/ui/table.tsx): el wrapper usa overflow-x-auto overflow-y-hidden para que touch-target::after no genere scroll vertical fantasma.
 DataTable (components/ui/data-table.tsx, TanStack Table v9): useDataTableVisibility + useDataTable + DataTable + DataTableColumnsMenu. Menú "Columnas" en la barra para ocultar columnas, recordado por tabla; dos tablas con las mismas columnas comparten una visibilidad. loadingRows para el estado de carga. La vista sigue filtrando y paginando. Encabezado igual al resto (eyebrow sobre bg-muted/50); celda de acciones con py-0. En uso en Plantilla y Categorías.
 TapMenu (components/ui/tap-menu.tsx, sobre DropdownMenu de Radix): acciones rápidas, solo escritorio. Botón transparente como la lupa del header, con un + que gira a × y abre de 3 a 6 filas-tarjeta (ícono, nombre, description y shortcut opcionales) debajo, alineadas a la derecha, con la pantalla desenfocada salvo un hueco sobre el botón. Filas entran una tras otra (un cuarto de --motion-menu-duration) con el resorte rápido y salen juntas en 150 ms; sin movimiento con reduced motion. Montado en el header por QuickActions (components/quick-actions.tsx): cada workspace define sus acciones y cada una abre su modal en la página actual; la primera vez lo explica un TourPopover. Actas, incumplimientos, retardos y omisiones se capturan solo desde su asistente (Incidencias): sus páginas de Registros ya no tienen botón de crear. Para listas largas, casillas o submenús, DropdownMenu.
@@ -281,7 +280,7 @@ Cifras tabulares en toda la app desde body (font-variant-numeric: tabular-nums):
 
 Tablas densas con mouse: desde md, filas de 36px (--table-head-height 2.25rem, --table-cell-padding-y 0.4375rem); en el teléfono 48 / 42px.
 
-Headings en Sofia Sans 600 con tracking negativo leve desde 24px.
+Headings en IBM Plex Sans 600 con tracking negativo leve desde 24px.
 
 Usa tokens CSS variables (var(--primary), var(--primary-container), etc.); nunca hardcodees hex en el JSX/servidor.
 
@@ -300,7 +299,7 @@ No añadas un segundo sistema decorativo. Excepción aprobada: login y selecció
 
 No agregues tracking negativo a textos menores de 24px.
 
-No declares ni cargues familias tipográficas distintas de Sofia Sans y Bricolage Grotesque (opción de Ajustes) en la interfaz; los formatos imprimibles y PDF usan Inter.
+No declares ni cargues familias tipográficas distintas de IBM Plex Sans y Source Sans 3 (opción de Ajustes) en la interfaz; los formatos imprimibles y PDF usan Inter.
 
 No introduzcas pesos tipográficos nuevos (light/black/italic).
 
@@ -358,8 +357,8 @@ Checklist rápida — el agente debe verificarla:
 □ ¿Los textos usan foreground o muted-foreground, y el texto sobre contenedor tonal usa text-primary-text?
 □ ¿Los botones usan la primitiva Button (rounded-md, sin pill)?
 □ ¿Las superficies de contenido usan la primitiva Card (hairline + --card-shadow) y no divs armados a mano?
-□ ¿Los headings usan Sofia Sans 600 y los tokens de la escala (sin tamaños escritos a mano)?
-□ ¿Los textos, etiquetas y código usan Sofia Sans (o Bricolage Grotesque si se eligió)?
+□ ¿Los headings usan IBM Plex Sans 600 y los tokens de la escala (sin tamaños escritos a mano)?
+□ ¿Los textos, etiquetas y código usan IBM Plex Sans (o Source Sans 3 si se eligió)?
 □ ¿El workspace usa solo la paleta activa?
 □ ¿Los controles interactivos tienen ≥44px de hit area?
 □ ¿El focus es visible y sale de la regla única de globals.css (--ring, sin clases propias)?

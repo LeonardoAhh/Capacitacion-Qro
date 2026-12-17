@@ -11,7 +11,7 @@ export function ToastMark({ toneClass, loading, reducedMotion }: { toneClass: st
       {[0, 1, 3, 2].map(orden => (
         <span
           key={orden}
-          className={cn("rounded-xs bg-current", loading && !reducedMotion && "toast-mark-cycle")}
+          className={cn("rounded-none bg-current", loading && !reducedMotion && "toast-mark-cycle")}
           style={loading && !reducedMotion ? { animationDelay: `${orden * MOTION.fast}s` } : undefined}
         />
       ))}

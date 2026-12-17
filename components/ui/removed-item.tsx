@@ -80,7 +80,7 @@ function RemovedItem({
       transition={{ duration: MOTION.base, ease: MOTION.easeOut }}
     >
       <motion.span
-        className={cn("flex items-center gap-2 bg-card text-label-sm text-destructive", avisoClassName)}
+        className={cn("flex items-center gap-2 bg-(--card-surface) text-label-sm text-destructive", avisoClassName)}
         initial={false}
         animate={fase === "aviso" ? { clipPath: EXTENDIDO, opacity: 1 } : { clipPath: RECOGIDO, opacity: 0.4 }}
         transition={{ duration: MOTION.layout, ease: MOTION.easeIn }}

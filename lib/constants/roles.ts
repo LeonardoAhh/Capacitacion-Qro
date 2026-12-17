@@ -1,5 +1,5 @@
 import type { WorkspaceId } from "@/lib/navigation"
-import { LAB_HOME_PATH, OCCUPATIONAL_HEALTH_PATH, PLANTILLA_PATH, RECRUITMENT_HOME_PATH, RECRUITMENT_TRANSPORT_PATH, SAFETY_HOME_PATH, SAFETY_LOCKERS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { OCCUPATIONAL_HEALTH_PATH, PLANTILLA_PATH, RECRUITMENT_HOME_PATH, RECRUITMENT_TRANSPORT_PATH, SAFETY_HOME_PATH, SAFETY_LOCKERS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 
 /**
@@ -47,7 +47,7 @@ const SAFETY = ["safety"] as const
 export const ROLE_POLICIES: Record<AppRole, RolePolicy> = {
   // Acceso completo a todos los espacios.
   dev: {
-    label: "Desarrollador", workspaces: ["training", "safety", "recruitment", "lab"],
+    label: "Desarrollador", workspaces: ["training", "safety", "recruitment"],
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
     canManageSafety: true, canManageLockers: true, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
@@ -93,10 +93,9 @@ export function toAppRole(value: unknown): AppRole {
   return APP_ROLES.includes(value as AppRole) ? value as AppRole : FALLBACK_ROLE
 }
 
-/** Rutas de Seguridad e Higiene, Reclutamiento y Laboratorio; el resto pertenece a Capacitación. */
+/** Rutas de Seguridad e Higiene y Reclutamiento; el resto pertenece a Capacitación. */
 const SAFETY_ROUTES = [SAFETY_HOME_PATH, OCCUPATIONAL_HEALTH_PATH, SAFETY_WALK_CAPTURE_PATH]
 const RECRUITMENT_ROUTES = [RECRUITMENT_HOME_PATH]
-const LAB_ROUTES = [LAB_HOME_PATH]
 
 function matchesRoute(path: string, rule: string): boolean {
   if (!rule.endsWith("/*")) return path === rule
@@ -107,7 +106,6 @@ function matchesRoute(path: string, rule: string): boolean {
 export function workspaceForRoute(path: string): WorkspaceId {
   if (SAFETY_ROUTES.some(route => matchesRoute(path, `${route}/*`))) return "safety"
   if (RECRUITMENT_ROUTES.some(route => matchesRoute(path, `${route}/*`))) return "recruitment"
-  if (LAB_ROUTES.some(route => matchesRoute(path, `${route}/*`))) return "lab"
   return "training"
 }
 
@@ -129,7 +127,6 @@ export function homeFor(
     return options?.mobile && policy.canManageSafety ? SAFETY_WALK_CAPTURE_PATH : SAFETY_HOME_PATH
   }
   if (workspace === "recruitment") return RECRUITMENT_TRANSPORT_PATH
-  if (workspace === "lab") return LAB_HOME_PATH
   return TRAINING_WORKSPACE_PATH
 }
 

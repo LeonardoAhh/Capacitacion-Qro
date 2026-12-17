@@ -78,7 +78,7 @@ export function ConnectionStatus() {
           transition={{ duration: reducedMotion ? 0 : MOTION.base, ease: MOTION.easeOut }}
           className="pointer-events-none fixed left-1/2 top-[max(env(safe-area-inset-top),0.75rem)] z-(--z-aviso) -translate-x-1/2"
         >
-          <div className="ui-floating-surface pointer-events-auto flex items-center gap-2 px-3 py-1.5 text-body-sm font-medium">
+          <div className="ui-floating-surface pointer-events-auto flex items-center gap-2 rounded-md px-3 py-1.5 text-body-sm font-medium">
             <WifiOff className="size-3.5 text-warning-deep" aria-hidden="true" />
             <span>Sin conexión</span>
           </div>

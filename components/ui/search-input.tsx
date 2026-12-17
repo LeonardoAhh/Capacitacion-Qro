@@ -21,8 +21,8 @@ interface SearchInputProps extends Omit<ComponentProps<"input">, "type" | "value
   loading?: boolean
   /** Nombre accesible del campo. */
   label: string
-  /** "sm": alto compacto y texto de 13px, para barras densas como el header. */
-  size?: "default" | "sm"
+  /** "sm": alto compacto y texto de 13px; "xs": 28px para barra superior compacta. */
+  size?: "default" | "sm" | "xs"
 }
 
 /**
@@ -41,17 +41,23 @@ export function SearchInput({
   }
 
 
+  const xs = size === "xs"
+
   return (
     <div className={cn("relative min-w-0", className)}>
       {loading
-        ? <Spinner className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-        : <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />}
+        ? <Spinner className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground", xs ? "left-2.5 size-3.5" : "left-3")} />
+        : <Search aria-hidden="true" className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground", xs ? "left-2.5 size-3.5" : "left-3 size-4")} />}
       <Input
         type="search"
         aria-label={label}
         value={value}
-        className={cn("pl-9 [&::-webkit-search-cancel-button]:appearance-none", value && "pr-9",
-          size === "sm" && "h-(--control-height-sm) md:text-body-sm")}
+        className={cn(
+          "[&::-webkit-search-cancel-button]:appearance-none",
+          xs ? "h-7 pl-8 md:text-body-sm" : "pl-9",
+          value && (xs ? "pr-7" : "pr-9"),
+          size === "sm" && "h-(--control-height-sm) md:text-body-sm",
+        )}
         onChange={(event) => {
           const next = event.target.value
           onValueChange(next)
@@ -67,13 +73,16 @@ export function SearchInput({
       />
       {value && (
         <button type="button" aria-label="Limpiar búsqueda"
-          className={cn("absolute right-1 top-1/2 grid -translate-y-1/2", size === "sm" ? "size-7" : "size-8", "place-items-center rounded-md text-muted-foreground transition-colors hover:bg-row-hover hover:text-foreground")}
+          className={cn(
+            "absolute top-1/2 grid -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-row-hover hover:text-foreground",
+            xs ? "right-0.5 size-6" : size === "sm" ? "right-1 size-7" : "right-1 size-8",
+          )}
           onClick={() => {
             onValueChange("")
             searchNow("")
             onClear?.()
           }}>
-          <X className="size-4" aria-hidden="true" />
+          <X className={xs ? "size-3.5" : "size-4"} aria-hidden="true" />
         </button>
       )}
     </div>

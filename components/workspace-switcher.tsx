@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ArrowRightLeft, ChevronsUpDown, FlaskConical, GraduationCap, HardHat, UserSearch } from "lucide-react"
+import { ArrowRightLeft, ChevronsUpDown, GraduationCap, HardHat, UserSearch } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +16,7 @@ import { WORKSPACE_OPTIONS, type WorkspaceId } from "@/lib/navigation"
 import { useRole } from "@/lib/hooks/useRole"
 import { ROLE_POLICIES } from "@/lib/constants/roles"
 
-const WORKSPACE_ICON = { training: GraduationCap, safety: HardHat, recruitment: UserSearch, lab: FlaskConical } satisfies Record<WorkspaceId, unknown>
+const WORKSPACE_ICON = { training: GraduationCap, safety: HardHat, recruitment: UserSearch } satisfies Record<WorkspaceId, unknown>
 
 function workspaceLabel(workspace: WorkspaceId) {
   if (workspace === "training") return APP_NAME
@@ -95,7 +95,10 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
 
   if (!canSwitch || !onWorkspaceChange) {
     return (
-      <div className={cn("flex min-h-(--control-height-sm) min-w-0 flex-1 items-center gap-2.5 px-2 py-1", mobile && "mr-11")}>
+      <div className={compacta
+        ? "flex h-7 min-w-0 items-center gap-1.5 rounded-md px-2.5 text-body-sm font-medium text-foreground"
+        : cn("flex min-h-(--control-height-sm) min-w-0 flex-1 items-center gap-2.5 px-2 py-1", mobile && "mr-11")}
+      >
         {identity}
       </div>
     )
@@ -130,16 +133,16 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
               openedByHoverRef.current = false
             }
           }}
-          // Compacta: la misma tecla levantada (.ui-seleccion) y medida (Button sm) que la sección activa de la barra.
-          className={compacta ? "group ui-seleccion flex h-(--control-height-sm) min-w-0 items-center gap-2 rounded-md px-3 text-body-md font-medium text-primary-text focus-inset" : cn(
+          // Compacta: escala compacta de la barra superior (13px + ícono 14px + 28px visual con área táctil de 44px).
+          className={compacta ? "group ui-seleccion relative touch-target flex h-7 min-w-0 items-center gap-1.5 rounded-md px-2.5 text-body-sm font-medium text-primary-text focus-inset" : cn(
             "group flex min-h-(--control-height-sm) min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1 text-left transition-colors duration-(--motion-fast-duration) hover:bg-row-hover data-[state=open]:bg-row-hover focus-inset",
             mobile && "mr-11",
           )}
         >
           {identity}
           <SwitchIcon
-            // Compacta: el chevron toma el color de la tecla, como el de "Desempeño".
-            className={cn("size-4 shrink-0", !compacta && "text-muted-foreground transition-colors duration-(--motion-fast-duration) group-hover:text-foreground group-data-[state=open]:text-foreground")}
+            // Compacta: 14px junto a texto de 13px (AGENTS.md §3.3), con el color de la tecla.
+            className={cn("shrink-0", compacta ? "size-3.5" : "size-4 text-muted-foreground transition-colors duration-(--motion-fast-duration) group-hover:text-foreground group-data-[state=open]:text-foreground")}
             aria-hidden="true"
           />
         </button>
@@ -159,7 +162,7 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
           closingByHoverRef.current = false
           event.preventDefault()
         }}
-        className="w-(--radix-dropdown-menu-trigger-width) space-y-0.5 p-1.5"
+        className="w-(--radix-dropdown-menu-trigger-width) space-y-0.5 p-1"
       >
         <DropdownMenuLabel className="pt-1">Workspace</DropdownMenuLabel>
         {WORKSPACE_OPTIONS.map((option) => {
@@ -168,6 +171,7 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
           return (
             <DropdownMenuItem
               key={option.id}
+              conIcono
               disabled={!workspaces.includes(option.id)}
               aria-current={active || undefined}
               onSelect={() => {
@@ -176,14 +180,13 @@ export function WorkspaceBrand({ workspace, mobile = false, onWorkspaceChange, o
                 onChanged?.()
               }}
               className={cn(
-                "min-h-(--control-height) gap-2 rounded-md px-2.5 text-body-sm md:min-h-(--control-height-sm)",
                 active
                   ? "ui-seleccion font-medium text-primary-text"
                   : "font-normal text-muted-foreground hover:text-foreground focus:text-foreground",
               )}
             >
               <span data-workspace={option.id} className="grid shrink-0 place-items-center text-workspace" aria-hidden="true">
-                <Icon />
+                <Icon className="size-4" />
               </span>
               <span className="truncate">{option.label}</span>
             </DropdownMenuItem>

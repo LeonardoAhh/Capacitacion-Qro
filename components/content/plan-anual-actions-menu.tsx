@@ -1,6 +1,6 @@
 "use client"
 
-import { BarChart3, CalendarClock, EllipsisVertical, FileText, Pencil } from "lucide-react"
+import { BarChart3, CalendarClock, Ellipsis, FileText, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -42,7 +42,7 @@ export function PlanAnualActionsMenu({ curso, onOpen, onMetrics, onView, canEdit
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="ghost" size="icon" aria-label={`Acciones para ${nombreCursoPlan(curso)}`}>
-          <EllipsisVertical aria-hidden="true" />
+          <Ellipsis aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

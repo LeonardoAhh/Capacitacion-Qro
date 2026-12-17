@@ -1,7 +1,5 @@
 export const LOGIN = {
   brandLineOne: "ViñoPlastic",
-  brandLineTwo: "Querétaro",
-  tagline: "Un espacio para nuestro equipo.",
   access: "Acceder",
   title: "Inicia sesión",
   description: "Accede con tu cuenta de ViñoPlastic.",

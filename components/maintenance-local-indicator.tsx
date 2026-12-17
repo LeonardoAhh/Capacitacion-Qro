@@ -31,7 +31,7 @@ export function MaintenanceLocalIndicator({ variant = "maintenance" }: { variant
             type="button"
             variant="outline"
             size="icon-sm"
-            className="relative ui-floating-surface text-warning-deep hover:text-warning-deep"
+            className="relative ui-floating-surface rounded-md text-warning-deep hover:text-warning-deep"
             aria-label={COPY.label}
           >
             <Wrench aria-hidden="true" />

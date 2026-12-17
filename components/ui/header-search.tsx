@@ -10,6 +10,7 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { SearchInput } from "@/components/ui/search-input"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { cn } from "@/lib/utils"
 
 /**
  * Aviso de "la búsqueda está aquí": un globo anclado a la lupa, con un pulso en su contorno,
@@ -117,7 +118,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
         <Tooltip open={hover && !hint} onOpenChange={setHover}>
           <TooltipTrigger asChild>
             <PopoverAnchor asChild>
-              <Button ref={toggleRef} type="button" variant="ghost" size="icon-sm" className="relative shrink-0"
+              <Button ref={toggleRef} type="button" variant="ghost" size="icon-sm" className={cn("relative shrink-0", compacta && "size-7 [&_svg]:size-3.5")}
                 aria-label={active ? `${label}. Filtrando por: ${value}` : label} aria-keyshortcuts="Control+K Meta+K" aria-expanded={open} onClick={openSearch}>
                 <Search aria-hidden="true" />
                 {active && <span aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-sm bg-primary ring-2 ring-card" />}
@@ -191,7 +192,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
           if (!value && !event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false)
         }}>
         {/* Compacto: mismo alto y texto que el campo a la vista, para que al cambiar no se mueva nada. */}
-        <SearchInput {...props} size="sm" label={label} value={value} onValueChange={onValueChange} autoFocus={open}
+        <SearchInput {...props} size={compacta ? "xs" : "sm"} label={label} value={value} onValueChange={onValueChange} autoFocus={open}
           className="[&_input]:border-border [&_input]:bg-background [&_input]:hover:border-muted-foreground [&_input]:focus:border-muted-foreground"
           onKeyDown={event => {
             if (event.key !== "Escape") return

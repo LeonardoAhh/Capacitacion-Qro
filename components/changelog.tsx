@@ -165,7 +165,7 @@ export function Changelog() {
             transition={{ duration: reduced ? 0 : 0.2 }}
             className="app-update-banner"
           >
-            <div role="status" aria-live="polite" className="ui-floating-surface flex min-h-14 items-center gap-3 rounded-(--notice-radius) py-2 pl-3 pr-2">
+            <div role="status" aria-live="polite" className="ui-floating-surface flex min-h-14 items-center gap-3 py-2 pl-3 pr-2">
               <NoticeIcon icon={MegaphoneIcon} />
               <div className="min-w-0 flex-1">
                 <p className="break-words text-label-sm text-foreground">Novedades en el sistema</p>

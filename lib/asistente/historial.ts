@@ -36,7 +36,10 @@ const esMensaje = (m: unknown): m is MensajeAsistente => {
 }
 
 const limpiar = (mensajes: readonly MensajeAsistente[]) =>
-  mensajes.filter(m => !m.stopped && m.content.trim().length > 0).slice(-MAX_MENSAJES)
+  mensajes
+    .filter(m => !m.stopped && m.content.trim().length > 0)
+    .slice(-MAX_MENSAJES)
+    .map(m => (m.imagen ? { ...m, imagen: { nombre: m.imagen.nombre } } : m))
 
 const tituloDe = (mensajes: readonly MensajeAsistente[]) => {
   const pregunta = mensajes.find(m => m.role === "user")?.content.trim().replace(/\s+/g, " ") ?? "Conversación"

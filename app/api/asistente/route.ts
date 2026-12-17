@@ -4,6 +4,7 @@ import { cookies } from "next/headers"
 import { z } from "zod"
 import { toAppRole, type AppRole } from "@/lib/constants/roles"
 import { construirSystemPrompt, type ModoAsistente, type WidgetsAsistente } from "@/lib/asistente/conocimiento"
+import { normalizarPreferenciasAsistente, type PreferenciasAsistente } from "@/lib/asistente/preferencias"
 import { ejecutarHerramienta, etiquetaHerramienta, herramientasParaRol } from "@/lib/asistente/herramientas"
 import { herramientasDelTema } from "@/lib/asistente/temas-herramientas"
 
@@ -93,6 +94,7 @@ async function esperarPrimerDato(res: Response, cancelar: AbortController, ms: n
 type GeminiPart = {
   text?: string
   thought?: boolean
+  inline_data?: { mime_type: string; data: string }
   functionCall?: { id?: string; name: string; args?: Record<string, unknown> }
   functionResponse?: { id?: string; name: string; response: Record<string, unknown> }
   thoughtSignature?: string
@@ -142,6 +144,11 @@ const payloadSchema = z.object({
   pantalla: z.array(z.string().max(160)).max(12).default([]),
   /** Sin modo, el servidor lo elige por la pregunta (elegirModo). */
   mode: z.enum(["rapido", "equilibrado", "profundo"]).optional(),
+  /** Imagen opcional adjunta o pegada en la última pregunta (ya comprimida en el navegador). */
+  imagen: z.object({
+    data: z.string().min(1).max(2_200_000),
+    mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+  }).optional(),
   messages: z
     .array(
       z.object({
@@ -153,18 +160,62 @@ const payloadSchema = z.object({
     .max(MAX_MENSAJES),
 })
 
-const PIDE_ANALISIS = /\b(por ?que|analiza|analisis|compara|comparar|comparativo|diagnostic|tendencia|recomienda|recomendacion|que (departamento|area) (requiere|necesita|va peor)|cual (departamento|area) (requiere|necesita|va peor)|explica)/
+const PIDE_ANALISIS = /\b(por ?que|analiza|analisis|compara|comparar|comparativo|diagnostic|tendencia|recomienda|recomendacion|mas atencion|que (departamento|area) (requiere|necesita|va peor)|cual (departamento|area) (requiere|necesita|va peor))/
+const ES_GUIA_SIMPLE = /^(como |donde |que es |para que sirve )/
+const ES_SALUDO = /^(hola|buen(os|as)? (dias|tardes|noches)|gracias|muchas gracias|ok|va|listo|entendido|perfecto|sale)[\s!.]*$/
 const ES_CORTA = /^(hola|buen(os|as)? (dias|tardes|noches)|gracias|ok|va|listo|llevame|abre|ve a|ir a|abreme)\b/
 
 /**
- * Modo por la pregunta: profundo si pide un porqué, comparar, analizar o recomendar (cruza datos);
+ * Modo por la pregunta: profundo si pide un análisis cruzado (nunca en preguntas simples de guía);
  * rápido para saludos, gracias o "llévame a…"; equilibrado para lo demás (una consulta y su respuesta).
  */
 function elegirModo(pregunta: string): ModoAsistente {
   const texto = pregunta.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[¿?¡!.,]/g, " ").trim()
-  if (PIDE_ANALISIS.test(texto)) return "profundo"
+  if (!ES_GUIA_SIMPLE.test(texto) && PIDE_ANALISIS.test(texto)) return "profundo"
   if (ES_CORTA.test(texto) || texto.split(/\s+/).length <= 2) return "rapido"
   return "equilibrado"
+}
+
+function esSaludoSimple(pregunta: string): boolean {
+  const texto = pregunta.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[¿?¡!.,]/g, " ").trim()
+  return ES_SALUDO.test(texto)
+}
+
+/** 2 o 3 chips de seguimiento relevantes a las herramientas recién usadas (sin turno extra de IA). */
+function sugerirSeguimientos(historial: ReadonlyArray<{ name: string }>): string[] {
+  if (!historial.length) return []
+  const nombres = new Set(historial.map(h => h.name))
+  const chips: string[] = []
+  const agregar = (...items: string[]) => {
+    for (const item of items) {
+      if (chips.length < 3 && !chips.includes(item)) chips.push(item)
+    }
+  }
+  if (nombres.has("resumen_mi_dia")) {
+    agregar("¿Qué tarjetas Kanban tengo vencidas?", "Hallazgos vencidos de Safe Walk", "Próximos cumpleaños")
+  }
+  if (nombres.has("resumen_capacitacion") || nombres.has("diagnosticar_capacitacion")) {
+    agregar("Compara capacitación de este mes vs el pasado", "Exportar cumplimiento de capacitación a Excel", "Redactar aviso al jefe del área con más pendientes")
+  }
+  if (nombres.has("consultar_curso")) {
+    agregar("Armar grupos para impartir este curso", "Exportar pendientes de este curso a Excel")
+  }
+  if (nombres.has("buscar_empleado") || nombres.has("historial_empleado") || nombres.has("explicar_persona")) {
+    agregar("¿Qué cursos le faltan a esta persona?", "Ver incidencias de esta persona")
+  }
+  if (nombres.has("resumen_seguridad") || nombres.has("consultar_hallazgos")) {
+    agregar("Hallazgos sin evidencia de cierre", "Tendencia semanal de Safe Walk", "Descargar reporte semanal de Safe Walk")
+  }
+  if (nombres.has("cumplimiento_evaluaciones") || nombres.has("resumen_evaluaciones")) {
+    agregar("Redactar recordatorio a evaluadores atrasados", "Exportar cumplimiento de evaluaciones a Excel")
+  }
+  if (nombres.has("consultar_ausentismo") || nombres.has("consultar_candidatos") || nombres.has("consultar_vacantes")) {
+    agregar("Compara contrataciones de este mes vs el pasado", "Ver vacantes por cubrir")
+  }
+  if (nombres.has("resumen_kanban") || nombres.has("consultar_kanban")) {
+    agregar("Dame el resumen de mi día", "Crear un recordatorio nuevo")
+  }
+  return chips
 }
 
 type MotivoSinRespuesta = "sin_tema" | "herramienta_fallo" | "sin_respuesta"
@@ -199,6 +250,7 @@ async function autenticarUsuario(): Promise<{
   userId: string
   role: AppRole
   displayName: string | null
+  preferencias: PreferenciasAsistente
 } | Response> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -222,7 +274,7 @@ async function autenticarUsuario(): Promise<{
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, display_name")
+    .select("role, display_name, theme_preferences")
     .eq("user_id", user.id)
     .order("created_at", { ascending: true })
     .limit(1)
@@ -233,7 +285,10 @@ async function autenticarUsuario(): Promise<{
     return Response.json({ error: AVISOS.sinAcceso }, { status: 403 })
   }
 
-  return { supabase, userId: user.id, role, displayName: profile?.display_name ?? null }
+  const themePrefs = (profile?.theme_preferences ?? null) as { asistente?: unknown } | null
+  const preferencias = normalizarPreferenciasAsistente(themePrefs?.asistente)
+
+  return { supabase, userId: user.id, role, displayName: profile?.display_name ?? null, preferencias }
 }
 
 // 504: el modelo no empezó a responder a tiempo (esperarPrimerDato).
@@ -273,7 +328,10 @@ export async function POST(request: Request) {
   }
 
   const ultimaPregunta = parsed.data.messages.filter(m => m.role === "user").at(-1)?.content ?? ""
-  const modo = parsed.data.mode ?? elegirModo(ultimaPregunta)
+  const tieneImagen = Boolean(parsed.data.imagen)
+  const modoPreferido = auth.preferencias.modo !== "auto" ? auth.preferencias.modo : undefined
+  const modoBase = parsed.data.mode ?? (esSaludoSimple(ultimaPregunta) && !tieneImagen ? "rapido" : modoPreferido ?? elegirModo(ultimaPregunta))
+  const modo: ModoAsistente = tieneImagen && modoBase === "rapido" ? "equilibrado" : modoBase
   const envModel = process.env.GEMINI_MODEL?.trim()
   const candidatos = envModel
     ? [envModel, ...CANDIDATOS_POR_MODO[modo].filter(m => m !== envModel)]
@@ -285,25 +343,38 @@ export async function POST(request: Request) {
     .map(m => m.content)
     .join(" ")
 
+  // Saludos puros no necesitan declaraciones de herramientas (ahorra tokens y responde al instante).
+  const textoTema = `${consultaReciente} ${parsed.data.pantalla.join(" ")}`
+  const toolDeclarations = esSaludoSimple(ultimaPregunta) && !tieneImagen
+    ? []
+    : herramientasParaRol(auth.role, textoTema, parsed.data.pathname)
   const systemPrompt = construirSystemPrompt({
     role: auth.role,
     pathname: parsed.data.pathname,
     displayName: auth.displayName,
     consulta: consultaReciente,
     pantalla: parsed.data.pantalla,
+    herramientasActivas: new Set(toolDeclarations.map(t => t.name)),
+    preferencias: auth.preferencias,
   })
-  // Solo las herramientas del tema de la pregunta, de lo que tiene abierto y de la pantalla.
-  const textoTema = `${consultaReciente} ${parsed.data.pantalla.join(" ")}`
-  const toolDeclarations = herramientasParaRol(auth.role, textoTema, parsed.data.pathname)
   // Una pregunta de datos sin tema que la cubra (los saludos van en modo rápido y no cuentan).
   if (modo !== "rapido" && !herramientasDelTema(textoTema, parsed.data.pathname)) {
     anotarSinRespuesta(auth.supabase, ultimaPregunta, parsed.data.pathname, "sin_tema")
   }
   const anotarFalla = (detalle: string) => anotarSinRespuesta(auth.supabase, ultimaPregunta, parsed.data.pathname, "sin_respuesta", detalle)
-  const baseConversation: GeminiContent[] = parsed.data.messages.map(msg => ({
-    role: msg.role === "assistant" ? "model" : "user",
-    parts: [{ text: msg.content }],
-  }))
+  const baseConversation: GeminiContent[] = parsed.data.messages.map((msg, idx, arr) => {
+    const esUltimoUsuario = idx === arr.length - 1 && msg.role === "user" && Boolean(parsed.data.imagen)
+    const parts: GeminiPart[] = [{ text: msg.content }]
+    if (esUltimoUsuario && parsed.data.imagen) {
+      parts.push({
+        inline_data: {
+          mime_type: parsed.data.imagen.mimeType,
+          data: parsed.data.imagen.data,
+        },
+      })
+    }
+    return { role: msg.role === "assistant" ? "model" : "user", parts }
+  })
   const contents: GeminiContent[] = [...baseConversation]
   const historialHerramientas: Array<{ name: string; response: Record<string, unknown> }> = []
 
@@ -433,38 +504,6 @@ export async function POST(request: Request) {
     return res ?? new Response(null, { status: 502 })
   }
 
-  // Primer turno: verifica errores HTTP antes de abrir la respuesta en streaming al navegador.
-  let firstUpstream: Response
-  try {
-    firstUpstream = await abrirStream(contents)
-  } catch (cause) {
-    if (request.signal.aborted) return new Response(null, { status: 499 })
-    console.error("[asistente] Error de conexión con Gemini:", cause)
-    anotarFalla("Sin conexión con el modelo")
-    return Response.json({ error: AVISOS.sinRespuesta }, { status: 502 })
-  }
-
-  if (!firstUpstream.ok || !firstUpstream.body) {
-    let motivo = ""
-    try {
-      const errText = await firstUpstream.text()
-      const errJson = JSON.parse(errText) as { error?: { message?: string } }
-      motivo = errJson.error?.message?.trim() || errText.slice(0, 180)
-    } catch {
-      // Sin cuerpo legible.
-    }
-    console.error(`[asistente] Gemini HTTP ${firstUpstream.status}:`, motivo)
-    anotarFalla(`Modelo respondió ${firstUpstream.status}`)
-    const status = firstUpstream.status === 429 ? 429 : 502
-    // El motivo técnico queda en los registros; a la persona solo le llega una frase corta.
-    const detail = firstUpstream.status === 429
-      ? AVISOS.saturado
-      : firstUpstream.status === 504
-        ? AVISOS.lento
-        : AVISOS.sinRespuesta
-    return Response.json({ error: detail }, { status })
-  }
-
   const decoder = new TextDecoder()
   const encoder = new TextEncoder()
 
@@ -529,7 +568,43 @@ export async function POST(request: Request) {
     async start(controller) {
       const widgets: WidgetsAsistente = {}
       try {
-        let currentUpstream: Response = firstUpstream
+        // Abre el flujo de inmediato para mostrar estado vivo desde el milisegundo 0.
+        if (toolDeclarations.length > 0) {
+          controller.enqueue(encoder.encode(`\u001f${JSON.stringify({ label: modo === "profundo" ? "Analizando tu pregunta" : "Pensando" })}\u001f`))
+        }
+
+        let currentUpstream: Response
+        try {
+          currentUpstream = await abrirStream(contents)
+        } catch (cause) {
+          if (request.signal.aborted) return
+          console.error("[asistente] Error de conexión con Gemini:", cause)
+          anotarFalla("Sin conexión con el modelo")
+          controller.enqueue(encoder.encode(`\u001f${JSON.stringify({ error: AVISOS.sinRespuesta, status: 502 })}\u001f`))
+          return
+        }
+
+        if (!currentUpstream.ok || !currentUpstream.body) {
+          let motivo = ""
+          try {
+            const errText = await currentUpstream.text()
+            const errJson = JSON.parse(errText) as { error?: { message?: string } }
+            motivo = errJson.error?.message?.trim() || errText.slice(0, 180)
+          } catch {
+            // Sin cuerpo legible.
+          }
+          console.error(`[asistente] Gemini HTTP ${currentUpstream.status}:`, motivo)
+          anotarFalla(`Modelo respondió ${currentUpstream.status}`)
+          const status = currentUpstream.status === 429 ? 429 : 502
+          const detail = currentUpstream.status === 429
+            ? AVISOS.saturado
+            : currentUpstream.status === 504
+              ? AVISOS.lento
+              : AVISOS.sinRespuesta
+          controller.enqueue(encoder.encode(`\u001f${JSON.stringify({ error: detail, status })}\u001f`))
+          return
+        }
+
         for (let ronda = 0; ronda <= MAX_RONDAS_HERRAMIENTAS; ronda++) {
           // Cada consulta se anuncia en cuanto el modelo la pide, no al terminar su turno.
           const pasosEmitidos = new Set<string>()
@@ -593,13 +668,32 @@ export async function POST(request: Request) {
           }
         }
 
+        // Chips de seguimiento solo cuando no hay una tarjeta de Confirmar pendiente de atención.
+        const tieneConfirmacion = Boolean(
+          widgets.confirmaciones?.length ||
+          widgets.recordatorios?.length ||
+          widgets.movimientosKanban?.length ||
+          widgets.cursosEmpleado?.length ||
+          widgets.lockers?.length ||
+          widgets.candidatos?.length ||
+          widgets.ausencias?.length ||
+          widgets.etapas?.length,
+        )
+        if (!tieneConfirmacion && !widgets.autoNavigate) {
+          const chips = sugerirSeguimientos(historialHerramientas)
+          if (chips.length) widgets.seguimientos = chips
+        }
+
         const tieneWidgets =
           Boolean(widgets.autoNavigate) ||
           Boolean(widgets.chart) ||
           Boolean(widgets.actions?.length) ||
           Boolean(widgets.exports?.length) ||
+          Boolean(widgets.seguimientos?.length) ||
           Boolean(widgets.confirmaciones?.length) ||
           Boolean(widgets.recordatorios?.length) ||
+          Boolean(widgets.movimientosKanban?.length) ||
+          Boolean(widgets.cursosEmpleado?.length) ||
           Boolean(widgets.lockers?.length) ||
           Boolean(widgets.candidatos?.length) ||
           Boolean(widgets.ausencias?.length) ||

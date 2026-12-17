@@ -33,11 +33,11 @@ export function KanbanCard({ tarjeta, miembros }: KanbanCardProps) {
       aria-label={tarjeta.titulo}
       className="group relative grid cursor-grab gap-1 p-3 active:cursor-grabbing"
     >
-      {/* El menú ⋮ flota en la esquina; el título le deja su lugar (pr-6). */}
+      {/* El menú ⋯ flota en la esquina; el título le deja su lugar (pr-6). */}
       <KanbanTarjetaMenu tarjeta={tarjeta} className="absolute right-1.5 top-1.5" />
 
       {/* Casi todas son actividades: solo el recordatorio lleva marca, una campana antes del título.
-          Sin menú ⋮ (Reclutamiento), las personas van en esa esquina, junto al título. */}
+          Sin menú ⋯ (Reclutamiento), las personas van en esa esquina, junto al título. */}
       <div className="flex items-start gap-2">
       <button type="button" onClick={() => ver(tarjeta)}
         className={cn(

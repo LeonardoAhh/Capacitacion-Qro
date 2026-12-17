@@ -82,7 +82,7 @@ export function IncidenciasMesResumen({ captura }: { captura: IncidenciasMes }) 
       {/* Rejilla de 12 celdas (11 categorías + total): 2 o 3 columnas, y una sola junto al calendario. */}
       <dl aria-label={`Incidencias de ${formatMes(selectedMonth)}`} className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3 lg:grid-cols-1">
         {INCIDENCIA_CATEGORIES.map(category => (
-          <div key={category} className="flex min-h-(--control-height) min-w-0 items-center justify-between gap-2 bg-card px-3 py-2 sm:gap-3 sm:px-4">
+          <div key={category} className="flex min-h-(--control-height) min-w-0 items-center justify-between gap-2 bg-(--card-surface) px-3 py-2 sm:gap-3 sm:px-4">
             <dt className="min-w-0 truncate text-label-sm text-foreground">{CATEGORY_META[category].shortLabel}</dt>
             <dd className={values[category] ? "text-foreground" : "text-muted-foreground"}>{values[category]}</dd>
           </div>

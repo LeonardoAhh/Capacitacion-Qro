@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { MessagesSquare, SquarePen, X } from "lucide-react"
+import { MessagesSquare, SlidersHorizontal, SquarePen, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { FrogMascotState } from "@/components/ui/ai-agent-mascot"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
@@ -36,6 +36,7 @@ export function AsistenteEncabezado({
   hayConversaciones = false,
   viendoConversaciones = false,
   onConversaciones,
+  onPersonalizar,
 }: {
   nombre: string
   mascotState: FrogMascotState
@@ -48,6 +49,7 @@ export function AsistenteEncabezado({
   hayConversaciones?: boolean
   viendoConversaciones?: boolean
   onConversaciones?: () => void
+  onPersonalizar?: () => void
 }) {
   return (
     <header className="flex shrink-0 items-center gap-2">
@@ -76,6 +78,11 @@ export function AsistenteEncabezado({
         {tieneMensajes && !viendoConversaciones && (
           <BotonEncabezado label="Nueva consulta" onClick={onNueva}>
             <SquarePen className="size-3.5" aria-hidden="true" />
+          </BotonEncabezado>
+        )}
+        {onPersonalizar && (
+          <BotonEncabezado label="Personalizar asistente" onClick={onPersonalizar}>
+            <SlidersHorizontal className="size-3.5" aria-hidden="true" />
           </BotonEncabezado>
         )}
         {desktop && (

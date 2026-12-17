@@ -70,8 +70,7 @@ export function QuickActions({ workspace }: { workspace: WorkspaceId }) {
   const cerrarDialogo = useCallback(() => setDialogo(null), [])
   const desktop = useMediaQuery(DESKTOP_QUERY)
 
-  // Laboratorio usa el menú de Capacitación, así que también sus acciones.
-  const capacitacion = workspace === "training" || workspace === "lab"
+  const capacitacion = workspace === "training"
   const nuevoEmpleado = capacitacion && canEdit
   const incidencias = capacitacion && canCapturePlantilla
   const asignarCursos = capacitacion && canEdit
@@ -141,7 +140,7 @@ export function QuickActions({ workspace }: { workspace: WorkspaceId }) {
         <>
           <Tooltip>
             <TooltipTrigger asChild>
-              <TapMenu.Trigger size="icon-sm-label" aria-label="Acciones rápidas" aria-keyshortcuts="N"><span>Acciones</span></TapMenu.Trigger>
+              <TapMenu.Trigger size="icon-sm-label" className="h-7 w-7 gap-1.5 text-body-sm font-normal lg:w-auto lg:px-2.5 [&_svg]:size-3.5" aria-label="Acciones rápidas" aria-keyshortcuts="N"><span>Acciones</span></TapMenu.Trigger>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="flex items-center gap-2">Acciones rápidas<Kbd>N</Kbd></TooltipContent>
           </Tooltip>

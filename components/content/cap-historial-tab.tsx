@@ -9,7 +9,7 @@ import {
   ClipboardList,
   LayoutList,
   Clock,
-  EllipsisVertical,
+  Ellipsis,
   FolderOpen,
   IdCard,
   LayoutGrid,
@@ -343,7 +343,7 @@ export function CapHistorialTab({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" aria-label={`Más opciones para ${nombrePropio(emp.nombre)}`}>
-                <EllipsisVertical aria-hidden="true" />
+                <Ellipsis aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">

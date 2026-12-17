@@ -5,7 +5,7 @@ import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, useMemo, type ReactNode } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Building2, EllipsisVertical, Pencil, Plus } from "lucide-react"
+import { Building2, Ellipsis, Pencil, Plus } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -182,7 +182,7 @@ export function CapPositionsTab({
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" aria-label={`Más opciones para ${nombrePropio(pos.name)}`}>
-                              <EllipsisVertical aria-hidden="true" />
+                              <Ellipsis aria-hidden="true" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">

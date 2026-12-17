@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { FrogMascotState } from "@/components/ui/ai-agent-mascot"
-import type { MensajeAsistente, WidgetsAsistente } from "@/lib/asistente/conocimiento"
+import type { AdjuntoImagenAsistente, MensajeAsistente, WidgetsAsistente } from "@/lib/asistente/conocimiento"
 import { analizarFlujo } from "@/lib/asistente/flujo"
 import { contextoPantalla } from "@/lib/asistente/contexto-pantalla"
 import {
@@ -133,7 +133,7 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
 
 
   /** Pide la respuesta a la última pregunta de `history` y la pinta en vivo. */
-  const responder = useCallback(async (history: MensajeAsistente[]) => {
+  const responder = useCallback(async (history: MensajeAsistente[], imagen?: AdjuntoImagenAsistente) => {
     if (busy || !userId || history[history.length - 1]?.role !== "user") return
 
     limpiarCelebracion()
@@ -163,6 +163,7 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
           pathname,
           // Lo que tiene abierto (mes, área, candidato…): el asistente entiende "este" o "aquí".
           pantalla: contextoPantalla(),
+          ...(imagen ? { imagen: { data: imagen.data, mimeType: imagen.mimeType } } : {}),
           messages: history.slice(-CONTEXTO_MENSAJES).map(({ role, content }) => ({ role, content })),
         }),
         signal: controller.signal,
@@ -211,7 +212,13 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
         )
       }
 
-      const { text: rawFinalText, steps: finalSteps, widgetsRaw } = analizarFlujo(rawBuffer)
+      const { text: rawFinalText, steps: finalSteps, widgetsRaw, error: streamError, statusCode } = analizarFlujo(rawBuffer)
+      if (streamError && !rawFinalText.trim()) {
+        quitarRespuesta()
+        setError(streamError)
+        setMascotState(statusCode === 429 ? "limit" : "idle")
+        return
+      }
       const finalText = rawFinalText.trim()
       const elapsedSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000))
       let widgets: WidgetsAsistente | undefined
@@ -268,10 +275,16 @@ export function useConversacion({ userId, pathname, onAutoNavigate }: {
     }
   }, [actualizarMensajes, busy, celebrar, onAutoNavigate, pathname, userId])
 
-  const enviar = useCallback((rawText: string) => {
-    const text = rawText.trim()
+  const enviar = useCallback((rawText: string, imagen?: AdjuntoImagenAsistente) => {
+    const text = rawText.trim() || (imagen ? "Analiza esta imagen y dime qué datos ves." : "")
     if (!text) return
-    void responder([...messages, { id: nuevoIdMensaje(), role: "user", content: text }])
+    const msg: MensajeAsistente = {
+      id: nuevoIdMensaje(),
+      role: "user",
+      content: text,
+      ...(imagen ? { imagen: { preview: imagen.preview, nombre: imagen.nombre } } : {}),
+    }
+    void responder([...messages, msg], imagen)
   }, [messages, responder])
 
   /** Hasta la última pregunta, sin las respuestas que le siguen (detenidas o con error). */

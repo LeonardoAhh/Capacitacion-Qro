@@ -7,6 +7,7 @@ import { FichaLateral } from "@/components/content/ficha-lateral"
 import { SaveStatus } from "@/components/ui/save-status"
 import { hoyISO } from "@/lib/fechas"
 import { useAutosave } from "@/lib/hooks/useAutosave"
+import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 import { etapaDe, validarCandidato, type Candidato, type DatosCandidato } from "@/lib/reclutamiento/candidatos"
 import type { Reclutador } from "@/lib/reclutamiento/reclutadores"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
@@ -56,6 +57,12 @@ export function CandidatoPanel({ candidato, candidatos, reclutadores, open, onCl
 
   const c = mostrado
   const etapa = c ? etapaDe(c.etapa) : null
+  useContextoAsistente("ficha-candidato", {
+    "Candidato abierto": open && candidato ? nombrePropio(candidato.nombre) : null,
+    "Puesto del candidato": open && candidato ? candidato.puesto : null,
+    "Etapa del candidato": open && candidato ? etapaDe(candidato.etapa).label : null,
+    "Cita del candidato": open && candidato ? candidato.fecha_cita : null,
+  })
   const reclutador = c ? reclutadores.find(r => r.id === c.reclutador_id) ?? null : null
   const pase = usePaseEntrevista(c, reclutador, open && vista === "pase")
   const titulo = vista === "ficha" ? (c ? nombrePropio(c.nombre) : "") : TITULOS[vista]

@@ -10,7 +10,7 @@
 export type FontSize = "small" | "medium" | "large"
 /** auto: compacta solo en escritorio con poca altura (globals.css, variante `dense`). */
 export type ContrastMode = "default" | "strong"
-export type FontFamily = "sofia" | "bricolage" | "system"
+export type FontFamily = "plex" | "source" | "system"
 export type LightPreset = "graphite" | "slate"
 export type DarkPreset = "graphite" | "obsidian"
 export type AccentTone = "blue" | "violet" | "amber" | "graphite" | "navidad"
@@ -20,7 +20,7 @@ export function isContrastMode(value: string | null): value is ContrastMode {
 }
 
 export function isFontFamily(value: string | null): value is FontFamily {
-  return value === "sofia" || value === "bricolage" || value === "system"
+  return value === "plex" || value === "source" || value === "system"
 }
 
 export function isLightPreset(value: string | null): value is LightPreset {
@@ -50,8 +50,8 @@ export const CONTRAST_LABELS: Record<ContrastMode, string> = {
 }
 
 export const FONT_FAMILY_LABELS: Record<FontFamily, string> = {
-  sofia: "Sofia Sans",
-  bricolage: "Bricolage Grotesque",
+  plex: "IBM Plex Sans",
+  source: "Source Sans 3",
   system: "Sistema",
 }
 
@@ -172,7 +172,7 @@ export function buildThemeBootstrapScript(): string {
   var c=localStorage.getItem(k.contrast);
   if(c==="strong"||(c===null&&window.matchMedia("(prefers-contrast: more)").matches))d.classList.add("contrast-strong");
   var ff=localStorage.getItem(k.fontFamily);
-  if(ff==="manrope")ff="bricolage";if(ff==="bricolage"||ff==="system")d.setAttribute("data-font",ff);
+  if(ff==="bricolage"||ff==="manrope")ff="source";else if(ff==="sofia")ff="plex";if(ff==="source"||ff==="system")d.setAttribute("data-font",ff);
   var f=localStorage.getItem(k.fontSize);
   if(f&&fs[f])d.style.setProperty("--font-base-size",fs[f]);
   localStorage.removeItem(k.density);localStorage.removeItem(k.legacyDensity);

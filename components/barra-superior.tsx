@@ -67,7 +67,7 @@ function MenuCuenta() {
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label={etiqueta} className="shrink-0">
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={etiqueta} className="size-7 shrink-0">
               {/* La foto o Avvvatar del perfil (Ajustes > Perfil); sin avatar, el ícono de persona. */}
               <UserAvatar
                 src={profile?.avatar}
@@ -129,13 +129,16 @@ export function BarraSuperior({ workspace, onWorkspaceChange, searchSlotRef, qui
   const directos = [...flat, ...groups.filter(group => group.items.length === 1).map(group => group.items[0])]
   const menus = groups.filter(group => group.items.length > 1)
   const alNavegar = useAlNavegar()
-  // Enlace directo: ícono siempre; el nombre se ve solo en la ruta actual (en las demás, tooltip y lector de pantalla).
+  // Enlace directo: escala compacta de barra (13px, ícono 14px, 28px visual con área táctil de 44px).
   const enlace = (leaf: NavLeaf) => {
     const activo = leaf.href === activeHref
     const boton = (
-      <Button asChild variant="ghost" size={activo ? "sm" : "icon-sm"} className={cn("shrink-0", activo ? ELEGIDO : "text-muted-foreground")}>
+      <Button asChild variant="ghost" size={activo ? "xs" : "icon-sm"} className={cn(
+        "shrink-0 [&_svg]:size-3.5",
+        activo ? cn("gap-1.5 px-2.5", ELEGIDO) : "size-7 text-muted-foreground",
+      )}>
         <Link href={leaf.href} aria-current={activo ? "page" : undefined} onNavigate={event => alNavegar(event, leaf.href)}>
-          <LinkPendingIcon icon={leaf.icon} className="size-4" />
+          <LinkPendingIcon icon={leaf.icon} className="size-3.5" />
           <span className={activo ? undefined : "sr-only"}>{leaf.label}</span>
         </Link>
       </Button>
@@ -157,7 +160,7 @@ export function BarraSuperior({ workspace, onWorkspaceChange, searchSlotRef, qui
         <div className="flex max-w-(--workspace-sidebar-width) shrink-0">
           <WorkspaceBrand workspace={workspace} onWorkspaceChange={onWorkspaceChange} compacta />
         </div>
-        <span aria-hidden="true" className="mx-1 h-4 w-px shrink-0 bg-border" />
+        <span aria-hidden="true" className="mx-1 h-3.5 w-px shrink-0 bg-border" />
 
         {/* shortcut: si las rutas no caben se desplazan de lado; agrupar las sobrantes en "Más" si molesta en monitores chicos.
             overflow-y-hidden: el área de toque de 44px de los botones sobresale de la barra y sacaba un scroll vertical. */}
@@ -169,10 +172,13 @@ export function BarraSuperior({ workspace, onWorkspaceChange, searchSlotRef, qui
             return (
               <DropdownMenu key={group.label} modal={false}>
                 <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="ghost" size="sm" className={cn("shrink-0 gap-1", actual ? ELEGIDO : "text-muted-foreground")}>
+                  <Button type="button" variant="ghost" size="xs" className={cn(
+                    "shrink-0 gap-1.5 px-2.5 [&_svg]:size-3.5",
+                    actual ? ELEGIDO : "font-normal text-muted-foreground",
+                  )}>
                     {actual?.label ?? group.label}
                     {actual && <span className="sr-only">, en {group.label}, página actual</span>}
-                    <ChevronDown className="size-4" aria-hidden="true" />
+                    <ChevronDown className="size-3.5" aria-hidden="true" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">
@@ -196,7 +202,7 @@ export function BarraSuperior({ workspace, onWorkspaceChange, searchSlotRef, qui
 
         {/* Herramientas de la página (búsqueda) | de todo el sistema, como en el header. */}
         <div ref={searchSlotRef} {...{ [BUSQUEDA_COMPACTA_ATTR]: "" }} className="peer flex min-w-0 shrink items-center" />
-        <span aria-hidden="true" className="mx-1 h-4 w-px shrink-0 bg-border peer-empty:hidden" />
+        <span aria-hidden="true" className="mx-1 h-3.5 w-px shrink-0 bg-border peer-empty:hidden" />
         {quickActions}
         <BotonAsistente soloIcono />
         <MenuCuenta />

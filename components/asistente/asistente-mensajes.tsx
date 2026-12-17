@@ -1,6 +1,7 @@
 "use client"
 
 import { AnimatePresence, motion } from "framer-motion"
+import { CornerDownRight } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
 import { MOTION } from "@/lib/motion"
 import type { MensajeAsistente } from "@/lib/asistente/conocimiento"
@@ -10,7 +11,10 @@ import { PieRespuesta } from "./asistente-pie"
 import { AsistentePregunta } from "./asistente-pregunta"
 import { AsistenteTexto } from "./asistente-texto"
 import { GraficaRespuesta } from "./asistente-widgets"
-import { ConfirmacionAusencia, ConfirmacionCandidato, ConfirmacionEtapa, ConfirmacionLocker, ConfirmacionRecordatorio, ConfirmacionRegistro } from "./asistente-confirmacion"
+import {
+  ConfirmacionAusencia, ConfirmacionCandidato, ConfirmacionCursoEmpleado, ConfirmacionEtapa,
+  ConfirmacionLocker, ConfirmacionMovimientoKanban, ConfirmacionRecordatorio, ConfirmacionRegistro,
+} from "./asistente-confirmacion"
 
 /**
  * Hilo de la conversación: preguntas en burbuja suave y respuestas directas sobre la superficie.
@@ -23,12 +27,14 @@ export function AsistenteMensajes({
   onNavigate,
   onRegenerar,
   onEditar,
+  onPreguntar,
 }: {
   messages: readonly MensajeAsistente[]
   streaming: boolean
   onNavigate: (href: string) => void
   onRegenerar: () => void
   onEditar: (id: string, texto: string) => void
+  onPreguntar?: (texto: string) => void
 }) {
   const reduced = useAppReducedMotion()
   const ultimaPregunta = [...messages].reverse().find(m => m.role === "user")?.id
@@ -58,6 +64,7 @@ export function AsistenteMensajes({
               {isUser ? (
                 <AsistentePregunta
                   texto={msg.content}
+                  imagen={msg.imagen}
                   onEditar={!streaming && msg.id === ultimaPregunta ? texto => onEditar(msg.id, texto) : undefined}
                 />
               ) : (
@@ -74,6 +81,12 @@ export function AsistenteMensajes({
                   ))}
                   {!msg.stopped && !enCurso && msg.widgets?.recordatorios?.map(propuesta => (
                     <ConfirmacionRecordatorio key={propuesta.id} propuesta={propuesta} />
+                  ))}
+                  {!msg.stopped && !enCurso && msg.widgets?.movimientosKanban?.map(propuesta => (
+                    <ConfirmacionMovimientoKanban key={propuesta.id} propuesta={propuesta} />
+                  ))}
+                  {!msg.stopped && !enCurso && msg.widgets?.cursosEmpleado?.map(propuesta => (
+                    <ConfirmacionCursoEmpleado key={propuesta.id} propuesta={propuesta} />
                   ))}
                   {!msg.stopped && !enCurso && msg.widgets?.lockers?.map(propuesta => (
                     <ConfirmacionLocker key={propuesta.id} propuesta={propuesta} />
@@ -96,6 +109,21 @@ export function AsistenteMensajes({
                       onNavigate={onNavigate}
                       onRegenerar={regenerar}
                     />
+                  )}
+                  {isLast && !enCurso && !msg.stopped && onPreguntar && Boolean(msg.widgets?.seguimientos?.length) && (
+                    <div className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Sugerencias de seguimiento">
+                      {msg.widgets!.seguimientos!.map(chip => (
+                        <button
+                          key={chip}
+                          type="button"
+                          onClick={() => onPreguntar(chip)}
+                          className="inline-flex min-h-7 items-center gap-1.5 rounded-md border border-border bg-(--card-surface) px-2.5 py-1 text-left text-body-sm text-muted-foreground transition-colors duration-(--motion-fast-duration) hover:border-input hover:bg-row-hover hover:text-foreground"
+                        >
+                          <CornerDownRight className="size-3.5 shrink-0 text-primary-text" aria-hidden="true" />
+                          <span>{chip}</span>
+                        </button>
+                      ))}
+                    </div>
                   )}
                 </div>
               )}

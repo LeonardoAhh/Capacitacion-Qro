@@ -89,7 +89,14 @@ export const sumarDiasIso = (iso: string, dias: number) => {
 const TAM_PAGINA = 1000
 const PAGINAS_EN_PARALELO = 4
 
-export async function leerTodas<T>(
+/**
+ * Caché por petición (clave: instancia de SupabaseClient de ese request). Deduplica lecturas
+ * repetidas de la misma tabla+columnas entre herramientas en paralelo o en varias rondas; al
+ * terminar la petición el cliente se libera y nunca se mezclan sesiones ni se sirve nada viejo.
+ */
+const cacheLectura = new WeakMap<SupabaseClient, Map<string, Promise<unknown[]>>>()
+
+async function leerTodasSinCache<T>(
   supabase: SupabaseClient,
   table: string,
   columns: string,
@@ -111,4 +118,30 @@ export async function leerTodas<T>(
     for (const filas of lote) rows.push(...filas)
     if (lote.some(filas => filas.length < TAM_PAGINA)) return rows
   }
+}
+
+export async function leerTodas<T>(
+  supabase: SupabaseClient,
+  table: string,
+  columns: string,
+  filtro?: (query: ReturnType<SupabaseClient["from"]>) => unknown,
+): Promise<T[]> {
+  if (filtro) return leerTodasSinCache<T>(supabase, table, columns, filtro)
+  let mapa = cacheLectura.get(supabase)
+  if (!mapa) {
+    mapa = new Map()
+    cacheLectura.set(supabase, mapa)
+  }
+  const clave = `${table}|${columns.replace(/\s+/g, " ").trim()}`
+  let promesa = mapa.get(clave) as Promise<T[]> | undefined
+  if (!promesa) {
+    promesa = leerTodasSinCache<T>(supabase, table, columns).catch(cause => {
+      mapa?.delete(clave)
+      throw cause
+    })
+    mapa.set(clave, promesa)
+  }
+  const filas = await promesa
+  // Copia superficial para que un .sort() en una herramienta no altere la copia de otra.
+  return [...filas]
 }

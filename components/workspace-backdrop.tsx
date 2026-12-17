@@ -20,8 +20,8 @@ export function WorkspaceBackdrop({
 }) {
   return (
     <div className={cn("relative isolate min-h-dvh w-full flex-1 bg-background text-foreground md:min-h-0", className)}>
-      {/* Mismo radio que la bandeja y las tarjetas (rounded-xl = --radius-card); la regla y el cajetín se recortan en las esquinas. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-3 overflow-hidden rounded-xl border border-border sm:inset-6">
+      {/* Mismo margen (--workspace-stage-gap) y radio (rounded-xl = --radius-card) que la bandeja de header + main. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-(--workspace-stage-gap) overflow-hidden rounded-xl border border-border">
         <div className="absolute inset-x-0 top-0 hidden h-1.5 sm:block" style={{ backgroundImage: `repeating-linear-gradient(to right, ${REGLA})` }} />
         <div className="absolute inset-y-0 left-0 hidden w-1.5 sm:block" style={{ backgroundImage: `repeating-linear-gradient(to bottom, ${REGLA})` }} />
         <div className="absolute bottom-0 right-0 hidden border-l border-t border-border px-3 py-1.5 sm:block">

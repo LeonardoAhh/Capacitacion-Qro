@@ -2,8 +2,9 @@
 import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
+import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 import { useMemo, useState } from "react"
-import { BadgeCheck, BadgeAlert, CircleDot, Clock, Clock3, EllipsisVertical, FileText, MapPin, PenLine } from "lucide-react"
+import { BadgeCheck, BadgeAlert, CircleDot, Clock, Clock3, Ellipsis, FileText, MapPin, PenLine } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card, CardHeader } from "@/components/ui/card"
 import { EmployeeCell } from "@/components/ui/employee-cell"
@@ -90,7 +91,7 @@ function EmployeeStatus({ employee }: { employee: EmpleadoCumplimiento }) {
 const textoFirma = (firmas: FirmasPorRol) => firmas.rh ? "Firmada por RH" : estaFirmada(firmas) ? "Firmada" : ""
 
 /**
- * Detalle debajo del estado. Quien edita ve firma y físico en el menú ⋮ de la fila; en solo lectura
+ * Detalle debajo del estado. Quien edita ve firma y físico en el menú ⋯ de la fila; en solo lectura
  * no hay menú y van aquí. La calificación va en su columna.
  */
 function statusDetail(employee: EmpleadoCumplimiento, firmas: FirmasPorRol, isReadOnly: boolean): string {
@@ -118,7 +119,7 @@ function AccionesEmpleado({ employee, saving, firma, puedeFirmar, onFirmar, onMa
     <DropdownMenu onOpenChange={open => { if (!open) setConfirmarManual(false) }}>
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="ghost" size="icon" disabled={saving} aria-label={`Acciones para ${nombrePropio(employee.nombre)}`}>
-          <EllipsisVertical aria-hidden="true" />
+          <Ellipsis aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -189,6 +190,11 @@ export default function DesempenoCumplimientoContent() {
 
   // Departamento elegido; si los filtros lo dejan vacío, el primero con resultados.
   const active = visibleGroups.find((group) => group.departamento === departamento) ?? visibleGroups[0] ?? null
+  useContextoAsistente("cumplimiento", {
+    "Periodo de evaluaciones": periodo || null,
+    "Modalidad de evaluaciones": mode === "semestrales" ? "Semestrales" : "Nuevo ingreso",
+    "Departamento seleccionado": active?.departamento ?? null,
+  })
   const filtersActive = Boolean(search.trim() || filters.length > 0)
 
   // Orden por estado y paginación; cada departamento, modalidad o filtro vuelve a la primera página.

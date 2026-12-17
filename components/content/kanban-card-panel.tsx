@@ -5,18 +5,31 @@ import { Trash2 } from "lucide-react"
 import { ModalBody, ModalFooter } from "@/components/ui/responsive-shell"
 import { SaveStatus } from "@/components/ui/save-status"
 import { useAutosave } from "@/lib/hooks/useAutosave"
+import { useContextoAsistente } from "@/lib/asistente/contexto-pantalla"
 import {
   normalizarTarjeta, validarTarjeta,
   type DatosTarjeta, type KanbanMiembro, type KanbanTarjeta, type KanbanTipo,
 } from "@/lib/kanban"
 import { FichaLateral } from "./ficha-lateral"
 import { KanbanContenidoFields, KanbanSeguimientoFields } from "./kanban-card-dialog"
-import { formDe } from "./kanban-card-record"
 import { KanbanBloqueo } from "./kanban-meta"
 
+const formDe = (tarjeta: KanbanTarjeta): DatosTarjeta => ({
+  tipo: tarjeta.tipo,
+  estado: tarjeta.estado,
+  prioridad: tarjeta.prioridad,
+  responsable_id: tarjeta.responsable_id,
+  titulo: tarjeta.titulo,
+  descripcion: tarjeta.descripcion,
+  fecha_inicio: tarjeta.fecha_inicio,
+  fecha_limite: tarjeta.fecha_limite,
+  repeticion: tarjeta.repeticion,
+  colaboradores: tarjeta.colaboradores,
+})
+
 /**
- * Prueba (Kanban de Reclutamiento): la ficha de la tarjeta en FichaLateral en lugar de RecordDialog,
- * como en Candidatos. Otra tarjeta la cambia sin cerrarla; lo pendiente de la anterior se guarda antes.
+ * Ficha lateral de tarjeta (FichaLateral): abre directo en sus campos (contenido y seguimiento
+ * juntos) con autoguardado. Cambiar a otra tarjeta guarda lo pendiente de la anterior sin cerrar.
  */
 export function KanbanCardPanel({ tarjeta, open, miembros, tipos, onClose, onSave, onDelete }: {
   tarjeta: KanbanTarjeta | null
@@ -54,6 +67,12 @@ export function KanbanCardPanel({ tarjeta, open, miembros, tipos, onClose, onSav
   useEffect(() => () => { void flush() }, [flush])
 
   const t = mostrada
+  useContextoAsistente("ficha-kanban", {
+    "Tarjeta Kanban abierta": open && tarjeta ? tarjeta.titulo : null,
+    "Estado de la tarjeta": open && tarjeta ? tarjeta.estado : null,
+    "Prioridad de la tarjeta": open && tarjeta ? tarjeta.prioridad : null,
+    "Fecha límite de la tarjeta": open && tarjeta ? tarjeta.fecha_limite : null,
+  })
   function update<K extends keyof DatosTarjeta>(field: K, value: DatosTarjeta[K]) {
     if (!t || !form) return
     const next = { ...form, [field]: value }

@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react"
 import {
-  BellRing, BriefcaseBusiness, CalendarDays, CircleSlash, EllipsisVertical, Flag, ListChecks, ListTodo, Pencil,
+  BellRing, BriefcaseBusiness, CalendarDays, CircleSlash, Ellipsis, Flag, ListChecks, ListTodo, Pencil,
 } from "lucide-react"
 import { UserAvatar } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -110,10 +110,10 @@ export function KanbanPersonas({ tarjeta, miembros }: { tarjeta: KanbanTarjeta; 
   return (
     <span className="flex shrink-0 items-center -space-x-1.5">
       {personas.slice(0, MAX_AVATARES).map(persona => (
-        <KanbanAvatar key={persona.id} miembro={persona.miembro} rol={persona.rol} className="ring-2 ring-card" />
+        <KanbanAvatar key={persona.id} miembro={persona.miembro} rol={persona.rol} className="ring-2 ring-(--card-surface)" />
       ))}
       {ocultas.length > 0 && (
-        <Pista texto={ocultas.map(persona => persona.miembro.nombre).join(", ")}><span className={cn(AVATAR, "ring-2 ring-card")}>
+        <Pista texto={ocultas.map(persona => persona.miembro.nombre).join(", ")}><span className={cn(AVATAR, "ring-2 ring-(--card-surface)")}>
           <span aria-hidden="true">+{ocultas.length}</span>
           <span className="sr-only">Colaboran también: {ocultas.map(persona => persona.miembro.nombre).join(", ")}</span>
         </span></Pista>
@@ -137,7 +137,7 @@ export function KanbanBloqueo({ tarjeta }: { tarjeta: KanbanTarjeta }) {
 export interface KanbanAcciones {
   /** Abre la ficha: vista previa, edición y eliminar. */
   ver: (tarjeta: KanbanTarjeta) => void
-  /** Sin ellas (tablero de Reclutamiento) las tarjetas no llevan menú ⋮: el título ya abre la ficha. */
+  /** Sin ellas (tablero de Reclutamiento) las tarjetas no llevan menú ⋯: el título ya abre la ficha. */
   bloquear?: (tarjeta: KanbanTarjeta) => void
   desbloquear?: (tarjeta: KanbanTarjeta) => void
   /** Tarjeta recién eliminada: muestra el aviso y cae antes de salir del tablero. */
@@ -156,7 +156,7 @@ export function useKanbanAcciones(): KanbanAcciones {
   return acciones
 }
 
-/** Menú ⋮: Editar (la ficha, que también elimina) y bloqueo. Para cambiar de columna se arrastra. */
+/** Menú ⋯: Editar (la ficha, que también elimina) y bloqueo. Para cambiar de columna se arrastra. */
 export function KanbanTarjetaMenu({ tarjeta, className }: { tarjeta: KanbanTarjeta; className?: string }) {
   const { ver, bloquear, desbloquear } = useKanbanAcciones()
   const concluida = tarjeta.estado === "concluido"
@@ -166,7 +166,7 @@ export function KanbanTarjetaMenu({ tarjeta, className }: { tarjeta: KanbanTarje
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="ghost" size="xs" className={cn("px-1", className)}
           aria-label={`Acciones para ${tarjeta.titulo}`}>
-          <EllipsisVertical aria-hidden="true" />
+          <Ellipsis aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
