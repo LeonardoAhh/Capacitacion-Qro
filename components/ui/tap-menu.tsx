@@ -169,7 +169,7 @@ const TapMenuContent = React.forwardRef<
         align={align}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
-        className={cn("tap-menu-content z-50 flex w-max min-w-56 max-w-72 flex-col gap-1.5 outline-none", className)}
+        className={cn("tap-menu-content z-(--z-superpuesto) flex w-max min-w-56 max-w-72 flex-col gap-1.5 outline-none", className)}
         onKeyDown={elegirPorTecla}
         {...props}
       >

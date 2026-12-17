@@ -55,7 +55,7 @@ export function ModalBody({ className, bodyClassName, flush = false, children }:
 
 export function ModalHeader({ title, kicker, subtitle, step, aside, onClose }: ModalHeaderProps) {
   return (
-    <DialogHeader className="sticky top-0 z-10 mb-0 flex-row items-center justify-between gap-4 border-b bg-card px-(--card-padding) py-1 text-left">
+    <DialogHeader className="sticky top-0 z-10 mb-0 min-h-(--workspace-header-height) flex-row items-center justify-between gap-4 border-b bg-card px-(--card-padding) py-1 text-left">
       <div className="flex-1 min-w-0">
         {kicker && <p className="text-body-sm text-muted-foreground">{kicker}</p>}
         <h2 className="break-words text-heading-md text-foreground">{title}</h2>
@@ -71,7 +71,7 @@ export function ModalHeader({ title, kicker, subtitle, step, aside, onClose }: M
       {aside}
       {onClose && (
         <DialogClose asChild>
-          <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label="Cerrar modal">
+          <Button type="button" variant="ghost" size="icon-sm" className="shrink-0" aria-label="Cerrar modal">
             <X aria-hidden="true" />
           </Button>
         </DialogClose>

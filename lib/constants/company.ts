@@ -10,3 +10,5 @@ export const COMPANY_PHONES = "55-63-26-5881 y 2-40-95-39 Ext. 300"
 
 // Marca del workspace (AGENTS.md §3.6): encabezado de la barra lateral.
 export const APP_NAME = "Capacitación"
+/** Zona horaria de la planta: fechas de "hoy", cumpleaños y el asistente. */
+export const APP_TIME_ZONE = "America/Mexico_City"

@@ -17,6 +17,7 @@ import {
   type Empleado,
 } from "./capacitacion-base"
 import { buscarCursos, cursosParecidos } from "./cursos"
+import { PLANTILLA_PATH, PLAN_ANUAL_PATH } from "@/lib/workspace-paths"
 
 /**
  * Análisis y planeación de capacitación: eficacia de los cursos, inducción de nuevos ingresos,
@@ -42,7 +43,7 @@ const eficaciaCursos: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, HOME_PATH) || canAccessRoute(role, "/plantilla"),
+  allowed: role => canAccessRoute(role, HOME_PATH) || canAccessRoute(role, PLANTILLA_PATH),
   execute: async (args, { supabase }) => {
     const anio = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : null
     const depFiltro = typeof args.departamento === "string" ? normalizar(args.departamento) : ""
@@ -130,7 +131,7 @@ const induccionNuevosIngresos: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, "/plantilla"),
+  allowed: role => canAccessRoute(role, PLANTILLA_PATH),
   execute: async (args, { supabase }) => {
     const dias = typeof args.dias === "number" ? Math.min(180, Math.max(7, Math.round(args.dias))) : 60
     const depFiltro = typeof args.departamento === "string" ? normalizar(args.departamento) : ""
@@ -246,7 +247,7 @@ const armarGruposCurso: ToolDefinition = {
       required: ["curso"],
     },
   },
-  allowed: role => canAccessRoute(role, "/plantilla"),
+  allowed: role => canAccessRoute(role, PLANTILLA_PATH),
   execute: async (args, { supabase }) => {
     const curso = typeof args.curso === "string" ? args.curso.trim() : ""
     if (!curso) return { error: "Indica el curso." }
@@ -284,7 +285,7 @@ const sugerirProgramacion: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, "/plan-anual"),
+  allowed: role => canAccessRoute(role, PLAN_ANUAL_PATH),
   execute: async (args, { supabase }) => {
     const hoy = fechaHoyIso()
     const siguiente = Number(hoy.slice(5, 7)) === 12

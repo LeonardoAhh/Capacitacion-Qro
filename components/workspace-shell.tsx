@@ -19,7 +19,7 @@ import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { AppTransition } from "@/components/app-transition"
 import { useActiveWorkspace } from "@/lib/hooks/useActiveWorkspace"
 import { useBarraSuperior } from "@/lib/hooks/useBarraSuperior"
-import { getRouteLabel, LOGIN_PATH, MAIN_CONTENT_ID, type WorkspaceId } from "@/lib/navigation"
+import { getRouteLabel, LOGIN_PATH, MAIN_CONTENT_ID, SIDEBAR_COLLAPSED_ATTR, type WorkspaceId } from "@/lib/navigation"
 import { useSignOut } from "@/components/signout-overlay"
 import { HeaderSearchSlot } from "@/components/ui/header-search"
 import { HeaderTrailContext, type HeaderTrailSetter, type TrailLevel } from "@/components/ui/header-trail"
@@ -81,17 +81,15 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const workspace = storedWorkspace && !workspaces.includes(storedWorkspace)
     ? workspaces[0] ?? "training"
     : storedWorkspace
-  // Prueba de Desarrollador: barra superior en escritorio en lugar de barra lateral y header, en todos sus espacios.
+  // Barra superior en escritorio en lugar de barra lateral y header (todos menos el evaluador).
   const barraSuperior = useBarraSuperior()
   const esSubpagina = Boolean(headerParents?.length) || trailOrdenado.some(nivel => nivel.volver)
-  const {
-    showMobileSidebar,
-    setShowMobileSidebar,
-    openMobileSidebar,
-    isSidebarCollapsed,
-    toggleSidebar,
-    isSidebarReady,
-  } = useSidebar({ allowToggle: !isEvaluador && !barraSuperior, forzarOculta: barraSuperior })
+  const { showMobileSidebar, setShowMobileSidebar, openMobileSidebar } = useSidebar()
+  // Sin barra lateral en escritorio: lo lee el aviso de versión (update-banner) para salir como toast.
+  useEffect(() => {
+    document.documentElement.toggleAttribute(SIDEBAR_COLLAPSED_ATTR, barraSuperior)
+    return () => document.documentElement.removeAttribute(SIDEBAR_COLLAPSED_ATTR)
+  }, [barraSuperior])
   const allowed = canAccess(pathname ?? "")
 
   const handleWorkspaceChange = async (nextWorkspace: WorkspaceId) => {
@@ -161,9 +159,6 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
         <Sidebar
           showMobileSidebar={showMobileSidebar}
           setShowMobileSidebar={setShowMobileSidebar}
-          // El evaluador no tiene header en escritorio (sin control para mostrarla): su barra siempre se ve.
-          isCollapsed={isSidebarCollapsed && !isEvaluador}
-          isReady={isSidebarReady}
           workspace={workspace}
           onWorkspaceChange={handleWorkspaceChange}
           showStatus={isEvaluador}
@@ -180,19 +175,13 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
             />
           )}
           <Header
-            className={barraSuperior ? "md:hidden" : undefined}
-            sinAvisos={barraSuperior}
             title={headerTitle}
             parents={headerParents}
             trail={trailOrdenado}
             showMobileSidebar={showMobileSidebar}
             onOpenSidebar={openMobileSidebar}
-            sidebarCollapsed={isSidebarCollapsed}
-            onToggleSidebar={toggleSidebar}
             mobileOnly={isEvaluador}
             searchSlotRef={barraSuperior && desktop ? undefined : setSearchSlot}
-            // Acciones es solo de escritorio: con barra superior las pone ella (una sola, para que N abra un menú).
-            quickActions={barraSuperior ? undefined : <QuickActions workspace={workspace} />}
           />
           <div className="workspace-stage relative isolate">
             {/* Detrás de todo lo de main: en móvil fija a la pantalla, que es la que hace scroll. */}

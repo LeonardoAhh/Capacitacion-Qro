@@ -31,7 +31,7 @@ const DrawerOverlay = React.forwardRef<
   <DrawerPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-[var(--overlay-scrim)]",
+      "fixed inset-0 z-(--z-superpuesto) bg-[var(--overlay-scrim)]",
       className
     )}
     {...props}
@@ -90,7 +90,7 @@ const DrawerContent = React.forwardRef<
         ref={ref}
         className={cn(
           // Posicionamiento base
-          "fixed inset-x-0 bottom-0 z-50",
+          "fixed inset-x-0 bottom-0 z-(--z-superpuesto)",
           // Altura máxima: nunca sube más allá del safe-area-top
           // Cuando el teclado está visible, usa visualViewport height
           "flex flex-col",

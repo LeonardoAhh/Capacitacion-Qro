@@ -27,17 +27,20 @@
     /* rounded-xl sigue al radio de tarjeta (--radius-card): un solo lugar para cambiarlo. */
     --radius-xl: var(--radius-card);
 
-    /* Escala tipográfica (de mayor a menor), 6 tamaños y 3 pesos (400 texto, 500 etiquetas, 600 títulos):
+    /* Escala tipográfica (de mayor a menor), 5 tamaños y 3 pesos (400 texto, 500 etiquetas, 600 títulos):
        heading-xl 32 · heading-lg 24 · heading-md 20 · label-sm / body-md 15 · eyebrow / body-sm 13 (piso de
        13px). body-lg 16 existe solo para campos de formulario en celular: iOS hace zoom en campos de menos de 16px.
-       Tracking pensado para Sofia Sans: negativo leve solo en titulares; texto y etiquetas en 0. */
-    --text-heading-xl: 2rem;
-    --text-heading-xl--line-height: 2.5rem;
+       Tracking pensado para Sofia Sans: negativo leve solo en titulares; texto y etiquetas en 0.
+       heading-xl y heading-lg son fluidos (clamp): crecen suave del celular (≈25 / 20px) al escritorio
+       (32 / 24px desde ~850px de ancho); su alto de línea va sin unidad para seguir al tamaño.
+       El texto de cuerpo queda fijo para que tablas y formularios no cambien de densidad. */
+    --text-heading-xl: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+    --text-heading-xl--line-height: 1.25;
     --text-heading-xl--letter-spacing: -0.015em;
     --text-heading-xl--font-weight: 600;
 
-    --text-heading-lg: 1.5rem;
-    --text-heading-lg--line-height: 2rem;
+    --text-heading-lg: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+    --text-heading-lg--line-height: 1.3333;
     --text-heading-lg--letter-spacing: -0.01em;
     --text-heading-lg--font-weight: 600;
 
@@ -51,8 +54,9 @@
     --text-label-sm--letter-spacing: 0;
     --text-label-sm--font-weight: 500;
 
-    /* Piso de 13px (AGENTS.md §3.2) aunque se elija texto Pequeño. */
-    --text-eyebrow: max(0.75rem, 12px);
+    /* Mismo tamaño que body-sm (13px, piso aunque se elija texto Pequeño); se distingue por peso 500
+       y, en mayúsculas, por la separación de 0.05em. */
+    --text-eyebrow: max(0.8125rem, 13px);
     --text-eyebrow--line-height: 1.125rem;
     --text-eyebrow--font-weight: 500;
 
@@ -74,7 +78,8 @@
     :root {
         /* Theme overrides & scales */
         --font-print: "Inter Print", Arial, sans-serif;
-        --font-base-size: 16px;
+        /* % del tamaño de letra del navegador (Ajustes › Apariencia lo cambia: lib/theme/constants.ts). */
+        --font-base-size: 100%;
         --workspace-inset: 1rem;
         --workspace-sidebar-width: 14rem;
         /* Movimiento de layout (barra lateral, alto de modales): la misma curva de la app. */
@@ -96,12 +101,14 @@
         /* Aperturas y cierres de superficies (diálogos, acordeón, avisos). */
         --motion-base-duration: 200ms;
         /*
-         * Capas por encima del contenido, de menor a mayor. Menús, popovers y tooltips usan z-50.
+         * Capas por encima del contenido, de menor a mayor. Menús, popovers, diálogos y tooltips usan superpuesto.
          * aviso: estado de conexión · capa: avisos (toasts), imagen ampliada y enlace "Saltar al contenido" ·
          * transicion: pantalla de carga entre login y workspace · mantenimiento: vista de mantenimiento.
          */
         /* flotante: elementos fijos bajo los menús (velo de acciones rápidas, indicador de mantenimiento). */
         --z-flotante: 40;
+        /* superpuesto: menús, popovers, diálogos, tooltips y el aviso de nueva versión. */
+        --z-superpuesto: 50;
         --z-aviso: 60;
         --z-capa: 100;
         --z-transicion: 200;
@@ -119,8 +126,8 @@
         --dialog-max-height: 80dvh;
         --dialog-tall-max-height: 88dvh;
         --assistant-panel-width: 30rem;
-        /* Planta: header y main son una bandeja de trabajo apenas hundida, medio tono bajo la barra
-           lateral: se separan sin cortar. Sale del fondo del tema para seguir a los presets de Apariencia. */
+        /* Planta: header y main son una bandeja de trabajo apenas hundida, medio tono bajo el fondo de
+           la ventana: se separan sin cortar. Sale del fondo del tema para seguir a los presets de Apariencia. */
         --workspace-tray: color-mix(in srgb, hsl(var(--background)) 97%, hsl(var(--foreground)));
         --workspace-tray-shadow: inset 0 1px 2px hsl(var(--foreground) / 0.05);
         /* Separación compacta de la bandeja (header + main) con la ventana: 8px. */
@@ -143,7 +150,7 @@
         --table-cell-padding-x: 1rem;
         /* Filas de dos líneas (nombre + detalle) compactas: el texto ya da la altura. */
         --table-cell-padding-y: 0.625rem;
-        /* Relleno de Card: 16px en todos los tamaños y densidades, el mismo ritmo que el resto de la página. */
+        /* Relleno de Card (y modales, fichas, avisos vacíos): 16px; 24px desde xl, abajo. */
         --card-padding: 1rem;
         /* Aire entre el header y el contenido (y al final): 16px en todos los tamaños, lo mismo que
            separa las secciones de una página; lo más compacto sin que la página se vea apretada arriba. */
@@ -265,6 +272,18 @@
     @media (min-width: 64rem) {
         :root {
             --workspace-inset: 1.5rem;
+        }
+    }
+
+    /* Monitores grandes: con el contenido a todo lo ancho, las tarjetas respiran con 24px.
+       En densidad compacta se quedan en 16px. Las tablas usan su propio relleno de celda. */
+    @media (min-width: 80rem) {
+        :root {
+            --card-padding: 1.5rem;
+
+            @variant dense {
+                --card-padding: 1rem;
+            }
         }
     }
 
@@ -484,26 +503,53 @@
         --primary-text: 345 88% 80%;
     }
 
-    /* Contraste alto (Ajustes › Apariencia): refuerza texto secundario y bordes sobre cualquier preset. */
-    /* Un punto intermedio entre Normal y el máximo: más visible sin que los bordes pesen. */
+    /* Contraste alto (Ajustes › Apariencia, o "aumentar contraste" del sistema la primera vez): cada tema
+       conserva su tono. Texto más oscuro, bordes a 3:1 sobre la tarjeta (se ven con reflejo) y rellenos
+       de selección y hover más marcados (--muted, --secondary; --row-hover sale de ellos). */
     :root.contrast-strong:not(.dark) {
         --foreground: 210 25% 6%;
         --card-foreground: 210 25% 6%;
         --popover-foreground: 210 25% 6%;
         --secondary-foreground: 210 25% 6%;
         --muted-foreground: 210 10% 20%;
-        --border: 210 12% 62%;
+        --secondary: 210 10% 80%;
+        --muted: 210 12% 85%;
+        --border: 210 12% 58%;
         --sidebar-border: var(--border);
         --input: 210 8% 38%;
     }
+    :root.contrast-strong:not(.dark)[data-light-preset="slate"] {
+        --foreground: 222 24% 7%;
+        --card-foreground: 222 24% 7%;
+        --popover-foreground: 222 24% 7%;
+        --secondary-foreground: 222 24% 7%;
+        --muted-foreground: 218 14% 22%;
+        --secondary: 215 18% 81%;
+        --muted: 215 20% 86%;
+        --border: 215 16% 58%;
+        --input: 216 12% 38%;
+    }
     :root.dark.contrast-strong {
+        --foreground: 220 3% 95%;
+        --card-foreground: 220 3% 95%;
+        --popover-foreground: 220 3% 95%;
+        --secondary-foreground: 220 3% 95%;
+        --muted-foreground: 220 2% 80%;
+        --secondary: 220 2% 23%;
+        --muted: 220 2% 19%;
+        --border: 220 2% 41%;
+        --sidebar-border: var(--border);
+        --input: 220 2% 52%;
+    }
+    :root.dark.contrast-strong[data-dark-preset="obsidian"] {
         --foreground: 0 0% 95%;
         --card-foreground: 0 0% 95%;
         --popover-foreground: 0 0% 95%;
         --secondary-foreground: 0 0% 95%;
         --muted-foreground: 0 0% 80%;
-        --border: 0 0% 36%;
-        --sidebar-border: 0 0% 36%;
+        --secondary: 0 0% 21%;
+        --muted: 0 0% 17%;
+        --border: 0 0% 40%;
         --input: 0 0% 52%;
     }
 
@@ -787,21 +833,10 @@ body {
         margin: var(--workspace-stage-gap) var(--workspace-stage-gap) var(--workspace-stage-gap) 0;
     }
 
-    /* La marca baja lo mismo que el header dentro de la bandeja (margen + borde): quedan en la misma línea. */
-    .workspace-shell[data-layout="app"]:not([data-desktop-header="none"]) .workspace-sidebar-brand {
-        margin-top: calc(var(--workspace-stage-gap) + 1px);
-    }
-
-    /* Barra cerrada: la bandeja también se separa a la izquierda. Antes de hidratar lo dice el
-       atributo de <html> (script previo), para que el margen no salte al cargar. */
-    .workspace-shell[data-layout="app"]:has(.workspace-sidebar[data-collapsed="true"]) .workspace-frame,
-    html[data-sidebar-collapsed] .workspace-shell[data-layout="app"]:not([data-desktop-header="none"]) .workspace-frame {
+    /* Sin barra lateral (barra superior): la bandeja se separa también a la izquierda, igual que en
+       los demás lados. Con barra lateral (evaluador) la toca de lado. */
+    .workspace-shell[data-layout="app"]:not(:has(.workspace-sidebar)) .workspace-frame {
         margin-left: var(--workspace-stage-gap);
-    }
-
-    /* El margen acompaña al ancho de la barra, con su misma curva; al cargar no se anima. */
-    .workspace-shell[data-layout="app"]:has(.workspace-sidebar[data-ready]) .workspace-frame {
-        transition: margin-left var(--motion-layout-duration) var(--motion-ease-out);
     }
 
     /* Pantallas de transición y login a pantalla completa sin marco ni margen exterior. */
@@ -873,38 +908,15 @@ body {
         }
     }
 
+    /* Barra lateral de escritorio (solo la vista del evaluador): fija, siempre abierta. */
     .workspace-sidebar {
         width: var(--workspace-sidebar-width);
         height: 100%;
         min-height: 0;
         flex: none;
         overflow: hidden;
-        /* Abrir: el ancho se desliza sin rebote (un rebote haría temblar header y main) y el
-           contenido aparece cuando ya hay espacio para él. */
-        transition: width var(--motion-layout-duration) var(--motion-ease-out),
-            opacity var(--motion-base-duration) var(--motion-ease-out) calc(var(--motion-layout-duration) / 3);
     }
 
-    /* Cerrar: el contenido se desvanece primero y rápido, sin esperar al ancho. */
-    .workspace-sidebar[data-collapsed="true"] {
-        width: 0;
-        opacity: 0;
-        transition: width var(--motion-layout-duration) var(--motion-ease-out),
-            opacity var(--motion-fast-duration) var(--motion-ease-out);
-    }
-
-    /* Antes de leer la preferencia no se anima; el estado inicial sale del script previo a hidratar.
-       Las vistas sin header (evaluador) siempre muestran la barra. */
-    .workspace-sidebar:not([data-ready]) {
-        transition: none;
-    }
-
-    html[data-sidebar-collapsed] .workspace-shell:not([data-desktop-header="none"]) .workspace-sidebar:not([data-ready]) {
-        width: 0;
-        opacity: 0;
-    }
-
-    /* El contenido conserva su ancho mientras la barra se anima: se recorta, no se reacomoda. */
     .workspace-sidebar-inner {
         display: flex;
         width: var(--workspace-sidebar-width);
@@ -912,13 +924,6 @@ body {
         min-height: 0;
         flex: none;
         flex-direction: column;
-    }
-}
-
-@media (min-width: 48rem) and (prefers-reduced-motion: reduce) {
-    .workspace-sidebar,
-    .workspace-shell[data-layout="app"]:has(.workspace-sidebar[data-ready]) .workspace-frame {
-        transition: none;
     }
 }
 
@@ -1228,7 +1233,7 @@ li a:focus-visible {
     font-size: max(16px, 1rem);
 }
 
-/* Scrollbar: todo, Select incluido, usa la píldora global (::-webkit-scrollbar más abajo). */
+/* Scrollbar: todo, Select incluido, usa la barra global (::-webkit-scrollbar más abajo). */
 /* Radix oculta la barra del Select (la reemplaza con flechas que desplazan al pasar el mouse);
    sin esas flechas, la lista muestra la píldora como el resto de menús. `auto` deshace el `none`
    de Radix sin apagar la píldora en Chrome y Edge. */
@@ -1446,7 +1451,7 @@ td [data-slot="badge"]:not([data-solid]) {
  */
 .app-update-banner {
     position: fixed;
-    z-index: 50;
+    z-index: var(--z-superpuesto);
     top: calc(env(safe-area-inset-top, 0px) + var(--notice-edge));
     left: var(--notice-edge);
     right: var(--notice-edge);
@@ -1954,62 +1959,45 @@ td [data-slot="badge"]:not([data-solid]) {
     scroll-behavior: auto !important;
 }
 
-/* Barra de scroll de toda la app con el diseño del riel del asistente (asistente-scroll-rail.tsx):
-   carril de puntos tenues y la posición como una marca azul corta (4×12px). Es la barra nativa
-   pintada, así que conserva clic, arrastre y rueda del navegador. */
+/* Barra de scroll de toda la app: fina, neutra y proporcional (su largo dice cuánto contenido hay).
+   Es la barra nativa pintada, así que conserva clic, arrastre y rueda. Carril transparente; la
+   píldora mide 4px a la vista (bordes transparentes de 4px en un carril de 12px) y crece a 8px al
+   pasar el mouse para atinarle fácil. Gris en reposo, más oscura al pasar y color de texto al
+   arrastrar: el color de la app se queda para acciones y selección. */
 ::-webkit-scrollbar {
     width: 12px;
     height: 12px;
 }
 
-/* Puntos de 3px cada 10px al 60% del color de borde: el riel en reposo es tenue. */
-::-webkit-scrollbar-track {
-    margin: 4px;
-    background-image: radial-gradient(circle, hsl(var(--border) / 0.6) 1.25px, transparent 1.75px);
-    background-size: 12px 10px;
-    background-repeat: repeat-y;
-    background-position: center top;
-}
-
-::-webkit-scrollbar-track:horizontal {
-    background-size: 10px 12px;
-    background-repeat: repeat-x;
-    background-position: left center;
-}
-
+::-webkit-scrollbar-track,
 ::-webkit-scrollbar-corner {
     background: transparent;
 }
 
-/* La píldora nativa mide según el contenido (en listas largas sería una barra azul pesada). Solo
-   se pinta una marca corta en su centro, como el tramo activo del riel; la píldora completa sigue
-   siendo la zona para arrastrar y se ilumina al pasar el mouse para que se note. */
 ::-webkit-scrollbar-thumb {
+    border: 4px solid transparent;
     border-radius: var(--radius-avatar);
-    background-color: transparent;
-    background-image: linear-gradient(hsl(var(--primary) / 0.7), hsl(var(--primary) / 0.7));
-    background-size: 4px 12px;
-    background-repeat: no-repeat;
-    background-position: center;
+    background-clip: padding-box;
+    background-color: hsl(var(--muted-foreground) / 0.35);
 }
 
-::-webkit-scrollbar-thumb:horizontal {
-    background-size: 12px 4px;
+::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background-color: hsl(var(--muted-foreground) / 0.6);
 }
 
-::-webkit-scrollbar-thumb:hover,
 ::-webkit-scrollbar-thumb:active {
-    background-color: hsl(var(--primary) / 0.12);
-    background-image: linear-gradient(hsl(var(--primary)), hsl(var(--primary)));
+    border-width: 2px;
+    background-color: hsl(var(--foreground) / 0.7);
 }
 
-/* Firefox no tiene ::-webkit-scrollbar ni carril con dibujo: barra fina con la píldora azul. Va
-   solo ahí porque en Chrome y Edge `scrollbar-width` desactiva el riel de arriba. */
+/* Firefox no tiene ::-webkit-scrollbar: barra fina con el mismo gris. Va solo ahí porque en Chrome
+   y Edge `scrollbar-width` desactiva los estilos de arriba. */
 @supports not selector(::-webkit-scrollbar) {
     *,
     .ui-select-viewport[data-radix-select-viewport] {
         scrollbar-width: thin;
-        scrollbar-color: hsl(var(--primary) / 0.55) transparent;
+        scrollbar-color: hsl(var(--muted-foreground) / 0.45) transparent;
     }
 }
 

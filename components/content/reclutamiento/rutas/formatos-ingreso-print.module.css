@@ -120,3 +120,72 @@
     font-size: 6.5pt;
     text-align: center;
 }
+
+/* Entrega de locker (RG-REC-039): logo, datos en tabla, condiciones a) a n), observaciones y dos firmas. */
+.logo {
+    width: 34mm;
+    height: 14mm;
+    object-fit: cover;
+    object-position: 50% 39%;
+}
+
+.locker {
+    margin-top: 6mm;
+}
+
+.locker th,
+.locker td {
+    font-size: 8pt;
+    text-align: left;
+}
+
+.locker th {
+    text-align: center;
+    background: none;
+}
+
+.locker tbody tr:nth-child(even) {
+    background: none;
+}
+
+.lockerIntro {
+    margin: 5mm 0 0;
+    text-align: justify;
+}
+
+.condiciones {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6mm;
+    margin: 3mm 0 0;
+    padding-left: 10mm;
+    list-style: lower-alpha;
+    text-align: justify;
+}
+
+/* a) en vez de a., como en el papel. */
+.condiciones li::marker {
+    content: counter(list-item, lower-alpha) ") ";
+}
+
+.observaciones {
+    height: 40mm;
+    margin-top: 10mm;
+    padding: 1.5mm;
+    border: 0.5pt solid #000;
+    text-align: center;
+}
+
+.firmas {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 28mm;
+    text-align: center;
+}
+
+.firmas p {
+    width: 60mm;
+    margin: 0;
+    padding-top: 1.5mm;
+    border-top: 0.5pt solid #000;
+}

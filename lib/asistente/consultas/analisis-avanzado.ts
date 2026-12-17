@@ -3,7 +3,7 @@ import "server-only"
 import { canAccessRoute } from "@/lib/constants/roles"
 import { clavePuesto } from "@/lib/catalogos/organizacion"
 import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
-import { SAFETY_INDICATORS_PATH } from "@/lib/workspace-paths"
+import { DNC_PATH, EXAMENES_PATH, PLAN_ANUAL_PATH, PLANTILLA_PATH, PROMOCIONES_PATH, SAFETY_INDICATORS_PATH } from "@/lib/workspace-paths"
 import {
   agregarAccion,
   APROBADO_MIN,
@@ -54,7 +54,7 @@ export const herramientasAnalisisAvanzado: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, "/promociones"),
+    allowed: role => canAccessRoute(role, PROMOCIONES_PATH),
     execute: async (args, ctx) => {
       const { supabase } = ctx
       const depFiltro = typeof args.departamento === "string" ? normalizar(args.departamento) : ""
@@ -204,7 +204,7 @@ export const herramientasAnalisisAvanzado: readonly ToolDefinition[] = [
 
       const aptos = evaluados.filter(e => e.estado === "apto")
       const pendienteExamen = evaluados.filter(e => e.estado === "pendiente_examen")
-      agregarAccion(ctx, "Abrir Categorías", "/promociones")
+      agregarAccion(ctx, "Abrir Categorías", PROMOCIONES_PATH)
 
       return {
         alcance: depFiltro ? args.departamento : "Todos los departamentos",
@@ -318,7 +318,7 @@ export const herramientasAnalisisAvanzado: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, "/dnc") || canAccessRoute(role, "/plan-anual"),
+    allowed: role => canAccessRoute(role, DNC_PATH) || canAccessRoute(role, PLAN_ANUAL_PATH),
     execute: async (args, ctx) => {
       const { supabase } = ctx
       const anio = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : new Date().getFullYear()
@@ -373,8 +373,8 @@ export const herramientasAnalisisAvanzado: readonly ToolDefinition[] = [
       const porDepto = new Map<string, number>()
       for (const f of faltantes) porDepto.set(f.departamento, (porDepto.get(f.departamento) ?? 0) + 1)
 
-      agregarAccion(ctx, "Abrir Plan Anual", "/plan-anual")
-      agregarAccion(ctx, "Abrir DNC", "/dnc")
+      agregarAccion(ctx, "Abrir Plan Anual", PLAN_ANUAL_PATH)
+      agregarAccion(ctx, "Abrir DNC", DNC_PATH)
 
       return {
         anio,
@@ -401,7 +401,7 @@ export const herramientasAnalisisAvanzado: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, "/examenes"),
+    allowed: role => canAccessRoute(role, EXAMENES_PATH),
     execute: async (args, ctx) => {
       const { supabase } = ctx
       const depFiltro = typeof args.departamento === "string" ? normalizar(args.departamento) : ""
@@ -442,8 +442,8 @@ export const herramientasAnalisisAvanzado: readonly ToolDefinition[] = [
       }
 
       brechas.sort((a, b) => b.faltan - a.faltan)
-      agregarAccion(ctx, "Abrir Banco de preguntas", "/examenes?tab=banco")
-      agregarAccion(ctx, "Abrir Reglas de exámenes", "/examenes?tab=reglas")
+      agregarAccion(ctx, "Abrir Banco de preguntas", `${EXAMENES_PATH}?tab=banco`)
+      agregarAccion(ctx, "Abrir Reglas de exámenes", `${EXAMENES_PATH}?tab=reglas`)
 
       return {
         alcance: depFiltro ? args.departamento : "Todos los departamentos",
@@ -471,7 +471,7 @@ export const herramientasAnalisisAvanzado: readonly ToolDefinition[] = [
         required: ["departamentos"],
       },
     },
-    allowed: role => canAccessRoute(role, "/plantilla") || canAccessRoute(role, HOME_PATH),
+    allowed: role => canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, HOME_PATH),
     execute: async (args, ctx) => {
       const { meta_capacitacion: metaCapacitacion } = await leerMetas(ctx.supabase)
       const { supabase, role } = ctx

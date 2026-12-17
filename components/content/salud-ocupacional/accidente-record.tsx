@@ -75,7 +75,7 @@ export function AccidenteRecord({ accidente, open, onClose, onSave, onDelete }: 
       onClose={close}
       title={`Accidente de ${accidente.colaborador}`}
       status={<SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />}
-      detail={<div className="grid gap-5"><AccidenteHecho form={form} cambiar={cambiar} invalid={Boolean(falta)} /></div>}
+      detail={<div className="grid gap-6 dense:gap-4"><AccidenteHecho form={form} cambiar={cambiar} invalid={Boolean(falta)} /></div>}
       sections={[
         { id: "clasificacion", title: "Clasificación", icon: <ShieldAlert aria-hidden="true" />, content: <AccidenteClasificacion form={form} cambiar={cambiar} /> },
         { id: "atencion", title: "Atención", icon: <HeartPulse aria-hidden="true" />, content: <AccidenteAtencion form={form} cambiar={cambiar} /> },

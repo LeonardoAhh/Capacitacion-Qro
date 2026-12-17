@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from "react"
 import { MOTION } from "@/lib/motion"
 import { cn } from "@/lib/utils"
+import { REDUCED_MOTION_QUERY } from "@/lib/hooks/useMediaQuery"
 
 const SKELETON = "ui-skeleton rounded-md bg-foreground/7"
 
@@ -10,7 +11,7 @@ const SKELETON = "ui-skeleton rounded-md bg-foreground/7"
 const esperando = new WeakSet<Element>()
 
 function movimientoReducido() {
-  return document.documentElement.classList.contains("reduce-motion") || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  return document.documentElement.classList.contains("reduce-motion") || window.matchMedia(REDUCED_MOTION_QUERY).matches
 }
 
 /**

@@ -295,7 +295,7 @@ export function CreateFindingDialog({ open, onOpenChange, onCreate, fromCaptures
       <form id="create-finding-form" onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
         <ModalViews view={isFromCaptures ? "fotos" : `paso-${step}`} direction={direction} focusOnEnter={!isFromCaptures && step !== 1}>
           {isFromCaptures ? (
-            <div className="space-y-5">
+            <div className="space-y-6 dense:space-y-4">
               {captureStrip}
               {titleAndDescriptionFields}
               {deadlineField}

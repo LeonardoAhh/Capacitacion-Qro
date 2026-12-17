@@ -20,7 +20,7 @@ const DialogOverlay = React.forwardRef<
     ref={ref}
     className={cn(
       // Entrada y salida: .ui-scrim en globals.css.
-      "ui-scrim fixed inset-0 z-50 bg-[var(--overlay-scrim)]",
+      "ui-scrim fixed inset-0 z-(--z-superpuesto) bg-[var(--overlay-scrim)]",
       className,
     )}
     {...props}
@@ -62,9 +62,9 @@ const DialogContent = React.forwardRef<
         ref={ref}
         className={cn(
           placement === "full"
-            ? "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background"
+            ? "fixed inset-0 z-(--z-superpuesto) flex flex-col overflow-y-auto bg-background"
             : [
-                "fixed inset-x-0 bottom-0 top-auto z-50 flex w-full max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden ui-floating-surface rounded-t-xl rounded-b-none",
+                "fixed inset-x-0 bottom-0 top-auto z-(--z-superpuesto) flex w-full max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden ui-floating-surface rounded-t-xl rounded-b-none",
                 "max-h-[85dvh]",
                 placement === "bottom"
                   ? "sm:inset-x-auto sm:left-1/2 sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:max-h-(--dialog-max-height)"
@@ -94,7 +94,7 @@ const DialogContent = React.forwardRef<
 
             {/* Botón cerrar */}
             {!hideClose && (
-              <DialogPrimitive.Close className="absolute right-2 top-2 z-50 touch-target flex size-(--control-height) items-center justify-center rounded-md bg-card text-muted-foreground transition-colors hover:bg-row-hover hover:text-foreground disabled:pointer-events-none">
+              <DialogPrimitive.Close className="absolute right-2 top-2 z-(--z-superpuesto) touch-target flex size-(--control-height) items-center justify-center rounded-md bg-card text-muted-foreground transition-colors hover:bg-row-hover hover:text-foreground disabled:pointer-events-none">
                 <X className="size-4" aria-hidden="true" />
                 <span className="sr-only">Cerrar</span>
               </DialogPrimitive.Close>

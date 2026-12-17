@@ -8,7 +8,7 @@ import { useAppReducedMotion } from "@/components/app-transition"
 import type { FrogMascotState } from "@/components/ui/ai-agent-mascot"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
 import { Button } from "@/components/ui/button"
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { SM_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { MOTION, SPRINGS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { KICKER } from "@/components/ui/section-title"
@@ -58,7 +58,7 @@ const LETRA_MS = 14
 export function NovedadAsistente({ onProbar }: { onProbar: (consulta?: string) => void }) {
   const reduced = useAppReducedMotion()
   // En el teléfono la rana va pequeña junto al texto para dejar lugar a las preguntas.
-  const amplio = useMediaQuery("(min-width: 40rem)")
+  const amplio = useMediaQuery(SM_QUERY)
   const [elegido, setElegido] = useState<number | null>(null)
   const [estado, setEstado] = useState<FrogMascotState>("idle")
   const [letras, setLetras] = useState(0)

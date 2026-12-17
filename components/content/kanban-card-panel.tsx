@@ -76,7 +76,7 @@ export function KanbanCardPanel({ tarjeta, open, miembros, tipos, onClose, onSav
           {eliminando ? (
             <p className="text-body-md text-muted-foreground">Se eliminará «{t.titulo}» para todo el equipo. No se puede deshacer.</p>
           ) : (
-            <div className="grid gap-5">
+            <div className="grid gap-6 dense:gap-4">
               {t.estado !== "concluido" && <KanbanBloqueo tarjeta={t} />}
               <div className="grid gap-4">
                 <KanbanContenidoFields form={form} update={update} invalid={Boolean(falta)} tipos={tipos} />

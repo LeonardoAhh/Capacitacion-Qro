@@ -3,9 +3,9 @@ import { FORMATOS_INGRESO, fechaLarga, type EmpleadoIngreso } from "@/lib/reclut
 import { cn } from "@/lib/utils"
 import styles from "./formatos-ingreso-print.module.css"
 
-export type FormatoIngreso = "credencial" | "contratos"
+export type FormatoIngreso = "credencial" | "contratos" | "lockers"
 
-const { credencial: CREDENCIAL, contratos: CONTRATOS } = FORMATOS_INGRESO
+const { credencial: CREDENCIAL, contratos: CONTRATOS, lockers: LOCKERS } = FORMATOS_INGRESO
 
 function enHojas<T>(lista: T[], tamano: number): T[][] {
   return Array.from({ length: Math.ceil(lista.length / tamano) }, (_, i) => lista.slice(i * tamano, (i + 1) * tamano))
@@ -35,8 +35,8 @@ function TablaCredencial({ empleados, renglones, continuacion = false }: { emple
   )
 }
 
-function PieControlado() {
-  return <footer className={styles.footer}><span>{CREDENCIAL.codigo}</span><span>{CREDENCIAL.revision}</span></footer>
+function PieControlado({ codigo, revision }: { codigo: string; revision: string }) {
+  return <footer className={styles.footer}><span>{codigo}</span><span>{revision}</span></footer>
 }
 
 /** Responsiva de credencial (RG-REC-052): texto y 12 firmas en la primera hoja, 30 en las siguientes. */
@@ -52,13 +52,13 @@ function Credencial({ empleados, hoy }: { empleados: EmpleadoIngreso[]; hoy: str
       </div>
       <h2 className={styles.enterados}>{CREDENCIAL.enterados}</h2>
       <TablaCredencial empleados={empleados.slice(0, CREDENCIAL.primeraHoja)} renglones={CREDENCIAL.primeraHoja} />
-      <PieControlado />
+      <PieControlado codigo={CREDENCIAL.codigo} revision={CREDENCIAL.revision} />
     </section>
     {siguientes.map((hoja, i) => (
       <section key={i} className={styles.sheet}>
         <h1 className={styles.title}>{CREDENCIAL.titulo}</h1>
         <TablaCredencial empleados={hoja} renglones={CREDENCIAL.siguientesHojas} continuacion />
-        <PieControlado />
+        <PieControlado codigo={CREDENCIAL.codigo} revision={CREDENCIAL.revision} />
       </section>
     ))}
   </>
@@ -87,6 +87,43 @@ function Contratos({ empleados, semana, hoy }: { empleados: EmpleadoIngreso[]; s
   ))
 }
 
+/** Texto con **partes** en negritas. */
+const conNegritas = (texto: string) => texto.split("**").map((parte, i) => i % 2 ? <strong key={i}>{parte}</strong> : parte)
+
+/** Entrega de locker (RG-REC-039): una hoja por empleado con su locker; la fecha de entrega queda para la baja. */
+function Lockers({ empleados }: { empleados: EmpleadoIngreso[] }) {
+  return empleados.map(e => (
+    <section key={e.numero ?? e.nombre} className={styles.sheet}>
+      <img src="/logo-vino-plastic.png" alt="" className={styles.logo} />
+      <table className={cn(styles.table, styles.locker)}>
+        <colgroup><col style={{ width: "35%" }} /><col style={{ width: "33%" }} /><col style={{ width: "32%" }} /></colgroup>
+        <tbody>
+          <tr><th colSpan={3} scope="colgroup">{LOCKERS.titulo}</th></tr>
+          <tr>
+            <td><strong>NO. DE COLABORADOR:</strong> {e.numero ?? ""}</td>
+            <td><strong>NOMBRE:</strong> {e.nombre}</td>
+            <td><strong>ÁREA:</strong> {e.area ?? ""}</td>
+          </tr>
+          <tr>
+            <td><strong>NO. DE LOCKER:</strong> {e.locker ?? ""}</td>
+            <td><strong>FECHA DE RECIBO:</strong> {formatFechaCorta(e.fecha_ingreso)}</td>
+            <td><strong>FECHA DE ENTREGA:</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <p className={styles.lockerIntro}>{LOCKERS.introduccion} <strong>{LOCKERS.condicionesTitulo}</strong></p>
+      <ol className={styles.condiciones}>
+        {LOCKERS.condiciones.map(condicion => <li key={condicion}>{conNegritas(condicion)}</li>)}
+      </ol>
+      <div className={styles.observaciones}><strong>{LOCKERS.observaciones}</strong></div>
+      <div className={styles.firmas}>
+        {LOCKERS.firmas.map(firma => <p key={firma}>{firma}<br />Nombre y Firma</p>)}
+      </div>
+      <PieControlado codigo={LOCKERS.codigo} revision={LOCKERS.revision} />
+    </section>
+  ))
+}
+
 /** El formato elegido, oculto en pantalla; es lo único que sale al imprimir (.print-area). */
 export function FormatosIngresoPrint({ formato, empleados, semana, hoy }: {
   formato: FormatoIngreso
@@ -98,7 +135,9 @@ export function FormatosIngresoPrint({ formato, empleados, semana, hoy }: {
   return (
     <div className={cn("print-area hidden print:block", styles.root)} aria-hidden="true">
       <style>{"@media print { @page { size: letter portrait; margin: 0; } }"}</style>
-      {formato === "credencial" ? <Credencial empleados={empleados} hoy={hoy} /> : <Contratos empleados={empleados} semana={semana} hoy={hoy} />}
+      {formato === "credencial" ? <Credencial empleados={empleados} hoy={hoy} />
+        : formato === "lockers" ? <Lockers empleados={empleados} />
+        : <Contratos empleados={empleados} semana={semana} hoy={hoy} />}
     </div>
   )
 }

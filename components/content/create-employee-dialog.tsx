@@ -12,6 +12,8 @@ import type { NuevoIngreso } from "@/lib/hooks"
 import { hoyISO } from "@/lib/fechas"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { numeroEmpleadoEnUso } from "@/lib/validations/numero-empleado-en-uso"
+import { ocupanteDeLocker } from "@/components/content/ehs-lockers/lockers-data"
+import { LockerCombobox, useLockersDisponibles } from "@/components/content/ehs-lockers/locker-combobox"
 import type { TallasEmpleado } from "@/lib/hooks/useNuevoIngreso"
 import { EmployeeEditFields, emptyEmployeeForm, faltaEnPaso, PASOS_EMPLEADO, transporteDe, type EditEmployeeForm, type PasoEmpleado } from "./employee-edit-fields"
 import type { TransporteEmpleado } from "@/lib/hooks/useCapacitacion"
@@ -37,6 +39,10 @@ export interface CreateEmployeeDialogProps {
  */
 export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha = false }: CreateEmployeeDialogProps) {
   const [numero, setNumero] = useState("")
+  // Locker que se le entrega (RG-REC-039): obligatorio, de los disponibles en Lockers y Uniformes.
+  const [locker, setLocker] = useState("")
+  const [lockerOcupado, setLockerOcupado] = useState(false)
+  const lockers = useLockersDisponibles(open)
   const [form, setForm] = useState<EditEmployeeForm>(() => emptyEmployeeForm(hoyISO()))
   const [paso, setPaso] = useState<PasoEmpleado>(1)
   // 1: avanza (entra desde la derecha); -1: regresa.
@@ -56,6 +62,8 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
     setWasOpen(open)
     if (open) {
       setNumero("")
+      setLocker("")
+      setLockerOcupado(false)
       setForm(emptyEmployeeForm(hoyISO()))
       setPaso(1)
       setError(null)
@@ -117,6 +125,23 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
   const guardar = async () => {
     const falta = faltaEnPaso(form, 4)
     if (falta) { setError(falta); return }
+    if (!locker) { setLockerOcupado(true); setError("Falta el locker"); return }
+    // Se revisa otra vez al guardar: otra persona pudo asignarlo mientras se capturaba.
+    setChecking(true)
+    try {
+      const ocupante = await ocupanteDeLocker(locker)
+      if (ocupante && ocupante.numero !== numero.trim()) {
+        setLockerOcupado(true)
+        lockers.actualizar(locker)
+        setError(`El locker ${locker} ya es de ${ocupante.nombre}; elige otro`)
+        return
+      }
+    } catch (err) {
+      setError(describeSupabaseError(err, 'No se pudo revisar el locker'))
+      return
+    } finally {
+      setChecking(false)
+    }
     const fi = form.fecha_ingreso
     const registrado = await onCreate({
       numero: numero.trim(),
@@ -139,10 +164,13 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
       email: form.email.trim() || null,
       reclutador_id: form.reclutador_id || null,
       cumple_enviado_year: null,
-    }, transporteDe(form), { talla_playera: form.talla_playera, talla_calzado: form.talla_calzado, genero: form.genero || null })
+    }, transporteDe(form), { talla_playera: form.talla_playera, talla_calzado: form.talla_calzado, genero: form.genero || null, locker })
     if (!registrado) return
     setRegistrados(total => total + 1)
     setNumero("")
+    // El que se acaba de dar ya no está disponible para el siguiente.
+    lockers.actualizar(locker)
+    setLocker("")
     setForm(emptyEmployeeForm(fi))
     setNumeroRepetido(false)
     setDireccion(-1)
@@ -174,6 +202,13 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
                     onValueChange={value => { setNumero(value); setNumeroRepetido(false); setError(null) }} />
                 </Field>
               }
+              lockerField={
+                <Field label="Locker" id="nuevo-empleado-locker" required>
+                  <LockerCombobox id="nuevo-empleado-locker" modal={!enFicha} value={locker || null}
+                    disponibles={lockers.disponibles} error={lockers.error} invalid={lockerOcupado}
+                    onSelect={elegido => { setLocker(elegido); setLockerOcupado(false); setError(null) }} />
+                </Field>
+              }
             />
             <InlineError>{error}</InlineError>
           </div>
@@ -193,7 +228,7 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
           cancelLabel={paso > 1 ? "Atrás" : registrados ? "Cerrar" : undefined}
           onConfirm={paso === 1 ? () => void continuarDatos() : paso === 2 ? continuarPuesto : paso === 3 ? continuarTransporte : () => void guardar()}
           confirmLabel={paso === 4 ? "Guardar" : "Continuar"}
-          saving={paso === 4 ? saving : checking}
+          saving={paso === 4 ? saving || checking : checking}
         />
       )}
     </>

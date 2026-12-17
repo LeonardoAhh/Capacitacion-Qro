@@ -1,4 +1,5 @@
 "use client";
+import { REDUCED_MOTION_QUERY } from "@/lib/hooks/useMediaQuery"
 
 /**
  * @author: @dorianbaffier
@@ -120,7 +121,7 @@ export default function PluckedText({
       return;
     }
 
-    const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mqReduce = window.matchMedia(REDUCED_MOTION_QUERY);
     let reduceMotion =
       mqReduce.matches ||
       document.documentElement.classList.contains("reduce-motion");

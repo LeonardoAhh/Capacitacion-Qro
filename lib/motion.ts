@@ -13,6 +13,12 @@ export const MOTION = {
   base: 0.2,
   /** --motion-layout-duration: anchos y posiciones del layout. */
   layout: 0.28,
+  /** Entradas de presentaciones (novedades, configurar cuenta): más pausadas que la interfaz. Solo JS. */
+  lento: 0.5,
+  /** Indicadores que se repiten (escribiendo, cargando): un ciclo por segundo. Solo JS. */
+  latido: 1,
+  /** Contadores y barras de avance que se llenan al presentarse. Solo JS. */
+  conteo: 1.1,
   /** --motion-ease-out: sale rápido y frena suave. */
   easeOut: [0.22, 1, 0.36, 1] as const,
   /** Para lo que se va: acelera al salir (sin token CSS; solo salidas animadas en JS). */

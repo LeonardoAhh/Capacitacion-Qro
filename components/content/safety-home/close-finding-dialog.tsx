@@ -67,7 +67,7 @@ export function CloseFindingDialog({ fotos, area, findings, onClose, onClosed }:
     <ResponsiveShell open onClose={cerrar} size="md" title="Cerrar hallazgo">
       <ModalHeader title="Cerrar hallazgo" onClose={cerrar} />
       <ModalBody>
-        <form id="close-finding-form" onSubmit={guardar} className="space-y-5">
+        <form id="close-finding-form" onSubmit={guardar} className="space-y-6 dense:space-y-4">
           <p className="text-body-md text-muted-foreground">
             {fotos.length === 1 ? "La foto queda" : `Las ${fotos.length} fotos quedan`} como evidencia de cumplimiento del hallazgo que elijas.
           </p>

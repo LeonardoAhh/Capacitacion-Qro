@@ -5,6 +5,7 @@ import * as THREE from "three"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js"
 import { cn } from "@/lib/utils"
+import { REDUCED_MOTION_QUERY } from "@/lib/hooks/useMediaQuery"
 
 /**
  * Mascota 3D del asistente con estados de actividad (idle, thinking, working, done, limit).
@@ -450,7 +451,7 @@ function mountFrog(canvas: HTMLCanvasElement, initial: FrogOptions): FrogHandle 
   sweat.visible = false
   frog.add(sweat)
 
-  const motion = typeof matchMedia === "undefined" ? null : matchMedia("(prefers-reduced-motion: reduce)")
+  const motion = typeof matchMedia === "undefined" ? null : matchMedia(REDUCED_MOTION_QUERY)
   const start = performance.now() / 1000
   let last = start
   let raf = 0

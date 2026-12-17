@@ -1,4 +1,7 @@
 import { tokenizar } from "./guia-indexada"
+import { CUMPLEANOS_PATH, CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, FORMATOS_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
+import { DESEMPENO } from "@/lib/desempeno/presentation"
+import { ASSIGNMENTS_PATH } from "@/lib/navigation"
 
 /**
  * Herramientas por tema. En cada pregunta el asistente recibe solo las de los temas que tocan la
@@ -20,7 +23,7 @@ const GENERALES = ["navegar_o_sugerir_enlaces", "mostrar_grafica", "preparar_exp
 const TEMAS: readonly Tema[] = [
   {
     id: "plantilla",
-    rutas: ["/plantilla", "/cumpleanos", "/formatos", "/formato-te", "/catalogos"],
+    rutas: [PLANTILLA_PATH, CUMPLEANOS_PATH, FORMATOS_PATH, "/formato-te", "/catalogos"],
     claves: ["plantilla", "empleado", "empleados", "personal", "contrato", "contratos", "prueba", "rg-rec-048", "turno", "turnos", "area", "areas",
       "departamento", "departamentos", "organizacion", "jefe", "cumpleanos", "aniversario", "aniversarios", "incidencia", "incidencias",
       "acta", "actas", "retardo", "retardos", "omision", "incumplimiento", "ficha", "historial", "datos", "revisar", "faltan", "huecos"],
@@ -30,7 +33,7 @@ const TEMAS: readonly Tema[] = [
   },
   {
     id: "capacitacion",
-    rutas: ["/inicio", "/cumplimiento", "/dnc", "/plan-anual"],
+    rutas: ["/inicio", CUMPLIMIENTO_PATH, DNC_PATH, PLAN_ANUAL_PATH],
     claves: ["capacitacion", "curso", "cursos", "puesto", "puestos", "matriz", "aprobo", "aprobaron", "horas",
       "dnc", "necesidad", "plan", "anual", "programar", "grupo", "grupos", "impartir", "induccion", "eficacia", "reprobacion", "auditoria",
       "formato", "it", "categorias"],
@@ -41,7 +44,7 @@ const TEMAS: readonly Tema[] = [
   },
   {
     id: "desempeno",
-    rutas: ["/desempeno", "/pendientes", "/objetivos", "/regularizacion", "/asignaciones"],
+    rutas: [DESEMPENO.routes.home, DESEMPENO.routes.pending, DESEMPENO.routes.objectives, DESEMPENO.routes.late, ASSIGNMENTS_PATH],
     claves: ["desempeno", "evaluacion", "evaluaciones", "evaluar", "evaluador", "evaluadores", "objetivo", "objetivos", "smart",
       "semestral", "semestrales", "compromisos", "compromiso", "firma", "fisico", "atrasado", "atrasados", "30", "60", "80", "nuevo", "ingreso"],
     herramientas: ["consultar_objetivos", "resumen_evaluaciones", "evaluaciones_nuevo_ingreso", "cumplimiento_evaluaciones",
@@ -49,7 +52,7 @@ const TEMAS: readonly Tema[] = [
   },
   {
     id: "promociones",
-    rutas: ["/promociones", "/examenes"],
+    rutas: [PROMOCIONES_PATH, EXAMENES_PATH],
     claves: ["promocion", "promociones", "categoria", "ascenso", "elegible", "elegibles", "examen", "examenes", "preguntas", "banco"],
     herramientas: ["resumen_examenes", "consultar_promociones", "elegibles_promocion", "cobertura_banco_examenes"],
   },

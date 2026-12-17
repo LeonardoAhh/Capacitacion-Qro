@@ -33,7 +33,7 @@ import { CapHistorialTab } from "@/components/content/cap-historial-tab"
 import { IngresoAcciones } from "@/components/content/plantilla/ingreso-acciones"
 import { IngresosSharePage } from "@/components/content/IngresosSharePage"
 import { CargarCursosPage } from "@/components/content/cargar-cursos-page"
-import { PLANTILLA_PATH } from "@/components/content/plantilla-paths"
+import { PLANTILLA_PATH } from "@/lib/workspace-paths"
 import type { TallasEmpleado } from "@/lib/hooks/useNuevoIngreso"
 
 const TAB_STORAGE_KEY = "plantilla:tab"

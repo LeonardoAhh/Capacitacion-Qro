@@ -174,7 +174,7 @@ export function WalkCapture() {
         )}
       </div>
 
-      <section aria-labelledby="walk-capture-fotos" className="space-y-5">
+      <section aria-labelledby="walk-capture-fotos" className="space-y-6 dense:space-y-4">
         <h2 id="walk-capture-fotos" className="sr-only">Fotos del recorrido</h2>
 
         {error ? (

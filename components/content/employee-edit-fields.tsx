@@ -115,7 +115,7 @@ export const PASOS_EMPLEADO: readonly { paso: PasoEmpleado; label: string }[] = 
   { paso: 1, label: "Datos personales" },
   { paso: 2, label: "Puesto" },
   { paso: 3, label: "Transporte" },
-  { paso: 4, label: "Tallas" },
+  { paso: 4, label: "Tallas y locker" },
 ]
 
 /** Primer faltante del paso en el alta, o null si está completo. */
@@ -140,13 +140,15 @@ export function faltaEnPaso(form: EditEmployeeForm, paso: PasoEmpleado): string 
  * el alta, en dos columnas. El jefe directo sale del departamento. En la ficha el número va en el
  * encabezado; el alta lo pasa en `numberField` junto a la fecha de ingreso. `required` marca todo lo
  * que el alta exige (en la ficha, solo el nombre). El alta no muestra el jefe directo
- * (`showJefe={false}`): se asigna igual, por el departamento.
+ * (`showJefe={false}`): se asigna igual, por el departamento. Alta y ficha pasan el locker en
+ * `lockerField`, junto a las tallas: cada una lo guarda a su manera (al guardar o al elegirlo).
  */
-export function EmployeeEditFields({ form, onChange, paso, numberField, required = false, showJefe = true }: {
+export function EmployeeEditFields({ form, onChange, paso, numberField, lockerField, required = false, showJefe = true }: {
   form: EditEmployeeForm
   onChange: (form: EditEmployeeForm) => void
   paso: PasoEmpleado
   numberField?: ReactNode
+  lockerField?: ReactNode
   required?: boolean
   showJefe?: boolean
 }) {
@@ -196,6 +198,7 @@ export function EmployeeEditFields({ form, onChange, paso, numberField, required
             </SelectContent>
           </Select>
         </Field>
+        {lockerField}
         {/* En la ficha (autoguardado) se avisa aquí; el alta lo dice al pulsar Guardar. */}
         {!required && <InlineError className="sm:col-span-2">{faltaEnPaso(form, 4)}</InlineError>}
       </div>

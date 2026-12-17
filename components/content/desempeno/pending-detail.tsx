@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { periodoLabel } from "./pending-presentation";
 import { SECTION_TITLE } from "@/components/ui/section-title"
 import { RecordField } from "@/components/ui/record-field"
+import { DESEMPENO } from "@/lib/desempeno/presentation"
 
 
 /** Detalle de pendientes, con el encabezado de la ficha de empleado ("Empleado 4414"): datos y luego sus evaluaciones. */
@@ -76,7 +77,7 @@ export function DetailModal({ item, onClose, onEvaluate }: {
       onConfirm={puedeEvaluar ? () => {
         if (!item.numero) return;
         onEvaluate?.();
-        router.push(`/desempeno?q=${encodeURIComponent(item.numero)}`);
+        router.push(`${DESEMPENO.routes.home}?q=${encodeURIComponent(item.numero)}`);
       } : undefined}
       confirmLabel="Evaluar empleado" />
   </ResponsiveShell>;

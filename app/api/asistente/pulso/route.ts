@@ -4,7 +4,7 @@ import { canAccessRoute, toAppRole } from "@/lib/constants/roles"
 import { getNextBirthday, getTodayInTimeZone } from "@/lib/cumpleanos"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { SAFETY_HOME_PATH } from "@/lib/navigation"
-import { RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_REPORT_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { CUMPLEANOS_PATH, PLANTILLA_PATH, RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_REPORT_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { formatMes, leerReporte, totalesDelMes } from "@/lib/reclutamiento/reporte-diario"
 
 export const runtime = "nodejs"
@@ -77,11 +77,11 @@ export async function GET() {
   const en3Dias = sumarDiasIso(hoyIso, 3)
   const ahora = new Date()
 
-  const vePlantilla = canAccessRoute(role, "/plantilla")
+  const vePlantilla = canAccessRoute(role, PLANTILLA_PATH)
   const veEvals = vePlantilla || canAccessRoute(role, DESEMPENO.routes.pending)
   const veSeguridad = canAccessRoute(role, SAFETY_HOME_PATH)
   const veKanban = canAccessRoute(role, TRAINING_WORKSPACE_PATH)
-  const veCumple = canAccessRoute(role, "/cumpleanos")
+  const veCumple = canAccessRoute(role, CUMPLEANOS_PATH)
 
   const [empRes, ingRes, safeRes, kanbanRes] = await Promise.all([
     vePlantilla || veEvals || veCumple

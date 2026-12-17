@@ -20,6 +20,7 @@ import {
 import { periodoAEvaluar } from "@/lib/desempeno/periodo-empleado"
 import { getVentanaEntrega, leerRecepcionFisicos } from "@/lib/desempeno/ventana-entrega"
 import { diasEntre, fechaHoyIso, leerTodas, normalizar, type ToolDefinition } from "./base"
+import { CUMPLIMIENTO_PATH } from "@/lib/workspace-paths"
 
 export const pendienteDeEntrega = (p: EmpleadoCumplimiento) => p.estatus === "pendiente"
 export const fisicoPorRecibir = (p: EmpleadoCumplimiento) => p.estatus === "auto" && !p.fisicoEntregado
@@ -154,7 +155,7 @@ export const cumplimientoEvaluaciones: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, "/cumplimiento"),
+  allowed: role => canAccessRoute(role, CUMPLIMIENTO_PATH),
   execute: async (args, { supabase, role }) => {
     const modo = args.modalidad === "mensuales" ? "mensuales" : "semestrales"
     const avance = await cargarAvanceEvaluaciones(supabase, modo)

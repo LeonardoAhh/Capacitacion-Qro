@@ -118,9 +118,9 @@ interface BarraSuperiorProps {
 }
 
 /**
- * Barra superior de escritorio (prueba de Desarrollador, useBarraSuperior): en una sola fila de 48px van la marca con el
- * cambio de espacio, el menú del espacio y las herramientas. Reemplaza a la barra lateral y al header
- * desde md; en celular siguen el header y el menú lateral.
+ * Barra superior de escritorio (todos menos el evaluador, useBarraSuperior): en una sola fila de 48px van la marca con
+ * el cambio de espacio, el menú del espacio y las herramientas. Va dentro de la bandeja de trabajo, arriba de
+ * main. Reemplaza a la barra lateral y al header desde md; en celular siguen el header y el menú lateral.
  */
 export function BarraSuperior({ workspace, onWorkspaceChange, searchSlotRef, quickActions }: BarraSuperiorProps) {
   const pathname = usePathname() ?? ""
@@ -150,7 +150,7 @@ export function BarraSuperior({ workspace, onWorkspaceChange, searchSlotRef, qui
   }
 
   return (
-    // Altura, fondo y línea inferior al hacer scroll: .workspace-header en globals.css, igual que el header.
+    // Altura y fondo: .workspace-header en globals.css. La línea inferior la separa de main dentro de la bandeja.
     <header className="workspace-header hidden shrink-0 border-b border-border md:block" style={{ viewTransitionName: "workspace-header" }}>
       <WorkspaceContainer fullWidth className="flex h-full items-center gap-1">
         {/* La marca mide lo que su texto, hasta el ancho que tendría en la barra lateral. */}

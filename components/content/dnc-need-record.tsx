@@ -75,7 +75,7 @@ export function DncNeedRecord({ necesidad, open, cursos, cursosLoading, cursosEr
       title={necesidad.curso_nombre || "Necesidad"}
       status={<SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />}
       detail={(
-        <div className="grid gap-5 dense:gap-4">
+        <div className="grid gap-6 dense:gap-4">
           <DncNeedIdentityStep form={form} onChange={update} cursos={cursos} cursosLoading={cursosLoading}
             cursosError={cursosError} puestos={puestos} departmentName={departmentName}
             onPositionsChange={positionIds => change({ ...form, position_ids: positionIds })} />

@@ -47,12 +47,11 @@ export function SettingsDialog() {
       contentClassName="sm:h-(--dialog-tall-max-height)">
       <ModalHeader title="Ajustes" onClose={cerrarAjustes} />
       <ModalNavLayout label="Apartados de ajustes" items={secciones} value={activa} onValueChange={setSeccion}>
-        <div className="max-w-3xl">
-          {activa === "apariencia" && <AppearanceSettings />}
-          {activa === "perfil" && <ProfileSettings />}
-          {activa === "usuarios" && advanced && <UsersSettings />}
-          {activa === "avanzado" && advanced && <DeveloperSettings onNavigate={cerrarAjustes} />}
-        </div>
+        {/* Sin tope de ancho: el contenido usa la columna completa, con el relleno del modal a ambos lados. */}
+        {activa === "apariencia" && <AppearanceSettings />}
+        {activa === "perfil" && <ProfileSettings />}
+        {activa === "usuarios" && advanced && <UsersSettings />}
+        {activa === "avanzado" && advanced && <DeveloperSettings onNavigate={cerrarAjustes} />}
       </ModalNavLayout>
     </ResponsiveShell>
   )

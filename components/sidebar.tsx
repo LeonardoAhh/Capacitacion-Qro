@@ -1,11 +1,6 @@
 "use client"
 
-import { esCampoEditable } from "@/components/ui/kbd"
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
-import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
-import { useHayFichaAbierta } from "@/lib/ficha-abierta"
-import { useHayPanelAbierto } from "@/lib/panel-derecho"
+import { useCallback, useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
 import { LogOut, Monitor, Moon, Settings, Sun, UserCheck, X, type LucideIcon } from "lucide-react"
@@ -15,8 +10,7 @@ import { LinkPendingIcon } from "@/components/ui/link-pending-icon"
 import { SidebarUpdateCard } from "@/components/sidebar-update-card"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
-import { congelarMain } from "@/lib/congelar-main"
-import { DESKTOP_NAV_ID, MOBILE_NAV_ID, SIDEBAR_COLLAPSED_ATTR, SIDEBAR_COLLAPSED_KEY, SIDEBAR_COMPACT_MEDIA, isActiveRoute, type WorkspaceId } from "@/lib/navigation"
+import { DESKTOP_NAV_ID, MOBILE_NAV_ID, isActiveRoute, type WorkspaceId } from "@/lib/navigation"
 import { RECRUITMENT_PROFILE_PATH } from "@/lib/workspace-paths"
 import { confirmUnsavedChanges, hasUnsavedChanges } from "@/lib/unsaved-changes"
 import { WorkspaceBrand } from "@/components/workspace-switcher"
@@ -35,138 +29,18 @@ import { THEME_MODE_LABELS, type ThemeMode } from "@/lib/theme/constants"
 import { SIDEBAR_ICON } from "@/components/sidebar-density"
 import { SidebarRowContent, sidebarRowClass } from "@/components/sidebar-row"
 // Mismo límite que `md`; la visibilidad del panel sigue en CSS.
-import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { DESKTOP_QUERY } from "@/lib/hooks/useMediaQuery"
 import type { ReactNode } from "react"
 
-type StoredPreference = "true" | "false" | "none"
-
-function leerPreferencia(): StoredPreference {
-  try {
-    const value = window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY)
-    if (value === "true" || value === "false") return value
-    return "none"
-  } catch {
-    // Sin almacenamiento (se lee en cada render): se trata como sin preferencia manual.
-    return "none"
-  }
-}
-
-export interface SidebarApi {
-  showMobileSidebar: boolean
-  openMobileSidebar: () => void
-  isSidebarCollapsed: boolean
-  /** Ya se leyó la preferencia guardada: desde aquí abrir y cerrar se anima. */
-  isSidebarReady: boolean
-  toggleSidebar: () => void
-}
-
-let limpiarToggle: (() => void) | null = null
-
 /**
- * La barra lateral se anima con CSS (transition de width): se suelta al terminar esa transición.
- * Se llama después de cambiar data-collapsed, con la transición recién empezada (main aún mide lo de antes).
+ * Menú lateral de celular (drawer): abrirlo y cerrarlo. En escritorio no hay barra que plegar: la
+ * barra superior reemplaza a la lateral, y el evaluador la tiene siempre abierta.
  */
-function freezeMainDuringToggle(opening: boolean) {
-  // El anterior se suelta al final: si se interrumpe a medias, main no se descongela en medio.
-  const anterior = limpiarToggle
-  const sidebar = document.getElementById(DESKTOP_NAV_ID)
-  const inner = sidebar?.firstElementChild
-  if (!sidebar || !(inner instanceof HTMLElement) || !sidebar.offsetParent) {
-    anterior?.()
-    return
-  }
-
-  // Con la barra cerrada la bandeja se separa del borde (margen izquierdo = el derecho): main gana o
-  // pierde el ancho de la barra menos ese margen, no el ancho completo.
-  const bandeja = sidebar.parentElement?.querySelector(".workspace-frame")
-  const margen = bandeja ? parseFloat(getComputedStyle(bandeja).marginRight) : 0
-  const cambio = inner.offsetWidth - margen
-  let soltar = () => {}
-  const release = (event: TransitionEvent) => {
-    if (event.target !== sidebar || event.propertyName !== "width") return
-    soltar()
-  }
-  const cleanup = () => {
-    sidebar.removeEventListener("transitionend", release)
-    sidebar.removeEventListener("transitioncancel", release)
-    if (limpiarToggle === soltar) limpiarToggle = null
-  }
-  sidebar.addEventListener("transitionend", release)
-  sidebar.addEventListener("transitioncancel", release)
-  soltar = congelarMain(opening ? -cambio : cambio, cleanup)
-  limpiarToggle = soltar
-  anterior?.()
-}
-
-export function useSidebar({ allowToggle = true, forzarOculta = false }: {
-  allowToggle?: boolean
-  /** Oculta la barra de escritorio sin tocar la preferencia guardada (espacio con barra superior). */
-  forzarOculta?: boolean
-} = {}): SidebarApi & {
-  setShowMobileSidebar: (v: boolean) => void
-} {
+export function useSidebar() {
   const [showMobileSidebar, setShowMobileSidebar] = useState(false)
-  // La preferencia guardada se lee al hidratar (null en el servidor); lo que elija la persona manda.
-  const guardada = useLecturaNavegador(leerPreferencia, null)
-  const compact = useMediaQuery(SIDEBAR_COMPACT_MEDIA)
-  const [elegida, setElegida] = useState<boolean | null>(null)
-  const preferida = elegida !== null
-    ? elegida
-    : guardada === "true"
-      ? true
-      : guardada === "false"
-        ? false
-        : compact
-  // Con una ficha lateral o el panel derecho (asistente, avisos) abiertos la barra se oculta sola
-  // (sin guardarlo); si la persona la abre a mano en ese rato, se respeta hasta que se cierren.
-  const hayFicha = useHayFichaAbierta()
-  const hayPanel = useHayPanelAbierto()
-  const hayLateral = hayFicha || hayPanel
-  const [abiertaConFicha, setAbiertaConFicha] = useState(false)
-  useAlCambiar(hayLateral, abierta => { if (!abierta) setAbiertaConFicha(false) })
-  const isSidebarCollapsed = forzarOculta || preferida || (hayLateral && !abiertaConFicha)
-  const preferenceLoaded = guardada !== null
-
   const openMobileSidebar = useCallback(() => setShowMobileSidebar(true), [])
-  const toggleSidebar = useCallback(() => {
-    if (hayLateral) setAbiertaConFicha(isSidebarCollapsed)
-    setElegida(!isSidebarCollapsed)
-  }, [hayLateral, isSidebarCollapsed])
 
-  // Cada cambio animado (a mano, o solo al abrir una ficha o el panel derecho) fija el ancho final
-  // de header y main antes de pintar; el panel derecho suma el suyo si se abre a la vez.
-  const previaRef = useRef({ collapsed: isSidebarCollapsed, ready: preferenceLoaded })
-  useLayoutEffect(() => {
-    const previa = previaRef.current
-    previaRef.current = { collapsed: isSidebarCollapsed, ready: preferenceLoaded }
-    if (previa.ready && preferenceLoaded && previa.collapsed !== isSidebarCollapsed) freezeMainDuringToggle(!isSidebarCollapsed)
-  }, [isSidebarCollapsed, preferenceLoaded])
-
-  useEffect(() => {
-    if (!preferenceLoaded) return
-    document.documentElement.toggleAttribute(SIDEBAR_COLLAPSED_ATTR, isSidebarCollapsed)
-    if (elegida === null) return
-    try {
-      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(elegida))
-    } catch (error) {
-      console.error("No se pudo guardar la preferencia de la barra lateral.", error)
-    }
-  }, [elegida, isSidebarCollapsed, preferenceLoaded])
-
-  // Atajo Ctrl+B / Cmd+B en escritorio para alternar la barra sin soltar el teclado.
-  useEffect(() => {
-    if (!allowToggle) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey)) return
-      if (event.key.toLowerCase() !== "b" || esCampoEditable(event.target)) return
-      if (!window.matchMedia(DESKTOP_QUERY).matches) return
-      event.preventDefault()
-      toggleSidebar()
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [allowToggle, toggleSidebar])
-
+  // Al pasar a escritorio el drawer se cierra solo.
   useEffect(() => {
     const desktop = window.matchMedia(DESKTOP_QUERY)
     const closeOnDesktop = () => {
@@ -177,14 +51,7 @@ export function useSidebar({ allowToggle = true, forzarOculta = false }: {
     return () => desktop.removeEventListener("change", closeOnDesktop)
   }, [])
 
-  return {
-    showMobileSidebar,
-    setShowMobileSidebar,
-    openMobileSidebar,
-    isSidebarCollapsed,
-    isSidebarReady: preferenceLoaded,
-    toggleSidebar,
-  }
+  return { showMobileSidebar, setShowMobileSidebar, openMobileSidebar }
 }
 
 function SidebarBrand({
@@ -386,10 +253,6 @@ function SidebarCuerpo({
 interface SidebarProps {
   showMobileSidebar: boolean
   setShowMobileSidebar: (v: boolean) => void
-  /** Escritorio: la barra se oculta por completo; se abre y cierra desde el header. */
-  isCollapsed: boolean
-  /** Hasta que se lee la preferencia, el estado inicial sale del atributo de <html> y no se anima. */
-  isReady: boolean
   workspace: WorkspaceId
   onWorkspaceChange: (workspace: WorkspaceId) => void
   /** Campana de avisos en la barra lateral, para la vista sin encabezado (evaluador). */
@@ -401,8 +264,6 @@ interface SidebarProps {
 export default function Sidebar({
   showMobileSidebar,
   setShowMobileSidebar,
-  isCollapsed,
-  isReady,
   workspace,
   onWorkspaceChange,
   showStatus = false,
@@ -452,30 +313,18 @@ export default function Sidebar({
         </DrawerContent>
       </Drawer>
 
-      {/* Oculta queda fuera del orden de tabulación y lectores de pantalla (inert). */}
-      <aside
-        id={DESKTOP_NAV_ID}
-        aria-label="Menú principal"
-        data-collapsed={isCollapsed}
-        data-ready={isReady || undefined}
-        inert={isCollapsed}
-        className="workspace-sidebar hidden flex-col bg-sidebar text-sidebar-foreground md:flex"
-      >
-        {/* Ancho fijo por dentro: mientras se anima, el contenido se recorta sin reacomodarse. */}
-        <div className="workspace-sidebar-inner border-r border-sidebar-border">
-        {/* Encabezado alineado al inicio de la barra; solo evaluador conserva divisor inferior. */}
-        <div
-          className={cn(
-            "workspace-sidebar-brand mb-2 flex shrink-0 items-center",
-            // Mismo alto que el header, sin línea propia.
-            isEvaluador ? "mx-3 min-h-(--workspace-header-height) border-b border-sidebar-border py-2" : "h-(--workspace-header-height) px-3",
-          )}
-        >
-          <WorkspaceBrand workspace={workspace} onWorkspaceChange={isEvaluador ? undefined : onWorkspaceChange} />
-        </div>
-        <SidebarCuerpo {...cuerpo} onLogout={() => { void logout() }} />
-        </div>
-      </aside>
+      {/* Barra de escritorio: solo la vista del evaluador (sin header); los demás usan la barra superior. */}
+      {isEvaluador && (
+        <aside id={DESKTOP_NAV_ID} aria-label="Menú principal"
+          className="workspace-sidebar hidden flex-col bg-sidebar text-sidebar-foreground md:flex">
+          <div className="workspace-sidebar-inner border-r border-sidebar-border">
+            <div className="workspace-sidebar-brand mx-3 mb-2 flex min-h-(--workspace-header-height) shrink-0 items-center border-b border-sidebar-border py-2">
+              <WorkspaceBrand workspace={workspace} />
+            </div>
+            <SidebarCuerpo {...cuerpo} onLogout={() => { void logout() }} />
+          </div>
+        </aside>
+      )}
     </>
   )
 }

@@ -64,8 +64,16 @@ export async function cargarRutas(): Promise<DatosRutas> {
 }
 
 /** Empleados que ingresaron desde `desde` (incluye ingresos con fecha futura), por fecha. */
-export function cargarIngresos(desde: string): Promise<EmpleadoIngreso[]> {
-  return fetchAllRows<EmpleadoIngreso>((from, to) => supabase.from("employees").select(COLUMNAS_INGRESO)
-    .gte("fecha_ingreso", desde).order("fecha_ingreso").order("nombre").range(from, to))
+/** Ingresos desde la fecha, con el locker de cada uno (sin permiso para ver lockers, llegan sin locker). */
+export async function cargarIngresos(desde: string): Promise<EmpleadoIngreso[]> {
+  const [empleados, lockers] = await Promise.all([
+    fetchAllRows<EmpleadoIngreso & { id: string }>((from, to) => supabase.from("employees").select(`id, ${COLUMNAS_INGRESO}`)
+      .gte("fecha_ingreso", desde).order("fecha_ingreso").order("nombre").range(from, to)),
+    // Todos los ocupados (son pocos cientos): una lista de ids en la URL podría pasarse del largo.
+    fetchAllRows<{ numero: string; employee_id: string }>((from, to) => supabase.from("lockers").select("numero, employee_id")
+      .not("employee_id", "is", null).range(from, to)),
+  ])
+  const lockerDe = new Map(lockers.map(l => [l.employee_id, l.numero]))
+  return empleados.map(({ id, ...empleado }) => ({ ...empleado, locker: lockerDe.get(id) ?? null }))
 }
 

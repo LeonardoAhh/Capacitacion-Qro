@@ -39,6 +39,7 @@ import { PromotionTable, PromotionTableSkeleton, usePromotionTables } from "./pr
 import { DataTableColumnsMenu, type DataTableSort } from "@/components/ui/data-table"
 import { getPromotionSortValue } from "@/lib/promociones/table-view"
 import { APTITUD_LABEL } from "@/lib/promociones/table-config"
+import { PROMOCIONES_REGLAS_PATH } from "@/lib/workspace-paths"
 
 // Re-export types for backward compat (page.tsx may import from here)
 export type { AptitudStatus, CursoRequerido, ReglaPromocion, EvaluacionDesempeño, EmpleadoPromocion } from "@/lib/promociones/types"
@@ -189,7 +190,7 @@ export default function PromocionesContent({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button asChild variant="outline" size="sm">
-                  <Link href="/promociones/reglas" aria-label="Reglas">
+                  <Link href={PROMOCIONES_REGLAS_PATH} aria-label="Reglas">
                     <SlidersHorizontal aria-hidden="true" />
                     <span className="hidden @xl:inline">Reglas</span>
                   </Link>

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
  */
 export function AutoHeight({ children, className, ringMargin = true }: {
   children: ReactNode
-  /** Disposición del contenido (p. ej. "grid gap-5"). */
+  /** Disposición del contenido (p. ej. "grid gap-4"). */
   className?: string
   /** Margen de 4px para los anillos de foco; apagar cuando el contenedor no tiene relleno. */
   ringMargin?: boolean

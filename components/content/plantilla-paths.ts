@@ -1,5 +1,5 @@
-/** Rutas de /plantilla y sus páginas de detalle. */
-export const PLANTILLA_PATH = "/plantilla"
+import { PERFIL_PUESTO_PATH, PLANTILLA_PATH } from "@/lib/workspace-paths"
+/** Rutas de /plantilla y sus páginas de detalle (la base, PLANTILLA_PATH, vive en lib/workspace-paths). */
 
 /** Apartado Puestos de /plantilla: a donde regresa la página de cursos de un puesto. */
 export const PLANTILLA_PUESTOS_PATH = `${PLANTILLA_PATH}?seccion=puestos`
@@ -12,7 +12,7 @@ export function puestoCursosHref(puestoId: string, origen?: "plantilla") {
 
 /** Perfil del puesto de un empleado: la página lee el puesto de su registro. */
 export function perfilPuestoHref(numero: string, origen?: string) {
-  return `/perfil-puesto?${new URLSearchParams({ empleado: numero, ...(origen ? { origen } : {}) })}`
+  return `${PERFIL_PUESTO_PATH}?${new URLSearchParams({ empleado: numero, ...(origen ? { origen } : {}) })}`
 }
 
 /** Apartados de la página de registros de un empleado, en el orden de su navegación interna. */

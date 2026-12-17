@@ -111,7 +111,7 @@ export function AccidenteDialog({ fecha, onClose, onSave }: {
       <form className="flex min-h-0 flex-1 flex-col" onSubmit={event => { event.preventDefault(); void continuar() }}>
         <ModalViews view={`paso-${step}`} direction={direction} focusOnEnter={false}
           onEnter={() => document.getElementById(PRIMER_CAMPO[step])?.focus()}>
-        <div className="grid gap-5">
+        <div className="grid gap-6 dense:gap-4">
         {step === 1 && <AccidenteHecho form={form} cambiar={cambiar} invalid={Boolean(error)} disabled={saving} />}
 
         {step === 2 && <AccidenteClasificacion form={form} cambiar={cambiar} />}

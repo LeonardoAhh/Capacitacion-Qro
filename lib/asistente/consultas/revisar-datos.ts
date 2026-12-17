@@ -2,6 +2,7 @@ import "server-only"
 
 import { ROLE_POLICIES } from "@/lib/constants/roles"
 import { agregarAccion, fechaHoyIso, leerTodas, normalizar, type ToolDefinition } from "./base"
+import { PLANTILLA_PATH } from "@/lib/workspace-paths"
 
 /**
  * Revisión de datos antes de sacar reportes: lo que hace que una persona no cuente donde debería
@@ -86,7 +87,7 @@ export const revisarDatos: ToolDefinition = {
       if (nombre) nombresSinLigar.set(nombre, (nombresSinLigar.get(nombre) ?? 0) + 1)
     }
 
-    const PLANTILLA = { label: "Abrir Plantilla", href: "/plantilla" }
+    const PLANTILLA = { label: "Abrir Plantilla", href: PLANTILLA_PATH }
     const hallazgos: Hallazgo[] = [
       {
         revision: "Sin departamento de catálogo",
@@ -101,7 +102,7 @@ export const revisarDatos: ToolDefinition = {
         total: puestoFuera.length,
         efecto: "No se les exige ningún curso, así que su cumplimiento no se mide.",
         que_hacer: "Corregir el puesto en su ficha o darlo de alta en Puestos.",
-        donde: { label: "Ver Puestos", href: "/plantilla?seccion=puestos" },
+        donde: { label: "Ver Puestos", href: `${PLANTILLA_PATH}?seccion=puestos` },
         ejemplos: puestoFuera.slice(0, EJEMPLOS).map(e => `${persona(e)}: "${e.puesto ?? "vacío"}" en ${e.departamento}`),
       },
       {
@@ -117,7 +118,7 @@ export const revisarDatos: ToolDefinition = {
         total: puestosSinCursos.length,
         efecto: "Quien tiene ese puesto aparece con 0 cursos pendientes aunque no se haya capacitado.",
         que_hacer: "Asignar sus cursos en Puestos, o desactivar el puesto si ya no se usa.",
-        donde: { label: "Ver Puestos", href: "/plantilla?seccion=puestos" },
+        donde: { label: "Ver Puestos", href: `${PLANTILLA_PATH}?seccion=puestos` },
         ejemplos: puestosSinCursos.slice(0, EJEMPLOS).map(p => `${p.name} (${deptoPorId.get(p.department_id) ?? "sin departamento"})`),
       },
       {
@@ -125,7 +126,7 @@ export const revisarDatos: ToolDefinition = {
         total: pruebaVencida.length,
         efecto: "Siguen como \"A prueba\" después de su fin de contrato: no entran al semestral.",
         que_hacer: "Cambiar el contrato a Indeterminado o registrar la baja.",
-        donde: { label: "Ver contratos en Plantilla", href: "/plantilla" },
+        donde: { label: "Ver contratos en Plantilla", href: PLANTILLA_PATH },
         ejemplos: pruebaVencida.slice(0, EJEMPLOS).map(n => `${persona(n)}: venció el ${n.termino_contrato}`),
       },
       {
@@ -142,7 +143,7 @@ export const revisarDatos: ToolDefinition = {
         total: sinLigar.length,
         efecto: "Se capturaron con un nombre que no coincide con ningún curso: no cuentan como tomados.",
         que_hacer: "Corregir el nombre o agregarlo como alias del curso al cargar.",
-        donde: { label: "Abrir Cargar cursos", href: "/plantilla?seccion=cargar-cursos" },
+        donde: { label: "Abrir Cargar cursos", href: `${PLANTILLA_PATH}?seccion=cargar-cursos` },
         ejemplos: [...nombresSinLigar].sort((a, b) => b[1] - a[1]).slice(0, EJEMPLOS).map(([nombre, n]) => `"${nombre}" (${n})`),
       }]),
     ]

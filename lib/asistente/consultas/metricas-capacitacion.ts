@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { canAccessRoute } from "@/lib/constants/roles"
 import { HOME_PATH } from "@/lib/navigation"
 import { fechaHoyIso, leerTodas, normalizar, type ToolDefinition } from "./base"
+import { PLAN_ANUAL_PATH } from "@/lib/workspace-paths"
 import {
   cargarAlias,
   cargarCursos,
@@ -211,7 +212,7 @@ const avancePlanAnual: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, "/plan-anual"),
+  allowed: role => canAccessRoute(role, PLAN_ANUAL_PATH),
   execute: async (args, { supabase }) => {
     const anioHoy = Number(fechaHoyIso().slice(0, 4))
     const anio = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : anioHoy
@@ -314,7 +315,7 @@ const reporteMensual: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, HOME_PATH) && canAccessRoute(role, "/plan-anual"),
+  allowed: role => canAccessRoute(role, HOME_PATH) && canAccessRoute(role, PLAN_ANUAL_PATH),
   execute: async (args, { supabase }) => {
     const hoy = fechaHoyIso()
     const elegido = leerMes(args.mes) ?? { anio: Number(hoy.slice(0, 4)), mes: Number(hoy.slice(5, 7)) }

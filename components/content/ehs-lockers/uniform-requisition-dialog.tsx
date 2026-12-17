@@ -814,7 +814,7 @@ export function UniformRequisitionDialog({
 
         <ModalViews view={`paso-${paso}`} direction={direccion} focusOnEnter={false}>
           {paso === 1 ? (
-            <div className="space-y-5">
+            <div className="space-y-6 dense:space-y-4">
               {/* Una requisición por stock, sin mezclarlos. */}
               <ChoiceToggle
                 id="req-pool"
@@ -858,7 +858,7 @@ export function UniformRequisitionDialog({
                 </div>
 
                 {lines.length === 0 ? (
-                  <div className="rounded-md border border-dashed border-border px-4 py-5 text-center text-body-sm text-muted-foreground">
+                  <div className="rounded-md border border-dashed border-border px-4 py-4 text-center text-body-sm text-muted-foreground">
                     Sin faltantes automáticos para este origen. Usa &quot;Agregar partida&quot; para capturar una solicitud manual.
                   </div>
                 ) : (
@@ -940,7 +940,7 @@ export function UniformRequisitionDialog({
               </div>
             </div>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-6 dense:space-y-4">
               <ChoiceToggle
                 id="req-razon"
                 label="Razón social"

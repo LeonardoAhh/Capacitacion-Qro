@@ -20,7 +20,7 @@ export default function LoginAccessButton({ onContinue }: LoginAccessButtonProps
   const isActive = isHovered || isFocused
 
   return (
-    <Button asChild className="mt-8 min-w-40 justify-between gap-4 px-5">
+    <Button asChild className="mt-8 min-w-40 justify-between gap-4 px-4">
       <motion.button
         type="button"
         onClick={onContinue}

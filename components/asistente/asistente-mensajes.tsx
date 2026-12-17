@@ -52,7 +52,7 @@ export function AsistenteMensajes({
                 "group flex flex-col",
                 isUser ? "items-end" : "items-start",
                 // Más aire antes de cada pregunta nueva que entre la pregunta y su respuesta.
-                index > 0 && (isUser ? "mt-6 dense:mt-5" : "mt-3"),
+                index > 0 && (isUser ? "mt-6 dense:mt-4" : "mt-3"),
               )}
             >
               {isUser ? (

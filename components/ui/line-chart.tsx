@@ -3,7 +3,7 @@
 import { createPortal } from "react-dom"
 import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { useTheme } from "@/components/theme-context"
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { REDUCED_MOTION_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { cn } from "@/lib/utils"
 
 /** Ancho que necesita una etiqueta de valor ("100%") para no encimarse con la vecina. */
@@ -257,7 +257,7 @@ export function SeriesLineChart<T>({
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const activeIndexRef = useRef<number | null>(null)
 
-  const prefersReduced = useMediaQuery("(prefers-reduced-motion: reduce)")
+  const prefersReduced = useMediaQuery(REDUCED_MOTION_QUERY)
   const { reducedMotion } = useTheme()
   const skipMotion = !animate || prefersReduced || reducedMotion
 

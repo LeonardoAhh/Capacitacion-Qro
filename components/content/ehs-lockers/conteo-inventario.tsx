@@ -87,7 +87,7 @@ export function ConteoInventario() {
 
   if (fase === "inicio") {
     return (
-      <div className="mx-auto max-w-md space-y-5">
+      <div className="mx-auto max-w-md space-y-6 dense:space-y-4">
         <ChoiceToggle id="conteo-pool" label="Stock" value={pool} options={POOLS} onChange={setPool} className="grid-cols-1 sm:grid-cols-3" />
         <ChoiceToggle id="conteo-modo" label="Qué vas a capturar" value={modo} options={MODOS} onChange={setModo} />
         <p className="text-body-sm text-muted-foreground">

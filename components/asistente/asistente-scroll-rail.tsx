@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ArrowDown } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
-import { SPRINGS } from "@/lib/motion"
+import { MOTION, SPRINGS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { Pista } from "@/components/ui/tooltip"
 
@@ -164,7 +164,7 @@ export function AsistenteScrollArea({
                       key={i}
                       className="size-1 rounded-sm bg-primary"
                       animate={reduced ? undefined : { opacity: [0.35, 1, 0.35] }}
-                      transition={{ duration: 1, repeat: Infinity, delay: i * 0.15, ease: "easeInOut" }}
+                      transition={{ duration: MOTION.latido, repeat: Infinity, delay: i * 0.15, ease: "easeInOut" }}
                     />
                   ))}
                 </motion.span>

@@ -6,7 +6,7 @@ import { ArrowUpRight } from "lucide-react"
 import { useAppReducedMotion } from "@/components/app-transition"
 import { FrogMascotLazy } from "@/components/ui/ai-agent-mascot-lazy"
 import { Button } from "@/components/ui/button"
-import { SPRINGS } from "@/lib/motion"
+import { MOTION, SPRINGS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 const NOMBRE_ASISTENTE = "Darío"
@@ -117,7 +117,7 @@ export function NovedadConversada({ temas, etiqueta, onProbar }: {
                       <span className="flex h-7 items-center gap-1" aria-label={`${NOMBRE_ASISTENTE} está escribiendo`}>
                         {[0, 1, 2].map(i => (
                           <motion.span key={i} className="size-1.5 rounded-sm bg-muted-foreground"
-                            animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }} />
+                            animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: MOTION.latido, repeat: Infinity, delay: i * 0.15 }} />
                         ))}
                       </span>
                     ) : (

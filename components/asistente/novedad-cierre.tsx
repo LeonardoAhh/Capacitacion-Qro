@@ -93,13 +93,13 @@ export function NovedadCierre() {
   const celebrate = finished && !reduced
 
   return (
-    <div className="flex h-full flex-col justify-between gap-3.5 px-5 py-4 sm:px-7 sm:py-5">
+    <div className="flex h-full flex-col justify-between gap-3.5 px-(--card-padding) py-4 sm:py-6">
       {/* Cabecera cinética: contador día a día + barra de hitos */}
       <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-background px-3.5 py-2.5">
         <motion.div
           initial={false}
           animate={celebrate ? { y: [0, -10, 0], scale: [1, 1.06, 1] } : { y: 0, scale: 1 }}
-          transition={{ duration: 0.5, ease: MOTION.easeOut }}
+          transition={{ duration: MOTION.lento, ease: MOTION.easeOut }}
           className="shrink-0"
         >
           <FrogMascotLazy
@@ -114,7 +114,7 @@ export function NovedadCierre() {
           <motion.span
             initial={false}
             animate={celebrate ? { scale: [1, 1.18, 1] } : { scale: 1 }}
-            transition={{ duration: 0.45, ease: MOTION.easeOut }}
+            transition={{ duration: MOTION.lento, ease: MOTION.easeOut }}
             className="inline-flex origin-bottom text-heading-lg text-primary-text"
           >
             <span className="sr-only">{days}</span>
@@ -144,7 +144,7 @@ export function NovedadCierre() {
                 animate={{
                   scaleY: reduced ? 1 : celebrate ? [1, 1.9, 1] : active ? [1, 1.5, 1] : 1,
                 }}
-                transition={{ duration: 0.3, ease: MOTION.easeOut, delay: celebrate ? idx * 0.018 : 0 }}
+                transition={{ duration: MOTION.layout, ease: MOTION.easeOut, delay: celebrate ? idx * 0.018 : 0 }}
                 className={cn(
                   "h-2.5 flex-1 rounded-xs transition-colors duration-(--motion-fast-duration)",
                   active ? "bg-primary" : "bg-secondary",
@@ -178,7 +178,7 @@ export function NovedadCierre() {
                         opacity: [1, 1, 0],
                       }}
                       transition={{
-                        duration: 1.1,
+                        duration: MOTION.conteo,
                         delay: T.badge,
                         times: [0, 0.45, 1],
                         ease: ["easeOut", "easeIn"],
@@ -227,7 +227,7 @@ export function NovedadCierre() {
         <motion.p
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: delay(0.55), ease: MOTION.easeOut }}
+          transition={{ duration: MOTION.lento, delay: delay(0.55), ease: MOTION.easeOut }}
           className="text-muted-foreground"
         >
           Este camino tuvo muchos retos y cambios; me confirmó que cualquier objetivo se puede lograr con disciplina y
@@ -273,7 +273,7 @@ export function NovedadCierre() {
           <motion.span
             initial={reduced ? false : { clipPath: "inset(0 100% 0 0)" }}
             animate={{ clipPath: finished ? "inset(0 0% 0 0)" : "inset(0 100% 0 0)" }}
-            transition={{ duration: 0.6, delay: delay(T.firma), ease: "easeInOut" }}
+            transition={{ duration: MOTION.lento, delay: delay(T.firma), ease: "easeInOut" }}
             className="inline-block font-semibold text-foreground"
           >
             Diseñado por LAHH

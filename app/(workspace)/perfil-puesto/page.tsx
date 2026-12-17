@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Dashboard from "@/components/Dashboard"
 import { PerfilPuestoPage } from "@/components/content/perfil-puesto-page"
-import { PLANTILLA_PATH } from "@/components/content/plantilla-paths"
+import { PLANTILLA_PATH } from "@/lib/workspace-paths"
 
 export const metadata: Metadata = {
   title: "Perfil de Puesto",

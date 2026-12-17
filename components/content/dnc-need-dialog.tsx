@@ -126,7 +126,7 @@ export function DncNeedDialog({ cursos, cursosLoading, cursosError, puestos, dep
           Al abrir, el foco va al título del modal; al cambiar de paso, a su primer campo. */}
       <ModalViews view={`paso-${step}`} direction={direction} focusOnEnter={false}
         onEnter={() => document.getElementById(PRIMER_CAMPO[step])?.focus()}>
-          <div className="grid gap-5 dense:gap-4">
+          <div className="grid gap-6 dense:gap-4">
             {step === 1 ? (
               <DncNeedIdentityStep form={form} onChange={update} cursos={cursos} cursosLoading={cursosLoading}
                 cursosError={cursosError} puestos={puestos} departmentName={departmentName}

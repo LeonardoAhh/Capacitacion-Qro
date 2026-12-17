@@ -1,8 +1,8 @@
+import { APP_TIME_ZONE } from "@/lib/constants/company"
 export const BIRTHDAY_LOOKAHEAD_DAYS = 90
 export const BIRTHDAY_YEAR_DAYS = 366
 export const BIRTHDAY_SEND_BATCH_LIMIT = 50
 export const BIRTHDAY_IMPORT_LIMIT = 500
-export const APP_TIME_ZONE = "America/Mexico_City"
 
 export const BIRTHDAY_PERIODS = [
   { key: "hoy", label: "Hoy", minDays: 0, maxDays: 0 },

@@ -35,7 +35,7 @@ import {
 import { useCumpleanos } from "@/lib/hooks/useCumpleanos"
 import type { CumpleanosEntry } from "@/lib/hooks/useCumpleanos"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { DESKTOP_QUERY, LG_QUERY, SM_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { useRole } from "@/lib/hooks/useRole"
 import { notify } from "@/lib/notify"
 import { cn } from "@/lib/utils"
@@ -147,9 +147,9 @@ export default function CumpleanosContent() {
   const [tableCardRef, rawRowsPerPage] = useFilasQueCaben(PAGE_SIZE)
   // Descuenta espacio para los encabezados de grupo (Hoy / Próximos 7 días / 8 a 30 días) y evita scroll en main.
   const rowsPerPage = Math.max(5, rawRowsPerPage - (searchQuery.trim() ? 1 : 2))
-  const isSm = useMediaQuery("(min-width: 40rem)")
-  const isMd = useMediaQuery("(min-width: 48rem)")
-  const isLg = useMediaQuery("(min-width: 64rem)")
+  const isSm = useMediaQuery(SM_QUERY)
+  const isMd = useMediaQuery(DESKTOP_QUERY)
+  const isLg = useMediaQuery(LG_QUERY)
   const visibleColCount =
     1 +
     (canEdit ? 2 : 0) +

@@ -3,7 +3,6 @@ import { EmptyState } from "@/components/ui/empty-state"
 
 import { Fragment, useMemo, useState, type CSSProperties } from "react"
 import { Building2, KeyRound, PackageCheck, Plus, Trash2, UsersRound } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
@@ -26,7 +25,7 @@ import {
 } from "@/components/ui/filter-token-bar"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { Input } from "@/components/ui/input"
-import { RemovedTableRow } from "@/components/ui/removed-item"
+import { RemovedCard } from "@/components/ui/removed-item"
 import { SectionNavFiltros } from "@/components/ui/section-nav-layout"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
@@ -35,7 +34,7 @@ import { TablePagination } from "@/components/ui/table-pagination"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Pista } from "@/components/ui/tooltip"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { LG_QUERY, useMediaQuery, XL_QUERY } from "@/lib/hooks/useMediaQuery"
 import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
 import { notify } from "@/lib/notify"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
@@ -75,6 +74,8 @@ import {
 import { UniformDeliverySignCard, type PendingUniformDelivery } from "./uniform-delivery-sign-card"
 
 const PAGE_SIZE = 15
+// Mosaico de disponibles: 30 llena filas completas de 3, 5 y 6 tarjetas.
+const AVAILABLE_PAGE_SIZE = 30
 
 const HIRE_DATE_FORMAT = new Intl.DateTimeFormat("es-MX", {
   day: "2-digit",
@@ -746,15 +747,14 @@ function EmployeeMobileItem(props: EmployeeInlineRowProps) {
 
 export function LockersTab({ employees, lockers, sizes, stock, deliveries, departmentRules, tipoPorPuesto, canEdit, onRefresh }: LockersTabProps) {
   const [subTab, setSubTab] = useState<"personal" | "disponibles">("personal")
-  const isLg = useMediaQuery("(min-width: 64rem)")
-  const isXl = useMediaQuery("(min-width: 80rem)")
+  const isLg = useMediaQuery(LG_QUERY)
+  const isXl = useMediaQuery(XL_QUERY)
   const groupColSpan = (canEdit ? 6 : 5) + (isLg ? 1 : 0) + (isXl ? 1 : 0)
   const [search, setSearch] = useState("")
   const [filters, setFilters] = useState<Filter[]>([])
   const [personalPage, setPersonalPage] = useState(1)
   const [availablePage, setAvailablePage] = useState(1)
   const [personalCardRef, personalRows] = useFilasQueCaben(PAGE_SIZE)
-  const [availableCardRef, availableRows] = useFilasQueCaben(PAGE_SIZE)
   const [newLockerNum, setNewLockerNum] = useState("")
   const [addingLocker, setAddingLocker] = useState(false)
   const [busyLocker, setBusyLocker] = useState<string | null>(null)
@@ -915,12 +915,12 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
     return availableLockers.filter(l => l.numero.toLowerCase().includes(query))
   }, [availableLockers, search])
 
-  const availableTotalPages = Math.max(1, Math.ceil(filteredAvailableLockers.length / availableRows))
+  const availableTotalPages = Math.max(1, Math.ceil(filteredAvailableLockers.length / AVAILABLE_PAGE_SIZE))
   const safeAvailablePage = Math.min(availablePage, availableTotalPages)
   const paginatedAvailableLockers = useMemo(() => {
-    const start = (safeAvailablePage - 1) * availableRows
-    return filteredAvailableLockers.slice(start, start + availableRows)
-  }, [availableRows, filteredAvailableLockers, safeAvailablePage])
+    const start = (safeAvailablePage - 1) * AVAILABLE_PAGE_SIZE
+    return filteredAvailableLockers.slice(start, start + AVAILABLE_PAGE_SIZE)
+  }, [filteredAvailableLockers, safeAvailablePage])
 
   const handleSaveLocker = async (employeeId: string, value: string) => {
     const result = await assignEmployeeLocker(employeeId, value)
@@ -1322,29 +1322,36 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
               />
             </Card>
           ) : (
-            <Card ref={availableCardRef} className="overflow-hidden">
-              <div className="md:hidden">
+            <Card className="overflow-hidden">
+              {/* Mosaico: cada locker es una tarjeta con su número, eliminar y a quién asignarlo; caben 3 a 5 por fila. */}
+              <ul aria-label="Lockers disponibles" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3 p-(--card-padding)">
                 {paginatedAvailableLockers.map(locker => {
+                  if (removedLockers.has(locker.numero)) {
+                    return (
+                      <li key={locker.numero}>
+                        <RemovedCard label={`Locker ${locker.numero} eliminado`} onDone={() => finishRemoveLocker(locker.numero)} />
+                      </li>
+                    )
+                  }
                   const isBusy = busyLocker === locker.numero
                   return (
-                    <div key={locker.numero} className="space-y-2 border-b px-3 py-2.5 last:border-b-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-label-sm text-foreground">Locker {locker.numero}</span>
-                          <Badge variant="info" size="sm">Disponible</Badge>
-                        </div>
+                    <li key={locker.numero} className="grid gap-2 rounded-xl border p-3">
+                      <div className="flex min-h-(--control-height-sm) items-center justify-between gap-2">
+                        <span className="text-label-sm text-foreground">Locker {locker.numero}</span>
                         {canEdit && (
-                          <Button destructive
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            disabled={isBusy}
-                            aria-label={`Eliminar locker ${locker.numero}`}
-                            onClick={() => handleDeleteLocker(locker.numero)}
-                            className="relative"
-                          >
-                            <Trash2 className="size-4" aria-hidden="true" />
-                          </Button>
+                          <Pista texto="Eliminar locker del catálogo">
+                            <Button destructive
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              disabled={isBusy}
+                              aria-label={`Eliminar locker ${locker.numero}`}
+                              onClick={() => handleDeleteLocker(locker.numero)}
+                              className="relative"
+                            >
+                              <Trash2 className="size-4" aria-hidden="true" />
+                            </Button>
+                          </Pista>
                         )}
                       </div>
                       {canEdit && (
@@ -1375,101 +1382,13 @@ export function LockersTab({ employees, lockers, sizes, stock, deliveries, depar
                           </SelectContent>
                         </Select>
                       )}
-                    </div>
+                    </li>
                   )
                 })}
-              </div>
-              <div className="hidden md:block">
-              <Table
-                className="table-fixed min-w-(--data-table-min)"
-                style={{ "--data-table-min": canEdit ? "34rem" : "30rem" } as CSSProperties}
-              >
-                <caption className="sr-only">Lockers disponibles</caption>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col" className="w-24">Locker</TableHead>
-                    <TableHead scope="col" className="w-32">Estado</TableHead>
-                    <TableHead scope="col">Asignar rápido a empleado sin locker</TableHead>
-                    {canEdit && <TableHead scope="col" className="w-24 text-right">Acción</TableHead>}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {paginatedAvailableLockers.map(locker => {
-                    if (removedLockers.has(locker.numero)) {
-                      return (
-                        <RemovedTableRow
-                          key={locker.numero}
-                          colSpan={canEdit ? 4 : 3}
-                          label={`Locker ${locker.numero} eliminado`}
-                          onDone={() => finishRemoveLocker(locker.numero)}
-                        />
-                      )
-                    }
-                    const isBusy = busyLocker === locker.numero
-                    return (
-                      <TableRow key={locker.numero}>
-                        <TableCell className="text-label-sm">{locker.numero}</TableCell>
-                        <TableCell>
-                          <Badge variant="info" size="sm">Disponible</Badge>
-                        </TableCell>
-                        <TableCell>
-                          {canEdit ? (
-                            <Select
-                              disabled={isBusy || employeesWithoutLocker.length === 0}
-                              onValueChange={empId => handleAssignFromAvailable(locker.numero, empId)}
-                            >
-                              <SelectTrigger
-                                size="sm"
-                                loading={isBusy}
-                                aria-label={`Asignar locker ${locker.numero}`}
-                                className="w-full max-w-sm"
-                              >
-                                <SelectValue
-                                  placeholder={
-                                    employeesWithoutLocker.length === 0
-                                      ? "Todos los empleados tienen locker"
-                                      : "Seleccionar empleado…"
-                                  }
-                                />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {employeesWithoutLocker.map(emp => (
-                                  <SelectItem key={emp.id} value={emp.id}>
-                                    {emp.numero ? `${emp.numero} • ` : ""}{nombrePropio(emp.nombre)}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          ) : (
-                            <span className="text-body-sm text-muted-foreground">Sin asignar</span>
-                          )}
-                        </TableCell>
-                        {canEdit && (
-                          <TableCell className="py-0 text-right">
-                            <Pista texto="Eliminar locker del catálogo">
-                              <Button destructive
-                                type="button"
-                                variant="ghost"
-                                size="icon-sm"
-                                disabled={isBusy}
-                                aria-label={`Eliminar locker ${locker.numero}`}
-                                onClick={() => handleDeleteLocker(locker.numero)}
-                                className="relative"
-                              >
-                                <Trash2 className="size-4" aria-hidden="true" />
-                              </Button>
-                            </Pista>
-                          </TableCell>
-                        )}
-                      </TableRow>
-                    )
-                  })}
-                </TableBody>
-              </Table>
-              </div>
+              </ul>
               <TablePagination
                 page={safeAvailablePage}
-                pageSize={availableRows}
+                pageSize={AVAILABLE_PAGE_SIZE}
                 total={filteredAvailableLockers.length}
                 onPageChange={setAvailablePage}
                 label="Paginación de lockers disponibles"

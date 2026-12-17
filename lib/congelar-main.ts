@@ -1,4 +1,5 @@
 import { MAIN_CONTENT_ID } from "@/lib/navigation"
+import { REDUCED_MOTION_QUERY } from "@/lib/hooks/useMediaQuery"
 
 /** Margen por si el fin de la animación no llega (pestaña en segundo plano, animación cancelada). */
 const FREEZE_FALLBACK_MS = 600
@@ -15,7 +16,7 @@ let grupo: { panels: HTMLElement[]; pendientes: number } | null = null
  */
 export function congelarMain(delta: number, onRelease?: () => void): () => void {
   const root = document.documentElement
-  if (!delta || root.classList.contains("reduce-motion") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!delta || root.classList.contains("reduce-motion") || window.matchMedia(REDUCED_MOTION_QUERY).matches) {
     onRelease?.()
     return () => {}
   }

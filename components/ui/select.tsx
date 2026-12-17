@@ -84,7 +84,7 @@ const SelectContent = React.forwardRef<
       collisionPadding={collisionPadding}
       className={cn(
         // Mide lo mismo que su campo (mínimo 8rem): así no se sale de modales ni columnas; el texto largo se trunca.
-        "relative z-50 max-h-[min(24rem,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)] min-w-32 max-w-[calc(100vw-1rem)] overflow-hidden ui-pop ui-floating-surface bg-popover text-body-md text-popover-foreground",
+        "relative z-(--z-superpuesto) max-h-[min(24rem,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)] min-w-32 max-w-[calc(100vw-1rem)] overflow-hidden ui-pop ui-floating-surface bg-popover text-body-md text-popover-foreground",
         className
       )}
       position={position}

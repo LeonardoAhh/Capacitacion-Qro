@@ -1,6 +1,6 @@
 "use client";
 
-import { SEARCH_OPTIONS } from "@/lib/desempeno/presentation";
+import { DESEMPENO, SEARCH_OPTIONS } from "@/lib/desempeno/presentation";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -95,7 +95,7 @@ export function useEvaluationSearch() {
     if (handledEvalIdRef.current === evalId) return;
     handledEvalIdRef.current = evalId;
     if (isEvaluador) {
-      router.replace('/desempeno', { scroll: false });
+      router.replace(DESEMPENO.routes.home, { scroll: false });
       return;
     }
     if (cargarEvaluacion) {
@@ -106,7 +106,7 @@ export function useEvaluationSearch() {
       setModoEdicion(true);
       cargarEvaluacion(evalId).then(() => {
         // Limpiar URL después de cargar
-        router.replace('/desempeno', {
+        router.replace(DESEMPENO.routes.home, {
           scroll: false
         });
       });
@@ -267,7 +267,7 @@ export function useEvaluationSearch() {
     const newParams = new URLSearchParams(searchParams.toString());
     newParams.delete("q");
     newParams.delete("evalId");
-    router.replace(newParams.size ? `/desempeno?${newParams.toString()}` : "/desempeno", { scroll: false });
+    router.replace(newParams.size ? `${DESEMPENO.routes.home}?${newParams.toString()}` : DESEMPENO.routes.home, { scroll: false });
   }, [confirmAndForget, confirmDiscard, router, searchParams, clearEvaluation]);
 
   const guardedSearch = useCallback(async (valor: string) => {
@@ -292,7 +292,7 @@ export function useEvaluationSearch() {
       doBuscar(q);
       const newParams = new URLSearchParams(searchParams.toString());
       newParams.delete('q');
-      router.replace(newParams.size ? `/desempeno?${newParams.toString()}` : "/desempeno", {
+      router.replace(newParams.size ? `${DESEMPENO.routes.home}?${newParams.toString()}` : DESEMPENO.routes.home, {
         scroll: false
       });
     }

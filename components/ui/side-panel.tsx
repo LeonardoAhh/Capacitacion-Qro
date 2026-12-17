@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, motion, type Transition } from "framer-motion"
 import { useAppReducedMotion } from "@/components/app-transition"
-import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
+import { LG_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { MOTION, SPRINGS } from "@/lib/motion"
 import { congelarMain } from "@/lib/congelar-main"
 import { ultimoCambio, useLugarPanel } from "@/lib/panel-derecho"
@@ -16,7 +16,7 @@ import { ultimoCambio, useLugarPanel } from "@/lib/panel-derecho"
 const ANCHO: Transition = { duration: MOTION.layout, ease: MOTION.easeOut }
 
 /** Desde lg el panel cabe junto a main; debajo, la página quedaría demasiado angosta. */
-export const SIDE_PANEL_QUERY = "(min-width: 64rem)"
+export const SIDE_PANEL_QUERY = LG_QUERY
 
 /**
  * Panel derecho del workspace (asistente y avisos). Dos formas con el mismo contenido:
@@ -130,7 +130,7 @@ export function SidePanel({ open, id, label, encabezado, onClose, children }: {
         // Alto y posición de la parte visible (viewport-fix): con el teclado abierto se encoge en
         // lugar de desplazar la página.
         style={{ top: "var(--visual-viewport-offset-top, 0px)", height: "var(--visual-viewport-height, 100dvh)" }}
-        className="fixed inset-x-0 z-50 flex flex-col bg-background print:hidden"
+        className="fixed inset-x-0 z-(--z-superpuesto) flex flex-col bg-background print:hidden"
       >
         <div className="shrink-0 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-2 pl-[max(0.75rem,env(safe-area-inset-left))]">
           {encabezado}

@@ -23,7 +23,7 @@ const PopoverContent = React.forwardRef<
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       className={cn(
-        "ui-pop z-50 w-72 max-w-[calc(100vw-1rem)] overflow-hidden ui-floating-surface bg-popover p-4 text-body-md text-popover-foreground outline-none",
+        "ui-pop z-(--z-superpuesto) w-72 max-w-[calc(100vw-1rem)] overflow-hidden ui-floating-surface bg-popover p-4 text-body-md text-popover-foreground outline-none",
         className
       )}
       {...props}

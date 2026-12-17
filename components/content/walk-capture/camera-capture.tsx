@@ -92,7 +92,7 @@ export function CameraCapture({ area, onAreaChange, total, ultima, onShot, onNot
 
   return createPortal(
     <div ref={dialogoRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Cámara del recorrido"
-      className={cn("fixed inset-0 z-50 grid bg-background text-foreground", vistaPermiso ? "grid-rows-1" : "dark grid-rows-[auto_minmax(0,1fr)_auto]")}>
+      className={cn("fixed inset-0 z-(--z-superpuesto) grid bg-background text-foreground", vistaPermiso ? "grid-rows-1" : "dark grid-rows-[auto_minmax(0,1fr)_auto]")}>
       {/* El video siempre montado: la cámara puede encenderse mientras se ve una pantalla de permiso. */}
       <video ref={videoRef} playsInline muted aria-hidden="true" className={cn("absolute inset-0 size-full object-cover", vistaPermiso && "hidden")} />
       {vistaPermiso ? <CameraPermission vista={vistaPermiso} onClose={onClose} onFallback={onFallback}

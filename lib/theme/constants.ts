@@ -81,10 +81,11 @@ export function isThemeMode(value: string | null): value is ThemeMode {
 }
 
 export const FONT_SIZE_MAP: Record<FontSize, string> = {
-  // Pasos de 2px en la base (±12.5%): body-md queda en ≈13 / 15 / 17px (body-sm no baja de 13px).
-  small: "14px",
-  medium: "16px",
-  large: "18px",
+  // En % y no en px: se suma al tamaño de letra del navegador en vez de reemplazarlo. Con el de
+  // fábrica (16px) quedan 14 / 16 / 18px y body-md en ≈13 / 15 / 17px (body-sm no baja de 13px).
+  small: "87.5%",
+  medium: "100%",
+  large: "112.5%",
 }
 
 // localStorage persistence keys. Written/read by both the bootstrap script
@@ -168,7 +169,8 @@ export function buildThemeBootstrapScript(): string {
   if(m)m.setAttribute("content",t==="dark"?dc2[dp]:lc[lp]);
   localStorage.removeItem(k.legacyAccentColor);
   d.style.removeProperty("--ring");
-  if(localStorage.getItem(k.contrast)==="strong")d.classList.add("contrast-strong");
+  var c=localStorage.getItem(k.contrast);
+  if(c==="strong"||(c===null&&window.matchMedia("(prefers-contrast: more)").matches))d.classList.add("contrast-strong");
   var ff=localStorage.getItem(k.fontFamily);
   if(ff==="manrope")ff="bricolage";if(ff==="bricolage"||ff==="system")d.setAttribute("data-font",ff);
   var f=localStorage.getItem(k.fontSize);

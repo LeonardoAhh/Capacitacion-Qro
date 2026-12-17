@@ -474,7 +474,7 @@ export function AccountSetupDialog() {
       >
         {/* Paso 0: Bienvenida y contexto con Darío */}
         {step === 0 && (
-          <div className="space-y-5">
+          <div className="space-y-6 dense:space-y-4">
             <div className="flex flex-col items-start gap-4 rounded-md border border-border bg-background p-4 sm:flex-row sm:items-center">
               <motion.div
                 initial={reduced ? false : { scale: 0.85, y: 6, opacity: 0 }}
@@ -816,7 +816,7 @@ export function AccountSetupDialog() {
                 <motion.div
                   initial={reduced ? false : { y: 10, scale: 0.85 }}
                   animate={reduced ? { y: 0, scale: 1 } : { y: [0, -10, 0], scale: [1, 1.06, 1] }}
-                  transition={{ duration: 0.5, ease: MOTION.easeOut }}
+                  transition={{ duration: MOTION.lento, ease: MOTION.easeOut }}
                 >
                   <FrogMascotLazy tamano="mediana" state="done" showTag={false} followPointer />
                 </motion.div>
@@ -833,7 +833,7 @@ export function AccountSetupDialog() {
                         opacity: [1, 1, 0],
                       }}
                       transition={{
-                        duration: 1.05,
+                        duration: MOTION.conteo,
                         delay: 0.1,
                         times: [0, 0.45, 1],
                         ease: ["easeOut", "easeIn"],

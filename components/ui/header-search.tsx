@@ -117,7 +117,7 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
         <Tooltip open={hover && !hint} onOpenChange={setHover}>
           <TooltipTrigger asChild>
             <PopoverAnchor asChild>
-              <Button ref={toggleRef} type="button" variant="ghost" size={desktop ? "icon-sm" : "icon"} className="relative shrink-0"
+              <Button ref={toggleRef} type="button" variant="ghost" size="icon-sm" className="relative shrink-0"
                 aria-label={active ? `${label}. Filtrando por: ${value}` : label} aria-keyshortcuts="Control+K Meta+K" aria-expanded={open} onClick={openSearch}>
                 <Search aria-hidden="true" />
                 {active && <span aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-sm bg-primary ring-2 ring-card" />}
@@ -147,10 +147,10 @@ export function HeaderSearch({ label, value, onValueChange, ...props }: Componen
         {toggle}
         <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
           <DialogPrimitive.Portal>
-            <DialogPrimitive.Overlay className="ui-scrim fixed inset-0 z-50 bg-background/40 backdrop-blur-sm" />
+            <DialogPrimitive.Overlay className="ui-scrim fixed inset-0 z-(--z-superpuesto) bg-background/40 backdrop-blur-sm" />
             {/* data-dialog-layout="standard": anula el relleno inferior global de los diálogos (globals.css). */}
             <DialogPrimitive.Content data-dialog-layout="standard" data-side="bottom" aria-describedby={undefined}
-              className="ui-pop ui-floating-surface fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top,0px))] z-50 overflow-hidden rounded-xl">
+              className="ui-pop ui-floating-surface fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top,0px))] z-(--z-superpuesto) overflow-hidden rounded-xl">
               <DialogPrimitive.Title className="sr-only">{label}</DialogPrimitive.Title>
               <div className="flex items-center gap-2 p-2">
                 <SearchInput {...props} label={label} value={value} onValueChange={onValueChange} autoFocus

@@ -315,6 +315,28 @@ export async function loadLockersWorkspaceData(): Promise<LockersWorkspaceData> 
   return { employees, lockers, sizes, stock, deliveries, departmentRules }
 }
 
+/** Lockers registrados sin empleado, en orden numérico: los que se pueden dar en el alta. */
+export async function lockersDisponibles(): Promise<string[]> {
+  const libres = await fetchAllRows<{ numero: string }>((from, to) =>
+    supabase.from("lockers").select("numero").is("employee_id", null).range(from, to))
+  return libres.map(l => l.numero).sort(compareNumericText)
+}
+
+/** Quién ocupa el locker (número y nombre en Plantilla), o null si está libre o no existe. */
+export async function ocupanteDeLocker(numero: string): Promise<{ numero: string | null; nombre: string } | null> {
+  const { data: locker, error } = await supabase.from("lockers").select("employee_id").eq("numero", numero).maybeSingle()
+  if (error) throw new Error(describeSupabaseError(error, "No se pudo verificar el locker."))
+  if (!locker?.employee_id) return null
+  const { data: empleado, error: empleadoErr } = await supabase.from("employees").select("numero, nombre").eq("id", locker.employee_id).maybeSingle()
+  if (empleadoErr) throw new Error(describeSupabaseError(empleadoErr, "No se pudo verificar el locker."))
+  return empleado ?? { numero: null, nombre: "otro empleado" }
+}
+
+/** Alta y ficha del empleado: le asigna el locker (y suelta el que tenía) sin tocar sus tallas, porque Analista solo tiene acceso a lockers. */
+export async function asignarLocker(employeeId: string, numero: string): Promise<void> {
+  await ocuparLocker(employeeId, numero, await currentUserId(), new Date().toISOString())
+}
+
 export async function assignEmployeeLocker(
   employeeId: string,
   rawLocker: string,
@@ -324,7 +346,21 @@ export async function assignEmployeeLocker(
   const { value: numero, noAplica } = checked
   const userId = await currentUserId()
   const now = new Date().toISOString()
+  await ocuparLocker(employeeId, numero, userId, now)
 
+  const { error: flagErr } = await supabase
+    .from("employee_uniform_sizes")
+    .upsert(
+      { employee_id: employeeId, locker_no_aplica: noAplica, updated_at: now, updated_by: userId },
+      { onConflict: "employee_id" },
+    )
+  if (flagErr) throw new Error(describeSupabaseError(flagErr, "No se pudo actualizar el estado del locker."))
+
+  return { numero, noAplica }
+}
+
+/** Ocupa el locker para el empleado (con null solo libera el que tenía). Toca solo la tabla lockers. */
+async function ocuparLocker(employeeId: string, numero: string | null, userId: string | null, now: string): Promise<void> {
   if (numero) {
     const { data: existing, error: checkErr } = await supabase
       .from("lockers")
@@ -358,16 +394,6 @@ export async function assignEmployeeLocker(
       )
     if (upsertErr) throw new Error(describeSupabaseError(upsertErr, "No se pudo asignar el locker."))
   }
-
-  const { error: flagErr } = await supabase
-    .from("employee_uniform_sizes")
-    .upsert(
-      { employee_id: employeeId, locker_no_aplica: noAplica, updated_at: now, updated_by: userId },
-      { onConflict: "employee_id" },
-    )
-  if (flagErr) throw new Error(describeSupabaseError(flagErr, "No se pudo actualizar el estado del locker."))
-
-  return { numero, noAplica }
 }
 
 export async function addAvailableLocker(rawLocker: string): Promise<LockerRow> {

@@ -1,17 +1,14 @@
 "use client"
 
-import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { ArrowLeft, Dot, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { DESKTOP_NAV_ID, getRouteLabel, MOBILE_NAV_ID } from "@/lib/navigation"
+import { getRouteLabel, MOBILE_NAV_ID } from "@/lib/navigation"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { confirmUnsavedChanges, hasUnsavedChanges } from "@/lib/unsaved-changes"
 import { WorkspaceContainer } from "@/components/ui/workspace-container"
-import { KanbanAvisos } from "@/components/kanban-avisos"
-import { SidebarToggleIcon } from "@/components/ui/sidebar-toggle-icon"
 import { Kbd, useTeclaMod } from "@/components/ui/kbd"
 import type { TrailLevel } from "@/components/ui/header-trail"
 import { RanaHeader } from "@/components/asistente/rana-header"
@@ -165,88 +162,48 @@ interface HeaderProps {
   trail?: readonly TrailLevel[]
   showMobileSidebar: boolean
   onOpenSidebar: () => void
-  /** Escritorio: la barra lateral está oculta por completo. */
-  sidebarCollapsed: boolean
-  onToggleSidebar: () => void
-  /** Solo en móvil (menú y título): en escritorio la hora y los avisos van en la barra lateral. */
+  /** Sin el botón del asistente (vista del evaluador). */
   mobileOnly?: boolean
-  /** Lugar donde la página pone su búsqueda (HeaderSearch), antes de los avisos. */
+  /** Lugar donde la página pone su búsqueda (HeaderSearch). */
   searchSlotRef?: (element: HTMLDivElement | null) => void
-  /** Botón de acciones rápidas del workspace (QuickActions), entre la búsqueda y los avisos. */
-  quickActions?: ReactNode
-  /** Sin la campana de Avisos (con barra superior). */
-  sinAvisos?: boolean
-  className?: string
 }
 
+/**
+ * Header de celular y tablet (bajo md): menú lateral, ruta de la página, búsqueda y asistente.
+ * En escritorio lo reemplaza la barra superior (o, para el evaluador, la barra lateral).
+ */
 export default function Header({
   title,
   parents = [],
   trail = [],
   showMobileSidebar,
   onOpenSidebar,
-  sidebarCollapsed,
-  onToggleSidebar,
   mobileOnly = false,
   searchSlotRef,
-  quickActions,
-  sinAvisos = false,
-  className,
 }: HeaderProps) {
-  const sidebarLabel = sidebarCollapsed ? "Mostrar Menú" : "Ocultar Menú"
-  const teclaMod = useTeclaMod()
-
   return (
-    // Altura y barra de estado: .workspace-header en globals.css.
-    // Móvil: sticky con bg-background y hairline inferior; escritorio: estático y transparente sobre --workspace-tray con hairline inferior.
+    // Altura y barra de estado: .workspace-header en globals.css. Sticky con bg-background y hairline inferior.
     // viewTransitionName: el header queda fijo y encima al cambiar de página (globals.css).
-    <header className={cn("workspace-header sticky top-0 z-20 shrink-0 border-b border-border bg-background md:static", mobileOnly && "md:hidden", className)}
+    <header className="workspace-header sticky top-0 z-20 shrink-0 border-b border-border bg-background md:hidden"
       style={{ viewTransitionName: "workspace-header" }}>
-      {/* Mismo contenedor que el contenido (a todo lo ancho): título y botones alineados con la página de abajo. */}
       <WorkspaceContainer fullWidth className="flex h-full items-center gap-1">
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           onClick={onOpenSidebar}
           aria-label="Abrir menú de navegación"
           aria-controls={showMobileSidebar ? MOBILE_NAV_ID : undefined}
           aria-expanded={showMobileSidebar}
-          className="shrink-0 md:hidden"
+          className="shrink-0"
         >
           <Menu aria-hidden="true" />
         </Button>
-        {/* Escritorio: muestra u oculta la barra lateral, antes del título. */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={onToggleSidebar}
-              aria-label={sidebarLabel}
-              aria-controls={DESKTOP_NAV_ID}
-              aria-expanded={!sidebarCollapsed}
-              className="-ml-2 hidden shrink-0 md:inline-flex"
-            >
-              <SidebarToggleIcon collapsed={sidebarCollapsed} />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="flex items-center gap-2">
-            {sidebarLabel}<Kbd>{teclaMod} B</Kbd>
-          </TooltipContent>
-        </Tooltip>
 
         <RutaPagina title={title} parents={parents} trail={trail} className="flex-1" />
 
-        {/* Herramientas de la página (búsqueda) | herramientas de todo el sistema (acciones y avisos).
-            La línea solo aparece cuando la página puso su búsqueda. */}
-        <div ref={searchSlotRef} className="peer flex min-w-0 shrink items-center" />
-        {!mobileOnly && <span aria-hidden="true" className="mx-1 hidden h-4 w-px shrink-0 bg-border peer-empty:hidden md:block" />}
-
-        {!mobileOnly && quickActions}
+        <div ref={searchSlotRef} className="flex min-w-0 shrink items-center" />
         {!mobileOnly && <BotonAsistente />}
-        {!mobileOnly && !sinAvisos && <KanbanAvisos />}
       </WorkspaceContainer>
     </header>
   )

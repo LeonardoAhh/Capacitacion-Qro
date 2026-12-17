@@ -1,3 +1,4 @@
+import { PLAN_ANUAL_PATH } from "@/lib/workspace-paths"
 /**
  * Rutas y años del Plan Anual. Sin dependencias de datos: lo usan también las
  * páginas del servidor para validar el año de la URL.
@@ -42,8 +43,8 @@ export function mesPlan(value: string | undefined): number | null {
 
 /** Plan en un año y mes: a donde se vuelve desde sus páginas de captura. */
 export function rutaPlan(anio: number, mes?: number): string {
-  return `/plan-anual?anio=${anio}${mes ? `&mes=${mes}` : ""}`
+  return `${PLAN_ANUAL_PATH}?anio=${anio}${mes ? `&mes=${mes}` : ""}`
 }
 
-export const rutaCursosFijos = (anio: number) => `/plan-anual/cursos-fijos/${anio}`
-export const rutaImportarDnc = (anio: number) => `/plan-anual/importar-dnc/${anio}`
+export const rutaCursosFijos = (anio: number) => `${PLAN_ANUAL_PATH}/cursos-fijos/${anio}`
+export const rutaImportarDnc = (anio: number) => `${PLAN_ANUAL_PATH}/importar-dnc/${anio}`

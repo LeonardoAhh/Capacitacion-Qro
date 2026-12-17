@@ -20,7 +20,8 @@ import { buildRecontratacionData } from "@/lib/hooks/useRecontratacion"
 import { notify } from "@/lib/notify"
 import { OPCIONES_IMPRESION_INICIALES, RESPUESTAS_FORMATO, textoFormato, type OpcionesImpresion } from "@/lib/recontratacion-impresion"
 import { EmployeeEditFields, employeeToForm, faltaEnPaso, PASOS_EMPLEADO, type EditEmployeeForm, type PasoEmpleado } from "./employee-edit-fields"
-import { saveEmployeeUniformSizes } from "./ehs-lockers/lockers-data"
+import { asignarLocker, saveEmployeeUniformSizes } from "./ehs-lockers/lockers-data"
+import { LockerCombobox, useLockersDisponibles } from "./ehs-lockers/locker-combobox"
 import { supabase } from "@/lib/supabase/client"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAlCambiar } from "@/lib/hooks/useAlCambiar"
@@ -84,6 +85,13 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
     saveEmployeeUniformSizes(employeeId, value.talla_playera || null, value.talla_calzado || null, value.genero || null)
       .then(() => true)
       .catch(err => { notify.error(err instanceof Error ? err.message : "No se pudieron guardar las tallas"); return false }))
+  // Locker: se asigna al elegirlo (suelta el que tenía); si falla, vuelve al anterior.
+  const [locker, setLocker] = useState<string | null>(null)
+  const lockers = useLockersDisponibles(open && canEdit)
+  const autosaveLocker = useAutosave<{ employeeId: string; numero: string; anterior: string | null }>(({ employeeId, numero, anterior }) =>
+    asignarLocker(employeeId, numero)
+      .then(() => { lockers.actualizar(numero, anterior); return true })
+      .catch(err => { setLocker(anterior); notify.error(err instanceof Error ? err.message : "No se pudo asignar el locker"); return false }))
   const autosaveSeguimiento = useAutosave<{ ingreso: NuevoIngreso; value: SeguimientoValue }>(
     ({ ingreso: target, value }) => onSaveSeguimiento(target, value),
   )
@@ -95,6 +103,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
     setOpenedFor(currentKey)
     if (open && employee) {
       setForm(employeeToForm(employee, catalogo))
+      setLocker(null)
       setSeguimiento(seguimientoDe(ingreso))
       setMissingName(false)
       setPrintOptions(OPCIONES_IMPRESION_INICIALES)
@@ -105,10 +114,11 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
       void autosave.flush()
       void autosaveSeguimiento.flush()
       void autosaveTallas.flush()
+      void autosaveLocker.flush()
     }
   }
 
-  // Al abrir la ficha se leen sus tallas (sin disparar guardado).
+  // Al abrir la ficha se leen sus tallas y su locker (sin disparar guardado).
   useEffect(() => {
     if (!openedFor) return
     let vigente = true
@@ -117,6 +127,8 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
         if (!vigente || !data) return
         setForm(actual => actual && { ...actual, talla_playera: data.talla_playera ?? "", talla_calzado: data.talla_calzado ?? "", genero: data.genero ?? "" })
       })
+    void Promise.resolve(supabase.from("lockers").select("numero").eq("employee_id", openedFor).maybeSingle())
+      .then(({ data }) => { if (vigente) setLocker(data?.numero ?? null) })
     return () => { vigente = false }
   }, [openedFor])
 
@@ -194,6 +206,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
     void autosave.flush()
     void autosaveSeguimiento.flush()
     void autosaveTallas.flush()
+    void autosaveLocker.flush()
     setDocumento(null)
     setPreparandoImpresion(false)
     onClose()
@@ -204,6 +217,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
     void autosave.flush()
     void autosaveSeguimiento.flush()
     void autosaveTallas.flush()
+    void autosaveLocker.flush()
     go()
   }
 
@@ -215,7 +229,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
       }
     : undefined
 
-  const status = missingName ? "error" : combineAutosaveStatus(autosave.status, autosaveSeguimiento.status, autosaveTallas.status)
+  const status = missingName ? "error" : combineAutosaveStatus(autosave.status, autosaveSeguimiento.status, autosaveTallas.status, autosaveLocker.status)
 
   // El seguimiento se edita solo en modo edición; en la vista previa se ve de solo lectura.
   const seguimientoSection = (readOnly: boolean): RecordDialogSection | null => ingreso && seguimiento ? {
@@ -233,7 +247,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
         icon: <Printer aria-hidden="true" />,
         hideStatus: true,
         content: (
-          <div className="grid gap-5 dense:gap-4">
+          <div className="grid gap-6 dense:gap-4">
             <ChoiceToggle
               id="reco-rg"
               label="RG-REC-048 requisitado y entregado"
@@ -302,7 +316,18 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
             </TabsList>
             {PASOS_EMPLEADO.map(p => (
               <TabsContent key={p.paso} value={String(p.paso)} className="mt-0">
-                <EmployeeEditFields form={form} onChange={change} paso={p.paso} />
+                <EmployeeEditFields form={form} onChange={change} paso={p.paso}
+                  lockerField={
+                    <Field label="Locker" id="ficha-empleado-locker">
+                      <LockerCombobox id="ficha-empleado-locker" value={locker} disponibles={lockers.disponibles} error={lockers.error}
+                        onSelect={numero => {
+                          if (numero === locker) return
+                          autosaveLocker.schedule({ employeeId: employee.id, numero, anterior: locker })
+                          setLocker(numero)
+                          void autosaveLocker.flush()
+                        }} />
+                    </Field>
+                  } />
               </TabsContent>
             ))}
           </Tabs>

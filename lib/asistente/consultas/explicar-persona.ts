@@ -10,6 +10,7 @@ import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { getVentanaEntrega, leerRecepcionFisicos } from "@/lib/desempeno/ventana-entrega"
 import { APROBADO_MIN, leerTodas, normalizar, type ToolDefinition } from "./base"
 import { buscarCursos, cursosParecidos, palabrasClave } from "./cursos"
+import { CUMPLIMIENTO_PATH, PLANTILLA_PATH } from "@/lib/workspace-paths"
 
 /**
  * "¿Por qué…?" sobre una persona: por qué está (o no) pendiente de evaluación y por qué un curso
@@ -249,7 +250,7 @@ export const explicarPersona: ToolDefinition = {
       required: ["consulta"],
     },
   },
-  allowed: role => canAccessRoute(role, "/plantilla") || canAccessRoute(role, DESEMPENO.routes.home),
+  allowed: role => canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, DESEMPENO.routes.home),
   execute: async (args, { supabase, role }) => {
     const consulta = typeof args.consulta === "string" ? args.consulta.trim() : ""
     if (!consulta) return { error: "Indica el número o el nombre de la persona." }
@@ -270,8 +271,8 @@ export const explicarPersona: ToolDefinition = {
 
     const persona = personas[0]
     const r = (persona.plantilla ?? persona.nuevo)!
-    const verEvaluacion = tema !== "cursos" && (canAccessRoute(role, DESEMPENO.routes.home) || canAccessRoute(role, "/cumplimiento"))
-    const verCursos = tema !== "evaluacion" && canAccessRoute(role, "/plantilla")
+    const verEvaluacion = tema !== "cursos" && (canAccessRoute(role, DESEMPENO.routes.home) || canAccessRoute(role, CUMPLIMIENTO_PATH))
+    const verCursos = tema !== "evaluacion" && canAccessRoute(role, PLANTILLA_PATH)
 
     const [evaluacion, cursos] = await Promise.all([
       verEvaluacion ? explicarEvaluacion(supabase, role, persona) : null,

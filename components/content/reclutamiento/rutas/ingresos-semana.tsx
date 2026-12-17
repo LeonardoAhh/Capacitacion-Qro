@@ -17,6 +17,7 @@ import { etiquetaSemana, semanasConIngresos, turnoIngreso, usaTransporte, type E
 import { cargarIngresos } from "@/lib/reclutamiento/rutas-datos"
 import type { CatalogoRutas } from "@/lib/reclutamiento/rutas"
 import { describeSupabaseError } from "@/lib/supabase/errors"
+import { notify } from "@/lib/notify"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { FormatosIngresoPrint, type FormatoIngreso } from "./formatos-ingreso-print"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
@@ -31,7 +32,7 @@ const clave = (e: EmpleadoIngreso) => e.numero ?? e.nombre
 
 /**
  * Ingresos de la semana: quién entra, con su turno, ruta y parada, y los formatos impresos de
- * responsiva de credencial y entrega de contratos. Las casillas dejan fuera de la impresión a
+ * responsiva de credencial, entrega de contratos y entrega de locker (RG-REC-039). Las casillas dejan fuera de la impresión a
  * quien no se presentó.
  */
 export function IngresosSemana({ catalogo }: { catalogo: CatalogoRutas }) {
@@ -88,7 +89,12 @@ export function IngresosSemana({ catalogo }: { catalogo: CatalogoRutas }) {
 
   const imprimir = (formato: FormatoIngreso, etiqueta: string) => (
     <Button size="sm" variant="outline" disabled={elegidos.length === 0}
-      onClick={() => setImprimiendo(formato)} aria-label={`Imprimir ${etiqueta} de ${elegidos.length} ${elegidos.length === 1 ? "empleado" : "empleados"}`}>
+      onClick={() => {
+        // Sin locker asignado, la hoja sale con el número en blanco para llenarlo a mano.
+        const sinLocker = formato === "lockers" ? elegidos.filter(e => !e.locker).length : 0
+        if (sinLocker) notify.warning(sinLocker === 1 ? "1 empleado sin locker" : `${sinLocker} empleados sin locker`, { description: "Su número sale en blanco; asígnalo en Lockers y Uniformes." })
+        setImprimiendo(formato)
+      }} aria-label={`Imprimir ${etiqueta} de ${elegidos.length} ${elegidos.length === 1 ? "empleado" : "empleados"}`}>
       <Printer aria-hidden="true" /><span className="hidden @3xl:inline">{etiqueta}</span>
     </Button>
   )
@@ -103,6 +109,7 @@ export function IngresosSemana({ catalogo }: { catalogo: CatalogoRutas }) {
       </Select>
       {imprimir("credencial", "Responsiva")}
       {imprimir("contratos", "Contratos")}
+      {imprimir("lockers", "Lockers")}
     </TabsToolbar>
 
     {delaSemana.length === 0 ? (

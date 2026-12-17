@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { createContext, startTransition, useCallback, useContext, useEffect, useState } from "react"
+import { DARK_SCHEME_QUERY, MORE_CONTRAST_QUERY, REDUCED_MOTION_QUERY } from "@/lib/hooks/useMediaQuery"
 import {
   FONT_SIZE_MAP,
   isAccentTone,
@@ -86,7 +87,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     : themeMode
 
   useEffect(() => {
-    const colorScheme = window.matchMedia("(prefers-color-scheme: dark)")
+    const colorScheme = window.matchMedia(DARK_SCHEME_QUERY)
     const syncSystemTheme = () => setSystemPrefersDark(colorScheme.matches)
     const storedThemeMode = localStorage.getItem(THEME_STORAGE_KEYS.colorMode)
     localStorage.removeItem(THEME_STORAGE_KEYS.legacyAccentColor)
@@ -102,14 +103,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const storedDarkPreset = localStorage.getItem(THEME_STORAGE_KEYS.darkPreset)
     const storedLightAccent = localStorage.getItem(THEME_STORAGE_KEYS.lightAccent)
     const storedDarkAccent = localStorage.getItem(THEME_STORAGE_KEYS.darkAccent)
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const prefersReducedMotion = window.matchMedia(REDUCED_MOTION_QUERY).matches
 
     syncSystemTheme()
     colorScheme.addEventListener("change", syncSystemTheme)
 
     startTransition(() => {
       setThemeMode(isThemeMode(storedThemeMode) ? storedThemeMode : "system")
-      if (isContrastMode(storedContrast)) setContrast(storedContrast)
+      // Sin elección guardada, sigue al "aumentar contraste" del sistema (como movimiento reducido).
+      setContrast(isContrastMode(storedContrast) ? storedContrast : window.matchMedia(MORE_CONTRAST_QUERY).matches ? "strong" : "default")
       if (isFontFamily(storedFontFamily)) setFontFamily(storedFontFamily)
       if (storedFontSize === "small" || storedFontSize === "medium" || storedFontSize === "large") {
         setFontSize(storedFontSize)

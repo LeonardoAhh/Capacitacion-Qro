@@ -1,6 +1,9 @@
 import { ROLE_POLICIES, type AppRole } from "@/lib/constants/roles"
-import { getRouteLabel, getWorkspaceNavSections } from "@/lib/navigation"
+import { ASSIGNMENTS_PATH, getRouteLabel, getWorkspaceNavSections } from "@/lib/navigation"
 import { recuperarGuiaRelevante, SECCIONES_GUIA } from "./guia-indexada"
+import { CUMPLEANOS_PATH, CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
+import { DESEMPENO } from "@/lib/desempeno/presentation"
+import { APP_TIME_ZONE } from "@/lib/constants/company"
 
 // En desarrollo, una ruta del menú sin sección en la guía se avisa en la consola del servidor: así
 // un módulo nuevo no llega sin que el asistente sepa de él.
@@ -196,7 +199,7 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
     ],
   },
   {
-    prefijo: "/objetivos",
+    prefijo: DESEMPENO.routes.objectives,
     preguntas: [
       "¿Cuántos puestos faltan con objetivos para 2027?",
       "¿Cómo aplico objetivos a niveles A/B/C?",
@@ -204,7 +207,7 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
     ],
   },
   {
-    prefijo: "/desempeno",
+    prefijo: DESEMPENO.routes.home,
     preguntas: [
       "¿Por qué no aparece un evaluador en la lista?",
       "¿Cómo se calcula la calificación final?",
@@ -212,7 +215,7 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
     ],
   },
   {
-    prefijo: "/pendientes",
+    prefijo: DESEMPENO.routes.pending,
     preguntas: [
       "¿Qué diferencia hay entre Nuevo ingreso y Semestrales?",
       "¿Cómo cambio de departamento o de periodo?",
@@ -220,7 +223,7 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
     ],
   },
   {
-    prefijo: "/cumplimiento",
+    prefijo: CUMPLIMIENTO_PATH,
     preguntas: [
       "¿Qué evaluadores van más atrasados?",
       "¿Qué físicos faltan por recibir?",
@@ -228,7 +231,7 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
     ],
   },
   {
-    prefijo: "/plantilla",
+    prefijo: PLANTILLA_PATH,
     preguntas: [
       "¿Cómo registro cursos a varias personas seguidas?",
       "¿Cómo edito o elimino un puesto?",
@@ -236,7 +239,7 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
     ],
   },
   {
-    prefijo: "/promociones",
+    prefijo: PROMOCIONES_PATH,
     preguntas: [
       "¿Quién es elegible para cambio de categoría?",
       "¿Cómo descargo el reporte de categorías?",
@@ -244,7 +247,7 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
     ],
   },
   {
-    prefijo: "/examenes",
+    prefijo: EXAMENES_PATH,
     preguntas: [
       "¿Cómo genero un examen de cambio de categoría?",
       "¿Cómo configuro preguntas por transición en Reglas?",
@@ -252,7 +255,7 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
     ],
   },
   {
-    prefijo: "/dnc",
+    prefijo: DNC_PATH,
     preguntas: [
       "¿Cómo creo la DNC de un departamento?",
       "¿Cómo agrego una necesidad de formación?",
@@ -260,7 +263,7 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
     ],
   },
   {
-    prefijo: "/plan-anual",
+    prefijo: PLAN_ANUAL_PATH,
     preguntas: [
       "¿Cómo importo cursos desde DNC?",
       "¿Cómo configuro los cursos fijos del año?",
@@ -268,7 +271,7 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
     ],
   },
   {
-    prefijo: "/cumpleanos",
+    prefijo: CUMPLEANOS_PATH,
     preguntas: [
       "¿Cómo agrego un cumpleaños?",
       "¿Cómo envío varias felicitaciones a la vez?",
@@ -284,7 +287,7 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
     ],
   },
   {
-    prefijo: "/asignaciones",
+    prefijo: ASSIGNMENTS_PATH,
     preguntas: [
       "¿Cómo asigno áreas completas a una cuenta?",
       "¿Cómo agrego a una persona suelta?",
@@ -393,7 +396,7 @@ export function construirSystemPrompt({
   const policy = ROLE_POLICIES[role]
   const nombrePantalla = getRouteLabel(pathname) || pathname || "Inicio"
   const fechaActual = new Intl.DateTimeFormat("es-MX", {
-    timeZone: "America/Mexico_City",
+    timeZone: APP_TIME_ZONE,
     dateStyle: "full",
     timeStyle: "short",
   }).format(new Date())

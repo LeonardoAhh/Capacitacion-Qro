@@ -86,7 +86,7 @@ export function KanbanCardRecord({
       title={tarjeta.titulo || "Tarjeta"}
       status={<SaveStatus status={falta ? "error" : autosave.status} error={falta ?? undefined} />}
       detail={(
-        <div className="grid gap-5">
+        <div className="grid gap-6 dense:gap-4">
           {avisos}
           <div className="grid gap-4">
             <KanbanContenidoFields form={form} update={update} invalid={Boolean(falta)} tipos={tipos} />

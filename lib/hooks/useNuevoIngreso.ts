@@ -5,10 +5,11 @@ import { describeSupabaseError } from '@/lib/supabase/errors'
 import { estadoVentanaEvaluacion, type HitoNuevoIngreso } from '@/lib/desempeno/hitos-nuevo-ingreso'
 import { numeroEmpleadoEnUso } from '@/lib/validations/numero-empleado-en-uso'
 import type { TransporteEmpleado } from '@/lib/hooks/useCapacitacion'
-import { saveEmployeeUniformSizes, type EmployeeGender } from '@/components/content/ehs-lockers/lockers-data'
+import { asignarLocker, saveEmployeeUniformSizes, type EmployeeGender } from '@/components/content/ehs-lockers/lockers-data'
 
 /** Tallas de uniforme capturadas en el alta (paso 4). */
-export interface TallasEmpleado { talla_playera: string; talla_calzado: string; genero: EmployeeGender | null }
+/** Lo del alta que va a Lockers y Uniformes: tallas y el número de locker ya validado (null = sin locker). */
+export interface TallasEmpleado { talla_playera: string; talla_calzado: string; genero: EmployeeGender | null; locker: string | null }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Interfaces
@@ -212,7 +213,7 @@ export function useNuevoIngreso() {
     data: Omit<NuevoIngreso, 'id' | 'created_at' | 'updated_at'>,
     /** Solo existe en Plantilla (el seguimiento no la guarda). */
     transporte: TransporteEmpleado = {},
-    /** Tallas de uniforme (Lockers y Uniformes), opcionales. */
+    /** Tallas de uniforme y locker (Lockers y Uniformes), opcionales. */
     tallas?: TallasEmpleado,
   ): Promise<{ success: boolean; error?: string }> => {
     setSaving(true)
@@ -250,6 +251,11 @@ export function useNuevoIngreso() {
       if (empleadoId && tallas && (tallas.talla_playera.trim() || tallas.talla_calzado.trim() || tallas.genero)) {
         await saveEmployeeUniformSizes(empleadoId, tallas.talla_playera.trim() || null, tallas.talla_calzado.trim() || null, tallas.genero)
           .catch(err => notify.warning('Las tallas no se guardaron', { description: err instanceof Error ? err.message : 'Captúralas en Lockers y Uniformes.' }))
+      }
+      // El locker tampoco deshace el alta: si falla, se asigna en Lockers y Uniformes.
+      if (empleadoId && tallas?.locker) {
+        await asignarLocker(empleadoId, tallas.locker)
+          .catch(err => notify.warning('El locker no se asignó', { description: err instanceof Error ? err.message : 'Asígnalo en Lockers y Uniformes.' }))
       }
       window.dispatchEvent(new Event(EMPLEADO_CREADO_EVENT))
       notify.success('Empleado registrado', enPlantilla ? { description: 'Ya estaba en Plantilla; se agregó su seguimiento' } : undefined)

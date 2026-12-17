@@ -10,7 +10,6 @@ import { ModalHeader, ResponsiveShell } from "@/components/ui/responsive-shell"
 import { SIDE_PANEL_QUERY } from "@/components/ui/side-panel"
 import { Pista } from "@/components/ui/tooltip"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
-import { useAvisarFichaAbierta } from "@/lib/ficha-abierta"
 import { MOTION } from "@/lib/motion"
 
 /** Abrir y cerrar con la misma duración y curva del panel del asistente y de la barra lateral. */
@@ -32,8 +31,6 @@ export function FichaLateral({ open, titulo, aside, onClose, children }: {
 }) {
   const lateral = useMediaQuery(SIDE_PANEL_QUERY)
   const reduced = useAppReducedMotion()
-  // Junto al contenido la barra lateral se oculta sola para dejarle espacio.
-  useAvisarFichaAbierta(open && lateral)
   // En la hoja Escape lo cierra el Dialog; junto a la tabla, aquí. Si Escape cerró un menú adentro, no.
   useEffect(() => {
     if (!open || !lateral) return
@@ -58,7 +55,7 @@ export function FichaLateral({ open, titulo, aside, onClose, children }: {
       <Card asChild className="flex w-xl flex-col overflow-hidden">
         <section aria-label={titulo}>
           <div className="flex min-h-(--workspace-header-height) shrink-0 items-center gap-2 border-b px-(--card-padding)">
-            <h2 className="min-w-0 flex-1 truncate text-label-sm text-foreground">{titulo}</h2>
+            <h2 className="min-w-0 flex-1 truncate text-heading-md text-foreground">{titulo}</h2>
             {aside}
             <Pista texto="Cerrar"><Button type="button" variant="ghost" size="icon-sm" aria-label="Cerrar" onClick={onClose}>
               <X className="size-4" aria-hidden="true" />

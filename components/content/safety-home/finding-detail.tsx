@@ -107,7 +107,7 @@ function FindingDetail({
 
       <div className={cn("flex min-w-0 flex-col", columnas && "md:min-h-0")}>
         <div className={cn(
-          "flex flex-1 flex-col gap-3 p-4 sm:gap-4 sm:p-5 lg:p-6",
+          "flex flex-1 flex-col gap-3 p-(--card-padding) sm:gap-4",
           columnas && "md:min-h-0 md:overflow-y-auto md:overscroll-contain md:pt-14 lg:pt-6",
         )}>
           <FindingBadges finding={finding} className={cn(columnas && "md:hidden")} />

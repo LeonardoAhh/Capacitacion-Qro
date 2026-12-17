@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js"
 import { getNextBirthday, getTodayInTimeZone, type BirthdayTable } from "@/lib/cumpleanos"
 import { sendBirthdayEmail } from "@/lib/email/client"
+import { APP_TIME_ZONE } from "@/lib/constants/company"
 
 interface BirthdayRecord {
   id: string
@@ -102,7 +103,7 @@ export async function GET(request: Request) {
     }
 
     return Response.json({
-      fecha: new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City" }).format(new Date()),
+      fecha: new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(new Date()),
       procesados: results.length,
       enviados: results.filter((result) => result.ok).length,
     })

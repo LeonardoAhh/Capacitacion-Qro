@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { EmpleadoRegistrosPage } from "@/components/content/empleado-registros-page"
-import { isRegistrosSeccion, PLANTILLA_PATH, REGISTROS_SECCIONES } from "@/components/content/plantilla-paths"
+import { isRegistrosSeccion, REGISTROS_SECCIONES } from "@/components/content/plantilla-paths"
+import { PLANTILLA_PATH } from "@/lib/workspace-paths"
 
 export const metadata: Metadata = {
   title: "Registros del empleado",

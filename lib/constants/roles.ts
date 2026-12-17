@@ -1,5 +1,5 @@
 import type { WorkspaceId } from "@/lib/navigation"
-import { LAB_HOME_PATH, OCCUPATIONAL_HEALTH_PATH, RECRUITMENT_HOME_PATH, RECRUITMENT_TRANSPORT_PATH, SAFETY_HOME_PATH, SAFETY_LOCKERS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { LAB_HOME_PATH, OCCUPATIONAL_HEALTH_PATH, PLANTILLA_PATH, RECRUITMENT_HOME_PATH, RECRUITMENT_TRANSPORT_PATH, SAFETY_HOME_PATH, SAFETY_LOCKERS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 
 /**
@@ -65,8 +65,8 @@ export const ROLE_POLICIES: Record<AppRole, RolePolicy> = {
     canManageSafety: true, canManageLockers: true, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
   auxiliar: {
-    label: "Auxiliar", workspaces: TRAINING, home: "/plantilla",
-    routes: ["/plantilla", "/plantilla/empleado/*", SAFETY_LOCKERS_PATH, `${SAFETY_LOCKERS_PATH}/*`],
+    label: "Auxiliar", workspaces: TRAINING, home: PLANTILLA_PATH,
+    routes: [PLANTILLA_PATH, `${PLANTILLA_PATH}/empleado/*`, SAFETY_LOCKERS_PATH, `${SAFETY_LOCKERS_PATH}/*`],
     canEdit: false, readOnly: true, canEvaluate: false, canCapturePlantilla: true,
     canManageSafety: false, canManageLockers: true, supervisesEvaluations: false, employeesOnly: true, canViewEmployeeAccidents: false,
   },
@@ -76,7 +76,7 @@ export const ROLE_POLICIES: Record<AppRole, RolePolicy> = {
     canManageSafety: true, canManageLockers: true, supervisesEvaluations: false, employeesOnly: false, canViewEmployeeAccidents: false,
   },
   evaluador: {
-    label: "Evaluador", workspaces: [], home: "/desempeno",
+    label: "Evaluador", workspaces: [], home: DESEMPENO.routes.home,
     routes: [DESEMPENO.routes.home, `${DESEMPENO.routes.pending}/*`],
     canEdit: false, readOnly: true, canEvaluate: true, canCapturePlantilla: false,
     canManageSafety: false, canManageLockers: false, supervisesEvaluations: false, employeesOnly: false, canViewEmployeeAccidents: false,

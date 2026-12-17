@@ -76,7 +76,7 @@ export function ErrorState({
   const card = (
     <Card
       className={cn(
-        "surface-enter mx-auto flex w-full max-w-md flex-col items-center justify-center gap-5 p-(--card-padding) text-center",
+        "surface-enter mx-auto flex w-full max-w-md flex-col items-center justify-center gap-4 p-(--card-padding) text-center",
         className,
       )}
     >

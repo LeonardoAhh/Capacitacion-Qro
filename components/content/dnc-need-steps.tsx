@@ -31,7 +31,7 @@ export function DncNeedIdentityStep({ form, onChange, cursos, cursosLoading, cur
   const allSelected = puestos.length > 0 && selectedCount === puestos.length
 
   return (
-    <div className="grid gap-5 dense:gap-4">
+    <div className="grid gap-6 dense:gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Necesidad identificada">
           <Textarea id="dnc-necesidad" rows={1} className={AUTO_TEXTAREA} value={form.necesidad}

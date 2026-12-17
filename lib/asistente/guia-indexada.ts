@@ -1,3 +1,6 @@
+import { CUMPLEANOS_PATH, CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, FORMATOS_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
+import { DESEMPENO } from "@/lib/desempeno/presentation"
+import { ASSIGNMENTS_PATH } from "@/lib/navigation"
 export interface SeccionGuia {
   id: string
   titulo: string
@@ -70,7 +73,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   {
     id: "desempeno-evaluar",
     titulo: "Evaluar desempeño y captura tardía (/desempeno, /regularizacion)",
-    rutas: ["/desempeno", "/regularizacion"],
+    rutas: [DESEMPENO.routes.home, DESEMPENO.routes.late],
     claves: ["desempeno", "evaluar", "calificacion", "operativo", "administrativo", "jefe", "regularizacion", "tardia", "compromisos"],
     contenido: `- Evaluar (/desempeno): se busca al empleado (o se abre con ?q=NUMERO), se revisa el periodo y se captura evaluación operativa, administrativa o de jefe. Los objetivos se cargan solos según puesto y año; actas, retardos e incumplimientos aplican automático.
 - Captura tardía (/regularizacion): permite registrar evaluaciones cuyo plazo regular ya cerró.`,
@@ -78,7 +81,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   {
     id: "desempeno-pendientes",
     titulo: "Por evaluar (/pendientes)",
-    rutas: ["/pendientes"],
+    rutas: [DESEMPENO.routes.pending],
     claves: ["pendientes", "evaluar", "nuevo", "ingreso", "semestrales", "disponible", "vencida", "30", "60", "80"],
     contenido: `- Por evaluar (/pendientes): pestañas Nuevo ingreso (evaluaciones de 30, 60 y 80 días) y Semestrales, con filtros fijos de Periodo y Departamento (/pendientes?vista=semestral&departamento=NOMBRE).
 - En Nuevo ingreso se agrupa por área y turno: "Disponible" indica que ya está en ventana para evaluar; en rojo aparece vencida.`,
@@ -86,7 +89,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   {
     id: "objetivos",
     titulo: "Objetivos SMART (/objetivos)",
-    rutas: ["/objetivos"],
+    rutas: [DESEMPENO.routes.objectives],
     claves: ["objetivos", "smart", "puesto", "anio", "2026", "2027", "hereda", "heredados", "niveles", "preparar"],
     contenido: `- Objetivos (/objetivos): catálogo SMART por puesto y año. Al abrir un puesto se agregan, editan con autoguardado, reordenan o eliminan objetivos, se personaliza un año nuevo o se replica a niveles hermanos (A/B/C/D/E).
 - Si un puesto no tiene objetivos propios en un año, hereda los del año previo más reciente. "Preparar año" copia todos los puestos al año siguiente.`,
@@ -94,7 +97,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   {
     id: "cumplimiento-evals",
     titulo: "Cumplimiento de evaluaciones (/cumplimiento)",
-    rutas: ["/cumplimiento"],
+    rutas: [CUMPLIMIENTO_PATH],
     claves: ["cumplimiento", "entregas", "fisico", "impreso", "manual", "semestrales", "mensuales", "no aplica"],
     contenido: `- Cumplimiento (/cumplimiento): control de entrega de evaluaciones por departamento, modalidad (Semestrales o Mensuales) y Estado (Entregadas, Pendientes, No aplica).
 - El interruptor "Físico" marca recepción del formato firmado; "Manual" registra entregas hechas fuera del sistema previa confirmación.`,
@@ -102,7 +105,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   {
     id: "plantilla",
     titulo: "Plantilla, contratos y carga de cursos (/plantilla)",
-    rutas: ["/plantilla"],
+    rutas: [PLANTILLA_PATH],
     claves: ["plantilla", "empleados", "cursos", "departamentos", "puestos", "cargar", "rafaga", "contrato", "prueba", "indeterminado", "ficha", "eliminar", "incidencias"],
     contenido: `- Plantilla (/plantilla): apartados Empleados, Cursos (?seccion=cursos), Departamentos (?seccion=departamentos), Puestos (?seccion=puestos), Cargar cursos (?seccion=cargar-cursos) y Pendientes (?seccion=compartir-pendientes).
 - Empleados muestra "Ingreso" ("Nuevo ingreso" o "Atención" si venció una evaluación o el RG-REC-048) y "Fin de contrato" (90 días en contrato a prueba o "Indeterminado").
@@ -114,7 +117,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   {
     id: "categorias-examenes",
     titulo: "Categorías y Exámenes (/promociones, /examenes)",
-    rutas: ["/promociones", "/examenes"],
+    rutas: [PROMOCIONES_PATH, EXAMENES_PATH],
     claves: ["categorias", "promociones", "ascenso", "elegible", "reglas", "examenes", "banco", "preguntas", "generar", "transicion", "historial", "respuestas"],
     contenido: `- Categorías (/promociones): evalúa elegibilidad para cambio de categoría según antigüedad en puesto, porcentaje de cursos, evaluación de desempeño y examen teórico. Reglas editables en /promociones/reglas; reporte descargable en PDF o Excel.
 - Exámenes (/examenes): pestañas Banco (?tab=banco; preguntas de opción múltiple o abiertas, generales del departamento o ligadas a puestos; el examen toma primero las del puesto del empleado), Generar (?tab=generar), Historial con hoja de respuestas (?tab=historial) y Reglas por departamento y transición D->C, C->B y B->A (?tab=reglas) con autoguardado.`,
@@ -122,7 +125,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   {
     id: "dnc-plan",
     titulo: "DNC y Plan Anual (/dnc, /plan-anual)",
-    rutas: ["/dnc", "/plan-anual"],
+    rutas: [DNC_PATH, PLAN_ANUAL_PATH],
     claves: ["dnc", "necesidades", "formacion", "plan", "anual", "programacion", "fijos", "importar", "imprimir"],
     contenido: `- DNC (/dnc): detección anual de necesidades por departamento, con "Crear DNC", "Imprimir" y "Agregar necesidad".
 - Plan Anual (/plan-anual): calendario anual de cursos por mes, administración de cursos fijos e importación directa desde la DNC.`,
@@ -141,7 +144,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   {
     id: "cumpleanos-formatos",
     titulo: "Cumpleaños y Formatos (/cumpleanos, /formato-te, /formatos)",
-    rutas: ["/cumpleanos", "/formato-te", "/formatos"],
+    rutas: [CUMPLEANOS_PATH, "/formato-te", FORMATOS_PATH],
     claves: ["cumpleanos", "felicitaciones", "correos", "formato", "tiempo", "extra", "te", "imprimir", "blanco"],
     contenido: `- Cumpleaños (/cumpleanos): agenda por proximidad, "Enviar correos" de felicitación y "Nuevo cumpleaños".
 - Formato TE (/formato-te): captura e impresión de tiempo extra. Formatos (/formatos): plantillas oficiales en blanco (Operativo, Administrativo, Jefe).`,
@@ -175,7 +178,7 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   {
     id: "catalogos-evaluadores",
     titulo: "Catálogos y asignaciones de evaluadores (/catalogos, /asignaciones)",
-    rutas: ["/catalogos", "/asignaciones", "/guia-evaluador"],
+    rutas: ["/catalogos", ASSIGNMENTS_PATH, "/guia-evaluador"],
     claves: ["catalogos", "evaluadores", "grupos", "jefes", "areas", "asignaciones", "aparece", "falta", "firma"],
     contenido: `- Catálogos (/catalogos, solo Desarrollador): administra Departamentos (áreas y jefes; el primer jefe es jefe directo) y Grupos de evaluadores (por departamento o globales). La persona evaluada nunca sale como su propia evaluadora.
 - Asignaciones (/asignaciones): define qué departamentos completos o personas sueltas ve cada cuenta de evaluador.`,

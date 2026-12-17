@@ -28,7 +28,7 @@ const TooltipContent = React.forwardRef<
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       className={cn(
-        "ui-pop z-50 max-w-[min(20rem,calc(100vw-1rem))] overflow-hidden ui-floating-surface bg-popover px-2 py-1 text-body-sm text-popover-foreground",
+        "ui-pop z-(--z-superpuesto) max-w-[min(20rem,calc(100vw-1rem))] overflow-hidden ui-floating-surface bg-popover px-2 py-1 text-body-sm text-popover-foreground",
         className
       )}
       {...props}

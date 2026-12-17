@@ -5,7 +5,7 @@
  * (page titles). Add new routes here once — every consumer updates itself.
  */
 import type { LucideIcon } from "lucide-react"
-import { OCCUPATIONAL_HEALTH_PATH, RECRUITMENT_ACTIVITIES_PATH, RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_DEPARTURE_REASONS_PATH, RECRUITMENT_LEAVE_PATH, RECRUITMENT_METRICS_PATH, RECRUITMENT_PAY_SCALE_PATH, RECRUITMENT_PROFILE_PATH, RECRUITMENT_REPORT_COMPARISON_PATH, RECRUITMENT_REPORT_PATH, RECRUITMENT_TRANSPORT_PATH, RECRUITMENT_VACANCIES_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_LOCKERS_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { CUMPLEANOS_PATH, CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, FORMATOS_PATH, OCCUPATIONAL_HEALTH_PATH, PERFIL_PUESTO_PATH, PLAN_ANUAL_PATH, PLANTILLA_PATH, PROMOCIONES_PATH, PROMOCIONES_REGLAS_PATH, RECRUITMENT_ACTIVITIES_PATH, RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_DEPARTURE_REASONS_PATH, RECRUITMENT_LEAVE_PATH, RECRUITMENT_METRICS_PATH, RECRUITMENT_PAY_SCALE_PATH, RECRUITMENT_PROFILE_PATH, RECRUITMENT_REPORT_COMPARISON_PATH, RECRUITMENT_REPORT_PATH, RECRUITMENT_TRANSPORT_PATH, RECRUITMENT_VACANCIES_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_LOCKERS_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { FORMATO_TE_PATH } from "@/lib/formato-te"
 import {
@@ -73,13 +73,8 @@ export const MOBILE_NAV_ID = "workspace-mobile-navigation"
 export const DESKTOP_NAV_ID = "workspace-desktop-navigation"
 export const MAIN_CONTENT_ID = "main-content"
 
-export const SIDEBAR_COLLAPSED_KEY = "workspace-sidebar-collapsed"
-/** Atributo de <html> con la barra oculta: el CSS lo usa mientras React no ha leído la preferencia. */
+/** Atributo de <html> cuando el escritorio no tiene barra lateral (barra superior): lo lee el aviso de versión. */
 export const SIDEBAR_COLLAPSED_ATTR = "data-sidebar-collapsed"
-/** En pantallas hasta 1024px la barra inicia oculta si el usuario no guardó preferencia manual. */
-export const SIDEBAR_COMPACT_MEDIA = "(max-width: 1024px)"
-/** Se ejecuta antes de hidratar para que la barra no aparezca abierta y luego se cierre. */
-export const SIDEBAR_BOOTSTRAP_SCRIPT = `try{var v=localStorage.getItem(${JSON.stringify(SIDEBAR_COLLAPSED_KEY)});if(v==="true"||(v===null&&window.matchMedia(${JSON.stringify(SIDEBAR_COMPACT_MEDIA)}).matches))document.documentElement.setAttribute(${JSON.stringify(SIDEBAR_COLLAPSED_ATTR)},"true")}catch(e){}`
 
 // El menú respeta el orden de las secciones; dentro de cada grupo colapsable las
 // rutas se ordenan alfabéticamente al mostrarse. Cada rol ve las rutas que puede
@@ -99,26 +94,26 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: DESEMPENO.pages.evaluation.title, href: DESEMPENO.routes.home, icon: SquarePen },
       { label: DESEMPENO.pages.pending.title, href: DESEMPENO.routes.pending, icon: ClipboardList },
       { label: DESEMPENO.pages.objectives.title, href: DESEMPENO.routes.objectives, icon: Target },
-      { label: "Cumplimiento", href: "/cumplimiento", icon: BadgeCheck },
+      { label: "Cumplimiento", href: CUMPLIMIENTO_PATH, icon: BadgeCheck },
     ],
   },
   {
     label: "Capacitación",
     collapsible: true,
     items: [
-      { label: "Plantilla", href: "/plantilla", icon: UsersRound },
+      { label: "Plantilla", href: PLANTILLA_PATH, icon: UsersRound },
       { label: "Lockers y Uniformes", href: SAFETY_LOCKERS_PATH, icon: Shirt, onlyRoles: ["auxiliar"] },
-      { label: "Categorías", href: "/promociones", icon: Tags },
-      { label: "Exámenes", href: "/examenes", icon: ClipboardPenLine },
-      { label: "DNC", href: "/dnc", icon: FileSearch },
-      { label: "Plan Anual", href: "/plan-anual", icon: CalendarDays },
+      { label: "Categorías", href: PROMOCIONES_PATH, icon: Tags },
+      { label: "Exámenes", href: EXAMENES_PATH, icon: ClipboardPenLine },
+      { label: "DNC", href: DNC_PATH, icon: FileSearch },
+      { label: "Plan Anual", href: PLAN_ANUAL_PATH, icon: CalendarDays },
     ],
   },
   {
     label: "Motivacional",
     collapsible: true,
     items: [
-      { label: "Cumpleaños", href: "/cumpleanos", icon: Cake },
+      { label: "Cumpleaños", href: CUMPLEANOS_PATH, icon: Cake },
     ],
   },
   {
@@ -126,7 +121,7 @@ export const NAV_SECTIONS: NavSection[] = [
     collapsible: true,
     items: [
       { label: "Formato TE", href: FORMATO_TE_PATH, icon: FileClock },
-      { label: "Formatos", href: "/formatos", icon: Printer },
+      { label: "Formatos", href: FORMATOS_PATH, icon: Printer },
     ],
   },
 ]
@@ -199,15 +194,15 @@ const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
   [RECRUITMENT_METRICS_PATH]: "Indicadores del reclutador",
   [RECRUITMENT_REPORT_PATH]: "Reporte diario",
   [RECRUITMENT_REPORT_COMPARISON_PATH]: "Comparativa de reportes",
-  "/dnc": "Reporte de identificación y detección de necesidades de formación",
-  "/plan-anual": "Plan Anual",
-  "/promociones": "Categorías",
-  "/promociones/reglas": "Reglas de promoción",
+  [DNC_PATH]: "Reporte de identificación y detección de necesidades de formación",
+  [PLAN_ANUAL_PATH]: "Plan Anual",
+  [PROMOCIONES_PATH]: "Categorías",
+  [PROMOCIONES_REGLAS_PATH]: "Reglas de promoción",
   "/asignaciones": "Asignaciones de evaluación",
   "/catalogos": "Catálogos de la organización",
-  "/perfil-puesto": "Perfil de Puesto",
-  "/desempeno": "Evaluación de Desempeño",
-  "/cumplimiento": "Cumplimiento de Evaluaciones",
+  [PERFIL_PUESTO_PATH]: "Perfil de Puesto",
+  [DESEMPENO.routes.home]: "Evaluación de Desempeño",
+  [CUMPLIMIENTO_PATH]: "Cumplimiento de Evaluaciones",
   [DESEMPENO.routes.pending]: DESEMPENO.pages.pending.title,
   [DESEMPENO.routes.objectives]: DESEMPENO.pages.objectives.title,
   [DESEMPENO.routes.late]: "Captura tardía",
@@ -218,9 +213,9 @@ const EXTRA_ROUTE_LABELS: Record<string, string> = {
 }
 
 const ROUTE_PREFIX_LABELS = [
-  { prefix: "/plantilla/empleado/", label: "Registros del empleado" },
-  { prefix: "/plan-anual/cursos-fijos/", label: "Cursos fijos" },
-  { prefix: "/plan-anual/importar-dnc/", label: "Importar DNC" },
+  { prefix: `${PLANTILLA_PATH}/empleado/`, label: "Registros del empleado" },
+  { prefix: `${PLAN_ANUAL_PATH}/cursos-fijos/`, label: "Cursos fijos" },
+  { prefix: `${PLAN_ANUAL_PATH}/importar-dnc/`, label: "Importar DNC" },
 ]
 
 /** True when `pathname` is `href` itself or anywhere below it. */

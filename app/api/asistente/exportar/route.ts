@@ -11,6 +11,7 @@ import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
 import { exportarCumplimientoEvaluaciones } from "@/lib/asistente/consultas/exportar-cumplimiento"
 import { calcularReporteMensual } from "@/lib/asistente/consultas/metricas-capacitacion"
 import { calcularGruposCurso } from "@/lib/asistente/consultas/planeacion-capacitacion"
+import { CUMPLIMIENTO_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
 
 export const runtime = "nodejs"
 
@@ -78,25 +79,25 @@ function permitido(role: AppRole, report: z.infer<typeof exportSchema>["report"]
   switch (report) {
     case "pendientes_curso":
     case "cumplimiento_capacitacion":
-      return canAccessRoute(role, "/plantilla") || canAccessRoute(role, HOME_PATH)
+      return canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, HOME_PATH)
     case "contratos_prueba":
     case "directorio_plantilla":
-      return canAccessRoute(role, "/plantilla")
+      return canAccessRoute(role, PLANTILLA_PATH)
     case "evaluaciones_pendientes":
-      return canAccessRoute(role, "/plantilla") || canAccessRoute(role, DESEMPENO.routes.pending)
+      return canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, DESEMPENO.routes.pending)
     case "hallazgos_seguridad":
     case "hallazgos_sin_evidencia":
       return canAccessRoute(role, SAFETY_HOME_PATH)
     case "cumplimiento_evaluaciones":
-      return canAccessRoute(role, "/cumplimiento")
+      return canAccessRoute(role, CUMPLIMIENTO_PATH)
     case "compromisos_desempeno":
       return canAccessRoute(role, DESEMPENO.routes.home)
     case "elegibles_promocion":
-      return canAccessRoute(role, "/promociones")
+      return canAccessRoute(role, PROMOCIONES_PATH)
     case "grupos_curso":
-      return canAccessRoute(role, "/plantilla")
+      return canAccessRoute(role, PLANTILLA_PATH)
     case "reporte_mensual_capacitacion":
-      return canAccessRoute(role, HOME_PATH) && canAccessRoute(role, "/plan-anual")
+      return canAccessRoute(role, HOME_PATH) && canAccessRoute(role, PLAN_ANUAL_PATH)
   }
 }
 

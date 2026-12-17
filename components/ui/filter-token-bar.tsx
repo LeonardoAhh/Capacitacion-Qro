@@ -1057,7 +1057,7 @@ function FilterBarMovil({
 
       <ResponsiveShell open={abierto} onClose={() => setAbierto(false)} size="xs" title={ariaLabel} description="Elige cómo filtrar.">
         <ModalHeader title={ariaLabel} onClose={() => setAbierto(false)} />
-        <ModalBody className="space-y-5">
+        <ModalBody className="space-y-4">
           {fields.map(field => {
             const filtro = filtroDe(field.id)
             const opciones = opcionesDe(field)
