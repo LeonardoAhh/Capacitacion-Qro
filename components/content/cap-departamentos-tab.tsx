@@ -94,8 +94,8 @@ export function CapDepartamentosTab({ departments, positions, employees, loading
         <TableHeader>
           <TableRow>
             <TableHead scope="col">Departamento</TableHead>
-            <TableHead scope="col" className="w-20 text-right">Puestos</TableHead>
-            <TableHead scope="col" className="w-24 text-right">Empleados</TableHead>
+            <TableHead scope="col" className="w-26 text-right">Puestos</TableHead>
+            <TableHead scope="col" className="w-30 text-right">Empleados</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -127,7 +127,7 @@ export function CapDepartamentosTab({ departments, positions, employees, loading
       {visibles.length === 0 ? (
         <EmptyState>{grupos.length === 0 ? "Aún no hay departamentos registrados." : "No se encontraron departamentos ni puestos con esa búsqueda."}</EmptyState>
       ) : ladoALado && elegido ? (
-        <div className="grid items-start gap-4 grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+        <div className="grid items-start gap-4 grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
           {lista}
           <section aria-labelledby="departamento-elegido" className="space-y-4">
             <h2 id="departamento-elegido" className="sr-only">{nombrePropio(elegido.departamento.name)}</h2>
@@ -176,7 +176,7 @@ function PuestosDepartamento({ grupo, puestos: filtrados }: { grupo: Grupo; pues
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">Puesto</TableHead>
-                <TableHead scope="col" className="w-28 text-right">Empleados</TableHead>
+                <TableHead scope="col" className="w-30 text-right">Empleados</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

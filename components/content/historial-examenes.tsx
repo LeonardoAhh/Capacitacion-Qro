@@ -61,15 +61,16 @@ export default function HistorialExamenesContent() {
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">Empleado</TableHead>
-                <TableHead scope="col" className="hidden w-44 md:table-cell">Folio</TableHead>
-                <TableHead scope="col" className="w-28">Categoría</TableHead>
-                <TableHead scope="col" className="hidden w-44 lg:table-cell">Fecha</TableHead>
-                <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Preguntas</TableHead>
+                <TableHead scope="col" className="hidden w-36 sm:table-cell">Departamento</TableHead>
+                <TableHead scope="col" className="hidden w-40 xl:table-cell">Folio</TableHead>
+                <TableHead scope="col" className="w-30">Categoría</TableHead>
+                <TableHead scope="col" className="hidden w-44 md:table-cell">Fecha</TableHead>
+                <TableHead scope="col" className="hidden w-30 text-right xl:table-cell">Preguntas</TableHead>
                 <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Eliminar</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableLoadingRows rows={pageSize} columns={[undefined, "hidden w-44 md:table-cell", "w-28", "hidden w-44 lg:table-cell", "hidden w-28 text-right sm:table-cell", "w-14 px-1 text-center"]} />
+              <TableLoadingRows rows={pageSize} columns={[undefined, "hidden w-36 sm:table-cell", "hidden w-40 xl:table-cell", "w-30", "hidden w-44 md:table-cell", "hidden w-30 text-right xl:table-cell", "w-14 px-1 text-center"]} />
             </TableBody>
           </Table>
         </Card>
@@ -85,10 +86,11 @@ export default function HistorialExamenesContent() {
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">Empleado</TableHead>
-                <TableHead scope="col" className="hidden w-44 md:table-cell">Folio</TableHead>
-                <TableHead scope="col" className="w-28">Categoría</TableHead>
-                <TableHead scope="col" className="hidden w-44 lg:table-cell">Fecha</TableHead>
-                <TableHead scope="col" className="hidden w-28 text-right sm:table-cell">Preguntas</TableHead>
+                <TableHead scope="col" className="hidden w-36 sm:table-cell">Departamento</TableHead>
+                <TableHead scope="col" className="hidden w-40 xl:table-cell">Folio</TableHead>
+                <TableHead scope="col" className="w-30">Categoría</TableHead>
+                <TableHead scope="col" className="hidden w-44 md:table-cell">Fecha</TableHead>
+                <TableHead scope="col" className="hidden w-30 text-right xl:table-cell">Preguntas</TableHead>
                 <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Eliminar</span></TableHead>
               </TableRow>
             </TableHeader>
@@ -97,8 +99,9 @@ export default function HistorialExamenesContent() {
                 const folio = folioExamen(ex)
                 const href = examenHojaHref(ex.id)
                 const nombre = ex.empleado?.nombre ?? "Empleado desconocido"
+                const depto = nombrePropio(ex.departamento)
                 if (ex.id === removingId) {
-                  return <RemovedTableRow key={ex.id} colSpan={6} label="Examen eliminado"
+                  return <RemovedTableRow key={ex.id} colSpan={7} label="Examen eliminado"
                     onDone={() => { quitar(ex.id); setRemovingId(current => current === ex.id ? null : current) }} />
                 }
                 return (
@@ -109,13 +112,14 @@ export default function HistorialExamenesContent() {
                         className="block min-w-0 rounded-md">
                         <EmployeeCell numero={ex.empleado?.numero ?? null} nombre={nombre} />
                       </Link>
-                      <span className="block truncate text-body-sm text-muted-foreground md:hidden">{folio}</span>
-                      <span className="hidden truncate text-body-sm text-muted-foreground md:block">{nombrePropio(ex.departamento)}</span>
+                      <span className="block truncate text-body-sm text-muted-foreground sm:hidden">{depto ? `${depto} · ${folio}` : folio}</span>
+                      <span className="hidden truncate text-body-sm text-muted-foreground sm:block xl:hidden">{folio}</span>
                     </TableCell>
-                    <TableCell className="hidden truncate text-body-sm text-foreground md:table-cell">{folio}</TableCell>
+                    <TableCell className="hidden truncate text-body-sm text-muted-foreground sm:table-cell">{depto}</TableCell>
+                    <TableCell className="hidden truncate text-body-sm text-foreground xl:table-cell">{folio}</TableCell>
                     <TableCell className="text-body-sm text-foreground">Categoría {ex.categoria_destino}</TableCell>
-                    <TableCell className="hidden truncate text-body-sm text-muted-foreground lg:table-cell">{formatFechaExamen(ex.created_at)}</TableCell>
-                    <TableCell className="hidden text-right text-body-sm text-foreground sm:table-cell">{ex.preguntas.length}</TableCell>
+                    <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{formatFechaExamen(ex.created_at)}</TableCell>
+                    <TableCell className="hidden text-right text-body-sm text-foreground xl:table-cell">{ex.preguntas.length}</TableCell>
                     <TableCell className="px-1 text-center" onClick={event => event.stopPropagation()}>
                       <Button destructive variant="ghost" size="icon"
                         aria-label={`Eliminar examen ${folio}`}

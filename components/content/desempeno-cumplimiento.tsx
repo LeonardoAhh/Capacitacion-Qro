@@ -327,7 +327,7 @@ export default function DesempenoCumplimientoContent() {
                         Estado
                       </TableSortButton>
                     </TableHead>
-                    <TableHead scope="col" className="hidden w-28 text-right @2xl:table-cell">Calificación</TableHead>
+                    <TableHead scope="col" className="hidden w-36 text-right @2xl:table-cell">Calificación</TableHead>
                     {!isReadOnly && <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>}
                   </TableRow>
                 </TableHeader>

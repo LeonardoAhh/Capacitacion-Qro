@@ -30,33 +30,30 @@ const OPCIONES = ["a", "b", "c"] as const
 
 function Dato({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className="flex min-w-0 flex-col gap-0.5">
       <dt className="text-body-sm text-muted-foreground">{label}</dt>
-      <dd className="break-words text-label-sm text-foreground">{value}</dd>
+      <dd className="whitespace-nowrap text-label-sm text-foreground">{value}</dd>
     </div>
   )
 }
 
 function HojaSkeleton() {
   return (
-    <div role="status" aria-label="Cargando hoja de respuestas" className="grid gap-6 dense:gap-4">
-      <div className="grid gap-1.5">
-        <Skeleton className="h-3.5 w-36" />
-        <Skeleton className="h-6 w-72 max-w-full" />
-        <Skeleton className="h-4 w-44" />
-      </div>
-
-      <div aria-hidden="true" className="grid gap-3">
-        <span className={SECTION_TITLE}>Datos del examen</span>
-        <Card className="grid grid-cols-2 gap-x-6 gap-y-4 p-(--card-padding) dense:gap-y-3 sm:grid-cols-4">
-          {["w-12", "w-12", "w-32", "w-10"].map((width, index) => (
-            <div key={index} className="grid gap-1.5">
-              <Skeleton className="h-3.5 w-24" />
+    <div role="status" aria-label="Cargando hoja de respuestas" className="grid gap-4">
+      <Card className="flex flex-col gap-3 p-(--card-padding) lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <div className="grid gap-1.5">
+          <Skeleton className="h-6 w-64 max-w-full" />
+          <Skeleton className="h-4 w-72 max-w-full" />
+        </div>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          {["w-8", "w-8", "w-32", "w-8"].map((width, index) => (
+            <div key={index} className="grid gap-1">
+              <Skeleton className="h-3.5 w-20" />
               <Skeleton className={cn("h-4", width)} />
             </div>
           ))}
-        </Card>
-      </div>
+        </div>
+      </Card>
 
       <div aria-hidden="true" className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
@@ -188,25 +185,28 @@ export function ExamenHojaRespuestasPage({ id }: { id: string }) {
   }
 
   const { examen } = estado
-  return (
-    <div className="grid gap-6 dense:gap-4">
-      <header className="grid min-w-0 gap-1">
-        <p className="text-body-sm text-muted-foreground">Folio {folioExamen(examen)}</p>
-        <h2 className="break-words text-heading-md text-foreground">{nombrePropio(examen.empleado?.nombre) ?? "Empleado desconocido"}</h2>
-        <p className="text-body-md text-muted-foreground">
-          {examen.empleado?.numero ? `#${examen.empleado.numero} · ` : ""}{nombrePropio(examen.departamento)}
-        </p>
-      </header>
+  const meta = [
+    examen.empleado?.numero ? `#${examen.empleado.numero}` : null,
+    nombrePropio(examen.departamento),
+    `Folio ${folioExamen(examen)}`,
+  ].filter(Boolean).join(" · ")
 
-      <section aria-labelledby="hoja-datos" className="grid gap-3">
-        <h3 id="hoja-datos" className={SECTION_TITLE}>Datos del examen</h3>
-        <Card asChild className="grid grid-cols-2 gap-x-6 gap-y-4 p-(--card-padding) dense:gap-y-3 sm:grid-cols-4"><dl>
-          <Dato label="Categoría actual" value={examen.categoria_actual || "-"} />
-          <Dato label="Categoría destino" value={examen.categoria_destino || "-"} />
-          <Dato label="Fecha" value={formatFechaExamen(examen.created_at)} />
-          <Dato label="Preguntas" value={String(examen.preguntas.length)} />
-        </dl></Card>
-      </section>
+  return (
+    <div className="grid gap-4">
+      <Card asChild className="flex flex-col gap-3 p-(--card-padding) lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <header aria-label="Datos del examen">
+          <div className="min-w-0">
+            <h2 className="truncate text-heading-md text-foreground">{nombrePropio(examen.empleado?.nombre) ?? "Empleado desconocido"}</h2>
+            <p className="truncate text-body-sm text-muted-foreground">{meta}</p>
+          </div>
+          <dl className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-3 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+            <Dato label="Categoría actual" value={examen.categoria_actual || "-"} />
+            <Dato label="Categoría destino" value={examen.categoria_destino || "-"} />
+            <Dato label="Fecha" value={formatFechaExamen(examen.created_at)} />
+            <Dato label="Preguntas" value={String(examen.preguntas.length)} />
+          </dl>
+        </header>
+      </Card>
 
       <section aria-labelledby="hoja-preguntas" className="grid gap-3">
         <div className="flex items-center justify-between gap-3">

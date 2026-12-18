@@ -84,7 +84,7 @@ export default function CapacitacionContent() {
     fetchEmployees,
     deleteEmployee, updateEmployee,
 
-    createPosition, updatePosition, deletePosition, createCourse, updateCourse,
+    createPosition, updatePosition, deletePosition, createCourse, updateCourse, deleteCourse,
   } = useCapacitacion()
   const { saving: ingresoSaving, fetchAll: fetchIngresos, createRecord, updateRecord } = useNuevoIngreso()
 
@@ -425,6 +425,20 @@ export default function CapacitacionContent() {
     return true
   }, [invalidateCoursesTabData, updateCourse, loadCoursesData])
 
+  /** Desde la ficha de edición de curso, tras su confirmación; `true` si se eliminó. */
+  const handleDeleteCourse = useCallback(async (course: Course) => {
+    const result = await deleteCourse(course.id)
+    if (!result.success) {
+      notify.error(result.error ?? 'No se pudo eliminar el curso')
+      return false
+    }
+    setEditCourseOpen(false)
+    invalidateCoursesTabData()
+    loadCoursesData()
+    notify.success('Curso eliminado')
+    return true
+  }, [deleteCourse, invalidateCoursesTabData, loadCoursesData])
+
   /**
    * Autoguardado de la ficha del empleado: sin aviso de éxito (la ficha muestra su estado) y la fila
    * se actualiza en su lugar, sin recargar la tabla en cada pausa.
@@ -577,6 +591,7 @@ export default function CapacitacionContent() {
         open={editCourseOpen}
         onClose={() => setEditCourseOpen(false)}
         onSave={handleSaveEditCourse}
+        onDelete={canEdit && editCourseTarget ? () => handleDeleteCourse(editCourseTarget) : undefined}
       />
     </>
   )

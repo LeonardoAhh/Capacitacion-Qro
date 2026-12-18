@@ -43,11 +43,11 @@ function CoursesTableSkeleton({ rows = PAGE_SIZE }: { rows?: number }) {
           <TableRow>
             <TableHead scope="col">Curso</TableHead>
             <TableHead scope="col" className="hidden w-40 sm:table-cell">Tipo</TableHead>
-            <TableHead scope="col" className="hidden w-24 text-right md:table-cell">Duración</TableHead>
+            <TableHead scope="col" className="hidden w-28 text-right md:table-cell">Duración</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableLoadingRows rows={rows} columns={[undefined, "hidden w-40 sm:table-cell", "hidden w-24 text-right md:table-cell"]} />
+          <TableLoadingRows rows={rows} columns={[undefined, "hidden w-40 sm:table-cell", "hidden w-28 text-right md:table-cell"]} />
         </TableBody>
       </Table>
     </Card>
@@ -89,8 +89,8 @@ export function CapCoursesTab({
             value={courseSearch}
             onValueChange={(value) => { setCourseSearch(value); setCoursePage(1) }}
           />
-          {/* En celular, el botón va en el renglón del select de apartado. */}
-          {!isReadOnly && (
+          {/* En celular o con ficha abierta, el botón va arriba; lado a lado vive en la línea de Buscar empleado. */}
+          {!isReadOnly && !conDetalle && (
             <SectionNavFiltros>
               <div className="@container flex items-center justify-end gap-2">
                 <Button size="sm" onClick={onNewCourse} aria-label="Nuevo curso">
@@ -127,7 +127,7 @@ export function CapCoursesTab({
                 : "No se encontraron cursos."}
             </EmptyState>
           ) : (
-            <div className={conDetalle ? "grid items-start gap-6 dense:gap-4 grid-cols-[minmax(0,24rem)_minmax(0,1fr)]" : undefined}>
+            <div className={conDetalle ? "grid items-start gap-6 dense:gap-4 grid-cols-[minmax(0,28rem)_minmax(0,1fr)]" : undefined}>
             <Card ref={tablaRef} className="overflow-hidden">
               <Table className="table-fixed">
                 <caption className="sr-only">Cursos; abre uno para ver su detalle</caption>
@@ -135,7 +135,7 @@ export function CapCoursesTab({
                   <TableRow>
                     <TableHead scope="col">Curso</TableHead>
                     {!ladoALado && <TableHead scope="col" className="hidden w-40 sm:table-cell">Tipo</TableHead>}
-                    {!ladoALado && <TableHead scope="col" className="hidden w-24 text-right md:table-cell">Duración</TableHead>}
+                    {!ladoALado && <TableHead scope="col" className="hidden w-28 text-right md:table-cell">Duración</TableHead>}
                     {!isReadOnly && <TableHead scope="col" className="w-14 px-1"><span className="sr-only">Acciones</span></TableHead>}
                   </TableRow>
                 </TableHeader>
@@ -195,6 +195,12 @@ export function CapCoursesTab({
                 empCourses={empCourses}
                 loadingDetails={loadingDetails}
                 onBack={() => setSelectedCourseId(null)}
+                action={!isReadOnly ? (
+                  <Button className="shrink-0" onClick={onNewCourse}>
+                    <Plus aria-hidden="true" />
+                    Nuevo curso
+                  </Button>
+                ) : undefined}
               />
             )}
             </div>

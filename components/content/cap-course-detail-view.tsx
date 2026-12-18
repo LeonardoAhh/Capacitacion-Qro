@@ -3,9 +3,10 @@ import { EmptyState } from "@/components/ui/empty-state"
 
 import { TablePagination } from "@/components/ui/table-pagination"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import { Card } from "@/components/ui/card"
 import { Badge, type BadgeProps } from "@/components/ui/badge"
+import { Pista } from "@/components/ui/tooltip"
 import { useHeaderTrail } from "@/components/ui/header-trail"
 import { HeaderSearch } from "@/components/ui/header-search"
 import { SearchInput } from "@/components/ui/search-input"
@@ -44,10 +45,12 @@ interface CapCourseDetailViewProps {
    * empleados va aquí y el curso no se suma a la ruta (la fila resaltada dice cuál es).
    */
   junto?: boolean
+  /** Acción principal a la derecha de la búsqueda cuando va junto a la lista (p. ej. Nuevo curso). */
+  action?: ReactNode
 }
 
 export function CapCourseDetailView({
-  course, employees, positions, positionCourses, empCourses, loadingDetails = false, onBack, junto = false,
+  course, employees, positions, positionCourses, empCourses, loadingDetails = false, onBack, junto = false, action,
 }: CapCourseDetailViewProps) {
   const [search, setSearch] = useState("")
   const [page, setPage] = useState(1)
@@ -93,8 +96,11 @@ export function CapCourseDetailView({
     <div className="space-y-4">
       {/* La búsqueda vive en la lupa del header, como en el resto de /plantilla (design.md). */}
       {junto ? (
-        <SearchInput label="Buscar empleado del curso" placeholder="Buscar empleado…" value={search}
-          onValueChange={(value) => { setSearch(value); setPage(1) }} />
+        <div className="flex items-center gap-2">
+          <SearchInput className="flex-1" label="Buscar empleado del curso" placeholder="Buscar empleado…" value={search}
+            onValueChange={(value) => { setSearch(value); setPage(1) }} />
+          {action}
+        </div>
       ) : (
         <HeaderSearch
           label="Buscar empleado del curso"
@@ -116,13 +122,12 @@ export function CapCourseDetailView({
               <TableRow>
                 <TableHead scope="col">Empleado</TableHead>
                 <TableHead scope="col" className="hidden md:table-cell">Puesto</TableHead>
-                <TableHead scope="col" className="hidden w-28 sm:table-cell">Fecha</TableHead>
-                <TableHead scope="col" className="hidden w-36 text-right sm:table-cell">Calificación</TableHead>
-                <TableHead scope="col" className="w-36">Estado</TableHead>
+                <TableHead scope="col" className="hidden w-32 sm:table-cell">Fecha</TableHead>
+                <TableHead scope="col" className="w-36 text-right">Calificación</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableLoadingRows rows={6} columns={[undefined, "hidden md:table-cell", "hidden w-28 sm:table-cell", "hidden w-36 text-right sm:table-cell", "w-28"]} />
+              <TableLoadingRows rows={6} columns={[undefined, "hidden md:table-cell", "hidden w-32 sm:table-cell", "w-36 text-right"]} />
             </TableBody>
           </Table>
         </Card>
@@ -138,12 +143,11 @@ export function CapCourseDetailView({
               <TableRow>
                 <TableHead scope="col">Empleado</TableHead>
                 <TableHead scope="col" className="hidden md:table-cell">Puesto</TableHead>
-                <TableHead scope="col" className="hidden w-28 sm:table-cell">Fecha</TableHead>
-                <TableHead scope="col" className="hidden w-36 text-right sm:table-cell">Calificación</TableHead>
-                <TableHead scope="col" className="w-36" aria-sort={tableAriaSort(ordenEstado)}>
-                  <TableSortButton direction={ordenEstado} onClick={cambiarOrdenEstado}
+                <TableHead scope="col" className="hidden w-32 sm:table-cell">Fecha</TableHead>
+                <TableHead scope="col" className="w-36 text-right" aria-sort={tableAriaSort(ordenEstado)}>
+                  <TableSortButton direction={ordenEstado} onClick={cambiarOrdenEstado} className="ml-auto"
                     title={ordenEstado === null ? "Pendientes primero" : ordenEstado === "asc" ? "Aprobados primero" : "Quitar orden"}>
-                    Estado
+                    Calificación
                   </TableSortButton>
                 </TableHead>
               </TableRow>
@@ -151,20 +155,26 @@ export function CapCourseDetailView({
             <TableBody>
               {paginated.map(row => {
                 const meta = ESTADO_META[row.estado]
-                const calificacion = row.calificacion ?? "-"
+                const tieneCalificacion = row.calificacion != null
                 return (
                   <TableRow key={row.id}>
                     <TableCell>
                       <span className="block truncate text-label-sm text-foreground">{nombrePropio(row.nombre)}</span>
                       <span className="block truncate text-body-sm text-muted-foreground md:hidden">
                         {nombrePropio(row.puesto) ?? "-"}
-                        <span className="sm:hidden"> · {formatDate(row.fecha)} · {calificacion}</span>
+                        <span className="sm:hidden"> · {formatDate(row.fecha)}</span>
                       </span>
                     </TableCell>
                     <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{nombrePropio(row.puesto) ?? "-"}</TableCell>
                     <TableCell className="hidden text-body-sm text-muted-foreground sm:table-cell">{formatDate(row.fecha)}</TableCell>
-                    <TableCell className="hidden text-right text-body-sm text-foreground sm:table-cell">{calificacion}</TableCell>
-                    <TableCell><Badge variant={meta.variant} size="sm">{meta.label}</Badge></TableCell>
+                    <TableCell className="text-right">
+                      <Pista texto={meta.label}>
+                        <Badge variant={meta.variant} size="sm" className="justify-end">
+                          {tieneCalificacion ? row.calificacion : meta.label}
+                          {tieneCalificacion && <span className="sr-only"> ({meta.label})</span>}
+                        </Badge>
+                      </Pista>
+                    </TableCell>
                   </TableRow>
                 )
               })}

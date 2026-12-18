@@ -1089,6 +1089,22 @@ export function useCapacitacion() {
     }
   }
 
+  const deleteCourse = async (
+    courseId: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const { error } = await supabase
+        .from('courses')
+        .delete()
+        .eq('id', courseId)
+      if (error) throw new Error(error.message)
+      return { success: true }
+    } catch (err) {
+      const msg = describeSupabaseError(err, 'No se pudo eliminar el curso')
+      return { success: false, error: msg }
+    }
+  }
+
   return {
     importing,
     importError,
@@ -1116,6 +1132,7 @@ export function useCapacitacion() {
     deletePosition,
     createCourse,
     updateCourse,
+    deleteCourse,
     addCoursesToPosition,
     removeCourseFromPosition,
     migrateGrades,
