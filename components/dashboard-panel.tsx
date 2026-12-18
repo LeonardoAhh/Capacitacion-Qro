@@ -143,26 +143,80 @@ export function PanelError({ message, onRetry }: { message: string; onRetry: () 
 }
 
 export interface PanelLegendItem {
+  id?: string
   label: string
   color: string
+  /** Cifra total opcional al lado del nombre (p. ej. "31"). */
+  value?: string | number
   /** Serie secundaria (línea punteada o tendencia): cuadro solo con borde. */
   outline?: boolean
 }
 
-/** Leyenda de gráfica: cuadro de color y nombre, centrada bajo la gráfica. */
-export function PanelLegend({ items, className }: { items: readonly PanelLegendItem[]; className?: string }) {
+/**
+ * Leyenda de gráfica: cuadro de color y nombre, centrada bajo la gráfica.
+ * Con `onSelect` / `onHover`, cada elemento resalta o aísla su serie al pasar o hacer clic.
+ */
+export function PanelLegend({
+  items,
+  activeId,
+  selectedId,
+  onSelect,
+  onHover,
+  className,
+}: {
+  items: readonly PanelLegendItem[]
+  activeId?: string | null
+  selectedId?: string | null
+  onSelect?: (id: string) => void
+  onHover?: (id: string | null) => void
+  className?: string
+}) {
+  const interactiva = Boolean(onSelect || onHover)
   return (
-    <ul className={cn("flex flex-wrap justify-center gap-x-4 gap-y-1 text-body-sm text-foreground", className)}>
-      {items.map(({ label, color, outline }) => (
-        <li key={label} className="flex items-center gap-1.5">
+    <ul className={cn("flex flex-wrap justify-center gap-x-2 gap-y-1 text-body-sm text-foreground", !interactiva && "gap-x-4", className)}>
+      {items.map(({ id, label, color, value, outline }) => {
+        const key = id ?? label
+        const atenuado = Boolean(activeId && activeId !== key)
+        const elegido = Boolean(selectedId && selectedId === key)
+        const marca = (
           <span
             className="size-2.5 shrink-0 rounded-sm border-2"
             style={{ borderColor: color, background: outline ? "transparent" : color }}
             aria-hidden="true"
           />
-          {label}
-        </li>
-      ))}
+        )
+        if (!interactiva) {
+          return (
+            <li key={key} className="flex items-center gap-1.5">
+              {marca}
+              <span>{label}</span>
+              {value !== undefined && <span className="text-muted-foreground">{value}</span>}
+            </li>
+          )
+        }
+        return (
+          <li key={key}>
+            <button
+              type="button"
+              aria-pressed={elegido}
+              onClick={() => onSelect?.(key)}
+              onMouseEnter={() => onHover?.(key)}
+              onMouseLeave={() => onHover?.(null)}
+              onFocus={() => onHover?.(key)}
+              onBlur={() => onHover?.(null)}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 transition-[opacity,background-color] duration-(--motion-fast-duration) hover:bg-row-hover",
+                elegido && "bg-row-hover font-medium",
+                atenuado && "opacity-40",
+              )}
+            >
+              {marca}
+              <span>{label}</span>
+              {value !== undefined && <span className="text-muted-foreground">{value}</span>}
+            </button>
+          </li>
+        )
+      })}
     </ul>
   )
 }

@@ -3,8 +3,9 @@ import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useState, type ReactNode } from "react"
-import { Building2, CalendarDays, CalendarRange, Eye, Timer, Users } from "lucide-react"
+import { BadgeCheck, Building2, CalendarDays, CalendarRange, Eye, Minus, Timer, TrendingDown, TrendingUp, Users } from "lucide-react"
 import { AutoHeight } from "@/components/ui/auto-height"
+import { Badge } from "@/components/ui/badge"
 import { FilterBar, type Filter, type FilterFieldDef, type FilterOption } from "@/components/ui/filter-token-bar"
 import { SeriesLineChart } from "@/components/ui/line-chart"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -14,7 +15,7 @@ import { hoyISO, inicioMes, inicioSemanaNomina, semanaNomina, sumarDias, sumarMe
 import { cn } from "@/lib/utils"
 import {
   usePrimerMesRegistros, useRegistrosSemana, useUltimoDiaRegistros,
-  type RegistrosEmpleado, type RegistrosPunto, type TipoPeriodo,
+  type RegistrosComparativoEmpleado, type RegistrosEmpleado, type RegistrosPunto, type TipoPeriodo,
 } from "@/lib/hooks/useRegistrosSemana"
 import { capitalize, formatMonth, type RegistroPorDiaConfig } from "@/lib/plantilla/registros-por-dia"
 
@@ -57,28 +58,24 @@ const textoPeriodo = (tipo: TipoPeriodo, inicio: string) => tipo === "semana"
   ? `la semana ${semanaNomina(inicio).semana}`
   : formatMonth(inicio.slice(0, 7)).toLowerCase()
 
-/** Título corto de la franja: "Diciembre 2026" o "Semana 50 · 2026". */
-const tituloPeriodo = (tipo: TipoPeriodo, inicio: string) => {
-  if (tipo === "mes") return formatMonth(inicio.slice(0, 7)).replace(" de ", " ")
-  const { semana, anio } = semanaNomina(inicio)
-  return `Semana ${semana} · ${anio}`
-}
-
-function PuntoTooltip({ punto, departamentos, plural, tipo }: {
+function PuntoTooltip({ punto, departamentos, plural, tipo, enfocado }: {
   punto: RegistrosPunto
   departamentos: readonly string[]
   plural: string
   tipo: TipoPeriodo
+  enfocado?: string | null
 }) {
   const filas = departamentos
     .map((name, index) => ({ name, value: punto.valores[index] ?? 0, color: lineColor(index) }))
-    .filter(entry => entry.value > 0)
+    .filter(entry => entry.value > 0 && (!enfocado || entry.name === enfocado))
     .sort((a, b) => b.value - a.value)
+  const total = filas.reduce((sum, entry) => sum + entry.value, 0)
   return (
     <div className={CHART_TOOLTIP_CLASS}>
-      <p className="mb-1.5 text-label-sm text-foreground">
-        {tituloPunto(tipo, punto)}
-      </p>
+      <div className="mb-1.5 flex items-baseline justify-between gap-4">
+        <p className="text-label-sm text-foreground">{tituloPunto(tipo, punto)}</p>
+        {filas.length > 1 && <span className="text-body-sm text-muted-foreground">{total}</span>}
+      </div>
       {filas.length === 0 ? (
         <p className="text-muted-foreground">Sin {plural}</p>
       ) : (
@@ -87,9 +84,9 @@ function PuntoTooltip({ punto, departamentos, plural, tipo }: {
             <li key={entry.name} className="flex items-center justify-between gap-4">
               <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
                 <span className="size-2 shrink-0 rounded-sm" style={{ background: entry.color }} aria-hidden="true" />
-                <span className="truncate">{entry.name}</span>
+                <span className="truncate">{nombrePropio(entry.name)}</span>
               </span>
-              <span className="text-foreground">{entry.value}</span>
+              <span className="font-medium text-foreground">{entry.value}</span>
             </li>
           ))}
         </ul>
@@ -115,6 +112,119 @@ function opcionesPeriodo(tipo: TipoPeriodo, actual: string, elegido: string, pri
     }
   }
   return opciones
+}
+
+/** Etiqueta corta de columna para el periodo ("Sem 50" o "Nov"). */
+const columnaPeriodo = (tipo: TipoPeriodo, inicio: string) => tipo === "semana"
+  ? `Sem ${semanaNomina(inicio).semana}`
+  : capitalize(formatFecha(inicio, { month: "short" }))
+
+type FiltroComparativo = "todos" | "corrigio" | "bajo" | "subio" | "igual"
+
+function CambioCelda({ item }: { item: RegistrosComparativoEmpleado }) {
+  if (item.estado === "corrigio") {
+    return <Badge variant="success" size="sm" icon={BadgeCheck} className="justify-end">Corrigió</Badge>
+  }
+  if (item.estado === "bajo") {
+    return <Badge variant="success" size="sm" icon={TrendingDown} className="justify-end">{item.diferencia}</Badge>
+  }
+  if (item.estado === "subio" || item.estado === "nuevo") {
+    return <Badge variant="destructive" size="sm" icon={TrendingUp} className="justify-end">+{item.diferencia}</Badge>
+  }
+  return (
+    <span className="inline-flex items-center justify-end gap-1 text-body-sm text-muted-foreground">
+      <Minus className="size-3.5" aria-hidden="true" />
+      Igual
+    </span>
+  )
+}
+
+function TablaPersonalComparativa({
+  items,
+  labelAnterior,
+  labelActual,
+}: {
+  items: readonly RegistrosComparativoEmpleado[]
+  labelAnterior: string
+  labelActual: string
+}) {
+  const [filtro, setFiltro] = useState<FiltroComparativo>("todos")
+  const conteos = {
+    todos: items.length,
+    corrigio: items.filter(i => i.estado === "corrigio").length,
+    bajo: items.filter(i => i.estado === "bajo").length,
+    subio: items.filter(i => i.estado === "subio" || i.estado === "nuevo").length,
+    igual: items.filter(i => i.estado === "igual").length,
+  }
+  const filtroActivo: FiltroComparativo = filtro !== "todos" && conteos[filtro] === 0 ? "todos" : filtro
+  const visibles = filtroActivo === "todos"
+    ? items
+    : filtroActivo === "subio"
+      ? items.filter(i => i.estado === "subio" || i.estado === "nuevo")
+      : items.filter(i => i.estado === filtroActivo)
+
+  const opciones: readonly { id: FiltroComparativo; label: string; count: number; tone?: string }[] = [
+    { id: "todos", label: "Todos", count: conteos.todos },
+    { id: "corrigio", label: "Corrigieron", count: conteos.corrigio, tone: "text-success" },
+    { id: "bajo", label: "Bajaron", count: conteos.bajo, tone: "text-success" },
+    { id: "subio", label: "Subieron", count: conteos.subio, tone: "text-destructive" },
+    { id: "igual", label: "Igual", count: conteos.igual },
+  ]
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar comparativo de personal">
+        {opciones.filter(op => op.id === "todos" || op.count > 0).map(op => {
+          const activo = filtroActivo === op.id
+          return (
+            <button
+              key={op.id}
+              type="button"
+              aria-pressed={activo}
+              onClick={() => setFiltro(op.id)}
+              className={cn(
+                "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-body-sm transition-colors duration-(--motion-fast-duration)",
+                activo ? "ui-seleccion font-medium text-primary-text" : "text-muted-foreground hover:bg-row-hover hover:text-foreground",
+              )}
+            >
+              <span>{op.label}</span>
+              <span className={cn(activo ? "text-primary-text" : op.tone ?? "text-muted-foreground")}>{op.count}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="min-h-0 overflow-auto overscroll-contain rounded-xl border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col" className="w-10">#</TableHead>
+              <TableHead scope="col">Empleado</TableHead>
+              <TableHead scope="col" className="hidden md:table-cell">Departamento</TableHead>
+              <TableHead scope="col" className="w-24 text-right">{labelAnterior}</TableHead>
+              <TableHead scope="col" className="w-24 text-right">{labelActual}</TableHead>
+              <TableHead scope="col" className="w-32 text-right">Cambio</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {visibles.map(item => (
+              <TableRow key={item.numero}>
+                <TableCell className="text-muted-foreground">{item.actual > 0 ? item.posicion : "—"}</TableCell>
+                <TableCell>
+                  <span className="block text-foreground">{item.numero} · {nombrePropio(item.nombre)}</span>
+                  <span className="block text-body-sm text-muted-foreground md:hidden">{nombrePropio(item.departamento)}</span>
+                </TableCell>
+                <TableCell className="hidden text-muted-foreground md:table-cell">{nombrePropio(item.departamento)}</TableCell>
+                <TableCell className="text-right text-muted-foreground">{item.anterior}</TableCell>
+                <TableCell className={cn("text-right font-medium", item.actual === 0 ? "text-success" : "text-foreground")}>{item.actual}</TableCell>
+                <TableCell className="text-right"><CambioCelda item={item} /></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  )
 }
 
 function TablaPersonal({ empleados, plural, conMinutos }: { empleados: RegistrosEmpleado[]; plural: string; conMinutos?: boolean }) {
@@ -151,16 +261,24 @@ function TablaPersonal({ empleados, plural, conMinutos }: { empleados: Registros
  * Registros por semana de nómina (jueves a miércoles) o por mes calendario (retardos, omisiones…):
  * top 10 departamentos por día o por semana, o todo el personal con registros.
  */
-export default function RegistrosSemanaChart({ config, label }: { config: RegistroPorDiaConfig; label: string }) {
-  const [actual] = useState(() => {
-    const hoy = hoyISO()
-    return { semana: inicioSemanaNomina(hoy), mes: inicioMes(hoy) }
-  })
+export default function RegistrosSemanaChart({
+  config,
+  label,
+  compararPersonal = false,
+}: {
+  config: RegistroPorDiaConfig
+  label: string
+  /** En Vista › Personal compara cada empleado contra la semana o mes anterior (incluye quienes bajaron a 0). */
+  compararPersonal?: boolean
+}) {
+  const [hoy] = useState(hoyISO)
+  const [actual] = useState(() => ({ semana: inicioSemanaNomina(hoy), mes: inicioMes(hoy) }))
   const [tipo, setTipo] = useState<TipoPeriodo>("semana")
   const [inicios, setInicios] = useState(actual)
   const inicio = inicios[tipo]
   const [vista, setVista] = useState<Vista>("departamentos")
-  const [puntoActivo, setPuntoActivo] = useState<RegistrosPunto | null>(null)
+  const [deptoFijo, setDeptoFijo] = useState<string | null>(null)
+  const [deptoHover, setDeptoHover] = useState<string | null>(null)
   // Abre en la última semana o mes con registros si el actual aún no tiene (hasta que la persona
   // cambie el periodo a mano).
   const ultimoDia = useUltimoDiaRegistros(config)
@@ -173,11 +291,16 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
     })
   }
   // No consulta hasta saber qué periodo abrir: así no se descarga una semana vacía que se tira.
-  const { loading, error, data, refresh } = useRegistrosSemana(config, tipo, inicio, periodoElegido)
+  const { loading, error, data, refresh } = useRegistrosSemana(config, tipo, inicio, periodoElegido, compararPersonal)
   const primerMes = usePrimerMesRegistros(config)
   const periodo = textoPeriodo(tipo, inicio)
+  const inicioAnterior = tipo === "semana" ? sumarDias(inicio, -7) : sumarMeses(inicio, -1)
+  const labelAnterior = columnaPeriodo(tipo, inicioAnterior)
+  const labelActual = columnaPeriodo(tipo, inicio)
   const unidad = tipo === "semana" ? "Semana" : "Mes"
-  const estado = loading ? "cargando" : error ? "error" : !data || data.empleados.length === 0 ? "vacio" : vista
+  const tieneComparativo = Boolean(compararPersonal && data?.comparativo && data.comparativo.length > 0)
+  const sinRegistros = !data || (data.empleados.length === 0 && !tieneComparativo)
+  const estado = loading ? "cargando" : error ? "error" : sinRegistros ? "vacio" : vista
   const claveContenido = `${estado}-${tipo}-${inicio}`
 
   // Periodo y su valor son contexto obligatorio: tokens fijos sin + Filtrar (design.md, filter-token-bar).
@@ -185,10 +308,7 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
     { id: "periodo", label: "Periodo", icon: <CalendarRange aria-hidden="true" />, operators: [], options: PERIODOS.map(item => ({ ...item })) },
     { id: "valor", label: unidad, icon: <CalendarDays aria-hidden="true" />, operators: [], options: opcionesPeriodo(tipo, actual[tipo], inicio, primerMes) },
   ]
-  const totalRegistros = data ? data.empleados.reduce((sum, emp) => sum + emp.cantidad, 0) : 0
-  const formatoConteo = (n: number) => `${n.toLocaleString("es-MX")} ${n === 1 ? config.singular : config.plural}`
-  const sumaPunto = (punto: RegistrosPunto) => punto.valores.reduce((sum, v) => sum + (v ?? 0), 0)
-  const hayDatos = !loading && !error && Boolean(data && data.empleados.length > 0)
+  const hayDatos = !loading && !error && !sinRegistros
   // Vista: solo con registros (sin ellos no hay nada que ver de otra forma).
   if (hayDatos) campos.push({ id: "vista", label: "Vista", icon: <Eye aria-hidden="true" />, operators: [], options: VISTAS.map(item => ({ ...item })) })
   const filtros: Filter[] = [
@@ -196,10 +316,27 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
     { id: "valor", field: "valor", operator: "is", values: [inicio], locked: true },
     ...(hayDatos ? [{ id: "vista", field: "vista", operator: "is", values: [vista], locked: true } satisfies Filter] : []),
   ]
-  const activoVisible = vista === "departamentos" && hayDatos ? puntoActivo : null
+  const deptoEnfocado = data && (deptoHover ?? deptoFijo) && data.departamentos.includes((deptoHover ?? deptoFijo)!)
+    ? (deptoHover ?? deptoFijo)
+    : null
+  const deptoFijoValido = data && deptoFijo && data.departamentos.includes(deptoFijo) ? deptoFijo : null
 
-  const kpiTitulo = activoVisible ? capitalize(tituloPunto(tipo, activoVisible)) : tituloPeriodo(tipo, inicio)
-  const kpiValor = formatoConteo(activoVisible ? sumaPunto(activoVisible) : totalRegistros)
+  // Totales por departamento en el periodo visible (excluye días/semanas futuros).
+  const totalesPorDepto = data
+    ? data.departamentos.map((_, index) =>
+        data.puntos.reduce((sum, punto) => sum + (punto.desde > hoy ? 0 : (punto.valores[index] ?? 0)), 0),
+      )
+    : []
+  const parcialIdx = data ? data.puntos.findIndex(punto => punto.desde <= hoy && punto.hasta >= hoy) : -1
+  const parcialDesde = parcialIdx > 0 ? parcialIdx : undefined
+
+  // Serie enfocada va al final para pintarse siempre encima de las atenuadas.
+  const seriesOrdenadas = data
+    ? data.departamentos
+        .map((nombre, index) => ({ nombre, index }))
+        .sort((a, b) => (a.nombre === deptoEnfocado ? 1 : b.nombre === deptoEnfocado ? -1 : a.index - b.index))
+    : []
+
   // Vista activa: carga, error, sin registros, tabla de personal o gráfica por departamento.
   const contenido = (expanded: boolean) => (
     <>
@@ -207,7 +344,7 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
         <PanelChartSkeleton label={config.plural} expanded={expanded} titleSlot={null} />
       ) : error ? (
         <PanelError message={error} onRetry={refresh} />
-      ) : !data || data.empleados.length === 0 ? (
+      ) : !data || sinRegistros ? (
         <EmptyState
           size="sm"
           icon={<Timer className="text-muted-foreground" aria-hidden="true" />}
@@ -215,7 +352,23 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
           description={`Cambia ${tipo === "semana" ? "la semana" : "el mes"} para ver ${tipo === "semana" ? "otras" : "otros"}.`}
         />
       ) : vista === "personal" ? (
-        <TablaPersonal empleados={data.empleados} plural={config.plural} conMinutos={config.conMinutos} />
+        compararPersonal && data.comparativo ? (
+          <TablaPersonalComparativa
+            key={`${tipo}-${inicio}`}
+            items={data.comparativo}
+            labelAnterior={labelAnterior}
+            labelActual={labelActual}
+          />
+        ) : (
+          <TablaPersonal empleados={data.empleados} plural={config.plural} conMinutos={config.conMinutos} />
+        )
+      ) : data.empleados.length === 0 ? (
+        <EmptyState
+          size="sm"
+          icon={<BadgeCheck className="text-success" aria-hidden="true" />}
+          title={`Sin ${config.plural} en ${periodo}.`}
+          description="Cambia a Personal para ver quién corrigió respecto al periodo anterior."
+        />
       ) : (
         <>
           <SeriesLineChart<RegistrosPunto>
@@ -225,21 +378,43 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
             allowDecimals={false}
             plotClassName={panelChartClass(expanded)}
             className={cn(expanded && "flex-1")}
-            onActivePointChange={datum => setPuntoActivo(datum)}
-            series={data.departamentos.map((nombre, index) => ({
-              id: nombre,
-              label: nombre,
-              color: lineColor(index),
-              getValue: punto => punto.valores[index] ?? 0,
-              dashed: isSecondary(index),
-              area: data.departamentos.length === 1,
-              tip: data.departamentos.length === 1,
-            }))}
+            series={seriesOrdenadas.map(({ nombre, index }) => {
+              const resaltada = deptoEnfocado === nombre
+              const atenuada = Boolean(deptoEnfocado && !resaltada)
+              return {
+                id: nombre,
+                label: nombre,
+                color: lineColor(index),
+                // Fechas futuras en null: no pinta una caída falsa a cero al final del mes/semana.
+                getValue: punto => (punto.desde > hoy ? null : (punto.valores[index] ?? 0)),
+                parcialDesde,
+                dashed: isSecondary(index),
+                strokeWidth: resaltada ? 2.75 : 2,
+                showDots: true,
+                hideZeroDots: true,
+                dimmed: atenuada,
+                area: data.departamentos.length === 1 || resaltada,
+                areaOpacity: resaltada ? 0.16 : undefined,
+                tip: data.departamentos.length === 1 || resaltada,
+              }
+            })}
             renderTooltip={punto => (
-              <PuntoTooltip punto={punto} departamentos={data.departamentos} plural={config.plural} tipo={tipo} />
+              <PuntoTooltip punto={punto} departamentos={data.departamentos} plural={config.plural} tipo={tipo} enfocado={deptoFijoValido} />
             )}
           />
-          <PanelLegend items={data.departamentos.map((nombre, index) => ({ label: nombrePropio(nombre), color: lineColor(index), outline: isSecondary(index) }))} />
+          <PanelLegend
+            activeId={deptoEnfocado}
+            selectedId={deptoFijoValido}
+            onSelect={id => setDeptoFijo(actualFijo => (actualFijo === id ? null : id))}
+            onHover={setDeptoHover}
+            items={data.departamentos.map((nombre, index) => ({
+              id: nombre,
+              label: nombrePropio(nombre) ?? nombre,
+              value: totalesPorDepto[index],
+              color: lineColor(index),
+              outline: isSecondary(index),
+            }))}
+          />
         </>
       )}
     </>
@@ -256,7 +431,8 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
           fields={campos}
           value={filtros}
           onChange={next => {
-            setPuntoActivo(null)
+            setDeptoFijo(null)
+            setDeptoHover(null)
             setPeriodoElegido(true)
             const siguienteVista = next.find(filter => filter.field === "vista")?.values[0] as Vista | undefined
             if (siguienteVista && siguienteVista !== vista) { setVista(siguienteVista); return }
@@ -270,14 +446,6 @@ export default function RegistrosSemanaChart({ config, label }: { config: Regist
     >
       {({ expanded }) => (
         <div className={cn("space-y-4", expanded && "flex min-h-0 flex-1 flex-col")}>
-          {/* Ampliado, la franja solo dice el nombre: título y cifra van aquí. El detalle va en el tooltip. */}
-          {hayDatos && expanded && (
-            <div className="min-w-0">
-              <p className="text-body-sm text-muted-foreground">{kpiTitulo}</p>
-              <p className="text-heading-lg text-foreground">{kpiValor}</p>
-            </div>
-          )}
-
           {/* Al cambiar de vista, periodo o estado, el contenido entra con un fundido corto y la
               tarjeta crece o se encoge sin saltar (AutoHeight); ampliada ya ocupa todo el alto. */}
           {expanded ? (

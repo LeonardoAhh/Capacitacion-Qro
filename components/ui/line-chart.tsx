@@ -32,6 +32,10 @@ export interface LineSeries<T> {
   strokeWidth?: number
   /** Muestra puntos en cada dato (true por defecto salvo en tendencias). */
   showDots?: boolean
+  /** Omite los puntos cuyo valor es 0 (deja limpios los ceros en gráficas con varias series). */
+  hideZeroDots?: boolean
+  /** Atenúa la serie cuando otra está resaltada desde la leyenda. */
+  dimmed?: boolean
   /** Punto hueco (borde de color y centro bg-card), útil para series punteadas. */
   hollowDots?: boolean
   /** Color individual por punto (p. ej. verde si cumple meta, rojo si queda debajo). */
@@ -253,6 +257,7 @@ export function SeriesLineChart<T>({
 }: SeriesLineChartProps<T>) {
   const uid = useId().replace(/:/g, "")
   const containerRef = useRef<HTMLDivElement>(null)
+  const tooltipRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 })
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const activeIndexRef = useRef<number | null>(null)
@@ -387,8 +392,8 @@ export function SeriesLineChart<T>({
       return new Set(data.map((_, i) => i))
     }
     const maxChars = Math.max(4, ...data.map((d, i) => getXLabel(d, i).length))
-    const labelWidth = maxChars * 8 + 28
-    const maxTicks = Math.max(2, Math.min(5, Math.floor(plotW / labelWidth)))
+    const labelWidth = maxChars * 8 + 20
+    const maxTicks = Math.max(2, Math.min(data.length, Math.floor(plotW / labelWidth)))
     if (data.length <= maxTicks) return new Set(data.map((_, i) => i))
     const indices = new Set<number>([0, data.length - 1])
     const steps = maxTicks - 1
@@ -452,6 +457,27 @@ export function SeriesLineChart<T>({
 
   const activeX = safeActiveIndex !== null ? xOf(safeActiveIndex) : null
   const activeFlipLeft = activeX !== null && svgWidth > 0 && activeX > svgWidth * 0.58
+
+  // Coloca el tooltip en coordenadas de ventana (portal en body) para que ningún overflow lo corte.
+  useLayoutEffect(() => {
+    const tip = tooltipRef.current
+    const box = containerRef.current
+    if (!tip || !box || activeX === null) return
+    const rect = box.getBoundingClientRect()
+    const tipRect = tip.getBoundingClientRect()
+    const anchorX = rect.left + activeX
+    const margin = 8
+    const gap = 12
+    const fitsRight = anchorX + gap + tipRect.width <= window.innerWidth - margin
+    const preferLeft = activeFlipLeft || !fitsRight
+    const left = preferLeft
+      ? Math.max(margin, anchorX - tipRect.width - gap)
+      : Math.min(window.innerWidth - tipRect.width - margin, anchorX + gap)
+    const top = Math.max(margin, Math.min(window.innerHeight - tipRect.height - margin, rect.top + margin))
+    tip.style.left = `${Math.round(left)}px`
+    tip.style.top = `${Math.round(top)}px`
+    tip.style.visibility = "visible"
+  }, [activeX, activeFlipLeft, safeActiveIndex, data])
 
   const activeSummary = useMemo(() => {
     if (safeActiveIndex === null || !activeDatum) return ariaLabel
@@ -529,11 +555,11 @@ export function SeriesLineChart<T>({
               onPointerLeave={() => updateActive(null)}
             >
               <defs>
-                {renderedSeries.map(({ config }) => {
+                {renderedSeries.map(({ config }, seriesIdx) => {
                   if (!config.area) return null
                   const topOpacity = config.areaOpacity ?? DEFAULT_AREA_OPACITY
                   return (
-                    <linearGradient key={config.id} id={`${uid}-grad-${config.id}`} x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient key={config.id} id={`${uid}-grad-${seriesIdx}`} x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor={config.color} stopOpacity={topOpacity} />
                       <stop offset="68%" stopColor={config.color} stopOpacity={topOpacity * 0.25} />
                       <stop offset="100%" stopColor={config.color} stopOpacity={0} />
@@ -643,19 +669,26 @@ export function SeriesLineChart<T>({
               )}
 
               {/* Áreas y líneas de cada serie */}
-              {renderedSeries.map(({ config, segments, allPoints }) => {
+              {renderedSeries.map(({ config, segments, allPoints }, seriesIdx) => {
                 const curve = config.curve ?? "monotone"
                 const showDots = config.showDots ?? Boolean(config.pointColor || config.hollowDots || config.valueLabel)
                 const lastPoint = allPoints[allPoints.length - 1]
 
                 return (
-                  <g key={config.id} className={cn(!skipMotion && "tabs-content-enter")}>
+                  <g
+                    key={config.id}
+                    className={cn(!skipMotion && "tabs-content-enter")}
+                    style={{
+                      opacity: config.dimmed ? 0.16 : 1,
+                      transition: skipMotion ? undefined : "opacity var(--motion-fast-duration) ease",
+                    }}
+                  >
                     {config.area && segments.map((seg, segIdx) => (
                       seg.length >= 2 ? (
                         <path
                           key={`area-${segIdx}`}
                           d={buildAreaPath(seg, baselineY, curve)}
-                          fill={`url(#${uid}-grad-${config.id})`}
+                          fill={`url(#${uid}-grad-${seriesIdx})`}
                         />
                       ) : null
                     ))}
@@ -686,6 +719,7 @@ export function SeriesLineChart<T>({
                     {/* Puntos por dato (cuando la serie usa puntos de estado, huecos o etiquetas) */}
                     {showDots && allPoints.map(pt => {
                       const isActive = safeActiveIndex === pt.index && config.interactive !== false
+                      if (config.hideZeroDots && pt.value === 0 && !isActive) return null
                       const isTip = Boolean(config.tip && lastPoint && pt.index === lastPoint.index)
                       const ptColor = config.pointColor ? config.pointColor(data[pt.index], pt.index) : config.color
                       const visible = isActive || pt.index % valueLabelStep === 0 || pt.index === data.length - 1
@@ -705,10 +739,10 @@ export function SeriesLineChart<T>({
                           <circle
                             cx={pt.x}
                             cy={pt.y}
-                            r={isActive ? 5.5 : isTip ? 4.5 : 3.5}
+                            r={isActive ? 5.5 : isTip ? 4.5 : config.hideZeroDots ? 3 : 3.5}
                             fill={config.hollowDots && !isActive ? "var(--card-surface)" : ptColor}
-                            stroke={isActive ? "var(--card-surface)" : config.hollowDots ? ptColor : "none"}
-                            strokeWidth={isActive || config.hollowDots ? 2 : 0}
+                            stroke={isActive || config.hideZeroDots ? "var(--card-surface)" : config.hollowDots ? ptColor : "none"}
+                            strokeWidth={isActive || config.hollowDots ? 2 : config.hideZeroDots ? 1.5 : 0}
                           />
                           {label && (
                             <text
@@ -768,15 +802,12 @@ export function SeriesLineChart<T>({
             </svg>
           )}
 
-          {/* Tooltip flotante anclado al punto activo */}
-          {safeActiveIndex !== null && activeDatum !== null && activeX !== null && (
+          {/* Tooltip flotante en portal (body): nunca lo recorta el overflow del contenedor ni de AutoHeight. */}
+          {typeof document !== "undefined" && safeActiveIndex !== null && activeDatum !== null && activeX !== null && createPortal(
             <div
-              className="pointer-events-none absolute top-2 z-10"
-              style={
-                activeFlipLeft
-                  ? { right: Math.max(8, svgWidth - activeX + 12) }
-                  : { left: Math.max(8, activeX + 12) }
-              }
+              ref={tooltipRef}
+              className="pointer-events-none fixed left-0 top-0 z-(--z-superpuesto)"
+              style={{ visibility: "hidden" }}
             >
               {renderTooltip ? (
                 renderTooltip(activeDatum, safeActiveIndex)
@@ -801,7 +832,8 @@ export function SeriesLineChart<T>({
                   </ul>
                 </div>
               )}
-            </div>
+            </div>,
+            document.body,
           )}
         </div>
       </div>

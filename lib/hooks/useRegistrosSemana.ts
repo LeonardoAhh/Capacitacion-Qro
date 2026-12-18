@@ -37,12 +37,29 @@ export interface RegistrosEmpleado {
   minutos: number
 }
 
+export type EstadoComparativo = "corrigio" | "bajo" | "igual" | "subio" | "nuevo"
+
+export interface RegistrosComparativoEmpleado {
+  posicion: number
+  numero: string
+  nombre: string
+  departamento: string
+  anterior: number
+  actual: number
+  diferencia: number
+  estado: EstadoComparativo
+}
+
 export interface RegistrosSemana {
   puntos: RegistrosPunto[]
   /** Top de departamentos por registros del periodo, de mayor a menor (sin bajas). */
   departamentos: string[]
   /** Empleados activos con registros en el periodo, de más a menos (sin bajas). */
   empleados: RegistrosEmpleado[]
+  /** Total del periodo inmediato anterior (solo cuando `comparar` está activo). */
+  totalAnterior?: number
+  /** Comparativo empleado por empleado vs periodo anterior, incluyendo quienes bajaron a 0. */
+  comparativo?: RegistrosComparativoEmpleado[]
 }
 
 interface RegistroRow { numero_empleado: string; mes: string; dia: number; cantidad: number; minutos?: number }
@@ -167,12 +184,71 @@ export function useUltimoDiaRegistros(config: RegistroPorDiaConfig): string | nu
   return ultimo
 }
 
+function estadoComparativo(anterior: number, actual: number): EstadoComparativo {
+  if (anterior > 0 && actual === 0) return "corrigio"
+  if (actual < anterior) return "bajo"
+  if (actual === anterior) return "igual"
+  if (anterior === 0) return "nuevo"
+  return "subio"
+}
+
+function armarComparativo(
+  actuales: RegistroRow[],
+  anteriores: RegistroRow[],
+  empleados: Map<string, EmpleadoRow>,
+): { totalAnterior: number; comparativo: RegistrosComparativoEmpleado[] } {
+  const mapaActual = new Map<string, number>()
+  for (const row of actuales) {
+    if (!empleados.has(row.numero_empleado)) continue
+    mapaActual.set(row.numero_empleado, (mapaActual.get(row.numero_empleado) ?? 0) + row.cantidad)
+  }
+  const mapaAnterior = new Map<string, number>()
+  let totalAnterior = 0
+  for (const row of anteriores) {
+    if (!empleados.has(row.numero_empleado)) continue
+    mapaAnterior.set(row.numero_empleado, (mapaAnterior.get(row.numero_empleado) ?? 0) + row.cantidad)
+    totalAnterior += row.cantidad
+  }
+
+  const numeros = new Set([...mapaActual.keys(), ...mapaAnterior.keys()])
+  const ordenados = [...numeros]
+    .map(numero => {
+      const emp = empleados.get(numero)
+      const actual = mapaActual.get(numero) ?? 0
+      const anterior = mapaAnterior.get(numero) ?? 0
+      return {
+        numero,
+        nombre: emp?.nombre?.trim() || "—",
+        departamento: emp?.departamento?.trim() || SIN_DEPARTAMENTO,
+        anterior,
+        actual,
+        diferencia: actual - anterior,
+        estado: estadoComparativo(anterior, actual),
+      }
+    })
+    .filter(item => item.actual > 0 || item.anterior > 0)
+    .sort((a, b) => b.actual - a.actual || b.anterior - a.anterior || a.nombre.localeCompare(b.nombre, "es-MX"))
+
+  let posicion = 0
+  const comparativo: RegistrosComparativoEmpleado[] = ordenados.map((item, index) => {
+    if (index === 0 || item.actual !== ordenados[index - 1].actual) posicion++
+    return { posicion, ...item }
+  })
+  return { totalAnterior, comparativo }
+}
+
 /**
  * Registros por empleado y día (retardos, omisiones…) de una semana de nómina (`inicio` = jueves)
  * o de un mes calendario (`inicio` = día 1), por departamento; RLS limita las filas al alcance del usuario.
  */
 /** `listo` en false: aún no se sabe qué periodo abrir; no consulta (se queda en carga). */
-export function useRegistrosSemana(config: RegistroPorDiaConfig, tipo: TipoPeriodo, inicio: string, listo = true) {
+export function useRegistrosSemana(
+  config: RegistroPorDiaConfig,
+  tipo: TipoPeriodo,
+  inicio: string,
+  listo = true,
+  comparar = false,
+) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [data, setData] = useState<RegistrosSemana | null>(null)
@@ -184,8 +260,13 @@ export function useRegistrosSemana(config: RegistroPorDiaConfig, tipo: TipoPerio
     try {
       const fechas = fechasDe(tipo, inicio)
       const periodo = new Set(fechas)
-      const meses = [...new Set(fechas.map(fecha => fecha.slice(0, 7)))]
-      const rows = (await fetchAllRows<RegistroRow>((from, to) =>
+      const inicioPrev = comparar
+        ? (tipo === "semana" ? sumarDias(inicio, -7) : sumarMeses(inicio, -1))
+        : null
+      const fechasPrev = inicioPrev ? fechasDe(tipo, inicioPrev) : []
+      const periodoPrev = new Set(fechasPrev)
+      const meses = [...new Set([...fechas, ...fechasPrev].map(fecha => fecha.slice(0, 7)))]
+      const todas = await fetchAllRows<RegistroRow>((from, to) =>
         supabase
           .from(config.tabla)
           .select(config.conMinutos ? "numero_empleado, mes, dia, cantidad, minutos" : "numero_empleado, mes, dia, cantidad")
@@ -194,17 +275,22 @@ export function useRegistrosSemana(config: RegistroPorDiaConfig, tipo: TipoPerio
           .order("dia")
           .order("numero_empleado")
           .range(from, to),
-      )).filter(row => periodo.has(fechaDe(row)))
-      const empleados = await cargarEmpleados([...new Set(rows.map(row => row.numero_empleado))])
+      )
+      const rows = todas.filter(row => periodo.has(fechaDe(row)))
+      const rowsPrev = comparar ? todas.filter(row => periodoPrev.has(fechaDe(row))) : []
+      const empleados = await cargarEmpleados([
+        ...new Set([...rows, ...rowsPrev].map(row => row.numero_empleado)),
+      ])
       if (request !== requestIdRef.current) return
-      setData(agrupar(tipo, fechas, rows, empleados))
+      const base = agrupar(tipo, fechas, rows, empleados)
+      setData(comparar ? { ...base, ...armarComparativo(rows, rowsPrev, empleados) } : base)
     } catch (err) {
       if (request !== requestIdRef.current) return
       setError(describeSupabaseError(err, `No se pudieron cargar ${textosRegistro(config).losPlural}`))
     } finally {
       if (request === requestIdRef.current) setLoading(false)
     }
-  }, [config, tipo, inicio])
+  }, [config, tipo, inicio, comparar])
 
   const load = useCallback(() => {
     setLoading(true)
@@ -213,7 +299,7 @@ export function useRegistrosSemana(config: RegistroPorDiaConfig, tipo: TipoPerio
   }, [leer])
 
   // Al cambiar de tabla o periodo, se vuelve a mostrar la carga (durante el render, sin efecto).
-  const clave = `${config.tabla}|${tipo}|${inicio}`
+  const clave = `${config.tabla}|${tipo}|${inicio}|${comparar ? "cmp" : "std"}`
   const [cargadoPara, setCargadoPara] = useState(clave)
   if (cargadoPara !== clave) {
     setCargadoPara(clave)

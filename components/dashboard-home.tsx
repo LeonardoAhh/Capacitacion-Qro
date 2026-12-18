@@ -17,8 +17,8 @@ export default function DashboardHome() {
     return (
         <CumplimientoProvider>
             <div className="grid grid-cols-1 gap-4 dense:gap-3 xl:grid-cols-2">
-                    <RegistrosSemanaChart config={OMISIONES_MARCAJE_CONFIG} label="Indicador Omisiones" />
-                    <RegistrosSemanaChart config={RETARDOS_CONFIG} label="Indicador Retardos" />
+                    <div className="xl:col-span-2"><RegistrosSemanaChart config={OMISIONES_MARCAJE_CONFIG} label="Indicador Omisiones" compararPersonal /></div>
+                    <div className="xl:col-span-2"><RegistrosSemanaChart config={RETARDOS_CONFIG} label="Indicador Retardos" /></div>
                     {/* Serie larga (varios años): ocupa las dos columnas. */}
                     <div className="xl:col-span-2"><TrainingHoursKPI /></div>
                     <CapacitacionChart />
