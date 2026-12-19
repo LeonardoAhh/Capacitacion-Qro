@@ -175,4 +175,78 @@ BEGIN
 END;
 $$;
 
+-- 6. Lectura de empleados y nuevo_ingreso (Rutas, Vacantes, Candidatos): incluir analista_rys en can_evaluate_employee.
+DO $$
+DECLARE
+  definicion TEXT;
+  nueva TEXT;
+BEGIN
+  definicion := pg_get_functiondef('public.can_evaluate_employee(text)'::regprocedure);
+  IF position('''analista_rys''' IN definicion) = 0 THEN
+    nueva := replace(
+      definicion,
+      'v_role IN (''dev'', ''analista'', ''admin'', ''auxiliar'')',
+      'v_role IN (''dev'', ''analista'', ''analista_rys'', ''admin'', ''auxiliar'')'
+    );
+    IF nueva IS DISTINCT FROM definicion THEN
+      EXECUTE nueva;
+    END IF;
+  END IF;
+END;
+$$;
+
+-- 7. Funciones y políticas que leen profiles.role directo (Kanban miembros/colaboradores, etc.): incluir analista_rys.
+DO $$
+DECLARE
+  fn RECORD;
+  definicion TEXT;
+  nueva TEXT;
+BEGIN
+  FOR fn IN
+    SELECT p.oid
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.prokind = 'f'
+      AND p.proname <> 'profiles_guard_role'
+      AND p.prosrc LIKE '%role IN (''dev'', ''analista'', ''admin'')%'
+  LOOP
+    definicion := pg_get_functiondef(fn.oid);
+    nueva := replace(
+      definicion,
+      'role IN (''dev'', ''analista'', ''admin'')',
+      'role IN (''dev'', ''analista'', ''analista_rys'', ''admin'')'
+    );
+    IF nueva IS DISTINCT FROM definicion THEN
+      EXECUTE nueva;
+    END IF;
+  END LOOP;
+END;
+$$;
+
+DO $$
+DECLARE
+  pol RECORD;
+  patron CONSTANT TEXT := 'ARRAY\[''dev''::text, ''analista''::text, ''admin''::text\]';
+  reemplazo CONSTANT TEXT := 'ARRAY[''dev''::text, ''analista''::text, ''analista_rys''::text, ''admin''::text]';
+  sentencia TEXT;
+BEGIN
+  FOR pol IN
+    SELECT schemaname, tablename, policyname, qual, with_check
+    FROM pg_policies
+    WHERE schemaname IN ('public', 'storage')
+      AND (qual ~ patron OR with_check ~ patron)
+  LOOP
+    sentencia := format('ALTER POLICY %I ON %I.%I', pol.policyname, pol.schemaname, pol.tablename);
+    IF pol.qual IS NOT NULL THEN
+      sentencia := sentencia || format(' USING (%s)', regexp_replace(pol.qual, patron, reemplazo, 'g'));
+    END IF;
+    IF pol.with_check IS NOT NULL THEN
+      sentencia := sentencia || format(' WITH CHECK (%s)', regexp_replace(pol.with_check, patron, reemplazo, 'g'));
+    END IF;
+    EXECUTE sentencia;
+  END LOOP;
+END;
+$$;
+
 COMMIT;
