@@ -5,7 +5,7 @@
  * (page titles). Add new routes here once — every consumer updates itself.
  */
 import type { LucideIcon } from "lucide-react"
-import { CUMPLEANOS_PATH, CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, FORMATOS_PATH, OCCUPATIONAL_HEALTH_PATH, PERFIL_PUESTO_PATH, PLAN_ANUAL_PATH, PLANTILLA_PATH, PROMOCIONES_PATH, PROMOCIONES_REGLAS_PATH, RECRUITMENT_ACTIVITIES_PATH, RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_DEPARTURE_REASONS_PATH, RECRUITMENT_LEAVE_PATH, RECRUITMENT_METRICS_PATH, RECRUITMENT_PAY_SCALE_PATH, RECRUITMENT_PROFILE_PATH, RECRUITMENT_REPORT_COMPARISON_PATH, RECRUITMENT_REPORT_PATH, RECRUITMENT_TRANSPORT_PATH, RECRUITMENT_VACANCIES_PATH, SAFETY_HOME_PATH, SAFETY_INDICATORS_PATH, SAFETY_LOCKERS_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, FORMATOS_PATH, HR_BIRTHDAYS_PATH, HR_DAILY_REPORT_COMPARISON_PATH, HR_DAILY_REPORT_PATH, HR_DASHBOARD_PATH, HR_DEPARTURE_REASONS_PATH, HR_EMPLOYEES_PATH, HR_LEAVE_PATH, HR_LOCKERS_PATH, HR_PAY_SCALE_PATH, HR_RECRUITMENT_INDICATORS_PATH, OCCUPATIONAL_HEALTH_PATH, PERFIL_PUESTO_PATH, PLAN_ANUAL_PATH, PLANTILLA_PATH, PROMOCIONES_PATH, PROMOCIONES_REGLAS_PATH, RECRUITMENT_ACTIVITIES_PATH, RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_PROFILE_PATH, RECRUITMENT_TRANSPORT_PATH, RECRUITMENT_VACANCIES_PATH, SAFETY_HOME_PATH, SAFETY_REPORTS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { FORMATO_TE_PATH } from "@/lib/formato-te"
 import {
@@ -13,7 +13,6 @@ import {
   Bus,
   Camera,
   Cake,
-  ChartColumn,
   ChartNoAxesCombined,
   CalendarDays,
   CalendarOff,
@@ -54,9 +53,10 @@ export interface NavSection {
   collapsible?: boolean
 }
 
-export type WorkspaceId = "training" | "safety" | "recruitment"
+export type WorkspaceId = "hr" | "training" | "safety" | "recruitment"
 
 export const WORKSPACE_OPTIONS: ReadonlyArray<{ id: WorkspaceId; label: string }> = [
+  { id: "hr", label: "Recursos Humanos" },
   { id: "training", label: "Capacitación" },
   { id: "safety", label: "Seguridad e Higiene" },
   { id: "recruitment", label: "Reclutamiento" },
@@ -64,7 +64,6 @@ export const WORKSPACE_OPTIONS: ReadonlyArray<{ id: WorkspaceId; label: string }
 
 export const WORKSPACE_STORAGE_KEY = "workspace-active"
 
-export const HOME_PATH = "/inicio"
 export const LOGIN_PATH = "/login"
 export const ASSIGNMENTS_PATH = "/asignaciones"
 export const CATALOGOS_PATH = "/catalogos"
@@ -82,7 +81,6 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: "Inicio",
     items: [
-      { label: "Inicio", href: HOME_PATH, icon: LayoutDashboard },
       { label: "Kanban", href: TRAINING_WORKSPACE_PATH, icon: SquareKanban },
     ],
   },
@@ -101,18 +99,10 @@ export const NAV_SECTIONS: NavSection[] = [
     collapsible: true,
     items: [
       { label: "Plantilla", href: PLANTILLA_PATH, icon: UsersRound },
-      { label: "Lockers y Uniformes", href: SAFETY_LOCKERS_PATH, icon: Shirt, onlyRoles: ["auxiliar"] },
       { label: "Categorías", href: PROMOCIONES_PATH, icon: Tags },
       { label: "Exámenes", href: EXAMENES_PATH, icon: ClipboardPenLine },
       { label: "DNC", href: DNC_PATH, icon: FileSearch },
       { label: "Plan Anual", href: PLAN_ANUAL_PATH, icon: CalendarDays },
-    ],
-  },
-  {
-    label: "Motivacional",
-    collapsible: true,
-    items: [
-      { label: "Cumpleaños", href: CUMPLEANOS_PATH, icon: Cake },
     ],
   },
   {
@@ -125,6 +115,23 @@ export const NAV_SECTIONS: NavSection[] = [
   },
 ]
 
+export const HR_NAV_SECTIONS: NavSection[] = [
+  {
+    label: "Recursos Humanos",
+    items: [
+      { label: "Dashboard", href: HR_DASHBOARD_PATH, icon: LayoutDashboard },
+      { label: "Cumpleaños", href: HR_BIRTHDAYS_PATH, icon: Cake },
+      { label: "Empleados", href: HR_EMPLOYEES_PATH, icon: UsersRound },
+      { label: "Indicadores RYS", href: HR_RECRUITMENT_INDICATORS_PATH, icon: ChartNoAxesCombined },
+      { label: "Lockers", href: HR_LOCKERS_PATH, icon: Shirt },
+      { label: "Motivos de baja", href: HR_DEPARTURE_REASONS_PATH, icon: UserMinus },
+      { label: "Reporte diario", href: HR_DAILY_REPORT_PATH, icon: NotebookText },
+      { label: "Tabulador", href: HR_PAY_SCALE_PATH, icon: BadgeDollarSign },
+      { label: "Vacaciones y permisos", href: HR_LEAVE_PATH, icon: CalendarOff },
+    ],
+  },
+]
+
 export const SAFETY_NAV_SECTIONS: NavSection[] = [
   {
     label: "Safe Walk",
@@ -132,8 +139,6 @@ export const SAFETY_NAV_SECTIONS: NavSection[] = [
       { label: "Safe Walk", href: SAFETY_HOME_PATH, icon: LayoutDashboard },
       { label: "Recorrido", href: SAFETY_WALK_CAPTURE_PATH, icon: Camera },
       { label: "Salud Ocupacional", href: OCCUPATIONAL_HEALTH_PATH, icon: HeartPulse },
-      { label: "Indicadores", href: SAFETY_INDICATORS_PATH, icon: ChartColumn },
-      { label: "Lockers y Uniformes", href: SAFETY_LOCKERS_PATH, icon: Shirt },
       { label: "Reportes", href: SAFETY_REPORTS_PATH, icon: FileText },
     ],
   },
@@ -144,19 +149,15 @@ export const RECRUITMENT_NAV_SECTIONS: NavSection[] = [
     label: "Reclutamiento",
     items: [
       { label: "Candidatos", href: RECRUITMENT_CANDIDATES_PATH, icon: UserSearch },
-      { label: "Indicadores", href: RECRUITMENT_METRICS_PATH, icon: ChartNoAxesCombined },
       { label: "Kanban", href: RECRUITMENT_ACTIVITIES_PATH, icon: SquareKanban },
-      { label: "Motivos de baja", href: RECRUITMENT_DEPARTURE_REASONS_PATH, icon: UserMinus },
-      { label: "Reporte diario", href: RECRUITMENT_REPORT_PATH, icon: NotebookText },
       { label: "Rutas", href: RECRUITMENT_TRANSPORT_PATH, icon: Bus },
-      { label: "Tabulador", href: RECRUITMENT_PAY_SCALE_PATH, icon: BadgeDollarSign },
-      { label: "Vacaciones y permisos", href: RECRUITMENT_LEAVE_PATH, icon: CalendarOff },
       { label: "Vacantes", href: RECRUITMENT_VACANCIES_PATH, icon: ClipboardList },
     ],
   },
 ]
 
 const WORKSPACE_NAV: Record<WorkspaceId, NavSection[]> = {
+  hr: HR_NAV_SECTIONS,
   training: NAV_SECTIONS,
   safety: SAFETY_NAV_SECTIONS,
   recruitment: RECRUITMENT_NAV_SECTIONS,
@@ -171,23 +172,25 @@ export function getWorkspaceNavSections(workspace: WorkspaceId): NavSection[] {
  * but still need a display title in the header.
  */
 const ROUTE_LABEL_OVERRIDES: Record<string, string> = {
+  [HR_DASHBOARD_PATH]: "Dashboard",
+  [HR_EMPLOYEES_PATH]: "Empleados",
+  [HR_BIRTHDAYS_PATH]: "Cumpleaños",
+  [HR_LOCKERS_PATH]: "Lockers y Uniformes",
+  [HR_RECRUITMENT_INDICATORS_PATH]: "Indicadores RYS",
+  [HR_DEPARTURE_REASONS_PATH]: "Motivos de baja",
+  [HR_DAILY_REPORT_PATH]: "Reporte diario",
+  [HR_DAILY_REPORT_COMPARISON_PATH]: "Comparativa de reportes",
+  [HR_PAY_SCALE_PATH]: "Tabulador",
+  [HR_LEAVE_PATH]: "Vacaciones y permisos",
   [SAFETY_HOME_PATH]: "Safe Walk",
   [OCCUPATIONAL_HEALTH_PATH]: "Salud Ocupacional",
-  [SAFETY_INDICATORS_PATH]: "Indicadores",
-  [SAFETY_LOCKERS_PATH]: "Lockers y Uniformes",
   [SAFETY_REPORTS_PATH]: "Reportes",
   [SAFETY_WALK_CAPTURE_PATH]: "Recorrido",
   [RECRUITMENT_TRANSPORT_PATH]: "Rutas",
-  [RECRUITMENT_LEAVE_PATH]: "Vacaciones y permisos",
   [RECRUITMENT_ACTIVITIES_PATH]: "Kanban",
   [RECRUITMENT_CANDIDATES_PATH]: "Candidatos",
   [RECRUITMENT_VACANCIES_PATH]: "Vacantes",
-  [RECRUITMENT_PAY_SCALE_PATH]: "Tabulador",
-  [RECRUITMENT_DEPARTURE_REASONS_PATH]: "Motivos de baja",
   [RECRUITMENT_PROFILE_PATH]: "Perfil",
-  [RECRUITMENT_METRICS_PATH]: "Indicadores del reclutador",
-  [RECRUITMENT_REPORT_PATH]: "Reporte diario",
-  [RECRUITMENT_REPORT_COMPARISON_PATH]: "Comparativa de reportes",
   [DNC_PATH]: "Reporte de identificación y detección de necesidades de formación",
   [PLAN_ANUAL_PATH]: "Plan Anual",
   [PROMOCIONES_PATH]: "Categorías",

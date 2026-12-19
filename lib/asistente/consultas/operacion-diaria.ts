@@ -6,7 +6,8 @@ import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { KANBAN_COLUMNAS, type KanbanEstado, type KanbanPrioridad } from "@/lib/kanban"
 import { SAFETY_HOME_PATH } from "@/lib/navigation"
 import {
-  CUMPLEANOS_PATH,
+  HR_BIRTHDAYS_PATH,
+  HR_EMPLOYEES_PATH,
   PLANTILLA_PATH,
   RECRUITMENT_ACTIVITIES_PATH,
   RECRUITMENT_CANDIDATES_PATH,
@@ -77,11 +78,11 @@ const resumenMiDia: ToolDefinition = {
     const en7Dias = sumarDiasIso(hoyIso, 7)
     const ahora = new Date()
 
-    const vePlantilla = canAccessRoute(ctx.role, PLANTILLA_PATH)
+    const vePlantilla = canAccessRoute(ctx.role, HR_EMPLOYEES_PATH) || canAccessRoute(ctx.role, PLANTILLA_PATH)
     const veEvals = vePlantilla || canAccessRoute(ctx.role, DESEMPENO.routes.pending)
     const veSeguridad = canAccessRoute(ctx.role, SAFETY_HOME_PATH)
     const veKanban = canAccessRoute(ctx.role, TRAINING_WORKSPACE_PATH) || canAccessRoute(ctx.role, RECRUITMENT_ACTIVITIES_PATH)
-    const veCumple = canAccessRoute(ctx.role, CUMPLEANOS_PATH)
+    const veCumple = canAccessRoute(ctx.role, HR_BIRTHDAYS_PATH)
     const veCandidatos = canAccessRoute(ctx.role, RECRUITMENT_CANDIDATES_PATH)
     const esDev = ctx.role === "dev"
 
@@ -343,7 +344,7 @@ const compararPeriodos: ToolDefinition = {
     }
 
     if (tema === "incidencias") {
-      if (!canAccessRoute(ctx.role, PLANTILLA_PATH)) return { error: "Tu rol no tiene acceso a Incidencias." }
+      if (!canAccessRoute(ctx.role, HR_EMPLOYEES_PATH)) return { error: "Tu rol no tiene acceso a Incidencias." }
       const [retardos, omisiones, incumplimientos] = await Promise.all([
         leerTodas<{ fecha: string; cantidad: number }>(ctx.supabase, "retardos", "fecha, cantidad"),
         leerTodas<{ fecha: string; cantidad: number }>(ctx.supabase, "omisiones_marcaje", "fecha, cantidad"),

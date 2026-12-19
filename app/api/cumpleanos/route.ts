@@ -7,7 +7,7 @@ import {
 } from "@/lib/cumpleanos"
 import { requireBirthdayAccess } from "@/lib/server/cumpleanos-auth"
 import { rolesWithRoute } from "@/lib/constants/roles"
-import { CUMPLEANOS_PATH } from "@/lib/workspace-paths"
+import { HR_BIRTHDAYS_PATH } from "@/lib/workspace-paths"
 
 export interface CumpleanosEntry {
   id: string
@@ -38,7 +38,7 @@ interface RawBirthdayRecord {
 }
 
 export async function GET(request: Request) {
-  const access = await requireBirthdayAccess(rolesWithRoute(CUMPLEANOS_PATH))
+  const access = await requireBirthdayAccess(rolesWithRoute(HR_BIRTHDAYS_PATH))
   if (!access.authorized) return access.response
 
   try {

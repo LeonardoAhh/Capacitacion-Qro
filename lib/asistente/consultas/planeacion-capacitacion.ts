@@ -2,7 +2,7 @@ import "server-only"
 
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { canAccessRoute } from "@/lib/constants/roles"
-import { HOME_PATH } from "@/lib/navigation"
+import { HR_DASHBOARD_PATH } from "@/lib/workspace-paths"
 import { APROBADO_MIN, diasEntre, fechaHoyIso, leerTodas, normalizar, sumarDiasIso, type ToolDefinition } from "./base"
 import {
   cargarAlias,
@@ -43,7 +43,7 @@ const eficaciaCursos: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, HOME_PATH) || canAccessRoute(role, PLANTILLA_PATH),
+  allowed: role => canAccessRoute(role, HR_DASHBOARD_PATH) || canAccessRoute(role, PLANTILLA_PATH),
   execute: async (args, { supabase }) => {
     const anio = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : null
     const depFiltro = typeof args.departamento === "string" ? normalizar(args.departamento) : ""

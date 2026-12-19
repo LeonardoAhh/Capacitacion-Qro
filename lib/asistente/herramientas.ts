@@ -9,8 +9,8 @@ import {
 import { clavePuesto } from "@/lib/catalogos/organizacion"
 import { getNextBirthday, getTodayInTimeZone } from "@/lib/cumpleanos"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
-import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
-import { CUMPLEANOS_PATH, CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, PLAN_ANUAL_PATH, PLANTILLA_PATH, PROMOCIONES_PATH, SAFETY_REPORTS_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { SAFETY_HOME_PATH } from "@/lib/navigation"
+import { CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, HR_BIRTHDAYS_PATH, HR_DASHBOARD_PATH, HR_EMPLOYEES_PATH, PLAN_ANUAL_PATH, PLANTILLA_PATH, PROMOCIONES_PATH, SAFETY_REPORTS_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import type { TipoExportacionAsistente, TipoIncidenciaAsistente } from "./conocimiento"
 import { recuperarGuiaRelevante } from "./guia-indexada"
 import { leerMetas } from "@/lib/metas"
@@ -97,7 +97,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, PLANTILLA_PATH),
+    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH),
     execute: async (args, { supabase }) => {
       const depFiltro = typeof args.departamento === "string" ? args.departamento.trim() : ""
       const [employees, positions] = await Promise.all([
@@ -154,7 +154,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, HOME_PATH),
+    allowed: role => canAccessRoute(role, HR_DASHBOARD_PATH),
     execute: async (args, { supabase }) => {
       const { meta_capacitacion: metaCapacitacion } = await leerMetas(supabase)
       const depFiltro = typeof args.departamento === "string" ? args.departamento.trim() : ""
@@ -274,7 +274,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, HOME_PATH),
+    allowed: role => canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, HR_DASHBOARD_PATH),
     execute: async (args, { supabase }) => {
       const cursoFiltro = typeof args.curso === "string" ? args.curso.trim() : ""
       const depFiltro = typeof args.departamento === "string" ? args.departamento.trim() : ""
@@ -912,7 +912,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         required: ["consulta"],
       },
     },
-    allowed: role => canAccessRoute(role, PLANTILLA_PATH),
+    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH),
     execute: async (args, { supabase }) => {
       const consulta = typeof args.consulta === "string" ? args.consulta.trim() : ""
       if (!consulta) return { error: "Indica un número de empleado o nombre para buscar." }
@@ -1058,7 +1058,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, PLANTILLA_PATH),
+    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH),
     execute: async (args, { supabase }) => {
       const mes = typeof args.mes === "string" && /^\d{4}-\d{2}$/.test(args.mes.trim()) ? args.mes.trim() : null
       const anio = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : new Date().getFullYear()
@@ -1124,7 +1124,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, CUMPLEANOS_PATH),
+    allowed: role => canAccessRoute(role, HR_BIRTHDAYS_PATH),
     execute: async (args, { supabase }) => {
       const diasRaw = typeof args.dias === "number" && Number.isFinite(args.dias) ? Math.round(args.dias) : 14
       const dias = Math.min(Math.max(diasRaw, 0), 60)
@@ -1198,7 +1198,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, PLANTILLA_PATH),
+    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH),
     execute: async (args, { supabase }) => {
       const diasRaw = typeof args.dias === "number" && Number.isFinite(args.dias) ? Math.round(args.dias) : 30
       const dias = Math.min(Math.max(diasRaw, 1), 120)
@@ -1323,7 +1323,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, PLANTILLA_PATH),
+    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH),
     execute: async (args, { supabase }) => {
       const mes = typeof args.mes === "string" && /^\d{4}-\d{2}$/.test(args.mes.trim()) ? args.mes.trim() : null
       const anio = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : new Date().getFullYear()
@@ -1537,7 +1537,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         required: ["consulta"],
       },
     },
-    allowed: role => canAccessRoute(role, PLANTILLA_PATH),
+    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH),
     execute: async (args, { supabase }) => {
       const consulta = typeof args.consulta === "string" ? args.consulta.trim() : ""
       if (!consulta) return { error: "Indica un número de empleado o nombre." }
@@ -1959,7 +1959,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, HOME_PATH) || canAccessRoute(role, PLANTILLA_PATH),
+    allowed: role => canAccessRoute(role, HR_DASHBOARD_PATH) || canAccessRoute(role, PLANTILLA_PATH),
     execute: async (args, { supabase }) => {
       const mes = typeof args.mes === "string" && /^\d{4}-\d{2}$/.test(args.mes.trim()) ? args.mes.trim() : null
       const anio = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : new Date().getFullYear()
@@ -2028,7 +2028,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, PLANTILLA_PATH),
+    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH),
     execute: async (args, { supabase }) => {
       const diasRaw = typeof args.dias === "number" && Number.isFinite(args.dias) ? Math.round(args.dias) : 30
       const dias = Math.min(Math.max(diasRaw, 1), 90)
@@ -2163,7 +2163,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, PLANTILLA_PATH),
+    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH),
     execute: async (args, { supabase }) => {
       const campoRaw = typeof args.agrupar_por === "string" ? normalizar(args.agrupar_por) : "turno"
       const campo = (["turno", "area", "puesto", "departamento"] as const).find(c => c === campoRaw) ?? "turno"
@@ -2195,7 +2195,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
     declaration: {
       name: "navegar_o_sugerir_enlaces",
       description:
-        "Genera chips clicables de navegación o lleva directo al usuario a una pantalla cuando pide 'llévame a...', 'abre...', 'ir a...'. Soporta filtros en URL: /plantilla, /plantilla?seccion=cursos|departamentos|puestos|cargar-cursos|incidencias|compartir-pendientes, /plantilla/empleado/NUMERO, /desempeno?q=NUMERO, /pendientes?vista=semestral&departamento=DEPTO, /pendientes?departamento=DEPTO, /objetivos, /cumplimiento, /promociones, /examenes?tab=banco|generar|historial|reglas, /dnc, /plan-anual, /kanban, /cumpleanos, /ehs, /ehs/indicadores, /ehs/reportes, /ehs/lockers, /ajustes.",
+        "Genera chips clicables de navegación o lleva directo al usuario a una pantalla cuando pide 'llévame a...', 'abre...', 'ir a...'. Soporta filtros en URL: /rh/dashboard, /rh/empleados, /rh/cumpleanos, /rh/indicadores-rys, /rh/lockers, /rh/motivos-baja, /rh/reporte-diario, /rh/tabulador, /rh/vacaciones, /plantilla, /plantilla?seccion=cursos|departamentos|puestos|cargar-cursos|compartir-pendientes, /plantilla/empleado/NUMERO, /desempeno?q=NUMERO, /pendientes?vista=semestral&departamento=DEPTO, /pendientes?departamento=DEPTO, /objetivos, /cumplimiento, /promociones, /examenes?tab=banco|generar|historial|reglas, /dnc, /plan-anual, /kanban, /ehs, /ehs/reportes, /reclutamiento/candidatos, /reclutamiento/rutas, /reclutamiento/vacantes, /ajustes.",
       parameters: {
         type: "OBJECT",
         properties: {
@@ -2365,7 +2365,9 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
                   ? PROMOCIONES_PATH
                   : reporte === "reporte_mensual_capacitacion"
                     ? PLAN_ANUAL_PATH
-                    : PLANTILLA_PATH
+                    : reporte === "contratos_prueba" || reporte === "directorio_plantilla"
+                      ? HR_EMPLOYEES_PATH
+                      : PLANTILLA_PATH
 
       // El cumplimiento de evaluaciones es solo de quien abre Cumplimiento (igual que el servidor).
       const permitido = reporte === "cumplimiento_evaluaciones" || reporte === "reporte_mensual_capacitacion"
@@ -2449,7 +2451,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         required: ["tipo", "numero_empleado"],
       },
     },
-    allowed: role => ROLE_POLICIES[role].canCapturePlantilla && canAccessRoute(role, PLANTILLA_PATH),
+    allowed: role => ROLE_POLICIES[role].canCapturePlantilla && canAccessRoute(role, HR_EMPLOYEES_PATH),
     execute: async (args, ctx) => {
       const tipo = (["retardo", "omision", "incumplimiento"].includes(String(args.tipo)) ? args.tipo : "retardo") as TipoIncidenciaAsistente
       const config: RegistroPorDiaConfig = tipo === "retardo" ? RETARDOS_CONFIG : tipo === "omision" ? OMISIONES_MARCAJE_CONFIG : INCUMPLIMIENTOS_CONFIG
@@ -2733,7 +2735,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, HOME_PATH) || canAccessRoute(role, PLANTILLA_PATH),
+    allowed: role => canAccessRoute(role, HR_DASHBOARD_PATH) || canAccessRoute(role, PLANTILLA_PATH),
     execute: async (args, ctx) => {
       const { meta_capacitacion: metaCapacitacion } = await leerMetas(ctx.supabase)
       const { supabase, role } = ctx
@@ -2953,7 +2955,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
           items: conCursos.map(r => ({ label: r.departamento, value: r.cumplimiento_cursos_pct })),
         }
       }
-      agregarAccion(ctx, "Ver tablero de Inicio", HOME_PATH)
+      agregarAccion(ctx, "Abrir Dashboard", HR_DASHBOARD_PATH)
       agregarAccion(ctx, "Ver Cursos en Plantilla", `${PLANTILLA_PATH}?seccion=cursos`)
       agregarAccion(ctx, "Abrir DNC", DNC_PATH)
 
@@ -3182,11 +3184,11 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, SAFETY_HOME_PATH),
+    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH) || canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, SAFETY_HOME_PATH),
     execute: async (args, ctx) => {
       const { supabase, role } = ctx
       const anio = typeof args.anio === "number" && Number.isInteger(args.anio) ? args.anio : new Date().getFullYear()
-      const vePlantilla = canAccessRoute(role, PLANTILLA_PATH)
+      const vePlantilla = canAccessRoute(role, HR_EMPLOYEES_PATH) || canAccessRoute(role, PLANTILLA_PATH)
       const veObjetivos = canAccessRoute(role, DESEMPENO.routes.objectives)
       const veSeguridad = canAccessRoute(role, SAFETY_HOME_PATH)
 
@@ -3526,14 +3528,14 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
 ]
 
 const ACCIONES_AUTOMATICAS_POR_TOOL: Readonly<Record<string, { label: string; href: string }>> = {
-  horas_capacitacion: { label: "Ver tablero de Inicio", href: HOME_PATH },
+  horas_capacitacion: { label: "Abrir Dashboard", href: HR_DASHBOARD_PATH },
   avance_plan_anual: { label: "Abrir Plan Anual", href: PLAN_ANUAL_PATH },
   sugerir_programacion: { label: "Abrir Plan Anual", href: PLAN_ANUAL_PATH },
   armar_grupos_curso: { label: "Ver Cursos en Plantilla", href: `${PLANTILLA_PATH}?seccion=cursos` },
-  induccion_nuevos_ingresos: { label: "Abrir Plantilla", href: PLANTILLA_PATH },
-  resumen_plantilla: { label: "Abrir Plantilla", href: PLANTILLA_PATH },
-  seguimiento_contratos: { label: "Ver contratos en Plantilla", href: PLANTILLA_PATH },
-  resumen_capacitacion: { label: "Ver tablero de Inicio", href: HOME_PATH },
+  induccion_nuevos_ingresos: { label: "Abrir Empleados", href: HR_EMPLOYEES_PATH },
+  resumen_plantilla: { label: "Abrir Empleados", href: HR_EMPLOYEES_PATH },
+  seguimiento_contratos: { label: "Ver contratos en Empleados", href: HR_EMPLOYEES_PATH },
+  resumen_capacitacion: { label: "Abrir Dashboard", href: HR_DASHBOARD_PATH },
   consultar_curso: { label: "Ver Cursos en Plantilla", href: `${PLANTILLA_PATH}?seccion=cursos` },
   consultar_puesto: { label: "Ver Puestos en Plantilla", href: `${PLANTILLA_PATH}?seccion=puestos` },
   consultar_objetivos: { label: "Abrir Objetivos", href: DESEMPENO.routes.objectives },
@@ -3544,9 +3546,9 @@ const ACCIONES_AUTOMATICAS_POR_TOOL: Readonly<Record<string, { label: string; hr
   consultar_hallazgos: { label: "Abrir Safe Walk", href: SAFETY_HOME_PATH },
   resumen_kanban: { label: "Abrir Kanban", href: TRAINING_WORKSPACE_PATH },
   consultar_kanban: { label: "Abrir Kanban", href: TRAINING_WORKSPACE_PATH },
-  resumen_incidencias: { label: "Abrir Plantilla", href: PLANTILLA_PATH },
-  resumen_registros: { label: "Abrir Plantilla", href: PLANTILLA_PATH },
-  proximos_cumpleanos: { label: "Abrir Cumpleaños", href: CUMPLEANOS_PATH },
+  resumen_incidencias: { label: "Abrir Empleados", href: HR_EMPLOYEES_PATH },
+  resumen_registros: { label: "Abrir Empleados", href: HR_EMPLOYEES_PATH },
+  proximos_cumpleanos: { label: "Abrir Cumpleaños", href: HR_BIRTHDAYS_PATH },
   resumen_dnc_plan: { label: "Abrir Plan Anual", href: PLAN_ANUAL_PATH },
   consultar_dnc: { label: "Abrir DNC", href: DNC_PATH },
   consultar_plan_anual: { label: "Abrir Plan Anual", href: PLAN_ANUAL_PATH },
@@ -3555,7 +3557,7 @@ const ACCIONES_AUTOMATICAS_POR_TOOL: Readonly<Record<string, { label: string; hr
   consultar_organizacion: { label: "Ver Departamentos", href: `${PLANTILLA_PATH}?seccion=departamentos` },
   estado_bandeja_recorrido: { label: "Abrir Safe Walk", href: SAFETY_HOME_PATH },
   hallazgos_sin_evidencia: { label: "Abrir Safe Walk", href: SAFETY_HOME_PATH },
-  auditar_datos_incompletos: { label: "Abrir Plantilla", href: PLANTILLA_PATH },
+  auditar_datos_incompletos: { label: "Abrir Empleados", href: HR_EMPLOYEES_PATH },
   resumen_compromisos: { label: "Abrir Evaluar", href: DESEMPENO.routes.home },
 }
 
@@ -3750,7 +3752,7 @@ export async function ejecutarHerramienta(
         if (emp.en_plantilla !== false) agregarAccion(ctx, `Registros de #${emp.numero}`, `${PLANTILLA_PATH}/empleado/${encodeURIComponent(emp.numero)}`)
         agregarAccion(ctx, `Evaluar #${emp.numero}`, `${DESEMPENO.routes.home}?q=${encodeURIComponent(emp.numero)}`)
       } else {
-        agregarAccion(ctx, "Abrir Plantilla", PLANTILLA_PATH)
+        agregarAccion(ctx, "Abrir Empleados", HR_EMPLOYEES_PATH)
       }
     }
     return res

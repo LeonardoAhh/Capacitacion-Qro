@@ -15,7 +15,7 @@ import { TabsBar, TabsToolbar, TabsToolbarProvider } from "@/components/ui/tabs-
 import { Pista } from "@/components/ui/tooltip"
 import { JsonImportError, JsonPasteStep } from "@/components/content/plantilla/json-import-step"
 import { formatMes, leerReporte, type ReporteFila, type ReporteResumen } from "@/lib/reclutamiento/reporte-diario"
-import { RECRUITMENT_REPORT_COMPARISON_PATH } from "@/lib/workspace-paths"
+import { HR_DAILY_REPORT_COMPARISON_PATH } from "@/lib/workspace-paths"
 import { useFilasQueCaben } from "@/lib/hooks/useFilasQueCaben"
 import { useRecordado } from "@/lib/reclutamiento/memoria"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
@@ -91,7 +91,7 @@ export function ReporteInicio({ resumenes, ultimo, errorLista, puedeEditar, onRe
         {hayComparacion && (
           <TabsToolbar>
             <Button asChild variant="outline" size="sm">
-              <Link href={RECRUITMENT_REPORT_COMPARISON_PATH}>
+              <Link href={HR_DAILY_REPORT_COMPARISON_PATH}>
                 <ChartNoAxesCombined aria-hidden="true" />Comparar meses
               </Link>
             </Button>

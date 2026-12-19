@@ -7,6 +7,6 @@ export const metadata: Metadata = {
   description: "Distribución de lockers, tallas de personal y stock de uniformes.",
 }
 
-export default function SafetyLockersPage() {
+export default function LockersPage() {
   return <Dashboard content={<LockersUniformesPage />} />
 }

@@ -10,7 +10,7 @@ import {
   buscarCandidatos, COLUMNAS_CANDIDATO, enGrupo, ETAPAS, ETAPAS_ACTIVAS, etapaDe, resumenCandidatos, resumenPorReclutador, semanasPauta, validarCandidato,
   type Candidato,
 } from "@/lib/reclutamiento/candidatos"
-import { RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_DEPARTURE_REASONS_PATH, RECRUITMENT_LEAVE_PATH, RECRUITMENT_METRICS_PATH, RECRUITMENT_PAY_SCALE_PATH, RECRUITMENT_REPORT_PATH, RECRUITMENT_TRANSPORT_PATH, RECRUITMENT_VACANCIES_PATH } from "@/lib/workspace-paths"
+import { RECRUITMENT_CANDIDATES_PATH, HR_DEPARTURE_REASONS_PATH, HR_LEAVE_PATH, HR_RECRUITMENT_INDICATORS_PATH, HR_PAY_SCALE_PATH, HR_DAILY_REPORT_PATH, RECRUITMENT_TRANSPORT_PATH, RECRUITMENT_VACANCIES_PATH } from "@/lib/workspace-paths"
 import { CATEGORY_META } from "@/lib/constants/incidencias"
 import { requiereExcepcion, validarAusencia } from "@/lib/reclutamiento/ausencias"
 import { calcularIndicadores, eficienciaDeBaja, mesAnterior, SIN_RECLUTADOR, type Ingreso, type Meta } from "@/lib/reclutamiento/indicadores"
@@ -215,7 +215,7 @@ const consultarCandidatos: ToolDefinition = {
       fuente_pauta: String(parametro("fuente_pauta") ?? ""),
     }
     agregarAccion(ctx, "Abrir Candidatos", RECRUITMENT_CANDIDATES_PATH)
-    agregarAccion(ctx, "Abrir Indicadores", RECRUITMENT_METRICS_PATH)
+    agregarAccion(ctx, "Abrir Indicadores RYS", HR_RECRUITMENT_INDICATORS_PATH)
     const hoy = fechaHoyIso()
     const mes = typeof args.mes === "string" && /^\d{4}-\d{2}$/.test(args.mes) ? args.mes : hoy.slice(0, 7)
     const nombre = new Map(reclutadores.map(r => [r.id, r.nombre_corto]))
@@ -261,10 +261,10 @@ const consultarTabulador: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, RECRUITMENT_PAY_SCALE_PATH),
+  allowed: role => canAccessRoute(role, HR_PAY_SCALE_PATH),
   execute: async (args, ctx) => {
     const todos = await leerTodas<PuestoTabulador>(ctx.supabase, "tabulador_sueldos", COLUMNAS_TABULADOR)
-    agregarAccion(ctx, "Abrir Tabulador", RECRUITMENT_PAY_SCALE_PATH)
+    agregarAccion(ctx, "Abrir Tabulador", HR_PAY_SCALE_PATH)
     const anios = [...new Set(todos.map(p => p.anio))].sort((a, b) => b - a)
     if (!anios.length) return { error: "El tabulador aún no tiene puestos." }
     const anio = typeof args.anio === "number" && anios.includes(args.anio) ? args.anio : anios[0]
@@ -311,7 +311,7 @@ const consultarAusentismo: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, RECRUITMENT_REPORT_PATH),
+  allowed: role => canAccessRoute(role, HR_DAILY_REPORT_PATH),
   execute: async (args, ctx) => {
     const { data: guardados, error } = await ctx.supabase.from("reportes_diarios").select("mes, pct_ausentismo").order("mes", { ascending: false })
     if (error) return { error: "No se pudieron leer los reportes guardados." }
@@ -325,7 +325,7 @@ const consultarAusentismo: ToolDefinition = {
       ctx.supabase.from("parametros_reclutamiento").select("clave, valor").in("clave", ["meta_ausentismo", "area_alerta", "area_critica"]),
       leerTodas<{ numero: string | null; area: string | null }>(ctx.supabase, "employees", "numero, area"),
     ])
-    agregarAccion(ctx, `Abrir Reporte de ${formatMes(pedido)}`, RECRUITMENT_REPORT_PATH)
+    agregarAccion(ctx, `Abrir Reporte de ${formatMes(pedido)}`, HR_DAILY_REPORT_PATH)
     const valor = (clave: string) => Number(parametros?.find(p => p.clave === clave)?.valor ?? NaN)
     const meta = valor("meta_ausentismo")
     const [alerta, critica] = [valor("area_alerta"), valor("area_critica")]
@@ -394,14 +394,14 @@ const consultarAusencias: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, RECRUITMENT_LEAVE_PATH),
+  allowed: role => canAccessRoute(role, HR_LEAVE_PATH),
   execute: async (args, ctx) => {
     // RLS: cada cuenta ve las suyas; solo dev (rol real) ve todas.
     const { data, error } = await ctx.supabase.from("ausencias")
       .select("solicitante_id, solicitante_nombre, tipo, inicio, fin, estado, requiere_excepcion, solicitada_en")
       .order("inicio", { ascending: true })
     if (error) return { error: "No se pudieron leer las solicitudes de vacaciones y permisos." }
-    agregarAccion(ctx, "Abrir Vacaciones y permisos", RECRUITMENT_LEAVE_PATH)
+    agregarAccion(ctx, "Abrir Vacaciones y permisos", HR_LEAVE_PATH)
 
     const hoy = fechaHoyIso()
     const fecha = (valor: unknown, otro: string) => typeof valor === "string" && /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor : otro
@@ -438,7 +438,7 @@ const indicadoresReclutador: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, RECRUITMENT_METRICS_PATH),
+  allowed: role => canAccessRoute(role, HR_RECRUITMENT_INDICATORS_PATH),
   execute: async (args, ctx) => {
     const mes = typeof args.mes === "string" && /^\d{4}-\d{2}$/.test(args.mes) ? args.mes : fechaHoyIso().slice(0, 7)
     const desde = `${mesAnterior(mes)}-01`
@@ -452,7 +452,7 @@ const indicadoresReclutador: ToolDefinition = {
       ctx.supabase.from("parametros_reclutamiento").select("clave, valor").in("clave", ["retencion_favorable", "eficiencia_meta_dias", "eficiencia_alta", "eficiencia_media"]),
     ])
     if (reclutadores.error || metas.error) return { error: "No se pudieron leer los indicadores de Reclutamiento." }
-    agregarAccion(ctx, "Abrir Indicadores", RECRUITMENT_METRICS_PATH)
+    agregarAccion(ctx, "Abrir Indicadores RYS", HR_RECRUITMENT_INDICATORS_PATH)
 
     const catalogo = (reclutadores.data ?? []) as Reclutador[]
     const buscado = normalizar(typeof args.reclutador === "string" ? args.reclutador : "")
@@ -510,7 +510,7 @@ const motivosBaja: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, RECRUITMENT_DEPARTURE_REASONS_PATH),
+  allowed: role => canAccessRoute(role, HR_DEPARTURE_REASONS_PATH),
   execute: async (args, ctx) => {
     const hoy = fechaHoyIso()
     const fecha = (valor: unknown, otro: string) => typeof valor === "string" && /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor : otro
@@ -521,7 +521,7 @@ const motivosBaja: ToolDefinition = {
         ctx.supabase, "bajas", "", q => q.select("nombre, departamento, area, puesto, fecha_baja, tipo_baja, motivo_baja_id, motivo").gte("fecha_baja", desde).lte("fecha_baja", hasta)),
       ctx.supabase.from("motivos_baja").select("id, tipo, motivo"),
     ])
-    agregarAccion(ctx, "Abrir Motivos de baja", RECRUITMENT_DEPARTURE_REASONS_PATH)
+    agregarAccion(ctx, "Abrir Motivos de baja", HR_DEPARTURE_REASONS_PATH)
     const motivoDe = new Map((motivos.data ?? []).map(m => [m.id as string, m.motivo as string]))
     const filtro = normalizar(typeof args.area === "string" ? args.area : "")
     const filas = bajas.filter(b => !filtro || normalizar(`${b.area ?? ""} ${b.departamento ?? ""} ${b.puesto ?? ""}`).includes(filtro))
@@ -537,7 +537,7 @@ const motivosBaja: ToolDefinition = {
       por_area: ranking(filas.map(b => b.area?.trim() || "Sin área")),
       por_puesto: ranking(filas.map(b => b.puesto?.trim() || "Sin puesto"), 5),
       recientes: filas.slice(0, 10).map(b => ({ nombre: b.nombre, fecha: b.fecha_baja, area: b.area, tipo: b.tipo_baja, motivo: (b.motivo_baja_id && motivoDe.get(b.motivo_baja_id)) || b.motivo })),
-      nota: "Las bajas se registran al eliminar a un empleado en Plantilla. Para una gráfica por mes usa por_mes. No compartas el motivo detallado de una persona en mensajes para grupos.",
+      nota: "Las bajas se registran al dar de baja a un empleado en Plantilla. Para una gráfica por mes usa por_mes. No compartas el motivo detallado de una persona en mensajes para grupos.",
     }
   },
 }
@@ -685,7 +685,7 @@ const proponerAusencia: ToolDefinition = {
       required: ["tipo", "inicio"],
     },
   },
-  allowed: role => canAccessRoute(role, RECRUITMENT_LEAVE_PATH),
+  allowed: role => canAccessRoute(role, HR_LEAVE_PATH),
   execute: async (args, ctx) => {
     const tipo = args.tipo === "permiso" ? "permiso" : args.tipo === "vacaciones" ? "vacaciones" : ""
     const inicio = typeof args.inicio === "string" ? args.inicio.trim() : ""

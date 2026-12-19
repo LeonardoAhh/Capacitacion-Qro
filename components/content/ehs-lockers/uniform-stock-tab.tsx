@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/ui/empty-state"
 import { Fragment, useMemo, useState, type CSSProperties } from "react"
 import Link from "next/link"
 import { CalendarClock, ClipboardList, History, Minus, Package, PackageCheck, Plus, ScanLine, Shirt, Tag, Trash2 } from "lucide-react"
-import { SAFETY_LOCKERS_PATH } from "@/lib/workspace-paths"
+import { HR_LOCKERS_COUNT_PATH } from "@/lib/workspace-paths"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -1236,7 +1236,7 @@ export function UniformStockTab({
           <div className="grid w-full grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto sm:items-center [&>*:only-child]:col-span-2">
             {canEdit && (
               <Button asChild variant="outline" size="sm">
-                <Link href={`${SAFETY_LOCKERS_PATH}/conteo`}>
+                <Link href={HR_LOCKERS_COUNT_PATH}>
                   <ScanLine className="size-4" aria-hidden="true" />
                   Contar en bodega
                 </Link>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { useLecturaNavegador } from "@/lib/hooks/useLecturaNavegador"
-import { Briefcase, Building2, BookOpen, BookUp, ClipboardList, MessageSquareShare } from "lucide-react"
+import { Briefcase, Building2, BookOpen, BookUp, MessageSquareShare } from "lucide-react"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { useCapacitacion, useNuevoIngreso, useRole } from "@/lib/hooks"
 import { EMPLEADO_CREADO_EVENT } from "@/lib/hooks/useNuevoIngreso"
@@ -37,10 +37,9 @@ import { PLANTILLA_PATH } from "@/lib/workspace-paths"
 import type { TallasEmpleado } from "@/lib/hooks/useNuevoIngreso"
 
 const TAB_STORAGE_KEY = "plantilla:tab"
-type PlantillaTab = "historial" | "cursos" | "departamentos" | "puestos" | "cargar-cursos" | "compartir-pendientes"
+type PlantillaTab = "cursos" | "departamentos" | "puestos" | "cargar-cursos" | "compartir-pendientes"
 
 const SECCIONES: readonly SectionNavItem<PlantillaTab>[] = [
-  { id: "historial", label: "Empleados", icon: ClipboardList },
   { id: "cursos", label: "Cursos", icon: BookOpen },
   { id: "departamentos", label: "Departamentos", icon: Building2 },
   { id: "puestos", label: "Puestos", icon: Briefcase },
@@ -67,17 +66,18 @@ function leerApartadoGuardado(): PlantillaTab | null {
 }
 
 
-/** La URL dice el apartado (`?seccion=`); Empleados es la dirección sin parámetro. */
+/** La URL dice el apartado (`?seccion=`); Cursos es la dirección sin parámetro. */
 function hrefDeApartado(tab: PlantillaTab) {
-  return tab === "historial" ? PLANTILLA_PATH : `${PLANTILLA_PATH}?seccion=${tab}`
+  return tab === "cursos" ? PLANTILLA_PATH : `${PLANTILLA_PATH}?seccion=${tab}`
 }
 
-export default function CapacitacionContent() {
+export default function CapacitacionContent({ mode = "plantilla" }: { mode?: "empleados" | "plantilla" }) {
   const { canEdit, isReadOnly, employeesOnly, supervisesEvaluations } = useRole()
+  const soloEmpleados = mode === "empleados" || employeesOnly
   // Lo que se elige en la página manda; si no se ha elegido, el apartado guardado (solo existe en el navegador).
   const [chosenTab, setChosenTab] = useState<PlantillaTab | null>(null)
   const storedTab = useLecturaNavegador(leerApartadoGuardado, null)
-  const activeTab = chosenTab ?? storedTab ?? "historial"
+  const activeTab = chosenTab ?? storedTab ?? "cursos"
   const {
     fetchDepartments, fetchPositions, fetchCourses,
     fetchAllPositionCourses, fetchAllEmployeeCourses,
@@ -327,12 +327,12 @@ export default function CapacitacionContent() {
   }, [fetchAllEmployeeCourses, fetchAllPositionCourses, fetchCourses, loadEmployees, loadPositionData])
 
   useEffect(() => {
-    loadPositionData()
+    if (!soloEmpleados) loadPositionData()
     loadEmployees()
-  }, [loadEmployees, loadPositionData])
+  }, [loadEmployees, loadPositionData, soloEmpleados])
 
   useEffect(() => {
-    if (!supervisesEvaluations) return
+    if (!soloEmpleados || !supervisesEvaluations) return
     let active = true
     void (async () => {
       // Paginado: Supabase devuelve 1,000 filas por consulta y las evaluaciones pasan de eso.
@@ -467,11 +467,11 @@ export default function CapacitacionContent() {
     return true
   }, [invalidateCoursesTabData, updateEmployee, ingresosPorNumero, fetchIngresos])
 
-  /** Borrado real desde la ficha; la confirmación (escribir ELIMINAR) y el aviso final los pone la ficha. */
+  /** Baja desde la ficha; la confirmación (escribir BAJA) y el aviso final los pone la ficha. */
   const deleteFromFicha = useCallback(async (emp: Employee, baja: BajaEmpleado) => {
     const result = await deleteEmployee(emp.id, baja)
     if (!result.success) {
-      notify.error(result.error ?? 'No se pudo eliminar')
+      notify.error(result.error ?? 'No se pudo dar de baja')
       return false
     }
     invalidateCoursesTabData()
@@ -507,15 +507,16 @@ export default function CapacitacionContent() {
   }, [invalidateCoursesTabData])
 
   const secciones = canEdit ? SECCIONES : SECCIONES.filter(seccion => !SOLO_EDICION.includes(seccion.id))
-  const currentTab: PlantillaTab = employeesOnly || !secciones.some(seccion => seccion.id === activeTab) ? "historial" : activeTab
+  const currentTab: PlantillaTab = !secciones.some(seccion => seccion.id === activeTab) ? "cursos" : activeTab
 
   // Los datos del apartado se piden según el que está a la vista, llegue como llegue: pestaña,
   // recarga o un enlace con ?seccion= estando ya en Plantilla (p. ej. desde el asistente).
   useEffect(() => {
+    if (soloEmpleados) return
     if (currentTab === "cursos") void loadCoursesTabData()
     // Solo el catálogo: la plantilla ya está en memoria.
     else if (currentTab === "cargar-cursos" && !coursesLoaded.current) void loadCoursesData()
-  }, [currentTab, loadCoursesData, loadCoursesTabData])
+  }, [currentTab, loadCoursesData, loadCoursesTabData, soloEmpleados])
 
   // Cada ficha va junto al contenido de su apartado, debajo de su barra de búsqueda y acciones.
   const fichasEmpleado = (
@@ -596,6 +597,40 @@ export default function CapacitacionContent() {
     </>
   )
 
+  if (soloEmpleados) {
+    return (
+      <CapHistorialTab
+        employees={employees}
+        ingresos={ingresosPorNumero}
+        compromisosNumeros={supervisesEvaluations ? compromisosNumeros : undefined}
+        loadingEmployees={loadingEmployees}
+        acciones={canEdit ? <IngresoAcciones onNuevo={() => { cerrarFichas(); setNuevoEmpleadoOpen(true) }} /> : undefined}
+        onViewEmployee={(emp, visibleIds) => {
+          cerrarFichas()
+          setFichaId(emp.id)
+          setFichaIds(visibleIds ?? [emp.id])
+          setFichaOpen(true)
+        }}
+        onViewMatriz={emp => {
+          cerrarFichas()
+          setMatrizId(emp.id)
+          setMatrizOpen(true)
+        }}
+        onViewEvaluations={supervisesEvaluations ? (emp, visibleIds) => {
+          cerrarFichas()
+          setEvalsId(emp.id)
+          setEvalsIds(visibleIds ?? [emp.id])
+          setEvalsOpen(true)
+        } : undefined}
+        canEdit={canEdit && !isReadOnly}
+        removingId={removingId}
+        onRemoved={quitarEmpleado}
+        conFicha={conFicha}
+        ficha={fichasEmpleado}
+      />
+    )
+  }
+
   return (
     <>
       <SectionNavLayout
@@ -603,7 +638,6 @@ export default function CapacitacionContent() {
         items={secciones}
         value={currentTab}
         onValueChange={value => { cerrarFichas(); void handleTabChange(value) }}
-        showNav={!employeesOnly}
       >
         {currentTab === "compartir-pendientes" ? (
           <IngresosSharePage />
@@ -626,7 +660,7 @@ export default function CapacitacionContent() {
             ficha={fichaPuesto}
             conFicha={newPosOpen}
           />
-        ) : currentTab === "cursos" ? (
+        ) : (
           <CapCoursesTab
             courses={courses}
             loadingCourses={loadingCourses || !coursesReady}
@@ -640,36 +674,6 @@ export default function CapacitacionContent() {
             onEditCourse={(c) => { cerrarFichas(); setEditCourseTarget(c); setEditCourseOpen(true) }}
             ficha={fichasCurso}
             conFicha={newCourseOpen || editCourseOpen}
-          />
-        ) : (
-          <CapHistorialTab
-            employees={employees}
-            ingresos={ingresosPorNumero}
-            compromisosNumeros={supervisesEvaluations ? compromisosNumeros : undefined}
-            loadingEmployees={loadingEmployees}
-            acciones={canEdit ? <IngresoAcciones onNuevo={() => { cerrarFichas(); setNuevoEmpleadoOpen(true) }} /> : undefined}
-            onViewEmployee={(emp, visibleIds) => {
-              cerrarFichas()
-              setFichaId(emp.id)
-              setFichaIds(visibleIds ?? [emp.id])
-              setFichaOpen(true)
-            }}
-            onViewMatriz={emp => {
-              cerrarFichas()
-              setMatrizId(emp.id)
-              setMatrizOpen(true)
-            }}
-            onViewEvaluations={supervisesEvaluations ? (emp, visibleIds) => {
-              cerrarFichas()
-              setEvalsId(emp.id)
-              setEvalsIds(visibleIds ?? [emp.id])
-              setEvalsOpen(true)
-            } : undefined}
-            canEdit={canEdit && !isReadOnly}
-            removingId={removingId}
-            onRemoved={quitarEmpleado}
-            conFicha={conFicha}
-            ficha={fichasEmpleado}
           />
         )}
       </SectionNavLayout>

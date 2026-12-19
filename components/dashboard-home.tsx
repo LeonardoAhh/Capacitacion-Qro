@@ -7,6 +7,7 @@ import RgCumplimientoChart from "@/components/rg-cumplimiento-chart"
 import CapacitacionChart from "@/components/capacitacion-chart"
 import TrainingHoursKPI from "@/components/training-hours-kpi"
 import RegistrosSemanaChart from "@/components/registros-semana-chart"
+import { SafetyIndicatorsPage } from "@/components/content/safety-indicators-page"
 import { OMISIONES_MARCAJE_CONFIG, RETARDOS_CONFIG } from "@/lib/plantilla/registros-por-dia"
 
 /**
@@ -25,6 +26,7 @@ export default function DashboardHome() {
                     <DashboardCumplimiento />
                     <RgCumplimientoChart />
                     <DashboardYearlyCompliance />
+                    <SafetyIndicatorsPage />
             </div>
         </CumplimientoProvider>
     )

@@ -3,11 +3,10 @@ import { EmptyState } from "@/components/ui/empty-state"
 
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { CalendarDays, ClipboardCheck, HeartPulse } from "lucide-react"
+import { CalendarDays } from "lucide-react"
 import { FilterBar, type Filter, type FilterFieldDef } from "@/components/ui/filter-token-bar"
 import { SeriesLineChart, type LineSeries } from "@/components/ui/line-chart"
 import { Skeleton } from "@/components/ui/skeleton"
-import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { CHART_TOOLTIP_CLASS, ExpandablePanel, PanelError, panelChartClass } from "@/components/dashboard-panel"
 import { isFindingOverdue } from "@/components/content/safety-home/finding-constraints"
 import { loadFindingSummaries, type FindingSummary } from "@/components/content/safety-home/findings-data"
@@ -15,7 +14,7 @@ import { RecorridosCalendarPanel } from "@/components/content/safety-home/recorr
 import { hoyISO } from "@/lib/fechas"
 import { MESES } from "@/lib/plan-anual"
 import { listarResumenCapturas, type CapturaResumen } from "@/lib/recorrido/bandeja"
-import { cargarAccidentes, racha, type Accidente } from "@/lib/salud-ocupacional"
+import { cargarAccidentes, type Accidente } from "@/lib/salud-ocupacional"
 import { cargarMetas } from "@/lib/reclutamiento/parametros"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { cn } from "@/lib/utils"
@@ -36,13 +35,6 @@ const SERIES_HALLAZGOS = [
   { key: "vencidos", label: "Vencidos", color: "hsl(var(--destructive))" },
   { key: "cerrados", label: "Cerrados", color: "hsl(var(--success))" },
 ] as const
-
-type Seccion = "hallazgos" | "recorridos" | "accidentes"
-const SECCIONES: readonly SectionNavItem<Seccion>[] = [
-  { id: "hallazgos", label: "Hallazgos", icon: ClipboardCheck },
-  { id: "recorridos", label: "Recorridos", icon: CalendarDays },
-  { id: "accidentes", label: "Accidentes", icon: HeartPulse },
-]
 
 interface DepartamentoHallazgos {
   departamento: string
@@ -102,7 +94,6 @@ function DepartamentoTooltip({ fila }: { fila: DepartamentoHallazgos }) {
 function HallazgosPanel({ hallazgos }: { hallazgos: FindingSummary[] }) {
   const filas = useMemo(() => porDepartamento(hallazgos), [hallazgos])
   const total = (key: keyof Omit<DepartamentoHallazgos, "departamento">) => filas.reduce((sum, fila) => sum + fila[key], 0)
-  const totalRegistrados = total("abiertos") + total("seguimiento") + total("cerrados")
 
   return (
     <ExpandablePanel variant="band" label="Hallazgos por departamento">
@@ -121,31 +112,6 @@ function HallazgosPanel({ hallazgos }: { hallazgos: FindingSummary[] }) {
               angledXLabels
               plotClassName={panelChartClass(expanded, "h-80")}
               className={cn(expanded && "flex-1")}
-              header={{
-                title: active => active ? nombrePropio(active.departamento) : "Total de hallazgos",
-                value: active => {
-                  const count = active ? active.abiertos + active.seguimiento + active.cerrados : totalRegistrados
-                  return `${formatInt(count)} ${count === 1 ? "hallazgo" : "hallazgos"}`
-                },
-                caption: active => active
-                  ? `${active.vencidos} ${active.vencidos === 1 ? "vencido" : "vencidos"} en este departamento`
-                  : `${filas.length} ${filas.length === 1 ? "departamento" : "departamentos"} con registro`,
-                trailing: active => (
-                  <dl className="flex flex-wrap items-center divide-x divide-border">
-                    {SERIES_HALLAZGOS.map(serie => (
-                      <div key={serie.key} className="px-3 first:pl-0 last:pr-0">
-                        <dt className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
-                          <span className="size-2 shrink-0 rounded-sm" style={{ background: serie.color }} aria-hidden="true" />
-                          <span>{serie.label}</span>
-                        </dt>
-                        <dd className="mt-0.5 text-label-sm text-foreground">
-                          {formatInt(active ? active[serie.key] : total(serie.key))}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                ),
-              }}
               renderTooltip={fila => <DepartamentoTooltip fila={fila} />}
             />
           )}
@@ -191,9 +157,7 @@ function AccidentesPanel({ accidentes, meta }: { accidentes: Accidente[]; meta: 
   })
   const totalAnio = puntos.reduce((sum, punto) => sum + punto.accidentes, 0)
   // El mes en curso aún no cierra: desde ahí la línea va punteada.
-  const mesEnCurso = puntos.findIndex(punto => punto.mes === hoyISO().slice(0, 7))
-  const mesesSobreMeta = puntos.filter(punto => punto.accidentes > meta).length
-  const rachaActual = racha(accidentes, hoy).actual
+  const mesEnCurso = puntos.findIndex(punto => punto.mes === hoy.slice(0, 7))
 
   const filterFields: FilterFieldDef[] = [
     {
@@ -237,30 +201,6 @@ function AccidentesPanel({ accidentes, meta }: { accidentes: Accidente[]; meta: 
             referenceLine={{ value: meta, label: `Meta ${meta}` }}
             plotClassName={panelChartClass(expanded, "h-72")}
             className={cn(expanded && "flex-1")}
-            header={{
-              title: active => active ? `${nombrePropio(active.nombre)} ${anio}` : `Accidentes en ${anio}`,
-              value: active => {
-                const count = active ? active.accidentes : totalAnio
-                return `${formatInt(count)} ${count === 1 ? "accidente" : "accidentes"}`
-              },
-              caption: active => active
-                ? active.accidentes > meta
-                  ? `Sobre la meta mensual (${meta})`
-                  : `Dentro de la meta mensual (${meta})`
-                : `Meta máxima: ${meta} por mes`,
-              trailing: (
-                <dl className="flex items-center divide-x divide-border">
-                  <div className="px-3.5 first:pl-0 last:pr-0">
-                    <dt className="text-body-sm text-muted-foreground">Meses sobre meta</dt>
-                    <dd className="mt-0.5 text-label-sm text-foreground">{mesesSobreMeta}</dd>
-                  </div>
-                  <div className="px-3.5 first:pl-0 last:pr-0">
-                    <dt className="text-body-sm text-muted-foreground">Días sin accidentes</dt>
-                    <dd className="mt-0.5 text-label-sm text-foreground">{formatInt(rachaActual)}</dd>
-                  </div>
-                </dl>
-              ),
-            }}
             renderTooltip={punto => <MesTooltip punto={punto} meta={meta} />}
           />
         </div>
@@ -273,7 +213,6 @@ function AccidentesPanel({ accidentes, meta }: { accidentes: Accidente[]; meta: 
 export function SafetyIndicatorsPage() {
   const [datos, setDatos] = useState<{ hallazgos: FindingSummary[]; capturas: CapturaResumen[]; accidentes: Accidente[]; meta: number } | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [seccion, setSeccion] = useState<Seccion>("hallazgos")
 
   // Solo cambia el estado después del primer await; `cargar` marca antes la carga.
   const leer = useCallback(async () => {
@@ -298,22 +237,20 @@ export function SafetyIndicatorsPage() {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- leer solo cambia el estado después de un await; el análisis no lo distingue.
   useEffect(() => { void leer() }, [leer])
 
-  if (error) return <PanelError message={error} onRetry={() => void cargar()} />
+  if (error) return <div className="xl:col-span-2"><PanelError message={error} onRetry={() => void cargar()} /></div>
   if (!datos) {
     return (
-      <div role="status" aria-label="Cargando indicadores">
+      <div className="xl:col-span-2" role="status" aria-label="Cargando indicadores EHS">
         <Skeleton className="h-96 rounded-xl" />
       </div>
     )
   }
 
   return (
-    <SectionNavLayout label="Indicadores de seguridad" items={SECCIONES} value={seccion} onValueChange={setSeccion}>
-      {seccion === "hallazgos"
-        ? <HallazgosPanel hallazgos={datos.hallazgos} />
-        : seccion === "recorridos"
-          ? <RecorridosCalendarPanel hallazgos={datos.hallazgos} capturas={datos.capturas} />
-          : <AccidentesPanel accidentes={datos.accidentes} meta={datos.meta} />}
-    </SectionNavLayout>
+    <>
+      <div className="xl:col-span-2"><HallazgosPanel hallazgos={datos.hallazgos} /></div>
+      <RecorridosCalendarPanel hallazgos={datos.hallazgos} capturas={datos.capturas} />
+      <AccidentesPanel accidentes={datos.accidentes} meta={datos.meta} />
+    </>
   )
 }

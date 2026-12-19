@@ -7,11 +7,11 @@ import { clavePuesto } from "@/lib/catalogos/organizacion"
 import { getTodayInTimeZone } from "@/lib/cumpleanos"
 import { leerMetas } from "@/lib/metas"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
-import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
+import { SAFETY_HOME_PATH } from "@/lib/navigation"
 import { exportarCumplimientoEvaluaciones } from "@/lib/asistente/consultas/exportar-cumplimiento"
 import { calcularReporteMensual } from "@/lib/asistente/consultas/metricas-capacitacion"
 import { calcularGruposCurso } from "@/lib/asistente/consultas/planeacion-capacitacion"
-import { CUMPLIMIENTO_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
+import { CUMPLIMIENTO_PATH, HR_DASHBOARD_PATH, HR_EMPLOYEES_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
 
 export const runtime = "nodejs"
 
@@ -79,12 +79,12 @@ function permitido(role: AppRole, report: z.infer<typeof exportSchema>["report"]
   switch (report) {
     case "pendientes_curso":
     case "cumplimiento_capacitacion":
-      return canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, HOME_PATH)
+      return canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, HR_DASHBOARD_PATH)
     case "contratos_prueba":
     case "directorio_plantilla":
-      return canAccessRoute(role, PLANTILLA_PATH)
+      return canAccessRoute(role, HR_EMPLOYEES_PATH) || canAccessRoute(role, PLANTILLA_PATH)
     case "evaluaciones_pendientes":
-      return canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, DESEMPENO.routes.pending)
+      return canAccessRoute(role, HR_EMPLOYEES_PATH) || canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, DESEMPENO.routes.pending)
     case "hallazgos_seguridad":
     case "hallazgos_sin_evidencia":
       return canAccessRoute(role, SAFETY_HOME_PATH)
@@ -97,7 +97,7 @@ function permitido(role: AppRole, report: z.infer<typeof exportSchema>["report"]
     case "grupos_curso":
       return canAccessRoute(role, PLANTILLA_PATH)
     case "reporte_mensual_capacitacion":
-      return canAccessRoute(role, HOME_PATH) && canAccessRoute(role, PLAN_ANUAL_PATH)
+      return canAccessRoute(role, HR_DASHBOARD_PATH) && canAccessRoute(role, PLAN_ANUAL_PATH)
   }
 }
 

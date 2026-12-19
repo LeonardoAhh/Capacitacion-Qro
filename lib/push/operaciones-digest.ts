@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { APP_ROLES, ROLE_POLICIES, rolesWithRoute } from "@/lib/constants/roles"
 import { claimDigest, releaseDigest, sendPush, type DigestResult, type PushConfig, type PushSubscriptionRow } from "@/lib/push/send"
 import { loadServerRows } from "@/lib/supabase/server-pagination"
-import { PLANTILLA_PATH, SAFETY_HOME_PATH } from "@/lib/workspace-paths"
+import { HR_EMPLOYEES_PATH, SAFETY_HOME_PATH } from "@/lib/workspace-paths"
 
 const PLAZO_DIAS: Record<string, number> = {
   "correccion inmediata": 0,
@@ -79,7 +79,7 @@ export async function enviarVencimientosContratos(
       const payload = JSON.stringify({
         title: "Contratos a prueba",
         body,
-        url: PLANTILLA_PATH,
+        url: HR_EMPLOYEES_PATH,
         tag: `contratos-${hoy}`,
       })
       const result = await sendPush(db, subscriptions, payload, config)

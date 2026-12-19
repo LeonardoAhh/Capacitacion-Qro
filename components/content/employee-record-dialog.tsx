@@ -5,7 +5,7 @@ import { RECORD_FIELDS_INLINE, RecordField } from "@/components/ui/record-field"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { CalendarCheck, Printer } from "lucide-react"
+import { CalendarCheck, Printer, UserMinus } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DateTextInput } from "@/components/ui/date-text-input"
 import { Input } from "@/components/ui/input"
@@ -41,10 +41,10 @@ const seguimientoDe = (ingreso: NuevoIngreso | null | undefined): SeguimientoVal
 
 /**
  * Ficha del empleado (RecordDialog en FichaLateral): ver, editar, seguimiento, imprimir formato y
- * eliminar en una sola ficha junto a la tabla. Quien edita cambia los campos directamente y se guardan solos tras una pausa; quien
+ * dar de baja en una sola ficha junto a la tabla. Quien edita cambia los campos directamente y se guardan solos tras una pausa; quien
  * solo consulta ve los datos. Si es nuevo ingreso, el pie abre Seguimiento e Imprimir
- * dentro del mismo modal. Borrar pide la fecha de baja (se guarda para los indicadores de
- * Reclutamiento) y elimina de verdad tras escribir ELIMINAR.
+ * dentro del mismo modal. Dar de baja pide la fecha de baja (se guarda para los indicadores de
+ * Reclutamiento) y confirma tras escribir BAJA.
  */
 export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigation, onClose, onSave, onSaveSeguimiento, onDelete }: {
   employee: Employee | null
@@ -340,7 +340,10 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
         sections={sections}
         previewSections={previewSections}
         remove={canEdit ? {
-          title: "¿Eliminar empleado?",
+          label: "Baja",
+          icon: <UserMinus aria-hidden="true" />,
+          title: "¿Dar de baja al empleado?",
+          confirmLabel: "Dar de baja",
           // El número es lo que identifica al empleado en la ficha (y es corto); el nombre solo si no tiene número.
           description: (
             <div className="space-y-4">
@@ -390,7 +393,7 @@ export function EmployeeRecordDialog({ employee, ingreso, open, canEdit, navigat
               </Field>
             </div>
           ),
-          confirmText: "ELIMINAR",
+          confirmText: "BAJA",
           onConfirm: () => {
             if (!baja.fecha) {
               notify.error("Escribe la fecha de baja")

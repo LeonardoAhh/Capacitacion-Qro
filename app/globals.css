@@ -225,6 +225,7 @@
 
         /* Tono de cada espacio de trabajo: solo en la marca del selector de la barra lateral;
            nunca como relleno ni como color de estado. */
+        --workspace-hr: 336 68% 43%;
         --workspace-training: 256 58% 51%;
         --workspace-safety: 22 85% 42%;
         --workspace-recruitment: 174 80% 27%;
@@ -386,6 +387,7 @@
         --chart-11: 320 74% 69%;
         --chart-12: 30 48% 60%;
 
+        --workspace-hr: 336 78% 70%;
         --workspace-training: 256 80% 74%;
         --workspace-safety: 24 88% 62%;
         --workspace-recruitment: 174 62% 54%;
@@ -410,6 +412,7 @@
 
     /* El espacio activo (workspace-shell lo pone en <html>) o el de cada opción del selector. */
     :root { --workspace-tone: var(--muted-foreground); }
+    [data-workspace="hr"] { --workspace-tone: var(--workspace-hr); }
     [data-workspace="training"] { --workspace-tone: var(--workspace-training); }
     [data-workspace="safety"] { --workspace-tone: var(--workspace-safety); }
     [data-workspace="recruitment"] { --workspace-tone: var(--workspace-recruitment); }

@@ -3,9 +3,9 @@ import Dashboard from "@/components/Dashboard"
 import DashboardHome from "@/components/dashboard-home"
 
 export const metadata: Metadata = {
-  title: "Inicio",
+  title: "Dashboard",
 }
 
-export default function HomePage() {
+export default function HrDashboardPage() {
   return <Dashboard content={<DashboardHome />} />
 }

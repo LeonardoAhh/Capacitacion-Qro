@@ -10,7 +10,7 @@ export default function NotFound() {
       code="Error 404"
       title="Página no encontrada"
       description="La ruta que buscas fue movida o no existe. Revisa el enlace o vuelve al inicio."
-      primaryAction={{ label: "Volver al inicio", icon: ArrowLeft, href: "/inicio" }}
+      primaryAction={{ label: "Volver al inicio", icon: ArrowLeft, href: "/auth/redirect" }}
     />
   )
 }

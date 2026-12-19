@@ -1,5 +1,5 @@
 import { tokenizar } from "./guia-indexada"
-import { CUMPLEANOS_PATH, CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, FORMATOS_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
+import { CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, FORMATOS_PATH, HR_BIRTHDAYS_PATH, HR_DAILY_REPORT_PATH, HR_DASHBOARD_PATH, HR_DEPARTURE_REASONS_PATH, HR_EMPLOYEES_PATH, HR_LEAVE_PATH, HR_LOCKERS_PATH, HR_PAY_SCALE_PATH, HR_RECRUITMENT_INDICATORS_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { ASSIGNMENTS_PATH } from "@/lib/navigation"
 
@@ -23,7 +23,7 @@ const GENERALES = ["navegar_o_sugerir_enlaces", "mostrar_grafica", "preparar_exp
 const TEMAS: readonly Tema[] = [
   {
     id: "plantilla",
-    rutas: [PLANTILLA_PATH, CUMPLEANOS_PATH, FORMATOS_PATH, "/formato-te", "/catalogos"],
+    rutas: [HR_EMPLOYEES_PATH, PLANTILLA_PATH, HR_BIRTHDAYS_PATH, FORMATOS_PATH, "/formato-te", "/catalogos"],
     claves: ["plantilla", "empleado", "empleados", "personal", "contrato", "contratos", "prueba", "rg-rec-048", "turno", "turnos", "area", "areas",
       "departamento", "departamentos", "organizacion", "jefe", "cumpleanos", "aniversario", "aniversarios", "incidencia", "incidencias",
       "acta", "actas", "retardo", "retardos", "omision", "incumplimiento", "ficha", "historial", "datos", "revisar", "faltan", "huecos"],
@@ -33,7 +33,7 @@ const TEMAS: readonly Tema[] = [
   },
   {
     id: "capacitacion",
-    rutas: ["/inicio", CUMPLIMIENTO_PATH, DNC_PATH, PLAN_ANUAL_PATH],
+    rutas: [HR_DASHBOARD_PATH, CUMPLIMIENTO_PATH, DNC_PATH, PLAN_ANUAL_PATH],
     claves: ["capacitacion", "curso", "cursos", "puesto", "puestos", "matriz", "aprobo", "aprobaron", "horas",
       "dnc", "necesidad", "plan", "anual", "programar", "grupo", "grupos", "impartir", "induccion", "eficacia", "reprobacion", "auditoria",
       "formato", "it", "categorias"],
@@ -58,7 +58,7 @@ const TEMAS: readonly Tema[] = [
   },
   {
     id: "seguridad",
-    rutas: ["/ehs", "/recorrido", "/salud-ocupacional"],
+    rutas: ["/ehs", "/recorrido", "/salud-ocupacional", HR_DASHBOARD_PATH, HR_LOCKERS_PATH],
     claves: ["seguridad", "higiene", "hallazgo", "hallazgos", "recorrido", "safe", "walk", "vencidos", "evidencia", "fotos", "bandeja",
       "accidente", "accidentes", "locker", "lockers", "uniforme", "uniformes", "talla", "tallas", "stock", "playera", "calzado"],
     herramientas: ["resumen_seguridad", "consultar_hallazgos", "descargar_reporte_seguridad", "resumen_semanal_seguridad",
@@ -72,7 +72,7 @@ const TEMAS: readonly Tema[] = [
   },
   {
     id: "reclutamiento",
-    rutas: ["/reclutamiento"],
+    rutas: ["/reclutamiento", HR_RECRUITMENT_INDICATORS_PATH, HR_DEPARTURE_REASONS_PATH, HR_DAILY_REPORT_PATH, HR_PAY_SCALE_PATH, HR_LEAVE_PATH],
     claves: ["reclutamiento", "candidato", "candidatos", "entrevista", "vacante", "vacantes", "cobertura", "autorizados", "respaldo",
       "tabulador", "sueldo", "salario", "ruta", "rutas", "camion", "parada", "ingresos", "pauta", "reclutador", "ausentismo", "faltas",
       "asistencia", "diario", "ausencias", "vacaciones", "permiso", "permisos", "bajas", "baja", "motivos", "rotacion", "retencion",

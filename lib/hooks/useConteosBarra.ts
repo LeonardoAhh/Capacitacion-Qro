@@ -5,7 +5,7 @@ import { hoyISO } from "@/lib/fechas"
 import type { WorkspaceId } from "@/lib/navigation"
 import { AUSENCIAS_EVENT } from "@/lib/reclutamiento/ausencias-datos"
 import { supabase } from "@/lib/supabase/client"
-import { RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_LEAVE_PATH, SAFETY_HOME_PATH } from "@/lib/workspace-paths"
+import { HR_LEAVE_PATH, RECRUITMENT_CANDIDATES_PATH, SAFETY_HOME_PATH } from "@/lib/workspace-paths"
 
 /** Trabajo pendiente de una ruta de la barra: la cifra, qué cuenta (pista y lector) y si es urgente. */
 export interface ConteoBarra {
@@ -23,14 +23,18 @@ async function contar(consulta: PromiseLike<{ count: number | null; error: unkno
 
 async function leerConteos(workspace: WorkspaceId, esDev: boolean): Promise<Record<string, ConteoBarra>> {
   const hoy = hoyISO()
+  if (workspace === "hr") {
+    const porAutorizar = esDev
+      ? await contar(supabase.from("ausencias").select("id", { count: "exact", head: true }).eq("estado", "pendiente"))
+      : 0
+    return {
+      [HR_LEAVE_PATH]: { n: porAutorizar, texto: porAutorizar === 1 ? "1 solicitud por autorizar" : `${porAutorizar} solicitudes por autorizar` },
+    }
+  }
   if (workspace === "recruitment") {
-    const [entrevistas, porAutorizar] = await Promise.all([
-      contar(supabase.from("candidatos").select("id", { count: "exact", head: true }).eq("etapa", "entrevista").eq("fecha_cita", hoy)),
-      esDev ? contar(supabase.from("ausencias").select("id", { count: "exact", head: true }).eq("estado", "pendiente")) : 0,
-    ])
+    const entrevistas = await contar(supabase.from("candidatos").select("id", { count: "exact", head: true }).eq("etapa", "entrevista").eq("fecha_cita", hoy))
     return {
       [RECRUITMENT_CANDIDATES_PATH]: { n: entrevistas, texto: entrevistas === 1 ? "1 entrevista hoy" : `${entrevistas} entrevistas hoy` },
-      [RECRUITMENT_LEAVE_PATH]: { n: porAutorizar, texto: porAutorizar === 1 ? "1 solicitud por autorizar" : `${porAutorizar} solicitudes por autorizar` },
     }
   }
   if (workspace === "safety") {

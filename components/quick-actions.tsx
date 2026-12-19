@@ -14,7 +14,7 @@ import { ReporteCategoriasDialog } from "@/components/content/reporte-categorias
 import { useNuevoIngreso, useRole } from "@/lib/hooks"
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import type { WorkspaceId } from "@/lib/navigation"
-import { PLANTILLA_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
+import { HR_EMPLOYEES_PATH, PLANTILLA_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
 
 type Accion = "nuevo-empleado" | "incidencias" | "asignar-cursos" | "reporte-categorias" | ReporteCapacitacion
 type Dialogo = Accion | null
@@ -32,8 +32,8 @@ interface DefinicionAccion {
 
 /** Todas las acciones, en su orden de siempre; cada rol ve solo las suyas. */
 const ACCIONES: readonly DefinicionAccion[] = [
-  { id: "nuevo-empleado", label: "Nuevo empleado", icon: <UserPlus />, tecla: "e", grupo: "Capturar", rutas: [PLANTILLA_PATH] },
-  { id: "incidencias", label: "Incidencias", icon: <ClipboardPen />, tecla: "i", grupo: "Capturar", rutas: [PLANTILLA_PATH] },
+  { id: "nuevo-empleado", label: "Nuevo empleado", icon: <UserPlus />, tecla: "e", grupo: "Capturar", rutas: [HR_EMPLOYEES_PATH] },
+  { id: "incidencias", label: "Incidencias", icon: <ClipboardPen />, tecla: "i", grupo: "Capturar", rutas: [HR_EMPLOYEES_PATH] },
   { id: "asignar-cursos", label: "Asignar cursos", icon: <BookPlus />, tecla: "c", grupo: "Capturar", rutas: [`${PLANTILLA_PATH}/puestos`] },
   { id: "auditoria", label: "Auditoría", icon: <FileSpreadsheet />, tecla: "a", grupo: "Reportes", rutas: [PLANTILLA_PATH] },
   { id: "reporte", label: "Reporte", icon: <Download />, tecla: "r", grupo: "Reportes", rutas: [PLANTILLA_PATH] },
@@ -70,9 +70,10 @@ export function QuickActions({ workspace }: { workspace: WorkspaceId }) {
   const cerrarDialogo = useCallback(() => setDialogo(null), [])
   const desktop = useMediaQuery(DESKTOP_QUERY)
 
+  const rh = workspace === "hr"
   const capacitacion = workspace === "training"
-  const nuevoEmpleado = capacitacion && canEdit
-  const incidencias = capacitacion && canCapturePlantilla
+  const nuevoEmpleado = rh && canEdit
+  const incidencias = rh && canCapturePlantilla
   const asignarCursos = capacitacion && canEdit
   // Los mismos que ven Cursos en Plantilla (el auxiliar solo ve empleados).
   const reportes = capacitacion && !employeesOnly

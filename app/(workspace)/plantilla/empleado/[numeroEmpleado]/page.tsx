@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { EmpleadoRegistrosPage } from "@/components/content/empleado-registros-page"
 import { isRegistrosSeccion, REGISTROS_SECCIONES } from "@/components/content/plantilla-paths"
-import { PLANTILLA_PATH } from "@/lib/workspace-paths"
+import { HR_EMPLOYEES_PATH } from "@/lib/workspace-paths"
 
 export const metadata: Metadata = {
   title: "Registros del empleado",
@@ -22,7 +22,7 @@ export default async function EmpleadoRegistrosRoute({
       key={numeroEmpleado}
       numeroEmpleado={numeroEmpleado}
       seccionInicial={isRegistrosSeccion(seccion) ? seccion : REGISTROS_SECCIONES[0]}
-      headerParents={[{ label: "Plantilla", href: PLANTILLA_PATH, back: origen === "plantilla" }]}
+      headerParents={[{ label: "Empleados", href: HR_EMPLOYEES_PATH, back: origen === "empleados" || origen === "plantilla" }]}
     />
   )
 }

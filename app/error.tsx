@@ -29,7 +29,7 @@ export default function RouteError({
       title="Algo salió mal"
       description="No pudimos mostrar esta sección. Intenta de nuevo; si el problema continúa, recarga la página."
       primaryAction={{ label: "Reintentar", icon: RotateCcw, onClick: reset }}
-      secondaryAction={{ label: "Ir al inicio", icon: ArrowLeft, href: "/inicio" }}
+      secondaryAction={{ label: "Ir al inicio", icon: ArrowLeft, href: "/auth/redirect" }}
     >
       {code && (
         <p className="w-full rounded-md border border-border bg-muted/50 px-3 py-2 text-body-sm text-muted-foreground">

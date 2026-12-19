@@ -1,5 +1,5 @@
 import type { WorkspaceId } from "@/lib/navigation"
-import { OCCUPATIONAL_HEALTH_PATH, PLANTILLA_PATH, RECRUITMENT_HOME_PATH, RECRUITMENT_TRANSPORT_PATH, SAFETY_HOME_PATH, SAFETY_LOCKERS_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { HR_DASHBOARD_PATH, HR_EMPLOYEES_PATH, HR_HOME_PATH, HR_LOCKERS_PATH, OCCUPATIONAL_HEALTH_PATH, PLANTILLA_PATH, RECRUITMENT_HOME_PATH, RECRUITMENT_TRANSPORT_PATH, SAFETY_HOME_PATH, SAFETY_WALK_CAPTURE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 
 /**
@@ -8,7 +8,7 @@ import { DESEMPENO } from "@/lib/desempeno/presentation"
  * puede_capturar_plantilla(), puede_gestionar_seguridad()). Sin React: lo usan
  * también las rutas del servidor.
  */
-export const APP_ROLES = ["dev", "analista", "admin", "auxiliar", "ehs", "evaluador"] as const
+export const APP_ROLES = ["dev", "analista", "analista_rys", "admin", "auxiliar", "ehs", "evaluador"] as const
 export type AppRole = (typeof APP_ROLES)[number]
 
 export interface RolePolicy {
@@ -41,39 +41,43 @@ export interface RolePolicy {
   canViewEmployeeAccidents: boolean
 }
 
-const TRAINING = ["training"] as const
 const SAFETY = ["safety"] as const
 
 export const ROLE_POLICIES: Record<AppRole, RolePolicy> = {
   // Acceso completo a todos los espacios.
   dev: {
-    label: "Desarrollador", workspaces: ["training", "safety", "recruitment"],
+    label: "Desarrollador", workspaces: ["hr", "training", "safety", "recruitment"],
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
     canManageSafety: true, canManageLockers: true, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
-  // Igual que dev en Capacitación, sin las herramientas de desarrollador (Configuración avanzada y
-  // asignaciones de evaluadores), que son solo del rol dev.
+  // Solo Capacitación, sin herramientas privadas de dev (Catálogos y Asignaciones).
   analista: {
-    label: "Analista", workspaces: ["training", "recruitment"],
+    label: "Analista Capacitación", workspaces: ["training"],
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
     canManageSafety: false, canManageLockers: false, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
+  // Solo Reclutamiento (Candidatos, Kanban, Rutas, Vacantes y Perfil ILUO).
+  analista_rys: {
+    label: "Analista RYS", workspaces: ["recruitment"],
+    canEdit: false, readOnly: false, canEvaluate: false, canCapturePlantilla: false,
+    canManageSafety: false, canManageLockers: false, supervisesEvaluations: false, employeesOnly: false, canViewEmployeeAccidents: false,
+  },
   // Los mismos poderes que dev (todos los espacios y edición completa).
   admin: {
-    label: "Administrador", workspaces: ["training", "safety", "recruitment"],
+    label: "Administrador", workspaces: ["hr", "training", "safety", "recruitment"],
     canEdit: true, readOnly: false, canEvaluate: true, canCapturePlantilla: true,
     canManageSafety: true, canManageLockers: true, supervisesEvaluations: true, employeesOnly: false, canViewEmployeeAccidents: true,
   },
   auxiliar: {
-    label: "Auxiliar", workspaces: TRAINING, home: PLANTILLA_PATH,
-    routes: [PLANTILLA_PATH, `${PLANTILLA_PATH}/empleado/*`, SAFETY_LOCKERS_PATH, `${SAFETY_LOCKERS_PATH}/*`],
+    label: "Auxiliar", workspaces: ["hr"], home: HR_EMPLOYEES_PATH,
+    routes: [HR_EMPLOYEES_PATH, `${PLANTILLA_PATH}/empleado/*`, HR_LOCKERS_PATH, `${HR_LOCKERS_PATH}/*`],
     canEdit: false, readOnly: true, canEvaluate: false, canCapturePlantilla: true,
     canManageSafety: false, canManageLockers: true, supervisesEvaluations: false, employeesOnly: true, canViewEmployeeAccidents: false,
   },
   ehs: {
     label: "EHS", workspaces: SAFETY,
     canEdit: false, readOnly: false, canEvaluate: false, canCapturePlantilla: false,
-    canManageSafety: true, canManageLockers: true, supervisesEvaluations: false, employeesOnly: false, canViewEmployeeAccidents: false,
+    canManageSafety: true, canManageLockers: false, supervisesEvaluations: false, employeesOnly: false, canViewEmployeeAccidents: false,
   },
   evaluador: {
     label: "Evaluador", workspaces: [], home: DESEMPENO.routes.home,
@@ -93,7 +97,8 @@ export function toAppRole(value: unknown): AppRole {
   return APP_ROLES.includes(value as AppRole) ? value as AppRole : FALLBACK_ROLE
 }
 
-/** Rutas de Seguridad e Higiene y Reclutamiento; el resto pertenece a Capacitación. */
+/** Rutas de Recursos Humanos, Seguridad e Higiene y Reclutamiento; el resto pertenece a Capacitación. */
+const HR_ROUTES = [HR_HOME_PATH]
 const SAFETY_ROUTES = [SAFETY_HOME_PATH, OCCUPATIONAL_HEALTH_PATH, SAFETY_WALK_CAPTURE_PATH]
 const RECRUITMENT_ROUTES = [RECRUITMENT_HOME_PATH]
 
@@ -104,6 +109,7 @@ function matchesRoute(path: string, rule: string): boolean {
 }
 
 export function workspaceForRoute(path: string): WorkspaceId {
+  if (HR_ROUTES.some(route => matchesRoute(path, `${route}/*`))) return "hr"
   if (SAFETY_ROUTES.some(route => matchesRoute(path, `${route}/*`))) return "safety"
   if (RECRUITMENT_ROUTES.some(route => matchesRoute(path, `${route}/*`))) return "recruitment"
   return "training"
@@ -123,6 +129,7 @@ export function homeFor(
 ): string {
   const policy = ROLE_POLICIES[role]
   if (policy.home) return policy.home
+  if (workspace === "hr") return HR_DASHBOARD_PATH
   if (workspace === "safety") {
     return options?.mobile && policy.canManageSafety ? SAFETY_WALK_CAPTURE_PATH : SAFETY_HOME_PATH
   }

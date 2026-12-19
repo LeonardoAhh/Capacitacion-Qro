@@ -40,7 +40,7 @@ export interface CreateEmployeeDialogProps {
  */
 export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha = false }: CreateEmployeeDialogProps) {
   const [numero, setNumero] = useState("")
-  // Locker que se le entrega (RG-REC-039): obligatorio si su departamento usa locker, de los libres de su zona.
+  // shortcut: locker opcional mientras se termina de cargar la base de lockers; volver a exigir cuando esté completa.
   const [locker, setLocker] = useState("")
   const [lockerOcupado, setLockerOcupado] = useState(false)
   const [form, setForm] = useState<EditEmployeeForm>(() => emptyEmployeeForm(hoyISO()))
@@ -130,9 +130,8 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
   const guardar = async () => {
     const falta = faltaEnPaso(form, 4)
     if (falta) { setError(falta); return }
-    if (conLocker) {
+    if (conLocker && locker) {
       if (!zona) { setError(motivoSinZona(form.departamento, form.genero)); return }
-      if (!locker) { setLockerOcupado(true); setError("Falta el locker"); return }
       // Se revisa otra vez al guardar: otra persona pudo asignarlo mientras se capturaba.
       setChecking(true)
       try {
@@ -172,12 +171,12 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
       email: form.email.trim() || null,
       reclutador_id: form.reclutador_id || null,
       cumple_enviado_year: null,
-    }, { ...transporteDe(form), genero: form.genero || null }, { talla_playera: form.talla_playera, talla_calzado: form.talla_calzado, genero: form.corte || null, locker: conLocker ? locker : null })
+    }, { ...transporteDe(form), genero: form.genero || null }, { talla_playera: form.talla_playera, talla_calzado: form.talla_calzado, genero: form.corte || null, locker: conLocker && locker ? locker : null })
     if (!registrado) return
     setRegistrados(total => total + 1)
     setNumero("")
     // El que se acaba de dar ya no está disponible para el siguiente.
-    lockers.actualizar(locker)
+    if (locker) lockers.actualizar(locker)
     setLocker("")
     setForm(emptyEmployeeForm(fi))
     setNumeroRepetido(false)
@@ -211,10 +210,10 @@ export function CreateEmployeeDialog({ open, saving, onClose, onCreate, enFicha 
                 </Field>
               }
               lockerField={conLocker && (
-                <Field label="Locker" id="nuevo-empleado-locker" required hint={zona ? `Zona ${zona}` : "Elige su género en Datos personales para ver los lockers de su zona."}>
+                <Field label="Locker" id="nuevo-empleado-locker" hint={zona ? `Zona ${zona}` : "Elige su género en Datos personales para ver los lockers de su zona."}>
                   <LockerCombobox id="nuevo-empleado-locker" modal={!enFicha} value={locker || null} disabled={!zona}
                     disponibles={lockers.disponibles} error={lockers.error} invalid={lockerOcupado}
-                    onSelect={elegido => { setLocker(elegido); setLockerOcupado(false); setError(null) }} />
+                    onSelect={elegido => { setLocker(elegido === locker ? "" : elegido); setLockerOcupado(false); setError(null) }} />
                 </Field>
               )}
             />

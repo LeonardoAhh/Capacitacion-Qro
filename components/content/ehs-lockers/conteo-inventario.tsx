@@ -13,7 +13,7 @@ import { Progress } from "@/components/ui/progress"
 import { SkeletonList } from "@/components/ui/skeleton"
 import { useRole } from "@/lib/hooks/useRole"
 import { notify } from "@/lib/notify"
-import { SAFETY_LOCKERS_PATH } from "@/lib/workspace-paths"
+import { HR_LOCKERS_PATH } from "@/lib/workspace-paths"
 import { cn } from "@/lib/utils"
 import {
   formatVariantLabel, loadUniformStock, STOCK_POOL_LABELS, updateUniformStockItem,
@@ -290,7 +290,7 @@ function Resumen({ articulos, captura, modo, pool, guardando, onVolver, onGuarda
         </Button>
       </div>
       <Button asChild variant="ghost" className="w-full text-muted-foreground">
-        <Link href={SAFETY_LOCKERS_PATH}>Volver a Lockers y Uniformes</Link>
+        <Link href={HR_LOCKERS_PATH}>Volver a Lockers y Uniformes</Link>
       </Button>
     </div>
   )

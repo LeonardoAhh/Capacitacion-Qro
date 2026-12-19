@@ -34,10 +34,16 @@ type RecordView = "detail" | "delete" | `section:${string}`
 const depthOf = (view: RecordView) => view === "detail" ? 0 : 1
 
 export interface RecordDialogRemove {
-  /** Pregunta corta de la confirmación, p. ej. "¿Eliminar empleado?"; el nombre va en la descripción. */
+  /** Pregunta corta de la confirmación, p. ej. "¿Dar de baja al empleado?"; el nombre va en la descripción. */
   title: string
   description: ReactNode
-  /** Texto que hay que escribir para habilitar el borrado (p. ej. "ELIMINAR"). */
+  /** Texto del botón en el pie del detalle (por defecto "Eliminar"). */
+  label?: string
+  /** Ícono del botón en el pie del detalle (por defecto Trash2). */
+  icon?: ReactNode
+  /** Texto del botón destructivo en la confirmación (por defecto `label` o "Eliminar"). */
+  confirmLabel?: string
+  /** Texto que hay que escribir para habilitar el borrado (p. ej. "ELIMINAR" o "BAJA"). */
   confirmText?: string
   /** Borra; devuelve false si falló (quien llama avisa el error) y el modal se queda en la confirmación. */
   onConfirm: () => Promise<boolean>
@@ -212,7 +218,7 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, previe
       {/* Toda la navegación vive en el pie: Eliminar a la izquierda, los apartados a la derecha. */}
       {view === "detail" && (remove || visibleSections.length > 0) && (
         <ModalFooter
-          secondaryAction={remove ? { label: "Eliminar", icon: <Trash2 aria-hidden="true" />, onClick: () => go("delete"), variant: "ghost", destructive: true } : undefined}
+          secondaryAction={remove ? { label: remove.label ?? "Eliminar", icon: remove.icon ?? <Trash2 aria-hidden="true" />, onClick: () => go("delete"), variant: "ghost", destructive: true } : undefined}
           actions={visibleSections.map(item => ({ label: item.label ?? item.title, icon: item.icon, onClick: () => go(`section:${item.id}`) }))}
         />
       )}
@@ -234,7 +240,7 @@ export function RecordDialog({ open, onClose, title, size = "md", detail, previe
           onCancel={() => { setTyped(""); go("detail") }}
           cancelLabel="Atrás"
           onConfirm={() => void confirmRemove()}
-          confirmLabel="Eliminar"
+          confirmLabel={remove.confirmLabel ?? remove.label ?? "Eliminar"}
           confirmVariant="destructive"
           confirmDisabled={!confirmReady || busy}
           saving={busy}

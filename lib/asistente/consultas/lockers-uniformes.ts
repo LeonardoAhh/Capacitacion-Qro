@@ -1,14 +1,14 @@
 import "server-only"
 
 import { canAccessRoute, ROLE_POLICIES, type AppRole } from "@/lib/constants/roles"
-import { SAFETY_LOCKERS_PATH } from "@/lib/workspace-paths"
+import { HR_LOCKERS_PATH } from "@/lib/workspace-paths"
 import { computeUniformEntitlement, MOTIVO_LABELS, SHIRT_QUOTA, SHOE_QUOTA } from "@/components/content/ehs-lockers/uniform-entitlement"
 import type { UniformDeliveryRow } from "@/components/content/ehs-lockers/lockers-data"
 import { motivoSinZona, ZONAS_LOCKER, zonaLocker } from "@/lib/lockers-zonas"
 import { agregarAccion, fechaHoyIso, leerTodas, normalizar, type ToolContext, type ToolDefinition } from "./base"
 
 /**
- * Lockers y Uniformes (/ehs/lockers) para el asistente: quién tiene qué locker, cuáles están libres,
+ * Lockers y Uniformes (/rh/lockers) para el asistente: quién tiene qué locker, cuáles están libres,
  * tallas, derecho de uniforme por ciclo (30 días de ingreso o aniversario: 3 playeras y 1 calzado),
  * entregas pendientes y stock bajo. Solo lectura; las mismas reglas que la página
  * (uniform-entitlement.ts) para que ambos cuenten igual.
@@ -27,7 +27,7 @@ const ordenZona = (l: Locker) => l.zona ? ZONAS_LOCKER.indexOf(l.zona as (typeof
 interface Tallas { employee_id: string; talla_playera: string | null; talla_calzado: string | null; genero: string | null; locker_no_aplica: boolean; ultima_entrega: string | null }
 interface Stock { inventario: string; articulo: string; tipo: string; color: string; genero: string; talla: string; cantidad: number; minimo: number }
 
-const puedeVer = (role: AppRole) => ROLE_POLICIES[role].canManageLockers && canAccessRoute(role, SAFETY_LOCKERS_PATH)
+const puedeVer = (role: AppRole) => ROLE_POLICIES[role].canManageLockers && canAccessRoute(role, HR_LOCKERS_PATH)
 const persona = (e: Empleado) => `${e.nombre}${e.numero ? ` (#${e.numero})` : ""}`
 const texto = (valor: unknown) => (typeof valor === "string" ? valor.trim() : "")
 
@@ -68,7 +68,7 @@ const consultarLockers: ToolDefinition = {
       leerTodas<Locker>(ctx.supabase, "lockers", "numero, zona, employee_id"),
       leerTodas<Tallas>(ctx.supabase, "employee_uniform_sizes", "employee_id, talla_playera, talla_calzado, genero, locker_no_aplica, ultima_entrega"),
     ])
-    agregarAccion(ctx, "Abrir Lockers y Uniformes", SAFETY_LOCKERS_PATH)
+    agregarAccion(ctx, "Abrir Lockers y Uniformes", HR_LOCKERS_PATH)
 
     const porId = new Map(empleados.map(e => [e.id, e]))
     const lockerDe = new Map(lockers.filter(l => l.employee_id).map(l => [l.employee_id!, l.numero]))
@@ -137,7 +137,7 @@ const consultarUniformes: ToolDefinition = {
         "id, employee_id, employee_numero, employee_nombre, articulo, tipo, color, genero, talla, cantidad, motivo, ciclo, firma, delivered_at"),
       leerTodas<Stock>(ctx.supabase, "uniform_stock", "inventario, articulo, tipo, color, genero, talla, cantidad, minimo"),
     ])
-    agregarAccion(ctx, "Abrir Lockers y Uniformes", SAFETY_LOCKERS_PATH)
+    agregarAccion(ctx, "Abrir Lockers y Uniformes", HR_LOCKERS_PATH)
 
     const hoy = hoyLocal()
     const tallasDe = new Map(tallas.map(t => [t.employee_id, t]))

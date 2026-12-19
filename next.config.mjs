@@ -78,7 +78,7 @@ const nextConfig = {
       // Nuevos Empleados se unió a Plantilla: sus enlaces llevan ahí, con el filtro de nuevos ingresos.
       {
         source: "/ingresos",
-        destination: "/plantilla?filtro=nuevos-ingresos",
+        destination: "/rh/empleados?filtro=nuevos-ingresos",
         permanent: true,
       },
       {

@@ -1,4 +1,4 @@
-import { CUMPLEANOS_PATH, CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, FORMATOS_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
+import { CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, FORMATOS_PATH, HR_BIRTHDAYS_PATH, HR_DAILY_REPORT_COMPARISON_PATH, HR_DAILY_REPORT_PATH, HR_DASHBOARD_PATH, HR_DEPARTURE_REASONS_PATH, HR_EMPLOYEES_PATH, HR_HOME_PATH, HR_LEAVE_PATH, HR_LOCKERS_COUNT_PATH, HR_LOCKERS_PATH, HR_PAY_SCALE_PATH, HR_RECRUITMENT_INDICATORS_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { ASSIGNMENTS_PATH } from "@/lib/navigation"
 export interface SeccionGuia {
@@ -49,17 +49,17 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   {
     id: "espacios",
     titulo: "Espacios de trabajo y barra lateral",
-    rutas: ["/inicio", "/ehs", "/reclutamiento"],
-    claves: ["espacio", "capacitacion", "seguridad", "higiene", "barra", "lateral", "menu", "seccion"],
-    contenido: `- Capacitación, Seguridad e Higiene y Reclutamiento son espacios de trabajo. Al iniciar sesión se entra directo al último que usaste (si tu rol lo tiene); se cambia entre ellos con el selector de espacio de la barra lateral, solo a los que permite tu rol.
-- La barra lateral muestra arriba Inicio y Kanban, y debajo secciones colapsables (Desempeño, Capacitación, Motivacional, Herramientas). Ctrl+B oculta o muestra la barra.`,
+    rutas: [HR_HOME_PATH, "/ehs", "/reclutamiento"],
+    claves: ["espacio", "recursos", "humanos", "rh", "capacitacion", "seguridad", "higiene", "reclutamiento", "barra", "lateral", "menu", "seccion"],
+    contenido: `- Recursos Humanos, Capacitación, Seguridad e Higiene y Reclutamiento son espacios de trabajo. Al iniciar sesión se entra directo al último que usaste (si tu rol lo tiene); se cambia entre ellos con el selector de espacio.
+- Recursos Humanos concentra Dashboard (incluye indicadores de Capacitación y EHS), Empleados, Cumpleaños, Indicadores RYS, Lockers, Motivos de baja, Reporte diario, Tabulador y Vacaciones y permisos.`,
   },
   {
     id: "inicio",
-    titulo: "Tablero de Inicio (/inicio)",
-    rutas: ["/inicio"],
-    claves: ["inicio", "indicadores", "horas", "cumplimiento", "impartidos", "omision", "marcajes", "retardos", "rg-rec-048", "meta", "grafica"],
-    contenido: `- Inicio (/inicio): tablero con 7 indicadores: Horas de capacitación, Cumplimiento general, Cursos impartidos, Por año de ingreso, Omisión de marcajes, Retardos y RG-REC-048.
+    titulo: `Dashboard (${HR_DASHBOARD_PATH})`,
+    rutas: [HR_DASHBOARD_PATH],
+    claves: ["dashboard", "inicio", "indicadores", "horas", "cumplimiento", "impartidos", "omision", "marcajes", "retardos", "rg-rec-048", "meta", "grafica"],
+    contenido: `- Dashboard (${HR_DASHBOARD_PATH}): tablero con 7 indicadores: Horas de capacitación, Cumplimiento general, Cursos impartidos, Por año de ingreso, Omisión de marcajes, Retardos y RG-REC-048.
 - Cada tarjeta tiene filtros a la derecha y botón para ampliar a pantalla completa; al pasar el cursor por la gráfica cambia la cifra mostrada.
 - En Omisión y Retardos se filtra por Periodo (Semana o Mes) y Vista (Departamentos o Personal). Cumplimiento general desglosa por puesto al elegir departamento; "Bajo meta" indica que está debajo de la meta de cumplimiento.`,
   },
@@ -104,15 +104,14 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   },
   {
     id: "plantilla",
-    titulo: "Plantilla, contratos y carga de cursos (/plantilla)",
-    rutas: [PLANTILLA_PATH],
-    claves: ["plantilla", "empleados", "cursos", "departamentos", "puestos", "cargar", "rafaga", "contrato", "prueba", "indeterminado", "ficha", "eliminar", "incidencias"],
-    contenido: `- Plantilla (/plantilla): apartados Empleados, Cursos (?seccion=cursos), Departamentos (?seccion=departamentos), Puestos (?seccion=puestos), Cargar cursos (?seccion=cargar-cursos) y Pendientes (?seccion=compartir-pendientes).
-- Empleados muestra "Ingreso" ("Nuevo ingreso" o "Atención" si venció una evaluación o el RG-REC-048) y "Fin de contrato" (90 días en contrato a prueba o "Indeterminado").
-- Al abrir un empleado se edita con autoguardado su ficha, contrato y cursos (las incidencias solo se consultan); "Eliminar" está al pie.
+    titulo: `Empleados y Plantilla (${HR_EMPLOYEES_PATH}, ${PLANTILLA_PATH})`,
+    rutas: [HR_EMPLOYEES_PATH, PLANTILLA_PATH],
+    claves: ["plantilla", "empleados", "cursos", "departamentos", "puestos", "cargar", "rafaga", "contrato", "prueba", "indeterminado", "ficha", "baja", "eliminar", "incidencias"],
+    contenido: `- Empleados (${HR_EMPLOYEES_PATH}, en Recursos Humanos): muestra "Ingreso" ("Nuevo ingreso" o "Atención" si venció una evaluación o el RG-REC-048) y "Fin de contrato" (90 días en contrato a prueba o "Indeterminado"). Al abrir un empleado se edita con autoguardado su ficha, contrato y cursos (las incidencias solo se consultan); "Baja" está al pie.
+- Plantilla (${PLANTILLA_PATH}, en Capacitación): apartados Cursos, Departamentos (?seccion=departamentos), Puestos (?seccion=puestos), Cargar cursos (?seccion=cargar-cursos) y Pendientes (?seccion=compartir-pendientes).
 - Puestos: autoguarda nombre y cursos requeridos; renombrar actualiza empleados sin perder historial. No se elimina si tiene empleados o está en DNC.
 - Cargar cursos: captura en ráfaga fijando curso, fecha y calificación e ingresando números de 4 dígitos.
-- Incidencias: se llenan solas al guardar el mes en Reclutamiento › Reporte diario (para los empleados del reporte). En los Registros de cada empleado solo se consultan; no se editan a mano.`,
+- Incidencias: se llenan solas al guardar el mes en Reporte diario (${HR_DAILY_REPORT_PATH}). En los Registros de cada empleado solo se consultan; no se editan a mano.`,
   },
   {
     id: "categorias-examenes",
@@ -132,31 +131,31 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   },
   {
     id: "lockers-uniformes",
-    titulo: "Lockers y Uniformes (/ehs/lockers)",
-    rutas: ["/ehs/lockers"],
+    titulo: `Lockers y Uniformes (${HR_LOCKERS_PATH})`,
+    rutas: [HR_LOCKERS_PATH],
     claves: ["lockers", "locker", "casillero", "uniformes", "uniforme", "playera", "playeras", "calzado", "tallas", "talla", "stock", "inventario", "entrega", "requisicion", "compra", "renovacion", "aniversario"],
-    contenido: `- Lockers y Uniformes (/ehs/lockers): apartados "Lockers y tallas" y "Stock de uniformes".
+    contenido: `- Lockers y Uniformes (${HR_LOCKERS_PATH}): apartados "Lockers y tallas" y "Stock de uniformes".
 - Lockers y tallas: por empleado se captura locker (o "No aplica"), tallas de playera y calzado, género y última entrega. "Lockers disponibles" lista los libres y permite asignar rápido a quien no tiene.
 - Uniformes: en cada ciclo (nuevo ingreso a los 30 días, después cada aniversario) tocan 3 playeras y 1 calzado. "Entregar" descuenta del stock y pide firma del empleado; una entrega se puede "Anular" y el stock regresa.
 - Stock de uniformes: tres inventarios (Nuevo ingreso, Aniversario, Ventas / Desgaste) con existencia y mínimo; marca "Bajo stock" o "Agotado". "Requisición de compra" (RG-PRO-003) se imprime con las partidas a comprar: una requisición por stock, que se elige arriba, sin mezclar los tres.
-- Contar inventario (/ehs/lockers/conteo, botón "Contar en bodega" en Stock de uniformes): pensado para el celular. Se elige el stock y el modo (Conteo físico: lo capturado reemplaza la existencia; Entrada de mercancía: se suma), se recorre un artículo a la vez (vacío no cambia; "Hay las mismas" confirma lo del sistema) y al final se revisan las diferencias y se guarda todo. Lo capturado se queda en el celular hasta guardar.`,
+- Contar inventario (${HR_LOCKERS_COUNT_PATH}, botón "Contar en bodega" en Stock de uniformes): pensado para el celular. Se elige el stock y el modo (Conteo físico: lo capturado reemplaza la existencia; Entrada de mercancía: se suma), se recorre un artículo a la vez (vacío no cambia; "Hay las mismas" confirma lo del sistema) y al final se revisan las diferencias y se guarda todo. Lo capturado se queda en el celular hasta guardar.`,
   },
   {
     id: "cumpleanos-formatos",
-    titulo: "Cumpleaños y Formatos (/cumpleanos, /formato-te, /formatos)",
-    rutas: [CUMPLEANOS_PATH, "/formato-te", FORMATOS_PATH],
+    titulo: `Cumpleaños y Formatos (${HR_BIRTHDAYS_PATH}, /formato-te, /formatos)`,
+    rutas: [HR_BIRTHDAYS_PATH, "/formato-te", FORMATOS_PATH],
     claves: ["cumpleanos", "felicitaciones", "correos", "formato", "tiempo", "extra", "te", "imprimir", "blanco"],
-    contenido: `- Cumpleaños (/cumpleanos): agenda por proximidad, "Enviar correos" de felicitación y "Nuevo cumpleaños".
+    contenido: `- Cumpleaños (${HR_BIRTHDAYS_PATH}): agenda por proximidad, "Enviar correos" de felicitación y "Nuevo cumpleaños".
 - Formato TE (/formato-te): captura e impresión de tiempo extra. Formatos (/formatos): plantillas oficiales en blanco (Operativo, Administrativo, Jefe).`,
   },
   {
     id: "seguridad",
     titulo: "Espacio Seguridad e Higiene (/ehs, /recorrido, /salud-ocupacional)",
     rutas: ["/ehs", "/recorrido", "/salud-ocupacional"],
-    claves: ["ehs", "seguridad", "safe", "walk", "hallazgos", "recorrido", "celular", "offline", "evidencia", "salud", "ocupacional", "accidentes", "reportes"],
+    claves: ["ehs", "seguridad", "safe", "walk", "hallazgos", "recorrido", "celular", "offline", "evidencia", "salud", "ocupacional", "accidentes", "reportes", "indicadores"],
     contenido: `- Safe Walk (/ehs): hallazgos con fotos, responsables, plazo (Corrección Inmediata, 1 semana, 15 días), filtro de semana/vencidos y "Crear".
 - Walk Capture (/recorrido): captura móvil sin conexión; en bandeja las fotos se convierten en "Crear hallazgo", "Cerrar hallazgo" o "Descartar".
-- Occupational Health (/salud-ocupacional): registro e indicadores de accidentes (datos clínicos confidenciales). Indicators (/ehs/indicadores) y Reports (/ehs/reportes) generan gráficas y PDF por semana o por mes (el asistente los descarga por semana).`,
+- Salud Ocupacional (/salud-ocupacional): registro e indicadores de accidentes (datos clínicos confidenciales). Los indicadores EHS (hallazgos, recorridos y accidentes) están al pie de Dashboard (${HR_DASHBOARD_PATH}), y Reportes (/ehs/reportes) genera PDF por semana o por mes.`,
   },
   {
     id: "acciones-atajos",
@@ -194,11 +193,11 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
   },
   {
     id: "reclutamiento-reporte",
-    titulo: "Reporte diario de asistencia (/reclutamiento/reporte)",
-    rutas: ["/reclutamiento/reporte"],
+    titulo: `Reporte diario de asistencia (${HR_DAILY_REPORT_PATH})`,
+    rutas: [HR_DAILY_REPORT_PATH],
     claves: ["reporte", "diario", "ausentismo", "asistencia", "faltas", "incidencias", "area", "comparativa", "json", "dia", "mes"],
     contenido: `- Dos apartados: Cargar reporte (se pega el JSON del mes) y Reportes guardados. Al abrir un mes se ve el resumen (empleados, incidencias con su % de ausentismo y el cambio contra el mes anterior, día pico y área con más incidencias) y un calendario; un día abre el detalle por área contra la plantilla autorizada y sus incidencias.
-- "Guardar" (o "Actualizar") guarda el mes y llena las Incidencias de Plantilla de los empleados del reporte. La Comparativa (/reclutamiento/reporte/comparativa) compara meses guardados y trimestres.
+- "Guardar" (o "Actualizar") guarda el mes y llena las Incidencias de los empleados del reporte. La Comparativa (${HR_DAILY_REPORT_COMPARISON_PATH}) compara meses guardados y trimestres.
 - La meta de ausentismo, los umbrales de alerta y crítico por área y los días festivos se editan en Catálogos › Parámetros.`,
   },
   {
@@ -208,29 +207,29 @@ export const SECCIONES_GUIA: readonly SeccionGuia[] = [
     claves: ["rutas", "ruta", "transporte", "camion", "parada", "itinerario", "ocupacion", "turno", "ingresos", "semana", "formatos"],
     contenido: `- Es el inicio de Reclutamiento. A la izquierda, "Ingresos de la semana" y cada ruta con cuántos empleados la usan; la búsqueda encuentra a un empleado y su ruta.
 - Cada ruta tiene Ocupación (en dos columnas: por turno contra la capacidad, y por día; al abrir un día: camiones, turnos que viajan y empleados) e Itinerario (paradas y horarios).
-- Ingresos de la semana: quién entra, con turno, ruta y parada; imprime la responsiva de credencial y la entrega de contratos (las casillas dejan fuera a quien no se presentó). La ruta de cada empleado se guarda en su ficha de Plantilla.`,
+- Ingresos de la semana: quién entra, con turno, ruta y parada; imprime la responsiva de credencial y la entrega de contratos (las casillas dejan fuera a quien no se presentó). La ruta de cada empleado se guarda en su ficha de Empleados.`,
   },
   {
     id: "reclutamiento-ausencias",
-    titulo: "Vacaciones y permisos (/reclutamiento/ausencias)",
-    rutas: ["/reclutamiento/ausencias"],
+    titulo: `Vacaciones y permisos (${HR_LEAVE_PATH})`,
+    rutas: [HR_LEAVE_PATH],
     claves: ["vacaciones", "permiso", "permisos", "ausencia", "ausencias", "solicitud", "autorizar", "rechazar", "pendiente"],
     contenido: `- Cualquier cuenta con acceso solicita vacaciones o permiso ("Solicitar"); el inicio debe respetar los días de anticipación de Catálogos › Parámetros. Las solicitudes quedan Pendiente, Autorizada o Rechazada.
 - Solo Desarrollador autoriza o rechaza (desde el menú de cada fila); quien la pidió puede eliminarla mientras siga pendiente. Los resultados llegan como aviso en la campana.`,
   },
   {
     id: "reclutamiento-indicadores",
-    titulo: "Indicadores del reclutador y motivos de baja (/reclutamiento/indicadores, /reclutamiento/motivos-baja)",
-    rutas: ["/reclutamiento/indicadores", "/reclutamiento/motivos-baja"],
-    claves: ["indicadores", "contrataciones", "meta", "retencion", "bajas", "eficiencia", "pauta", "reclutador", "motivos", "rotacion", "baja"],
-    contenido: `- Indicadores, por mes y con filtro de reclutador: Contrataciones (por semana contra la meta semanal y mensual, y el cambio contra el mes anterior), Retención (bajas de quienes ingresaron en el mes y días promedio de permanencia), Bajas (con su eficiencia contra la meta de permanencia), Candidatos y Pauta.
-- Motivos de baja: gráfica de bajas por mes, distribución por tipo y el motivo de cada baja, con filtros de año, mes y tipo. Las bajas se registran al eliminar a un empleado en Plantilla.
+    titulo: `Indicadores RYS y motivos de baja (${HR_RECRUITMENT_INDICATORS_PATH}, ${HR_DEPARTURE_REASONS_PATH})`,
+    rutas: [HR_RECRUITMENT_INDICATORS_PATH, HR_DEPARTURE_REASONS_PATH],
+    claves: ["indicadores", "rys", "contrataciones", "meta", "retencion", "bajas", "eficiencia", "pauta", "reclutador", "motivos", "rotacion", "baja"],
+    contenido: `- Indicadores RYS, por mes y con filtro de reclutador: Contrataciones (por semana contra la meta semanal y mensual, y el cambio contra el mes anterior), Retención (bajas de quienes ingresaron en el mes y días promedio de permanencia), Bajas (con su eficiencia contra la meta de permanencia), Candidatos y Pauta.
+- Motivos de baja: gráfica de bajas por mes, distribución por tipo y el motivo de cada baja, con filtros de año, mes y tipo. Las bajas se registran al dar de baja a un empleado en Empleados.
 - Las metas mensual y semanal de contrataciones vienen de la base (metas por periodo, sin pantalla para editarlas); la retención favorable, la eficiencia y las metas de Pauta se editan en Catálogos › Parámetros.`,
   },
   {
     id: "reclutamiento-tabulador",
-    titulo: "Tabulador de sueldos (/reclutamiento/tabulador)",
-    rutas: ["/reclutamiento/tabulador"],
+    titulo: `Tabulador de sueldos (${HR_PAY_SCALE_PATH})`,
+    rutas: [HR_PAY_SCALE_PATH],
     claves: ["tabulador", "sueldo", "sueldos", "salario", "diario", "mensual", "puesto", "anio"],
     contenido: `- Sueldo diario y mensual por puesto y año, con búsqueda. Quien puede editar abre un puesto para cambiarlo, agrega puestos y copia el tabulador de un año al siguiente para actualizarlo.`,
   },

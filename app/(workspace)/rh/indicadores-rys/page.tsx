@@ -3,7 +3,7 @@ import Dashboard from "@/components/Dashboard"
 import { IndicadoresPage } from "@/components/content/reclutamiento/indicadores/indicadores-page"
 
 export const metadata: Metadata = {
-  title: "Indicadores del reclutador",
+  title: "Indicadores RYS",
   description: "Contrataciones por reclutador y semana, meta mensual y retención.",
 }
 

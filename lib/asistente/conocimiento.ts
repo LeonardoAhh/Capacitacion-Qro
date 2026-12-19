@@ -1,7 +1,7 @@
 import { ROLE_POLICIES, type AppRole } from "@/lib/constants/roles"
-import { ASSIGNMENTS_PATH, getRouteLabel, getWorkspaceNavSections } from "@/lib/navigation"
+import { ASSIGNMENTS_PATH, getRouteLabel, getWorkspaceNavSections, WORKSPACE_OPTIONS } from "@/lib/navigation"
 import { recuperarGuiaRelevante, SECCIONES_GUIA } from "./guia-indexada"
-import { CUMPLEANOS_PATH, CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
+import { CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, HR_BIRTHDAYS_PATH, HR_DASHBOARD_PATH, HR_EMPLOYEES_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { APP_TIME_ZONE } from "@/lib/constants/company"
 import type { PreferenciasAsistente } from "./preferencias"
@@ -9,7 +9,7 @@ import type { PreferenciasAsistente } from "./preferencias"
 // En desarrollo, una ruta del menú sin sección en la guía se avisa en la consola del servidor: así
 // un módulo nuevo no llega sin que el asistente sepa de él.
 if (process.env.NODE_ENV !== "production") {
-  const rutas = (["training", "safety", "recruitment"] as const)
+  const rutas = WORKSPACE_OPTIONS.map(o => o.id)
     .flatMap(espacio => getWorkspaceNavSections(espacio).flatMap(seccion => seccion.items.map(item => item.href.split("?")[0])))
   const sinGuia = [...new Set(rutas)].filter(ruta => !SECCIONES_GUIA.some(seccion => seccion.rutas.some(r => ruta === r || ruta.startsWith(`${r}/`))))
   if (sinGuia.length) console.warn(`[asistente] Rutas del menú sin sección en la guía (lib/asistente/guia-indexada.ts): ${sinGuia.join(", ")}`)
@@ -225,11 +225,19 @@ export interface MensajeAsistente {
 
 const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }[] = [
   {
-    prefijo: "/inicio",
+    prefijo: HR_DASHBOARD_PATH,
     preguntas: [
       "¿Cómo va el cumplimiento general de capacitación?",
       "¿Qué departamento tiene más cursos pendientes?",
       "¿Cómo veo un indicador en pantalla completa?",
+    ],
+  },
+  {
+    prefijo: HR_EMPLOYEES_PATH,
+    preguntas: [
+      "¿Qué contratos a prueba vencen esta semana?",
+      "¿Cómo registro una incidencia?",
+      "¿Cómo doy de baja a un empleado?",
     ],
   },
   {
@@ -313,7 +321,7 @@ const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }
     ],
   },
   {
-    prefijo: CUMPLEANOS_PATH,
+    prefijo: HR_BIRTHDAYS_PATH,
     preguntas: [
       "¿Cómo agrego un cumpleaños?",
       "¿Cómo envío varias felicitaciones a la vez?",

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ArrowRightLeft, ChevronsUpDown, GraduationCap, HardHat, UserSearch } from "lucide-react"
+import { ArrowRightLeft, ChevronsUpDown, GraduationCap, HardHat, UserSearch, UsersRound } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +16,7 @@ import { WORKSPACE_OPTIONS, type WorkspaceId } from "@/lib/navigation"
 import { useRole } from "@/lib/hooks/useRole"
 import { ROLE_POLICIES } from "@/lib/constants/roles"
 
-const WORKSPACE_ICON = { training: GraduationCap, safety: HardHat, recruitment: UserSearch } satisfies Record<WorkspaceId, unknown>
+const WORKSPACE_ICON = { hr: UsersRound, training: GraduationCap, safety: HardHat, recruitment: UserSearch } satisfies Record<WorkspaceId, unknown>
 
 function workspaceLabel(workspace: WorkspaceId) {
   if (workspace === "training") return APP_NAME

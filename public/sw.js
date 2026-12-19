@@ -4,7 +4,7 @@ const API_CACHE = "vinoplastic-api-v5"
 
 // Recursos a pre-cachear en la instalación. `/offline` es la ruta de
 // fallback cuando una navegación falla y no hay copia en caché.
-const PRECACHE_URLS = ["/inicio", "/login", "/offline", "/plantilla", "/recorrido"]
+const PRECACHE_URLS = ["/rh/dashboard", "/login", "/offline", "/rh/empleados", "/recorrido"]
 const OFFLINE_URL = "/offline"
 
 // ─── Install ──────────────────────────────────────────────────────────────────
@@ -82,7 +82,7 @@ async function networkFirst(request, cacheName) {
       // home if the offline page isn't in the cache yet (first visit).
       const offlinePage = await caches.match(OFFLINE_URL)
       if (offlinePage) return offlinePage
-      const rootCached = await caches.match("/inicio")
+      const rootCached = await caches.match("/rh/dashboard")
       if (rootCached) return rootCached
     }
     return new Response("Sin conexión", {

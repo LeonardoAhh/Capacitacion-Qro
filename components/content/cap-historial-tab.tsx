@@ -99,9 +99,9 @@ function employeeLinks(emp: Employee): { href: string; label: string; icon: Luci
   return [
     // Incidencias, actas, incumplimientos, retardos y omisiones: una página con apartados internos.
     ...(emp.numero ? [
-      { href: registrosEmpleadoHref(emp.numero, REGISTROS_SECCIONES[0], "plantilla"), label: "Incidencias", icon: FolderOpen },
+      { href: registrosEmpleadoHref(emp.numero, REGISTROS_SECCIONES[0], "empleados"), label: "Incidencias", icon: FolderOpen },
     ] : []),
-    ...(emp.numero ? [{ href: perfilPuestoHref(emp.numero, "plantilla"), label: "Perfil de Puesto", icon: ClipboardList }] : []),
+    ...(emp.numero ? [{ href: perfilPuestoHref(emp.numero, "empleados"), label: "Perfil de Puesto", icon: ClipboardList }] : []),
   ]
 }
 
@@ -422,7 +422,7 @@ export function CapHistorialTab({
           caption="Empleados"
           pagination={{ page: safePage, pageSize: pageSize, total: filtered.length, onPageChange: setEmpPage, label: "Paginación de empleados" }}
           rowOverride={(row, colSpan) => row.original.id === removingId
-            ? <RemovedTableRow key={row.id} colSpan={colSpan} label="Empleado eliminado" onDone={() => onRemoved?.(row.original.id)} />
+            ? <RemovedTableRow key={row.id} colSpan={colSpan} label="Empleado dado de baja" onDone={() => onRemoved?.(row.original.id)} />
             : null}
         />
       )}

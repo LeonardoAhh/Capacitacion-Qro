@@ -4,7 +4,7 @@ import { canAccessRoute, toAppRole } from "@/lib/constants/roles"
 import { getNextBirthday, getTodayInTimeZone } from "@/lib/cumpleanos"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
 import { SAFETY_HOME_PATH } from "@/lib/navigation"
-import { CUMPLEANOS_PATH, PLANTILLA_PATH, RECRUITMENT_CANDIDATES_PATH, RECRUITMENT_REPORT_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { HR_BIRTHDAYS_PATH, HR_DAILY_REPORT_PATH, HR_EMPLOYEES_PATH, PLANTILLA_PATH, RECRUITMENT_CANDIDATES_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { formatMes, leerReporte, totalesDelMes } from "@/lib/reclutamiento/reporte-diario"
 
 export const runtime = "nodejs"
@@ -77,11 +77,11 @@ export async function GET() {
   const en3Dias = sumarDiasIso(hoyIso, 3)
   const ahora = new Date()
 
-  const vePlantilla = canAccessRoute(role, PLANTILLA_PATH)
+  const vePlantilla = canAccessRoute(role, HR_EMPLOYEES_PATH) || canAccessRoute(role, PLANTILLA_PATH)
   const veEvals = vePlantilla || canAccessRoute(role, DESEMPENO.routes.pending)
   const veSeguridad = canAccessRoute(role, SAFETY_HOME_PATH)
   const veKanban = canAccessRoute(role, TRAINING_WORKSPACE_PATH)
-  const veCumple = canAccessRoute(role, CUMPLEANOS_PATH)
+  const veCumple = canAccessRoute(role, HR_BIRTHDAYS_PATH)
 
   const [empRes, ingRes, safeRes, kanbanRes] = await Promise.all([
     vePlantilla || veEvals || veCumple
@@ -172,7 +172,7 @@ export async function GET() {
 
   // Reclutamiento: entrevistas de hoy, ausencias por autorizar (dev) y áreas en crítico del último reporte.
   const veCandidatos = canAccessRoute(role, RECRUITMENT_CANDIDATES_PATH)
-  const veReporte = canAccessRoute(role, RECRUITMENT_REPORT_PATH)
+  const veReporte = canAccessRoute(role, HR_DAILY_REPORT_PATH)
   const [entrevistasRes, ausenciasRes, reporteRes, umbralRes, areasRes] = await Promise.all([
     veCandidatos
       ? supabase.from("candidatos").select("id", { count: "exact", head: true }).eq("etapa", "entrevista").eq("fecha_cita", hoyIso)

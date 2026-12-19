@@ -2,8 +2,8 @@ import "server-only"
 
 import { canAccessRoute } from "@/lib/constants/roles"
 import { clavePuesto } from "@/lib/catalogos/organizacion"
-import { HOME_PATH, SAFETY_HOME_PATH } from "@/lib/navigation"
-import { DNC_PATH, EXAMENES_PATH, PLAN_ANUAL_PATH, PLANTILLA_PATH, PROMOCIONES_PATH, SAFETY_INDICATORS_PATH } from "@/lib/workspace-paths"
+import { SAFETY_HOME_PATH } from "@/lib/navigation"
+import { DNC_PATH, EXAMENES_PATH, HR_DASHBOARD_PATH, PLAN_ANUAL_PATH, PLANTILLA_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
 import {
   agregarAccion,
   APROBADO_MIN,
@@ -288,7 +288,7 @@ export const herramientasAnalisisAvanzado: readonly ToolDefinition[] = [
           items: serie.map(s => ({ label: s.semana, value: s.detectados })),
         }
       }
-      agregarAccion(ctx, "Abrir Indicators", SAFETY_INDICATORS_PATH)
+      agregarAccion(ctx, "Abrir Dashboard", HR_DASHBOARD_PATH)
       agregarAccion(ctx, "Abrir Safe Walk", SAFETY_HOME_PATH)
 
       return {
@@ -471,7 +471,7 @@ export const herramientasAnalisisAvanzado: readonly ToolDefinition[] = [
         required: ["departamentos"],
       },
     },
-    allowed: role => canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, HOME_PATH),
+    allowed: role => canAccessRoute(role, PLANTILLA_PATH) || canAccessRoute(role, HR_DASHBOARD_PATH),
     execute: async (args, ctx) => {
       const { meta_capacitacion: metaCapacitacion } = await leerMetas(ctx.supabase)
       const { supabase, role } = ctx
@@ -620,7 +620,7 @@ export const herramientasAnalisisAvanzado: readonly ToolDefinition[] = [
         target: metaCapacitacion,
         items: comparativo.map(c => ({ label: c.departamento, value: c.cumplimiento_cursos_pct })),
       }
-      agregarAccion(ctx, "Ver tablero de Inicio", HOME_PATH)
+      agregarAccion(ctx, "Abrir Dashboard", HR_DASHBOARD_PATH)
 
       return { anio, comparativo }
     },

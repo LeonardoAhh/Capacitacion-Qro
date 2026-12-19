@@ -4,7 +4,7 @@ import { AusenciasPage } from "@/components/content/reclutamiento/ausencias/ause
 
 export const metadata: Metadata = {
   title: "Vacaciones y permisos",
-  description: "Solicitudes de vacaciones y permisos del equipo de Reclutamiento.",
+  description: "Solicitudes de vacaciones y permisos.",
 }
 
 export default function Page() {

@@ -25,7 +25,7 @@ import { confirmUnsavedChanges, hasUnsavedChanges } from "@/lib/unsaved-changes"
 import { cn } from "@/lib/utils"
 import { enlaceTarjeta, formatHace, hoyISO, textoAviso } from "@/lib/kanban"
 import { DESEMPENO } from "@/lib/desempeno/presentation"
-import { CUMPLEANOS_PATH, PLANTILLA_PATH, RECRUITMENT_LEAVE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
+import { HR_BIRTHDAYS_PATH, HR_EMPLOYEES_PATH, HR_LEAVE_PATH, TRAINING_WORKSPACE_PATH } from "@/lib/workspace-paths"
 import { useAusenciasAvisos } from "@/lib/reclutamiento/use-ausencias-avisos"
 import { ESTADO_AUSENCIA, etiquetaTipo } from "@/lib/reclutamiento/ausencias"
 import { formatFechaCorta } from "@/lib/fechas"
@@ -40,9 +40,9 @@ const PANEL_ID = "panel-avisos"
 
 /** Vencimientos de la campana (del pulso): a dónde lleva cada uno y su ícono. */
 const VENCIMIENTOS: Partial<Record<PendienteDia["id"], { href: string; icon: typeof Cake }>> = {
-  contratos: { href: PLANTILLA_PATH, icon: FileClock },
+  contratos: { href: HR_EMPLOYEES_PATH, icon: FileClock },
   hallazgos: { href: SAFETY_HOME_PATH, icon: HardHat },
-  cumpleanos: { href: CUMPLEANOS_PATH, icon: Cake },
+  cumpleanos: { href: HR_BIRTHDAYS_PATH, icon: Cake },
 }
 
 /**
@@ -66,8 +66,8 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
   const evaluacionesActivas = conSesion && canAccess(DESEMPENO.routes.pending)
   // Contratos, hallazgos y cumpleaños: el pulso ya los cuenta según lo que el rol puede ver.
   const vencimientosActivos = conSesion && !isEvaluador
-    && (canAccess(PLANTILLA_PATH) || canAccess(SAFETY_HOME_PATH) || canAccess(CUMPLEANOS_PATH))
-  const ausenciasActivas = conSesion && canAccess(RECRUITMENT_LEAVE_PATH)
+    && (canAccess(HR_EMPLOYEES_PATH) || canAccess(SAFETY_HOME_PATH) || canAccess(HR_BIRTHDAYS_PATH))
+  const ausenciasActivas = conSesion && canAccess(HR_LEAVE_PATH)
   const activo = kanbanActivo || evaluacionesActivas || vencimientosActivos || ausenciasActivas
   const [markingAll, setMarkingAll] = useState(false)
   const [retrying, setRetrying] = useState(false)
@@ -299,7 +299,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
           <ul className="divide-y divide-border">
             {ausencias.porAutorizar > 0 && (
               <li>
-                <button type="button" className={ITEM} onClick={() => abrirRuta(RECRUITMENT_LEAVE_PATH)}>
+                <button type="button" className={ITEM} onClick={() => abrirRuta(HR_LEAVE_PATH)}>
                   <CalendarOff className="size-4 shrink-0 text-warning-deep" aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate text-label-sm text-foreground">
                     {ausencias.porAutorizar} {ausencias.porAutorizar === 1 ? "solicitud por autorizar" : "solicitudes por autorizar"}
@@ -312,7 +312,7 @@ export function KanbanAvisos({ variant = "icon" }: { variant?: "icon" | "row" } 
               const Icono = autorizada ? BadgeCheck : BadgeAlert
               return (
                 <li key={ausencia.id}>
-                  <button type="button" className={ITEM} onClick={() => abrirRuta(RECRUITMENT_LEAVE_PATH)}>
+                  <button type="button" className={ITEM} onClick={() => abrirRuta(HR_LEAVE_PATH)}>
                     <Icono className={cn("size-4 shrink-0", autorizada ? "text-success" : "text-destructive")} aria-hidden="true" />
                     <span className="grid min-w-0 flex-1">
                       <span className="truncate text-label-sm text-foreground">{etiquetaTipo(ausencia.tipo)}: {ESTADO_AUSENCIA[ausencia.estado].label.toLowerCase()}</span>
