@@ -12,7 +12,7 @@ import { AsistentePregunta } from "./asistente-pregunta"
 import { AsistenteTexto } from "./asistente-texto"
 import { GraficaRespuesta } from "./asistente-widgets"
 import {
-  ConfirmacionAusencia, ConfirmacionCandidato, ConfirmacionCursoEmpleado, ConfirmacionEtapa,
+  ConfirmacionAusencia, ConfirmacionCandidato, ConfirmacionCursoEmpleado, ConfirmacionEtapa, ConfirmacionSeguimientoIngreso, FormatoRecontratacionChat,
   ConfirmacionLocker, ConfirmacionMovimientoKanban, ConfirmacionRecordatorio, ConfirmacionRegistro,
 } from "./asistente-confirmacion"
 
@@ -96,6 +96,12 @@ export function AsistenteMensajes({
                   ))}
                   {!msg.stopped && !enCurso && msg.widgets?.etapas?.map(propuesta => (
                     <ConfirmacionEtapa key={propuesta.id} propuesta={propuesta} />
+                  ))}
+                  {!msg.stopped && !enCurso && msg.widgets?.seguimientosIngreso?.map(propuesta => (
+                    <ConfirmacionSeguimientoIngreso key={propuesta.id} propuesta={propuesta} />
+                  ))}
+                  {!msg.stopped && !enCurso && msg.widgets?.formatosRecontratacion?.map(formato => (
+                    <FormatoRecontratacionChat key={formato.id} formato={formato} />
                   ))}
                   {!msg.stopped && !enCurso && msg.widgets?.ausencias?.map(propuesta => (
                     <ConfirmacionAusencia key={`${propuesta.accion}-${propuesta.id}`} propuesta={propuesta} />

@@ -1,13 +1,14 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { BadgeCheck, CalendarClock, CalendarOff, ClipboardPen, GraduationCap, KeyRound, MoveRight, UserCog, UserPlus } from "lucide-react"
+import { BadgeCheck, CalendarClock, CalendarOff, ClipboardPen, GraduationCap, KeyRound, MoveRight, Printer, UserCog, UserPlus } from "lucide-react"
 import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
 import { etiquetaPrioridad, normalizarTarjeta, validarTarjeta, type DatosTarjeta } from "@/lib/kanban"
 import { InlineError } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import type { AsistenteAusencia, AsistenteCandidato, AsistenteCursoEmpleado, AsistenteEtapa, AsistenteConfirmacion, AsistenteLocker, AsistenteMovimientoKanban, AsistenteRecordatorio } from "@/lib/asistente/conocimiento"
+import type { AsistenteAusencia, AsistenteCandidato, AsistenteCursoEmpleado, AsistenteEtapa, AsistenteConfirmacion, AsistenteLocker, AsistenteMovimientoKanban, AsistenteFormatoRecontratacion, AsistenteRecordatorio, AsistenteSeguimientoIngreso } from "@/lib/asistente/conocimiento"
+import { useImprimirRecontratacion } from "@/components/content/plantilla/imprimir-recontratacion"
 import { revisarAusencia, solicitarAusencia } from "@/lib/reclutamiento/ausencias-datos"
 import { cambiarEtapa, crearCandidato } from "@/lib/reclutamiento/candidatos-datos"
 import { formatoTelefono } from "@/lib/reclutamiento/candidatos"
@@ -330,6 +331,73 @@ export function ConfirmacionEtapa({ propuesta }: { propuesta: AsistenteEtapa }) 
         <strong className="font-semibold">{propuesta.etapa_label}</strong>
       </p>
     </TarjetaConfirmacion>
+  )
+}
+
+export function ConfirmacionSeguimientoIngreso({ propuesta }: { propuesta: AsistenteSeguimientoIngreso }) {
+  const { estado, setEstado, error, setError, terminar } = useEstadoConfirmacion(propuesta.id)
+  const cambios = [
+    propuesta.tipo_contrato && { label: "Contrato", antes: propuesta.anterior.tipo_contrato, despues: propuesta.tipo_contrato },
+    propuesta.rg_rec_048 && { label: "RG-REC-048", antes: propuesta.anterior.rg_rec_048, despues: propuesta.rg_rec_048 },
+  ].filter(Boolean) as { label: string; antes: string; despues: string }[]
+
+  const confirmar = async () => {
+    setEstado("guardando")
+    setError(null)
+    const patch = {
+      ...(propuesta.tipo_contrato ? { tipo_contrato: propuesta.tipo_contrato } : {}),
+      ...(propuesta.rg_rec_048 ? { rg_rec_048: propuesta.rg_rec_048 } : {}),
+      updated_at: new Date().toISOString(),
+    }
+    const { error: fallo } = await supabase.from("nuevo_ingreso").update(patch).eq("id", propuesta.ingreso_id)
+    if (fallo) {
+      setEstado("pendiente")
+      setError(describeSupabaseError(fallo, "No se pudo guardar el seguimiento."))
+      return
+    }
+    terminar("guardado")
+    notify.success("Seguimiento actualizado", { description: `${propuesta.numero} · ${nombrePropio(propuesta.nombre)}` })
+  }
+
+  return (
+    <TarjetaConfirmacion icono={ClipboardPen} titulo="Seguimiento de ingreso" estado={estado} error={error} guardadoLabel="Guardado"
+      onCancelar={() => terminar("cancelado")} onConfirmar={() => void confirmar()}>
+      <p className="text-body-sm text-foreground">{`${propuesta.numero} · ${nombrePropio(propuesta.nombre)}`}</p>
+      {cambios.map(cambio => (
+        <p key={cambio.label} className="text-body-sm text-foreground">
+          <span className="text-muted-foreground">{`${cambio.label}: ${cambio.antes} → `}</span>
+          <strong className="font-semibold">{cambio.despues}</strong>
+        </p>
+      ))}
+    </TarjetaConfirmacion>
+  )
+}
+
+const RESPUESTA: Record<AsistenteFormatoRecontratacion["opciones"]["rg"], string> = { SI: "Sí", NO: "No", BLANCO: "En blanco" }
+
+/** Formato de recontratación listo: se imprime las veces que haga falta (no es una confirmación que se cierra). */
+export function FormatoRecontratacionChat({ formato }: { formato: AsistenteFormatoRecontratacion }) {
+  const { imprimir, preparando, hoja } = useImprimirRecontratacion()
+  return (
+    <section aria-label="Formato de recontratación" className="mt-2 rounded-md border bg-(--card-surface) p-3">
+      <div className="flex items-start gap-2.5">
+        <Printer className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-label-sm text-foreground">Formato de recontratación</p>
+          <p className="text-body-sm text-foreground">{`${formato.numero} · ${nombrePropio(formato.nombre)}`}</p>
+          <p className="text-body-sm text-muted-foreground">
+            {`RG-REC-048 entregado: ${RESPUESTA[formato.opciones.rg]} · Autoriza indeterminado: ${RESPUESTA[formato.opciones.autoriza]}`}
+          </p>
+        </div>
+      </div>
+      <div className="mt-3 flex justify-end">
+        <Button type="button" size="sm" loading={preparando} onClick={() => void imprimir(formato.ingreso_id, formato.opciones)}>
+          <Printer aria-hidden="true" />
+          Imprimir
+        </Button>
+      </div>
+      {hoja}
+    </section>
   )
 }
 

@@ -134,9 +134,12 @@ const SelectItem = React.forwardRef<
       </SelectPrimitive.ItemIndicator>
     </span>
 
-    <SelectPrimitive.ItemText className="min-w-0">
-      <span className="block max-w-full truncate">{children}</span>
-    </SelectPrimitive.ItemText>
+    {/* Radix descarta el className de ItemText: el recorte va en este span, que sí se encoge dentro de la fila. */}
+    <span className="min-w-0 flex-1 overflow-hidden">
+      <SelectPrimitive.ItemText>
+        <span className="block max-w-full truncate">{children}</span>
+      </SelectPrimitive.ItemText>
+    </span>
   </SelectPrimitive.Item>
 ))
 SelectItem.displayName = SelectPrimitive.Item.displayName

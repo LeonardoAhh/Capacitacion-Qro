@@ -97,7 +97,7 @@ function permitido(role: AppRole, report: z.infer<typeof exportSchema>["report"]
     case "grupos_curso":
       return canAccessRoute(role, PLANTILLA_PATH)
     case "reporte_mensual_capacitacion":
-      return canAccessRoute(role, HR_DASHBOARD_PATH) && canAccessRoute(role, PLAN_ANUAL_PATH)
+      return canAccessRoute(role, PLAN_ANUAL_PATH)
   }
 }
 

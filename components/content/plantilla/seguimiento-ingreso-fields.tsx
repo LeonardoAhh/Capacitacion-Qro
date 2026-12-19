@@ -27,7 +27,10 @@ function EtiquetaConFecha({ htmlFor, label, hint, alerta }: { htmlFor?: string; 
 
 const fechaCorta = (iso: string | null) => iso ? formatFechaCorta(iso) : "—"
 
-function rgVencidoDe(record: NuevoIngreso, rg: EstadoRG) {
+/** Solo las fechas que muestra: sirve el registro de nuevo ingreso o una fila de /pendientes. */
+type FechasSeguimiento = Pick<NuevoIngreso, "termino_contrato" | "fecha_vencimiento_rg">
+
+function rgVencidoDe(record: FechasSeguimiento, rg: EstadoRG) {
   const dias = daysFromToday(record.fecha_vencimiento_rg)
   return rg !== "Entregado" && dias !== null && dias < 0
 }
@@ -38,7 +41,7 @@ function rgVencidoDe(record: NuevoIngreso, rg: EstadoRG) {
  * del empleado.
  */
 export function SeguimientoIngresoFields({ record, value, readOnly, onChange }: {
-  record: NuevoIngreso
+  record: FechasSeguimiento
   value: SeguimientoValue
   readOnly?: boolean
   onChange: (value: SeguimientoValue) => void

@@ -677,7 +677,9 @@ export async function POST(request: Request) {
           widgets.lockers?.length ||
           widgets.candidatos?.length ||
           widgets.ausencias?.length ||
-          widgets.etapas?.length,
+          widgets.etapas?.length ||
+          widgets.seguimientosIngreso?.length ||
+          widgets.formatosRecontratacion?.length,
         )
         if (!tieneConfirmacion && !widgets.autoNavigate) {
           const chips = sugerirSeguimientos(historialHerramientas)
@@ -697,7 +699,9 @@ export async function POST(request: Request) {
           Boolean(widgets.lockers?.length) ||
           Boolean(widgets.candidatos?.length) ||
           Boolean(widgets.ausencias?.length) ||
-          Boolean(widgets.etapas?.length)
+          Boolean(widgets.etapas?.length) ||
+          Boolean(widgets.seguimientosIngreso?.length) ||
+          Boolean(widgets.formatosRecontratacion?.length)
 
         if (tieneWidgets) {
           controller.enqueue(encoder.encode(`\u001e${JSON.stringify(widgets)}`))

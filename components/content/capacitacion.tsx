@@ -20,7 +20,6 @@ import { SIDE_PANEL_QUERY } from "@/components/ui/side-panel"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { EmployeeEvaluationsModal } from "@/components/content/plantilla/employee-evaluations-modal"
 import { transporteDe, type EditEmployeeForm } from "@/components/content/employee-edit-fields"
-import type { SeguimientoValue } from "@/components/content/plantilla/seguimiento-ingreso-fields"
 import { CapNewPositionDialog } from "@/components/content/cap-new-position-dialog"
 import type { TipoDesempeno } from "@/lib/catalogos/desempeno"
 import { CapNewCourseDialog } from "@/components/content/cap-new-course-dialog"
@@ -86,7 +85,7 @@ export default function CapacitacionContent({ mode = "plantilla" }: { mode?: "em
 
     createPosition, updatePosition, deletePosition, createCourse, updateCourse, deleteCourse,
   } = useCapacitacion()
-  const { saving: ingresoSaving, fetchAll: fetchIngresos, createRecord, updateRecord } = useNuevoIngreso()
+  const { saving: ingresoSaving, fetchAll: fetchIngresos, createRecord } = useNuevoIngreso()
 
   const [departments, setDepartments] = useState<Department[]>([])
   const [positions, setPositions] = useState<Position[]>([])
@@ -480,14 +479,6 @@ export default function CapacitacionContent({ mode = "plantilla" }: { mode?: "em
     return true
   }, [deleteEmployee, invalidateCoursesTabData])
 
-  /** Autoguardado del seguimiento desde la ficha: sin aviso de éxito y sin recargar la tabla. */
-  const autosaveSeguimiento = useCallback(async (ingreso: NuevoIngreso, value: SeguimientoValue) => {
-    const result = await updateRecord(ingreso.id, value)
-    if (!result.success) return false
-    setIngresos(prev => prev.map(item => item.id === ingreso.id ? { ...item, ...value } : item))
-    return true
-  }, [updateRecord])
-
   /** Alta única: Plantilla y seguimiento de ingreso (lib/hooks/useNuevoIngreso). */
   const handleCreateIngreso = useCallback(async (data: Omit<NuevoIngreso, "id" | "created_at" | "updated_at">, transporte: DatosSoloPlantilla, tallas: TallasEmpleado) => {
     return (await createRecord(data, transporte, tallas)).success
@@ -529,7 +520,6 @@ export default function CapacitacionContent({ mode = "plantilla" }: { mode?: "em
         navigation={fichaNavigation}
         onClose={closeFicha}
         onSave={autosaveEmployee}
-        onSaveSeguimiento={autosaveSeguimiento}
         onDelete={deleteFromFicha}
       />
 

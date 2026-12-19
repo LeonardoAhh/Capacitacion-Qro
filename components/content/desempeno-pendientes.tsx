@@ -36,7 +36,8 @@ export default function DesempenoPendientes() {
     loading,
     deptGroups,
     totalEmployees,
-  } = usePendingEvals();
+    cargar,
+  } = usePendingEvals(undefined, true, { conListos: true });
   const urlSearch = useLecturaNavegador(leerSearchUrl, "");
   const urlParams = new URLSearchParams(urlSearch);
   const urlVistaRaw = urlParams.get("vista");
@@ -151,7 +152,7 @@ export default function DesempenoPendientes() {
           exit={{ opacity: 0, y: -4 }} transition={{ duration: MOTION.base, ease: MOTION.easeOut }}>
           {vista === "semestral"
             ? <DesempenoSemestralPendientes periodo={periodoSemestral} loading={semestrales.loading} deptGroups={semestrales.deptGroups} activeTab={currentSemestralTab} direction={semestralDirection} />
-            : <VistaMensual loading={loading} deptGroups={deptGroups} totalEmployees={totalEmployees} activeTab={currentTab} direction={monthlyDirection} selectedId={currentSelectedId} onSelectId={setSelectedId} />}
+            : <VistaMensual loading={loading} deptGroups={deptGroups} totalEmployees={totalEmployees} activeTab={currentTab} direction={monthlyDirection} selectedId={currentSelectedId} onSelectId={setSelectedId} onRecargar={() => void cargar()} />}
         </motion.div>
       </AnimatePresence>
   </EvaluationWorkspace>;

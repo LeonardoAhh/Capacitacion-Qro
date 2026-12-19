@@ -8,10 +8,9 @@ import { SIDE_PANEL_QUERY } from "@/components/ui/side-panel"
 import { nombrePropio } from "@/lib/texto/nombre-propio"
 import { ABRIR_ASISTENTE_EVENT } from "@/lib/changelog"
 import { abrirAjustes } from "@/lib/ajustes"
-import { saludoPersonalizado, sugerenciasParaRuta, type AdjuntoImagenAsistente } from "@/lib/asistente/conocimiento"
+import { saludoPersonalizado, type AdjuntoImagenAsistente } from "@/lib/asistente/conocimiento"
 import { normalizarPreferenciasAsistente } from "@/lib/asistente/preferencias"
 import { usePaginaLista } from "@/lib/asistente/disponible"
-import { usePulsoAsistente } from "@/lib/asistente/use-pulso-asistente"
 import { useProfile, useRole, useUser } from "@/lib/hooks"
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery"
 import { abrirPanel, alternarPanel, cerrarPanel, usePanelAbierto } from "@/lib/panel-derecho"
@@ -28,8 +27,6 @@ import { MOTION } from "@/lib/motion"
 
 const NOMBRE_ASISTENTE = "Darío"
 const HIDDEN_ROUTES = [LOGIN_PATH, "/guia-evaluador"]
-/** Sin pulso a tiempo, el inicio sale sin la sección de pendientes. */
-const ESPERA_PULSO_MS = 4000
 const PANEL = "asistente"
 const cerrar = () => cerrarPanel(PANEL)
 
@@ -53,7 +50,6 @@ export function AsistentePanel() {
   const [verConversaciones, setVerConversaciones] = useState(false)
   const [input, setInput] = useState("")
   const [imagen, setImagen] = useState<AdjuntoImagenAsistente | null>(null)
-  const [pulsoTardo, setPulsoTardo] = useState(false)
 
   const navegarDesdeChat = useCallback((href: string) => {
     router.push(href)
@@ -75,16 +71,9 @@ export function AsistentePanel() {
   const hidden = HIDDEN_ROUTES.some(route => pathname === route || pathname.startsWith(`${route}/`))
   // El rol Evaluador no tiene asistente (el servidor también lo rechaza).
   const visible = !userLoading && !roleLoading && Boolean(user) && paginaLista && !hidden && !isEvaluador
-  const pulso = usePulsoAsistente(userId, visible)
 
   // Fuera de una página con asistente, el panel queda cerrado.
   useEffect(() => { if (!visible) cerrar() }, [visible])
-
-  useEffect(() => {
-    if (!open || pulso) return
-    const timer = window.setTimeout(() => setPulsoTardo(true), ESPERA_PULSO_MS)
-    return () => window.clearTimeout(timer)
-  }, [open, pulso])
 
   useEffect(() => {
     if (!visible) return
@@ -194,11 +183,7 @@ export function AsistentePanel() {
           nombre={NOMBRE_ASISTENTE}
           mascotState={mascotState}
           saludo={saludoPersonalizado(nombrePropio(nombreUsuario))}
-          // Sin pulso aún: cargando; si no llegó a tiempo, se omite la sección (lista vacía no: diría "todo al día").
-          pendientes={pulso ? (pulso.pendientes ?? []) : null}
-          ocultarPendientes={!pulso && pulsoTardo}
           favoritas={favoritas}
-          sugerencias={sugerenciasParaRuta(pathname)}
           busy={busy}
           onPreguntar={preguntar}
         />

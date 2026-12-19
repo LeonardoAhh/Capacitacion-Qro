@@ -1,10 +1,10 @@
 import { ROLE_POLICIES, type AppRole } from "@/lib/constants/roles"
-import { ASSIGNMENTS_PATH, getRouteLabel, getWorkspaceNavSections, WORKSPACE_OPTIONS } from "@/lib/navigation"
+import { getRouteLabel, getWorkspaceNavSections, WORKSPACE_OPTIONS } from "@/lib/navigation"
 import { recuperarGuiaRelevante, SECCIONES_GUIA } from "./guia-indexada"
-import { CUMPLIMIENTO_PATH, DNC_PATH, EXAMENES_PATH, HR_BIRTHDAYS_PATH, HR_DASHBOARD_PATH, HR_EMPLOYEES_PATH, PLANTILLA_PATH, PLAN_ANUAL_PATH, PROMOCIONES_PATH } from "@/lib/workspace-paths"
-import { DESEMPENO } from "@/lib/desempeno/presentation"
+import { CHANGELOG } from "@/lib/changelog"
 import { APP_TIME_ZONE } from "@/lib/constants/company"
 import type { PreferenciasAsistente } from "./preferencias"
+import type { OpcionesImpresion } from "@/lib/recontratacion-impresion"
 
 // En desarrollo, una ruta del menú sin sección en la guía se avisa en la consola del servidor: así
 // un módulo nuevo no llega sin que el asistente sepa de él.
@@ -144,6 +144,27 @@ export interface AsistenteEtapa {
   etapa_label: string
 }
 
+/** Cambio del seguimiento de ingreso (contrato o RG-REC-048) propuesto por el asistente: se guarda solo al pulsar Confirmar. */
+export interface AsistenteSeguimientoIngreso {
+  id: string
+  ingreso_id: string
+  numero: string
+  nombre: string
+  /** Solo lo que cambia. */
+  tipo_contrato?: "A prueba" | "Indeterminado"
+  rg_rec_048?: "Pendiente" | "Entregado"
+  anterior: { tipo_contrato: "A prueba" | "Indeterminado"; rg_rec_048: "Pendiente" | "Entregado" }
+}
+
+/** Formato de recontratación listo para imprimir desde el chat (con las casillas que pidió el usuario). */
+export interface AsistenteFormatoRecontratacion {
+  id: string
+  ingreso_id: string
+  numero: string
+  nombre: string
+  opciones: OpcionesImpresion
+}
+
 export interface AsistenteExportacion {
   id: string
   label: string
@@ -201,6 +222,10 @@ export interface WidgetsAsistente {
   ausencias?: AsistenteAusencia[]
   /** Cambios de etapa de candidatos que esperan Confirmar. */
   etapas?: AsistenteEtapa[]
+  /** Cambios de contrato o RG-REC-048 de nuevos ingresos que esperan Confirmar. */
+  seguimientosIngreso?: AsistenteSeguimientoIngreso[]
+  /** Formatos de recontratación listos para imprimir. */
+  formatosRecontratacion?: AsistenteFormatoRecontratacion[]
 }
 
 export interface AdjuntoImagenAsistente {
@@ -223,159 +248,6 @@ export interface MensajeAsistente {
   elapsedSec?: number
 }
 
-const SUGERENCIAS_POR_PREFIJO: { prefijo: string; preguntas: readonly string[] }[] = [
-  {
-    prefijo: HR_DASHBOARD_PATH,
-    preguntas: [
-      "¿Cómo va el cumplimiento general de capacitación?",
-      "¿Qué departamento tiene más cursos pendientes?",
-      "¿Cómo veo un indicador en pantalla completa?",
-    ],
-  },
-  {
-    prefijo: HR_EMPLOYEES_PATH,
-    preguntas: [
-      "¿Qué contratos a prueba vencen esta semana?",
-      "¿Cómo registro una incidencia?",
-      "¿Cómo doy de baja a un empleado?",
-    ],
-  },
-  {
-    prefijo: "/kanban",
-    preguntas: [
-      "¿Qué tarjetas activas tengo en Kanban?",
-      "¿Cómo va el cumplimiento general de capacitación?",
-      "¿Quién cumple años en los próximos 14 días?",
-    ],
-  },
-  {
-    prefijo: DESEMPENO.routes.objectives,
-    preguntas: [
-      "¿Cuántos puestos faltan con objetivos para 2027?",
-      "¿Cómo aplico objetivos a niveles A/B/C?",
-      "¿Qué pasa si un puesto hereda del año anterior?",
-    ],
-  },
-  {
-    prefijo: DESEMPENO.routes.home,
-    preguntas: [
-      "¿Por qué no aparece un evaluador en la lista?",
-      "¿Cómo se calcula la calificación final?",
-      "¿De dónde salen los objetivos de un empleado?",
-    ],
-  },
-  {
-    prefijo: DESEMPENO.routes.pending,
-    preguntas: [
-      "¿Qué diferencia hay entre Nuevo ingreso y Semestrales?",
-      "¿Cómo cambio de departamento o de periodo?",
-      "¿Qué significa Disponible en una evaluación?",
-    ],
-  },
-  {
-    prefijo: CUMPLIMIENTO_PATH,
-    preguntas: [
-      "¿Qué evaluadores van más atrasados?",
-      "¿Qué físicos faltan por recibir?",
-      "¿Qué es una entrega manual?",
-    ],
-  },
-  {
-    prefijo: PLANTILLA_PATH,
-    preguntas: [
-      "¿Cómo registro cursos a varias personas seguidas?",
-      "¿Cómo edito o elimino un puesto?",
-      "¿Cómo registro una incidencia?",
-    ],
-  },
-  {
-    prefijo: PROMOCIONES_PATH,
-    preguntas: [
-      "¿Quién es elegible para cambio de categoría?",
-      "¿Cómo descargo el reporte de categorías?",
-      "¿Dónde configuro las reglas de promoción?",
-    ],
-  },
-  {
-    prefijo: EXAMENES_PATH,
-    preguntas: [
-      "¿Cómo genero un examen de cambio de categoría?",
-      "¿Cómo configuro preguntas por transición en Reglas?",
-      "¿Dónde consulto la hoja de respuestas?",
-    ],
-  },
-  {
-    prefijo: DNC_PATH,
-    preguntas: [
-      "¿Cómo creo la DNC de un departamento?",
-      "¿Cómo agrego una necesidad de formación?",
-      "¿Cómo paso necesidades de DNC al Plan Anual?",
-    ],
-  },
-  {
-    prefijo: PLAN_ANUAL_PATH,
-    preguntas: [
-      "¿Cómo importo cursos desde DNC?",
-      "¿Cómo configuro los cursos fijos del año?",
-      "¿Cómo filtro el plan por mes o departamento?",
-    ],
-  },
-  {
-    prefijo: HR_BIRTHDAYS_PATH,
-    preguntas: [
-      "¿Cómo agrego un cumpleaños?",
-      "¿Cómo envío varias felicitaciones a la vez?",
-      "¿Por qué no puedo seleccionar a alguien?",
-    ],
-  },
-  {
-    prefijo: "/catalogos",
-    preguntas: [
-      "¿Cómo agrego un jefe a un departamento?",
-      "¿Cómo creo un grupo de evaluadores?",
-      "¿Qué significa Evalúa a todos los departamentos?",
-    ],
-  },
-  {
-    prefijo: ASSIGNMENTS_PATH,
-    preguntas: [
-      "¿Cómo asigno áreas completas a una cuenta?",
-      "¿Cómo agrego a una persona suelta?",
-      "¿Qué pasa si quito una asignación individual?",
-    ],
-  },
-  {
-    prefijo: "/ehs",
-    preguntas: [
-      "¿Cómo registro un hallazgo en Safe Walk?",
-      "¿Cómo cierro un hallazgo con evidencia?",
-      "¿Qué muestra el apartado de Indicators?",
-    ],
-  },
-  {
-    prefijo: "/recorrido",
-    preguntas: [
-      "¿Puedo capturar hallazgos sin conexión?",
-      "¿Cómo se suben las fotos del recorrido?",
-      "¿Cómo creo un hallazgo con varias fotos?",
-    ],
-  },
-  {
-    prefijo: "/salud-ocupacional",
-    preguntas: [
-      "¿Cómo registro un accidente laboral?",
-      "¿Quién puede ver los registros médicos?",
-      "¿Cómo genero el reporte de Salud Ocupacional?",
-    ],
-  },
-]
-
-const SUGERENCIAS_GENERALES: readonly string[] = [
-  "¿Qué módulos puedo usar con mi rol?",
-  "¿Cómo uso las acciones rápidas del encabezado?",
-  "¿Qué atajos de teclado hay?",
-]
-
 /** Saludo cercano según la hora del día y el nombre visible de la persona. */
 export function saludoPersonalizado(nombre?: string | null): string {
   const hora = new Date().getHours()
@@ -386,12 +258,6 @@ export function saludoPersonalizado(nombre?: string | null): string {
       : "Buenas noches"
   const corto = nombre?.trim().split(/\s+/)[0]
   return corto ? `${base}, ${corto}` : base
-}
-
-/** Tres preguntas sugeridas según la pantalla donde está la persona (el rol Evaluador no tiene asistente). */
-export function sugerenciasParaRuta(pathname: string): readonly string[] {
-  const match = SUGERENCIAS_POR_PREFIJO.find(item => pathname === item.prefijo || pathname.startsWith(`${item.prefijo}/`))
-  return match?.preguntas ?? SUGERENCIAS_GENERALES
 }
 
 const REGLAS_BASE_ASISTENTE = `
@@ -468,6 +334,14 @@ const REGLAS_POR_HERRAMIENTA: ReadonlyArray<{ requiere: readonly string[]; texto
     texto: "- Vacaciones y permisos: usa proponer_ausencia para solicitar (YYYY-MM-DD; un solo día = inicio y fin iguales) y revisar_ausencia (solo Desarrollador) para autorizar/rechazar. Sale tarjeta con Confirmar.",
   },
   {
+    requiere: ["proponer_seguimiento_ingreso"],
+    texto: "- Seguimiento de ingreso: para cambiar el contrato (A prueba / Indeterminado) o el RG-REC-048 (Pendiente / Entregado) de un nuevo ingreso usa proponer_seguimiento_ingreso con su número de empleado. Sale tarjeta con Confirmar.",
+  },
+  {
+    requiere: ["preparar_formato_recontratacion"],
+    texto: "- Formato de recontratación: para imprimirlo usa preparar_formato_recontratacion con el número de empleado; las casillas (RG entregado, autoriza indeterminado) van en blanco salvo que el usuario las diga. Sale tarjeta con Imprimir.",
+  },
+  {
     requiere: ["proponer_etapa"],
     texto: "- Etapa de candidato: usa proponer_etapa (entrevista, entrega_documentos, faltan_documentos, feedback_pendiente, rechazado, no_asistio). Contratar solo se hace desde su expediente. Sale tarjeta con Confirmar.",
   },
@@ -542,6 +416,12 @@ export function construirSystemPrompt({
   }
   const bloquePrefs = lineasPrefs.length ? `\n\nPREFERENCIAS PERSONALES DEL USUARIO:\n${lineasPrefs.join("\n")}` : ""
 
+  // La novedad más reciente (la que muestra el inicio del chat), solo si preguntan por novedades.
+  const novedad = CHANGELOG[0]
+  const bloqueNovedad = novedad && /novedad|nuevo|nueva/i.test(consulta ?? "")
+    ? `\n\nNOVEDAD MÁS RECIENTE DEL SISTEMA (${novedad.fecha}): «${novedad.titulo}»\n${novedad.cambios.map(c => `- ${c.texto}`).join("\n")}`
+    : ""
+
   return `${REGLAS_BASE_ASISTENTE}
 
 REGLAS DE CAPACIDADES ACTIVAS:
@@ -556,5 +436,5 @@ CONTEXTO ACTUAL DEL USUARIO:
 - Rol: ${policy.label} (${permisos}).
 - Pantalla actual: ${nombrePantalla} (${pathname}).${pantalla.length ? `
 - Lo que tiene abierto (si dice "este", "aquí" o "este mes", se refiere a esto; úsalo como filtro al consultar):
-${pantalla.map(linea => `  - ${linea}`).join("\n")}` : ""}${bloquePrefs}`
+${pantalla.map(linea => `  - ${linea}`).join("\n")}` : ""}${bloquePrefs}${bloqueNovedad}`
 }

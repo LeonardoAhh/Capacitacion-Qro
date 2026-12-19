@@ -3,7 +3,7 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { canAccessRoute } from "@/lib/constants/roles"
 import { fechaHoyIso, leerTodas, normalizar, type ToolDefinition } from "./base"
-import { HR_DASHBOARD_PATH, PLAN_ANUAL_PATH } from "@/lib/workspace-paths"
+import { HR_DASHBOARD_PATH, PLAN_ANUAL_PATH, PLANTILLA_PATH } from "@/lib/workspace-paths"
 import {
   cargarAlias,
   cargarCursos,
@@ -84,7 +84,7 @@ const horasCapacitacion: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, HR_DASHBOARD_PATH),
+  allowed: role => canAccessRoute(role, HR_DASHBOARD_PATH) || canAccessRoute(role, PLANTILLA_PATH),
   execute: async (args, { supabase }) => {
     const hoy = fechaHoyIso()
     const anioActual = Number(hoy.slice(0, 4))
@@ -314,7 +314,7 @@ const reporteMensual: ToolDefinition = {
       },
     },
   },
-  allowed: role => canAccessRoute(role, HR_DASHBOARD_PATH) && canAccessRoute(role, PLAN_ANUAL_PATH),
+  allowed: role => canAccessRoute(role, PLAN_ANUAL_PATH),
   execute: async (args, { supabase }) => {
     const hoy = fechaHoyIso()
     const elegido = leerMes(args.mes) ?? { anio: Number(hoy.slice(0, 4)), mes: Number(hoy.slice(5, 7)) }

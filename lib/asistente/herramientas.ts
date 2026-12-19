@@ -154,7 +154,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         },
       },
     },
-    allowed: role => canAccessRoute(role, HR_DASHBOARD_PATH),
+    allowed: role => canAccessRoute(role, HR_DASHBOARD_PATH) || canAccessRoute(role, PLANTILLA_PATH),
     execute: async (args, { supabase }) => {
       const { meta_capacitacion: metaCapacitacion } = await leerMetas(supabase)
       const depFiltro = typeof args.departamento === "string" ? args.departamento.trim() : ""
@@ -912,7 +912,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         required: ["consulta"],
       },
     },
-    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH),
+    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH) || canAccessRoute(role, PLANTILLA_PATH),
     execute: async (args, { supabase }) => {
       const consulta = typeof args.consulta === "string" ? args.consulta.trim() : ""
       if (!consulta) return { error: "Indica un número de empleado o nombre para buscar." }
@@ -1537,7 +1537,7 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         required: ["consulta"],
       },
     },
-    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH),
+    allowed: role => canAccessRoute(role, HR_EMPLOYEES_PATH) || canAccessRoute(role, PLANTILLA_PATH),
     execute: async (args, { supabase }) => {
       const consulta = typeof args.consulta === "string" ? args.consulta.trim() : ""
       if (!consulta) return { error: "Indica un número de empleado o nombre." }
@@ -2515,6 +2515,100 @@ const TOOL_REGISTRY: readonly ToolDefinition[] = [
         ya_tenia: anterior,
         quedara: valores,
         nota: "Aún no se guarda: dile al usuario que revise la tarjeta y pulse Confirmar.",
+      }
+    },
+  },
+  {
+    declaration: {
+      name: "proponer_seguimiento_ingreso",
+      description:
+        "Propone cambiar el seguimiento de ingreso de un nuevo ingreso: tipo de contrato (A prueba / Indeterminado) o el estatus del RG-REC-048 (Pendiente / Entregado). NO lo guarda: muestra una tarjeta y el usuario pulsa Confirmar. Úsala cuando digan \"ya entregó su RG-REC-048\", \"pásalo a indeterminado\" o similar.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          numero_empleado: { type: "STRING", description: "Número de empleado." },
+          tipo_contrato: { type: "STRING", enum: ["A prueba", "Indeterminado"], description: "Nuevo tipo de contrato, si cambia." },
+          rg_rec_048: { type: "STRING", enum: ["Pendiente", "Entregado"], description: "Nuevo estatus del RG-REC-048, si cambia." },
+        },
+        required: ["numero_empleado"],
+      },
+    },
+    allowed: role => ROLE_POLICIES[role].canEdit && (canAccessRoute(role, HR_EMPLOYEES_PATH) || canAccessRoute(role, PLANTILLA_PATH)),
+    execute: async (args, ctx) => {
+      const numero = String(args.numero_empleado ?? "").trim()
+      if (!numero) return { error: "Falta el número de empleado." }
+      const tipo = args.tipo_contrato === "A prueba" || args.tipo_contrato === "Indeterminado" ? args.tipo_contrato : null
+      const rg = args.rg_rec_048 === "Pendiente" || args.rg_rec_048 === "Entregado" ? args.rg_rec_048 : null
+      if (!tipo && !rg) return { error: "Falta qué cambiar: el tipo de contrato o el RG-REC-048; pregúntaselo al usuario." }
+
+      const { data, error } = await ctx.supabase.from("nuevo_ingreso")
+        .select("id, numero, nombre, tipo_contrato, rg_rec_048").eq("numero", numero).maybeSingle()
+      if (error) return { error: "No se pudo consultar el seguimiento de ingreso." }
+      if (!data) return { error: `El empleado ${numero} no está en seguimiento de nuevo ingreso.` }
+      const ingreso = data as { id: string; numero: string; nombre: string; tipo_contrato: "A prueba" | "Indeterminado" | null; rg_rec_048: "Pendiente" | "Entregado" }
+
+      const cambiaTipo = tipo !== null && tipo !== ingreso.tipo_contrato
+      const cambiaRg = rg !== null && rg !== ingreso.rg_rec_048
+      if (!cambiaTipo && !cambiaRg) return { error: "Ya estaba así; no hay nada que cambiar." }
+
+      const lista = ctx.widgets.seguimientosIngreso ?? []
+      if (lista.length >= 3) return { error: "Ya hay 3 cambios de seguimiento por confirmar en esta respuesta." }
+      ctx.widgets.seguimientosIngreso = [...lista, {
+        id: `seg_${ingreso.id}_${Date.now()}`,
+        ingreso_id: ingreso.id,
+        numero: ingreso.numero,
+        nombre: ingreso.nombre,
+        ...(cambiaTipo ? { tipo_contrato: tipo! } : {}),
+        ...(cambiaRg ? { rg_rec_048: rg! } : {}),
+        anterior: { tipo_contrato: ingreso.tipo_contrato ?? "A prueba", rg_rec_048: ingreso.rg_rec_048 },
+      }]
+      return {
+        tarjeta_para_confirmar: true,
+        empleado: ingreso.nombre,
+        nota: "Aún no se guarda: dile al usuario en una línea que revise la tarjeta y pulse Confirmar.",
+      }
+    },
+  },
+  {
+    declaration: {
+      name: "preparar_formato_recontratacion",
+      description:
+        "Prepara el formato de recontratación (contrato indeterminado) de un nuevo ingreso para imprimirlo: muestra una tarjeta con el botón Imprimir. Úsala cuando pidan imprimir o sacar su formato de recontratación o de contrato indeterminado.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          numero_empleado: { type: "STRING", description: "Número de empleado." },
+          rg_entregado: { type: "STRING", enum: ["SI", "NO", "BLANCO"], description: "Casilla \"RG-REC-048 requisitado y entregado\". Por defecto BLANCO (se llena a mano)." },
+          autoriza_indeterminado: { type: "STRING", enum: ["SI", "NO", "BLANCO"], description: "Casilla \"¿Autoriza contrato indeterminado?\". Por defecto BLANCO." },
+          area_no_entrego: { type: "BOOLEAN", description: "Mostrar «El área no entregó» en evaluaciones sin calificación (por defecto sí)." },
+        },
+        required: ["numero_empleado"],
+      },
+    },
+    allowed: role => ROLE_POLICIES[role].canEdit && (canAccessRoute(role, HR_EMPLOYEES_PATH) || canAccessRoute(role, PLANTILLA_PATH)),
+    execute: async (args, ctx) => {
+      const numero = String(args.numero_empleado ?? "").trim()
+      if (!numero) return { error: "Falta el número de empleado." }
+      const respuesta = (valor: unknown) => valor === "SI" || valor === "NO" ? valor : "BLANCO"
+
+      const { data, error } = await ctx.supabase.from("nuevo_ingreso").select("id, numero, nombre").eq("numero", numero).maybeSingle()
+      if (error) return { error: "No se pudo consultar el nuevo ingreso." }
+      if (!data) return { error: `El empleado ${numero} no está en nuevo ingreso; el formato solo aplica a ellos.` }
+      const ingreso = data as { id: string; numero: string; nombre: string }
+
+      const lista = ctx.widgets.formatosRecontratacion ?? []
+      if (lista.length >= 3) return { error: "Ya hay 3 formatos listos en esta respuesta." }
+      ctx.widgets.formatosRecontratacion = [...lista, {
+        id: `formato_${ingreso.id}_${Date.now()}`,
+        ingreso_id: ingreso.id,
+        numero: ingreso.numero,
+        nombre: ingreso.nombre,
+        opciones: { rg: respuesta(args.rg_entregado), autoriza: respuesta(args.autoriza_indeterminado), observacion: args.area_no_entrego !== false },
+      }]
+      return {
+        tarjeta_para_imprimir: true,
+        empleado: ingreso.nombre,
+        nota: "Dile al usuario en una línea que pulse Imprimir en la tarjeta.",
       }
     },
   },
@@ -3569,6 +3663,10 @@ export function etiquetaHerramienta(name: string, args: Record<string, unknown> 
       return typeof args.semana === "number" ? `Analizando semana ${Math.round(args.semana)} de Safe Walk` : "Analizando semana actual de Safe Walk"
     case "proponer_etapa":
       return "Buscando al candidato"
+    case "proponer_seguimiento_ingreso":
+      return "Buscando su seguimiento de ingreso"
+    case "preparar_formato_recontratacion":
+      return "Preparando su formato de recontratación"
     case "proponer_ausencia":
       return "Preparando la solicitud"
     case "revisar_ausencia":

@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from "react"
 import { supabase } from "@/lib/supabase/client"
 import { describeSupabaseError } from "@/lib/supabase/errors"
-import { daysFromToday } from "@/lib/hooks/useNuevoIngreso"
+import { daysFromToday, type TipoContrato } from "@/lib/hooks/useNuevoIngreso"
 import { notify } from "@/lib/notify"
 import { normalizeDepartamento } from "@/lib/catalogo"
 import type { HitoNuevoIngreso } from "@/lib/desempeno/hitos-nuevo-ingreso"
@@ -31,12 +31,15 @@ export interface EmployeePending {
   turno: string | null
   fecha_ingreso: string | null
   termino_contrato: string | null
+  tipo_contrato: TipoContrato
   rg_rec_048: "Pendiente" | "Entregado"
   fecha_vencimiento_rg: string | null
   rg_dias_diff: number | null
   evals: PendingEvalEntry[]
   /** true if any evaluation is outside its allowed application window. */
   hasVencida: boolean
+  /** Sus 3 evaluaciones calificadas y el RG-REC-048 entregado: falta pasarlo a indeterminado. */
+  listoIndeterminado: boolean
 }
 
 export interface DeptGroup {
@@ -47,9 +50,11 @@ export interface DeptGroup {
 export function usePendingEvals(
   filterDepartamentos?: string[] | null,
   enabled = true,
-  options?: { silent?: boolean },
+  options?: { silent?: boolean; conListos?: boolean },
 ) {
   const silent = options?.silent ?? false
+  // Solo /pendientes los quiere: avisos, búsqueda y mensajes para compartir siguen viendo solo lo pendiente.
+  const conListos = options?.conListos ?? false
   const [loading, setLoading] = useState(enabled)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -154,7 +159,8 @@ export function usePendingEvals(
         const rgDiff = r.fecha_vencimiento_rg ? daysFromToday(r.fecha_vencimiento_rg) : null
         const isRgPending = r.rg_rec_048 === "Pendiente"
 
-        if (pendingEvals.length === 0 && !isRgPending) continue
+        const listo = !isRgPending && evalDefs.every(([, cal]) => cal != null)
+        if (pendingEvals.length === 0 && !isRgPending && !(conListos && listo)) continue
 
         employeeMap.set(r.id, {
           dbId: r.id,
@@ -165,6 +171,8 @@ export function usePendingEvals(
           turno: r.turno,
           fecha_ingreso: r.fecha_ingreso,
           termino_contrato: r.termino_contrato,
+          // Los indeterminados ya se saltaron arriba: aquí todos siguen a prueba.
+          tipo_contrato: "A prueba",
           rg_rec_048: r.rg_rec_048,
           fecha_vencimiento_rg: r.fecha_vencimiento_rg,
           rg_dias_diff: rgDiff,
@@ -172,6 +180,7 @@ export function usePendingEvals(
             b.numeroEvaluacion - a.numeroEvaluacion || a.diasDiff - b.diasDiff
           ),
           hasVencida: pendingEvals.some((e) => pendingEvalStatus(e.diasDiff, e.numeroEvaluacion) === "vencidas"),
+          listoIndeterminado: listo,
         })
       }
 
@@ -212,7 +221,7 @@ export function usePendingEvals(
         else setRefreshing(false)
       }
     }
-  }, [departmentKey, silent])
+  }, [departmentKey, silent, conListos])
 
   const cargar = useCallback(() => load(false), [load])
 

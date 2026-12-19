@@ -29,7 +29,7 @@ const TEMAS: readonly Tema[] = [
       "acta", "actas", "retardo", "retardos", "omision", "incumplimiento", "ficha", "historial", "datos", "revisar", "faltan", "huecos"],
     herramientas: ["resumen_plantilla", "historial_empleado", "explicar_persona", "seguimiento_contratos", "distribucion_personal",
       "consultar_organizacion", "aniversarios_laborales", "proximos_cumpleanos", "resumen_incidencias", "resumen_registros",
-      "proponer_incidencia", "auditar_datos_incompletos", "revisar_datos", "comparar_departamentos"],
+      "proponer_incidencia", "proponer_seguimiento_ingreso", "preparar_formato_recontratacion", "auditar_datos_incompletos", "revisar_datos", "comparar_departamentos"],
   },
   {
     id: "capacitacion",
@@ -47,7 +47,7 @@ const TEMAS: readonly Tema[] = [
     rutas: [DESEMPENO.routes.home, DESEMPENO.routes.pending, DESEMPENO.routes.objectives, DESEMPENO.routes.late, ASSIGNMENTS_PATH],
     claves: ["desempeno", "evaluacion", "evaluaciones", "evaluar", "evaluador", "evaluadores", "objetivo", "objetivos", "smart",
       "semestral", "semestrales", "compromisos", "compromiso", "firma", "fisico", "atrasado", "atrasados", "30", "60", "80", "nuevo", "ingreso"],
-    herramientas: ["consultar_objetivos", "resumen_evaluaciones", "evaluaciones_nuevo_ingreso", "cumplimiento_evaluaciones",
+    herramientas: ["consultar_objetivos", "resumen_evaluaciones", "evaluaciones_nuevo_ingreso", "proponer_seguimiento_ingreso", "preparar_formato_recontratacion", "cumplimiento_evaluaciones",
       "resumen_compromisos", "redactar_aviso_jefe", "explicar_persona"],
   },
   {

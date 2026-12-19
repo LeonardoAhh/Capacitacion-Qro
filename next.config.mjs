@@ -97,6 +97,16 @@ const nextConfig = {
         destination: "/plantilla?seccion=compartir-pendientes",
         permanent: true,
       },
+      // Pantallas que pasaron al espacio Recursos Humanos (/rh): favoritos y avisos push ya enviados.
+      { source: "/inicio", destination: "/rh/dashboard", permanent: true },
+      { source: "/ehs/indicadores", destination: "/rh/dashboard", permanent: true },
+      { source: "/cumpleanos", destination: "/rh/cumpleanos", permanent: true },
+      { source: "/ehs/lockers/:path*", destination: "/rh/lockers/:path*", permanent: true },
+      { source: "/reclutamiento/reporte/:path*", destination: "/rh/reporte-diario/:path*", permanent: true },
+      { source: "/reclutamiento/ausencias", destination: "/rh/vacaciones", permanent: true },
+      { source: "/reclutamiento/indicadores", destination: "/rh/indicadores-rys", permanent: true },
+      { source: "/reclutamiento/motivos-baja", destination: "/rh/motivos-baja", permanent: true },
+      { source: "/reclutamiento/tabulador", destination: "/rh/tabulador", permanent: true },
       {
         source: "/desempeño",
         destination: "/desempeno",

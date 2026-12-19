@@ -27,6 +27,8 @@ interface MensualProps {
   direction: -1 | 1;
   selectedId: string | null;
   onSelectId: (id: string | null) => void;
+  /** Se cambió el seguimiento de ingreso en la ficha: la lista se vuelve a leer. */
+  onRecargar?: () => void;
 }
 
 const GENERAL = "GENERAL";
@@ -112,7 +114,7 @@ export function PendingLegend() {
 }
 
 /** Nuevo ingreso: tabla por área y turno; cada fila abre el detalle de sus evaluaciones. */
-export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, direction, selectedId, onSelectId }: MensualProps) {
+export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, direction, selectedId, onSelectId, onRecargar }: MensualProps) {
   const activeGroup = deptGroups.find(g => g.departamento === activeTab) ?? null;
   const current = activeGroup?.items.find(i => i.dbId === selectedId);
   const [orden, setOrden] = useState<TableSortDirection>(null);
@@ -174,7 +176,9 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
             </TableCell>
             <TableCell className="hidden truncate text-body-sm text-muted-foreground md:table-cell">{proxima?.entry.periodo}</TableCell>
             <TableCell>
-              {proxima && <Badge variant={proxima.variant} size="sm" icon={Clock3}>{proxima.label}</Badge>}
+              {proxima
+                ? <Badge variant={proxima.variant} size="sm" icon={Clock3}>{proxima.label}</Badge>
+                : item.listoIndeterminado && <Badge variant="success" size="sm">Pasar a indeterminado</Badge>}
             </TableCell>
             <TableCell className="hidden text-body-sm text-muted-foreground sm:table-cell">
               {proxima && <time dateTime={proxima.entry.fecha}>{formatDate(proxima.entry.fecha)}</time>}
@@ -194,6 +198,6 @@ export function VistaMensual({ loading, deptGroups, totalEmployees, activeTab, d
       ])}
     </PendingTable>
 
-    {current ? <DetailModal key={current.dbId} item={current} onClose={() => onSelectId(null)} /> : null}
+    {current ? <DetailModal key={current.dbId} item={current} onClose={() => onSelectId(null)} onChanged={onRecargar} /> : null}
   </DepartmentPage>;
 }

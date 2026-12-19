@@ -790,7 +790,7 @@ export function CatalogoVista({
           <div className="flex items-center justify-between gap-4 rounded-md border px-3 py-2.5">
             <div>
               <p className="text-label-sm text-foreground">Pregunta activa</p>
-              <p className="text-body-sm text-muted-foreground">Visible para el analista en el apartado Evaluación.</p>
+              <p className="text-body-sm text-muted-foreground">Visible para el analista en la Evaluación de Mi avance.</p>
             </div>
             <Switch checked={qActivo} onCheckedChange={setQActivo} aria-label="Pregunta activa" />
           </div>
@@ -827,7 +827,7 @@ export function CatalogoVista({
           <div className="flex items-center justify-between gap-4 rounded-md border px-3 py-2.5">
             <div>
               <p className="text-label-sm text-foreground">Regla activa</p>
-              <p className="text-body-sm text-muted-foreground">Visible para todo el equipo en el apartado Autorizaciones.</p>
+              <p className="text-body-sm text-muted-foreground">Visible para todo el equipo en el apartado Guía.</p>
             </div>
             <Switch checked={lActivo} onCheckedChange={setLActivo} aria-label="Regla activa" />
           </div>
@@ -883,7 +883,7 @@ export function CatalogoVista({
             <div className="flex items-center justify-between gap-4 rounded-md border px-3 py-2.5">
               <div>
                 <p className="text-label-sm text-foreground">Prueba activa</p>
-                <p className="text-body-sm text-muted-foreground">Visible en la guía de Autorizaciones.</p>
+                <p className="text-body-sm text-muted-foreground">Visible en el apartado Guía.</p>
               </div>
               <Switch checked={tActivo} onCheckedChange={setTActivo} aria-label="Prueba activa" />
             </div>

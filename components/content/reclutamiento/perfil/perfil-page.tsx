@@ -1,38 +1,24 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import {
-  CalendarCheck2,
-  ClipboardCheck,
-  ClipboardPenLine,
-  Clock3,
-  ShieldCheck,
-  SlidersHorizontal,
-} from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { BookOpen, CalendarCheck2, ClipboardPenLine, SlidersHorizontal } from "lucide-react"
 import { IluoRana } from "./iluo-rana"
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ErrorState } from "@/components/ui/error-state"
+import { useHeaderTrail } from "@/components/ui/header-trail"
 import { SectionNavLayout, type SectionNavItem } from "@/components/ui/section-nav-layout"
 import { SectionTitle } from "@/components/ui/section-title"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SkeletonList } from "@/components/ui/skeleton"
-import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Pista } from "@/components/ui/tooltip"
 import { useRole, useUser } from "@/lib/hooks"
 import { notify } from "@/lib/notify"
 import { recordado, recordar, useRecordado } from "@/lib/reclutamiento/memoria"
 import {
-  BLOQUES_ORDEN,
-  ETIQUETA_BLOQUE,
+  calcularResumenExamen,
   calcularResumenPerfil,
-  cumpleMeta,
-  metaParaEtapa,
   nombreUsuarioPerfil,
-  permisoDeProceso,
   procesosParaPuesto,
   type EtapaCorte,
   type IluoCorte,
@@ -67,10 +53,15 @@ import { EvaluacionVista } from "./evaluacion-vista"
 import { PlanEtapasVista } from "./plan-etapas-vista"
 import { ProcesoPanel } from "./proceso-panel"
 
-type Apartado = "matriz" | "plan" | "evaluacion" | "autorizaciones" | "catalogo"
-type FiltroMatriz = "todos" | "pendientes" | "solicitudes" | "autonomos"
+type Apartado = "avance" | "guia" | "catalogo"
 
 const CACHE_KEY = "reclutamiento.perfil.datos.v2"
+
+/** El examen abierto desde Mi avance: se suma a la ruta del header y su "volver" regresa al avance. */
+function EvaluacionDetalle({ onVolver, ...vista }: Parameters<typeof EvaluacionVista>[0] & { onVolver: () => void }) {
+  useHeaderTrail(2, [{ label: "Evaluación" }], onVolver)
+  return <EvaluacionVista {...vista} />
+}
 
 export function PerfilPage() {
   const { user } = useUser()
@@ -79,10 +70,10 @@ export function PerfilPage() {
 
   const [datos, setDatos] = useState<DatosPerfilPagina | null>(() => recordado<DatosPerfilPagina>(CACHE_KEY))
   const [error, setError] = useState<string | null>(null)
-  const [apartado, setApartado] = useRecordado<Apartado>("perfil.apartado", "matriz")
+  const [apartado, setApartado] = useRecordado<Apartado>("perfil.apartado", "avance")
   const [usuarioElegido, setUsuarioElegido] = useRecordado<string>("perfil.usuario", "")
-  const [filtroMatriz, setFiltroMatriz] = useState<FiltroMatriz>("todos")
   const [procesoAbiertoId, setProcesoAbiertoId] = useState<string | null>(null)
+  const [verEvaluacion, setVerEvaluacion] = useState(false)
 
   const cargar = useCallback(async () => {
     try {
@@ -153,12 +144,25 @@ export function PerfilPage() {
     [datos, procesoAbiertoId],
   )
 
+  const examen = useMemo(
+    () => calcularResumenExamen(datos?.preguntas.filter(q => q.activo) ?? [], respuestasMap),
+    [datos, respuestasMap],
+  )
+
+  // Quien ya respondió todo su examen deja de ver el aviso (el coordinador lo sigue viendo en perfiles ajenos).
+  // Si lo termina en esta visita sigue a la vista, para que vea el resultado de su última respuesta.
+  const [entrada] = useState(() => Date.now())
+  const examenCerrado = useMemo(() => {
+    if (!datos || !userIdActivo || userIdActivo !== user?.id) return false
+    return examen.total > 0 && examen.respondidas === examen.total
+      && [...respuestasMap.values()].every(r => Date.parse(r.respondida_en) < entrada)
+  }, [datos, userIdActivo, user?.id, examen, respuestasMap, entrada])
+  const mostrarEvaluacion = examen.total > 0 && !examenCerrado
+
   const apartados = useMemo<SectionNavItem<Apartado>[]>(() => {
     const base: SectionNavItem<Apartado>[] = [
-      { id: "autorizaciones", label: "Autorizaciones", icon: ShieldCheck },
-      { id: "evaluacion", label: "Evaluación", icon: ClipboardPenLine },
-      { id: "matriz", label: "Matriz ILUO", icon: ClipboardCheck, count: resumen.solicitudesPendientes },
-      { id: "plan", label: "Plan 30-60-90", icon: CalendarCheck2 },
+      { id: "avance", label: esCoordinador ? "Avance" : "Mi avance", icon: CalendarCheck2, count: resumen.solicitudesPendientes },
+      { id: "guia", label: "Guía", icon: BookOpen },
     ]
     if (esCoordinador) {
       base.push({ id: "catalogo", label: "Catálogo", icon: SlidersHorizontal })
@@ -166,7 +170,10 @@ export function PerfilPage() {
     return base
   }, [esCoordinador, resumen.solicitudesPendientes])
 
-  const apartadoActivo: Apartado = !esCoordinador && apartado === "catalogo" ? "matriz" : apartado
+  // Lo recordado de la versión con más apartados (matriz, plan…) cae en Mi avance.
+  const apartadoActivo: Apartado =
+    apartado === "guia" || (apartado === "catalogo" && esCoordinador) ? apartado : "avance"
+  const enEvaluacion = apartadoActivo === "avance" && verEvaluacion && mostrarEvaluacion
 
   async function manejarGuardarEvaluacion(procesoId: string, nivel: NivelIluo | null, comentario: string | null) {
     if (!userIdActivo) return
@@ -306,24 +313,6 @@ export function PerfilPage() {
     )
   }
 
-  const procesosFiltrados = procesosAplicables.filter(proceso => {
-    const ev = evaluacionesMap.get(proceso.id)
-    if (filtroMatriz === "solicitudes") return Boolean(ev?.solicitud_revision)
-    if (filtroMatriz === "pendientes") return !cumpleMeta(ev?.nivel, metaParaEtapa(proceso, resumen.etapa))
-    if (filtroMatriz === "autonomos") {
-      const permiso = permisoDeProceso(proceso, ev?.nivel)
-      return permiso.tipo === "sin_autorizacion" || permiso.tipo === "entrena"
-    }
-    return true
-  })
-
-  const bloquesVisibles = BLOQUES_ORDEN
-    .map(bloque => ({
-      bloque,
-      items: procesosFiltrados.filter(p => p.bloque === bloque),
-    }))
-    .filter(grupo => grupo.items.length > 0)
-
   const esSuPropioPerfil = Boolean(userIdActivo && userIdActivo === user?.id)
   const puedeSolicitar = !esCoordinador && esSuPropioPerfil
   const puedeResponderExamen = esSuPropioPerfil
@@ -334,7 +323,7 @@ export function PerfilPage() {
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
               {esCoordinador ? (
-                <Select value={usuarioActivo.user_id} onValueChange={setUsuarioElegido}>
+                <Select value={usuarioActivo.user_id} onValueChange={id => { setUsuarioElegido(id); setVerEvaluacion(false) }}>
                   <SelectTrigger aria-label="Seleccionar integrante" size="sm" className="w-full sm:w-64">
                     <SelectValue />
                   </SelectTrigger>
@@ -371,125 +360,9 @@ export function PerfilPage() {
       {/* La ficha va junto a las vistas y no junto al selector: así empieza a la altura de las tarjetas. */}
       <div className="flex min-w-0 items-start">
       <div className="min-w-0 flex-1">
-      {apartadoActivo === "matriz" && (
-        <div className="space-y-4">
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-full overflow-x-auto">
-              <Tabs value={filtroMatriz} onValueChange={v => setFiltroMatriz(v as FiltroMatriz)}>
-                <TabsList>
-                  <TabsTrigger value="todos">{`Todos (${procesosAplicables.length})`}</TabsTrigger>
-                  <TabsTrigger value="pendientes">{`Pendientes (${resumen.total - resumen.cumplidos})`}</TabsTrigger>
-                  <TabsTrigger value="autonomos">{`Sin autorización (${resumen.sinAutorizacion})`}</TabsTrigger>
-                  <TabsTrigger value="solicitudes">{`Solicitudes (${resumen.solicitudesPendientes})`}</TabsTrigger>
-                </TabsList>
-              </Tabs>
-            </div>
-
-            <p className="text-body-sm text-muted-foreground">
-              {esCoordinador
-                ? "Abre un proceso para ver su detalle y calificar su nivel."
-                : "Abre un proceso para ver su detalle o solicitar revisión."}
-            </p>
-          </div>
-
-          {bloquesVisibles.length === 0 ? (
-            <Card>
-              <EmptyState
-                title="No hay procesos con este filtro"
-                description="Cambia el filtro superior para ver el resto de los procesos del perfil."
-                action={
-                  <Button type="button" variant="outline" size="sm" onClick={() => setFiltroMatriz("todos")}>
-                    Ver todos
-                  </Button>
-                }
-              />
-            </Card>
-          ) : (
-            bloquesVisibles.map(({ bloque, items }) => {
-              const cumplidosBloque = items.filter(p => cumpleMeta(evaluacionesMap.get(p.id)?.nivel, metaParaEtapa(p, resumen.etapa))).length
-              return (
-                <Card key={bloque} className="overflow-hidden">
-                  <CardHeader divided>
-                    <SectionTitle as="h3" count={`${cumplidosBloque}/${items.length}`}>
-                      {ETIQUETA_BLOQUE[bloque]}
-                    </SectionTitle>
-                  </CardHeader>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Proceso</TableHead>
-                        <TableHead className="hidden w-20 sm:table-cell">Meta</TableHead>
-                        <TableHead className="hidden w-52 sm:table-cell">Nivel y permiso</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {items.length === 0 ? (
-                        <TableEmptyRow colSpan={3}>Sin procesos en este bloque.</TableEmptyRow>
-                      ) : (
-                        items.map(proceso => {
-                          const ev = evaluacionesMap.get(proceso.id) ?? null
-                          const nivel = ev?.nivel ?? null
-                          const meta = metaParaEtapa(proceso, resumen.etapa)
-                          const permiso = permisoDeProceso(proceso, nivel)
-                          // El permiso sale del nivel: van juntos en una sola etiqueta.
-                          const nivelYPermiso = (
-                            <Badge variant={permiso.variant} size="sm">
-                              {nivel ? `${nivel} · ${permiso.etiqueta}` : permiso.etiqueta}
-                            </Badge>
-                          )
-                          const abierto = procesoAbiertoId === proceso.id
-                          return (
-                            <TableRow
-                              key={proceso.id}
-                              onClick={() => setProcesoAbiertoId(proceso.id)}
-                              className={abierto ? "cursor-pointer bg-row-hover" : "cursor-pointer"}
-                            >
-                              <TableCell>
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-medium text-foreground">{proceso.nombre}</span>
-                                  {ev?.solicitud_revision && (
-                                    <Badge variant="warning" size="sm" icon={Clock3}>Revisión</Badge>
-                                  )}
-                                </div>
-                                {/* En celular, meta y nivel bajo el nombre: el nombre conserva todo el ancho. */}
-                                <span className="mt-1 flex flex-wrap items-center gap-2 text-body-sm text-muted-foreground sm:hidden">
-                                  {`Meta ${meta}`}
-                                  {nivelYPermiso}
-                                </span>
-                              </TableCell>
-                              <TableCell className="hidden whitespace-nowrap sm:table-cell">
-                                <Pista texto={`D30: ${proceso.meta_30} · D60: ${proceso.meta_60} · D90: ${proceso.meta_90}`}>
-                                  <span className="inline-block font-medium text-muted-foreground">{meta}</span>
-                                </Pista>
-                              </TableCell>
-                              <TableCell className="hidden whitespace-nowrap sm:table-cell">{nivelYPermiso}</TableCell>
-                            </TableRow>
-                          )
-                        })
-                      )}
-                    </TableBody>
-                  </Table>
-                </Card>
-              )
-            })
-          )}
-        </div>
-      )}
-
-      {apartadoActivo === "plan" && (
-        <PlanEtapasVista
-          procesos={procesosAplicables}
-          evaluaciones={evaluacionesMap}
-          cortes={cortesMap}
-          etapaActual={resumen.etapa}
-          esCoordinador={esCoordinador}
-          onAbrirProceso={p => setProcesoAbiertoId(p.id)}
-          onGuardarCorte={manejarGuardarCorte}
-        />
-      )}
-
-      {apartadoActivo === "evaluacion" && (
-        <EvaluacionVista
+      {enEvaluacion && (
+        <EvaluacionDetalle
+          onVolver={() => setVerEvaluacion(false)}
           preguntas={datos.preguntas}
           respuestas={respuestasMap}
           esCoordinador={esCoordinador}
@@ -499,7 +372,52 @@ export function PerfilPage() {
         />
       )}
 
-      {apartadoActivo === "autorizaciones" && (
+      {apartadoActivo === "avance" && !enEvaluacion && (
+        <div className="space-y-4">
+          {mostrarEvaluacion && (
+            <Card>
+              <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0 space-y-0.5">
+                    <SectionTitle as="h3" count={`${examen.respondidas}/${examen.total}`}>Evaluación</SectionTitle>
+                    <p className="text-body-sm text-muted-foreground">
+                      {examen.respondidas === examen.total
+                        ? `Aciertos: ${examen.correctas} de ${examen.total} (${examen.porcentaje}%).`
+                        : puedeResponderExamen
+                          ? "Responde las preguntas de tu etapa; cada una muestra su referencia al contestar."
+                          : "Aún no termina de responder su evaluación."}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant={puedeResponderExamen && examen.respondidas < examen.total ? "default" : "outline"}
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() => { setProcesoAbiertoId(null); setVerEvaluacion(true) }}
+                  >
+                    <ClipboardPenLine aria-hidden="true" />
+                    {!puedeResponderExamen || examen.respondidas === examen.total
+                      ? "Ver respuestas"
+                      : examen.respondidas > 0 ? "Continuar" : "Responder"}
+                  </Button>
+                </div>
+              </CardHeader>
+            </Card>
+          )}
+
+          <PlanEtapasVista
+            procesos={procesosAplicables}
+            evaluaciones={evaluacionesMap}
+            cortes={cortesMap}
+            etapaActual={resumen.etapa}
+            esCoordinador={esCoordinador}
+            onAbrirProceso={p => setProcesoAbiertoId(p.id)}
+            onGuardarCorte={manejarGuardarCorte}
+          />
+        </div>
+      )}
+
+      {apartadoActivo === "guia" && (
         <AutorizacionesVista lineasRojas={datos.lineasRojas} pruebas={datos.pruebas} />
       )}
 
@@ -543,7 +461,8 @@ export function PerfilPage() {
       value={apartadoActivo}
       onValueChange={next => {
         setApartado(next)
-        if (next === "catalogo" || next === "evaluacion") setProcesoAbiertoId(null)
+        setVerEvaluacion(false)
+        if (next !== "avance") setProcesoAbiertoId(null)
       }}
     >
       {contenidoPrincipal}

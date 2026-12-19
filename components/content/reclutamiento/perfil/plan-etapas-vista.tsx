@@ -20,10 +20,10 @@ import {
   ETAPAS_CORTE,
   ETIQUETA_BLOQUE,
   ETIQUETA_ETAPA,
-  INFO_NIVEL,
   calcularAvanceEtapa,
   cumpleMeta,
   metaParaEtapa,
+  permisoDeProceso,
   type EtapaActual,
   type EtapaCorte,
   type IluoCorte,
@@ -94,17 +94,27 @@ export function PlanEtapasVista({
     }
   }
 
-  // Lo que falta por cerrar va a la vista; lo que ya está en meta queda junto en una fila que se abre.
+  // Lo que falta por cerrar (o tiene una revisión pedida) va a la vista; lo que ya está en meta queda junto en una fila que se abre.
   const ordenados = [...procesos].sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, "es"))
-  const enMeta = (proceso: IluoProceso) => cumpleMeta(evaluaciones.get(proceso.id)?.nivel, metaParaEtapa(proceso, etapa))
-  const pendientes = ordenados.filter(proceso => !enMeta(proceso))
-  const logrados = ordenados.filter(enMeta)
+  const resuelto = (proceso: IluoProceso) => {
+    const ev = evaluaciones.get(proceso.id)
+    return !ev?.solicitud_revision && cumpleMeta(ev?.nivel, metaParaEtapa(proceso, etapa))
+  }
+  const pendientes = ordenados.filter(proceso => !resuelto(proceso))
+  const logrados = ordenados.filter(resuelto)
 
   const fila = (proceso: IluoProceso) => {
     const ev = evaluaciones.get(proceso.id) ?? null
     const nivel = ev?.nivel ?? null
     const meta = metaParaEtapa(proceso, etapa)
     const logrado = cumpleMeta(nivel, meta)
+    const permiso = permisoDeProceso(proceso, nivel)
+    // El permiso sale del nivel: van juntos en una sola etiqueta.
+    const nivelYPermiso = (
+      <Badge variant={permiso.variant} size="sm">
+        {nivel ? `${nivel} · ${permiso.etiqueta}` : permiso.etiqueta}
+      </Badge>
+    )
     return (
       <TableRow key={proceso.id} onClick={() => onAbrirProceso(proceso)} className="cursor-pointer">
         <TableCell>
@@ -113,18 +123,14 @@ export function PlanEtapasVista({
             {ETIQUETA_BLOQUE[proceso.bloque]}
             {ev?.solicitud_revision ? " · Revisión solicitada" : ""}
           </span>
-          <span className="mt-1 block text-body-sm text-muted-foreground sm:hidden">
-            {`Meta ${meta} · Actual: ${nivel ?? "Sin evaluar"}`}
+          {/* En celular, meta y nivel bajo el nombre: el nombre conserva todo el ancho. */}
+          <span className="mt-1 flex flex-wrap items-center gap-2 text-body-sm text-muted-foreground sm:hidden">
+            {`Meta ${meta}`}
+            {nivelYPermiso}
           </span>
         </TableCell>
         <TableCell className="hidden whitespace-nowrap font-medium text-foreground sm:table-cell">{meta}</TableCell>
-        <TableCell className="hidden whitespace-nowrap sm:table-cell">
-          {nivel ? (
-            <Badge variant={INFO_NIVEL[nivel].badgeVariant} size="sm">{nivel}</Badge>
-          ) : (
-            <span className="text-body-sm text-muted-foreground">Sin evaluar</span>
-          )}
-        </TableCell>
+        <TableCell className="hidden whitespace-nowrap sm:table-cell">{nivelYPermiso}</TableCell>
         <TableCell className="whitespace-nowrap">
           {logrado ? (
             <Badge variant="success" size="sm" icon={BadgeCheck}>En meta</Badge>
@@ -216,7 +222,7 @@ export function PlanEtapasVista({
             <TableRow>
               <TableHead>Proceso</TableHead>
               <TableHead className="hidden w-20 sm:table-cell">Meta</TableHead>
-              <TableHead className="hidden w-28 sm:table-cell">Actual</TableHead>
+              <TableHead className="hidden w-52 sm:table-cell">Nivel y permiso</TableHead>
               <TableHead className="w-28 sm:w-36">Estado</TableHead>
             </TableRow>
           </TableHeader>
